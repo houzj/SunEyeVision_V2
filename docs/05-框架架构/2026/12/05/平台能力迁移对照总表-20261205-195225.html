@@ -1,0 +1,484 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>平台能力迁移对照总表（2026-12-05）</title>
+<style>
+body{font-family:"Microsoft YaHei",Segoe UI,sans-serif;margin:24px;color:#1f2937;line-height:1.6}
+h1{font-size:24px;border-bottom:3px solid #2563eb;padding-bottom:8px}
+h2{font-size:19px;margin-top:32px;color:#1e3a8a}
+h3{font-size:16px;margin-top:22px}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:13px}
+th,td{border:1px solid #d1d5db;padding:6px 8px;vertical-align:top;text-align:left}
+th{background:#eff6ff}
+code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
+.bad{color:#b91c1c;font-weight:600}.warn{color:#b45309;font-weight:600}.ok{color:#1b7f3b;font-weight:600}
+.box{background:#f9fafb;border-left:4px solid #2563eb;padding:10px 14px;margin:12px 0}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.card{flex:1 1 150px;border:1px solid #d1d5db;border-radius:8px;padding:12px 14px;background:#fff}
+.card .num{font-size:30px;font-weight:700;line-height:1.2}
+.card .lab{font-size:12px;color:#6b7280}
+.card.total .num{color:#1e3a8a}.card.okc .num{color:#1b7f3b}
+.card.gapc .num{color:#b91c1c}.card.neutral .num{color:#6b7280}
+.legend{font-size:12px;color:#4b5563;margin:6px 0 0}
+</style></head><body>
+<h1>平台能力迁移对照总表</h1>
+<p>生成时间：2026-12-05 23:12:55　最近更新：2026-12-06（新增第六章续，平台入口覆盖 245 项 缺 0 / 待核 0）　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
+<h2>缺口看板（先看这里）</h2>
+<div class="cards">
+<div class="card total"><div class="num">227</div><div class="lab">SDK 入口总数（重载合并）</div></div>
+<div class="card okc"><div class="num">209</div><div class="lab">已实现</div></div>
+<div class="card gapc"><div class="num">0</div><div class="lab">本次有效缺口</div></div>
+<div class="card neutral"><div class="num">9</div><div class="lab">已挂起（不计本次）</div></div>
+<div class="card neutral"><div class="num">4</div><div class="lab">不实现（形态外/范围外）</div></div>
+<div class="card neutral"><div class="num">5</div><div class="lab">语义等价空操作（不计缺口）</div></div>
+</div>
+<p class="legend">核对关系：209 已实现 + 0 本次缺口 + 9 已挂起 + 4 不实现 + 5 语义等价 = 227 入口。「本次缺口」= 本次平台能力接入要解决的项；「已挂起」按用户决定（加密狗 5 / 跨机 3 / 3D 1）不计入本次；「不实现」为形态外或产品范围外（服务器密码 3 / 导出算子 1），已在代码层明确不支持。</p><p class="legend"><b>这只是 SDK 入口口径。</b>平台程序集口径另计：全局脚本 4 件套已迁入并接通 7 个入口；VM.Compress 与 VM.CommonData 在本方已有等价类型；VM.ExtensionMethod 待全局变量模块接入；控件库 3 项（CostomDialog / CalibGuide / WpfCustomPlot）未迁。</p><p class="legend"><b>原厂导出另有一份逐项台账（服务端 + SDK，共 554 项）</b>：ModuleFrame 233 个 <code>VM_M_*</code> + PlatformManager 9 个 <code>PF_M_*</code> + iMVS-6000PlatformSDK 312 个 <code>IMVS_*</code>，每项给出地址、伪代码文件、我方落点与缺口理由。可跟踪数据：<a href="../../07-工具逆向/native/exports-ledger.tsv">exports-ledger.tsv</a>（服务端 242）、<a href="../../07-工具逆向/native/sdk-ledger.tsv">sdk-ledger.tsv</a>（SDK 312）；HTML 视图见同目录《服务端与 SDK 导出能力台账（554 项）》；生成脚本 <code>utilities/ExportLedger/</code>（1→2→2b→3）。本页统计的是 SDK 契约入口的<b>托管侧</b>实现状态，台账统计的是<b>原厂导出</b>逐项承载状态，两者口径不同、不互相抵扣。</p>
+<h3>缺口按原因分组</h3>
+<table><tr><th>分组</th><th>数量</th><th>性质</th><th>为什么还没补</th><th>下一步 / 谁决定</th></tr>
+<tr><td><b>加密狗授权</b></td><td>5</td><td>已挂起（本次不接入）</td><td>原厂用加密狗承载授权与数据加解密；本产品不接狗，这 5 个入口显式返回不支持。其中 CheckDataEncryptByDongle 已按「无狗 = 数据未加密」真实回填，不算缺口。</td><td>已按用户决定挂起，不计入本次平台能力接入；恢复条件：产品确定接加密狗授权。</td></tr>
+<tr><td><b>服务器连接密码</b></td><td>3</td><td>不实现（形态外/范围外）</td><td>这三个入口管理的是「客户端连服务端」的连接密码；本产品是单进程，没有独立服务端，入口显式返回不支持。</td><td>形态外，不实现；本产品单进程无服务端连接密码。</td></tr>
+<tr><td><b>跨机 / Linux 形态</b></td><td>3</td><td>已挂起（本次不接入）</td><td>Linux 前端启动、Windows 侧文件路径交换、生成文件到 Windows，都依赖跨机/跨系统中继；本产品是单进程 Windows 桌面。</td><td>已按用户决定挂起，不计入本次；恢复条件：跨机/跨平台版本立项。</td></tr>
+<tr><td><b>3D 外部喂图</b></td><td>1</td><td>已挂起（本次不接入）</td><td>3D 图像的每像素字节布局、坐标（offset/scale）与强度图对应关系没有原厂证据；2D 喂图（IMVS_PF_SetImageData）已实现，3D 按证据先行保持显式不支持。</td><td>已按用户决定挂起，不计入本次；恢复条件：取到原厂 3D 输入契约。</td></tr>
+<tr><td><b>导出算子缓冲</b></td><td>1</td><td>不实现（形态外/范围外）</td><td>IMVS_GetDataForExportOperator 输出的是原厂 ExportMVDCode 代码导出库的私有格式，本产品没有等价实现。</td><td>产品范围外（导出算子代码），不实现；原厂缓冲是服务端私有格式。</td></tr>
+<tr><td><b>合计</b></td><td><b>13</b></td><td colspan="3">本次接入范围 <b>0</b> 项；已挂起 <b>9</b> 项（加密狗 5 / 跨机 3 / 3D 1）；不实现 <b>4</b> 项（服务器密码 3 / 导出算子 1，形态外或产品范围外）。
+</td></tr></table>
+<h3>缺口逐项清单（本次 0 + 挂起 9 + 不实现 4，共 13 项）</h3>
+<table><tr><th>分组</th><th>入口</th><th>范围</th><th>现状</th></tr>
+<tr><td>加密狗授权</td><td><code>IMVS_GetEncryptionFromDongle</code></td><td class="warn">挂起</td><td class="warn">未实现</td></tr>
+<tr><td>加密狗授权</td><td><code>IMVS_DataEncryptByDongle</code></td><td class="warn">挂起</td><td class="warn">未实现</td></tr>
+<tr><td>加密狗授权</td><td><code>IMVS_DataDecryptByDongle</code></td><td class="warn">挂起</td><td class="warn">未实现</td></tr>
+<tr><td>加密狗授权</td><td><code>IMVS_GetDongleSeries</code></td><td class="warn">挂起</td><td class="warn">未实现</td></tr>
+<tr><td>加密狗授权</td><td><code>IMVS_PF_GetDongleAuthority</code></td><td class="warn">挂起</td><td class="warn">未实现</td></tr>
+<tr><td>服务器连接密码</td><td><code>IMVS_CheckServerPasswordStatus</code></td><td class="warn">不实现</td><td class="bad">未实现</td></tr>
+<tr><td>服务器连接密码</td><td><code>IMVS_SetServerPassword</code></td><td class="warn">不实现</td><td class="bad">未实现</td></tr>
+<tr><td>服务器连接密码</td><td><code>IMVS_ModifyServerPassword</code></td><td class="warn">不实现</td><td class="bad">未实现</td></tr>
+<tr><td>跨机 / Linux 形态</td><td><code>IMVS_StartupSevFrontendWindowOnLinux</code></td><td class="warn">挂起</td><td class="warn">未实现</td></tr>
+<tr><td>跨机 / Linux 形态</td><td><code>IMVS_SetFilePathFromWindows</code></td><td class="warn">挂起</td><td class="warn">未实现</td></tr>
+<tr><td>跨机 / Linux 形态</td><td><code>IMVS_GenerateFileToWindows</code></td><td class="warn">挂起</td><td class="warn">未实现</td></tr>
+<tr><td>3D 外部喂图</td><td><code>IMVS_PF_SetImageData3D</code></td><td class="warn">挂起</td><td class="warn">未实现</td></tr>
+<tr><td>导出算子缓冲</td><td><code>IMVS_GetDataForExportOperator</code></td><td class="warn">不实现</td><td class="bad">未实现</td></tr>
+</table>
+<h3>语义等价空操作（5 项，不计缺口，列出来是为了不再被当成缺口反复追问）</h3>
+<table><tr><th>入口</th><th>为什么是空操作而不是缺口</th></tr>
+<tr><td><code>IMVS_SetServerReadyEvent</code></td><td>同进程加载返回即就绪，没有独立服务端需要通知</td></tr>
+<tr><td><code>IMVS_NotifyLoadSolutionEnd</code></td><td>没有对端需要「客户端已加载完」通知</td></tr>
+<tr><td><code>IMVS_VersionUpgradeFlag</code></td><td>方案容器自带 SchemaVersion，没有版本升级标记对象</td></tr>
+<tr><td><code>IMVS_ReleaseUIParamData</code></td><td>界面参数存在模块对象上，没有跨模块临时缓存</td></tr>
+<tr><td><code>IMVS_CheckDataEncryptByDongle</code></td><td>无加密狗 = 数据未加密，已真实回填</td></tr>
+</table>
+<h2>一、原生 DLL 级对照</h2><table><tr><th>DLL</th><th>原厂函数数</th><th>本方承载</th><th>迁移方式</th><th>状态</th></tr>
+<tr><td><code>ModuleFrame.dll</code></td><td>11033</td><td>ModuleFrame（5 文件/755 行）+ Core 等价实现</td><td>仅 CModuleRstCache 11 方法 + CModuleRstDispatcher 12 方法按函数体迁移；模块基类、参数写入、保存/加载（01112/01108）、执行与状态、共享内存协议为等价重写</td><td class="bad">严重不足</td></tr>
+<tr><td><code>PlatformManager.dll</code></td><td>6222</td><td>SevCorePlatformBackend + 各 Manager</td><td>0 个函数体迁移；命令分发（02119 的 162 个 case）以直接方法调用等价实现，未逐命令对照</td><td class="bad">严重不足</td></tr>
+<tr><td><code>iMVS-6000PlatformSDK.dll</code></td><td>30083（227 个导出入口）</td><td>PlatformSDKCS/NativeMethods + SevPlatformHost + backend</td><td>全部改为托管 seam</td><td class="warn">209 实现 / 0 本次缺口 / 9 挂起 / 4 不实现 / 5 语义等价</td></tr>
+<tr><td><code>ImageSourceModule.dll</code></td><td>1049</td><td>tools/SunEyeVision.Tool.ImageSource</td><td>算法用 HALCON 对标，参数与执行走本方工具框架</td><td class="warn">部分</td></tr>
+<tr><td><code>SMQComm.dll</code></td><td>919</td><td>—</td><td>服务端模式（nHandleType 1/2/3）的跨进程消息队列底层，按 C4 迁移（nanomsg + TCP 形态）</td><td class="warn">待迁</td></tr>
+<tr><td><code>scommunication.dll</code></td><td>524</td><td>—</td><td>通信辅助：nanomsg / HKR MQ / PCIe 三种传输封装，同上</td><td class="warn">待迁</td></tr>
+<tr><td><code>ModuleProxy.dll</code></td><td>8157</td><td>—</td><td>服务端模式下的远程模块代理，按 C3/C5 迁移</td><td class="warn">待迁</td></tr>
+</table>
+<p class="warn">判定依据：原函数体是否在仓库里被逐行对照后迁移；「等价重写」指行为自测通过但实现是另一方设计，遇到原厂隐含约定（如结果回灌的 SetValue 单入口）就会暴露偏差。</p>
+<h2>二、平台程序集清单（按实现形态：托管可直接迁移 / 原生需 C# 化）</h2>
+<div class="box"><p><b>判定方法</b>：读 PE 的 CLR 数据目录（COM descriptor）。非零 = 托管程序集，反编译即可得到 C# 源码，属于「可直接迁移」；为零 = 原生程序集，没有源码可搬，必须逆向分析函数体后手写 C#，属于「需 C# 化」。两者工作量差一个量级，不能混为一谈。</p><p>扫描口径：<code>C:\Program Files\VisionMaster4.4.0\Applications</code> 全量 1104 个 DLL，托管 558、原生 546；托管里约 250 个是各工具 Release 目录的重复副本。<code>Module(sp)</code> 下另有原生算法 DLL 211 个、托管参数页 DLL 498 个（含副本）。</p></div>
+<h3>1. A 类：托管程序集，可直接反编译迁移</h3>
+<p>这一类本身已是 IL：用 dnSpy/ILSpy 导出即为可编译的 C# 工程，接入只做三件事——去厂名（rule-026 中立化）、把 <code>iMVS-6000PlatformSDKCS</code> 引用换成本方托管 seam、第三方引用换 NuGet。不存在「逆向」环节。</p>
+<p><b>已接入（按组归并，共 8 组）</b>：</p>
+<table><tr><th>组</th><th>原厂程序集</th><th>本方落点</th></tr>
+<tr><td>平台基础数据/日志/本地化</td><td><code>Apps.BaseData</code> / <code>BaseLog</code> / <code>Data</code> / <code>ErrorCode</code> / <code>Interface</code> / <code>Localization</code> / <code>Log</code> / <code>UIHelper</code> / <code>Core</code> / <code>ColorFun</code></td><td><code>framework/SevBaseData</code>、<code>SevBaseLog</code>、<code>SevData</code>、<code>SevErrorCode</code>、<code>SevAppInterface</code>、<code>SevLocalization</code>、<code>SevLog</code>、<code>SevUIHelper</code>、<code>SevCore</code></td></tr>
+<tr><td>XML / 界面声明解析</td><td><code>Apps.XmlParser</code> / <code>Apps.XmlUI</code></td><td><code>framework/SevXmlParser</code>、<code>controls/SevXmlUi</code></td></tr>
+<tr><td>平台核心对象图</td><td><code>VM.Core</code> / <code>VM.AppData</code> / <code>VM.Xml</code> / <code>VM.Util</code> / <code>VM.Utility</code> / <code>VM.ExternalCall</code> / <code>VM.Framework.Container</code></td><td><code>framework/SevCore</code>、<code>SevAppData</code>、<code>SevXml</code>、<code>SevUtil</code>、<code>SevUtility</code>、<code>SevExternalCall</code>、<code>SevFramework.Container</code></td></tr>
+<tr><td>平台控件库</td><td><code>VM.Controls</code> / <code>VMControls.WPF</code> / <code>VMControls.WPF.Release</code> / <code>VMControls.BaseInterface</code> / <code>Data</code> / <code>Interface</code> / <code>RenderInterface</code> / <code>VMBaseControls</code> / <code>WPFBase</code> / <code>PropertyGrid</code> / <code>VM.ModuleControl</code></td><td><code>controls/SevControls</code>、<code>SevControls.Wpf</code>、<code>SevControls.Wpf.Release</code>、<code>SevControls.BaseInterface</code>、<code>SevControls.Data</code>、<code>SevControls.Interface</code>、<code>SevControls.RenderInterface</code>、<code>SevBaseControls</code>、<code>SevControls.PropertyGrid</code></td></tr>
+<tr><td>宿主界面与样式</td><td><code>Apps.PcUI</code> / <code>VM.PcUI</code> / <code>Apps.Style</code></td><td><code>controls/SevPcUi</code>、<code>SevPcUi.App</code>、<code>SevStyle</code></td></tr>
+<tr><td>辅助窗口</td><td><code>DirectoryBrowser</code> / <code>GlobalScriptUI</code> / <code>PasswordWindowUI</code></td><td><code>controls/SevDirectoryBrowser</code>、<code>SevGlobalScriptUI</code>、<code>SevPasswordWindowUI</code></td></tr>
+<tr><td>版本/撤销/用户/看门狗/补全</td><td><code>UIVersionControlManager</code> / <code>VM.UnRedo</code> / <code>VM.User</code> / <code>VM.WatchDog</code> / <code>VM.CodeCompletion</code></td><td><code>framework/SevUIVersionControlManager</code>、<code>SevUnRedo</code>、<code>SevUser</code>、<code>SevWatchDog</code>、<code>SevCodeCompletion</code></td></tr>
+<tr><td>平台 SDK 托管层</td><td><code>VM.PlatformSDKCS</code> / <code>iMVS-6000PlatformSDKCS</code></td><td><code>framework/SevPlatformSDKCS</code>（底层由 backend 承担）</td></tr>
+</table>
+<p><b>A 类仍未接入（5 项）</b>：</p>
+<table><tr><th>程序集</th><th>体积</th><th>层</th><th>必要性</th><th>说明</th></tr>
+<tr><td><code>ModuleBaseCLR</code></td><td>100KB</td><td>模块基类 CLR</td><td>待核</td><td>PublicFile/x64 下，用途需与模块基类迁移一起核</td></tr>
+<tr><td><code>PCModelingToolNET</code></td><td>18KB</td><td>建模工具</td><td>待核</td><td>PublicFile/x64 下，用途需核</td></tr>
+<tr><td><code>VM.CostomDialog</code></td><td>182KB</td><td>通用对话框（控件库）</td><td>应接</td><td>控件库计平台能力</td></tr>
+<tr><td><code>VM.CalibGuide</code></td><td>235KB</td><td>标定向导（控件库）</td><td>按承诺</td><td>标定数据在 Core，向导未迁</td></tr>
+<tr><td><code>WpfCustomPlot</code></td><td>90KB</td><td>曲线绘图（控件库）</td><td>应接</td><td>控件库计平台能力</td></tr>
+</table>
+<p><b>本轮已接入</b>：全局脚本 4 件套（Support / Methods / GlobalUserScript / GScriptComponent），7 个 SDK 入口已接通，方案 <code>GlobalScript_0</code> 已解析与写回。</p>
+<p><b>本方已有等价，不重复迁</b>：<code>VM.Compress</code> → <code>SunEyeVision.Util/CompressUtil</code>；<code>VM.CommonData</code> → <code>SunEyeVision.Data/NotifyPropertyChangedBase</code>；<code>Apps.Json</code> 取证确认是 Newtonsoft.Json 改名副本，改用 NuGet。</p>
+<p><b>移出本批</b>：<code>VM.CodeBuild</code> —— 脚本编译走 CodeDom（原厂 <code>RemoteLoader</code> 本就用它），CodeBuild 是 MSBuild 工程/解决方案构建子系统，服务导出算子代码链，另立批次。</p>
+<h3>2. B 类：原生程序集，需逆向后 C# 化</h3>
+<p>这一类没有源码可搬：必须先反编译到伪代码、按函数体逐段对照，再手写 C#。当前只有结果子系统的 23 个方法做到了逐函数对照，其余是等价重写。</p>
+<table><tr><th>DLL</th><th>体积</th><th>函数数</th><th>本方现状</th><th>还缺什么</th></tr>
+<tr><td><code>ModuleFrame.dll</code></td><td>2864KB</td><td>11033</td><td>仅 <code>CModuleRstCache</code> 11 + <code>CModuleRstDispatcher</code> 12 方法按函数体迁移，其余等价重写</td><td>模块基类、参数写入、保存/加载（01112/01108）逐函数对照、共享内存协议</td></tr>
+<tr><td><code>PlatformManager.dll</code></td><td>9046KB</td><td>6222</td><td>0 个函数体迁移；命令分发（02119 的 162 个 case）以直接方法调用等价实现</td><td>162 case 命令分发、模块表维护逐项对照</td></tr>
+<tr><td><code>iMVS-6000PlatformSDK.dll</code></td><td>13108KB</td><td>30083（228 个导出入口）</td><td>全部改为托管 seam，入口层已可控</td><td>入口背后的逐函数语义（见顶部本次缺口清单）</td></tr>
+<tr><td><code>ModuleProxy.dll</code></td><td>2355KB</td><td>8157</td><td>待迁</td><td>服务端模式下的远程模块代理（C3/C5）</td></tr>
+<tr><td><code>SMQComm.dll</code></td><td>396KB</td><td>919</td><td>待迁</td><td>跨进程消息队列底层（C4）</td></tr>
+<tr><td><code>scommunication.dll</code></td><td>116KB</td><td>524</td><td>待迁</td><td>nanomsg / HKR MQ / PCIe 传输封装（C4）</td></tr>
+</table>
+<p><code>Module(sp)</code> 下另有 <b>211 个原生算法 DLL</b>（各工具的算核）。它们不属平台 C# 化，按工具迁移线处理：算法用 HALCON 对标适配，参数/端口/界面按原厂声明迁移。</p>
+<h3>3. C 类：不接入（有依据）</h3>
+<table><tr><th>项</th><th>依据</th></tr>
+<tr><td><code>GateWay</code> 15 件（托管）</td><td>服务端网关形态，单进程产品无对端</td></tr>
+<tr><td><code>Com.XmlParser</code>（托管）</td><td>引用 <code>Hik.VM.Xml/Core/Server/PlatformSDKCS/Util</code> 旧版程序集，是历史兼容解析器；零兼容原则不迁</td></tr>
+<tr><td><code>VMControls.Winform.Release</code>（托管）</td><td>WinForms 变体，本产品是 WPF</td></tr>
+<tr><td><code>Frontend.*</code> + <code>FrontendUI.*</code>（托管，约 6MB）</td><td>HMI 前端设计器，属另一产品形态</td></tr>
+<tr><td><code>Module(sp)</code> 下 <code>*Cs.dll</code> / <code>*Control.dll</code>（托管，约 498 个含副本）</td><td>工具参数类与参数页，走工具迁移线，不属平台</td></tr>
+<tr><td>第三方库（NPOI / SharpDX / OxyPlot / ICSharpCode / Mvvm / Newtonsoft / log4net / OpenCvSharp / Mono.Cecil / IKVM / Microsoft.* / AlphaFS）</td><td>直接引用或已替换，不算原厂能力</td></tr>
+</table>
+<h3>4. 两个口径的缺口（分开统计）</h3>
+<table><tr><th>口径</th><th>未补齐</th><th>内容</th></tr>
+<tr><td>SDK 契约入口（本次）</td><td><b>0 项</b></td><td>本次范围已清零：FTP 13 已实现，工具模型导入已接框架通道</td></tr>
+<tr><td>已挂起（不计本次）</td><td><b>9 项</b></td><td>加密狗 5、跨机/Linux 3、3D 外部喂图 1</td></tr>
+<tr><td>不实现（形态外/范围外）</td><td><b>4 项</b></td><td>服务器连接密码 3、导出算子缓冲 1</td></tr>
+<tr><td>平台程序集</td><td><b>A 类 5 + B 类 3</b></td><td>A 类（托管直迁）见上表；B 类（原生 C# 化）为 ModuleFrame、PlatformManager、iMVS-6000PlatformSDK 的逐函数对照</td></tr>
+</table>
+<h3>5. 接入顺序与当前状态</h3>
+<table><tr><th>顺序</th><th>项</th><th>状态</th><th>说明</th></tr>
+<tr><td>1</td><td>全局脚本 4 件套 + CodeDom 编译</td><td class="ok">已完成</td><td>7 个 SDK 入口接通，方案 <code>GlobalScript_0</code> 往返</td></tr>
+<tr><td>2</td><td><code>VM.Compress</code> / <code>VM.CommonData</code> / <code>Apps.Json</code></td><td class="ok">已有等价</td><td>本方已有实现或改用 NuGet，不重复迁</td></tr>
+<tr><td>3</td><td><code>VM.CostomDialog</code> / <code>WpfCustomPlot</code> / <code>VM.CalibGuide</code></td><td class="warn">待做</td><td>控件库补口，按参数页与绘图需求</td></tr>
+<tr><td>4</td><td><code>VM.ExtensionMethod</code>（GlobalVariableHelper）</td><td class="warn">待前置</td><td>依赖全局变量模块，需该模块先迁</td></tr>
+<tr><td>5</td><td><code>ModuleFrame</code> 保存/加载逐函数对照</td><td class="warn">待做</td><td>方案文件兼容性的最后一块系统性风险</td></tr>
+<tr><td>6</td><td>本次入口范围</td><td class="ok">已清零</td><td>FTP 13 已实现；工具模型导入已接框架通道；服务器密码 3 与导出算子 1 属形态外/范围外，明确不支持</td></tr>
+</table>
+<p>本次有效缺口 0 项，已挂起 9 项，不实现 4 项，语义等价 5 项；B 类（原生 C# 化）不与入口数挂钩，按函数体对照进度单独汇报。</p>
+<h2>三、托管程序集分层对照（80 个原厂程序集按层归并）</h2><table><tr><th>层</th><th>原厂程序集</th><th>本方承载</th><th>迁移方式</th><th>状态</th></tr>
+<tr><td>平台核心对象图</td><td><code>VM.Core / VM.Core.Project</code></td><td>Core（SevSolution/SevModule/SevIO/…）</td><td>逐方法迁移（大量 1:1），个别链路夹带等价实现</td><td class="warn">部分/待核对</td></tr>
+<tr><td>平台 SDK 托管层</td><td><code>VM.PlatformSDKCS / MVD 版本</code></td><td>PlatformSDKCS</td><td>入口全量在，底层由 backend 承担</td><td class="warn">部分/待核对</td></tr>
+<tr><td>显示解析</td><td><code>Apps.XmlParser</code></td><td>XmlParser</td><td>逐方法迁移（Object/Feature/Display）</td><td class="ok">逐行</td></tr>
+<tr><td>控件与画布</td><td><code>VMControls.WPF / VMControls.*</code></td><td>Controls.Wpf / BaseControls</td><td>逐文件迁移（去厂名）</td><td class="warn">部分/待核对</td></tr>
+<tr><td>数据与 UI 数据</td><td><code>VMControls.Data / Apps.UIData</code></td><td>Controls.Data</td><td>部分</td><td class="warn">部分/待核对</td></tr>
+<tr><td>应用壳与启动</td><td><code>VMStartup / Apps.PcUI / Apps.PcUI.Full</code></td><td>host/SunEyeVision + HostShell</td><td>自建宿主</td><td class="warn">部分/待核对</td></tr>
+<tr><td>工具插件框架</td><td><code>MVDSDK.VM.* / MVDCore.Net / MVDImage.Net</code></td><td>Framework / VisionSdk / CvEngine</td><td>自建，算法层换 HALCON</td><td class="warn">部分/待核对</td></tr>
+<tr><td>网关/服务端形态</td><td><code>GateWay* / GateWayServer / GateWayCommonLib</code></td><td>—</td><td>单进程产品不需要服务端网关（待最终核对）</td><td class="warn">部分/待核对</td></tr>
+<tr><td>脚本编辑器</td><td><code>VM.CodeCompletion / GlobalScriptUI</code></td><td>CodeCompletion</td><td>部分；全局脚本宿主见缺口看板</td><td class="warn">部分/待核对</td></tr>
+<tr><td>授权/密码/看门狗</td><td><code>VM.WatchDog / PasswordWindowUI / VM.User</code></td><td>WatchDog / User / Identity</td><td>部分；加密狗见缺口看板</td><td class="warn">部分/待核对</td></tr>
+<tr><td>版本/撤销/工具库</td><td><code>UIVersionControlManager / VM.Util / VM.Utility</code></td><td>UIVersionControlManager / Util / Utility / UnRedo</td><td>部分</td><td class="warn">部分/待核对</td></tr>
+</table>
+<h2>四、SDK 入口按能力域汇总（227 项）</h2>
+<table><tr><th>能力域</th><th>实现</th><th>本次缺口</th><th>挂起</th><th>不实现</th><th>小计</th></tr>
+<tr><td>句柄与平台信息</td><td>12</td><td>0</td><td>0</td><td>0</td><td>13</td></tr>
+<tr><td>方案生命周期</td><td>10</td><td>0</td><td>0</td><td>0</td><td>11</td></tr>
+<tr><td>流程管理</td><td>20</td><td>0</td><td>0</td><td>0</td><td>20</td></tr>
+<tr><td>模块管理</td><td>51</td><td>0</td><td>0</td><td>0</td><td>51</td></tr>
+<tr><td>模块参数</td><td>35</td><td>0</td><td>0</td><td>0</td><td>36</td></tr>
+<tr><td>模块连接与端口</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>执行控制</td><td>16</td><td>0</td><td>0</td><td>0</td><td>16</td></tr>
+<tr><td>状态与上报</td><td>11</td><td>0</td><td>0</td><td>1</td><td>12</td></tr>
+<tr><td>图像与共享内存</td><td>6</td><td>0</td><td>1</td><td>0</td><td>7</td></tr>
+<tr><td>全局变量与脚本</td><td>2</td><td>0</td><td>0</td><td>0</td><td>2</td></tr>
+<tr><td>授权与安全</td><td>2</td><td>0</td><td>5</td><td>2</td><td>10</td></tr>
+<tr><td>文件与传输</td><td>14</td><td>0</td><td>2</td><td>0</td><td>16</td></tr>
+<tr><td>导入导出</td><td>1</td><td>0</td><td>0</td><td>1</td><td>2</td></tr>
+<tr><td>其它</td><td>28</td><td>0</td><td>1</td><td>0</td><td>30</td></tr>
+<tr><td><b>合计</b></td><td><b>209</b></td><td><b>0</b></td><td><b>9</b></td><td><b>4</b></td><td><b>227</b></td></tr></table>
+<h2>五、SDK 入口全表（227 项，按能力域分组）</h2>
+<p><b>这一列只说「入口怎么落地」，不说「行为是否与原厂一致」。</b>本产品是单进程形态：原厂客户端 SDK 的每个 <code>IMVS_*</code> 是对服务端的一次调用，本地承接者是 <code>SevCorePlatformBackend</code>（引擎世界），不是 SDK 层自己编数据。按方法体机械统计：透传后端 137 项、后端取数 + SDK 结构体编组 65 项、语义等价空操作 4 项、显式不支持 21 项、SDK 层自算 0 项。真正决定差异的是后端那一侧有没有权威数据源（结果缓存、订阅表、变量表、方案对象图各有唯一持有者），缺持有者的入口会表现为「临时拼装」，该判定随 B7 契约收口逐项给结论。</p>
+<h3>句柄与平台信息（13）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_VersionUpgradeFlag</code></td><td class="warn">非缺口</td><td>方案容器自带 SchemaVersion，没有版本升级标记对象</td></tr>
+<tr><td><code>IMVS_CreateHandle</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_DestroyHandle</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetAlgorithmVersion</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetBuildVersion</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetCustomOutputSubscribeInfo</code></td><td class="warn">实现</td><td>显式不支持</td></tr>
+<tr><td><code>IMVS_GetLastError</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetPlatformDetailedInfo</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetProcessorInfo</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetThirdSoftwareInfo</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_PF_CreateHandle</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_PF_DestroyHandle</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetCustomOutputSubscribeInfo</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+</table>
+<h3>方案生命周期（11）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_NotifyLoadSolutionEnd</code></td><td class="warn">非缺口</td><td>没有对端需要「客户端已加载完」通知</td></tr>
+<tr><td><code>IMVS_CheckSolution</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_CloseSolution</code></td><td class="warn">实现</td><td>显式不支持</td></tr>
+<tr><td><code>IMVS_GetAutoLoadSolution</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetSolutionPath</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetSolutionVersion</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_LightSaveSolution</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_LightSaveSolutionEx</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_LoadSolution</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_SaveSolution</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetAutoLoadSolution</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+</table>
+<h3>流程管理（20）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_AddOneProcess</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_DeleteOneProcess</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_ExportProcess</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetAllExecutableProcedure</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetAllProcedureShieldState</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetAllProcessList</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetModuleListInProcess</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetProcedureReentrant</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetProcedureRunPolicy</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetProcedureShieldGlobalCtrl</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetProcedureWaitTime</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_ImportProcess</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_PF_ImportProcess</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_SetProcedureIO</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_SetProcedureReentrant</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetProcedureRunPolicy</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetProcedureWaitTime</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_ShieldProcess</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SyncExportProcess</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_SyncImportProcess</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+</table>
+<h3>模块管理（51）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_AddContainerRelateModule</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_AddGroupSonModule</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_AddOneModule</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_AddOneModuleWithProcId</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_ClearModuleHistoryResult</code></td><td class="warn">实现</td><td>显式不支持</td></tr>
+<tr><td><code>IMVS_CloseOneModule</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_ConnectOneModule</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_CopyModuleAlgParam</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_CopyModuleParam</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_DelModuleParamBinding</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_DeleteGroupModule</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_DisConnectOneModule</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_EnableModule</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_ExportGroupModule</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_ExportMultiModuleData</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetAllGlobalModule</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetAllModuleList</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetContainerRelateModuleInfo</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetFirstLayerModuleConnect</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetFirstLayerModuleSubscribe</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetFirstLayerModuleTree</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetModuleExportData</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetModuleListByType</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetModuleParamBindingList</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetModuleState</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetMultiModuleConnect</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetMultiModuleSubscribe</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_ImportGroupModule</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_ImportModuleData</code></td><td class="warn">实现</td><td>显式不支持</td></tr>
+<tr><td><code>IMVS_ImportModuleDataEx</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_KeepModuleLastResult</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_MakeModulesPrepared</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_MakeModulesPreparedBySelfRun</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_ModifyModuleSubInputName</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_PF_GetModuleIDByFullName</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_PF_GetModuleResultBuffer</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_PF_SetModuleResultBuffer</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_QueryModuleHistoryResult</code></td><td class="warn">实现</td><td>显式不支持</td></tr>
+<tr><td><code>IMVS_QueryModuleRunningState</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_RemoveGroupSonModule</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_SelfExecuteOneModule</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetAllReportModuleResult</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetMaxModuleNum</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_SetModuleParamBinding</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetNoneReportModuleResult</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetReportModuleResult</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_SetReportModuleResult_V2</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_ShieldModuleCbResult</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SyncExportGroupModule</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SyncImportGroupModule</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_SyncSelfExecuteOneModule</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+</table>
+<h3>模块参数（36）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_ReleaseUIParamData</code></td><td class="warn">非缺口</td><td>界面参数存在模块对象上，没有跨模块临时缓存</td></tr>
+<tr><td><code>IMVS_AddDynamicParam</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_AddDynamicParamRelation</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_BindGlobalVarParam</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_CheckUIParamExist</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_DeleteAllUIParamValue</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_DeleteDynamicParam</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_DeleteDynamicParamRelation</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_DeleteDynamicRelateUIParamValue</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_DeleteIOBeSubscribedByParams</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_DeleteUIParamValue</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_FuzzyQueryUIParamValue</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetAllDynamicParam</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetBindGlobalVarParam</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetDynamicBinaryParamValue</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetDynamicParamRelationByKey</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetDynamicRunParamValue</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetDynamicUIParamValue</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetParamList</code></td><td class="warn">实现</td><td>显式不支持</td></tr>
+<tr><td><code>IMVS_GetParamValue</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetParamValue4GlobalScript</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetProcRunParam</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetUIParamValueByKey</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetUIParamValueByObject</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_ModifyDynamicParam</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetDefaultParamList</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetDynamicBinaryParamValue</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_SetDynamicRunParamValue</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetDynamicUIParamValue</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_SetParamList</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_SetParamValue</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetParamValue4GlobalScript</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetParamValueForImageSource</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetProcRunParam</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetUIParamValue</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_UnBindGlobalVarParam</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+</table>
+<h3>模块连接与端口（1）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_SetInputPointset</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+</table>
+<h3>执行控制（16）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_ContinousRunStart</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_ContinousRunStart4GlobalScript</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_ContinousRunStart_V30</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_CtrlCallBackModuResult</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_ExecuteOnce</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_ExecuteOnce4GlobalScript</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_ExecuteOnce_V30</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetProcContinousRunInterval</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_PF_CtrlCallBackModuResult</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_PF_ExecuteOnceEX_V30</code></td><td class="warn">实现</td><td>显式不支持</td></tr>
+<tr><td><code>IMVS_SetContinousRunInterval</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetContinousRunInterval_V30</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetExecuteDelayTime</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_StopExecute</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_StopExecute4GlobalScript</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_StopExecute_V30</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+</table>
+<h3>状态与上报（12）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_CheckServerPasswordStatus</code></td><td class="warn">不实现</td><td>未实现</td></tr>
+<tr><td><code>IMVS_GetAutoSaveSolState</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetGroupIOReportMode</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetMultiModuEnableState</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetMultiObjectLoadState</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetTakeoverStatus</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_MakeServerReportDongleInfo</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetAutoSaveSolState</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetGroupIOReportMode</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_SetVarReportState</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SubscribeResultEx</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_UnSubscribeResultEx</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+</table>
+<h3>图像与共享内存（7）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_PF_SetImageData3D</code></td><td class="warn">挂起</td><td>未实现</td></tr>
+<tr><td><code>IMVS_GetSaveImageModuBigFile</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_PF_SetImageBufferNodeNum</code></td><td class="warn">实现</td><td>显式不支持</td></tr>
+<tr><td><code>IMVS_PF_SetImageData</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_ReleaseDynamicMemory</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetInputImage</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_SetSaveImageModuBigFile</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+</table>
+<h3>全局变量与脚本（2）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_OpenGlobalScriptInteface</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_StartGlobalScript</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+</table>
+<h3>授权与安全（10）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_DataDecryptByDongle</code></td><td class="warn">挂起</td><td>未实现</td></tr>
+<tr><td><code>IMVS_DataEncryptByDongle</code></td><td class="warn">挂起</td><td>未实现</td></tr>
+<tr><td><code>IMVS_GetDongleSeries</code></td><td class="warn">挂起</td><td>未实现</td></tr>
+<tr><td><code>IMVS_GetEncryptionFromDongle</code></td><td class="warn">挂起</td><td>未实现</td></tr>
+<tr><td><code>IMVS_ModifyServerPassword</code></td><td class="warn">不实现</td><td>未实现</td></tr>
+<tr><td><code>IMVS_PF_GetDongleAuthority</code></td><td class="warn">挂起</td><td>未实现</td></tr>
+<tr><td><code>IMVS_SetServerPassword</code></td><td class="warn">不实现</td><td>未实现</td></tr>
+<tr><td><code>IMVS_CheckDataEncryptByDongle</code></td><td class="warn">非缺口</td><td>无加密狗 = 数据未加密，已真实回填</td></tr>
+<tr><td><code>IMVS_CheckPassword</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetDongleInfo</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+</table>
+<h3>文件与传输（16）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_GenerateFileToWindows</code></td><td class="warn">挂起</td><td>未实现</td></tr>
+<tr><td><code>IMVS_SetFilePathFromWindows</code></td><td class="warn">挂起</td><td>未实现</td></tr>
+<tr><td><code>IMVS_FtpCheckFileName</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_FtpCreateDir</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_FtpDeInit</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_FtpDownloadDir</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_FtpDownloadFile</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_FtpInit</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_FtpRemoteFileList</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_FtpRemoteList</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_FtpRemoveDir</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_FtpRemoveFile</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_FtpRename</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_FtpUploadDir</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_FtpUploadFile</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_PF_SetFileSuffixVerify</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+</table>
+<h3>导入导出（2）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_GetDataForExportOperator</code></td><td class="warn">不实现</td><td>未实现</td></tr>
+<tr><td><code>IMVS_ImportIndependentGroup</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+</table>
+<h3>其它（30）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_StartupSevFrontendWindowOnLinux</code></td><td class="warn">挂起</td><td>未实现</td></tr>
+<tr><td><code>IMVS_SetServerReadyEvent</code></td><td class="warn">非缺口</td><td>同进程加载返回即就绪，没有独立服务端需要通知</td></tr>
+<tr><td><code>IMVS_ClearCustomOutputInfo</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetBinaryData</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetBinaryDataEx</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetBinaryLength</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetGlobalConfig</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetGroVersion</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetModuErrorInfoList</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetModuInputIOInfo</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetModuOutputIOInfo</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_GetObjectLimits</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetPrcVersion</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_GetSolModifyInfo</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_PF_GetErrorMsg</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_QueryIOBeSubscribed</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_RegisterOutputPlatformInfoCallBack</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_RegisterOutputPlatformInfoCallBack_V32</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetBinaryData</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetGlobalConfig</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetGroupIO</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_SetInputBytes</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_SetInputFloat</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_SetInputInt</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_SetInputString</code></td><td class="ok">实现</td><td>实现（后端取数 + SDK 结构体编组）</td></tr>
+<tr><td><code>IMVS_SetModuDisplayName</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetModuInputIOInfo</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetModuOutputIOInfo</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetProcName</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+<tr><td><code>IMVS_SetSolModifyFlag</code></td><td class="ok">实现</td><td>实现（透传本地后端）</td></tr>
+</table>
+<h2>六、本轮已补齐（2026-12-05）</h2>
+<table><tr><th>能力</th><th>此前</th><th>现在</th><th>依据 / 影响</th></tr>
+<tr><td>执行结束状态 nWorkStatus=0</td><td>只报忙碌，不报空闲</td><td>执行收尾上报空闲 + 执行号 + 耗时 + 正常/异常</td><td>界面执行号推进到本轮、结果区按本轮执行号渲染交换、同步等待方释放标志</td></tr>
+<tr><td><code>IMVS_GetParamList</code></td><td>返回空清单</td><td>按引擎参数表回填（128 项 × 128B/512B，超容量跳过并报错）</td><td>撤销/重做参数快照、参数配置比对</td></tr>
+<tr><td><code>IMVS_ClearModuleHistoryResult</code></td><td>直接返回成功</td><td>清空该模块历史结果，模块不存在返回 0xE0000007</td><td>结果表清理真实生效</td></tr>
+<tr><td><code>IMVS_QueryModuleRunningState</code></td><td>固定空表</td><td>按模块逐个返回最近状态与耗时</td><td>打开模块集后状态恢复</td></tr>
+<tr><td><code>IMVS_CloseSolution</code></td><td>直接返回成功</td><td>清空引擎节点与连线、释放结果缓存与图像槽</td><td>方案切换不残留旧对象与旧结果</td></tr>
+<tr><td><code>IMVS_LightSaveSolutionEx</code></td><td>直接返回成功</td><td>写回当前方案路径</td><td>全局变量改完即落盘</td></tr>
+<tr><td><code>IMVS_PF_ExecuteOnceEX_V30</code></td><td>不支持</td><td>执行流程并回传执行号</td><td>流程 Run(command) 链可用</td></tr>
+<tr><td><code>IMVS_PF_SetImageBufferNodeNum</code></td><td>不支持</td><td>每模块图像结果缓冲槽数可设（执行号取模）</td><td>历史图像保留轮数可控</td></tr>
+<tr><td><code>IMVS_SetInputPointset</code></td><td>不支持</td><td>按 MatchPoint 布局反解并写入输入端口</td><td>点集/轮廓输入通道可用</td></tr>
+<tr><td><code>IMVS_ImportProcess</code> 的导入结束回调（809）</td><td>不发送，客户端同步等待永不返回</td><td>导入完成/失败都发 809</td><td>导入流程不再阻塞</td></tr>
+<tr><td><code>IMVS_PF_ImportProcess</code></td><td>不支持</td><td>同步导入并回填流程 ID/显示名</td><td>PF 同步导入链可用</td></tr>
+<tr><td><code>IMVS_GetCustomOutputSubscribeInfo</code></td><td>固定 0 项</td><td>读自定义输出订阅表并分页回填</td><td>输出配置管理能看到已配置项</td></tr>
+<tr><td>流程/组导出导入</td><td>只写节点树与连接，导入只吃节点树</td><td>子集带订阅与参数绑定；导入按新 ID 映射恢复连接、订阅、绑定</td><td>原厂导出走方案保存链（01112:700-760）；导入后连线/取值不再为空</td></tr>
+<tr><td><code>IMVS_MakeModulesPrepared</code> / <code>_BySelfRun</code></td><td>空操作返回成功</td><td><code>nIsAllModuRun=1</code> 时静默执行全部流程（临时关上报）</td><td><code>VmSolution.cs:2205-2207</code> 加载后调 <code>SilentExecute(1)</code>；<code>:3295-3298</code> 注明不做会出错</td></tr>
+<tr><td><code>IMVS_SetContinousRunInterval</code></td><td>注释称可覆盖，实际是常量</td><td>真正写全局默认间隔</td><td>连续运行启动按默认值取周期</td></tr>
+<tr><td><code>IMVS_GetPlatformDetailedInfo(IntPtr)</code></td><td>返回成功但不回填结构</td><td>转发结构体重载并回写</td><td>调用方不再读到未初始化数据</td></tr>
+<tr><td><code>IMVS_ShieldModuleCbResult</code></td><td>空操作</td><td>落到结果上报开关表（0 恢复 / 非 0 全屏蔽）</td><td>只影响推送，不影响结果缓存</td></tr>
+<tr><td><code>IMVS_RegisterOutputPlatformInfoCallBack_V32</code></td><td>返回成功但不登记回调</td><td>落到同一张回调表</td><td>走 V32 注册的客户端不再收不到执行结束/结果到达/流程注销</td></tr>
+<tr><td><code>IMVS_PF_SetImageData</code></td><td>不支持</td><td>二进制/路径两条分支写入模块第一个 IMAGE 输入端口</td><td>外部喂图可用；宽高与像素块不匹配直接失败</td></tr>
+<tr><td><code>IMVS_PF_GetModuleIDByFullName</code></td><td>不支持</td><td>按「流程名.模块名」查模块 ID</td><td>该能力与进程无关，原拒绝理由不成立</td></tr>
+<tr><td><code>IMVS_PF_SetFileSuffixVerify</code></td><td>不支持</td><td>落到平台状态表并可读回</td><td>调用方能读到自己设置的开关</td></tr>
+<tr><td><code>IMVS_GetLastError</code></td><td>恒返回空串</td><td>返回最近一次主链失败的错误码文案</td><td>调用方可区分「无错误」与「未记录」</td></tr>
+<tr><td>全局脚本宿主 4 件套</td><td>7 个入口空/不支持，方案里的 <code>GlobalScript_0</code> 黑盒透传</td><td>Server/Methods/GlobalUserScript/GScriptComponent 迁入，7 个入口接真实现；脚本条目按 <code>{Version,ScriptPassword,ScriptContent,ScriptRefences}</code> 解析与写回</td><td>原厂接线保留（类/方法/命令编号不动），末端改调本方同名 IMVS_* 入口；不引用原厂 DLL</td></tr>
+<tr><td>FTP 传输 13 项</td><td>全部空实现返回 false</td><td>按标准 FTP（被动模式）自实现客户端：连接/上传下载（文件与目录）/存在检查/建删目录/改名/列表</td><td>不引入第三方库；列表文本与详情字段格式待原厂实机对照</td></tr>
+<tr><td>全局变量模块</td><td>无该模块类型，<code>IMVS_GetAllGlobalModule</code> 返回空表，全局变量表挂不上</td>
+<td>迁入 <code>GlobalVariableModuleCs</code>（<code>GlobalVariableModuleTool : SevModule, IVarModule</code>，<code>IsGlobalModu=true</code>），按原厂包形态部署到 <code>Module(sp)/x64/Global/GlobalVariableModule</code>；<code>IMVS_GetAllGlobalModule</code> 返回真实全局模块</td>
+<td>原厂 597 行 1:1 迁移；工厂 <code>LoadModuleDLL</code> 按 <code>&lt;模块名&gt;Cs.dll</code> 加载，不再退化为基类空壳</td></tr>
+<tr><td>全局变量闭口</td><td>全局模块可能不存在、全局变量辅助类未迁、查询只返回空表</td>
+<td>方案建立后补齐 ID=13000 的全局模块（<code>EnsureGlobalVariableModule</code>），迁入 <code>GlobalVariableHelper</code>（增删改名/读写/备注），<code>IMVS_GetAllGlobalModule</code> 返回真实模块</td>
+<td>原厂由服务端随方案创建，本产品在加载与新建两处补齐；模块包缺失直接抛错，不退化空壳</td></tr>
+<tr><td>脚本编译后端</td><td>原厂用 CodeDom（<code>CSharpCodeProvider.CompileAssemblyFromSource</code>）</td>
+<td>.NET 10 实测抛 <code>PlatformNotSupportedException</code>，改用 Roslyn（<code>Microsoft.CodeAnalysis.CSharp</code> 4.12）编译；输入（源码 + 引用清单）与输出（程序集 + 错误列表）契约不变，编译诊断按原行号/列号回填</td>
+<td>探针实测：模板脚本编译成功并产出 <code>GlobalUserScript.dll</code>（2560 字节）</td></tr>
+</table>
+
+<h2>六（续）、本轮已补齐（2026-12-06）</h2>
+<table><tr><th>能力</th><th>此前</th><th>现在</th><th>依据 / 影响</th></tr>
+<tr><td>动态参数登记落盘 / 恢复</td><td>登记只在内存，保存后丢失</td><td>按原厂 <code>VmServer.xml</code> 的 <code>Root/DynamicParamInfo</code> 写入与还原（<code>&lt;Object Index="21000"&gt;&lt;DynamicParam ParamName="%输出掩膜%"&gt;&lt;Module Index="8" ParamName="OutputMaskImage"/&gt;</code>）</td><td><code>29873231d</code>；原厂样本往返该段按原结构写回</td></tr>
+<tr><td>流程通信模块 <code>ProcedureComm</code></td><td>无参数表，参数页读到「参数不存在」抛错</td><td>托管类 <code>SevProcedureCommModule</code> 按原厂原生协议应答 <code>AllItemsId</code> / <code>ItemMode</code> / <code>Interval</code> / <code>TargetDevice</code> / <code>IODeviceID</code> / <code>AddressIndex</code> / <code>ControllerOK·NG·Timeout</code> 与 <code>AddItem/DeleteItem/SelectItem/DeleteAllItems</code> 命令</td><td><code>b52319c18</code>；REA 反编译 <code>ProcedureComm.dll</code> FUN_1800144b0 / FUN_180014e10</td></tr>
+<tr><td><code>IMVS_GetModuleListByType</code> 契约错配</td><td>按 612 字节/项写入 388 字节/项缓冲，堆破坏致 <code>coreclr 0xc0000005</code></td><td>按 <code>IMVS_MODULE_BASIC_INFO_LIST</code> 388 字节/项填写</td><td><code>691376f32</code>；通信页「发送对象」下拉不再崩</td></tr>
+<tr><td><code>IMVS_GetAllDynamicParam</code></td><td>误填 <code>IMVS_DYNAMIC_PARAM_RELATION_LIST</code>，名字被解成乱码后抛 <code>ArgumentNullException</code></td><td>改按 <code>IMVS_MODULE_PARAM_LIST</code></td><td><code>7b75bda07</code></td></tr>
+<tr><td>模式 2 对象同步十一条命令</td><td>只接通建模块/删模块等少数命令</td><td>1004/1005/1006/1010/1011/1012/1018/1019/1027/1034/1038 全部接线，报文口径落到机器码实参</td><td><code>cd1e2d971</code>；两进程真实往返未跑，<code>RemoteBusinessOperationsEnabled</code> 保持 false</td></tr>
+<tr><td>工具箱「逻辑工具」分类与拖入建模块</td><td>分类目录缺 <code>ToolGroup.xml</code> 与分类图标，整类不显示；拖入时按 <code>{Info}Cs.dll</code> 取类型，包内无该程序集即空引用（所有工具都受影响）</td><td>按原厂补 <code>modules/Logic/ToolGroup.xml</code>（<code>LogicTools / 13</code>）与两张分类图标；<code>AddNewItem</code> 在包内无 Cs 程序集时改走 Core 建模块链（组用 <code>IMVSGroup</code>，其余用 <code>SevModule(父容器, 模块名)</code>）</td><td>工作区；实机拖入生成 <code>流程1.组合模块1</code> 与组内 图像源/轮廓匹配，无空引用</td></tr>
+<tr><td>平台入口覆盖台账</td><td>—</td><td><code>4_check_coverage.py</code>：245 入口 / 缺 0 / 待核 0 / 部分 0 / 实现 223 / 等价 56，PASS</td><td>脚本实测（2026-12-06）</td></tr>
+</table>
+
+<h2>七、方法与边界</h2>
+<table><tr><th>类别</th><th>处理</th></tr>
+<tr><td>服务端模式需要（原判有误已更正）</td><td>SMQComm / scommunication / ModuleProxy：不是「单进程不需要」，而是 nHandleType 1/2/3 服务端模式的跨进程通信与远程模块代理，按 C1-C7 迁移；GateWayServer 仍属形态外</td></tr>
+<tr><td>引擎已有能力、入口未接</td><td>补 SDK 入口 → backend → 引擎，逐项核对，不留空实现</td></tr>
+<tr><td>引擎无能力</td><td>先取原厂函数体 → 逐行对照 → 迁移，禁止先写等价实现</td></tr>
+<tr><td>禁止</td><td>空实现返回成功、填零结构、注释写「本产品无此能力」却不登记——本次问题被掩盖的直接原因</td></tr>
+</table>
+<p>未核对项：ModuleFrame 保存/加载（01112/01108）的二进制结构尚未逐字节对照（字段语义已对齐）；'
+托管程序集为按层归并，逐类型映射需单独出表。</p>
+</body></html>

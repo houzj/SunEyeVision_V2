@@ -1,0 +1,261 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>消费侧自造接缝清理台账（2026-12-06）</title>
+<style>
+body{font-family:"Microsoft YaHei",Segoe UI,sans-serif;margin:24px;color:#1f2937;line-height:1.7}
+h1{font-size:24px;border-bottom:3px solid #2563eb;padding-bottom:8px}
+h2{font-size:19px;margin-top:34px;color:#1e3a8a}
+h3{font-size:15px;margin-top:22px}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:12.5px}
+th,td{border:1px solid #d1d5db;padding:6px 8px;vertical-align:top;text-align:left}
+th{background:#eff6ff}
+code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:11.5px}
+.ok{color:#1b7f3b;font-weight:600}.warn{color:#b45309;font-weight:600}
+.bad{color:#b91c1c;font-weight:600}.neutral{color:#6b7280;font-weight:600}
+.box{background:#f9fafb;border-left:4px solid #2563eb;padding:10px 14px;margin:12px 0}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.card{border:1px solid #d1d5db;border-radius:8px;padding:10px 16px;min-width:110px;background:#fff}
+.card .num{font-size:22px;font-weight:700}.card .lab{font-size:12px;color:#4b5563}
+</style></head><body>
+<h1>消费侧自造接缝清理台账</h1>
+<p>生成时间：2026-12-06 10:01:38　最近更新：2026-12-06（批 1/2/3 执行后回填：删执行历史、工具箱改走平台、静态存储判定不合并、#1 误判纠正）　口径：平台能力不足时由我方自造、现在平台已能提供或已确认无消费者的实现。</p>
+
+<div class="box">
+<p><b>这份台账回答一个问题</b>：哪些地方的实现是「因为平台缺能力才自己写的」，现在平台补齐了，应当换成平台的入口或直接删掉。</p>
+<p><b>判定方法</b>（三条都要过，避免误删）：</p>
+<p>① 代码里明确写着「本产品没有服务端 / 过渡 / 暂用」这类自述，或该实现与某个 SDK 入口职责重合；<br>
+② 能找到现在承担同一职责的平台入口（SDK 入口 → 宿主 seam → 后端），或证明该实现已经没有任何消费者；<br>
+③ 处理方式只有三种：<b>删除</b>（无消费者）、<b>替换</b>（有平台入口）、<b>保留</b>（它本身就是平台实现或架构边界），保留也要写理由。</p>
+<p>本台账不是「代码风格清单」，只收会让人对数据真源产生怀疑的东西；控件模板、命名、注释不在范围内。</p>
+</div>
+
+<div class="cards">
+<div class="card"><div class="num">12</div><div class="lab">候选机制</div></div>
+<div class="card"><div class="num bad">1</div><div class="lab">删除（无消费者）</div></div>
+<div class="card"><div class="num warn">3</div><div class="lab">替换为平台入口（2 项阻塞）</div></div>
+<div class="card"><div class="num ok">8</div><div class="lab">保留（含 1 项误判纠正）</div></div>
+</div>
+<p class="neutral">2026-12-06 更新：原先列为「删除」的引擎侧参数表经构建复核判定为误判（<code>SevModule.ParamValues</code> 委托到它，是参数真源），已整项回滚并改口径；原「观察是否合并」两项经读写点清单判定不合并。详见第四节与逐项表。</p>
+
+<h2>一、数据流与真源（先看这张图，再看表）</h2>
+<p>只看结论表理不清，所以这一节把四条主链的「谁写 → 走哪 → 落到哪 → 谁读」摊开；每条链都标出真实存在的支路和只写不读的死支路。</p>
+
+<h3>链 1　模块参数（真源只有一份，落在引擎侧字典）</h3>
+<table>
+<tr><th>写入方</th><th>通道</th><th>落点</th><th>读取方</th></tr>
+<tr><td>参数页 / 工具代码 <code>ParamItem.SetValue</code> → <code>CModuleParamBase.SetParamValue</code></td>
+<td><code>IMVS_SetParamValue</code>（<code>NativeMethods.cs:576</code>）→ <code>SevPlatformHost.SetParamValue</code> → 后端 <code>SetParamValue</code>（<code>SevCorePlatformBackend.cs:1871-1883</code>）</td>
+<td rowspan="3"><b><code>SevEngineModule.Parameters</code></b><br>（客户端 <code>SevModule.ParamValues</code> 是它的视图：<code>SevModule.cs:77</code> <code>=&gt; SevEngineWorld.Instance.Params(ID)</code>）</td>
+<td rowspan="3"><code>IMVS_GetParamValue</code> → 后端 <code>TryGetParamValue</code>（<code>SevCorePlatformBackend.cs:1860-1869</code>）；工具内部直接读 <code>ParamValues</code>（同一字典）</td></tr>
+<tr><td>建模块默认值：后端按包内声明写（<code>SevCorePlatformBackend.cs:707-725</code>）</td><td>直接写同一字典</td></tr>
+<tr><td>补齐缺失默认值 <code>SevModule.ApplyDefaultParams</code>（<code>SevModule.cs:1862-1885</code>）<br>打开方案 <code>SevSolutionFileStore.cs:818 / 981</code></td><td><code>TryAdd</code> 语义，已有值不覆盖</td></tr>
+</table>
+<p class="ok">结论：参数只有一份真源。2026-12-06 曾把引擎侧这张表判为「只写不读的死表」并删除，编译立刻报错——<code>SevModule.ParamValues</code> 正是它的视图，后端默认值与客户端补齐写的是同一本字典。该项已整项回滚，台账改为「保留」。</p>
+
+<h3>链 2　模块历史结果（真源一份，另有一条死记录）</h3>
+<table>
+<tr><th>写入方</th><th>通道</th><th>落点</th><th>读取方</th></tr>
+<tr><td>执行器 <code>SevExecutionEngine</code>（<code>SevExecutionEngine.cs:385</code>）</td><td><code>SevModuleResultCache.Add</code></td>
+<td><b><code>SevModuleResultCache</code></b></td>
+<td><code>IMVS_QueryModuleHistoryResult</code> → 后端（<code>SevCorePlatformBackend.cs:1923</code>）→ <code>Query</code>；清理入口 1961 / 1976</td></tr>
+<tr><td class="bad">死支路</td><td><code>SevModule.cs:3912</code> 每次执行追加一条</td><td class="bad"><code>SevModule.executionHistory</code>（<code>SevExecutionRecord</code>）</td><td class="bad"><code>ExecutionHistory</code> 属性全仓无消费者</td></tr>
+</table>
+
+<h3>链 3　「服务端声明态」目前两个容器</h3>
+<table>
+<tr><th>状态种类</th><th>写入方</th><th>落点</th><th>读取方</th></tr>
+<tr><td>文件后缀校验、组/流程 IO 名、自定义输出订阅、IO 上报模式</td>
+<td>后端 <code>SevCorePlatformBackend.cs:345 / 531 / 979 / 1012 / 1109</code></td>
+<td><code>SevPlatformStateStore</code>（静态）</td>
+<td>同名 SDK 入口的 Get 侧</td></tr>
+<tr><td>界面参数（<code>UIParams</code>）、二进制参数（<code>ParamBinary</code>）</td>
+<td>后台 <code>SetUIParamValue…</code> 系列</td>
+<td><code>SevEngineWorld</code>（客户端 <code>SevModule.UIParams</code>/<code>ParamBinary</code> 委托到它，<code>SevModule.cs:75,79</code>）</td>
+<td>参数页、保存链路</td></tr>
+</table>
+<p class="neutral">读写点清单（<code>state-readwrite-map.tsv</code>）已核：<code>SevPlatformStateStore</code> 12 个成员、<code>SevDynamicParamStore</code> 9 个成员，读写点成对出现在后端，key 空间是「组/流程 id / 流程 id / 键名」，与引擎世界的「模块 id」不重叠；两者生命周期也不同（方案级 vs 进程级）。结论：<b>不合并</b>，三容器各管一类状态。</p>
+
+<h3>链 4　动态参数登记</h3>
+<table>
+<tr><th>写入方</th><th>通道</th><th>落点</th><th>读取方</th></tr>
+<tr><td><code>IMVS_AddDynamicParam / Modify / Delete</code></td><td>后端 → <code>SevDynamicParamStore</code></td>
+<td><code>SevDynamicParamStore</code>（进程内）＋ <code>VmServer.xml</code> 的 <code>Root/DynamicParamInfo</code>（<code>SevSolutionPackageCodec.BuildDynamicParamInfo</code>）</td>
+<td><code>IMVS_GetAllDynamicParam</code>、运行参数页 <code>GetAllDynamicParam</code></td></tr>
+</table>
+
+<h2>一（续）、消费方使用矩阵：怎么保证不靠描述也不漏</h2>
+<p>描述只能找到「自己承认过」的实现，所以这一节换成可重跑的枚举。脚本：<code>utilities/ExportLedger/5_check_consumers.py</code>，
+数据：<code>docs/07-工具逆向/native/consumer-matrix.tsv</code>，每次跑会刷新。</p>
+<p><b>两个锚</b>：<br>
+锚 A（反向）——消费层是否直接引用平台内部符号（<code>SevEngineWorld</code>/<code>SevCorePlatformBackend</code>/<code>SevPlatformStateStore</code>/<code>SevDynamicParamStore</code>/<code>SevModuleResultCache</code>/<code>SevSolutionFileStore</code>/<code>SevSolutionPackageCodec</code>/<code>SevExecutionEngine</code>…）。命中即退出码 1，作为「新增绕过」的守卫。<br>
+锚 B（正向）——以 SDK 家族为行，统计消费层里直接写 <code>IMVS_*</code> 与调托管门面（<code>mXxxManager.Yyy()</code>）的调用点。某个家族「功能明显在用但两个计数都是 0」，就是有别的实现路径，必须人工判定。</p>
+
+<table>
+<tr><th>能力域（SDK 家族）</th><th>入口数</th><th>消费层直连 IMVS</th><th>消费层门面调用</th><th>内部符号引用</th><th>结论</th></tr>
+<tr><td>平台信息与配置</td><td>22</td><td>0</td><td>28</td><td>0</td><td class="ok">走平台门面</td></tr>
+<tr><td>授权与密码</td><td>13</td><td>0</td><td>24</td><td>0</td><td class="ok">走平台门面</td></tr>
+<tr><td>参数读写</td><td>54</td><td>19</td><td>28</td><td>0</td><td class="ok">走平台入口（另有默认值两处写，见 #4）</td></tr>
+<tr><td>方案</td><td>24</td><td>2</td><td>9</td><td>0</td><td class="ok">走平台入口</td></tr>
+<tr><td>模块与流程</td><td>73</td><td>1</td><td>9</td><td>0</td><td class="warn">建模块有一处走反射（#3）</td></tr>
+<tr><td>结果与回调</td><td>38</td><td>0</td><td>12</td><td>0</td><td class="warn">结果查询走平台；模块内部另有死记录（#2）</td></tr>
+<tr><td>执行控制</td><td>25</td><td>2</td><td>2</td><td>0</td><td class="ok">走平台入口</td></tr>
+<tr><td>内存与缓冲</td><td>4</td><td>0</td><td>4</td><td>0</td><td class="ok">走平台门面</td></tr>
+<tr><td>全局脚本</td><td>8</td><td>0</td><td>8</td><td>0</td><td class="ok">走平台门面</td></tr>
+<tr><td>句柄与初始化</td><td>5</td><td>0</td><td>1</td><td>0</td><td class="ok">宿主建句柄</td></tr>
+<tr><td>文件与传输</td><td>17</td><td>0</td><td>3</td><td>0</td><td class="neutral">仅导出弹窗与大文件开关</td></tr>
+<tr><td>UI 与宿主嵌入</td><td>11</td><td>0</td><td>0</td><td>0</td><td class="neutral">本产品自身即宿主，已登记不适用</td></tr>
+<tr><td>进度</td><td>4</td><td>0</td><td>0</td><td>0</td><td class="neutral">加载/保存同步完成，无进度消费方</td></tr>
+<tr><td>导出算子</td><td>1</td><td>0</td><td>0</td><td>0</td><td class="neutral">已登记不实现（产品范围外）</td></tr>
+<tr><td>流程关联</td><td>3</td><td>0</td><td>0</td><td>0</td><td class="neutral">原厂这三个命令本身只回错误码，同码返回</td></tr>
+<tr><td>图像与输入</td><td>10</td><td>0</td><td>0</td><td>0</td><td class="neutral">无界面消费方；图像输入由工具层相机链提供，平台侧只透传（与台账登记一致）</td></tr>
+</table>
+<p class="neutral">读法：直连 <code>IMVS_*</code> 只有 24 处、门面 128 处，说明消费方基本都走平台；「图像与输入」这类 0/0 的家族才是可能藏自造的地方——脚本会把它们单独列出来，下次重跑时新增的绕过会直接出现在锚 A 的失败列表里。</p>
+
+<h2>二、逐项台账</h2>
+<table>
+<tr><th>#</th><th>机制</th><th>位置</th><th>当时缺什么</th><th>现在平台对应</th><th>处置</th><th>风险 / 验收</th></tr>
+
+<tr><td>1</td><td>引擎侧参数表 <code>SevEngineModule.Parameters</code> 及存取方法 <code>SetParameter/GetParameter</code></td>
+<td><code>SevEngineWorld.cs:442-447</code>（<code>Params(id)</code>）与 <code>SevEngineModule.Parameters</code>；写入 <code>SevCorePlatformBackend.cs:707-725</code>、<code>SevSolutionFileStore.cs:818</code></td>
+<td>原厂参数表只在服务端存在一份</td>
+<td>就是它本身：<code>SevModule.ParamValues =&gt; SevEngineWorld.Instance.Params(ID)</code>（<code>SevModule.cs:77</code>），后端写读同一字典</td>
+<td class="ok">保留（误判已纠正）</td>
+<td>2026-12-06 曾按「只写不读」删除，编译立即失败（<code>SevEngineWorld.cs:446</code>）：它是参数真源，客户端 <code>ParamValues</code> 是视图。已整项回滚</td></tr>
+
+<tr><td>2</td><td>模块执行历史 <code>SevModule.executionHistory</code> + <code>SevExecutionRecord</code></td>
+<td><code>SevModule.cs:3895-3912</code>；<code>ExecutionHistory</code> 消费者：<b>全仓无</b></td>
+<td>原厂执行记录存在服务端</td>
+<td><code>IMVS_QueryModuleHistoryResult</code> → <code>SevModuleResultCache</code>（<code>SevCorePlatformBackend.cs:1923</code>）</td>
+<td class="bad">删除</td>
+<td>无消费者，删除后构建 + 结果页冒烟</td></tr>
+
+<tr><td>3</td><td>工具箱建模块走反射，包内无 <code>{Info}Cs.dll</code> 时回落到 Core 类型</td>
+<td>原 <code>ToolBoxItemData.cs:279-320</code>（含 2026-12-06 加的 <code>CreateCoreModule</code>）；已改为 <code>ISevModuleSet.AddModuleByName</code>（<code>SevModuleSet.cs:1590-1608</code>）</td>
+<td>原厂按包内 <code>{Info}Cs.dll</code> 取 <code>ISevModule</code> 实现类</td>
+<td>平台建模块链：<code>SevModule.CreateToModuleSet</code> → <code>IMVS_SyncAddOneModule</code>（<code>SevModule.cs:2387-2401</code>），容器侧入口在 <code>SevModuleSet.cs</code></td>
+<td class="ok">替换（已完成）</td>
+<td>控件层不再反射：反射分支与 <code>CreateCoreModule</code> 已删除；实机拖入「组合」「图像源」均生成节点，日志记 <code>工具箱拖入创建</code>，无空引用</td></tr>
+
+<tr><td>4</td><td>参数默认值有两个写入点</td>
+<td>后端建模块写（<code>SevCorePlatformBackend.cs:707-725</code>）与 <code>SevModule.ApplyDefaultParams</code>（<code>SevModule.cs:1862-1885</code>）</td>
+<td>原厂由服务端在创建模块时写参数</td>
+<td>两处写的是同一本字典（<code>ParamValues</code> 即 <code>Params(ID)</code>），<code>TryAdd</code> 语义不覆盖已有值</td>
+<td class="ok">保留</td>
+<td>不是两个真源：后端负责声明默认值，客户端只为缺失项补齐（模块由客户端构造时后端默认值已就位）；删除任一处都会让参数页读不到值</td></tr>
+
+<tr><td>5</td><td>子集导出/导入仍写旧 <code>solution.json</code> 单条目容器</td>
+<td><code>SevSolutionFileStore.cs:331</code> 及 <code>SaveSubsetToBytes</code> / <code>DeserializeFromBytes</code></td>
+<td>原厂由服务端按流程/组切包</td>
+<td><code>IMVS_ExportMultiModuleData</code> / <code>ImportModuleData</code></td>
+<td class="warn">替换（受证据）</td>
+<td>载荷是公开 SDK 字节契约，内部形态未取证；先换容器、不动载荷，否则复制粘贴会丢绑定</td></tr>
+
+<tr><td>6</td><td>绑定表用 <code>SolutionFile/ModuleBindings</code> 条目承载（过渡）</td>
+<td><code>SevSolutionPackageCodec.cs:23-25, 44, 678, 1572</code></td>
+<td>原厂把绑定写在帧尾全局键值段</td>
+<td>帧尾键 <code>GlobalVarBinding</code> / <code>ModuleParamBinding</code></td>
+<td class="warn">替换（受证据）</td>
+<td>每条 404 字节 = 名字 128 + 4 + 4 + 268，字段布局未取证；布局到手前保留过渡条目，不能删</td></tr>
+
+<tr><td>7</td><td>平台声明态静态存储 <code>SevPlatformStateStore</code></td>
+<td><code>SevPlatformStateStore.cs</code>；读写点全部在 <code>SevCorePlatformBackend.cs</code>（345/346、531、979、1012/1019、1109/1116/1142）</td>
+<td>原厂声明态在服务端</td>
+<td>对应 SDK 入口已接通（文件后缀校验 / 组·流程 IO / 自定义输出订阅 / IO 上报模式）</td>
+<td class="ok">保留（不合并）</td>
+<td>读写点清单（<code>state-readwrite-map.tsv</code>）：12 个成员，写 7 / 读 5，全部成对出现在后端，与 <code>SevEngineWorld</code> 的 key 空间（模块 id）不重叠；<code>TryGetGroupIo</code>/<code>TryGetProcedureIo</code>/<code>Clear</code> 当前无调用点，是给对应 Get 入口预留的读侧，接入前不删</td></tr>
+
+<tr><td>8</td><td>动态参数登记静态存储 <code>SevDynamicParamStore</code></td>
+<td><code>SevDynamicParamStore.cs</code>；读写点在后端 477/483/489/495/502/508/514，落盘 <code>SevSolutionPackageCodec.cs:1871</code></td>
+<td>原厂登记在服务端</td>
+<td><code>IMVS_Add/Modify/Delete/GetAllDynamicParam</code> 已接通，且已有 <code>DynamicParamInfo</code> 落盘</td>
+<td class="ok">保留（不合并）</td>
+<td>9 个成员全部有调用点（写 5 / 读 2 / 其它 2），且与落盘结构绑定；并入引擎世界会动文件格式，收益不足</td></tr>
+
+<tr><td>9</td><td>模块声明解析 <code>SevModuleDeclaration</code>（Algorithm.xml / Group.xml 默认值）</td>
+<td><code>SevModuleDeclaration.cs:32 起</code></td>
+<td>原厂由服务端解析包内声明</td>
+<td>无对应 SDK 入口（纯服务端职责）</td>
+<td class="ok">保留</td>
+<td>它就是本方服务端该做的事，属于平台实现，不是消费侧接缝</td></tr>
+
+<tr><td>10</td><td>流程通信模块托管承载 <code>SevProcedureCommModule</code></td>
+<td><code>SevProcedureCommModule.cs</code></td>
+<td>原厂是原生 <code>ProcedureComm.dll</code></td>
+<td>无托管入口（原生模块）</td>
+<td class="ok">保留</td>
+<td>架构边界明确允许；协议已按 REA 取证；落盘（#70）另列</td></tr>
+
+<tr><td>11</td><td>组类 <code>IMVSGroup</code> 收进 Core</td>
+<td><code>IMVSGroup.cs</code></td>
+<td>原厂由 <code>IMVSGroupCs.dll</code> 提供</td>
+<td>无（产物不许带原厂 DLL）</td>
+<td class="ok">保留</td>
+<td>与 <code>SevModuleSet.CreatModuleByInfo</code> 的类型 20 分支同一口径</td></tr>
+
+<tr><td>12</td><td>服务端对象图 <code>SevEngineWorld</code> 与执行器 <code>SevExecutionEngine</code></td>
+<td>两文件；后端入口全部落到这里</td>
+<td>原厂服务端对象图与执行线程</td>
+<td>入口 → 后端 → 引擎世界/执行器</td>
+<td class="ok">保留</td>
+<td>这就是平台的实现本身；与客户端对象图是「服务端/客户端」两角色，不是重复实现</td></tr>
+</table>
+
+<h2>三、执行顺序（按风险从低到高）</h2>
+<table>
+<tr><th>批</th><th>范围</th><th>为什么先做</th><th>验收口径</th><th>状态</th></tr>
+<tr><td>批 1</td><td>#1 引擎参数表、#2 执行历史</td><td>先验证「无消费者即可删」这条判据</td><td>Release 构建 0 错误；打开方案 + 参数页 + 结果页冒烟</td><td class="ok">已完成：<b>#2 已删</b>（<code>SevModule.executionHistory</code>、<code>SevExecutionRecord</code>、两处 <code>RecordExecution</code> 调用、ImageSource 的摘要覆写）；<b>#1 撤销</b>——编译暴露 <code>ParamValues</code> 委托到该表，判据失效，已整项回滚并改口径</td></tr>
+<tr><td>批 2</td><td>#3 工具箱建模块</td><td>消费侧唯一会用反射造对象的入口</td><td>实机从工具箱拖「组合」「图像源」到画布，节点生成、无异常</td><td class="ok">已完成：<code>ISevModuleSet.AddModuleByName</code> + <code>SevModuleSet</code> 实现；控件层反射分支与 <code>CreateCoreModule</code> 已删。实机（PID 38880）：10:18:27 生成 <code>流程1.组合模块1</code>、10:18:47 生成 <code>流程1.图像源1</code>，日志 <code>工具箱拖入创建</code>，无空引用</td></tr>
+<tr><td>批 3</td><td>#4 参数默认值归位</td><td>同一份默认值两个地方写，需要确认是否分叉</td><td>阅读写入点 + 构建；不要求改代码</td><td class="ok">已完成（判定保留）：两处写同一本字典，<code>TryAdd</code> 不覆盖，不是双真源，无需归位</td></tr>
+<tr><td>批 4</td><td>#7 #8 静态存储合并评估</td><td>先列读写点，避免把两个状态合成一个错源</td><td>每类状态只有一个容器；动态参数对话框、组/流程 IO 页正常</td><td class="ok">已完成（判定不合并）：<code>state-readwrite-map.tsv</code> 显示两者 key 空间与生命周期不同，读写点成对且不重叠</td></tr>
+<tr><td>批 5</td><td>#5 #6 文件格式过渡载体</td><td>受证据限制（SDK 载荷、绑定 404 字节布局）</td><td>取到证据后往返逐字节比对</td><td class="neutral">阻塞（证据）</td></tr>
+</table>
+
+<h3>本轮落地（2026-12-06）</h3>
+<table>
+<tr><th>改动</th><th>文件</th><th>验证</th></tr>
+<tr><td>删除模块执行历史（#2）</td><td><code>SevModule.cs</code>、<code>SevExecutionEngine.cs</code>、<code>SevExecutionRecord.cs</code>（删文件）、<code>ImageSourceModule.cs</code></td><td>Release 构建 0 错误；<code>grep ExecutionHistory|SevExecutionRecord</code> 无输出</td></tr>
+<tr><td>工具箱建模块改走平台（#3）</td><td><code>ISevModuleSet.cs</code>、<code>SevModuleSet.cs</code>、<code>ToolBoxItemData.cs</code></td><td>实机拖入组合与图像源成功，无空引用</td></tr>
+<tr><td>新增消费方矩阵与状态读写点清单脚本</td><td><code>utilities/ExportLedger/5_check_consumers.py</code>、<code>6_map_state.py</code></td><td>两脚本退出码 0；输出 TSV 已入库</td></tr>
+</table>
+
+<h2>四、未确认项（不当作结论）</h2>
+<table>
+<tr><th>项</th><th>现状</th><th>为什么不直接改</th></tr>
+<tr><td><code>SevSolution</code> 脏标志 / <code>AutoSaveSolState</code> 落本机配置</td><td><code>SevSolution.cs:384, 971</code>；<code>SevCorePlatformBackend.cs:2094</code></td><td>单进程下就是平台状态，没有第二份；需确认没有其他入口另存一份才能算「保留」</td></tr>
+<tr><td><code>NativeMethods.cs:1090</code> 等待时间参数</td><td>原厂服务端确认等待，单进程无意义</td><td>属参数语义说明，不是实现；不改</td></tr>
+<tr><td>组子模块成员关系 / 绑定载荷 / procedure-data 4 字节</td><td>证据缺口</td><td>缺原厂样本或字段布局，硬写就是猜</td></tr>
+</table>
+
+<h2>五、可复核命令（结论不是我说了算，命令跑出来才算）</h2>
+<p>下面每条都能在本仓直接跑，括号里是「认为它成立时应看到的输出」；结果与描述不一致，说明台账该改，不是代码该改。</p>
+<table>
+<tr><th>#</th><th>验证什么</th><th>命令</th><th>期望输出</th></tr>
+<tr><td>1</td><td>参数只有一个真源（引擎侧字典）</td>
+<td><code>grep -n "ParamValues =>" framework/SunEyeVision.Core/Sev.Core/SevModule.cs</code></td>
+<td>命中 <code>internal IDictionary&lt;string, string&gt; ParamValues =&gt; SevEngineWorld.Instance.Params(ID);</code>，说明客户端字典是引擎表的视图</td></tr>
+<tr><td>2</td><td>引擎参数表的读写方</td>
+<td><code>grep -rn "engineModule.Parameters\|engine.Parameters\|\.Params(" --include=*.cs framework/SunEyeVision.Core</code></td>
+<td>只有 <code>SevEngineWorld.Params</code> 的定义、后端写默认值、加载写参数，以及 <code>SevModule.ParamValues</code> 的委托；没有第二本参数字典</td></tr>
+<tr><td>3</td><td>执行历史已删除</td>
+<td><code>grep -rn "ExecutionHistory\|SevExecutionRecord" --include=*.cs --include=*.xaml .</code></td>
+<td>无输出</td></tr>
+<tr><td>4</td><td>工具箱建模块不再反射</td>
+<td><code>grep -n "AddModuleByName\|CreateCoreModule\|GetTypes()" controls/SunEyeVision.Controls.Data/SevControls.Data/ToolBoxItemData.cs</code></td>
+<td>只有 <code>AddModuleByName</code> 调用与 <code>{Info}Cs.dll</code> 存在时的原厂 <code>GetTypes()</code>；无 <code>CreateCoreModule</code></td></tr>
+<tr><td>5</td><td>绑定仍用中间条目</td>
+<td><code>grep -n "ModuleBindings" framework/SunEyeVision.Core/Sev.Core/SevSolutionPackageCodec.cs</code></td>
+<td>4 处：常量定义、读、写、注释</td></tr>
+<tr><td>6</td><td>默认值两个写入点写同一字典</td>
+<td><code>grep -rn "GetDefaultParams\|ApplyDefaultParams" --include=*.cs framework/SunEyeVision.Core</code></td>
+<td>声明解析定义、后端写入（<code>engineModule.Parameters</code>）、客户端 <code>ApplyDefaultParams</code>（<code>ParamValues</code>）；三者指向同一本字典</td></tr>
+<tr><td>7</td><td>静态状态无重叠</td>
+<td><code>python utilities/ExportLedger/6_map_state.py</code></td>
+<td>12 + 9 个成员，读写点成对出现在后端；引擎世界成员不在其中</td></tr>
+</table>
+
+<h2>六、怎么读这份台账</h2>
+<div class="box">
+<p>12 项现在的结论：<b>删除 1</b>（#2 执行历史，已删）、<b>替换 3</b>（#3 已完成；#5 #6 阻塞在证据）、<b>保留 8</b>（#1 误判已纠正、#4 同一字典、#7 #8 不合并、#9–#12 平台实现或架构边界）。</p>
+<p>「保留」不是没处理，而是判过之后决定不动，并且每条都写了「为什么不是重复」。其中 #1 是本轮最值得记住的一条：只看调用名（<code>SetParameter/GetParameter</code> 无调用者）会误判成死表，实际它通过属性委托被全仓使用——所以判据必须以「属性/访问器」为单位，不能只看方法名。</p>
+<p>每完成一批，更新第三节「状态」和顶部卡片；状态与代码不一致就视为台账失效，先改台账再继续。</p>
+</div>
+</body></html>

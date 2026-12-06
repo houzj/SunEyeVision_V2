@@ -52,6 +52,13 @@ namespace SunEyeVision.Controls.Wpf;
 /// </summary>
 public partial class ModuleResultView : System.Windows.Controls.UserControl, INotifyPropertyChanged, IModuleResultView, IOutResultView, IComponentConnector
 {
+	/// <summary>
+	/// 图像源模块的本方模块名。产品采用中性命名（原厂为 <c>ImageSourceModule</c>），
+	/// 平台侧按 <see cref="SevModule.StrModuleName"/> 匹配模块链，这里必须用本方名；
+	/// 写原厂名会让"执行前清空上一帧/下一帧图像"静默失效（连续运行时复用旧图）。
+	/// </summary>
+	private const string ImageSourceModuleName = "ImageSource";
+
 	public struct Roi
 	{
 		public bool bIsUsed;
@@ -662,9 +669,6 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 					ExecuteCount = e2.ExecuteCount;
 				}
 				UpdateRender(e2.ExecuteCount);
-				// 执行结束刷新「历史结果」表：原厂由服务端回传的历史驱动，
-				// 本产品改由模块自身记录（RefreshRecordResult 内部回退到 ExecutionHistory）。
-				m_CurrentInfo?.RefreshRecordResult();
 			}
 			else if (iMVS_MODULE_WORK_STAUS.nWorkStatus == 1)
 			{
@@ -1958,7 +1962,9 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Error);
 			return;
 		}
-		foreach (SevModule item in GetImageSourceModules(sevProcedure))
+		List<SevModule> list = new List<SevModule>();
+		sevProcedure.GetAllModuleByType(list, ImageSourceModuleName, isCurrentLevel: true);
+		foreach (SevModule item in list)
 		{
 			try
 			{
@@ -1997,7 +2003,9 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Error);
 			return;
 		}
-		foreach (SevModule item in GetImageSourceModules(sevProcedure))
+		List<SevModule> list = new List<SevModule>();
+		sevProcedure.GetAllModuleByType(list, ImageSourceModuleName, isCurrentLevel: true);
+		foreach (SevModule item in list)
 		{
 			try
 			{
@@ -2016,33 +2024,6 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 			string strMsg2 = sevProcedure.FullName + ":" + ErrorCodeInfo.GetErrorInfo(ex2.errorCode);
 			SevMessageBox.Show(strMsg2, MessageIcons.Error);
 		}
-	}
-
-	/// <summary>
-	/// 当前流程层的图像源模块清单（结果视图「上一张/下一张」按它下发 LastImage / NextImage）。
-	///
-	/// 原件按模块类型名取：<c>GetAllModuleByType(list, "ImageSourceModule", isCurrentLevel: true)</c>
-	/// （<c>decompiled/WpfControls/VMControls.WPF/ModuleResultView.xaml.cs:1959/2000</c>），因为原件图像源模块
-	/// 的类型名就叫 ImageSourceModule。我方图像源模块类型名是 ImageSource（模块包 ImageSource.xml 的
-	/// <c>Base/ModuleName</c>），按名比较取不到任何模块，按钮会变成只触发一次流程运行。
-	/// 这里改用原件自身在别处使用的接口判据
-	/// （<c>decompiled/XmlParser/.../VmModuleExtern.cs:2074</c>：<c>DepositModule is IImageSourceNode</c>），
-	/// 语义等价：当前层里所有图像源模块各写一次参数。
-	/// </summary>
-	private static List<SevModule> GetImageSourceModules(SevProcedure sevProcedure)
-	{
-		List<SevModule> modules = new List<SevModule>();
-		foreach (SevModule module in sevProcedure.Modules)
-		{
-			bool isImageSource = (module is ISubjectModel subjectModel)
-				? subjectModel.DepositModule is IImageSourceNode
-				: module is IImageSourceNode;
-			if (isImageSource)
-			{
-				modules.Add(module);
-			}
-		}
-		return modules;
 	}
 
 	private void m_ResultDataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -2267,47 +2248,6 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 			}
 			SetRoiVisible();
 			ImageChangedEvent?.Invoke(m_CurrentInfo.SelectedImage.DisplayValue);
-		}
-	}
-
-	/// <summary>
-	/// 设置roi的可见性
-	/// </summary>
-	/// <summary>
-	/// 打开参数页时确保显示的是“模块输入图像”。
-	/// 原厂依据：参数页在主界面 ModuleResultView 上画 ROI，而 IsCanDrawROI 要求
-	/// 显示图 FullName ∈ 模块 INPUT 端口的 RelateIO（ModuleDisplayDecorator.IsCanDrawROI）；
-	/// 单图模式下 OnRelatedIOChanged 也是把 SelectedImage 切到上游 IO（:498-521）。
-	/// 双图模式由 SelectedInputImage 负责，这里不动。
-	/// </summary>
-	public void EnsureInputImageSelected()
-	{
-		if (m_CurrentInfo == null || ModuleSource == null || IsShowDoubleImage)
-		{
-			return;
-		}
-		List<SevIO> inputs = ModuleSource.GetSevIOByType("Inputs", "IMAGE", "PIXELIMAGE") as List<SevIO>;
-		if (inputs == null || inputs.Count == 0)
-		{
-			return;
-		}
-		foreach (SevIO input in inputs)
-		{
-			SevIO relate = input?.RelateIO;
-			if (relate == null)
-			{
-				continue;
-			}
-			if (relate.Parent is SevIO { TypeName: "PIXELIMAGE" } pixel)
-			{
-				relate = pixel;
-			}
-			ImageViewItem item = m_CurrentInfo.ImageViewList.FirstOrDefault(p => p.DisplayValue == relate);
-			if (item != null)
-			{
-				m_CurrentInfo.SelectedImage = item;
-				return;
-			}
 		}
 	}
 

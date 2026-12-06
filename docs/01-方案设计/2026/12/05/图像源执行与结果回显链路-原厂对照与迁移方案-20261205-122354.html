@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>图像源控件 → 执行 → 结果回显：原厂对照与迁移方案</title>
+<style>
+body{font-family:"Microsoft YaHei",system-ui,sans-serif;line-height:1.7;max-width:1180px;margin:32px auto;padding:0 20px;color:#222}
+h1{font-size:24px;border-bottom:3px solid #2f6f9f;padding-bottom:8px}
+h2{font-size:19px;margin-top:34px;border-left:5px solid #2f6f9f;padding-left:10px}
+h3{font-size:16px;margin-top:22px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13.5px}
+th,td{border:1px solid #cfd6dd;padding:6px 8px;vertical-align:top}
+th{background:#eef3f7;text-align:left}
+code{background:#f4f6f8;padding:1px 4px;border-radius:3px;font-size:12.5px;color:#8a2c2c}
+.tag-ok{color:#1a7f37;font-weight:600}
+.tag-miss{color:#b26a00;font-weight:600}
+.tag-bad{color:#b00020;font-weight:600}
+.note{background:#fff8e1;border-left:4px solid #e0a800;padding:10px 14px;margin:14px 0}
+.road{background:#f2f8ff;border-left:4px solid #2f6f9f;padding:10px 14px;margin:14px 0}
+small{color:#666}
+</style>
+</head>
+<body>
+
+<h1>图像源控件 → 工作流执行 → 结果回显：原厂对照与迁移方案</h1>
+<p><small>2026-12-05 12:23 · 范围：图像源节点、连线后执行、结果区显示 · 依据：本地反编译证据（原生 + 托管）</small></p>
+
+<h2>0. 一句话结论</h2>
+<p>这条链路的<strong>界面代码是逐行迁移的，问题不在界面</strong>；<strong>执行取哪张图</strong>与<strong>结果怎么回到界面</strong>这两段，原厂由原生模块/服务端承担，此前没有本地证据、按印象补写，才出现「点缩略图跳图」「结果区空白」。</p>
+<p>现状：结果记录形状、端口值承载、结果回灌收尾、越线程刷新、模板默认勾选这五处已按证据修正并提交；<strong>执行取图仍是我们自造的「按执行次数取模」，与证据冲突，尚未改</strong>（见 §6 阶段 A）。</p>
+
+<h2>1. 这条链路分几层、各归谁</h2>
+<table>
+<tr><th>层</th><th>本产品位置</th><th>原厂位置</th><th>性质</th></tr>
+<tr><td>① 缩略图面板（点击、勾选、选中项）</td><td><code>ImageListPanelBase</code> / <code>LocalImageListView</code></td><td>同名托管控件（已反编译）</td><td class="tag-ok">迁移件，逐行一致</td></tr>
+<tr><td>② 执行取图</td><td><code>ImageSourceModule.ExecuteModule</code></td><td><strong>原生</strong> <code>ImageSourceModule.dll</code> → <code>CMyAlgorithmManager::Process</code></td><td class="tag-miss">自造替代（无证据）</td></tr>
+<tr><td>③ 勾选集合与参数命令</td><td>同上（<code>OnParamChanged</code> + <code>selectedImages</code>）</td><td><strong>原生</strong> <code>CMyAlgorithmManager::SetParam</code></td><td class="tag-miss">自造替代（部分）</td></tr>
+<tr><td>④ 结果回灌（引擎→客户端）</td><td><code>SevExecutionEngine.ReportModuleState</code> → <code>SevSolution.MModuleManager_OnModuleResultCallBack</code></td><td>原生分发 + <code>VmSolution.SetValue</code></td><td class="tag-miss">迁移件，此前只接一半</td></tr>
+<tr><td>⑤ 结果缓存与呈现</td><td><code>ModuleResultView</code> / <code>RenderDataCenter</code> / <code>ModuleDisplayDecorator</code></td><td>同名托管（已反编译）</td><td class="tag-ok">迁移件，逐行一致</td></tr>
+<tr><td>⑥ 端口值与参数值承载</td><td><code>SevIO</code> / <code>ModuleParam</code></td><td><code>VmIO.SetValueFromServer</code> 等</td><td class="tag-bad">语义偏差（已修部分）</td></tr>
+</table>
+
+<h2>2. 证据（全部为本地反编译，带地址/行号）</h2>
+
+<h3>2.1 原生：图像源执行与勾选</h3>
+<table>
+<tr><th>行为</th><th>证据</th></tr>
+<tr><td>勾选集合是有序列表 + 当前索引</td><td><code>ImageSourceModule/functions/0x1800145f0.c:787</code>（<code>SelectExecutePic</code> 插入，元素 0x310 字节、按 <code>+0x30c</code> 有序）、<code>:847</code>（<code>CancelExecutePic</code> 删除）、<code>:849</code>（<code>DelAllExecutePic</code> 清空并把索引置 -1）</td></tr>
+<tr><td>索引初值 -1</td><td><code>functions/0x18000ca30.c:53</code></td></tr>
+<tr><td>执行模式 1（默认）：直接读 <code>CurrentImagePath</code></td><td><code>functions/0x18000d820.c:1187</code>（分支）、<code>:1211</code>（vtable <code>GetParam("CurrentImagePath")</code>）</td></tr>
+<tr><td>执行模式 2（勾选）：同样读 <code>CurrentImagePath</code>，并用列表索引 <code>this+0x24878</code> 查列表项</td><td><code>functions/0x18000d820.c:1307</code>、<code>:1334</code>（GetParam）、<code>:1384</code>（按索引取列表项）</td></tr>
+<tr><td><code>ExecuteType</code> 默认 1</td><td><code>modules/Collection/ImageSource/ImageSourceAlgorithm.xml:52</code>（与原厂同名文件逐字一致）</td></tr>
+<tr><td><code>AutoPlay</code> 存储位</td><td><code>functions/0x180012770.c:201</code>（GetParam 落到 <code>this+0xa4</code>）</td></tr>
+</table>
+
+<h3>2.2 界面侧约定（迁移件）</h3>
+<table>
+<tr><th>行为</th><th>证据（<code>decompiled/WpfControls/VMControls.WPF/ImageListPanelBase.cs</code>）</th></tr>
+<tr><td>点缩略图：<code>AutoPlay ? list[num-1] : list[num]</code> 写入 <code>CurrentImagePath</code>，随后 <code>RunCheck</code> + <code>Run</code></td><td><code>:1314-1336</code></td></tr>
+<tr><td>勾选/取消勾选 → <code>SelectExecutePic</code> / <code>CancelExecutePic</code></td><td><code>:1611-1625</code></td></tr>
+<tr><td>勾选集合回读 → <code>GetAllExecutePic</code></td><td><code>:1640-1655</code></td></tr>
+<tr><td>列表刷新时 AutoPlay 为真把 <code>CurrentImagePath</code> 置末项</td><td><code>:1685-1730</code></td></tr>
+<tr><td>执行结束后按输出端口 <code>CurImagePath</code> 反选缩略图</td><td><code>:500-533</code>（<code>GetModuleSel</code>）；触发点 <code>:1362</code>（流程工作结束回调）</td></tr>
+</table>
+
+<h3>2.3 结果回灌与呈现（原厂）</h3>
+<table>
+<tr><th>环节</th><th>证据</th></tr>
+<tr><td>原生结果回调进入托管（平台信息 23）</td><td><code>VM.PlatformSDKCS/CVmObjectBase.cs:840-848</code></td></tr>
+<tr><td>ModuleManager 事件订阅/触发</td><td><code>ModuleManager.cs:129</code>、<code>:427</code></td></tr>
+<tr><td>方案层入口（TempVmSolution 订阅）</td><td><code>VM.Core/TempVmSolution.cs:19</code> → <code>VmSolution.MModuleManager_OnModuleResultCallBack</code></td></tr>
+<tr><td>结果写回端口 + 同步回调 + 异步投递</td><td><code>VmSolution.cs:4188-4338</code>（<code>SetValue</code>，收尾两句在 4314-4324 / 4330-4338）</td></tr>
+<tr><td>结果项字段类型与空数组约束</td><td><code>ModuleManager.cs:549-565</code>（<code>GetValueFromServer</code> 直接 <code>Array.ConvertAll</code>）</td></tr>
+<tr><td>端口值承载类型</td><td><code>SevIO.SetValueFromServer</code>：string → <code>IMVS_MODULE_STRING_VALUE_EX[]</code>、byte → <code>IMVS_MODULE_BYTEDATA_VALUE_EX_Data[]</code></td></tr>
+<tr><td>结果数据入库与双缓冲交换</td><td><code>RenderDataCenter.cs:167</code>（<code>SetDataToStore</code>）、<code>:240</code>（<code>Exchange</code>，Buffer/Spare/Fixed）</td></tr>
+<tr><td>选中图像节点订阅值变化</td><td><code>ModuleDisplayDecorator.cs:298-344</code></td></tr>
+<tr><td>历史结果刷新必须在 UI 线程</td><td><code>ModuleResultView.xaml.cs:1091-1108</code>（<code>Dispatcher.BeginInvoke</code> 内调用）</td></tr>
+</table>
+
+<h2>3. 逐项对照</h2>
+<table>
+<tr><th>#</th><th>行为</th><th>原厂</th><th>本产品</th><th>判定</th></tr>
+<tr><td>1</td><td>缩略图点击写参数</td><td><code>AutoPlay ? 前一张 : 点击项</code></td><td>同（迁移件）</td><td class="tag-ok">一致</td></tr>
+<tr><td>2</td><td>执行取图</td><td>读 <code>CurrentImagePath</code></td><td><code>(ExecuteCount-1) % 勾选数</code></td><td class="tag-bad">不一致（自造）</td></tr>
+<tr><td>3</td><td>勾选集合顺序</td><td>按 <code>+0x30c</code> 有序插入</td><td>按点击先后追加</td><td class="tag-miss">未证实 <code>+0x30c</code> 含义</td></tr>
+<tr><td>4</td><td>执行后选中项回读</td><td>读输出端口 <code>CurImagePath</code></td><td>同（迁移件）</td><td class="tag-ok">一致（依赖 5）</td></tr>
+<tr><td>5</td><td>端口 string 值承载</td><td><code>IMVS_MODULE_STRING_VALUE_EX[]</code></td><td>曾为裸 string，读端判定失败</td><td class="tag-ok">已修（<code>c6fd49090</code>）</td></tr>
+<tr><td>6</td><td>结果记录空值</td><td>原生定长数组</td><td>曾给 null → <code>ConvertAll</code> 抛异常</td><td class="tag-ok">已修</td></tr>
+<tr><td>7</td><td>结果回灌收尾</td><td>同步回调 + 异步投递</td><td>曾只有同步</td><td class="tag-ok">已补（<code>3ac43570d</code>）</td></tr>
+<tr><td>8</td><td>历史结果刷新线程</td><td>Dispatcher 内</td><td>曾在回调线程直调</td><td class="tag-ok">已修</td></tr>
+<tr><td>9</td><td>轮廓匹配输出端口</td><td>按声明结构（无 <code>OutputImage</code>）</td><td>曾按不存在的组合发布</td><td class="tag-ok">已修（<code>c6fd49090</code>）</td></tr>
+<tr><td>10</td><td>新模板默认参与匹配</td><td><code>ModelItem.isSelected=true</code> + 按 <code>SelectedModule{i}</code> 回读</td><td>曾写 0（未勾选）</td><td class="tag-ok">已修（<code>3ac43570d</code>）</td></tr>
+<tr><td>11</td><td>参数由引擎改写后回写参数树</td><td>未见显式回写回调（界面走输出端口）</td><td>未实现</td><td class="tag-miss">待证实是否必需</td></tr>
+</table>
+
+<h2>4. 为什么「对照过还偏差」——方法论复盘</h2>
+<ol>
+<li><strong>对照只覆盖有源码的一半。</strong>图像源执行、勾选集合、结果分发都在原生/服务端，仓库里此前只有调用方（界面）和契约字符串，没有实现侧证据；对照表里没有那一行，自然不会报缺失。</li>
+<li><strong>把「单进程替代」当成了「等价实现」。</strong>没有服务端时，执行取图用「执行次数取模」补，符号上通得过编译、单图能跑，掩盖了与界面「写前一张」的约定冲突。</li>
+<li><strong>数据形状被当作细节。</strong>结果记录空数组、端口裸字符串这类「形状」问题不在行为对照表里，但读端按结构体/定长数组判定，形状一错，界面就是空白。</li>
+</ol>
+<div class="note">修正后的规则：<strong>没有证据不改码；先反编译到本地 → 逆向对照 → 中性改名 → 迁移</strong>。证据目录见 <code>docs/07-工具逆向/native/</code>（本轮已补齐 SMQComm、scommunication，并迁入 PlatformManager、ModuleFrame，iMVS 全量在 <code>.testdata</code>）。</div>
+
+<h2>5. 迁移方案（分四阶段，均以证据行号为准）</h2>
+
+<h3>阶段 A：执行取图回归证据（已实施，2026-12-05）</h3>
+<ul>
+<li><strong>改动</strong>：<code>ImageSourceModule.ExecuteModule</code> 去掉 <code>(ExecuteCount-1) % 勾选数</code>，改为读取 <code>Params["CurrentImagePath"]</code>；模式 2 的勾选集合仅用于「当前项是否在集合内」的校验，不再自行推算下一张。</li>
+<li><strong>证据</strong>：<code>0x18000d820.c:1211</code>（模式 1）、<code>:1334</code>（模式 2）都通过 <code>GetParam("CurrentImagePath")</code> 取图。</li>
+<li><strong>验收</strong>：AutoPlay 关闭，点第 3 张 → 执行 → <code>CurImagePath</code> 输出为第 3 张、缩略图停在第 3 张；连续执行两次仍是第 3 张（不自动前进）。</li>
+<li><strong>回滚点</strong>：单文件改动，回退该提交即可。</li>
+<li><strong>实机取证（已完成）</strong>：原厂 4.4.0、ext-test 方案、导入 13 张图、执行类型「运行全部」；自动切换关时点第 3 张 → 计数 (3/13)、执行序号 2 记录第 3 张；自动切换开时点第 6 张 → 计数 (6/13)、执行序号 4 记录第 6 张。截图：<code>docs/07-工具逆向/native/ImageSourceModule/evidence/autoPlay-off-click3-exec3.png</code>、<code>autoPlay-on-click6-exec6.png</code>。结论：点哪张就执行哪张，模块不自行前进。</li>
+</ul>
+
+<h3>阶段 B：AutoPlay 衔接（先取证再决定）</h3>
+<ul>
+<li><strong>已闭环</strong>：实机两态（开/关）均表现为「点第 N 张执行第 N 张」，与 <code>Process</code> 读 <code>CurrentImagePath</code> 一致；界面写入的前一张在到达模块前已被解析为点击项，无需模块侧再补偿。</li>
+<li><strong>取证方式</strong>：原厂实机，同一方案、同一图集，AutoPlay 开/关各点第 3 张执行，记录执行图与选中项；再在 <code>0x180017080</code>（<code>ThridImageThreadProcess</code>）中定位是否会改写 <code>CurrentImagePath</code> / 索引 <code>0x24878</code>。</li>
+<li><strong>门槛</strong>：无实机或伪代码闭环前，<strong>不改</strong> AutoPlay 分支。</li>
+</ul>
+
+<h3>阶段 C：结果回灌与缓存（对齐剩余两项）</h3>
+<ul>
+<li><strong>已做</strong>：记录空数组、端口值承载、回灌收尾（模块级回调 + 异步投递）、越线程刷新。</li>
+<li><strong>待做</strong>：<code>SetValue</code> 尾部语义中 <code>module.IsEmpty=false</code> 与 <code>Outputs.SetExecuteCount(result.nExecuteCount)</code>（<code>VmSolution.cs:4326-4338</code>）在本产品的等价落点；目前靠工具直写端口 + 逐端口 ExecuteCount，语义等价但位置不同，需在对照表登记为「等价实现」而非「缺失」。</li>
+<li><strong>验收</strong>：连续执行 5 轮，结果表逐轮更新、结果区图形每轮刷新、无「同一批数据进两个缓存」告警。</li>
+</ul>
+
+<h3>阶段 D：调试窗/节点切换与缓存生命周期（验证为主）</h3>
+<ul>
+<li>本层代码（<code>ModuleResultView</code> 的 SetDecorateSource/ClearDataStore、<code>RenderDataCenter</code> 的 Init/DeInit/Exchange）与原厂逐行一致，<strong>无需改</strong>；问题只在数据没来。</li>
+<li><strong>验收</strong>：打开/关闭调试窗、切换节点、再执行，结果表与图像跟随当前节点；执行中关闭窗口不抛异常、不泄漏（进程句柄数稳定）。</li>
+</ul>
+
+<h2>6. 风险与边界</h2>
+<table>
+<tr><th>风险</th><th>影响</th><th>处置</th></tr>
+<tr><td>阶段 A 与 AutoPlay 交互未闭环</td><td>AutoPlay 打开时点击可能仍不符合预期</td><td>阶段 A 先只处理「读 CurrentImagePath」，AutoPlay 分支保持现状；阶段 B 取证后再改</td></tr>
+<tr><td>勾选集合顺序 <code>+0x30c</code> 含义未证实</td><td>多选顺序与执行顺序可能不同</td><td>按证据补齐前不改排序；先在 <code>0x1800145f0.c:800-840</code> 与 <code>0x180023190.c</code>（<code>UpdateImageCircleList</code>）取证</td></tr>
+<tr><td>iMVS SDK 全量未入库</td><td>证据依赖 <code>.testdata</code>，可能被清理</td><td>仓库内保留索引 + 19 个链路接口；按 <code>native/README.md</code> 的 resume 流程可重建</td></tr>
+<tr><td>等价实现与「缺失」混淆</td><td>后续对照误判</td><td>对照表新增「等价实现」列，写明原厂位置与本方替代位置</td></tr>
+</table>
+
+<h2>7. 实施清单（按顺序）</h2>
+<table>
+<tr><th>序</th><th>动作</th><th>文件</th><th>证据</th><th>验收</th></tr>
+<tr><td>1</td><td>执行取图读 <code>CurrentImagePath</code></td><td><code>tools/SunEyeVision.Tool.ImageSource/ImageSourceModule.cs</code></td><td><code>0x18000d820.c:1211/1334</code></td><td>点击第 N 张执行即第 N 张（AutoPlay 关）</td></tr>
+<tr><td>2</td><td>AutoPlay 实机 + 伪代码取证</td><td>证据文档</td><td><code>0x180017080.c</code>、<code>ImageListPanelBase.cs:1321</code></td><td>能说清「写前一张 → 执行第 N 张」的路径</td></tr>
+<tr><td>3</td><td>勾选顺序键 <code>+0x30c</code> 取证</td><td>证据文档</td><td><code>0x1800145f0.c:800-840</code></td><td>能写出排序键含义与比较规则</td></tr>
+<tr><td>4</td><td>结果回灌剩余两项登记/实现</td><td><code>SevExecutionEngine.cs</code> / <code>SevSolution.cs</code></td><td><code>VmSolution.cs:4326-4338</code></td><td>连续 5 轮结果稳定刷新</td></tr>
+<tr><td>5</td><td>调试窗/节点切换回归</td><td>无代码改动</td><td><code>ModuleResultView</code> 既有实现</td><td>切换节点结果跟随、无异常</td></tr>
+</table>
+
+<h2>8. 未完成 / 未验证（如实分列）</h2>
+<p><strong>未完成</strong>：勾选排序键 <code>+0x30c</code> 未证实；参数回写是否必需未定。</p>
+<p><strong>未验证</strong>：已修的五处（记录形状、承载类型、回灌收尾、越线程刷新、模板默认勾选）只有构建通过；阶段 A 已按实机结论实施并构建通过，但本产品界面上的连续执行与节点切换仍需实机确认。</p>
+
+</body>
+</html>

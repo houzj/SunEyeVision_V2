@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace SunEyeVision.ExternalCall.Common;
 
@@ -367,5 +368,113 @@ public static class ExternalCallHelper
 			}
 		}
 		return (T)obj2;
+	}
+
+	/// <summary>
+	/// 共享内存读写的固定头部偏移（原厂 <c>iMVS_6000PlatformSDKCS.ExternalCallHelper.imageBufferOffset = 152</c>）。
+	/// 数据区从该偏移开始，长度区在前 4 字节。
+	/// </summary>
+	public static uint imageBufferOffset = 152u;
+
+	/// <summary>原厂共享内存块打开权限：FileMapRead。</summary>
+	private const int FILE_MAP_READ = 4;
+
+	/// <summary>
+	/// 从命名共享内存读取数据长度与数据体（原厂 <c>ReadDataLenFromMemory</c>）。
+	/// <paramref name="fileName"/> 是共享内存名（UTF-8 字节，尾部补零），
+	/// <paramref name="pBuffer"/> 为调用方提供的读取缓冲。
+	/// </summary>
+	public static object ReadDataLenFromMemory(uint imageDataSize, Type type, byte[] fileName, byte[] pBuffer)
+	{
+		uint size = imageDataSize + imageBufferOffset;
+		IntPtr mapping = IntPtr.Zero;
+		IntPtr view = IntPtr.Zero;
+		string name = Encoding.UTF8.GetString(fileName).TrimEnd(default(char));
+		mapping = OpenFileMapping(FILE_MAP_READ, false, name);
+		if (mapping == IntPtr.Zero)
+		{
+			return null;
+		}
+		view = MapViewOfFile(mapping, FILE_MAP_READ, 0, 0, new IntPtr(size));
+		if (view == IntPtr.Zero)
+		{
+			CloseHandle(mapping);
+			return null;
+		}
+		Marshal.Copy(view, pBuffer, 0, (int)imageDataSize);
+		UnmapViewOfFile(view);
+		CloseHandle(mapping);
+		return pBuffer;
+	}
+
+	/// <summary>
+	/// 从命名共享内存按起始偏移读取数据体（原厂 <c>ReadDataFromMemory</c>）。
+	/// </summary>
+	public static object ReadDataFromMemory(uint imageDataSize, Type type, byte[] fileName, byte[] pBuffer, int startOffset)
+	{
+		uint size = imageDataSize + imageBufferOffset - (uint)startOffset;
+		IntPtr mapping = IntPtr.Zero;
+		IntPtr view = IntPtr.Zero;
+		string name = Encoding.UTF8.GetString(fileName).TrimEnd(default(char));
+		mapping = OpenFileMapping(FILE_MAP_READ, false, name);
+		if (mapping == IntPtr.Zero)
+		{
+			return null;
+		}
+		view = MapViewOfFile(mapping, FILE_MAP_READ, 0, 0, new IntPtr(size));
+		if (view == IntPtr.Zero)
+		{
+			CloseHandle(mapping);
+			return null;
+		}
+		IntPtr data = IntPtr.Size != 4
+			? new IntPtr(view.ToInt64() + startOffset)
+			: new IntPtr(view.ToInt32() + startOffset);
+		Marshal.Copy(data, pBuffer, 0, (int)imageDataSize);
+		UnmapViewOfFile(view);
+		CloseHandle(mapping);
+		return pBuffer;
+	}
+
+	/// <summary>打开命名文件映射（原厂 <c>ExternalCallHelper.OpenFileMapping</c>）。</summary>
+	public static IntPtr OpenFileMapping(int desiredAccess, bool inheritHandle, string name)
+	{
+		return MemoryMappedNative.OpenFileMapping(desiredAccess, inheritHandle, name);
+	}
+
+	/// <summary>映射文件视图（原厂 <c>ExternalCallHelper.MapViewOfFile</c>）。</summary>
+	public static IntPtr MapViewOfFile(IntPtr mapping, int desiredAccess, int offsetHigh, int offsetLow, IntPtr bytesToMap)
+	{
+		return MemoryMappedNative.MapViewOfFile(mapping, desiredAccess, offsetHigh, offsetLow, bytesToMap);
+	}
+
+	/// <summary>解除映射（原厂 <c>ExternalCallHelper.UnmapViewOfFile</c>）。</summary>
+	public static bool UnmapViewOfFile(IntPtr baseAddress)
+	{
+		return MemoryMappedNative.UnmapViewOfFile(baseAddress);
+	}
+
+	/// <summary>关闭句柄（原厂 <c>ExternalCallHelper.CloseHandle</c>）。</summary>
+	public static bool CloseHandle(IntPtr handle)
+	{
+		return MemoryMappedNative.CloseHandle(handle);
+	}
+
+	/// <summary>共享内存映射所需的 kernel32 入口（与 <c>MemoryNativeMethods</c> 分工：本类只服务 PF 共享内存读取）。</summary>
+	private static class MemoryMappedNative
+	{
+		[DllImport("kernel32", CharSet = CharSet.Unicode, SetLastError = true)]
+		internal static extern IntPtr OpenFileMapping(int desiredAccess, bool inheritHandle, string name);
+
+		[DllImport("kernel32", SetLastError = true)]
+		internal static extern IntPtr MapViewOfFile(IntPtr mapping, int desiredAccess, int offsetHigh, int offsetLow, IntPtr bytesToMap);
+
+		[DllImport("kernel32", SetLastError = true)]
+		[return: MarshalAs(UnmanagedType.Bool)]
+		internal static extern bool UnmapViewOfFile(IntPtr baseAddress);
+
+		[DllImport("kernel32", SetLastError = true)]
+		[return: MarshalAs(UnmanagedType.Bool)]
+		internal static extern bool CloseHandle(IntPtr handle);
 	}
 }

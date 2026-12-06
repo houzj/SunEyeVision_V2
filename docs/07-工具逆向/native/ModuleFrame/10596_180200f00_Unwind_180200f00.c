@@ -1,0 +1,8 @@
+
+void Unwind_180200f00(undefined8 param_1,longlong param_2)
+
+{
+  operator_delete(*(void **)(param_2 + 0x40));
+  return;
+}
+

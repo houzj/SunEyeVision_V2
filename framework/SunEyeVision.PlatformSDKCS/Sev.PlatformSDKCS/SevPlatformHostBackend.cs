@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 
 namespace SunEyeVision.PlatformSDKCS;
 
@@ -21,6 +22,12 @@ public sealed class SevModuleIoPort
 
 	/// <summary>是否为组合端口（原厂 nDataType=2；叶子端口为 1）。</summary>
 	public bool IsCombination { get; set; }
+
+	/// <summary>是否必填（原厂声明里的 <c>IsForce</c>）；必填端口没有来源时模块不就绪。</summary>
+	public bool IsForce { get; set; }
+
+	/// <summary>是否优先自动关联（原厂声明里的 <c>IsPrefer</c>）。</summary>
+	public bool IsPrefer { get; set; }
 
 	/// <summary>原厂 szExtraData 的 "键=值;键=值" 串，按 XML 属性原样写出。</summary>
 	public string ExtraData { get; set; }
@@ -111,6 +118,27 @@ public interface ISevPlatformHostBackend
 	bool SetModuleInputPixels(uint moduleId, string name, byte[] pixels);
 
 	/// <summary>
+	/// 用完整图像数据替换模块的第一个图像输入端口（原厂 <c>IMVS_PF_SetImageData</c> 的二进制分支）。
+	/// 与 <see cref="SetModuleInputPixels"/> 的区别：这里带宽高与像素格式，可以换一张尺寸不同的图。
+	/// <paramref name="protocolCode"/> 是端口协议码（17301505=Mono8、35127316=RGB），不是 PF 结构的 1/2。
+	/// </summary>
+	bool SetModuleInputImage(uint moduleId, int width, int height, uint protocolCode, byte[] pixels);
+
+	/// <summary>
+	/// 按图像文件替换模块的第一个图像输入端口（原厂 <c>IMVS_PF_SetImageData</c> 的路径分支）。
+	/// </summary>
+	bool SetModuleInputImageFromFile(uint moduleId, string path);
+
+	/// <summary>
+	/// 按全名取模块 ID（原厂 <c>IMVS_PF_GetModuleIDByFullName</c>）。
+	/// 全名口径为「流程显示名.模块显示名」（独立组取组名.模块名）。
+	/// </summary>
+	bool TryGetModuleIdByFullName(string fullName, bool independentGroup, out uint moduleId);
+
+	/// <summary>文件后缀校验开关（原厂 <c>IMVS_PF_SetFileSuffixVerify</c>）；开关随平台状态保留。</summary>
+	bool TrySetFileSuffixVerify(bool enable, out bool current);
+
+	/// <summary>
 	/// 取流程的直属模块 ID 列表（原厂 <c>IMVS_GetFirstLayerModuleConnect</c> /
 	/// <c>IMVS_GetFirstLayerModuleSubscribe</c> 的输入范围）。返回 null 表示没有该流程。
 	/// </summary>
@@ -130,6 +158,26 @@ public interface ISevPlatformHostBackend
 
 	/// <summary>写流程 NG 停止动作（原厂 <c>IMVS_SetProcRunParam</c>）。</summary>
 	bool TrySetProcStopOnNg(uint processId, uint stopAction);
+
+	/// <summary>
+	/// 流程是否在运行（删除流程/删除模块的忙碌判定）。
+	/// 原厂 <c>CTopoDataMgr::DeleteProcedure</c> 在结果分发未空闲时返回 <c>0xE0000300</c>
+	/// （docs/07-工具逆向/native/ModuleFrame/03015_180108fc0_FUN_180108fc0.c:316）。
+	/// </summary>
+	bool IsProcedureRunning(uint processId);
+
+	/// <summary>
+	/// 删除引擎侧节点（含子树、连线与订阅）。原厂服务端动作
+	/// <c>CTopoDataMgr::DeleteModule</c> / <c>DeleteProcedure</c> 的等价物；
+	/// 节点不存在时幂等返回（原厂 03024_18010ad10_FUN_18010ad10.c:61-69 只记日志）。
+	/// </summary>
+	void DeleteNode(uint moduleId);
+
+	/// <summary>
+	/// 取引擎侧节点名；节点不存在返回 false。
+	/// 原厂删除流程前先按 ID 判存在（03015_180108fc0_FUN_180108fc0.c:55-58 返回 <c>0xE0000316</c>）。
+	/// </summary>
+	bool TryGetNode(uint moduleId, out string nodeName);
 
 	/// <summary>
 	/// 取某对象的全部界面参数（原厂 <c>IMVS_GetUIParamValueByObject</c>）。
@@ -270,6 +318,15 @@ public interface ISevPlatformHostBackend
 	bool TryClearCustomOutputs(uint processId);
 
 	/// <summary>
+	/// 分页读流程的自定义输出订阅（原厂 <c>IMVS_GetCustomOutputSubscribeInfo</c>）。
+	/// <paramref name="index"/> 是条数偏移（客户端按上页 nOutputNum 累加，单页最多 10 项）；
+	/// <paramref name="totalNum"/> 是该流程全部订阅条数。
+	/// 返回 false 表示对象图里没有该流程。
+	/// </summary>
+	bool TryGetCustomOutputSubscriptions(uint processId, int index, int requestNum,
+		out IList<ImvsSdkDefine.IMVS_CUSTOM_SUBSCRIBE_VALUE> items, out int totalNum);
+
+	/// <summary>
 	/// 登记/撤销结果订阅（原厂 <c>IMVS_SubscribeResultEx</c> / <c>IMVS_UnSubscribeResultEx</c>）。
 	/// 订阅表由平台服务端维护并在服务端对象图上建立端口关联；客户端不留本地副本。
 	/// </summary>
@@ -341,6 +398,40 @@ public interface ISevPlatformHostBackend
 
 	/// <summary>写模块二进制参数；返回 false 表示对象图里没有该模块。</summary>
 	bool SetBinaryParam(uint moduleId, string key, byte[] value);
+
+	/// <summary>
+	/// 取模块全部运行参数（名称 + 字符串值），原厂 <c>IMVS_GetParamList</c>：
+	/// 服务端参数表就是「由 <c>IMVS_SetParamValue</c> 写入过的键值」，本方对应引擎参数表。
+	/// 返回 false 表示对象图里没有该模块。
+	/// </summary>
+	bool TryGetModuleParams(uint moduleId, out IList<KeyValuePair<string, string>> parameters);
+
+	/// <summary>
+	/// 清空模块历史结果（原厂 <c>CModuleRstCache::ClearModuleHistoryResult</c>）；
+	/// 原厂对不存在的模块返回 <c>0xE0000007</c>，故这里以模块存在性判定。
+	/// </summary>
+	bool TryClearModuleResults(uint moduleId);
+
+	/// <summary>
+	/// 取模块最近一次上报的运行状态（原厂 <c>IMVS_QueryModuleRunningState</c>）：原厂由服务端返回
+	/// 已上报的状态，本方等价物是模块上留存的 <c>IsRunOK</c> 与三段耗时（<c>SetModuleState</c> 写入）。
+	/// 结果与 <paramref name="moduleIds"/> <b>逐项一一对应</b>（客户端按下标回填状态）。
+	/// </summary>
+	bool TryGetModuleRunningStates(uint[] moduleIds, out IList<ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO> states);
+
+	/// <summary>
+	/// 关闭方案时丢弃引擎侧方案对象图（原厂 <c>IMVS_CloseSolution</c> 让服务端清空方案）。
+	/// 本方等价物 = 清空引擎世界节点/连线，并释放结果缓存与图像共享内存槽；
+	/// 客户端对象图由 <c>SevSolution</c> 自身重建，不在本方法职责内。
+	/// </summary>
+	bool TryCloseSolution();
+
+	/// <summary>
+	/// 设置某模块的图像结果缓冲槽数（原厂 <c>IMVS_PF_SetImageBufferNodeNum</c>，
+	/// 配置项 <c>BufferNodeNum</c> 默认 2）。槽位按执行号取模轮转，决定历史结果能保留几轮图像。
+	/// 返回 false 表示模块不存在或槽数无效（0）。
+	/// </summary>
+	bool TrySetImageBufferNodeCount(uint moduleId, uint nodeCount);
 
 	/// <summary>执行整个流程（原厂由服务端调度各模块 Process）；返回 false 表示对象图里没有该流程。</summary>
 	bool TryExecuteProcedure(uint processId, out bool isNormal, out uint executeCount);
@@ -428,6 +519,57 @@ public interface ISevPlatformHostBackend
 	/// <summary>设置上报白名单：只有列表内的模块上报（原厂 IMVS_SetReportModuleResult）。</summary>
 	bool SetReportModuleWhitelist(uint[] moduleIds);
 
+	/// <summary>
+	/// 查询某模块当前是否上报结果（原厂 <c>IMVS_PF_GetCallBackModuResStatus</c> 的
+	/// <c>nCallBackFlag</c> 出参；服务端由 <c>SM_GetModuleState</c> 命令 1039 回答，
+	/// <c>05859_1806780b0:130-145</c>）。与 <see cref="SetReportModuleResult"/> 是同一份开关的读写两面。
+	/// </summary>
+	bool IsReportModuleResultEnabled(uint moduleId);
+
+	/// <summary>
+	/// 脚本上报数据（原厂 <c>IMVS_ReportData</c>）：脚本把数据交给平台，
+	/// 由平台再走脚本上报回调（<c>OnGlobalScriptReportCallBack</c>）。
+	/// </summary>
+	bool TryReportGlobalScriptData(ImvsSdkDefine.IMVS_GLOBALSCRIPT_REPORTDATA_INFO info);
+
+	/// <summary>启动脚本引擎（原厂 IMVS_StartGlobalScript）。</summary>
+	bool TryStartGlobalScript(IntPtr sdkHandle);
+
+	/// <summary>打开脚本界面（原厂 IMVS_OpenGlobalScriptInteface）。</summary>
+	bool TryOpenGlobalScript();
+
+	/// <summary>脚本执行一次（原厂 IMVS_ExecuteOnce4GlobalScript）。</summary>
+	bool TryRunGlobalScriptOnce();
+
+	/// <summary>脚本连续执行（原厂 IMVS_ContinousRunStart4GlobalScript）。</summary>
+	bool TryStartGlobalScriptContinuous();
+
+	/// <summary>停止脚本（原厂 IMVS_StopExecute4GlobalScript）。</summary>
+	bool TryStopGlobalScript();
+
+	/// <summary>下发脚本参数（原厂 IMVS_SetParamValue4GlobalScript）。</summary>
+	bool TrySetGlobalScriptParam(string data);
+
+	/// <summary>读取脚本参数（原厂 IMVS_GetParamValue4GlobalScript）。</summary>
+	bool TryGetGlobalScriptParam(string request, out string response);
+
+	/// <summary>脚本随方案加载（原厂 LoadSolution 命令）。</summary>
+	bool TryLoadGlobalScriptSolution(string filePath);
+
+	/// <summary>脚本随方案保存（原厂 SaveSolution 命令）。</summary>
+	bool TrySaveGlobalScriptSolution(out string filePath);
+
+	/// <summary>
+	/// 工具模型/模板导入（原厂 <c>IMVS_ImportModuleData</c>）：框架把数据交给模块的 ImportModelData。
+	/// 模块未实现该钩子时返回 false（工具层缺口，不伪造成功）。
+	/// </summary>
+	bool TryImportModuleData(uint moduleId, uint dataType, IList<byte[]> items);
+
+	/// <summary>
+	/// 填充全部全局模块（原厂 <c>IMVS_GetAllGlobalModule</c>）：对象图里 <c>IsGlobalModu</c> 为真的模块。
+	/// </summary>
+	bool TryFillGlobalModuleList(IntPtr buffer);
+
 	/// <summary>保存方案到指定路径（原厂由服务端写私有格式，本产品写 ZIP+JSON 容器）。</summary>
 	bool TrySaveSolution(string path, string password);
 
@@ -459,15 +601,25 @@ public interface ISevPlatformHostBackend
 	bool TrySetMaxModuleNum(uint maxModuleNum);
 }
 
-/// <summary>后端注册点。由 Core 在类型初始化时设置。</summary>
+/// <summary>
+/// 引擎装配点。唯一入口，对应原厂 <c>CServerManager::SM_SP_LoadLib</c>：
+/// 原生 SDK 初始化时按名装载 <c>&lt;SDK目录&gt;\..\..\Server\PlatformManager.dll</c>，
+/// 再用 <c>GetProcAddress</c> 取 <c>PF_M_*</c> 入口；装载失败直接返回错误码，不换路径。
+/// 托管侧没有原生边界，按同样语义在本类型首次访问时按名装载引擎程序集，装载不到直接抛，
+/// 调用方不会看到「引擎未装配」这种可重试状态。
+/// </summary>
 public static class SevPlatformHostBackend
 {
-	private static ISevPlatformHostBackend _current;
+	private static readonly ISevPlatformHostBackend _engine = LoadEngine();
 
-	public static ISevPlatformHostBackend Current
+	/// <summary>已装配的引擎实例；进程内唯一，无外部注入入口。</summary>
+	public static ISevPlatformHostBackend Engine => _engine;
+
+	private static ISevPlatformHostBackend LoadEngine()
 	{
-		get { return _current; }
-		set { _current = value; }
+		Assembly assembly = Assembly.Load("SunEyeVision.Core");
+		Type implementation = assembly.GetType("SunEyeVision.Core.SevCorePlatformBackend", throwOnError: true);
+		return (ISevPlatformHostBackend)Activator.CreateInstance(implementation);
 	}
 
 	/// <summary>

@@ -11241,9 +11241,16 @@
   <sys:String x:Key="Lang_ModeType">模式類型</sys:String>
   <sys:String x:Key="Lang_HighPrecisionMode">高精度模式</sys:String>
   <sys:String x:Key="Lang_FastMode">快速模式</sys:String>
-  <sys:String x:Key="MaskModelFlag">建模類型</sys:String>
-  <sys:String x:Key="全轮廓">原圖建模</sys:String>
-  <sys:String x:Key="外轮廓">掩膜圖建模</sys:String>
+  <sys:String x:Key="AngleStep">角度步長（度，0=自動）</sys:String>
+  <sys:String x:Key="ScaleXStep">X 縮放步長（%，0=自動）</sys:String>
+  <sys:String x:Key="ScaleYStep">Y 縮放步長（%，0=自動）</sys:String>
+  <sys:String x:Key="Optimization">模板優化</sys:String>
+  <sys:String x:Key="Optimization_Auto">自動</sys:String>
+  <sys:String x:Key="Optimization_None">無</sys:String>
+  <sys:String x:Key="Optimization_Low">點減少-低</sys:String>
+  <sys:String x:Key="Optimization_Medium">點減少-中</sys:String>
+  <sys:String x:Key="Optimization_High">點減少-高</sys:String>
+  <sys:String x:Key="MinContrast">最小對比度（0=自動）</sys:String>
   <sys:String x:Key="DataNum">數據個數</sys:String>
   <sys:String x:Key="Module Status:{0}Run Time{1}Data Num{2}">模塊狀態:{0},模塊運行時間:{1},數據個數:{2}</sys:String>
   <sys:String x:Key="MatchResult{ID}:CenterPoint({0},{1}) MatchPoint({2},{3}) Angle = {4} Scale = {5} ScaleX = {6} ScaleY = {7} Score = {8} MatchModelName = {9}">匹配結果{ID}:中心點({0},{1}) 匹配點({2},{3}) 角度 = {4} 尺度 = {5} 尺度X = {6} 尺度Y = {7} 分數 = {8} 模板名稱 = {9}</sys:String>
@@ -11712,4 +11719,7 @@
   <sys:String x:Key="Lang_模块帮助文档的地址不存在">模塊幫助文檔的地址不存在</sys:String>
   <sys:String x:Key="Lang_Controller_Parameter">控制器參數</sys:String>
   <sys:String x:Key="Lang_Controller_Protocol">控制器協議</sys:String>
+  <sys:String x:Key="SubPixel">亞像素精度</sys:String>
+  <sys:String x:Key="FindLevels">搜尋金字塔層數</sys:String>
+  <sys:String x:Key="Greediness">貪心度</sys:String>
 </ResourceDictionary>

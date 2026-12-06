@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>VM.ExtensionMethod</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net461</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="VMControls.RenderInterface" />
+    <Reference Include="VM.Core" />
+    <Reference Include="Apps.XmlParser" />
+    <Reference Include="VM.Xml" />
+    <Reference Include="VMControls.WPF" />
+    <Reference Include="VM.PlatformSDKCS" />
+    <Reference Include="VM.AppData">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\myLibs\VM.AppData.dll</HintPath>
+    </Reference>
+    <Reference Include="VMControls.Interface" />
+    <Reference Include="VM.Utility" />
+    <Reference Include="System.Core" />
+    <Reference Include="Apps.Localization" />
+    <Reference Include="Apps.Data" />
+    <Reference Include="Apps.ColorFun" />
+  </ItemGroup>
+</Project>

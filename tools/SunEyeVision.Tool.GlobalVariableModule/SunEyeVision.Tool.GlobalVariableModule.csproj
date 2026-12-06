@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  全局变量模块（原厂 Module(sp)\x64\Global\GlobalVariableModule）。
+    程序集名必须是 <模块名>Cs.dll：SevModuleSet.LoadModuleDLL 按 moduleName + "Cs.dll"
+    定位，命名不符会退化成 SevModule 基类空壳（IsGlobalModu=false，全局变量表就挂不上）。
+  来源：Applications\Module(sp)\x64\Global\GlobalVariableModule\GlobalVariableModuleCs.dll
+    反编译见 docs/07-工具逆向/decompiled/Managed/GlobalVariableModule.Project/
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>GlobalVariableModuleCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.GlobalVariableModule</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Global\GlobalVariableModule\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.XmlParser\SunEyeVision.XmlParser.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.PlatformSDKCS\SunEyeVision.PlatformSDKCS.csproj" />
+    <ProjectReference Include="..\..\controls\SunEyeVision.Controls.Interface\SunEyeVision.Controls.Interface.csproj" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>LoopTimeGap</Name>
+		<DefaultValue>0</DefaultValue>
+		
+		<Name>StartIndex</Name>
+		<DefaultValue>0</DefaultValue>
+		
+		<Name>EndIndex</Name>
+		<DefaultValue>1</DefaultValue>
+		
+		<Name>EnableLoop</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

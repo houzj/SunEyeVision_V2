@@ -1,0 +1,15 @@
+
+void FUN_18016d240(undefined8 param_1,longlong param_2,int param_3,int param_4)
+
+{
+  undefined8 uVar1;
+  longlong lVar2;
+  
+  lVar2 = *(longlong *)(param_2 + 8);
+  uVar1 = *(undefined8 *)(lVar2 + 8 + (longlong)param_3 * 8);
+  *(undefined8 *)(lVar2 + 8 + (longlong)param_3 * 8) =
+       *(undefined8 *)(lVar2 + 8 + (longlong)param_4 * 8);
+  *(undefined8 *)(lVar2 + 8 + (longlong)param_4 * 8) = uVar1;
+  return;
+}
+

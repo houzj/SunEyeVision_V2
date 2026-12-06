@@ -1,0 +1,28 @@
+
+void FUN_1800f1a30(longlong param_1,longlong param_2,longlong param_3,longlong param_4,
+                  longlong param_5,ulonglong param_6)
+
+{
+  undefined8 uVar1;
+  code *pcVar2;
+  
+  if (param_1 != param_3) {
+    if (0x7fffffffffffffeU - *(longlong *)(param_1 + 8) < param_6) {
+      std::_Xlength_error("list<T> too long");
+      pcVar2 = (code *)swi(3);
+      (*pcVar2)();
+      return;
+    }
+    *(ulonglong *)(param_1 + 8) = *(longlong *)(param_1 + 8) + param_6;
+    *(longlong *)(param_3 + 8) = *(longlong *)(param_3 + 8) - param_6;
+  }
+  **(longlong **)(param_4 + 8) = param_5;
+  **(longlong **)(param_5 + 8) = param_2;
+  **(longlong **)(param_2 + 8) = param_4;
+  uVar1 = *(undefined8 *)(param_2 + 8);
+  *(undefined8 *)(param_2 + 8) = *(undefined8 *)(param_5 + 8);
+  *(undefined8 *)(param_5 + 8) = *(undefined8 *)(param_4 + 8);
+  *(undefined8 *)(param_4 + 8) = uVar1;
+  return;
+}
+

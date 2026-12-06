@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System;
 using System.Diagnostics;
 using System.Globalization;
@@ -149,10 +150,7 @@ public class ImageBinarizationModule : SevModule
 			}
 		}
 
-		ImageBinarizationParam param = EnsureParam();
-		RoiType roiType = param.RoiManager.GetRoiType();
-		if (roiType == RoiType.ROI_TYPE_BOX
-			&& param.RoiManager.TryGetDrawBox((uint)image.Width, (uint)image.Height, out RectBox box))
+		if (TryReadDrawBox((uint)image.Width, (uint)image.Height, out RectBox box))
 		{
 			return new RoiSelection
 			{
@@ -163,11 +161,67 @@ public class ImageBinarizationModule : SevModule
 				AngleDeg = box.Angle
 			};
 		}
-		if (roiType == RoiType.ROI_TYPE_ANNULUS || roiType == RoiType.ROI_TYPE_POLYGON)
+		byte? roiKind = ReadRoiKind();
+		if (roiKind == (byte)RoiType.ROI_TYPE_ANNULUS || roiKind == (byte)RoiType.ROI_TYPE_POLYGON)
 		{
-			throw new NotSupportedException($"二值化 {roiType} ROI 尚未迁移（参数页绘制）");
+			throw new NotSupportedException($"二值化 ROI 类型 {roiKind} 尚未迁移（参数页绘制）");
 		}
 		return new RoiSelection();
+	}
+
+	/// <summary>
+	/// 读取参数 <c>RoiType</c> 的首字节（原厂 ROI 二进制第一个字节就是 ROI 形状类型，
+	/// 见 RoiBox.bRoiType / RoiType.cs 的 ROIType 取值）。
+	/// </summary>
+	private byte? ReadRoiKind()
+	{
+		if (!TryGetBinaryParam("RoiType", out byte[] data) || data == null || data.Length == 0)
+		{
+			return null;
+		}
+		return data[0];
+	}
+
+	/// <summary>
+	/// 读取参数页绘制的矩形 ROI。原厂 ROI 二进制布局即 RoiBox 结构本身：
+	/// <c>[bRoiType][bVersion][fCenterX][fCenterY][fWidth][fHeight][fAngle]</c>（归一化），
+	/// 这里按图像尺寸还原成像素；未绘制或不是矩形时返回 false。
+	/// </summary>
+	private bool TryReadDrawBox(uint imageWidth, uint imageHeight, out RectBox box)
+	{
+		box = null;
+		if (!TryGetBinaryParam("RoiType", out byte[] data) || data == null
+			|| data.Length < Marshal.SizeOf(typeof(RoiBox))
+			|| data[0] != (byte)RoiType.ROI_TYPE_BOX)
+		{
+			return false;
+		}
+		RoiBox raw = ToStructure<RoiBox>(data);
+		if (raw.fWidth <= 0 || raw.fHeight <= 0)
+		{
+			return false;
+		}
+		box = new RectBox
+		{
+			CenterPoint = new PointF { X = raw.fCenterX * imageWidth, Y = raw.fCenterY * imageHeight },
+			BoxWidth = raw.fWidth * imageWidth,
+			BoxHeight = raw.fHeight * imageHeight,
+			Angle = raw.fAngle
+		};
+		return true;
+	}
+
+	private static T ToStructure<T>(byte[] data) where T : struct
+	{
+		GCHandle handle = GCHandle.Alloc(data, GCHandleType.Pinned);
+		try
+		{
+			return Marshal.PtrToStructure<T>(handle.AddrOfPinnedObject());
+		}
+		finally
+		{
+			handle.Free();
+		}
 	}
 
 	private void PublishImage(string portName, string childName, ImageData image)

@@ -1,0 +1,1141 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Xml.Linq;
+using SunEyeVision.PlatformSDKCS;
+using SunEyeVision.XmlParser.Variable;
+
+namespace SunEyeVision.Tool.GlobalVariableModule;
+
+/// <summary>
+/// 全局变量模块自身的变量表，对应原厂 <c>GlobalVariableModule.dll</c> 中
+/// <c>CVariableModuBase</c> 持有的 <c>map&lt;name, shared_ptr&lt;IMVS_VARIABLE&gt;&gt;</c>（对象偏移 0xf8）
+/// 与变量组集合（偏移 0x105c8）。
+/// </summary>
+/// <remarks>
+/// 证据（<c>docs/07-工具逆向/native/GlobalVariableModule/functions/</c>）：
+/// <list type="bullet">
+/// <item><c>0x18001f8c0.c:1755-1837</c> AddVar（载荷即完整 <c>IMVS_VARIABLE</c>，索引取表内数量）</item>
+/// <item><c>0x18001f8c0.c:1842-1912</c> DeleteVar（名字即载荷，删除后大于被删索引的变量索引减一）</item>
+/// <item><c>0x18001f8c0.c:1919-2600</c> ModifyVar（action 0 改名、1 改类型、2 改备注、3/9 改值、4/5 绑定、6 通讯使能、7 索引、8 置顶）</item>
+/// <item><c>0x18001f8c0.c:1431/1456/1575/1702</c> AddGroup / ReNameGroup / DeleteGroup / InitGroupInfo</item>
+/// <item><c>0x18001c5a0.c:309-410</c> 读取 <c>GlobalValueList</c>（每项 0x498 字节）、<c>VarCount</c>（十进制串）、<c>GlobalValueList-str</c></item>
+/// <item><c>0x18001c5a0.c:993-1030</c> 读取 <c>VarGroupInfo</c>（组名以 '\v' 分隔）</item>
+/// <item><c>0x180030470.c</c> 文本清单字段偏移与节点（Root/Version=V440/VarItem/Value/LinkItem/SubIOInfo）</item>
+/// </list>
+/// 指针类字段（<c>stVarValue</c> 与链接数组）在模块侧持有的非托管内存中构造，
+/// 供 <see cref="VariableManager.GetAllVar(ref VariableManager.IMVS_VARIABLE[])"/> 直接读取。
+/// </remarks>
+internal sealed class GlobalVariableStore : IDisposable
+{
+	/// <summary>单个变量结构大小（原厂 <c>0x18001c5a0.c:321</c> 的 <c>IMVS_VARIABLE</c>）。</summary>
+	internal const int VariableSize = 0x498;
+
+	private const int IndexOffset = 0x00;
+	private const int GuidOffset = 0x04;
+	private const int GuidLength = 36;
+	private const int CommEnableOffset = 0x28;
+	private const int NameOffset = 0x29;
+	private const int NameLength = 256;
+	private const int TypeOffset = 0x129;
+	private const int TypeLength = 16;
+	private const int ValueTextOffset = 0x139;
+	private const int ValueTextLength = 256;
+	private const int RemarkOffset = 0x239;
+	private const int RemarkLength = 256;
+	private const int GroupOffset = 0x339;
+	private const int GroupLength = 256;
+	private const int LinkCountOffset = 0x43C;
+	private const int LinkListOffset = 0x440;
+	private const int CombinationOffset = 0x448;
+	private const int ValueNumOffset = 0x450;
+	private const int IntValueOffset = 0x458;
+	private const int FloatValueOffset = 0x460;
+	private const int ByteValueOffset = 0x468;
+	private const int IoValueOffset = 0x470;
+
+	/// <summary>链接项 <c>IMVS_LINKMODULE</c>：ModuleID(4) + RunParamType(16) + RunParamName(128)。</summary>
+	private const int LinkItemSize = 0x94;
+
+	/// <summary>组合子项 <c>IMVS_SUB_VALUE</c>：Name(256) + 类型(4) + 数量(4) + 4 个指针(32) + 保留(16)。</summary>
+	private const int SubItemSize = 0x130;
+
+	/// <summary>字符串值项 <c>ByteDataArray</c>：pData(8) + 长度(4) + 容量(4) + 保留(64) + 保留(16)。</summary>
+	private const int ByteDataItemSize = 96;
+
+	/// <summary>变量值的类型标记，与 <see cref="VariableManager.IO_VALUE_TYPE"/> 同值。</summary>
+	private const int SubTypeInt = 0;
+	private const int SubTypeFloat = 1;
+	private const int SubTypeString = 2;
+	private const int SubTypeByte = 3;
+	private const int SubTypeImage = 4;
+	private const int SubTypePointSet = 5;
+
+	/// <summary>原厂置顶动作的索引分隔符（<c>VariableManager</c> 写端 <c>"旧索引_新索引"</c>）。</summary>
+	private const char SetTopSeparator = '_';
+
+	/// <summary>原厂组清单在读取方向的项分隔符（<c>0x18001c5a0.c</c> 以 '\v' 拼接）。</summary>
+	private const char GroupReadSeparator = '\v';
+
+	/// <summary>原厂组清单在写入方向的项分隔符（对话框下发端以 '\r' 拼接）。</summary>
+	private const char GroupWriteSeparator = '\r';
+
+	private sealed class LinkItem
+	{
+		public int ModuleId;
+
+		public string RunParamType = string.Empty;
+
+		public string RunParamName = string.Empty;
+	}
+
+	private sealed class SubItem
+	{
+		public string Name = string.Empty;
+
+		public int ValueType = SubTypeInt;
+	}
+
+	private sealed class VariableEntry
+	{
+		public int Index;
+
+		public string Guid = string.Empty;
+
+		public bool CommEnable;
+
+		public string Name = string.Empty;
+
+		public string Type = string.Empty;
+
+		public string ValueText = string.Empty;
+
+		public string Remark = string.Empty;
+
+		public string GroupInfo = string.Empty;
+
+		public bool Combination;
+
+		public LinkItem[] Links = Array.Empty<LinkItem>();
+
+		public SubItem[] SubItems = Array.Empty<SubItem>();
+
+		/// <summary>标量/字节值的原始载荷：int、float 为 4 字节元素的连续缓冲，byte/image/pointset 为原始字节。</summary>
+		public byte[] ValueBytes = Array.Empty<byte>();
+
+		/// <summary>int/float 的元素个数；byte/image/pointset 的字节数。</summary>
+		public int ValueCount;
+
+		/// <summary>string 类型的多条文本值（原厂 <c>ByteDataArray[]</c>）。</summary>
+		public string[] StringValues = Array.Empty<string>();
+	}
+
+	private readonly List<VariableEntry> entries = new List<VariableEntry>();
+
+	private readonly List<string> groups = new List<string>();
+
+	private readonly List<IntPtr> valueAllocations = new List<IntPtr>();
+
+	private bool disposed;
+
+	public int Count => entries.Count;
+
+	/// <summary>
+	/// 各变量的当前值文本（变量名 → <c>chszValue</c>）。
+	/// 原厂读取端按 <c>GlobalScipt-&lt;变量名&gt;</c> 参数取当前值，本产品据此物化同名参数。
+	/// </summary>
+	public IReadOnlyDictionary<string, string> GetValueTexts()
+	{
+		Dictionary<string, string> result = new Dictionary<string, string>(entries.Count, StringComparer.Ordinal);
+		foreach (VariableEntry entry in entries)
+		{
+			result[entry.Name] = entry.ValueText ?? string.Empty;
+		}
+		return result;
+	}
+
+	/// <summary>变量条数参数的文本（原厂 <c>snprintf("%d")</c>）。</summary>
+	public string GetVarCountText()
+	{
+		return entries.Count.ToString(CultureInfo.InvariantCulture);
+	}
+
+	/// <summary>组清单参数文本：原厂逐项拼接后以 '\v' 分隔（<c>0x18001c5a0.c:1006-1020</c>）。</summary>
+	public string GetGroupInfoText()
+	{
+		return string.Join(GroupReadSeparator.ToString(), groups);
+	}
+
+	/// <summary>
+	/// <c>GlobalValueList</c>：每项 <c>0x498</c> 字节的连续变量结构。
+	/// 结构内 <c>stVarValue</c> 各指针指向本对象持有的非托管缓冲，
+	/// 调用方（<see cref="VariableManager.GetAllVar(ref VariableManager.IMVS_VARIABLE[])"/>）
+	/// 在返回后立即解引用。
+	/// </summary>
+	public byte[] BuildVariableBuffer()
+	{
+		ThrowIfDisposed();
+		ReleaseValueAllocations();
+		int size = Marshal.SizeOf(typeof(VariableManager.IMVS_VARIABLE));
+		if (size != VariableSize)
+		{
+			throw new InvalidOperationException(
+				$"IMVS_VARIABLE 托管布局为 {size} 字节，与原厂 {VariableSize} 字节不一致，拒绝生成变量表。");
+		}
+		byte[] buffer = new byte[VariableSize * entries.Count];
+		IntPtr staging = Marshal.AllocHGlobal(VariableSize);
+		try
+		{
+			for (int i = 0; i < entries.Count; i++)
+			{
+				Marshal.StructureToPtr(BuildVariable(entries[i]), staging, false);
+				Marshal.Copy(staging, buffer, i * VariableSize, VariableSize);
+			}
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(staging);
+		}
+		return buffer;
+	}
+
+	/// <summary>
+	/// <c>GlobalValueList-str</c>：原厂 tinyxml2 文本清单，
+	/// 根节点 <c>Root</c>、属性 <c>Version="V440"</c>，逐项 <c>VarItem</c>（<c>0x180030470.c</c>）。
+	/// </summary>
+	public string BuildXml()
+	{
+		ThrowIfDisposed();
+		StringBuilder builder = new StringBuilder();
+		builder.Append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
+		builder.Append("<Root Version=\"V440\">");
+		if (groups.Count > 0)
+		{
+			builder.Append("<GroupInfo>");
+			foreach (string group in groups)
+			{
+				builder.Append(Escape(group)).Append(GroupReadSeparator);
+			}
+			builder.Append("</GroupInfo>");
+		}
+		foreach (VariableEntry entry in entries)
+		{
+			builder.Append("<VarItem");
+			AppendAttribute(builder, "Index", entry.Index.ToString(CultureInfo.InvariantCulture));
+			AppendAttribute(builder, "Name", entry.Name);
+			AppendAttribute(builder, "Type", entry.Type);
+			AppendAttribute(builder, "CommEnable", entry.CommEnable ? "1" : "0");
+			AppendAttribute(builder, "Combination", entry.Combination ? "1" : "0");
+			AppendAttribute(builder, "Remark", entry.Remark);
+			AppendAttribute(builder, "GroupInfo", entry.GroupInfo);
+			AppendAttribute(builder, "Guid", entry.Guid);
+			builder.Append('>');
+			if (!string.IsNullOrEmpty(entry.ValueText))
+			{
+				builder.Append("<Value>").Append(Escape(entry.ValueText)).Append("</Value>");
+			}
+			if (entry.Links.Length > 0)
+			{
+				builder.Append("<LinkInfo>");
+				foreach (LinkItem link in entry.Links)
+				{
+					builder.Append("<LinkItem");
+					AppendAttribute(builder, "ModuleID", link.ModuleId.ToString(CultureInfo.InvariantCulture));
+					AppendAttribute(builder, "Name", link.RunParamName);
+					AppendAttribute(builder, "Type", link.RunParamType);
+					builder.Append("/>");
+				}
+				builder.Append("<LinkCount>").Append(entry.Links.Length.ToString(CultureInfo.InvariantCulture)).Append("</LinkCount>");
+				builder.Append("</LinkInfo>");
+			}
+			if (entry.Combination && entry.SubItems.Length > 0)
+			{
+				builder.Append("<SubIOInfo>");
+				foreach (SubItem item in entry.SubItems)
+				{
+					builder.Append("<Sub");
+					AppendAttribute(builder, "Name", item.Name);
+					AppendAttribute(builder, "Type", GetTypeName(item.ValueType));
+					builder.Append("/>");
+				}
+				builder.Append("<SubCount>").Append(entry.SubItems.Length.ToString(CultureInfo.InvariantCulture)).Append("</SubCount>");
+				builder.Append("</SubIOInfo>");
+			}
+			builder.Append("</VarItem>");
+		}
+		builder.Append("</Root>");
+		return builder.ToString();
+	}
+
+	/// <summary>
+	/// 从 <c>GlobalValueList-str</c> 文本清单恢复变量表（方案重开时使用）。
+	/// 节点结构见 <see cref="BuildXml"/> 与原厂 <c>0x180030470.c</c>；
+	/// 文本里只带首个值（原厂 <c>FUN_18002b9e0</c> 同样只序列化第一个元素），
+	/// 多值缓冲由方案容器按原厂模块状态序列化后再补。
+	/// </summary>
+	/// <returns>恢复出至少一个变量返回 true。</returns>
+	public bool LoadFromXml(string xml)
+	{
+		ThrowIfDisposed();
+		entries.Clear();
+		groups.Clear();
+		if (string.IsNullOrWhiteSpace(xml))
+		{
+			return false;
+		}
+		XElement root = XDocument.Parse(xml).Root;
+		if (root == null || !string.Equals(root.Name.LocalName, "Root", StringComparison.Ordinal))
+		{
+			throw new InvalidOperationException("GlobalValueList-str 的根节点不是 Root，拒绝恢复变量表。");
+		}
+		XElement groupNode = root.Element("GroupInfo");
+		if (groupNode != null)
+		{
+			foreach (string item in (groupNode.Value ?? string.Empty).Split(GroupReadSeparator, GroupWriteSeparator))
+			{
+				string name = item.TrimEnd('\0');
+				if (!string.IsNullOrEmpty(name) && !groups.Contains(name))
+				{
+					groups.Add(name);
+				}
+			}
+		}
+		foreach (XElement node in root.Elements("VarItem"))
+		{
+			VariableEntry entry = new VariableEntry
+			{
+				Index = ReadAttributeInt(node, "Index"),
+				Name = ReadAttribute(node, "Name"),
+				Type = ReadAttribute(node, "Type"),
+				CommEnable = ReadAttribute(node, "CommEnable") == "1",
+				Combination = ReadAttribute(node, "Combination") == "1",
+				Remark = ReadAttribute(node, "Remark"),
+				GroupInfo = ReadAttribute(node, "GroupInfo"),
+				Guid = ReadAttribute(node, "Guid"),
+				ValueText = node.Element("Value")?.Value ?? string.Empty
+			};
+			if (string.IsNullOrEmpty(entry.Name))
+			{
+				continue;
+			}
+			XElement linkInfo = node.Element("LinkInfo");
+			if (linkInfo != null)
+			{
+				entry.Links = linkInfo.Elements("LinkItem").Select(item => new LinkItem
+				{
+					ModuleId = ReadAttributeInt(item, "ModuleID"),
+					RunParamName = ReadAttribute(item, "Name"),
+					RunParamType = ReadAttribute(item, "Type")
+				}).ToArray();
+			}
+			XElement subInfo = node.Element("SubIOInfo");
+			if (subInfo != null)
+			{
+				entry.SubItems = subInfo.Elements("Sub").Select(item => new SubItem
+				{
+					Name = ReadAttribute(item, "Name"),
+					ValueType = GetTypeValue(ReadAttribute(item, "Type"))
+				}).ToArray();
+			}
+			RestoreValueFromText(entry);
+			entries.Add(entry);
+			if (!string.IsNullOrEmpty(entry.GroupInfo) && !groups.Contains(entry.GroupInfo))
+			{
+				groups.Add(entry.GroupInfo);
+			}
+		}
+		return entries.Count > 0;
+	}
+
+	/// <summary>
+	/// 从 <c>GlobalValueList</c> 二进制清单恢复变量表。
+	/// 结构内 <c>stVarValue</c> 指针不跨方案保存（指向模块自有内存），
+	/// 因此值只按 <c>chszValue</c> 文本重建，组合子项与链接信息需由文本清单补齐。
+	/// </summary>
+	/// <returns>恢复出至少一个变量返回 true。</returns>
+	public bool LoadFromVariableBuffer(byte[] table)
+	{
+		ThrowIfDisposed();
+		entries.Clear();
+		groups.Clear();
+		if (table == null || table.Length == 0)
+		{
+			return false;
+		}
+		if (table.Length % VariableSize != 0)
+		{
+			throw new InvalidOperationException(
+				$"GlobalValueList 长度 {table.Length} 不是 {VariableSize} 的整数倍，拒绝恢复变量表。");
+		}
+		int count = table.Length / VariableSize;
+		for (int i = 0; i < count; i++)
+		{
+			int offset = i * VariableSize;
+			VariableEntry entry = new VariableEntry
+			{
+				Index = BitConverter.ToInt32(table, offset + IndexOffset),
+				Guid = ReadFixedString(table, offset + GuidOffset, GuidLength),
+				CommEnable = table[offset + CommEnableOffset] != 0,
+				Name = ReadFixedString(table, offset + NameOffset, NameLength),
+				Type = ReadFixedString(table, offset + TypeOffset, TypeLength),
+				ValueText = ReadFixedString(table, offset + ValueTextOffset, ValueTextLength),
+				Remark = ReadFixedString(table, offset + RemarkOffset, RemarkLength),
+				GroupInfo = ReadFixedString(table, offset + GroupOffset, GroupLength),
+				Combination = table[offset + CombinationOffset] != 0
+			};
+			if (string.IsNullOrEmpty(entry.Name))
+			{
+				continue;
+			}
+			RestoreValueFromText(entry);
+			entries.Add(entry);
+			if (!string.IsNullOrEmpty(entry.GroupInfo) && !groups.Contains(entry.GroupInfo))
+			{
+				groups.Add(entry.GroupInfo);
+			}
+		}
+		return entries.Count > 0;
+	}
+
+	/// <summary>按变量类型把 <c>chszValue</c> 文本还原成值缓冲（原厂保存的是首个元素文本）。</summary>
+	private static void RestoreValueFromText(VariableEntry entry)
+	{
+		string text = entry.ValueText ?? string.Empty;
+		if (string.IsNullOrEmpty(text))
+		{
+			entry.ValueBytes = Array.Empty<byte>();
+			entry.ValueCount = 0;
+			entry.StringValues = Array.Empty<string>();
+			return;
+		}
+		switch (entry.Type)
+		{
+		case "int":
+			entry.ValueCount = 1;
+			entry.ValueBytes = BitConverter.GetBytes(int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int intValue) ? intValue : 0);
+			break;
+		case "float":
+			entry.ValueCount = 1;
+			entry.ValueBytes = BitConverter.GetBytes((float)(float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float floatValue) ? floatValue : 0));
+			break;
+		case "string":
+			entry.ValueCount = 1;
+			entry.ValueBytes = Array.Empty<byte>();
+			entry.StringValues = new[] { text };
+			break;
+		default:
+			entry.ValueBytes = Encoding.UTF8.GetBytes(text);
+			entry.ValueCount = entry.ValueBytes.Length;
+			entry.StringValues = Array.Empty<string>();
+			break;
+		}
+	}
+
+	private static string ReadAttribute(XElement node, string name)
+	{
+		return node.Attribute(name)?.Value ?? string.Empty;
+	}
+
+	private static int ReadAttributeInt(XElement node, string name)
+	{
+		return int.TryParse(ReadAttribute(node, name), NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) ? value : 0;
+	}
+
+	private static int GetTypeValue(string typeName)
+	{
+		switch (typeName)
+		{
+		case "int":
+			return SubTypeInt;
+		case "float":
+			return SubTypeFloat;
+		case "string":
+			return SubTypeString;
+		case "byte":
+			return SubTypeByte;
+		case "image":
+			return SubTypeImage;
+		case "pointset":
+			return SubTypePointSet;
+		default:
+			return SubTypeInt;
+		}
+	}
+
+	/// <summary>
+	/// <c>GlobalScipt-&lt;变量名&gt;</c> 字符串赋值：原厂按变量自身类型把文本转成
+	/// int（<c>atoi</c>）/ float（<c>atof</c>）/ string（<c>ByteDataArray</c>）后写入，
+	/// 其他类型在该函数里没有分支，即不改值（<c>0x18002b5b0.c:57-165</c>）。
+	/// </summary>
+	public int SetValueFromText(string name, string text)
+	{
+		ThrowIfDisposed();
+		if (string.IsNullOrEmpty(name) || text == null)
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		VariableEntry entry = FindEntry(name);
+		if (entry == null)
+		{
+			return unchecked((int)0xE000001F);
+		}
+		switch (entry.Type)
+		{
+		case "int":
+			entry.ValueCount = 1;
+			entry.ValueBytes = BitConverter.GetBytes(int.TryParse(text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int intValue) ? intValue : 0);
+			entry.ValueText = BitConverter.ToInt32(entry.ValueBytes, 0).ToString(CultureInfo.InvariantCulture);
+			entry.StringValues = Array.Empty<string>();
+			break;
+		case "float":
+			entry.ValueCount = 1;
+			entry.ValueBytes = BitConverter.GetBytes((float)(float.TryParse(text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float floatValue) ? floatValue : 0));
+			entry.ValueText = BitConverter.ToSingle(entry.ValueBytes, 0).ToString(CultureInfo.InvariantCulture);
+			entry.StringValues = Array.Empty<string>();
+			break;
+		case "string":
+			entry.ValueCount = 1;
+			entry.ValueBytes = Array.Empty<byte>();
+			entry.StringValues = new[] { text };
+			entry.ValueText = text;
+			break;
+		}
+		return 0;
+	}
+
+	/// <summary>
+	/// <c>AddVar</c>：载荷为完整 <c>IMVS_VARIABLE</c>，名字在偏移 0x29
+	/// （<c>0x18001f8c0.c:1766</c> <c>basic_string(param_3 + 0x29)</c>）。
+	/// 已存在同名变量返回 <c>0xE0000001</c>（<c>:1770</c> <c>-0x1fffffff</c>）。
+	/// </summary>
+	public int AddVariable(byte[] payload)
+	{
+		ThrowIfDisposed();
+		if (payload == null || payload.Length != VariableSize)
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		VariableManager.IMVS_VARIABLE variable = ReadVariable(payload);
+		string name = StringUtil.UTF8GetString(variable.chszValueName);
+		if (string.IsNullOrEmpty(name))
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		if (FindEntry(name) != null)
+		{
+			return unchecked((int)0xE0000001);
+		}
+		VariableEntry entry = new VariableEntry
+		{
+			Index = entries.Count + 1,
+			Guid = StringUtil.UTF8GetString(variable.chszGuid),
+			CommEnable = variable.bCommEnable,
+			Name = name,
+			Type = StringUtil.UTF8GetString(variable.chszValueType),
+			ValueText = StringUtil.UTF8GetString(variable.chszValue),
+			Remark = StringUtil.UTF8GetString(variable.chszRemark),
+			GroupInfo = StringUtil.UTF8GetString(variable.chsGroupInfo),
+			Combination = variable.bCombination
+		};
+		entry.StringValues = new[] { entry.ValueText };
+		entry.ValueBytes = Encoding.UTF8.GetBytes(entry.ValueText ?? string.Empty);
+		entry.ValueCount = entry.ValueBytes.Length;
+		entries.Add(entry);
+		if (!string.IsNullOrEmpty(entry.GroupInfo) && !groups.Contains(entry.GroupInfo))
+		{
+			groups.Add(entry.GroupInfo);
+		}
+		return 0;
+	}
+
+	/// <summary>
+	/// <c>DeleteVar</c>：载荷即变量名（<c>0x18001f8c0.c:1866</c> <c>basic_string(param_3)</c>）。
+	/// 不存在返回 <c>0xE000001F</c>（<c>:1874</c> <c>-0x1fffffe1</c>）；
+	/// 删除后大于被删索引的变量索引减一（<c>:1901-1908</c>）。
+	/// </summary>
+	public int DeleteVariable(string name)
+	{
+		ThrowIfDisposed();
+		if (string.IsNullOrEmpty(name))
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		VariableEntry entry = FindEntry(name);
+		if (entry == null)
+		{
+			return unchecked((int)0xE000001F);
+		}
+		int removedIndex = entry.Index;
+		entries.Remove(entry);
+		foreach (VariableEntry item in entries)
+		{
+			if (item.Index > removedIndex)
+			{
+				item.Index--;
+			}
+		}
+		return 0;
+	}
+
+	/// <summary>
+	/// <c>ModifyVar</c>：载荷为 <c>IMVS_MODIFY_VAR</c>（action + 名字 + 变更值 + 数量 + 二进制指针）。
+	/// 名字偏移 4、变更值偏移 0x204、数量偏移 0x304、指针偏移 0x308（<c>0x18001f8c0.c:1919-2020</c>）。
+	/// </summary>
+	public int ModifyVariable(byte[] payload)
+	{
+		ThrowIfDisposed();
+		if (payload == null || payload.Length < 0x310)
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		int action = BitConverter.ToInt32(payload, 0);
+		string name = ReadFixedString(payload, 0x04, NameLength);
+		string changeValue = ReadFixedString(payload, 0x204, NameLength);
+		int valueNum = BitConverter.ToInt32(payload, 0x304);
+		long pointerBits = BitConverter.ToInt64(payload, 0x308);
+		IntPtr pointer = unchecked((IntPtr)pointerBits);
+		VariableEntry entry = FindEntry(name);
+		if (entry == null)
+		{
+			return unchecked((int)0xE000001F);
+		}
+		switch (action)
+		{
+		case (int)VariableManager.MODIFYACTION.VAR_NAME:
+			if (string.IsNullOrEmpty(changeValue))
+			{
+				return ImvsSdkDefine.IMVS_EC_PARAM;
+			}
+			if (FindEntry(changeValue) != null)
+			{
+				return unchecked((int)0xE0000001);
+			}
+			entry.Name = changeValue;
+			return 0;
+		case (int)VariableManager.MODIFYACTION.VAR_TYPE:
+			if (string.IsNullOrEmpty(changeValue))
+			{
+				return ImvsSdkDefine.IMVS_EC_PARAM;
+			}
+			entry.Type = changeValue.Length > TypeLength ? changeValue.Substring(0, TypeLength) : changeValue;
+			entry.ValueText = string.Empty;
+			entry.ValueBytes = Array.Empty<byte>();
+			entry.ValueCount = 0;
+			entry.StringValues = Array.Empty<string>();
+			entry.Combination = valueNum > 0;
+			entry.SubItems = entry.Combination ? ReadSubItems(pointer, valueNum) : Array.Empty<SubItem>();
+			return 0;
+		case (int)VariableManager.MODIFYACTION.VAR_REMARK:
+			entry.Remark = changeValue;
+			return 0;
+		case (int)VariableManager.MODIFYACTION.VAR_LINKMODULE:
+			entry.Links = ReadLinks(pointer, valueNum);
+			return 0;
+		case (int)VariableManager.MODIFYACTION.VAR_LINKMODULEBYPARAM:
+			return ModifyLinkByParam(entry, changeValue, pointer, valueNum);
+		case (int)VariableManager.MODIFYACTION.VAR_VALUE:
+			if (!entry.Combination && !string.Equals(changeValue, entry.Type, StringComparison.Ordinal))
+			{
+				return unchecked((int)0xE000030F);
+			}
+			return SetValue(entry, changeValue, pointer, valueNum);
+		case (int)VariableManager.MODIFYACTION.VAR_COMMENABLE:
+			entry.CommEnable = string.Equals(changeValue, "true", StringComparison.OrdinalIgnoreCase);
+			return 0;
+		case (int)VariableManager.MODIFYACTION.VAR_INDEX:
+			if (!int.TryParse(changeValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out int index))
+			{
+				return ImvsSdkDefine.IMVS_EC_PARAM;
+			}
+			entry.Index = index;
+			return 0;
+		case (int)VariableManager.MODIFYACTION.VAR_SETTOP:
+			return SetTop(entry, changeValue);
+		default:
+			return ImvsSdkDefine.IMVS_EC_MODULE_PARAM_NOT_SUPPORT;
+		}
+	}
+
+	/// <summary>
+	/// <c>InitGroupInfo</c>：为尚无分组的所有变量写入该分组名（<c>0x18001f8c0.c:1722-1754</c>）。
+	/// </summary>
+	public int InitGroupInfo(string groupName)
+	{
+		ThrowIfDisposed();
+		if (string.IsNullOrEmpty(groupName))
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		if (!groups.Contains(groupName))
+		{
+			groups.Add(groupName);
+		}
+		foreach (VariableEntry entry in entries)
+		{
+			if (string.IsNullOrEmpty(entry.GroupInfo))
+			{
+				entry.GroupInfo = groupName;
+			}
+		}
+		return 0;
+	}
+
+	/// <summary><c>AddGroup</c>：插入分组名（<c>0x18001f8c0.c:1437-1443</c> set 插入）。</summary>
+	public int AddGroup(string groupName)
+	{
+		ThrowIfDisposed();
+		if (string.IsNullOrEmpty(groupName))
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		if (!groups.Contains(groupName))
+		{
+			groups.Add(groupName);
+		}
+		return 0;
+	}
+
+	/// <summary>
+	/// <c>DeleteGroup</c>：只移除分组名；组内变量由界面逐个 <c>DeleteVar</c>
+	/// （<c>GlobalVariableDialog.DelVarGroup</c> 先 <c>DeleteGroup</c> 再 <c>DeleteVarFromGroup</c>）。
+	/// </summary>
+	public int DeleteGroup(string groupName)
+	{
+		ThrowIfDisposed();
+		if (string.IsNullOrEmpty(groupName))
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		groups.Remove(groupName);
+		return 0;
+	}
+
+	/// <summary>
+	/// <c>ReNameGroup</c>：载荷为 <c>旧名\v新名</c>（<c>0x18001f8c0.c:1465-1470</c>），
+	/// 段数不足返回 <c>0xE0000018</c>；改名的同时更新组内变量的分组字段。
+	/// </summary>
+	public int RenameGroup(string value)
+	{
+		ThrowIfDisposed();
+		if (string.IsNullOrEmpty(value))
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		string[] parts = value.Split(GroupReadSeparator);
+		if (parts.Length < 2)
+		{
+			return unchecked((int)0xE0000018);
+		}
+		int index = groups.IndexOf(parts[0]);
+		if (index < 0)
+		{
+			return unchecked((int)0xE0000018);
+		}
+		groups[index] = parts[1];
+		foreach (VariableEntry entry in entries)
+		{
+			if (string.Equals(entry.GroupInfo, parts[0], StringComparison.Ordinal))
+			{
+				entry.GroupInfo = parts[1];
+			}
+		}
+		return 0;
+	}
+
+	/// <summary>
+	/// <c>VarGroupInfo</c> 写入方向：界面把组名按 '\r' 拼接下发（<c>GlobalVariableDialog.SetVarGroupMsg</c>），
+	/// 这里按整表替换处理；读取方向仍按原厂 '\v' 输出。
+	/// </summary>
+	public int SetGroupInfo(string value)
+	{
+		ThrowIfDisposed();
+		groups.Clear();
+		if (!string.IsNullOrEmpty(value))
+		{
+			foreach (string item in value.Split(GroupWriteSeparator, GroupReadSeparator))
+			{
+				string name = item.TrimEnd('\0');
+				if (!string.IsNullOrEmpty(name) && !groups.Contains(name))
+				{
+					groups.Add(name);
+				}
+			}
+		}
+		return 0;
+	}
+
+	/// <summary>按当前表重建 <c>VarCount</c> / <c>VarGroupInfo</c> / <c>GlobalValueList</c> 所需内容。</summary>
+	public void Dispose()
+	{
+		if (!disposed)
+		{
+			disposed = true;
+			ReleaseValueAllocations();
+		}
+	}
+
+	private VariableEntry FindEntry(string name)
+	{
+		foreach (VariableEntry entry in entries)
+		{
+			if (string.Equals(entry.Name, name, StringComparison.Ordinal))
+			{
+				return entry;
+			}
+		}
+		return null;
+	}
+
+	private static VariableManager.IMVS_VARIABLE ReadVariable(byte[] payload)
+	{
+		GCHandle handle = GCHandle.Alloc(payload, GCHandleType.Pinned);
+		try
+		{
+			return Marshal.PtrToStructure<VariableManager.IMVS_VARIABLE>(handle.AddrOfPinnedObject());
+		}
+		finally
+		{
+			handle.Free();
+		}
+	}
+
+	private static string ReadFixedString(byte[] buffer, int offset, int length)
+	{
+		int end = offset;
+		int limit = offset + length;
+		while (end < limit && buffer[end] != 0)
+		{
+			end++;
+		}
+		return Encoding.UTF8.GetString(buffer, offset, end - offset);
+	}
+
+	private static LinkItem[] ReadLinks(IntPtr pointer, int count)
+	{
+		if (pointer == IntPtr.Zero || count <= 0)
+		{
+			return Array.Empty<LinkItem>();
+		}
+		LinkItem[] links = new LinkItem[count];
+		for (int i = 0; i < count; i++)
+		{
+			IntPtr item = IntPtr.Add(pointer, i * LinkItemSize);
+			links[i] = new LinkItem
+			{
+				ModuleId = Marshal.ReadInt32(item),
+				RunParamType = Marshal.PtrToStringAnsi(IntPtr.Add(item, 0x04)) ?? string.Empty,
+				RunParamName = Marshal.PtrToStringAnsi(IntPtr.Add(item, 0x14)) ?? string.Empty
+			};
+		}
+		return links;
+	}
+
+	private static SubItem[] ReadSubItems(IntPtr pointer, int count)
+	{
+		if (pointer == IntPtr.Zero || count <= 0)
+		{
+			return Array.Empty<SubItem>();
+		}
+		SubItem[] items = new SubItem[count];
+		for (int i = 0; i < count; i++)
+		{
+			IntPtr item = IntPtr.Add(pointer, i * SubItemSize);
+			items[i] = new SubItem
+			{
+				Name = Marshal.PtrToStringAnsi(item) ?? string.Empty,
+				ValueType = Marshal.ReadInt32(IntPtr.Add(item, 0x100))
+			};
+		}
+		return items;
+	}
+
+	/// <summary>
+	/// <c>VAR_VALUE</c>：非组合值按类型解析（<c>0x18001f8c0.c:2225-2230</c>），
+	/// 组合值走另一入口（<c>:2232</c>），两者都把载荷拷进变量自己的值缓冲。
+	/// </summary>
+	private int SetValue(VariableEntry entry, string typeTag, IntPtr pointer, int valueNum)
+	{
+		if (valueNum <= 0 || pointer == IntPtr.Zero)
+		{
+			entry.ValueBytes = Array.Empty<byte>();
+			entry.ValueCount = 0;
+			entry.StringValues = Array.Empty<string>();
+			entry.ValueText = string.Empty;
+			return 0;
+		}
+		if (entry.Combination)
+		{
+			entry.ValueBytes = CopyBytes(pointer, valueNum);
+			entry.ValueCount = valueNum;
+			return 0;
+		}
+		switch (entry.Type)
+		{
+		case "int":
+			entry.ValueBytes = CopyBytes(pointer, valueNum * sizeof(int));
+			entry.ValueCount = valueNum;
+			entry.ValueText = BitConverter.ToInt32(entry.ValueBytes, 0).ToString(CultureInfo.InvariantCulture);
+			break;
+		case "float":
+			entry.ValueBytes = CopyBytes(pointer, valueNum * sizeof(float));
+			entry.ValueCount = valueNum;
+			entry.ValueText = BitConverter.ToSingle(entry.ValueBytes, 0).ToString(CultureInfo.InvariantCulture);
+			break;
+		case "string":
+			entry.StringValues = new string[valueNum];
+			for (int i = 0; i < valueNum; i++)
+			{
+				IntPtr item = IntPtr.Add(pointer, i * ByteDataItemSize);
+				int length = Marshal.ReadInt32(IntPtr.Add(item, 0x08));
+				IntPtr data = Marshal.ReadIntPtr(item);
+				byte[] bytes = length > 0 && data != IntPtr.Zero ? CopyBytes(data, length) : Array.Empty<byte>();
+				entry.StringValues[i] = Encoding.UTF8.GetString(bytes).TrimEnd('\0');
+			}
+			entry.ValueBytes = Array.Empty<byte>();
+			entry.ValueCount = valueNum;
+			entry.ValueText = entry.StringValues[0];
+			break;
+		default:
+			entry.ValueBytes = CopyBytes(pointer, valueNum);
+			entry.ValueCount = valueNum;
+			entry.StringValues = Array.Empty<string>();
+			entry.ValueText = Encoding.UTF8.GetString(entry.ValueBytes).TrimEnd('\0');
+			break;
+		}
+		return 0;
+	}
+
+	/// <summary>
+	/// <c>VAR_LINKMODULEBYPARAM</c>：变更值为 <c>add</c> 时把新项追加到链接表，
+	/// 为 <c>unbind</c> 时把匹配的项标记移除（<c>0x18001f8c0.c:2335-2500</c>）。
+	/// </summary>
+	private int ModifyLinkByParam(VariableEntry entry, string changeValue, IntPtr pointer, int valueNum)
+	{
+		if (string.Equals(changeValue, "add", StringComparison.Ordinal))
+		{
+			LinkItem[] added = ReadLinks(pointer, valueNum);
+			entry.Links = entry.Links.Concat(added).ToArray();
+			return 0;
+		}
+		if (string.Equals(changeValue, "unbind", StringComparison.Ordinal))
+		{
+			LinkItem[] targets = ReadLinks(pointer, valueNum);
+			entry.Links = entry.Links
+				.Where(link => !targets.Any(target => target.ModuleId == link.ModuleId
+					&& string.Equals(target.RunParamName, link.RunParamName, StringComparison.Ordinal)
+					&& string.Equals(target.RunParamType, link.RunParamType, StringComparison.Ordinal)))
+				.ToArray();
+			return 0;
+		}
+		return ImvsSdkDefine.IMVS_EC_PARAM;
+	}
+
+	/// <summary>
+	/// <c>VAR_SETTOP</c>：载荷为 <c>当前索引_目标索引</c>（<c>0x18001f8c0.c:2527-2600</c>），
+	/// 把索引落在 <c>[目标, 当前)</c> 的变量加一，自身索引置为目标。
+	/// </summary>
+	private int SetTop(VariableEntry entry, string changeValue)
+	{
+		string[] parts = changeValue.Split(SetTopSeparator);
+		if (parts.Length < 2
+			|| !int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int current)
+			|| !int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int target))
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		if (target < 0 || target > entries.Count)
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		foreach (VariableEntry item in entries)
+		{
+			if (item.Index >= target && item.Index < current)
+			{
+				item.Index++;
+			}
+		}
+		entry.Index = target;
+		entries.Sort((left, right) => left.Index.CompareTo(right.Index));
+		return 0;
+	}
+
+	private VariableManager.IMVS_VARIABLE BuildVariable(VariableEntry entry)
+	{
+		VariableManager.IMVS_VARIABLE variable = new VariableManager.IMVS_VARIABLE
+		{
+			nIndex = entry.Index,
+			chszGuid = FixedBytes(entry.Guid, GuidLength),
+			bCommEnable = entry.CommEnable,
+			chszValueName = FixedBytes(entry.Name, NameLength),
+			chszValueType = FixedBytes(entry.Type, TypeLength),
+			chszValue = FixedBytes(entry.ValueText, ValueTextLength),
+			chszRemark = FixedBytes(entry.Remark, RemarkLength),
+			chsGroupInfo = FixedBytes(entry.GroupInfo, GroupLength),
+			bCombination = entry.Combination
+		};
+		if (entry.Combination && entry.SubItems.Length > 0)
+		{
+			IntPtr subBuffer = Marshal.AllocHGlobal(SubItemSize * entry.SubItems.Length);
+			valueAllocations.Add(subBuffer);
+			for (int i = 0; i < entry.SubItems.Length; i++)
+			{
+				IntPtr item = IntPtr.Add(subBuffer, i * SubItemSize);
+				for (int b = 0; b < SubItemSize; b++)
+				{
+					Marshal.WriteByte(IntPtr.Add(item, b), 0);
+				}
+				SubItem sub = entry.SubItems[i];
+				byte[] nameBytes = Encoding.UTF8.GetBytes(sub.Name ?? string.Empty);
+				Marshal.Copy(nameBytes, 0, item, Math.Min(nameBytes.Length, NameLength - 1));
+				Marshal.WriteInt32(IntPtr.Add(item, 0x100), sub.ValueType);
+			}
+			variable.stVarValue.nValueNum = (uint)entry.SubItems.Length;
+			variable.stVarValue.pIoValue = subBuffer;
+		}
+		else if (entry.Type == "string")
+		{
+			int count = entry.StringValues.Length;
+			if (count > 0)
+			{
+				IntPtr arrayBuffer = Marshal.AllocHGlobal(ByteDataItemSize * count);
+				valueAllocations.Add(arrayBuffer);
+				for (int i = 0; i < count; i++)
+				{
+					IntPtr item = IntPtr.Add(arrayBuffer, i * ByteDataItemSize);
+					for (int b = 0; b < ByteDataItemSize; b++)
+					{
+						Marshal.WriteByte(IntPtr.Add(item, b), 0);
+					}
+					byte[] text = Encoding.UTF8.GetBytes(entry.StringValues[i] ?? string.Empty);
+					IntPtr data = Marshal.AllocHGlobal(text.Length + 1);
+					valueAllocations.Add(data);
+					Marshal.Copy(text, 0, data, text.Length);
+					Marshal.WriteByte(IntPtr.Add(data, text.Length), 0);
+					Marshal.WriteIntPtr(item, data);
+					Marshal.WriteInt32(IntPtr.Add(item, 0x08), text.Length + 1);
+					Marshal.WriteInt32(IntPtr.Add(item, 0x0C), text.Length + 1);
+				}
+				variable.stVarValue.nValueNum = (uint)count;
+				variable.stVarValue.pByteValue = arrayBuffer;
+			}
+		}
+		else if (entry.ValueCount > 0 && entry.ValueBytes.Length > 0)
+		{
+			IntPtr data = Marshal.AllocHGlobal(entry.ValueBytes.Length);
+			valueAllocations.Add(data);
+			Marshal.Copy(entry.ValueBytes, 0, data, entry.ValueBytes.Length);
+			variable.stVarValue.nValueNum = (uint)entry.ValueCount;
+			if (entry.Type == "int")
+			{
+				variable.stVarValue.pIntValue = data;
+			}
+			else if (entry.Type == "float")
+			{
+				variable.stVarValue.pFloatValue = data;
+			}
+			else
+			{
+				variable.stVarValue.pByteValue = data;
+			}
+		}
+		if (entry.Links.Length > 0)
+		{
+			IntPtr linkBuffer = Marshal.AllocHGlobal(LinkItemSize * entry.Links.Length);
+			valueAllocations.Add(linkBuffer);
+			for (int i = 0; i < entry.Links.Length; i++)
+			{
+				IntPtr item = IntPtr.Add(linkBuffer, i * LinkItemSize);
+				for (int b = 0; b < LinkItemSize; b++)
+				{
+					Marshal.WriteByte(IntPtr.Add(item, b), 0);
+				}
+				LinkItem link = entry.Links[i];
+				Marshal.WriteInt32(item, link.ModuleId);
+				byte[] typeBytes = Encoding.UTF8.GetBytes(link.RunParamType ?? string.Empty);
+				Marshal.Copy(typeBytes, 0, IntPtr.Add(item, 0x04), Math.Min(typeBytes.Length, 15));
+				byte[] nameBytes = Encoding.UTF8.GetBytes(link.RunParamName ?? string.Empty);
+				Marshal.Copy(nameBytes, 0, IntPtr.Add(item, 0x14), Math.Min(nameBytes.Length, 127));
+			}
+			variable.nLinkCount = entry.Links.Length;
+			variable.pLinkModuleList = linkBuffer;
+		}
+		return variable;
+	}
+
+	private static byte[] FixedBytes(string value, int length)
+	{
+		byte[] buffer = new byte[length];
+		if (string.IsNullOrEmpty(value))
+		{
+			return buffer;
+		}
+		byte[] source = Encoding.UTF8.GetBytes(value);
+		Array.Copy(source, buffer, Math.Min(source.Length, length - 1));
+		return buffer;
+	}
+
+	private static byte[] CopyBytes(IntPtr pointer, int length)
+	{
+		byte[] buffer = new byte[length];
+		Marshal.Copy(pointer, buffer, 0, length);
+		return buffer;
+	}
+
+	private static string GetTypeName(int valueType)
+	{
+		switch (valueType)
+		{
+		case SubTypeInt:
+			return "int";
+		case SubTypeFloat:
+			return "float";
+		case SubTypeString:
+			return "string";
+		case SubTypeByte:
+			return "byte";
+		case SubTypeImage:
+			return "image";
+		case SubTypePointSet:
+			return "pointset";
+		default:
+			return string.Empty;
+		}
+	}
+
+	private static string Escape(string value)
+	{
+		if (string.IsNullOrEmpty(value))
+		{
+			return string.Empty;
+		}
+		return value
+			.Replace("&", "&amp;")
+			.Replace("<", "&lt;")
+			.Replace(">", "&gt;");
+	}
+
+	private static void AppendAttribute(StringBuilder builder, string name, string value)
+	{
+		builder.Append(' ').Append(name).Append("=\"").Append(Escape(value)).Append('"');
+	}
+
+	private void ReleaseValueAllocations()
+	{
+		foreach (IntPtr pointer in valueAllocations)
+		{
+			Marshal.FreeHGlobal(pointer);
+		}
+		valueAllocations.Clear();
+	}
+
+	private void ThrowIfDisposed()
+	{
+		if (disposed)
+		{
+			throw new ObjectDisposedException(nameof(GlobalVariableStore));
+		}
+	}
+}

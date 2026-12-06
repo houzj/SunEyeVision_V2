@@ -1649,7 +1649,16 @@ public class HPFeaturepatMatchDialogUI : FeaturepatMatchDialogUIBase
 	/// <summary>训练模板：原厂此处以 dynamic 调用 <c>PatCreateManagerCSharp</c>，本产品改走引擎接缝。</summary>
 	protected virtual int CreatePatE(HPFeaturepatMatchDialogData featurepatMatchData)
 	{
-		return FeatureMatchModelEngine.Current.CreatePattern(featurepatMatchData, PatternMode);
+		return FeatureMatchModelEngine.Current.CreatePattern(featurepatMatchData, PatternMode, CreateTrainOptions());
+	}
+
+	/// <summary>
+	/// 建模参数快照：默认不限定缩放范围（常规特征模板不使用缩放搜索）。
+	/// 需要按运行页建模的对话框覆写本方法。
+	/// </summary>
+	protected virtual FeatureMatchTrainOptions CreateTrainOptions()
+	{
+		return new FeatureMatchTrainOptions();
 	}
 
 	protected virtual void CustomShowPoints(HPFeaturepatMatchDialogData featurepatMatchData, ref int ret)

@@ -101,7 +101,8 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 				{
 					return _Modules;
 				}
-				SunEyeVision.Log.LogHelper.Info($"[加载还原] Modules 懒加载 type={GetType().Name} id={ID}");
+				// 与 VmModuleSet.get_Modules 逐行一致（VM.Core/VmModuleSet.cs:92-116）：
+				// 不预置 loaded 标记、不预建集合，由 LoadModules 末尾的 `Modules = collection` 置位。
 				Ioc.Get<IUnRedoService>()?.SetIsLaziLoading(isLaziLoading: true);
 				LoadModules();
 				}
@@ -127,6 +128,21 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 				OnPropertyChanged("Children");
 			}
 		}
+	}
+
+	/// <summary>
+	/// 加载路径专用：把集合标记为「已加载」，由方案文件还原填充子节点。
+	/// 原厂由服务端在建图前先建空表，客户端还原途中不会向引擎要树；进程内模式下若不先标记，
+	/// <see cref="Modules"/> 懒加载会回调引擎的 GetFirstLayerModuleTree，引擎再读回本集合，
+	/// 形成无限递归（表现为方案加载窗口一直不关）。
+	/// </summary>
+	internal void MarkModulesKnownEmpty()
+	{
+		if (_Modules == null)
+		{
+			_Modules = new SevModuleCollection<SevModule>();
+		}
+		modules_IsLoaded = true;
 	}
 
 	IList IChildren.Children => Modules;
@@ -272,6 +288,20 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 			UserData["UnReadyModuleNames"] = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetBytesPadZero(string.Join(";", UnReadyModuleNames));
 			OnPropertyChanged("UnReadyModuleName");
 		}
+		if (Enumerable.Count(Modules, (SevModule p) => !p.IsOnDispose) == 0)
+		{
+			IsReady = null;
+			return;
+		}
+		IsReady = !Modules.Any((SevModule p) => !p.IsOnDispose && !p.IsForbidden && p.IsReady == false);
+	}
+
+	/// <summary>
+	/// 按子模块聚合本集合的就绪状态（与 RecordToUnReady 尾部同一判据）：
+	/// 无未删除子模块 → null（原厂「等待添加模块」）；否则任一可见子模块未就绪即为 false。
+	/// </summary>
+	internal void RefreshReadyState()
+	{
 		if (Enumerable.Count(Modules, (SevModule p) => !p.IsOnDispose) == 0)
 		{
 			IsReady = null;
@@ -463,6 +493,12 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 				}
 			}
 			Modules = sevModuleCollection;
+			// 原厂客户端在集合建好后由子模块状态聚合出流程就绪（RecordToUnReady 的尾部逻辑）。
+			// 懒加载建投影时没有“子模块状态变化”事件，需显式算一次，否则状态栏停在「等待添加模块」。
+			RefreshReadyState();
+			// 投影构建会经过参数写入（SevSolution.MarkModified），但这不是用户编辑；
+			// 不清会让从引导页打开方案时误弹「是否保存已有方案?」。
+			SevSolution.ClearModified();
 		}
 		catch (SevCoreException ex2)
 		{
@@ -624,6 +660,16 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 	internal static SevModule CreatModuleByInfo(ImvsSdkDefine.IMVS_MODULE_INFO proInfo)
 	{
 		string text = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetString(proInfo.strModuleName);
+		// 组是客户端容器：原厂由 IMVSGroupCs.dll 提供 IMVSGroup 类型，本方该类型在 Core 里
+		// （IMVSGroup.cs），安装包不部署同名程序集。缺了它 CreateModuleToolRe 会回退成普通
+		// SevModule，组的子模块就永远不展开（保存时组为空、子模块与附件丢失，2026-12-06 桌面实测）。
+		// 与 SevSolution.AddModuleByInfo 的类型 20 分支保持同一口径。
+		if (proInfo.nModuleType == 20u)
+		{
+			SevModule group = new IMVSGroup(proInfo);
+			group.StrModuleName = text;
+			return group;
+		}
 		SevModule sevModule = CreateModuleToolRe(text, proInfo);
 		sevModule.StrModuleName = text;
 		return sevModule;
@@ -632,7 +678,8 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 	internal SevProcedure AddModuleByInfo(ImvsSdkDefine.IMVS_PROCESS_INFO proInfo, object calibData = null)
 	{
 		List<SevModule> source = Modules.ToList();
-		SevModule sevModule = source.FirstOrDefault((SevModule x) => x.Name == SunEyeVision.Util.StringUtil.UTF8GetString(proInfo.strProcName) && x.ID == proInfo.nProcID);
+		// 同 AddModuleByInfo(IMVS_MODULE_INFO)：ID 在原厂契约里唯一，按 ID 判重。
+		SevModule sevModule = source.FirstOrDefault((SevModule x) => x.ID == proInfo.nProcID);
 		if (sevModule != null)
 		{
 			return sevModule as SevProcedure;
@@ -661,9 +708,15 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 
 	internal SevModule AddModuleByInfo(ImvsSdkDefine.IMVS_MODULE_INFO proInfo)
 	{
-		SevModule module = CreatModuleByInfo(proInfo);
+		// 先取集合快照，再创建实例。原厂前提是「集合已加载过」才创建模块（打开方案/建流程时
+		// Modules 已经加载）；本方新建流程后 Modules 仍是未加载状态，若沿用「先创建后取集合」，
+		// Modules.ToList() 会在实例建好之后触发 LoadModules，而 LoadModules 只复用
+		// _preGenerateModules 里的实例、对普通创建会再造一个同 ID 实例：
+		// 新建实例进集合，先前的实例留在 AllModules 索引里，一个节点分裂成两份
+		// （删除删掉索引里那份、状态栏读到集合里那份未关联的副本判未就绪）。
 		List<SevModule> list = Modules.ToList();
-		SevModule sevModule = list.FirstOrDefault((SevModule x) => x.Name == module.Name && x.ID == module.ID);
+		SevModule module = CreatModuleByInfo(proInfo);
+		SevModule sevModule = list.FirstOrDefault((SevModule x) => x.ID == module.ID);
 		if (sevModule == null)
 		{
 			list.Add(module);
@@ -790,6 +843,12 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 			if (moduleName == "CommManagerModule")
 			{
 				return ActivatorWrap.CreateInstance("SunEyeVision.XmlParser.GlobalModules.SevCommManagerModule", new object[1] { proInfo }) as SevModule;
+			}
+			// 流程通信模块在原厂是原生 ProcedureComm.dll（Global\ProcedureComm），参数由模块自己应答，
+			// 不在 XML 声明里（见 SevProcedureCommModule 的取证注释）；本产品用托管类承载同一协议。
+			if (moduleName == "ProcedureComm" && proInfo is ImvsSdkDefine.IMVS_MODULE_INFO commInfo)
+			{
+				return new SevProcedureCommModule(commInfo);
 			}
 			return ActivatorWrap.CreateInstance("SunEyeVision.Core.SevModule", new object[2] { proInfo, moduleName }) as SevModule;
 		}
@@ -1551,6 +1610,24 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 		localVariablModule = AddOrGetLocalVariableModule(isAdd: true);
 		(localVariablModule as SevModule).isSetCallBack = 1;
 		return localVariablModule;
+	}
+
+	/// <summary>
+	/// 按模块名在本容器下创建模块（清理台账 #3：原先由控件层反射 Core 类型完成）。
+	/// 与加载时 <see cref="CreatModuleByInfo(ImvsSdkDefine.IMVS_MODULE_INFO)"/> 同一口径：
+	/// 组由 <see cref="IMVSGroup"/> 承载，其余由通用 <see cref="SevModule"/> 承载；
+	/// 构造函数接收父容器，经 <c>CreateToModuleSet</c> → <c>IMVS_SyncAddOneModule</c> 由平台分配 ID。
+	/// </summary>
+	ISevModule ISevModuleSet.AddModuleByName(string moduleName)
+	{
+		if (string.IsNullOrEmpty(moduleName))
+		{
+			throw new ArgumentException("模块名不能为空", nameof(moduleName));
+		}
+		SevModule created = string.Equals(moduleName, "IMVSGroup", StringComparison.Ordinal)
+			? new IMVSGroup(this)
+			: new SevModule(this, moduleName);
+		return created;
 	}
 
 	/// <summary>

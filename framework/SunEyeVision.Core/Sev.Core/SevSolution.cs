@@ -24,6 +24,7 @@ using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Utility;
 using SunEyeVision.Utility.SingleInstance;
 using SunEyeVision.Controls.Interface;
+using SunEyeVision.ModuleFrame;
 
 namespace SunEyeVision.Core;
 
@@ -1619,6 +1620,43 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		refreshProcessTimeThread.Start();
 	}
 
+
+	/// <summary>全局变量模块的固定 ID（原厂客户端按 ID=13000 查找，见 SevModuleExtern.GetGlobalVarModule）。</summary>
+	public const uint GlobalVariableModuleId = 13000u;
+
+	/// <summary>全局变量模块的模块类型（原厂 GlobalVariableModule.xml 的 ModuleType=5）。</summary>
+	private const uint GlobalVariableModuleType = 5u;
+
+	/// <summary>
+	/// 确保方案里有全局变量模块。
+	/// 原厂由服务端随方案创建、客户端只按 ID=13000 查找；本产品没有服务端，
+	/// 因此在方案建立后按原厂声明补齐（ID 13000 / 类型 5 / 名称 GlobalVariableModule）。
+	/// 模块包缺失或程序集名不符时直接抛错，不退化成基类空壳（否则全局变量表永远挂不上）。
+	/// </summary>
+	public void EnsureGlobalVariableModule()
+	{
+		if (Modules.Any(module => module != null && module.ID == GlobalVariableModuleId))
+		{
+			return;
+		}
+		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
+		{
+			nNodeID = GlobalVariableModuleId,
+			strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes("GlobalVariableModule", 64),
+			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes("GlobalVariableModule", 256),
+			nModuleType = GlobalVariableModuleType,
+			nProcessID = 0u,
+			strModuleGUID = new byte[256],
+			nReserved = new uint[4]
+		};
+		SevModule module = AddModuleByInfo(info);
+		if (module == null || !module.IsGlobalModu)
+		{
+			throw new SevCoreException(-536870911,
+				"全局变量模块创建失败：Module(sp)/x64/Global/GlobalVariableModule/GlobalVariableModuleCs.dll 未部署或类型不匹配");
+		}
+	}
+
 	private SevSolution()
 	{
 	}
@@ -2386,9 +2424,6 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			}
 		}
 	}
-
-	/// <summary>方案级全局变量模块 ID（原厂 <c>ToolControl.xaml.cs:72</c> <c>globalVarID = 13000</c>）。</summary>
-	public const uint GlobalVariableModuleId = 13000u;
 
 	/// <summary>
 	/// 取方案级全局变量模块（ID 13000）；不存在时创建并挂到方案下。
@@ -3702,6 +3737,8 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// <summary>删除模块（服务端动作）：先从父集合摘除，再从对象图索引移除并释放。</summary>
 	public bool DeleteModule(uint id)
 	{
+		// 原厂删除走服务端：先由引擎侧移除模块与其连接，客户端投影随后同步摘除。
+		SevEngineWorld.Instance.Remove(id);
 		if (!AllModules.TryGetValue(id, out SevModule module) || module == null)
 		{
 			// 原厂 CTopoDataMgr::DeleteModule（.testdata/rea/moduleframe-pseudocode/
@@ -4035,6 +4072,11 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// <summary>
 	/// 方案加载开始
 	/// </summary>
+	/// <summary>
+	/// 本次加载是否由文件还原直接建好客户端对象图（单进程形态）。加载结束时据此决定是否失效缓存。
+	/// </summary>
+	internal static bool GraphRestoredFromFile { get; set; }
+
 	internal static void MSolutionManager_OnSolutionLoadBeginCallBack(ImvsSdkDefine.IMVS_SOLUTION_LOAD_BEGEIN_INFO solutionLoadBeginInfo)
 	{
 		isLoading = true;
@@ -4150,8 +4192,30 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			}
 		}
 		LogHelper.Info("加载方案后失败状态 ------end");
-		// 加载完成后再次失效：下一次访问 Modules 必然按服务端最新对象图重新拉取。
-		Instance?.ResetLazyBuilder();
+		// 原厂由服务端在加载结束时给出每个模块/流程的状态（GetMultiObjectLoadState）。
+		// 本方等价：本次加载成功则所有模块标记为已判定、非失败；每个流程按子模块聚合一次就绪
+		// （不依赖“界面是否打开过该流程”），页签 WorkState 打开即是 Ready，不再亮红点。
+		if (e.ErrorCode == 0 && Instance != null)
+		{
+			foreach (SevModule module in Instance.AllModules.Values)
+			{
+				module.isLoadFailed = false;
+				module.initLoadState = true;
+			}
+			foreach (SevProcedure procedure in Instance.Modules.OfType<SevProcedure>())
+			{
+				procedure.RefreshReadyState();
+			}
+		}
+		// 原厂：加载由服务端完成，客户端对象图是空的，这里失效缓存让下一次访问按服务端树重建。
+		// 本产品：文件还原已经把客户端对象图建好（SevSolutionFileStore.Load），再失效会让
+		// Modules 懒加载按引擎树把同一批模块再建一遍，实测「Add module:图像源1」出现 3 次、
+		// 画布上图像源节点被后建的实例覆盖。因此只有在本次加载没有文件还原时（SDK/远程形态）才失效。
+		if (!GraphRestoredFromFile)
+		{
+			Instance?.ResetLazyBuilder();
+		}
+		GraphRestoredFromFile = false;
 		OnSolutionLoadEndCallBack?.Invoke(SolObj, e);
 		OnSolutionLoadEndEvent?.Invoke(solutionLoadEndInfo);
 	}

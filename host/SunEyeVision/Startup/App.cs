@@ -453,6 +453,12 @@ public class App : Application
 			_isHandlingUnhandledException = true;
 			try
 			{
+				// XAML 解析异常的 Message 只给「提供值时引发了异常」，文件与行号在 LineNumber/LinePosition
+				// 与 BaseUri 上；不单独记录就无从对照是哪个模板/资源出错。
+				if (e.Exception is System.Windows.Markup.XamlParseException xamlException)
+				{
+					LogHelper.Error($"[XAML解析] Uri={xamlException.BaseUri} Line={xamlException.LineNumber}:{xamlException.LinePosition} 内层={xamlException.InnerException}");
+				}
 			// 记录完整异常链（含 InnerException）：XAML 模板加载类异常的外层消息只有一句泛化描述，
 			// 定位必须靠内层异常里的属性名与类型。
 			LogHelper.Error(AppLocalizationService.GetLang("Lang_UnknowErr") + e.Exception.ToString());

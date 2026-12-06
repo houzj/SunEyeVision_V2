@@ -66,9 +66,6 @@
     <ProjectReference Include="../../tools/SunEyeVision.Tool.ContourMatch/SunEyeVision.Tool.ContourMatch.csproj" ReferenceOutputAssembly="false" Private="false" />
     <ProjectReference Include="../../framework/SunEyeVision.UnRedo/SunEyeVision.UnRedo.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
-    <!-- 远程引擎客户端：UseRemoteEngine=1 时把平台后端换成远程实现（宿主 → 平台服务） -->
-    <ProjectReference Include="../SunEyeVision.PlatformClient/SunEyeVision.PlatformClient.csproj" />
-    <ProjectReference Include="../SunEyeVision.PlatformProtocol/SunEyeVision.PlatformProtocol.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Util/SunEyeVision.Util.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.AppData/SunEyeVision.AppData.csproj" />
@@ -90,6 +87,7 @@
     <ProjectReference Include="../../controls/SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.PcUi.App/SunEyeVision.PcUi.App.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.XmlUi/SunEyeVision.XmlUi.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.DynamicObjectConfigControl/SunEyeVision.DynamicObjectConfigControl.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.PasswordWindowUI/SunEyeVision.PasswordWindowUI.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.DirectoryBrowser/SunEyeVision.DirectoryBrowser.csproj" />
@@ -236,6 +234,33 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <!--
+    全局脚本默认模板与用户脚本目录：脚本宿主按 AppBaseDirectory 读取
+    （GlobalScript.txt 是默认模板，GlobalUserScript/UserGlobalScript.cs 是脚本编辑器的读写文件）。
+    原厂这两个文件在 Applications/GlobalScript 下；本产品程序集在输出根，故部署到输出根。
+    -->
+    <None Include="GlobalScript\GlobalScript.txt" Link="GlobalScript.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <Compile Remove="GlobalScript\**\*.cs" />
+    <None Include="GlobalScript\GlobalUserScript\**\*" Link="GlobalUserScript\%(RecursiveDir)%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <!--
+    服务端配置（原厂 Applications/Server/ServerConfiguration.ini）：
+    资源占用采集按原厂键 ResourceMonitorInterval 取采样间隔（默认 5 秒、最小 1）。
+    原厂该文件在服务端目录；本产品程序集在输出根，故部署到输出根。
+    -->
+    <None Include="ServerConfiguration.ini">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
     <!-- 错误码文案（原厂 Applications/ErrorCode，key 形如 0xE0000001），ErrorCodeInfo 按 BaseDirectory 读取 -->
     <None Include="ErrorCode\*.xaml" Link="ErrorCode\%(Filename)%(Extension)">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -266,6 +291,15 @@
   -->
   <Target Name="EnsureModuleSpDirectory" AfterTargets="Build">
     <MakeDir Directories="$(OutDir)Module(sp)\x64" />
+  </Target>
+  <!--
+  HALCON 原生库部署源校验：上方 None 通配符在目录缺失时匹配 0 个文件且不报错，
+  产物会静默缺少 halconxl.dll，直到算法执行时才抛「Unable to load DLL 'halconxl'」。
+  该目录被 .gitignore 忽略（365 MB 级二进制），新克隆必须先行部署；缺失即构建失败。
+  -->
+  <Target Name="EnsureHalconRuntimeDeployed" BeforeTargets="Build">
+    <Error Text="HALCON 原生库部署源缺失：$(MSBuildProjectDirectory)\..\..\libs\halcon\runtime\x64-win64\halconxl.dll。请先部署 libs/halcon/runtime/x64-win64/*.dll 后再构建（host csproj:212 的通配符在目录缺失时会静默部署 0 个文件）。"
+           Condition="!Exists('$(MSBuildProjectDirectory)\..\..\libs\halcon\runtime\x64-win64\halconxl.dll')" />
   </Target>
   <!--
   撤销/重做服务按原厂布局从 myLibs\ 动态装载（app.config: UnRedoServiceImplement），

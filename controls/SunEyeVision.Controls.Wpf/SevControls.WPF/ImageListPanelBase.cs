@@ -957,23 +957,19 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			{
 				if (File.Exists(text))
 				{
-					// 原件按模块类型名判断：ImageSourceModule 只收图片扩展名、ImageSource3DModule 只收 .RAW。
-					// 本方图像源模块的类型名是 ImageSource（包目录名），按名比较会两个分支都不命中，
-					// 于是目录导入把 .iwcal 之类的非图像文件也加进列表（执行时才会报解码失败）。
-					// 这里改用接口判 2D 图像源，3D 分支保持原件判断。
-					if (GetSevModule()?.ModuleTypeName == "ImageSource3DModule")
-					{
-						if (Path.GetExtension(text).ToUpper() != ".RAW")
-						{
-							continue;
-						}
-					}
-					else if (GetSevModule() is IImageSourceNode)
+					// 原厂按模块名 "ImageSourceModule" 判定是否过滤成图片；本方模块名迁为
+					// "ImageSource"，写死名字会失配，导致目录里的标定/配置文件也被列进缩略图，
+					// 点中后按图片解码直接报错。改按接口判定，与模块名无关。
+					if (GetSevModule() is SunEyeVision.Controls.Interface.IImageSourceNode)
 					{
 						if (Path.GetExtension(text).ToUpper() != ".JPG" && Path.GetExtension(text).ToUpper() != ".JPEG" && Path.GetExtension(text).ToUpper() != ".BMP" && Path.GetExtension(text).ToUpper() != ".PNG" && Path.GetExtension(text).ToUpper() != ".TIF" && Path.GetExtension(text).ToUpper() != ".TIFF")
 						{
 							continue;
 						}
+					}
+					else if (GetSevModule()?.ModuleTypeName == "ImageSource3DModule" && Path.GetExtension(text).ToUpper() != ".RAW")
+					{
+						continue;
 					}
 					string path = "/Picture/";
 					if (Islocal)

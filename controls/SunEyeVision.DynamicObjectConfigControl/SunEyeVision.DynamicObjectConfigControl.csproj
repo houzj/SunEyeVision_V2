@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  组/流程动态参数页控件库。
+  原厂程序集：DynamicObjectConfigControl（DynamicObjectConfigControl.csproj，UseWPF=True）
+    来源：docs/07-工具逆向/decompiled/ModuleControls/DynamicObjectConfigControl
+    该程序集把「Apps.XmlParser.ParamTab 命名空间下的组参数模型类」与「其 WPF 窗口/面板」放在一起，
+    并同时引用 Apps.XmlParser 与 Apps.XmlUI；本工程按同一归属建库（命名中立化为 SunEyeVision.*）。
+    命名空间：模型类沿用 SunEyeVision.XmlParser.ParamTab（节点类型按 FullName 反射创建，不能改）；
+              窗口/控件为 SunEyeVision.DynamicObjectConfigControl[.UI|.UI.Data]。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.DynamicObjectConfigControl</AssemblyName>
+    <RootNamespace>SunEyeVision.DynamicObjectConfigControl</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 原件 LogicalName 为大写 DataTemplate/，ParamUserControl 按该路径合并本程序集模板字典。 -->
+    <Page Remove="DataTemplate\ParamUserControlDataTemplate.xaml" />
+    <Page Include="DataTemplate\ParamUserControlDataTemplate.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="DataTemplate/ParamUserControlDataTemplate.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 原件第三方依赖：Mvvm 1.0.4（Mvvm.Commands.DelegateCommand），与其它迁移层一致走 NuGet。 -->
+    <PackageReference Include="Mvvm" Version="1.0.4" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.XmlUi/SunEyeVision.XmlUi.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.Wpf/SunEyeVision.Controls.Wpf.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.Data/SunEyeVision.Controls.Data.csproj" />
+    <ProjectReference Include="../SunEyeVision.BaseControls/SunEyeVision.BaseControls.csproj" />
+    <ProjectReference Include="../SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
+    <ProjectReference Include="../SunEyeVision.PcUi.App/SunEyeVision.PcUi.App.csproj" />
+    <ProjectReference Include="../SunEyeVision.ColorTheme/SunEyeVision.ColorTheme.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.AppInterface/SunEyeVision.AppInterface.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Util/SunEyeVision.Util.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.ErrorCode/SunEyeVision.ErrorCode.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.UIHelper/SunEyeVision.UIHelper.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.ExternalCall/SunEyeVision.ExternalCall.csproj" />
+  </ItemGroup>
+</Project>

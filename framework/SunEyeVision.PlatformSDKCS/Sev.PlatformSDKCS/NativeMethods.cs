@@ -1,20 +1,21 @@
 using System;
 using System.Runtime.InteropServices;
+using System.Text;
+using System.Collections.Generic;
 
 namespace SunEyeVision.PlatformSDKCS;
 
 internal static class NativeMethods
 {
+	/// <summary>FTP 会话（原厂 IMVS_Ftp* 系列共用一个连接）。</summary>
+	private static readonly SevFtpClient FtpClient = new SevFtpClient();
+
 	private const string platformSDK_lib = ".\\iMVS-6000PlatformSDK.dll";
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ModifyModuleSubInputName(IntPtr handle, uint nModuleID, string strNameOld, string strNameNew)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryRenameModuleInput(nModuleID, strNameOld, strNameNew)
 		    ? SevPlatformHost.Ok
 		    : SevPlatformHost.ParamNotExist;
@@ -29,13 +30,64 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_CreateHandle(ref IntPtr handle, ref ImvsSdkDefine.IMVS_PLATFORM_BASIC_INFO pstPlatformBasicInfo)
 	{
-		return SevPlatformHost.CreateHandle(out handle);
+		// 原厂按 nHandleType 选运行形态（本地/自起服务端/连服务端），见 SevPlatformHost.CreateHandle。
+		return SevPlatformHost.CreateHandle(out handle, in pstPlatformBasicInfo);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_DestroyHandle(IntPtr handle, uint nTakeoverType = 0u)
 	{
 		return SevPlatformHost.DestroyHandle();
+	}
+
+	// 原 DllImport：销毁句柄并连带回收服务端侧资源。
+	// 原厂 CClientManager::IMVS_DestroyHandleWithServer（05537_180652b70）先校验句柄、再回收服务端对象，
+	// 句柄无效返回 0xE0000006；本产品句柄由本进程持有，回收与 IMVS_DestroyHandle 同一份状态。
+	public static int IMVS_DestroyHandleWithServer(IntPtr handle)
+	{
+		if (handle == IntPtr.Zero)
+		{
+			return unchecked((int)0xE0000006);
+		}
+		return SevPlatformHost.DestroyHandle();
+	}
+
+	// 原 DllImport：设置服务端路径（CClientManager::PF_SetServerPath，05539_180652d90）。
+	// 空指针返回 0xE0000001，空串按原厂存空。
+	public static int IMVS_SetServerPath(string strServerPath)
+	{
+		return SevPlatformHost.SetServerPath(strServerPath);
+	}
+
+	// 原 DllImport：设置全局编码（05540_180652da0，原厂返回 void，纯赋值）。
+	public static void IMVS_SetGlobalEncoding(uint nEncoding)
+	{
+		SevPlatformHost.SetGlobalEncoding(nEncoding);
+	}
+
+	// 原 DllImport：查询保存进度。原厂 IMVS_GetSaveProgress（05335_180646d40）
+	// 句柄无效返回 0xE0000006，成功把服务端字段 atoi 后写回调用方（FUN_180668e20:156）。
+	public static int IMVS_GetSaveProgress(IntPtr handle, out int nProgress)
+	{
+		return SevPlatformHost.GetSaveProgress(handle, out nProgress);
+	}
+
+	// 原 DllImport：查询加载进度（05336_180646e40 → FUN_180669390），语义同上。
+	public static int IMVS_GetLoadProgress(IntPtr handle, out int nProgress)
+	{
+		return SevPlatformHost.GetLoadProgress(handle, out nProgress);
+	}
+
+	// 原 DllImport：PF 侧保存进度（05245_180641c40），与 IMVS_GetSaveProgress 同源同义。
+	public static int IMVS_PF_GetSaveProgress(IntPtr handle, out int nProgress)
+	{
+		return SevPlatformHost.GetSaveProgress(handle, out nProgress);
+	}
+
+	// 原 DllImport：PF 侧加载进度（05248_180641f10），与 IMVS_GetLoadProgress 同源同义。
+	public static int IMVS_PF_GetLoadProgress(IntPtr handle, out int nProgress)
+	{
+		return SevPlatformHost.GetLoadProgress(handle, out nProgress);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -49,24 +101,45 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_RegisterOutputPlatformInfoCallBack_V32(IntPtr handle, delegateOutputCallBack pOutputCallBack, IntPtr user)
 	{
+		// V32 与原版签名、回调类型完全一致，原厂差异只在内部消息版本。
+		// 此前返回成功却不登记回调：走 V32 注册的客户端会收不到任何平台输出信息
+		// （执行结束、结果到达、流程注销等），且没有任何错误可查。这里落到同一张回调表。
+		SevPlatformHost.RegisterOutputPlatformInfoCallBack(pOutputCallBack);
 		return SevPlatformHost.Ok;
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	public static int IMVS_RegisterResultCallBack4Object(IntPtr handle, delegateOutputCallBack pOutputCallBack, IntPtr user)
+	{
+		// 原厂存到独立槽位 m_cbOutputPlatform4ObjInfo（05853_1806777e0），
+		// 同一结构体上报时再回调一次，不是普通平台回调的别名。
+		return SevPlatformHost.RegisterResultCallBack4Object(handle, pOutputCallBack, user);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ClearCustomOutputInfo(IntPtr handle, uint nProcessID)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryClearCustomOutputs(nProcessID) ? SevPlatformHost.Ok : SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetPlatformDetailedInfo(IntPtr handle, IntPtr pstPlatformDetailedInfo)
 	{
-		return SevPlatformHost.Ok;
+		// 同一原生入口的指针变体（C# 侧按签名重载）：转发到结构体重载并回写，
+		// 不能像此前那样直接返回成功——调用方拿到的会是一块未回填的结构。
+		if (pstPlatformDetailedInfo == IntPtr.Zero)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		ImvsSdkDefine.IMVS_PLATFORM_DETAILED_INFO info =
+			Marshal.PtrToStructure<ImvsSdkDefine.IMVS_PLATFORM_DETAILED_INFO>(pstPlatformDetailedInfo);
+		int result = IMVS_GetPlatformDetailedInfo(handle, ref info);
+		if (result == SevPlatformHost.Ok)
+		{
+			Marshal.StructureToPtr(info, pstPlatformDetailedInfo, false);
+		}
+		return result;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -108,9 +181,9 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_CloseOneModule(IntPtr handle, uint nModuleId)
 	{
-		// 原厂关闭模块时由服务端释放模块资源；本产品模块是托管对象，
-		// 资源随模块从对象图移除而释放（SevModule.Dispose），这里无需额外动作。
-		return SevPlatformHost.Ok;
+		// 原厂构造命令 0x3ec 交给服务端，由 CTopoDataMgr::DeleteModule 删除节点
+		// （05793_180663f90_FUN_180663f90.c:27、03024_18010ad10_FUN_18010ad10.c）。
+		return SevPlatformHost.RemoveModule(nModuleId);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -155,8 +228,8 @@ internal static class NativeMethods
 	public static int IMVS_GetModuleListInProcess(IntPtr handle, uint nProcessID, IntPtr pstModuleInfoList)
 	{
 		// 由 Core 注册的后端按本地对象图填充；后端缺失即显式报错，不返回假数据。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend != null && backend.TryFillModuleList(nProcessID, pstModuleInfoList))
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend.TryFillModuleList(nProcessID, pstModuleInfoList))
 		{
 			return SevPlatformHost.Ok;
 		}
@@ -181,15 +254,16 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_CloseSolution(IntPtr handle)
 	{
-		// 通知类入口：关闭方案时清理由上层对象图负责，托管宿主无需额外动作。
-		return SevPlatformHost.Ok;
+		// 原厂让服务端丢掉当前方案（新建/关闭方案都先走它，见 SevSolution.CreatNewInstance / CloseSolution）。
+		// 模式 2 投给远端（命令 1084），模式 0/1 清本进程引擎方案。
+		return SevPlatformHost.CloseSolution(handle);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetContinousRunInterval(IntPtr handle, uint millSecond)
 	{
-		// 无流程 ID 的全局版本：对本产品没有额外的全局间隔语义，保留入口并显式返回成功。
-		return SevPlatformHost.Ok;
+		// 无流程 ID 的全局版本：原厂写服务端连续运行默认间隔，新启动的连续运行按它取周期。
+		return SevPlatformHost.SetDefaultContinuousInterval(millSecond);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -220,8 +294,9 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static string IMVS_GetLastError()
 	{
-		// NA: 本产品错误通过回调与日志呈现，不维护全局「最后错误」缓存，返回空串而不是编一个错误
-		return string.Empty;
+		// 返回最近一次主链失败的错误码文案（执行/方案/导入导出/结果查询），无错误时为空串。
+		// 此前恒定返回空串，调用方无法区分「没有错误」与「错误没被记录」。
+		return SevPlatformHost.GetLastErrorText();
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -247,22 +322,26 @@ internal static class NativeMethods
 	public static int IMVS_CtrlCallBackModuResult(IntPtr handle, uint nModuleID, uint nCallbackStatus)
 	{
 		// 单模块结果回调开关：0 = 关闭、非 0 = 开启。落到与 SetReportModuleResult_V2 的 PART 模式同一张开关表。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.SetReportModuleResult(3, nModuleID, nCallbackStatus != 0u)
 			? SevPlatformHost.Ok
 			: SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	// 原厂该入口是空壳：函数体只有一句 return -0x1ffffff9（05300_180644f30:9），即 0xE0000007，
+	// 不校验句柄也不看入参。本方按同码返回，不额外实现「保存数据」语义。
+	public static int IMVS_SaveData(IntPtr handle, IntPtr pData, uint nDataLen)
+	{
+		return ImvsSdkDefine.IMVS_EC_NOT_SUPPORT;
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SaveSolution(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, IntPtr pData, uint nDataLen)
 	{
 		// 原厂由服务端写私有格式；本产品由托管后端写 ZIP + solution.json（同一对象图语义）。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend != null && backend.TrySaveSolution(strPath, strPassWord))
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend.TrySaveSolution(strPath, strPassWord))
 		{
 			return SevPlatformHost.Ok;
 		}
@@ -276,8 +355,8 @@ internal static class NativeMethods
 		// 容器不可读即 pnValidFormat=0，不把陌生文件当合法方案。
 		bool hasPassword;
 		bool validFormat;
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend != null && backend.TryValidateSolution(strPath, out hasPassword, out validFormat))
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend.TryValidateSolution(strPath, out hasPassword, out validFormat))
 		{
 			pnHasPwd = hasPassword ? 1u : 0u;
 			pnValidFormat = validFormat ? 1u : 0u;
@@ -291,8 +370,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_LoadSolution(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, bool bCheckSolFlag, bool bReportSilenceRunFlag)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend != null && backend.TryLoadSolution(strPath, strPassWord))
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend.TryLoadSolution(strPath, strPassWord))
 		{
 			// 原厂由服务端在加载时建立流程管理器；这里按对象图重建平台侧流程注册表。
 			SevPlatformHost.RebuildProcessRegistry();
@@ -312,11 +391,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetSolutionVersion(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, ref ImvsSdkDefine.IMVS_SOLUTION_VERSION_INFO pstSolutionVersionInfo)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryGetSolutionVersion(strPath, out string targetVersion, out string currentVersion))
 		{
 			return SevPlatformHost.ParamNotExist;
@@ -331,11 +406,7 @@ internal static class NativeMethods
 	public static int IMVS_SetCustomOutputSubscribeInfo(IntPtr handle, ref ImvsSdkDefine.IMVS_CUSTOM_SUBSCRIBE_INFO pstCustomSubInfo)
 	{
 				// nIfDelete 非 0 表示撤销该条订阅。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		string inputName = StringUtil.UTF8GetString(pstCustomSubInfo.strInputParamName);
 		string outputName = StringUtil.UTF8GetString(pstCustomSubInfo.strOutputParamName);
 		return backend.TrySetCustomOutputSubscription(
@@ -352,26 +423,72 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetCustomOutputSubscribeInfo(IntPtr handle, uint nProcessID, uint nIndexNum, IntPtr pstCustomSubInfoList)
 	{
-		// 自定义输出订阅：本产品未提供该特性，按 0 项回填（首字段 nNum=0），不伪造订阅数据。
-		if (pstCustomSubInfoList != IntPtr.Zero)
+		// 客户端按 10 项一页、以 nOutputNum 累加偏移读取该流程的自定义输出订阅
+		// （OutputconfigManger.GetOutputInfoFromServer），来源是平台登记的订阅表。
+		if (pstCustomSubInfoList == IntPtr.Zero)
 		{
-			Marshal.WriteInt32(pstCustomSubInfoList, 0);
+			return SevPlatformHost.ParamNotExist;
 		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		int index = nIndexNum > int.MaxValue ? int.MaxValue : (int)nIndexNum;
+		if (!backend.TryGetCustomOutputSubscriptions(nProcessID, index, 10,
+			out IList<ImvsSdkDefine.IMVS_CUSTOM_SUBSCRIBE_VALUE> items, out int totalNum))
+		{
+			return SevPlatformHost.ModuleNotSupported;
+		}
+		ImvsSdkDefine.IMVS_GET_CUSTOM_SUBSCRIBE_INFO_LIST list =
+			new ImvsSdkDefine.IMVS_GET_CUSTOM_SUBSCRIBE_INFO_LIST
+			{
+				nOutputNum = items?.Count ?? 0,
+				nTotalNum = totalNum,
+				stCustomSubInfo = new ImvsSdkDefine.IMVS_CUSTOM_SUBSCRIBE_VALUE[10],
+				nReservedEx = new int[4]
+			};
+		for (int i = 0; i < 10; i++)
+		{
+			list.stCustomSubInfo[i] = new ImvsSdkDefine.IMVS_CUSTOM_SUBSCRIBE_VALUE
+			{
+				nOutputType = 0,
+				nVarType = 0,
+				chOutputName = new byte[128],
+				chConstantValue = new byte[256],
+				stVariableValue = new ImvsSdkDefine.IMVS_VARIABLE_PARAM_VALUE
+				{
+					nModuleId = 0,
+					chParamName = new byte[128],
+					nReserved = new byte[64]
+				}
+			};
+		}
+		for (int i = 0; i < list.nOutputNum; i++)
+		{
+			list.stCustomSubInfo[i] = items[i];
+		}
+		Marshal.StructureToPtr(list, pstCustomSubInfoList, false);
 		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_OpenGlobalScriptInteface(IntPtr handle)
 	{
-				// NA: 本产品未迁入全局脚本宿主，没有可打开的脚本编辑界面
-		return SevPlatformHost.NotSupported;
+		// 原厂对应脚本宿主 ShowWindow 命令；脚本界面的呈现由已迁的 ScriptUI 负责，这里只把引擎切到可编辑态。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		return backend.TryOpenGlobalScript() ? SevPlatformHost.Ok : SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ExecuteOnce4GlobalScript(IntPtr handle)
 	{
-		// NA: 全局脚本宿主未迁入本产品，无脚本对象可执行
-		return SevPlatformHost.NotSupported;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		return backend.TryRunGlobalScriptOnce() ? SevPlatformHost.Ok : SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -383,35 +500,70 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ContinousRunStart4GlobalScript(IntPtr handle)
 	{
-		// NA: 全局脚本宿主未迁入本产品，无法连续执行脚本
-		return SevPlatformHost.NotSupported;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		return backend.TryStartGlobalScriptContinuous() ? SevPlatformHost.Ok : SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_StopExecute4GlobalScript(IntPtr handle)
 	{
-		// NA: 全局脚本宿主未迁入本产品，无运行中的脚本可停
-		return SevPlatformHost.NotSupported;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		return backend.TryStopGlobalScript() ? SevPlatformHost.Ok : SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetParamValue4GlobalScript(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strTransData)
 	{
-				// NA: 全局脚本宿主不存在，参数无处落地
-		return SevPlatformHost.NotSupported;
+		// 原厂对应脚本宿主 SetMsgFromUI 命令（参数透传给用户脚本）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		return backend.TrySetGlobalScriptParam(strTransData) ? SevPlatformHost.Ok : SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetParamValue4GlobalScript(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strReqData, uint nTransDataSize, IntPtr strTransData)
 	{
-				// NA: 全局脚本宿主不存在，参数无处读取
-		return SevPlatformHost.NotSupported;
+		// 原厂对应脚本宿主 GetMsgToUI 命令；结果按定长 UTF-8 写回调用方缓冲。
+		if (strTransData == IntPtr.Zero || nTransDataSize == 0u)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		if (!backend.TryGetGlobalScriptParam(strReqData, out string response))
+		{
+			return SevPlatformHost.Retryable;
+		}
+		byte[] bytes = StringUtil.UTF8GetFixLenBytes(response ?? string.Empty, (int)nTransDataSize);
+		Marshal.Copy(bytes, 0, strTransData, bytes.Length);
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_StartGlobalScript(IntPtr handle, uint nTransDataSize, IntPtr strTransData)
 	{
-		return SevPlatformHost.Ok;
+		// 原厂载荷是一个模式整数（CServerManager::SM_StartGlobalScript 用 "%d" 组装请求），
+		// 本产品脚本与平台同进程，固定走 DLL 形态，不需要按载荷切形态。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		return backend.TryStartGlobalScript(handle) ? SevPlatformHost.Ok : SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -477,17 +629,30 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	// 原厂签名 (handle, int, pstRelateGlobalIDList)；结构指针本产品不解引用（命令恒回 0xE0000007）。
+	public static int IMVS_SetProcRelatedWithGlobal(IntPtr handle, uint nProcessID, IntPtr pstRelateGlobalIDList)
+	{
+		return SevPlatformHost.SetProcRelatedWithGlobal(handle);
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	// 原厂签名 (handle, int, int)；报文 1112 的两个整型字段顺序即实参顺序（05972_1806a9cd0:32）。
+	public static int IMVS_DeleteProcRelated(IntPtr handle, uint nProcessID, uint nRelatedId)
+	{
+		return SevPlatformHost.DeleteProcRelated(handle);
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	public static int IMVS_GetProcRelatedInfo(IntPtr handle, uint nProcessID, IntPtr pstRelateGlobalIDList)
+	{
+		return SevPlatformHost.GetProcRelatedInfo(handle);
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_AddOneModuleWithProcId(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strModuleName, uint nProcessID)
 	{
-				// 原厂由服务端在指定流程下新建模块并分配 ID；本产品就地建节点。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
-		return backend.TryAddModule(nProcessID, strModuleName, out uint _)
-		    ? SevPlatformHost.Ok
-		    : SevPlatformHost.ParamNotExist;
+		// 原厂由服务端在指定流程下新建模块并分配 ID（命令 1019）。
+		return SevPlatformHost.AddModuleWithProcessId(nProcessID, strModuleName);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -521,8 +686,12 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ShieldModuleCbResult(IntPtr handle, uint nShiledFlag = 0u)
 	{
-		// 通知类入口：屏蔽回调结果上报，自托管无对端，直接成功。
-		return SevPlatformHost.Ok;
+		// 全局屏蔽模块结果回调：0 = 不屏蔽（恢复全部上报）、非 0 = 屏蔽（全部不上报）。
+		// 落到与 IMVS_SetReportModuleResult_V2 同一张上报开关表，只影响推送，不影响结果缓存写入。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		return backend.SetReportModuleResult(nShiledFlag == 0u ? 2 : 1, 0u, nShiledFlag == 0u)
+			? SevPlatformHost.Ok
+			: SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -538,14 +707,39 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	// 原厂 PF 版与 IMVS_GetProcedureShieldGlobalCtrl 落到同一实现 FUN_180674330
+	// （SM_GetProcedureShieldGlobalCtrl，05283_180643f90:37），仅入口名不同。
+	public static int IMVS_PF_GetProcedureShieldStatus(IntPtr handle, uint nProcessID, ref uint nShiledFlag)
+	{
+		return SevPlatformHost.GetProcedureShieldGlobalCtrl(nProcessID, ref nShiledFlag);
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	// 原厂无入参：取全部模块，对 GlobalCameraModule / CameraModule 逐个写 CheckCameraOpened（04990_180630e10）。
+	public static int IMVS_PF_SetAllCameraCheckParam(IntPtr handle)
+	{
+		return SevPlatformHost.SetAllCameraCheckParam(handle);
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	// 原厂：句柄无效 0xE0000006，流程 ID 非法 0xE0000001，成功把状态写回出参（05290_1806445d0 → 05925_180696cc0）。
+	public static int IMVS_PF_GetProcessWorkStatus(IntPtr handle, uint nProcessID, out int nWorkStatus)
+	{
+		return SevPlatformHost.GetProcessWorkStatus(handle, nProcessID, out nWorkStatus);
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	// 原厂把 nEnableFlag 初值传 1、并回写 nCallBackFlag（05263_180642d50:44 → 05859_1806780b0）。
+	public static int IMVS_PF_GetCallBackModuResStatus(IntPtr handle, uint nModuleID, out int nCallBackFlag)
+	{
+		return SevPlatformHost.GetCallBackModuResStatus(handle, nModuleID, out nCallBackFlag);
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_CopyModuleParam(IntPtr handle, uint nSrcModuleId, uint nDstModuleId)
 	{
 				// 全部参数：运行参数 + 二进制参数 + 界面参数。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryCopyModuleParams(nSrcModuleId, nDstModuleId, algorithmOnly: false)
 		    ? SevPlatformHost.Ok
 		    : SevPlatformHost.ParamNotExist;
@@ -555,28 +749,69 @@ internal static class NativeMethods
 	public static int IMVS_SetServerReadyEvent(IntPtr handle)
 	{
 		// 单进程形态没有独立服务端，「服务端就绪」在引擎初始化完成时即成立，这里只确认后端可用。
-		return SevPlatformHostBackend.Current != null ? SevPlatformHost.Ok : SevPlatformHost.Retryable;
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_MakeModulesPrepared(IntPtr handle, IntPtr pstCamPicInfoList)
 	{
-				// 原厂用于把相机图预置进模块；本产品图像源自行取图，没有这条链，空操作返回成功。
-		return SevPlatformHost.Ok;
+		// 原厂「加载后静默执行」：VmSolution.Load 在 SDK 模式且 isSilentExecute 时调
+		// SilentExecute(1)（legacy/.../Vm.Core/VmSolution.cs:2205-2207），由服务端把全部模块
+		// 跑一遍让它们进入就绪（同文件 :3295-3298 注释「在 OnExecuteAfterLoad 中需要调用，否则出错」）。
+		// nIsAllModuRun=0 表示只做相机图预置；本产品图像源自行取图、没有相机图预置对象，故不执行。
+		// 静默的含义是不向界面推送结果，因此执行期间临时关掉结果上报，结束后恢复。
+		int allModules = 0;
+		if (pstCamPicInfoList != IntPtr.Zero)
+		{
+			allModules = Marshal.PtrToStructure<ImvsSdkDefine.IMVS_CAMERA_PIC_INFO_LIST>(pstCamPicInfoList).nIsAllModuRun;
+		}
+		if (allModules == 0)
+		{
+			return SevPlatformHost.Ok;
+		}
+		return SilentExecuteAllModules();
+	}
+
+	/// <summary>静默执行全部流程：执行期间不上报结果，结束后恢复上报（异常路径同样恢复）。</summary>
+	private static int SilentExecuteAllModules()
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		backend.SetReportModuleResult(1, 0u, false);
+		try
+		{
+			return SevPlatformHost.ExecuteAllProcedures();
+		}
+		finally
+		{
+			backend.SetReportModuleResult(2, 0u, true);
+		}
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_MakeModulesPreparedBySelfRun(IntPtr handle, IntPtr pstCamPicInfoList)
 	{
-				// 同上：自执行版的相机图预置，本产品无对应链路。
-		return SevPlatformHost.Ok;
+		// 自执行版与原版走同一套「加载后静默执行」语义（原厂 PF_/非 PF_ 只是调用通道不同）。
+		int allModules = 0;
+		if (pstCamPicInfoList != IntPtr.Zero)
+		{
+			allModules = Marshal.PtrToStructure<ImvsSdkDefine.IMVS_CAMERA_PIC_INFO_LIST>(pstCamPicInfoList).nIsAllModuRun;
+		}
+		if (allModules == 0)
+		{
+			return SevPlatformHost.Ok;
+		}
+		return SilentExecuteAllModules();
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetProcedureRunPolicy(IntPtr handle, ref ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY stProcRunPolicyInfo)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend != null && backend.TrySetProcedureRunPolicy(stProcRunPolicyInfo))
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend.TrySetProcedureRunPolicy(stProcRunPolicyInfo))
 		{
 			return SevPlatformHost.Ok;
 		}
@@ -587,9 +822,9 @@ internal static class NativeMethods
 	public static int IMVS_GetProcedureRunPolicy(IntPtr handle, ref ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY stProcRunPolicyInfo)
 	{
 		// 运行策略存在方案对象图上（原厂存在服务端），设置页读写同一份值。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY policy;
-		if (backend != null && backend.TryGetProcedureRunPolicy(out policy))
+		if (backend.TryGetProcedureRunPolicy(out policy))
 		{
 			stProcRunPolicyInfo = policy;
 			return SevPlatformHost.Ok;
@@ -641,11 +876,7 @@ internal static class NativeMethods
 	public static int IMVS_CopyModuleAlgParam(IntPtr handle, uint nSrcModuID, uint nDstModuID)
 	{
 				// 只复制算法参数（运行参数），不动二进制与界面参数。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryCopyModuleParams(nSrcModuID, nDstModuID, algorithmOnly: true)
 		    ? SevPlatformHost.Ok
 		    : SevPlatformHost.ParamNotExist;
@@ -655,11 +886,7 @@ internal static class NativeMethods
 	public static int IMVS_SetDefaultParamList(IntPtr handle, uint nModuleID)
 	{
 		// 清用户覆盖层即恢复默认；不调用 SevModule.ResetParam()，那条路径会回调本入口形成递归。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryResetModuleParams(nModuleID) ? SevPlatformHost.Ok : SevPlatformHost.ParamNotExist;
 	}
 
@@ -667,11 +894,7 @@ internal static class NativeMethods
 	public static int IMVS_AddGroupSonModule(IntPtr handle, ref ImvsSdkDefine.IMVS_GROUP_MODULE_INFO pstGroupModuInfo)
 	{
 				// 组与成员都在对象图里：按 IMVS_GROUP_MODULE_INFO 的 nGroupId + anModuleId[] 逐个加入。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		int count = Math.Min(pstGroupModuInfo.nSonModuNum, 2064);
 		if (count < 0)
 		{
@@ -690,11 +913,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_RemoveGroupSonModule(IntPtr handle, ref ImvsSdkDefine.IMVS_GROUP_MODULE_INFO pstGroupModuInfo)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		int count = Math.Min(pstGroupModuInfo.nSonModuNum, 2064);
 		if (count < 0)
 		{
@@ -713,11 +932,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_DeleteGroupModule(IntPtr handle, uint nGroupModuleID)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryDeleteGroupModule(nGroupModuleID) ? SevPlatformHost.Ok : SevPlatformHost.ParamNotExist;
 	}
 
@@ -725,8 +940,8 @@ internal static class NativeMethods
 	public static int IMVS_ExportGroupModule(IntPtr handle, uint nGroupId, uint nGroupLevel, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword)
 	{
 		// 原厂由服务端按组切包；本产品导出该组子集到方案容器格式（不保证与原厂包互通）。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend != null && backend.TryExportGroupModule(nGroupId, strPath))
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend.TryExportGroupModule(nGroupId, strPath))
 		{
 			return SevPlatformHost.Ok;
 		}
@@ -737,8 +952,8 @@ internal static class NativeMethods
 	public static int IMVS_SyncExportGroupModule(IntPtr handle, uint nGroupId, uint nGroupLevel, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword)
 	{
 		// 同步导出与异步导出口径一致：本产品为进程内同步写出。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend != null && backend.TryExportGroupModule(nGroupId, strPath))
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend.TryExportGroupModule(nGroupId, strPath))
 		{
 			return SevPlatformHost.Ok;
 		}
@@ -749,11 +964,7 @@ internal static class NativeMethods
 	public static int IMVS_ImportGroupModule(IntPtr handle, uint nProcessID, uint nGroupID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword, uint nIdAllocateWay)
 	{
 				// 原厂：服务端把 *.grp 展开成组节点及其子树，再回推导入结束事件；本产品在进程内同步完成同一步。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryImportGroupModule(nProcessID, nGroupID, strPath, out uint _, out string _)
 		    ? SevPlatformHost.Ok
 		    : SevPlatformHost.ParamNotExist;
@@ -769,11 +980,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ImportIndependentGroup(IntPtr handle, uint nProcessID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword, uint nIdAllocateWay, ref ImvsSdkDefine.IMVS_MODULE_INFO pstModuleInfo)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryImportIndependentGroup(nProcessID, strPath, out uint groupId, out string groupName))
 		{
 		    return SevPlatformHost.ParamNotExist;
@@ -791,11 +998,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SyncImportGroupModule(IntPtr handle, uint nProcessID, uint nGroupID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword, uint nIdAllocateWay, ref ImvsSdkDefine.IMVS_MODULE_INFO pstModuleInfo)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryImportGroupModule(nProcessID, nGroupID, strPath, out uint newGroupId, out string newGroupName))
 		{
 		    return SevPlatformHost.ParamNotExist;
@@ -814,11 +1017,7 @@ internal static class NativeMethods
 	public static int IMVS_SetGroupIO(IntPtr handle, IntPtr pstGroupIOInfoList)
 	{
 				// 解析组 IO 声明表（输入/输出各是一组名称），登记到进程内状态，供 GetGroupIOReportMode 之外的读取方使用。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (pstGroupIOInfoList == IntPtr.Zero)
 		{
 		    return SevPlatformHost.ParamNotExist;
@@ -903,48 +1102,50 @@ internal static class NativeMethods
 	public static int IMVS_ExportProcess(IntPtr handle, uint nProcessId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword)
 	{
 		// 原厂由服务端导出一个流程的包；本产品把该流程（含子模块）写成方案容器格式的子集。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend != null && backend.TryExportProcess(nProcessId, strPath))
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend.TryExportProcess(nProcessId, strPath))
 		{
+			// 原厂导出完成后由服务端推送 806 号输出信息，客户端 Export_Procedure 在
+			// SyncWaitor.Wait 上等它置位（SevSolution.cs:1958-1960）；进程内必须由 seam 上报，
+			// 否则删除流程时的撤销导出会一直等下去，表现为「删除没有反应」。
+			CSevObjectBase.RaiseProcessExportEnd(nProcessId, strPath, 0);
 			return SevPlatformHost.Ok;
 		}
+		CSevObjectBase.RaiseProcessExportEnd(nProcessId, strPath, SevPlatformHost.Retryable);
 		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SyncExportProcess(IntPtr handle, uint nProcessId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword)
 	{
-				// 同步导出流程文件：与 ExportProcess 同一实现（本产品导出本身是同步的）。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
+		// 同步导出流程文件：与 ExportProcess 同一实现（本产品导出本身是同步的）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend.TryExportProcess(nProcessId, strPath))
 		{
-		    return SevPlatformHost.Retryable;
+			CSevObjectBase.RaiseProcessExportEnd(nProcessId, strPath, 0);
+			return SevPlatformHost.Ok;
 		}
-		return backend.TryExportProcess(nProcessId, strPath) ? SevPlatformHost.Ok : SevPlatformHost.ParamNotExist;
+		CSevObjectBase.RaiseProcessExportEnd(nProcessId, strPath, SevPlatformHost.ParamNotExist);
+		return SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ImportProcess(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword, uint nIsIgnoreGlobal, uint nIdAllocateWay)
 	{
-				// 全局模块来自当前方案（nIsIgnoreGlobal 由导入实现按方案既有全局模块处理），这里只做流程自身的展开。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
-		return backend.TryImportProcess(strPath, out uint _, out string _)
-		    ? SevPlatformHost.Ok
-		    : SevPlatformHost.ParamNotExist;
+		// 全局模块来自当前方案（nIsIgnoreGlobal 由导入实现按方案既有全局模块处理），这里只做流程自身的展开。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		bool ok = backend.TryImportProcess(strPath, out uint processId, out string processName);
+		// 原厂服务端导入完成后发 809 导入结束；客户端 SyncImportProcess 在 SyncWaitor 上等它置位并回填
+		// 新流程 ID/名称，缺这一条导入流程会永久阻塞（ProcessManager.cs:212-240）。
+		CSevObjectBase.RaiseProcessImportEnd(processId, processName, strPath,
+			ok ? 0 : SevPlatformHost.ParamNotExist);
+		return ok ? SevPlatformHost.Ok : SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SyncImportProcess(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword, uint nIsIgnoreGlobal, uint nIdAllocateWay, ref ImvsSdkDefine.IMVS_PROCESS_INFO pstProcessInfo)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryImportProcess(strPath, out uint processId, out string processName))
 		{
 		    return SevPlatformHost.ParamNotExist;
@@ -963,11 +1164,7 @@ internal static class NativeMethods
 	{
 		// 原厂 VmProcedure.IsProcessRunStop 的 setter 就是 SetProcRunParam(ID, value ? 1 : 0)，
 		// getter 用 nStopAction == 1 判定，因此这里 1=NG 时停止、0=继续。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TrySetProcStopOnNg(nProcessID, nStopNGAction)
 			? SevPlatformHost.Ok
 			: SevPlatformHost.ParamNotExist;
@@ -976,11 +1173,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetProcRunParam(IntPtr handle, uint nProcessID, ref uint pnStopNGAction)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryGetProcStopOnNg(nProcessID, out uint stopAction))
 		{
 			return SevPlatformHost.ParamNotExist;
@@ -996,24 +1189,15 @@ internal static class NativeMethods
 		// 模块上限即 SevSolution.MaxModuleCount，流程上限与 SDK 流程列表容量一致（1000）。
 		pnMaxProcessNum = 1000u;
 		pnMaxModuleNum = 2048u;
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend != null)
-		{
-			backend.TryGetObjectLimits(out pnMaxProcessNum, out pnMaxModuleNum);
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		backend.TryGetObjectLimits(out pnMaxProcessNum, out pnMaxModuleNum);
 		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetMaxModuleNum(IntPtr handle, uint pnMaxModuleNum)
 	{
-		SevPlatformHost.MaxModuleCount = (int)pnMaxModuleNum;
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend != null && backend.TrySetMaxModuleNum(pnMaxModuleNum))
-		{
-			return SevPlatformHost.Ok;
-		}
-		return SevPlatformHost.Ok;
+		return SevPlatformHost.SetMaxModuleNum(pnMaxModuleNum);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1045,8 +1229,8 @@ internal static class NativeMethods
 	public static int IMVS_GetFirstLayerModuleTree(IntPtr handle, uint nObjectID, uint nObjectType, IntPtr pNodeTreeInfoList)
 	{
 		// 同上：节点树来自本地对象图（流程 → 模块；组 → 子模块）。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend != null && backend.TryFillFirstLayerTree(nObjectID, nObjectType, pNodeTreeInfoList))
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend.TryFillFirstLayerTree(nObjectID, nObjectType, pNodeTreeInfoList))
 		{
 			return SevPlatformHost.Ok;
 		}
@@ -1078,11 +1262,7 @@ internal static class NativeMethods
 	public static int IMVS_SetReportModuleResult(IntPtr handle, IntPtr pReportModuInfoList)
 	{
 		// 白名单语义：列表内的模块才上报结果（原厂 IMVS_REPORT_MODULE_RES_INFO_LIST）。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (pReportModuInfoList == IntPtr.Zero)
 		{
 			return SevPlatformHost.ParamNotExist;
@@ -1107,11 +1287,7 @@ internal static class NativeMethods
 	public static int IMVS_SetReportModuleResult_V2(IntPtr handle, ImvsSdkDefine.IMVS_REPORT_RESULT_TYPE nMode, uint nModuId = 0u, bool bIsEnable = false)
 	{
 		// NONE=全关、ALL=全开、PART=单模块开关；只影响推送，不影响结果缓存。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.SetReportModuleResult((int)nMode, nModuId, bIsEnable)
 			? SevPlatformHost.Ok
 			: SevPlatformHost.ParamNotExist;
@@ -1120,22 +1296,14 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetAllReportModuleResult(IntPtr handle)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.SetReportModuleResult(2, 0u, true) ? SevPlatformHost.Ok : SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetNoneReportModuleResult(IntPtr handle)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.SetReportModuleResult(1, 0u, false) ? SevPlatformHost.Ok : SevPlatformHost.Retryable;
 	}
 
@@ -1143,11 +1311,7 @@ internal static class NativeMethods
 	public static int IMVS_KeepModuleLastResult(IntPtr handle, uint nModuleID, bool bIsUnchanged)
 	{
 		// true = 失败轮不覆盖结果、不推送回调；节点状态与耗时照常上报。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TrySetKeepLastResult(nModuleID, bIsUnchanged)
 			? SevPlatformHost.Ok
 			: SevPlatformHost.ParamNotExist;
@@ -1156,20 +1320,64 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_QueryModuleRunningState(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, ref IntPtr pQueryModuStaInfoList)
 	{
-		// 运行状态：当前未运行，返回空表（调用方对空指针按“无状态”处理）。
+		// 原厂由服务端返回这些模块最近上报的运行状态，客户端按返回下标逐个回填（SevModuleSet 建投影后恢复状态）。
 		pQueryModuStaInfoList = IntPtr.Zero;
+		if (pastModuleId.anModuleId == null || pastModuleId.nNum <= 0)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		int num = Math.Min((int)pastModuleId.nNum, pastModuleId.anModuleId.Length);
+		uint[] ids = new uint[num];
+		Array.Copy(pastModuleId.anModuleId, ids, num);
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (!backend.TryGetModuleRunningStates(ids, out IList<ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO> states))
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+
+		// 头部与状态数组放在同一块非托管内存：调用方只按返回指针释放一次（IMVS_ReleaseDynamicMemory）。
+		int headerSize = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO_LIST_EX));
+		int itemSize = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO));
+		IntPtr block = Marshal.AllocHGlobal(headerSize + itemSize * num);
+		for (int i = 0; i < headerSize + itemSize * num; i++)
+		{
+			Marshal.WriteByte(block, i, 0);
+		}
+		ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO_LIST_EX header =
+			new ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO_LIST_EX
+			{
+				nNum = num,
+				nProcID = 0u,
+				nReserved = new uint[4]
+			};
+		Marshal.StructureToPtr(header, block, false);
+		// pstModuleStatuInfoPtr 是结构体私有字段，按偏移补指针（与结果缓冲构建同一手法）。
+		int offsetOfItems = Marshal.OffsetOf(
+			typeof(ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO_LIST_EX), "pstModuleStatuInfoPtr").ToInt32();
+		Marshal.WriteIntPtr(block, offsetOfItems, new IntPtr(block.ToInt64() + headerSize));
+		for (int i = 0; i < num; i++)
+		{
+			Marshal.StructureToPtr(states[i], new IntPtr(block.ToInt64() + headerSize + itemSize * i), false);
+		}
+		pQueryModuStaInfoList = block;
 		return SevPlatformHost.Ok;
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	// 原厂 IMVS_QueryCurrentModuleResult（05538_180652c80）转发到与历史结果查询同一个
+	// FUN_18069e010，实参把 nIndex 固定为 0、nRequestNum 固定为 1，其余 bNeedImage/bUseResStructMap
+	// 固定为 1、bQueryByRunCount/nRunCount 固定为 0（05970_1806a97a0:22），
+	// 即「当前结果 = 历史第 0 条，只取一条」。
+	public static int IMVS_QueryCurrentModuleResult(IntPtr handle, uint nModuleID, ref IntPtr pQueryModuResInfoList, bool bResBuffFirst)
+	{
+		return IMVS_QueryModuleHistoryResult(handle, nModuleID, 0, 1u, ref pQueryModuResInfoList, bResBuffFirst, true, true, false, 0u);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_QueryModuleHistoryResult(IntPtr handle, uint nModuleID, int nIndex, uint nRequestNum, ref IntPtr pQueryModuResInfoList, bool bResBuffFirst, bool bNeedImage, bool bUseResStructMap, bool bQueryByRunCount, uint nRunCount)
 	{
 		pQueryModuResInfoList = IntPtr.Zero;
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		// 原厂语义：bQueryByRunCount 时按执行号过滤（nRunCount），否则按条数偏移分页。
 		uint executeCount = bQueryByRunCount ? nRunCount : 0u;
 		int requestNum = nRequestNum > int.MaxValue ? int.MaxValue : (int)nRequestNum;
@@ -1202,11 +1410,7 @@ internal static class NativeMethods
 	public static int IMVS_GetModuleExportData(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strModuDisplayName, uint nWaitTime, ref IntPtr pstModuExportData)
 	{
 				// 导出为与方案文件同格式的字节流：header(EX) + 数据区同块，调用方按顶层指针释放一次。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		pstModuExportData = IntPtr.Zero;
 		if (!backend.TryExportModulesToBytes(new uint[] { nModuleID }, out byte[] payload))
 		{
@@ -1230,20 +1434,39 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ImportModuleData(IntPtr handle, ref ImvsSdkDefine.IMVS_IMPORT_MODULE_DATA_INPUT pstImportData)
 	{
-		// NA: 原厂 nDataType=1 交付的是模板/模型文件路径，由各工具自己的 ImportModelData 消费
-		// （证据：docs/07-工具逆向/decompiled/Managed/FastFeatureMatch/IMVSFastFeatureMatchModuCs/IMVSFastFeatureMatchModuTool.cs:204-241）；
-		// 本产品工具没有模型文件导入链（SevModule.ImportModel 无 override），平台侧无落点。
-		return SevPlatformHost.NotSupported;
+		// 原厂 nDataType=1 交付模板/模型文件路径，由各工具自己的 ImportModelData 消费；
+		// 框架侧只负责把数据块交给模块，格式解释在工具（未实现则返回不支持）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		int count = (int)Math.Min(pstImportData.nDataNum, 16u);
+		if (count <= 0)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		List<byte[]> items = new List<byte[]>(count);
+		for (int index = 0; index < count; index++)
+		{
+			ImvsSdkDefine.IMVS_PF_IMPORT_MODULE_DATA item = pstImportData.stImportModuData[index];
+			if (item.pData == IntPtr.Zero || item.nDataLen == 0u || item.nDataLen > int.MaxValue)
+			{
+				return SevPlatformHost.ParamNotExist;
+			}
+			byte[] buffer = new byte[item.nDataLen];
+			Marshal.Copy(item.pData, buffer, 0, (int)item.nDataLen);
+			items.Add(buffer);
+		}
+		return backend.TryImportModuleData(pstImportData.nModuleID, pstImportData.nDataType, items)
+			? SevPlatformHost.Ok
+			: SevPlatformHost.NotSupported;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ImportModuleDataEx(IntPtr handle, ref ImvsSdkDefine.IMVS_IMPORT_MODULE_DATA_INFO pstModuImportData, ref ImvsSdkDefine.IMVS_MODULE_INFO pstModuleInfo)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (pstModuImportData.pData == IntPtr.Zero || pstModuImportData.nDataLen == 0u
 		    || pstModuImportData.nDataLen > int.MaxValue)
 		{
@@ -1271,11 +1494,7 @@ internal static class NativeMethods
 	public static int IMVS_SetInputInt(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_INPUT_INT_LIST_INFO pstIntListInfo)
 	{
 		// 列表项按 IMVS_INPUT_INT_INFO{strParamName, nValueNum, pIntValue} 排列（见 DynamicInput 的构造）。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		int count = pstIntListInfo.nNum;
 		if (count <= 0 || pstIntListInfo.pstIntValueList == IntPtr.Zero)
 		{
@@ -1311,11 +1530,7 @@ internal static class NativeMethods
 	public static int IMVS_SetInputFloat(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_INPUT_FLOAT_LIST_INFO pstFloatListInfo)
 	{
 		// 列表项按 IMVS_INPUT_FLOAT_INFO{strParamName, nValueNum, pFloatValue} 排列（见 DynamicInput 的构造）。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		int count = pstFloatListInfo.nNum;
 		if (count <= 0 || pstFloatListInfo.pstFloatValueList == IntPtr.Zero)
 		{
@@ -1351,11 +1566,7 @@ internal static class NativeMethods
 	public static int IMVS_SetInputString(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_INPUT_STRING_LIST_INFO pstStringListInfo)
 	{
 		// 列表项按 IMVS_INPUT_STRING_INFO{strParamName, nValueNum, pstStringValue→IMVS_STRING_DATA_INFO[]} 排列。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		int count = pstStringListInfo.nNum;
 		if (count <= 0 || pstStringListInfo.pstStringValueList == IntPtr.Zero)
 		{
@@ -1394,11 +1605,7 @@ internal static class NativeMethods
 	public static int IMVS_SetInputImage(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_MODULE_INPUT_DATA_INFO pstImageInfo)
 	{
 				// 像素块只带长度与指针：沿用端口已有图像的宽高/格式，长度不一致返回 ParamNotExist（不裁剪不填充）。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (pstImageInfo.nDataLen == 0u || pstImageInfo.nDataLen > int.MaxValue || pstImageInfo.pData == IntPtr.Zero)
 		{
 		    return SevPlatformHost.ParamNotExist;
@@ -1412,8 +1619,27 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetInputPointset(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_MODULE_INPUT_DATA_INFO pstPointsetInfo)
 	{
-				// NA: 点集块的每点字节布局没有证据（float 对与 double 对都是 16 字节，无法区分）
-		return SevPlatformHost.NotSupported;
+		// 点集块由 DynamicInput.SetInputPointset 生产：逐点 Marshal.StructureToPtr(MatchPoint) 后拼成字节流
+		// （DynamicInput.cs:1251-1261、DataTransf.Structure2Bytes），因此每点布局就是 MatchPoint 的托管布局，
+		// 按 16 字节（3 float + 1 int）反解回点集写进同名输入端口。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		int pointSize = Marshal.SizeOf(typeof(MatchPoint));
+		if (pstPointsetInfo.nDataLen == 0u || pstPointsetInfo.pData == IntPtr.Zero
+			|| pstPointsetInfo.nDataLen % (uint)pointSize != 0)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		int count = (int)(pstPointsetInfo.nDataLen / (uint)pointSize);
+		object[] points = new object[count];
+		long baseAddr = pstPointsetInfo.pData.ToInt64();
+		for (int i = 0; i < count; i++)
+		{
+			points[i] = Marshal.PtrToStructure<MatchPoint>(new IntPtr(baseAddr + (long)pointSize * i));
+		}
+		string name = StringUtil.UTF8GetString(pstPointsetInfo.strParamName);
+		return backend.SetModuleInputValues(nModuleID, name, points)
+			? SevPlatformHost.Ok
+			: SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1421,11 +1647,7 @@ internal static class NativeMethods
 	{
 		// 结构与调用方一致：BytesData{nDataLen, pData} 直接填进 IMVS_MODULE_INPUT_DATA_INFO
 		// （见 CModuleParamBase.SetInputBytes）。字节端口的托管值是 object[]{ byte[] }。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (pstBytesInfo.nDataLen > int.MaxValue)
 		{
 			return SevPlatformHost.ParamNotExist;
@@ -1456,11 +1678,7 @@ internal static class NativeMethods
 	public static int IMVS_ExportMultiModuleData(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, uint nWaitTime, ref IntPtr pstModuExportData)
 	{
 				// 多模块导出：按 IMVS_MODULE_ID_LIST 取模块，序列化成同一容器。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		pstModuExportData = IntPtr.Zero;
 		int count = Math.Max(pastModuleId.nNum, 0);
 		if (count == 0 || count > 2064)
@@ -1507,44 +1725,85 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetAllGlobalModule(IntPtr handle, IntPtr pstModuleInfoList)
 	{
-				// 本产品尚未迁入全局变量/全局脚本模块（没有 override IsGlobalModu 的类型），如实返回空列表。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		// 原厂返回对象图里的全局模块（IsGlobalModu）；判定与模块自身一致，不在入口层另立规则。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (backend == null)
 		{
-		    return SevPlatformHost.Retryable;
+			return SevPlatformHost.Retryable;
 		}
 		if (pstModuleInfoList == IntPtr.Zero)
 		{
-		    return SevPlatformHost.ParamNotExist;
+			return SevPlatformHost.ParamNotExist;
 		}
-		ImvsSdkDefine.IMVS_MODULE_INFO_LIST list = new ImvsSdkDefine.IMVS_MODULE_INFO_LIST
-		{
-		    nNum = 0u,
-		    astModuleInfo = new ImvsSdkDefine.IMVS_MODULE_INFO[2064],
-		    nReserved = new uint[4]
-		};
-		Marshal.StructureToPtr(list, pstModuleInfoList, false);
-		return SevPlatformHost.Ok;
+		return backend.TryFillGlobalModuleList(pstModuleInfoList)
+			? SevPlatformHost.Ok
+			: SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetParamList(IntPtr handle, uint nModuleID, IntPtr pstModuleParamList)
 	{
-		// 原厂由服务端返回模块参数清单（主要供撤销/重做快照使用）；本产品参数存于模块自身，
-		// 目前没有对应的清单枚举接口，这里返回「空清单」而不是抛异常——否则任何触发该查询的
-		// 界面操作（如向图像源添加图片后的快照）都会直接失败。空清单的含义是「无参数需要快照」，
-		// 撤销/重做对该模块的参数回放能力受限，已列为待补能力。
+		// 原厂由服务端参数表返回模块参数清单（撤销/重做快照、参数配置比对都读它）。
+		// 本产品没有服务端，等价物就是引擎参数表（模块创建时灌入声明默认值，之后随 SetParamValue 更新）。
 		if (pstModuleParamList == IntPtr.Zero)
 		{
 			return SevPlatformHost.ParamNotExist;
 		}
-		ImvsSdkDefine.IMVS_MODULE_PARAM_LIST empty = new ImvsSdkDefine.IMVS_MODULE_PARAM_LIST
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (!backend.TryGetModuleParams(nModuleID, out System.Collections.Generic.IList<System.Collections.Generic.KeyValuePair<string, string>> parameters))
 		{
-			nParamNum = 0u,
-			stModuleParamList = new ImvsSdkDefine.IMVS_MODULE_PARAM[128],
+			// 原厂参数表里没有该模块时返回「模块 id 不正确」。
+			return SevPlatformHost.ModuleNotSupported;
+		}
+		// 原厂结构：每项 strParamName 128 字节、strParamValue 512 字节（定长，含结尾 0）。
+		// 超出容量的参数不能截断后返回：撤销/重做会把截断值原样写回，等于损坏参数。
+		// 这类参数在原厂走二进制/界面参数通道，这里跳过并明确记录，不静默截断。
+		System.Collections.Generic.List<string> skipped = null;
+		int count = 0;
+		ImvsSdkDefine.IMVS_MODULE_PARAM[] items = new ImvsSdkDefine.IMVS_MODULE_PARAM[128];
+		for (int i = 0; i < 128; i++)
+		{
+			items[i] = new ImvsSdkDefine.IMVS_MODULE_PARAM
+			{
+				strParamName = new byte[128],
+				strParamValue = new byte[512],
+				nReserved = new uint[4]
+			};
+		}
+		foreach (System.Collections.Generic.KeyValuePair<string, string> parameter in parameters)
+		{
+			if (count >= 128)
+			{
+				skipped ??= new System.Collections.Generic.List<string>();
+				skipped.Add(parameter.Key + "(超出 128 项)");
+				continue;
+			}
+			string name = parameter.Key ?? string.Empty;
+			string value = parameter.Value ?? string.Empty;
+			if (System.Text.Encoding.UTF8.GetByteCount(name) > 127
+				|| System.Text.Encoding.UTF8.GetByteCount(value) > 511)
+			{
+				skipped ??= new System.Collections.Generic.List<string>();
+				skipped.Add(parameter.Key);
+				continue;
+			}
+			items[count].strParamName = StringUtil.UTF8GetFixLenBytes(name, 128);
+			items[count].strParamValue = StringUtil.UTF8GetFixLenBytes(value, 512);
+			count++;
+		}
+		if (skipped != null)
+		{
+			SunEyeVision.Log.LogHelper.Error(
+				$"模块 {nModuleID} 的参数清单有 {skipped.Count} 项超出定长通道容量（名称 128B / 值 512B），已跳过：" +
+				string.Join(",", skipped));
+		}
+		ImvsSdkDefine.IMVS_MODULE_PARAM_LIST list = new ImvsSdkDefine.IMVS_MODULE_PARAM_LIST
+		{
+			nParamNum = (uint)count,
+			stModuleParamList = items,
 			nReserved = new uint[4]
 		};
-		Marshal.StructureToPtr(empty, pstModuleParamList, false);
+		Marshal.StructureToPtr(list, pstModuleParamList, false);
 		return SevPlatformHost.Ok;
 	}
 
@@ -1552,11 +1811,7 @@ internal static class NativeMethods
 	public static int IMVS_SetParamList(IntPtr handle, uint nModuleID, IntPtr pstModuleParamList)
 	{
 		// 列表项：IMVS_MODULE_PARAM{strParamName(128), strParamValue(512)}，逐项写入运行参数。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (pstModuleParamList == IntPtr.Zero)
 		{
 			return SevPlatformHost.ParamNotExist;
@@ -1582,9 +1837,9 @@ internal static class NativeMethods
 	public static int IMVS_GetSolModifyInfo(IntPtr handle, ref uint nSolModify)
 	{
 		// 原厂由服务端在改动时置位；本产品由内核在参数写入/模块增删时置位、保存与加载时清零。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		uint state;
-		if (backend != null && backend.TryGetSolModify(out state))
+		if (backend.TryGetSolModify(out state))
 		{
 			nSolModify = state;
 			return SevPlatformHost.Ok;
@@ -1609,8 +1864,8 @@ internal static class NativeMethods
 	public static int IMVS_SetSolModifyFlag(IntPtr handle, uint nModifyFlag)
 	{
 		// 原厂由服务端记录方案脏标记；本产品写内核方案对象（与 IMVS_GetSolModifyInfo 同一来源）。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend != null && backend.SetSolModify(nModifyFlag))
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend.SetSolModify(nModifyFlag))
 		{
 			return SevPlatformHost.Ok;
 		}
@@ -1633,8 +1888,12 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ClearModuleHistoryResult(IntPtr handle, uint nModuleId)
 	{
-		// 历史结果缓存在本产品由界面结果表自身维护，内核无服务端缓存需要清理。
-		return SevPlatformHost.Ok;
+		// 原厂 CModuleRstCache::ClearModuleHistoryResult：只清空该模块的历史记录、保留保留条数上限
+		// （ModuleFrame/02269_1800ce670:51-53），模块不在缓存里返回 0xE0000007（同文件:37-45）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		return backend.TryClearModuleResults(nModuleId)
+			? SevPlatformHost.Ok
+			: SevPlatformHost.ModuleNotSupported;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1660,11 +1919,7 @@ internal static class NativeMethods
 	public static int IMVS_SetProcedureIO(IntPtr handle, IntPtr pstPrcIOInfoList)
 	{
 				// 结构 IMVS_PROCEDURE_IO_INFO_LIST：nProcedureId + 输入/输出各一组名称。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (pstPrcIOInfoList == IntPtr.Zero)
 		{
 		    return SevPlatformHost.ParamNotExist;
@@ -1693,9 +1948,9 @@ internal static class NativeMethods
 	public static int IMVS_GetAutoSaveSolState(IntPtr handle, ref uint pnStatus)
 	{
 		// 方案自动保存开关由本地对象图承载（原厂存在服务端）。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		uint status;
-		if (backend != null && backend.TryGetAutoSaveSolState(out status))
+		if (backend.TryGetAutoSaveSolState(out status))
 		{
 			pnStatus = status;
 			return SevPlatformHost.Ok;
@@ -1706,8 +1961,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetAutoSaveSolState(IntPtr handle, uint nStatus)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend != null && backend.TrySetAutoSaveSolState(nStatus))
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend.TrySetAutoSaveSolState(nStatus))
 		{
 			return SevPlatformHost.Ok;
 		}
@@ -1717,9 +1972,9 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_LightSaveSolutionEx(IntPtr handle)
 	{
-		// 原厂轻量保存（不含图像等大对象）由服务端完成；本产品的保存统一走
-		// SevSolution.Export（调用方在保存流程里已执行），此处无需额外动作。
-		return SevPlatformHost.Ok;
+		// 原厂轻量保存：把当前方案写回既有路径（全局变量对话框改完就调它）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		return backend.TryLightSaveSolution() ? SevPlatformHost.Ok : SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1735,11 +1990,7 @@ internal static class NativeMethods
 	public static int IMVS_SetProcedureWaitTime(IntPtr handle, uint nProcessID, uint nWaitTime)
 	{
 		// 毫秒；原厂界面 TimeOutSet 标签资源键为 Lang_ProcessTimeOutms，上限 100000。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TrySetProcedureWaitTime(nProcessID, nWaitTime)
 			? SevPlatformHost.Ok
 			: SevPlatformHost.ParamNotExist;
@@ -1748,11 +1999,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetProcedureWaitTime(IntPtr handle, uint nProcessID, ref uint nWaitTime)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryGetProcedureWaitTime(nProcessID, out uint waitTime))
 		{
 			return SevPlatformHost.ParamNotExist;
@@ -1839,45 +2086,31 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_AddDynamicParam(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryAddDynamicParam(nObjectId, strName) ? SevPlatformHost.Ok : SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ModifyDynamicParam(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strNameOld, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strNameNew)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryModifyDynamicParam(nObjectId, strNameOld, strNameNew) ? SevPlatformHost.Ok : SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_DeleteDynamicParam(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryDeleteDynamicParam(nObjectId, strName) ? SevPlatformHost.Ok : SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetAllDynamicParam(IntPtr handle, uint nObjectId, IntPtr pstParamList)
 	{
-				// 用同一张关系表承载：每项 nObjectID + strName 表示该对象的一个动态参数。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+		// 返回 IMVS_MODULE_PARAM_LIST（nParamNum + 每项 strParamName[128]/strParamValue[512]/nReserved[4]），
+		// 与调用方 ModuleManager.GetAllDynamicParam 读的字段一致；此前误填 IMVS_DYNAMIC_PARAM_RELATION_LIST，
+		// 调用方按 MODULE_PARAM_LIST 解出来的是 \x08R\0\0 + 名字，动态参数名全部损坏。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (pstParamList == IntPtr.Zero)
 		{
 		    return SevPlatformHost.ParamNotExist;
@@ -1886,18 +2119,19 @@ internal static class NativeMethods
 		{
 		    return SevPlatformHost.ParamNotExist;
 		}
-		ImvsSdkDefine.IMVS_DYNAMIC_PARAM_RELATION_LIST list = new ImvsSdkDefine.IMVS_DYNAMIC_PARAM_RELATION_LIST
+		ImvsSdkDefine.IMVS_MODULE_PARAM_LIST list = new ImvsSdkDefine.IMVS_MODULE_PARAM_LIST
 		{
-		    nNum = (uint)Math.Min(names.Length, 128),
-		    stRelationList = new ImvsSdkDefine.IMVS_DYNAMIC_PARAM_RELATION[128],
+		    nParamNum = (uint)Math.Min(names.Length, 128),
+		    stModuleParamList = new ImvsSdkDefine.IMVS_MODULE_PARAM[128],
 		    nReserved = new uint[4]
 		};
-		for (int i = 0; i < list.nNum; i++)
+		for (int i = 0; i < list.nParamNum; i++)
 		{
-		    list.stRelationList[i] = new ImvsSdkDefine.IMVS_DYNAMIC_PARAM_RELATION
+		    // 动态参数的值不在登记表里（值就是模块参数本身），此处只回名字，值缓冲区留空。
+		    list.stModuleParamList[i] = new ImvsSdkDefine.IMVS_MODULE_PARAM
 		    {
-		        nObjectID = nObjectId,
-		        strName = StringUtil.UTF8GetFixLenBytes(names[i] ?? string.Empty, 128),
+		        strParamName = StringUtil.UTF8GetFixLenBytes(names[i] ?? string.Empty, 128),
+		        strParamValue = new byte[512],
 		        nReserved = new uint[4]
 		    };
 		}
@@ -1908,11 +2142,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_AddDynamicParamRelation(IntPtr handle, uint nDestinID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strDestinName, uint nSourceID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strSourceName)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryAddDynamicParamRelation(nDestinID, strDestinName, nSourceID, strSourceName)
 		    ? SevPlatformHost.Ok
 		    : SevPlatformHost.ParamNotExist;
@@ -1922,11 +2152,7 @@ internal static class NativeMethods
 	public static int IMVS_GetDynamicParamRelationByKey(IntPtr handle, uint nObjectID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, IntPtr pstRelationList)
 	{
 				// 每项 = 源对象 ID + 源参数名。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (pstRelationList == IntPtr.Zero)
 		{
 		    return SevPlatformHost.ParamNotExist;
@@ -1957,11 +2183,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_DeleteDynamicParamRelation(IntPtr handle, uint nDestinID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strDestinName, uint nSourceID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strSourceName)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryDeleteDynamicParamRelation(nDestinID, strDestinName, nSourceID, strSourceName)
 		    ? SevPlatformHost.Ok
 		    : SevPlatformHost.ParamNotExist;
@@ -1971,22 +2193,14 @@ internal static class NativeMethods
 	public static int IMVS_SetDynamicRunParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strValue, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
 	{
 				// 动态运行参数的值就是模块运行参数，直接落同一存储，避免两份值打架。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.SetParamValue(nObjectId, strName, strValue) ? SevPlatformHost.Ok : SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetDynamicRunParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, uint nValueSize, IntPtr strValue, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (strValue == IntPtr.Zero || nValueSize == 0u)
 		{
 		    return SevPlatformHost.ParamNotExist;
@@ -2008,11 +2222,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetDynamicBinaryParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, IntPtr pData, uint nDataLen, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (nDataLen > 0u && pData == IntPtr.Zero)
 		{
 		    return SevPlatformHost.ParamNotExist;
@@ -2028,11 +2238,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetDynamicBinaryParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, ref IntPtr pData, ref uint pnDataLen, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryGetBinaryParam(nObjectId, strName, out byte[] data))
 		{
 		    return SevPlatformHost.ParamNotExist;
@@ -2052,11 +2258,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetDynamicUIParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, IntPtr pData, uint nDataLen, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (nDataLen > 0u && pData == IntPtr.Zero)
 		{
 		    return SevPlatformHost.ParamNotExist;
@@ -2072,11 +2274,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetDynamicUIParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, ref IntPtr pData, ref uint pnDataLen, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryGetUIParam(nObjectId, strName, out byte[] data))
 		{
 		    return SevPlatformHost.ParamNotExist;
@@ -2097,11 +2295,7 @@ internal static class NativeMethods
 	public static int IMVS_DeleteDynamicRelateUIParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, ImvsSdkDefine.IMVS_FUZZY_MATCH eFuzzyMatchType, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
 	{
 				// 按名字删除该对象的界面参数；模糊匹配类型在本产品按精确名字处理（没有参数树可模糊）。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.DeleteUIParam(nObjectId, strName) ? SevPlatformHost.Ok : SevPlatformHost.ParamNotExist;
 	}
 
@@ -2145,11 +2339,7 @@ internal static class NativeMethods
 	{
 		// 原厂由服务端在容器下建关联模块并返回 ID 与显示名；本产品只分配 ID 并回默认名，
 		// 节点由客户端（SevModuleSet.AddOrGetLocalVariableModule）按返回的 ID 自行创建，避免同 ID 两个实例。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.NextModuleId(out uint newId))
 		{
 		    return SevPlatformHost.Retryable;
@@ -2168,11 +2358,7 @@ internal static class NativeMethods
 	public static int IMVS_GetContainerRelateModuleInfo(IntPtr handle, ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO pstRelateModuleInfo)
 	{
 		// 原厂语义：容器没有该类型的关联模块时返回 0xE0000302，上层据此返回 null 并跳过。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryGetContainerRelateModule(pstRelateModuleInfo.nContainerModuleId,
 		        pstRelateModuleInfo.nRelateModuleType, out uint relateId, out string relateName))
 		{
@@ -2194,11 +2380,7 @@ internal static class NativeMethods
 	public static int IMVS_SetVarReportState(IntPtr handle, uint nModuleID, int nState)
 	{
 		// 模块变量上报开关：0 = 关闭、非 0 = 开启，与单模块结果回调开关同一张表。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.SetReportModuleResult(3, nModuleID, nState != 0)
 			? SevPlatformHost.Ok
 			: SevPlatformHost.ParamNotExist;
@@ -2208,11 +2390,7 @@ internal static class NativeMethods
 	public static int IMVS_GetModuErrorInfoList(IntPtr handle, uint nObjectID, ref ImvsSdkDefine.IMVS_MODULE_RUN_ERROR_INFO_LIST pstErrorInfoList)
 	{
 				// 每一项：模块 ID、错误码、模块名(64)、显示名(256)，最多 16 项。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryGetModuleErrors(nObjectID, out IList<(uint ModuleId, int ErrorCode, string ModuleName, string DisplayName)> errors))
 		{
 		    return SevPlatformHost.ParamNotExist;
@@ -2241,8 +2419,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetSaveImageModuBigFile(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, bool bIsEnableSetBigFile)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend != null && backend.TrySetSaveImageModuBigFile(nModuleID, strPath, bIsEnableSetBigFile))
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend.TrySetSaveImageModuBigFile(nModuleID, strPath, bIsEnableSetBigFile))
 		{
 			return SevPlatformHost.Ok;
 		}
@@ -2252,10 +2430,10 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetSaveImageModuBigFile(IntPtr handle, uint nModuleID, IntPtr strPath, ref bool bIsEnableSetBigFile)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		string path;
 		bool enable;
-		if (backend != null && backend.TryGetSaveImageModuBigFile(nModuleID, out path, out enable))
+		if (backend.TryGetSaveImageModuBigFile(nModuleID, out path, out enable))
 		{
 			// 调用方按 260 字节缓冲区接收路径（ServerSDKAPI.IMVS_GetSaveImageModuBigFile）。
 			WriteUtf8(strPath, path, 260);
@@ -2269,8 +2447,8 @@ internal static class NativeMethods
 	public static int IMVS_SetGlobalConfig(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strValue)
 	{
 		// 原厂全局配置存在服务端；本产品由托管后端保存（本机配置），键值语义不变。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend != null && backend.TrySetGlobalConfig(nModuleID, strName, strValue))
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend.TrySetGlobalConfig(nModuleID, strName, strValue))
 		{
 			return SevPlatformHost.Ok;
 		}
@@ -2280,9 +2458,9 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetGlobalConfig(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, uint nStrValueSize, IntPtr strValue)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		string value;
-		if (backend != null && backend.TryGetGlobalConfig(nModuleID, strName, out value))
+		if (backend.TryGetGlobalConfig(nModuleID, strName, out value))
 		{
 			WriteUtf8(strValue, value, (int)nStrValueSize);
 			return SevPlatformHost.Ok;
@@ -2294,11 +2472,7 @@ internal static class NativeMethods
 	public static int IMVS_SetGroupIOReportMode(IntPtr handle, IntPtr pstGroupIOInfoList)
 	{
 				// 上报模式按组存：模式值本身由调用方定义，这里原样保存并通过 Get 读回。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (pstGroupIOInfoList == IntPtr.Zero)
 		{
 		    return SevPlatformHost.ParamNotExist;
@@ -2314,11 +2488,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetGroupIOReportMode(IntPtr handle, IntPtr pstGroupIOInfoList)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-		    return SevPlatformHost.Retryable;
-		}
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (pstGroupIOInfoList == IntPtr.Zero)
 		{
 		    return SevPlatformHost.ParamNotExist;
@@ -2345,57 +2515,112 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_CreateHandle(ref IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strServerPath)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
-		return SevPlatformHost.NotSupported;
+		// 原厂 CVmObjectBase 静态构造在 ServerSetting 为空时走这里，是本地句柄而非远程句柄；
+		// strServerPath 指定 PlatformManager.dll 所在目录，单进程形态由已装配的引擎承担，不按路径二次装载。
+		return SevPlatformHost.CreateHandle(out handle);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_ExecuteOnceEX_V30(IntPtr handle, uint nProcessID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strCommand, ref uint pnExecuteCount)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
-		return SevPlatformHost.NotSupported;
+		// 原厂服务端执行一次并回传本次执行号；strCommand 是回调匹配串，单进程没有对端消息，
+		// 只用于让调用方区分回调，不参与执行语义。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (!backend.TryExecuteProcedure(nProcessID, out _, out uint executeCount))
+		{
+			return SevPlatformHost.ModuleNotSupported;
+		}
+		pnExecuteCount = executeCount;
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_CtrlCallBackModuResult(IntPtr handle, uint nModuleID, uint nCallbackStatus)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
-		return SevPlatformHost.NotSupported;
+		// 与原厂非 PF 版同义：单模块结果回调开关，0 = 关闭（StopCallBackModuResult）、
+		// 非 0 = 开启（EnableCallBackModuResult，见反编译 ModuleManager.cs:1033-1051）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		return backend.SetReportModuleResult(3, nModuleID, nCallbackStatus != 0u)
+			? SevPlatformHost.Ok
+			: SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_ImportProcess(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strImportPath, string strPassword, bool bOverrideGlobal, uint nIdAllocateWay, ref ImvsSdkDefine.IMVS_SYNC_IMPORT_PROCESS_INFO pstProcessInfo)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
-		return SevPlatformHost.NotSupported;
+		// 同步导入流程：建流程节点与子树并回填 ID/显示名（客户端按 nProcID 在对象图里找新流程，
+		// 见 SevProcedure.Load）。密码与全局覆盖位由导入实现按当前方案处理，单进程下无服务端分支。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (!backend.TryImportProcess(strImportPath, out uint processId, out string processName))
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		pstProcessInfo.nProcID = processId;
+		pstProcessInfo.strProcName = StringUtil.UTF8GetFixLenBytes(processName ?? string.Empty, 64);
+		pstProcessInfo.nReserved = new uint[4];
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_SetImageData(IntPtr handle, IntPtr pInputImageInfo)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
-		return SevPlatformHost.NotSupported;
+		// 原厂 PF 结构自带宽高与像素格式，含义是「喂一张图给该模块的图像输入」；
+		// 本产品按模块第一个 IMAGE 输入端口写入，二进制与路径两条分支都落到同一能力。
+		if (pInputImageInfo == IntPtr.Zero)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		ImvsSdkDefine.IMVS_PF_INPUT_IMAGE_INFO info =
+			Marshal.PtrToStructure<ImvsSdkDefine.IMVS_PF_INPUT_IMAGE_INFO>(pInputImageInfo);
+		bool ok;
+		if (info.nDataType == 1)
+		{
+			ok = backend.SetModuleInputImageFromFile(info.nModuleID, info.strImagePath);
+		}
+		else
+		{
+			ImvsSdkDefine.IMVS_PF_IMAGE_DATA_INFO data = info.stImageDataInfo;
+			if (data.pImgData == IntPtr.Zero || data.iImgDataLen <= 0 || data.iWidth <= 0 || data.iHeight <= 0)
+			{
+				return SevPlatformHost.ParamNotExist;
+			}
+			byte[] pixels = new byte[data.iImgDataLen];
+			Marshal.Copy(data.pImgData, pixels, 0, data.iImgDataLen);
+			// 结构里的格式是 1=Mono8 / 2=RGB，端口协议码见 ImageData.GetPixelFormatByProtocol。
+			uint protocolCode = data.iImgFormat == 2 ? 35127316u : 17301505u;
+			ok = backend.SetModuleInputImage(info.nModuleID, data.iWidth, data.iHeight, protocolCode, pixels);
+		}
+		return ok ? SevPlatformHost.Ok : SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_SetImageBufferNodeNum(IntPtr handle, uint nModuleId, uint nBufferNodeNum)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
-		return SevPlatformHost.NotSupported;
+		// 原厂按模块设置图像结果缓冲槽数（BufferNodeNum，默认 2）。
+		// 本产品对应 SevResultSharedMemory 的「执行号取模槽位」，此前固定 2 槽且该入口不支持。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		return backend.TrySetImageBufferNodeCount(nModuleId, nBufferNodeNum)
+			? SevPlatformHost.Ok
+			: SevPlatformHost.ModuleNotSupported;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_DestroyHandle(IntPtr handle)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
-		return SevPlatformHost.NotSupported;
+		// 与 IMVS_DestroyHandle 同一语义：句柄由本进程持有，销毁后按流程/模块状态一并清空。
+		return SevPlatformHost.DestroyHandle();
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_SetModuleResultBuffer(IntPtr handle, bool bBufferEnable, uint nBufferNum)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend != null && backend.TrySetModuleResultBuffer(bBufferEnable, nBufferNum))
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend.TrySetModuleResultBuffer(bBufferEnable, nBufferNum))
 		{
 			return SevPlatformHost.Ok;
 		}
@@ -2405,10 +2630,10 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_GetModuleResultBuffer(IntPtr handle, ref bool bBufferEnable, ref uint nBufferNum)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		bool enable;
 		uint num;
-		if (backend != null && backend.TryGetModuleResultBuffer(out enable, out num))
+		if (backend.TryGetModuleResultBuffer(out enable, out num))
 		{
 			bBufferEnable = enable;
 			nBufferNum = num;
@@ -2420,8 +2645,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetProcedureReentrant(IntPtr handle, bool bReentrantEnable, uint nReentrantNum)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend != null && backend.TrySetProcedureReentrant(bReentrantEnable, nReentrantNum))
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend.TrySetProcedureReentrant(bReentrantEnable, nReentrantNum))
 		{
 			return SevPlatformHost.Ok;
 		}
@@ -2431,10 +2656,10 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetProcedureReentrant(IntPtr handle, ref bool bReentrantEnable, ref uint nReentrantNum)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		bool enable;
 		uint num;
-		if (backend != null && backend.TryGetProcedureReentrant(out enable, out num))
+		if (backend.TryGetProcedureReentrant(out enable, out num))
 		{
 			bReentrantEnable = enable;
 			nReentrantNum = num;
@@ -2453,15 +2678,33 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_SetFileSuffixVerify(IntPtr handle, bool bVerifyEnable)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
-		return SevPlatformHost.NotSupported;
+		// 文件后缀校验开关：原厂由服务端持有并供调用方读回；本产品落在平台状态表。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		return backend.TrySetFileSuffixVerify(bVerifyEnable, out bool _)
+			? SevPlatformHost.Ok
+			: SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_GetModuleIDByFullName(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strFullName, bool bIsIndependentGro, ref uint nModuleId)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
-		return SevPlatformHost.NotSupported;
+		// 按「流程名.模块名」取模块 ID。此前按「PF_ 是跨进程形态」整条拒绝，
+		// 但这条能力本身与进程无关（只是按名字查本方案模块表）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		if (!backend.TryGetModuleIdByFullName(strFullName, bIsIndependentGro, out uint moduleId))
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		nModuleId = moduleId;
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -2481,29 +2724,27 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_SetImageData3D(IntPtr handle, IntPtr pInputImageInfo)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
+		// 3D 喂图的数据契约（每像素字节布局、坐标与强度图对应关系）手上没有原厂证据，
+		// 按证据先行原则不凭推测实现，明确返回不支持让调用方走错误分支。
 		return SevPlatformHost.NotSupported;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpInit(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strHost, uint uPort, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strLogin, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPassword)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.Connect(strHost, uPort, strLogin, strPassword);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpDownloadFile(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strLocalFile, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile, bool bCover = false)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.DownloadFile(strLocalFile, strRemoteFile, bCover);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpDownloadDir(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strLocalDir, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir, bool bCover = false)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.DownloadDir(strLocalDir, strRemoteDir, bCover);
 	}
 
 	/// <summary>
@@ -2513,8 +2754,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpUploadFile(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strLocalFile, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile, bool bCreatDir = true, bool bCover = false)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.UploadFile(strLocalFile, strRemoteFile, bCreatDir, bCover);
 	}
 
 	/// <summary>
@@ -2524,8 +2764,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpUploadDir(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strLocalFile, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile, bool bCover = false)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.UploadDir(strLocalFile, strRemoteFile, bCover);
 	}
 
 	/// <summary>
@@ -2535,8 +2774,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpCheckFileName(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.Exists(strRemoteFile);
 	}
 
 	/// <summary>
@@ -2546,8 +2784,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpCreateDir(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.MakeDirectory(strRemoteDir);
 	}
 
 	/// <summary>
@@ -2557,8 +2794,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpRemoveFile(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.DeleteFile(strRemoteFile);
 	}
 
 	/// <summary>
@@ -2568,8 +2804,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpRemoveDir(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.RemoveDirectory(strRemoteDir);
 	}
 
 	/// <summary>
@@ -2579,8 +2814,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpRename(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strOldName, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strNewName)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.Rename(strOldName, strNewName);
 	}
 
 	/// <summary>
@@ -2590,15 +2824,69 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpRemoteList(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir, ref int nDataLength, IntPtr pData, bool bOnlyName = false)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		if (pData == IntPtr.Zero || nDataLength <= 0)
+		{
+			return false;
+		}
+		// 原厂由内部实现按 LIST/NLST 结果回填文本；本方等价实现：bOnlyName 只给名称，
+		// 否则每行「名称|大小」。文本格式待原厂实机对照后校准。
+		string text = bOnlyName
+			? string.Join("\n", FtpClient.ListNames(strRemoteDir))
+			: FormatFtpDetails(FtpClient.ListDetails(strRemoteDir));
+		byte[] bytes = Encoding.UTF8.GetBytes(text ?? string.Empty);
+		if (bytes.Length > nDataLength)
+		{
+			// 容量不足时不截断，交由调用方扩容后重试。
+			return false;
+		}
+		Marshal.Copy(bytes, 0, pData, bytes.Length);
+		if (bytes.Length < nDataLength)
+		{
+			Marshal.WriteByte(pData, bytes.Length, 0);
+		}
+		nDataLength = bytes.Length;
+		return true;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpRemoteFileList(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir, IntPtr struFTPFileInfo, bool bOnlyName = false)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		if (struFTPFileInfo == IntPtr.Zero)
+		{
+			return false;
+		}
+		List<ImvsSdkDefine.FTP_REMOTE_FILE_INFO> items = FtpClient.ListDetails(strRemoteDir);
+		int itemSize = Marshal.SizeOf<ImvsSdkDefine.FTP_REMOTE_FILE_INFO>();
+		IntPtr array = Marshal.AllocHGlobal(itemSize * Math.Max(items.Count, 1));
+		for (int i = 0; i < items.Count; i++)
+		{
+			Marshal.StructureToPtr(items[i], IntPtr.Add(array, i * itemSize), false);
+		}
+		// 原厂把数组指针放进列表结构；内存随平台动态内存回收（IMVS_ReleaseDynamicMemory）。
+		ImvsSdkDefine.FTP_REMOTE_FILE_LIST_INFO list = new ImvsSdkDefine.FTP_REMOTE_FILE_LIST_INFO
+		{
+			FTPFileInfos = array,
+			FileNum = items.Count
+		};
+		Marshal.StructureToPtr(list, struFTPFileInfo, false);
+		return true;
+	}
+
+	/// <summary>把 FTP 详情列表拼成「名称|大小」文本（原厂 IMVS_FtpRemoteList 非 bOnlyName 分支）。</summary>
+	private static string FormatFtpDetails(IList<ImvsSdkDefine.FTP_REMOTE_FILE_INFO> items)
+	{
+		StringBuilder builder = new StringBuilder();
+		foreach (ImvsSdkDefine.FTP_REMOTE_FILE_INFO item in items)
+		{
+			if (builder.Length > 0)
+			{
+				builder.Append('\n');
+			}
+			builder.Append(Encoding.UTF8.GetString(item.FileName ?? new byte[0]).TrimEnd('\0'));
+			builder.Append('|');
+			builder.Append(item.FileSize);
+		}
+		return builder.ToString();
 	}
 
 	/// @fn     IMVS_CheckServerPasswordStatus
@@ -2672,8 +2960,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpDeInit(IntPtr handle)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		FtpClient.Close();
+		return true;
 	}
 
 	/// @fn    IMVS_SetFilePathFromWindows

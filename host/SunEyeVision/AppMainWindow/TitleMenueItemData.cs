@@ -21,7 +21,6 @@ using SunEyeVision.Localization;
 using SunEyeVision.Log;
 using SunEyeVision.PcUi.App;
 using SunEyeVision.UIHelper.Extern;
-using SunEyeVision.XmlParser.GlobalModules;
 using SunEyeVision.XmlParser.ParamTab;
 using SunEyeVision.XmlUi;
 using SunEyeVision.XmlUi.ParamTab;
@@ -341,9 +340,9 @@ public class TitleMenueItemData : ItemData
 		}
 		catch (Exception ex)
 		{
-			// 原件此处静默吞异常，标题栏命令失败时表现为「点了没反应」且无从排查。
-			// 这里保留日志（方法名 + 真实异常类型），并把失败显示给用户：
-			// 统一错误出口，避免未实现的命令被静默当成执行成功。
+			// 原件此处静默吞异常，标题栏命令失败时表现为「点了没反应」且无从排查：
+			// 保留日志（方法名 + 真实异常类型），并在 showError 时把失败显示给用户，
+			// 避免未实现的命令被静默当成执行成功。加载期初始化调用传 showError:false。
 			Exception real = (ex is TargetInvocationException && ex.InnerException != null) ? ex.InnerException : ex;
 			LogHelper.Error($"标题栏命令执行失败: {methodName} -> {real.GetType().Name}: {real.Message}\r\n{real.StackTrace}");
 			if (!showError)
@@ -806,13 +805,6 @@ public class TitleMenueItemData : ItemData
 		//IL_01fa: Invalid comparison between Unknown and I4
 		try
 		{
-			if (!GlobalCommunicationMgr.IsRuntimeAvailable())
-			{
-				// 占位入口：通信管理依赖网关运行时（GW-PlatformSDK / GatewayProxy）与
-				// 服务端提供的 GetProxyInitPort 参数，当前版本未接入，明确告知而不打开空窗口。
-				SevMessageBox.Show(AppLocalizationService.GetLang("通信管理依赖网关运行时，当前版本尚未接入，功能暂不可用。"), MessageIcons.Warning);
-				return;
-			}
 			if (Program.MainData.IsShowProgressMask)
 			{
 				return;
@@ -828,10 +820,10 @@ public class TitleMenueItemData : ItemData
 			}
 			if (sevModule == null)
 			{
-				// 原件按 module(sp)\...\CommManagerModuleCs.dll 加载通信管理模块包；
-				// 本产品不带原厂插件包，改由 XmlParser 里逐语句迁移的同名模块创建。
-				sevModule = new SevCommManagerModule(SevSolution.Instance);
-				sevModule.Parent = SevSolution.Instance;
+				string path = CurrentPathHelper.Instance.GetCurrentPath() + "module(sp)\\x64\\Global\\CommManagerModule\\CommManagerModuleCs.dll";
+				Assembly assembly = Assembly.LoadFile(path);
+				Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(ISevModule).IsAssignableFrom(p));
+				Activator.CreateInstance(type, SevSolution.Instance);
 				sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == 11000);
 				if (GlobalCommunicationMgr.globalCommunication != null)
 				{
@@ -863,7 +855,6 @@ public class TitleMenueItemData : ItemData
 					GlobalCommunicationMgr.Instance.ResetParamStateFlag();
 					Program.MainData.IsShowProgressMask = false;
 					GlobalCommunicationMgr.globalCommunication.ShowDialog();
-					LogHelper.Info("[诊断]通信管理 ShowDialog 返回");
 					return;
 				}
 				GlobalCommunicationMgr.globalCommunication.UpdateLanguage(string.IsNullOrEmpty(langcur) ? AppLocalizationService.GetLangParm() : langcur);
@@ -873,7 +864,6 @@ public class TitleMenueItemData : ItemData
 					GlobalCommunicationMgr.Instance.IsOpen = true;
 					Program.MainData.IsShowProgressMask = false;
 					GlobalCommunicationMgr.globalCommunication.ShowDialog();
-					LogHelper.Info("[诊断]通信管理 ShowDialog(二次) 返回");
 				}
 			}
 			Program.MainData.IsShowProgressMask = false;
@@ -1264,9 +1254,10 @@ public class TitleMenueItemData : ItemData
 			}
 			if (globalVarModule == null)
 			{
-				// 原厂在这里加载 GlobalVariableModuleCs.dll 并 Activator.CreateInstance(type, SevSolution.Instance) 创建 ID 13000 模块；
-				// 本产品没有该插件包，改由 Core 的同一创建入口提供内置实现。
-				globalVarModule = SevSolution.Instance.GetOrCreateGlobalVariableModule();
+				// 原厂由服务端随方案创建；这里原是 Assembly.LoadFile 模块包再反射实例化，
+				// 本产品模块已由方案补齐创建，重复 LoadFile 同一程序集会冲突，改为走同一补齐入口。
+				SevSolution.Instance.EnsureGlobalVariableModule();
+				globalVarModule = SevModuleExtern.GetGlobalVarModule();
 			}
 			if (globalVarModule != null)
 			{

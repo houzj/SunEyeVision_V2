@@ -173,6 +173,44 @@ internal static class SevDynamicParamStore
 		return result;
 	}
 
+	/// <summary>
+	/// 全量登记快照（方案落盘用）：目标对象 → 动态参数名 → 来源 (objectId, name) 列表。
+	/// 只读拷贝，避免落盘期间被界面改动影响。
+	/// </summary>
+	internal static IDictionary<uint, IDictionary<string, IList<KeyValuePair<uint, string>>>> Snapshot()
+	{
+		Dictionary<uint, IDictionary<string, IList<KeyValuePair<uint, string>>>> result =
+			new Dictionary<uint, IDictionary<string, IList<KeyValuePair<uint, string>>>>();
+		lock (SyncRoot)
+		{
+			foreach (KeyValuePair<uint, HashSet<string>> pair in Params)
+			{
+				Dictionary<string, IList<KeyValuePair<uint, string>>> byName =
+					new Dictionary<string, IList<KeyValuePair<uint, string>>>();
+				foreach (string name in pair.Value)
+				{
+					byName[name] = new List<KeyValuePair<uint, string>>();
+				}
+				result[pair.Key] = byName;
+			}
+			foreach (Relation relation in Relations)
+			{
+				if (!result.TryGetValue(relation.DestId, out IDictionary<string, IList<KeyValuePair<uint, string>>> byName))
+				{
+					byName = new Dictionary<string, IList<KeyValuePair<uint, string>>>();
+					result[relation.DestId] = byName;
+				}
+				if (!byName.TryGetValue(relation.DestName, out IList<KeyValuePair<uint, string>> sources))
+				{
+					sources = new List<KeyValuePair<uint, string>>();
+					byName[relation.DestName] = sources;
+				}
+				sources.Add(new KeyValuePair<uint, string>(relation.SourceId, relation.SourceName));
+			}
+		}
+		return result;
+	}
+
 	/// <summary>清空全部登记（方案切换时调用）。</summary>
 	internal static void Clear()
 	{

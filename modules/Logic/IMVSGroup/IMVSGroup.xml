@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSGroup</CurValue>
+        </String>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSGroup</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>True</CurValue>
+        </String>
+        <Integer Name="ModuleType">
+          <CurValue>20</CurValue>
+        </Integer>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Filter Name="StartIndex" ValueType="int" IsForce="false" CustomVisible="false" Visible="false"></Filter>
+        <Filter Name="EndIndex" ValueType="int" IsForce="false" CustomVisible="false" Visible="false"></Filter>
+        <Filter Name="CmpSrcInt" ValueType="int" IsForce="false" CustomVisible="false" Visible="false"></Filter>
+        <Filter Name="CmpSrcFloat" ValueType="float" IsForce="false" CustomVisible="false" Visible="false"></Filter>
+        <Filter Name="CmpSrcStr" ValueType="string" IsForce="false" CustomVisible="false" Visible="false"></Filter>
+        <Filter Name="CmpDstInt" ValueType="int" IsForce="false" CustomVisible="false" Visible="false"></Filter>
+        <Filter Name="CmpDstFloat" ValueType="float" IsForce="false" CustomVisible="false" Visible="false"></Filter>
+        <Filter Name="CmpDstStr" ValueType="string" IsForce="false" CustomVisible="false" Visible="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="false" CustomVisible="false" />
+        <!--LoopIndex是私有IO，只能内部模块订阅-->
+        <Filter Name="LoopIndex" ValueType="int" IsForce="false" CustomVisible="false" IsPrivate="True" VisibleInResultTree="false" />
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

@@ -3932,17 +3932,18 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// 原厂服务端把 <c>AddVar</c> / <c>ModifyVar</c> / <c>GlobalValueImport</c> 这类参数解释成
 	/// 对模块内部数据的修改（全局变量模块由此维护变量表并回写
 	/// <c>VarCount</c> / <c>GlobalValueList</c>），本产品没有服务端，由模块在这里接住。
-	/// 载荷随写入一起传入：模块无需再从参数表回读，避免「写后读」被后续覆盖。
+	/// 载荷不回传：模块按主分支既有做法从自己的二进制参数表读取（<c>CommandBytes</c> / <c>ReadBinaryParam</c>），
+	/// 保持一条读取路径。
 	/// 默认不做任何事：参数的存取本身已由参数表完成。
 	/// </summary>
-	protected virtual void OnBinaryParamChanged(string key, byte[] value)
+	protected virtual void OnBinaryParamChanged(string key)
 	{
 	}
 
 	/// <summary>由参数存储层在二进制写入成功后调用 <see cref="OnBinaryParamChanged"/>（同程序集内的入口）。</summary>
-	internal void NotifyBinaryParamChanged(string key, byte[] value)
+	internal void NotifyBinaryParamChanged(string key)
 	{
-		OnBinaryParamChanged(key, value);
+		OnBinaryParamChanged(key);
 	}
 
 	/// <summary>

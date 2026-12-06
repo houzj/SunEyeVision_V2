@@ -234,14 +234,16 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 	/// <summary>
 	/// 二进制参数写入：<c>AddVar</c>/<c>ModifyVar</c>/<c>GlobalValueExport</c>/<c>GlobalValueImport</c>
 	/// 以及超过 256 字节的 <c>GlobalScipt-&lt;名&gt;</c>。
-	/// 载荷里的指针只在本次调用内有效（写端在 <c>SetBinaryData</c> 返回后立即释放），必须同步解引用。
+	/// 载荷按主分支约定从自己的二进制参数表读取（<see cref="ReadBinaryParam"/>），
+	/// 与匹配类工具的 <c>CommandBytes</c> 同一条读取路径。
 	/// </summary>
-	protected override void OnBinaryParamChanged(string key, byte[] value)
+	protected override void OnBinaryParamChanged(string key)
 	{
 		if (string.IsNullOrEmpty(key))
 		{
 			return;
 		}
+		byte[] value = ReadBinaryParam(key);
 		lock (gate)
 		{
 			if (syncing)

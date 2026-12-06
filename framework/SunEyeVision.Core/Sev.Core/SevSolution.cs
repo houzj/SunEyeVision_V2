@@ -2428,37 +2428,13 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// <summary>
 	/// 取方案级全局变量模块（ID 13000）；不存在时创建并挂到方案下。
 	///
-	/// 原厂由 <c>GlobalVariableModuleCs.dll</c> 插件在首次打开「全局变量」窗口时创建
-	/// （<c>ToolControl.xaml.cs:605</c> OpenGlobalModule → <c>Activator.CreateInstance(type, SevSolution.Instance)</c>），
-	/// 加载方案时由服务端全局模块清单回填（<see cref="LoadGlobleModules"/>，同文件 :2147）。
-	/// 本产品没有该插件，创建入口收敛到本方法，窗口与方案加载共用同一实现。
+	/// 创建只有一处：<see cref="EnsureGlobalVariableModule"/>（加载与工程路径共用）。
+	/// 本方法只是「取」的便利入口，供窗口侧使用，避免第二条创建路径。
 	/// </summary>
 	public SevModule GetOrCreateGlobalVariableModule()
 	{
-		SevModule exist = Modules.FirstOrDefault((SevModule p) => p.ID == GlobalVariableModuleId);
-		if (exist != null)
-		{
-			return exist;
-		}
-		// 方案级全局变量模块的类型是「全局变量」（ImvsSdkDefine.IMVS_MODULE_TYPE_GLOBAL_VARIABLE = 5）：
-		// 原厂 [UserVar] 路径解析按 ModuleType == 5 找方案级变量模块（本文件 GetSelfExternNode 同判据），
-		// 绑定入口接受 5 或 25（SevModuleExtern.SetLinkWithVar）；局部变量模块才是 25
-		// （SevModuleSet.AddOrGetLocalVariableModule:1541/1559）。
-		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
-		{
-			nNodeID = GlobalVariableModuleId,
-			strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes("GlobalVariableModule", 64),
-			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(AppLocalizationService.GetLang("GlobalVariableModule"), 256),
-			nModuleType = 5u,
-			strModuleGUID = new byte[256],
-			nReserved = new uint[4]
-		};
-		SevModule module = SevModuleSet.CreatModuleByInfo(info);
-		module.PreAddModuleTo(this);
-		Modules.Add(module);
-		// 变量端口是其它工具输入的订阅来源，创建后立刻按变量表建立（原厂调用点：SevModule.cs:4543）。
-		module.InitGlobalIo();
-		return module;
+		EnsureGlobalVariableModule();
+		return Modules.FirstOrDefault((SevModule p) => p.ID == GlobalVariableModuleId);
 	}
 
 	private void DisplayProgress(string message)

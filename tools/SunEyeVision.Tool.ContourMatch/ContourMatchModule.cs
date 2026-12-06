@@ -111,7 +111,7 @@ public class ContourMatchModule : SevModule
 	}
 
 	/// <summary>二进制命令：模型槽位的增、改、改名、删除、上下移、清空。</summary>
-	protected override void OnBinaryParamChanged(string key, byte[] value)
+	protected override void OnBinaryParamChanged(string key)
 	{
 		switch (key)
 		{

@@ -177,9 +177,9 @@ public class GlobalVariableModuleTool : SevModule, IVarModule
 	/// 二进制命令参数的业务含义：<c>AddVar</c>（完整 <c>IMVS_VARIABLE</c>）与
 	/// <c>ModifyVar</c>（<c>IMVS_MODIFY_VAR</c>）对应原厂同名动作（<c>0x18001f8c0.c:1755/1919</c>）。
 	/// </summary>
-	protected override void OnBinaryParamChanged(string key, byte[] value)
+	protected override void OnBinaryParamChanged(string key)
 	{
-		base.OnBinaryParamChanged(key, value);
+		base.OnBinaryParamChanged(key);
 		if (string.IsNullOrEmpty(key))
 		{
 			return;

@@ -40,6 +40,7 @@
 4. `GetAutoLoadSolution`：本产品口径固定"不自动加载"，是有意的占位实现，不接远端。
 5. 往返台无法覆盖「重开」：测试台没有产品宿主的 `ModulePathList`，`EnsureGlobalVariableModule` 在 `CreateModuleToolRe` 抛 `TypeLoadException`，属测试环境限制；屏蔽族/状态族暂未进往返台，绑定族与订阅查询已进（已补空槽位夹具）。
 6. 命令行带方案路径启动时曾出现 `E000000D` 提示框：已定位为方案根对象 `IsReady` 写入被拒（见上表「加载期 E000000D」），本轮修复后两端日志 0 次命中。首层连线/订阅已改回原厂 1064/1065（见上表）；`1063 SM_GetFirstLayerModuleTree` 仍由客户端本机对象图回答（报文 `"%d-%u-%u"` 已取证 `05934_18069a980:83-85`，应答体是 0x134644 字节的节点树结构，本轮不改为远端）。
+7. **首轮执行不出图（两进程，2026-12-07 实机复现）**：`打开 3333.sev → 直接选中图像源1 → 点单次执行`，第一轮结束后大图区仍是棋盘格、缩略图计数 `图像源 (0/12)`、历史结果表已有第 1 行；**再执行第二轮**即恢复正常（`3/12` + 2-3.jpg），第三轮继续正常（`4/12` + 2-4.jpg）。对照：`打开方案 → 先执行（不选中）→ 再选中节点` 第一轮即可出图。说明首轮的结果/图像列表没有触发一次刷新，与本次提交无关（今天的改动没有触及 `ModuleResultView`/`ModuleDisplayDecorator` 渲染路径）。下一次诊断点：在 `ModuleDisplayDecorator.RefreshImageList` 与 `ImageListPanelBase` 的选中项重建处加断点式日志，确认首轮 `CheckedImages` 为空时列表是否根本没建；随后按原厂「执行结束 → 结果视图按执行号交换」的顺序修正，不要直接改渲染状态机。
 
 回归入口：`tests/SunEyeVision.PlatformRoundtripHarness`（`--role server --port 5556` + `--role client`），当前 42 项断言、failures=0。
 

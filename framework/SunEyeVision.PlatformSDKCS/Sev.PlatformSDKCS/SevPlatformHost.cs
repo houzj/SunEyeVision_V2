@@ -4501,12 +4501,42 @@ internal static class SevPlatformHost
 
 	internal static int GetBinaryLength(uint moduleId, ref ImvsSdkDefine.IMVS_GET_BINARY_LENGTH_INFO info)
 	{
-		LogLocalFallback("GetBinaryLength");
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		string binaryName = ReadFixedName(info.strName);
 		byte[] data;
-		if (!backend.TryGetBinaryParam(moduleId, ReadFixedName(info.strName), out data) || data == null)
+		SevPlatformClient remote;
+		lock (SyncRoot)
 		{
-			return ParamNotExist;
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 长度查询没有独立命令：原厂 SM_GetBinaryLength 直接下发 3027（0xbd3）取数据后
+			// 只回填长度（05821_18066f3c0_FUN_18066f3c0.c:0x7b-0x98 调 (param_1+0x23a0)(0xbd3,...)，
+			// 0x1c7 处把返回长度写进 param_3+0x100）。这里照此走同一远端读取。
+			try
+			{
+				if (!remote.TryGetBinaryData(moduleId, binaryName, out data, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : Retryable;
+				}
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端读二进制参数长度失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		else
+		{
+			if (remote != null)
+			{
+				LogRemoteBusinessDeferredOnce();
+			}
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+			if (!backend.TryGetBinaryParam(moduleId, binaryName, out data) || data == null)
+			{
+				return ParamNotExist;
+			}
 		}
 		info.nBinaryLength = (uint)data.Length;
 		return Ok;

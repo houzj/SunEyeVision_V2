@@ -297,6 +297,23 @@ internal static class Program
 		{
 			Marshal.FreeHGlobal(setBinPtr);
 		}
+		// 长度查询先走一遍：UI 读取二进制参数（ModuleParam.IUserBytesData → ModuleManager.GetBinaryData）
+		// 第一步就是 IMVS_GetBinaryLength，两进程下必须投到服务端（原厂 SM_GetBinaryLength 同样下发 0xbd3）。
+		ImvsSdkDefine.IMVS_GET_BINARY_LENGTH_INFO binLengthInfo = new ImvsSdkDefine.IMVS_GET_BINARY_LENGTH_INFO
+		{
+			strName = Fill("RoiType", 256),
+			nReserved = new uint[4]
+		};
+		Check("3027 IMVS_GetBinaryLength(RoiType)", ServerSDKAPI.IMVS_GetBinaryLength(handle, binModuleId, ref binLengthInfo, 3000u));
+		if (binLengthInfo.nBinaryLength == binaryPayload.Length)
+		{
+			Log($"  长度一致 len={binLengthInfo.nBinaryLength}");
+		}
+		else
+		{
+			Log($"FAIL 长度不一致 len={binLengthInfo.nBinaryLength} 期望={binaryPayload.Length}");
+			_failures++;
+		}
 		ImvsSdkDefine.IMVS_GET_BINARY_DATA_INFO getBinInfo = default;
 		getBinInfo.strName = Fill("RoiType", 256);
 		const int readCapacity = 256;

@@ -1,0 +1,313 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/netfx/2007/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:designer="clr-namespace:ICSharpCode.WpfDesign.Designer" xmlns:themes="clr-namespace:Microsoft.Windows.Themes;assembly=PresentationFramework.Aero">
+  <Style x:Key="ScrollBarLineButton" TargetType="{x:Type RepeatButton}">
+    <Setter Property="FrameworkElement.OverridesDefaultStyle" Value="True" />
+    <Setter Property="Background" Value="#00FFFFFF" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="UIElement.Opacity" Value="0" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type RepeatButton}">
+          <Rectangle Fill="#00FFFFFF" Width="{TemplateBinding FrameworkElement.Width}" Height="{TemplateBinding FrameworkElement.Height}" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="ScrollBarPageButton" TargetType="{x:Type RepeatButton}">
+    <Setter Property="FrameworkElement.OverridesDefaultStyle" Value="True" />
+    <Setter Property="Background" Value="#00FFFFFF" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="UIElement.Opacity" Value="0" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type RepeatButton}">
+          <Rectangle Fill="#00FFFFFF" Width="{TemplateBinding FrameworkElement.Width}" Height="{TemplateBinding FrameworkElement.Height}" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="RecVerticalScrollBarThumb" TargetType="{x:Type Thumb}">
+    <Setter Property="FrameworkElement.OverridesDefaultStyle" Value="True" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Thumb}">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="*" />
+              <RowDefinition Height="6" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Rectangle Name="rect" Opacity="0.7" Grid.Row="0" Grid.RowSpan="3" Width="6" Height="{TemplateBinding FrameworkElement.Height}" RadiusX="1" RadiusY="1" Fill="#7D7D7D" StrokeThickness="0" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger SourceName="rect" Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="rect" Property="UIElement.Opacity" Value="1" />
+            </Trigger>
+            <Trigger Property="Thumb.IsDragging" Value="True">
+              <Setter TargetName="rect" Property="UIElement.Opacity" Value="1" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <ControlTemplate x:Key="RecVerticalScrollBar" TargetType="{x:Type ScrollBar}">
+    <Grid Name="Bg" SnapsToDevicePixels="True" Width="6">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="5" />
+        <RowDefinition Height="0.00001*" />
+        <RowDefinition Height="5" />
+      </Grid.RowDefinitions>
+      <RepeatButton Grid.Row="0" Command="ScrollBar.LineUpCommand" Style="{StaticResource ScrollBarLineButton}" />
+      <Track Name="PART_Track" Grid.Row="1" IsEnabled="{TemplateBinding UIElement.IsMouseOver}" IsDirectionReversed="True">
+        <Track.DecreaseRepeatButton>
+          <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Style="{StaticResource ScrollBarPageButton}" />
+        </Track.DecreaseRepeatButton>
+        <Track.IncreaseRepeatButton>
+          <RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" Style="{StaticResource ScrollBarPageButton}" />
+        </Track.IncreaseRepeatButton>
+        <Track.Thumb>
+          <Thumb Style="{StaticResource RecVerticalScrollBarThumb}" />
+        </Track.Thumb>
+      </Track>
+      <RepeatButton Grid.Row="2" Command="ScrollBar.LineDownCommand" Style="{StaticResource ScrollBarLineButton}" />
+    </Grid>
+  </ControlTemplate>
+  <Style x:Key="RecHorizontalScrollBarThumb" TargetType="{x:Type Thumb}">
+    <Setter Property="FrameworkElement.OverridesDefaultStyle" Value="True" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Thumb}">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="6" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Rectangle Name="rect" Grid.Column="0" Opacity="0.7" Grid.ColumnSpan="3" Width="{TemplateBinding FrameworkElement.Width}" Height="{TemplateBinding FrameworkElement.Height}" RadiusX="1" RadiusY="1" Fill="#7D7D7D" StrokeThickness="0" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger SourceName="rect" Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="rect" Property="UIElement.Opacity" Value="1" />
+            </Trigger>
+            <Trigger Property="Thumb.IsDragging" Value="True">
+              <Setter TargetName="rect" Property="UIElement.Opacity" Value="1" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <ControlTemplate x:Key="RecHorizontalScrollBar" TargetType="{x:Type ScrollBar}">
+    <Grid Name="Bg" SnapsToDevicePixels="True" Height="6">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="5" />
+        <ColumnDefinition Width="0.00001*" />
+        <ColumnDefinition Width="5" />
+      </Grid.ColumnDefinitions>
+      <RepeatButton Grid.Column="0" Command="ScrollBar.LineLeftCommand" Style="{StaticResource ScrollBarLineButton}" />
+      <Track Name="PART_Track" Grid.Column="1" IsEnabled="{TemplateBinding UIElement.IsMouseOver}" IsDirectionReversed="False">
+        <Track.DecreaseRepeatButton>
+          <RepeatButton Command="{x:Static ScrollBar.PageLeftCommand}" Style="{StaticResource ScrollBarPageButton}" />
+        </Track.DecreaseRepeatButton>
+        <Track.IncreaseRepeatButton>
+          <RepeatButton Command="{x:Static ScrollBar.PageRightCommand}" Style="{StaticResource ScrollBarPageButton}" />
+        </Track.IncreaseRepeatButton>
+        <Track.Thumb>
+          <Thumb Style="{StaticResource RecHorizontalScrollBarThumb}" />
+        </Track.Thumb>
+      </Track>
+      <RepeatButton Grid.Column="2" Command="ScrollBar.LineRightCommand" Style="{StaticResource ScrollBarLineButton}" />
+    </Grid>
+  </ControlTemplate>
+  <Style x:Key="RecScrollBarStyle" TargetType="{x:Type ScrollBar}">
+    <Setter Property="UIElement.SnapsToDevicePixels" Value="True" />
+    <Setter Property="FrameworkElement.OverridesDefaultStyle" Value="True" />
+    <Style.Triggers>
+      <Trigger Property="ScrollBar.Orientation" Value="Horizontal">
+        <Setter Property="Width" Value="Auto" />
+        <Setter Property="Height" Value="10" />
+        <Setter Property="Template" Value="{StaticResource RecHorizontalScrollBar}" />
+      </Trigger>
+      <Trigger Property="ScrollBar.Orientation" Value="Vertical">
+        <Setter Property="Width" Value="10" />
+        <Setter Property="Height" Value="Auto" />
+        <Setter Property="Template" Value="{StaticResource RecVerticalScrollBar}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <designer:ScaleConvert x:Key="ScaleConvert" />
+  <designer:SliderValueConvert x:Key="SliderValueConvert" />
+  <Style x:Key="{x:Type designer:DesignSurface}" TargetType="{x:Type designer:DesignSurface}">
+    <Setter Property="designer:DesignSurface.GridLineStyle">
+      <Setter.Value>
+        <Style TargetType="{x:Type Border}">
+          <Setter Property="Background">
+            <Setter.Value>
+              <DrawingBrush TileMode="Tile" ViewboxUnits="Absolute" ViewportUnits="Absolute" Viewport="{Binding Path=GridLineSize, RelativeSource={RelativeSource TemplatedParent}}" Viewbox="{Binding Path=GridLineSize, RelativeSource={RelativeSource TemplatedParent}}">
+                <DrawingBrush.Drawing>
+                  <GeometryDrawing Brush="{Binding Path=Background, RelativeSource={RelativeSource TemplatedParent}}">
+                    <GeometryDrawing.Geometry>
+                      <RectangleGeometry Rect="{Binding Path=GridLineSize, RelativeSource={RelativeSource TemplatedParent}}" />
+                    </GeometryDrawing.Geometry>
+                    <GeometryDrawing.Pen>
+                      <Pen Brush="{Binding Path=GridLineBrush, RelativeSource={RelativeSource TemplatedParent}}" Thickness="{Binding Path=GridLineThickness, RelativeSource={RelativeSource TemplatedParent}}" />
+                    </GeometryDrawing.Pen>
+                  </GeometryDrawing>
+                </DrawingBrush.Drawing>
+              </DrawingBrush>
+            </Setter.Value>
+          </Setter>
+        </Style>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="designer:DesignSurface.ScrollViewerStyle">
+      <Setter.Value>
+        <Style TargetType="{x:Type ScrollViewer}">
+          <Setter Property="FrameworkElement.OverridesDefaultStyle" Value="True" />
+          <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+          <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="{x:Type ScrollViewer}">
+                <Border BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}" SnapsToDevicePixels="True">
+                  <Grid Background="#00FFFFFF" Margin="0">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                      <RowDefinition />
+                      <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <ScrollContentPresenter Grid.Column="0" Grid.ColumnSpan="2" Cursor="{TemplateBinding FrameworkElement.Cursor}" Margin="{TemplateBinding Control.Padding}" Grid.RowSpan="1" ContentTemplate="{TemplateBinding ContentControl.ContentTemplate}" />
+                    <StackPanel Grid.Row="0" Grid.Column="0" Width="44" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="4,30,0,0" Visibility="{Binding ZoomBarVisibility, RelativeSource={RelativeSource AncestorType={x:Type designer:DesignSurface}}}">
+                      <Slider Name="Slider" HorizontalAlignment="Center" Orientation="Vertical" Height="100" Minimum="0" Maximum="1" Width="12" Value="{Binding Scale, Mode=TwoWay, RelativeSource={RelativeSource AncestorType={x:Type designer:DesignSurface}}, Converter={StaticResource SliderValueConvert}}">
+                        <FrameworkElement.Resources>
+                          <ResourceDictionary>
+                            <Style x:Key="SliderButtonStyle" TargetType="{x:Type RepeatButton}">
+                              <Setter Property="UIElement.SnapsToDevicePixels" Value="True" />
+                              <Setter Property="FrameworkElement.OverridesDefaultStyle" Value="True" />
+                              <Setter Property="IsTabStop" Value="False" />
+                              <Setter Property="Focusable" Value="False" />
+                              <Setter Property="Template">
+                                <Setter.Value>
+                                  <ControlTemplate TargetType="{x:Type RepeatButton}">
+                                    <Border Background="#00FFFFFF" />
+                                  </ControlTemplate>
+                                </Setter.Value>
+                              </Setter>
+                            </Style>
+                            <Style x:Key="SliderThumbStyle" TargetType="{x:Type Thumb}">
+                              <Setter Property="Focusable" Value="False" />
+                              <Setter Property="FrameworkElement.OverridesDefaultStyle" Value="True" />
+                              <Setter Property="Width" Value="{Binding Width, RelativeSource={RelativeSource TemplatedParent}}" />
+                              <Setter Property="Height" Value="6" />
+                              <Setter Property="Template">
+                                <Setter.Value>
+                                  <ControlTemplate TargetType="{x:Type Thumb}">
+                                    <Canvas SnapsToDevicePixels="True">
+                                      <UIElement.RenderTransform>
+                                        <TranslateTransform X="0" Y="0" />
+                                      </UIElement.RenderTransform>
+                                      <Border BorderBrush="#BF2C2A2F" BorderThickness="1" Background="{TemplateBinding Control.Foreground}" Width="{TemplateBinding FrameworkElement.Width}" Height="{TemplateBinding FrameworkElement.Height}" />
+                                    </Canvas>
+                                  </ControlTemplate>
+                                </Setter.Value>
+                              </Setter>
+                            </Style>
+                            <ControlTemplate x:Key="VerticalSlider" TargetType="{x:Type Slider}">
+                              <Grid>
+                                <Border Name="TrackBackground" HorizontalAlignment="Center" Margin="0" CornerRadius="2" Width="2" BorderThickness="0" Background="{TemplateBinding Control.Background}" />
+                                <Rectangle HorizontalAlignment="Stretch" Fill="{TemplateBinding Control.Background}" Height="2" Margin="2,0" />
+                                <Track Name="PART_Track" HorizontalAlignment="Center">
+                                  <Track.Thumb>
+                                    <Thumb Style="{StaticResource SliderThumbStyle}" />
+                                  </Track.Thumb>
+                                </Track>
+                              </Grid>
+                            </ControlTemplate>
+                            <Style x:Key="{x:Type Slider}" TargetType="{x:Type Slider}">
+                              <Setter Property="UIElement.SnapsToDevicePixels" Value="True" />
+                              <Setter Property="FrameworkElement.OverridesDefaultStyle" Value="True" />
+                              <Style.Triggers>
+                                <Trigger Property="Slider.Orientation" Value="Vertical">
+                                  <Setter Property="Slider.TickFrequency" Value="50" />
+                                  <Setter Property="Background" Value="#FF5C5E63" />
+                                  <Setter Property="Foreground" Value="#FF7B7D82" />
+                                  <Setter Property="Template" Value="{StaticResource VerticalSlider}" />
+                                </Trigger>
+                              </Style.Triggers>
+                            </Style>
+                          </ResourceDictionary>
+                        </FrameworkElement.Resources>
+                      </Slider>
+                      <TextBox HorizontalAlignment="Center" Margin="0,5" FontSize="10px" FontFamily="Microsoft YaHei" Foreground="#FF7B7D82" BorderThickness="0" Text="{Binding Scale, ConverterParameter=int, StringFormat='{}{0}%', RelativeSource={RelativeSource AncestorType={x:Type designer:DesignSurface}}, Converter={StaticResource ScaleConvert}}">
+                        <FrameworkElement.Style>
+                          <Style TargetType="{x:Type TextBox}">
+                            <Setter Property="Background" Value="#00FFFFFF" />
+                          </Style>
+                        </FrameworkElement.Style>
+                        <Control.Template>
+                          <ControlTemplate TargetType="{x:Type TextBox}">
+                            <Border Background="{TemplateBinding Control.Background}">
+                              <Grid>
+                                <Grid.ColumnDefinitions>
+                                  <ColumnDefinition Width="Auto" />
+                                  <ColumnDefinition />
+                                </Grid.ColumnDefinitions>
+                                <Path Height="10" Width="10" Stroke="{TemplateBinding Control.Foreground}" StrokeThickness="1">
+                                  <Path.Data>
+                                    <GeometryGroup>
+                                      <EllipseGeometry RadiusX="4" RadiusY="4" Center="4,4" />
+                                      <LineGeometry StartPoint="7,7" EndPoint="10,10" />
+                                    </GeometryGroup>
+                                  </Path.Data>
+                                </Path>
+                                <themes:ListBoxChrome BorderThickness="0" Grid.Column="1" UIElement.Opacity="0" RenderMouseOver="{TemplateBinding UIElement.IsMouseOver}" RenderFocused="{TemplateBinding UIElement.IsKeyboardFocusWithin}" UIElement.SnapsToDevicePixels="True" />
+                                <ScrollViewer Name="PART_ContentHost" Grid.Column="1" Background="{TemplateBinding Control.Background}" BorderThickness="0" Margin="{TemplateBinding Control.Padding}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" />
+                              </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                              <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#00FFFFFF" />
+                              </Trigger>
+                            </ControlTemplate.Triggers>
+                          </ControlTemplate>
+                        </Control.Template>
+                      </TextBox>
+                    </StackPanel>
+                    <ScrollBar Name="PART_VerticalScrollBar" Cursor="Arrow" Background="#00FFFFFF" Orientation="Vertical" Grid.Row="0" Grid.Column="1" Margin="-12,0,2,0" Value="{TemplateBinding ScrollViewer.VerticalOffset}" Maximum="{TemplateBinding ScrollViewer.ScrollableHeight}" ViewportSize="{TemplateBinding ScrollViewer.ViewportHeight}" Visibility="{TemplateBinding ScrollViewer.ComputedVerticalScrollBarVisibility}" Style="{StaticResource RecScrollBarStyle}" />
+                    <ScrollBar Name="PART_HorizontalScrollBar" Cursor="Arrow" Background="#00FFFFFF" Orientation="Horizontal" Grid.Row="1" Grid.Column="0" Margin="0,-12,0,2" Value="{TemplateBinding ScrollViewer.HorizontalOffset}" Maximum="{TemplateBinding ScrollViewer.ScrollableWidth}" ViewportSize="{TemplateBinding ScrollViewer.ViewportWidth}" Visibility="{TemplateBinding ScrollViewer.ComputedHorizontalScrollBarVisibility}" Style="{StaticResource RecScrollBarStyle}" />
+                  </Grid>
+                </Border>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type designer:DesignSurface}">
+          <Border Style="{TemplateBinding designer:DesignSurface.GridLineStyle}">
+            <ScrollViewer Name="PART_ScrollViewer" Style="{TemplateBinding designer:DesignSurface.ScrollViewerStyle}">
+              <Border Name="PART_ZoomBorder" RenderTransformOrigin="0,0">
+                <FrameworkElement.LayoutTransform>
+                  <TransformGroup>
+                    <ScaleTransform ScaleX="{Binding Scale, Converter={StaticResource ScaleConvert}, RelativeSource={RelativeSource AncestorType={x:Type designer:DesignSurface}}}" ScaleY="{Binding Scale, Converter={StaticResource ScaleConvert}, RelativeSource={RelativeSource AncestorType={x:Type designer:DesignSurface}}}" />
+                  </TransformGroup>
+                </FrameworkElement.LayoutTransform>
+                <ContentControl Name="PART_DesignContent" />
+              </Border>
+            </ScrollViewer>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

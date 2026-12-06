@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ContextMenu x:Class="ICSharpCode.WpfDesign.Designer.Extensions.DefaultCommandsContextMenu" xmlns="http://schemas.microsoft.com/netfx/2007/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:Translation="clr-namespace:ICSharpCode.WpfDesign.Designer" xmlns:controls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:extensions="clr-namespace:ICSharpCode.WpfDesign.Designer.Extensions">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <Style x:Key="Style" TargetType="{x:Type Separator}">
+        <Setter Property="Background" Value="#D9D9D9" />
+        <Setter Property="Margin" Value="5,0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Separator}">
+              <Border BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}" Background="{TemplateBinding Control.Background}" Height="1" SnapsToDevicePixels="True" />
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <controls:IconMenuItem Command="ApplicationCommands.Delete" Header="{Lang:LangResource Lang_Delet}" />
+  <Separator Style="{StaticResource Style}" />
+  <controls:IconMenuItem Command="ApplicationCommands.Undo" Header="{Lang:LangResource 撤销}" />
+  <controls:IconMenuItem Command="ApplicationCommands.Redo" Header="{Lang:LangResource Lang_Redo}" />
+</ContextMenu>

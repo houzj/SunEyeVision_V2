@@ -1,0 +1,4 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ContextMenu x:Class="ICSharpCode.WpfDesign.Designer.Extensions.PathContextMenu" xmlns="http://schemas.microsoft.com/netfx/2007/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:Translation="clr-namespace:ICSharpCode.WpfDesign.Designer" xmlns:extensions="clr-namespace:ICSharpCode.WpfDesign.Designer.Extensions">
+  <MenuItem Header="Convert To Figures" Click="Click_ConvertToFigures" />
+</ContextMenu>

@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<local:NullableComboBox x:Class="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors.ComboBoxEditor" xmlns="http://schemas.microsoft.com/netfx/2007/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:ICSharpCode.WpfDesign.Designer.Controls" BorderThickness="0" Focusable="False" IsNullable="False" VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.IsVirtualizing="True" ScrollViewer.CanContentScroll="True" SelectedItem="{Binding Value}" Background="{x:Null}">
+  <ItemsControl.ItemsPanel>
+    <ItemsPanelTemplate>
+      <VirtualizingStackPanel />
+    </ItemsPanelTemplate>
+  </ItemsControl.ItemsPanel>
+</local:NullableComboBox>

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  第三方源码接入：原厂 3rdLib\ICSharpCode\ICSharpCode.WpfDesign.dll（上游 WpfDesign 的定制分支）。
+    原程序集 114,688 B，SHA256 A5DAD8B447843D81E6B75D7F22C65D58D56CA64B3AEBBDD177F6A279F8758B31。
+    来源：ilspycmd 反编译。命名空间保留第三方原名 ICSharpCode.WpfDesign（rule-026 例外：第三方原名）。
+    原件 WpfDesign.dll 引用 WpfDesign.XamlDom.dll（本分支的分层），此处按同一方向建工程引用。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.WpfDesign</AssemblyName>
+    <RootNamespace>ICSharpCode.WpfDesign</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SunEyeVision.WpfDesign.XamlDom\SunEyeVision.WpfDesign.XamlDom.csproj" />
+  </ItemGroup>
+</Project>

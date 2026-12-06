@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ContextMenu x:Class="ICSharpCode.WpfDesign.Designer.Extensions.ArrangeItemsContextMenu" xmlns="http://schemas.microsoft.com/netfx/2007/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:Translation="clr-namespace:ICSharpCode.WpfDesign.Designer" xmlns:controls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:extensions="clr-namespace:ICSharpCode.WpfDesign.Designer.Extensions">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <Style x:Key="Style" TargetType="{x:Type Separator}">
+        <Setter Property="Background" Value="#D9D9D9" />
+        <Setter Property="Margin" Value="45,0,0,0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Separator}">
+              <Border BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}" Background="{TemplateBinding Control.Background}" Height="1" SnapsToDevicePixels="True" />
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <controls:IconMenuItem HoverIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment-left.png" ClickIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment-left.png" NormalIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment-left.png" Header="{Binding ArrangeLeft, Source={x:Static Translation:Translations.Instance}}" Click="Click_ArrangeLeft" />
+  <controls:IconMenuItem HoverIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment-center.png" ClickIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment-center.png" NormalIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment-center.png" Header="{Binding ArrangeHorizontalMiddle, Source={x:Static Translation:Translations.Instance}}" Click="Click_ArrangeHorizontalCentered" />
+  <controls:IconMenuItem HoverIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment-right.png" ClickIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment-right.png" NormalIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment-right.png" Header="{Binding ArrangeRight, Source={x:Static Translation:Translations.Instance}}" Click="Click_ArrangeRight" />
+  <Separator Style="{StaticResource Style}" />
+  <controls:IconMenuItem HoverIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment.png" ClickIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment.png" NormalIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment.png" Header="{Binding ArrangeTop, Source={x:Static Translation:Translations.Instance}}" Click="Click_ArrangeTop" />
+  <controls:IconMenuItem HoverIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment-middle.png" ClickIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment-middle.png" NormalIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment-middle.png" Header="{Binding ArrangeVerticalMiddle, Source={x:Static Translation:Translations.Instance}}" Click="Click_ArrangeVerticalCentered" />
+  <controls:IconMenuItem HoverIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment-bottom.png" ClickIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment-bottom.png" NormalIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment-bottom.png" Header="{Binding ArrangeBottom, Source={x:Static Translation:Translations.Instance}}" Click="Click_ArrangeBottom" />
+  <Separator Style="{StaticResource Style}" />
+  <controls:IconMenuItem HoverIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment-HorizSpaceMakeEqual.png" ClickIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment-HorizSpaceMakeEqual.png" NormalIcon="/ICSharpCode.WpfDesign.Designer;component/Images/layers-alignment-HorizSpaceMakeEqual.png" Header="{Binding HorizSpaceMakeEqual, Source={x:Static Translation:Translations.Instance}}" Click="Click_HorizSpaceMakeEqual" />
+  <controls:IconMenuItem HoverIcon="/ICSharpCode.WpfDesign.Designer;component/Images/ayers-alignment-VertSpaceMakeEqual.png" ClickIcon="/ICSharpCode.WpfDesign.Designer;component/Images/ayers-alignment-VertSpaceMakeEqual.png" NormalIcon="/ICSharpCode.WpfDesign.Designer;component/Images/ayers-alignment-VertSpaceMakeEqual.png" Header="{Binding VertSpaceMakeEqual, Source={x:Static Translation:Translations.Instance}}" Click="Click_VertSpaceMakeEqual" />
+</ContextMenu>

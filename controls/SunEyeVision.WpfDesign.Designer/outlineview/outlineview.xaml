@@ -1,0 +1,99 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:Default="clr-namespace:ICSharpCode.WpfDesign.Designer.OutlineView" xmlns:Converters="clr-namespace:ICSharpCode.WpfDesign.Designer.Converters">
+  <Converters:LevelConverter x:Key="LevelConverter" />
+  <Style x:Key="{x:Type Default:IconItem}" TargetType="{x:Type Default:IconItem}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Default:IconItem}">
+          <StackPanel Orientation="Horizontal">
+            <Image Source="{TemplateBinding Default:IconItem.Icon}" Stretch="None" />
+            <TextBlock Text="{TemplateBinding Default:IconItem.Text}" VerticalAlignment="Center" Margin="5 0 0 0" />
+          </StackPanel>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="ExpandButtonStyle" TargetType="{x:Type ToggleButton}">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="ButtonBase.ClickMode" Value="Press" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type ToggleButton}">
+          <Border Background="#00FFFFFF">
+            <Border Width="9" Height="9" SnapsToDevicePixels="True" BorderBrush="#FF7898B5" BorderThickness="1" CornerRadius="1">
+              <Border.Background>
+                <LinearGradientBrush EndPoint="1,1" StartPoint="0,0">
+                  <GradientStop Color="White" Offset=".2" />
+                  <GradientStop Color="#FFC0B7A6" Offset="1" />
+                </LinearGradientBrush>
+              </Border.Background>
+              <Path Name="ExpandPath" Margin="1,1,1,1" Fill="#FF000000" Data="M0,2 L0,3 L2,3 L2,5 L3,5 L3,3 L5,3 L5,2 L3,2 L3,0 L2,0 L2,2" />
+            </Border>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="ToggleButton.IsChecked" Value="True">
+              <Setter TargetName="ExpandPath" Property="Path.Data" Value="M0,2 L0,3 L5,3 L5,2" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Brush x:Key="InsertBrush">#FFC73C</Brush>
+  <Style x:Key="{x:Type Default:DragTreeView}" TargetType="{x:Type Default:DragTreeView}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Default:DragTreeView}">
+          <Grid Background="#FFFFFFFF">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+              <ItemsPresenter />
+            </ScrollViewer>
+            <Border Name="PART_InsertLine" Height="2" Width="50" HorizontalAlignment="Left" VerticalAlignment="Top" Visibility="Collapsed" IsHitTestVisible="False" Background="{StaticResource InsertBrush}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="{x:Type Default:DragTreeViewItem}" TargetType="{x:Type Default:DragTreeViewItem}">
+    <Setter Property="Foreground" Value="{x:Static SystemColors.ControlTextBrush}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Default:DragTreeViewItem}">
+          <DockPanel Background="#FFFFFFFF" ContextMenu="{Binding DesignItem.Services.DesignPanel.ContextMenu}">
+            <Grid Name="bg" DockPanel.Dock="Top" Background="{TemplateBinding Control.Background}" Margin="{TemplateBinding Level, Converter={StaticResource LevelConverter}}">
+              <ToggleButton Name="expandButton" HorizontalAlignment="Left" Style="{StaticResource ExpandButtonStyle}" IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}" />
+              <Border Name="contentBorder" Margin="11,0,0,0" HorizontalAlignment="Stretch">
+                <ContentPresenter Name="PART_Header" ContentSource="Header" />
+              </Border>
+            </Grid>
+            <ItemsPresenter Name="itemsHost" />
+            <FrameworkElement.ToolTip>
+              <ToolTip Background="#FFFFFFFF">
+                <Rectangle Width="50" Height="50">
+                  <Shape.Fill>
+                    <VisualBrush Stretch="Uniform" Visual="{Binding DesignItem.View}" />
+                  </Shape.Fill>
+                </Rectangle>
+              </ToolTip>
+            </FrameworkElement.ToolTip>
+          </DockPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="TreeViewItem.IsExpanded" Value="False">
+              <Setter TargetName="itemsHost" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="ItemsControl.HasItems" Value="False">
+              <Setter TargetName="expandButton" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="Default:DragTreeViewItem.IsSelected" Value="True">
+              <Setter TargetName="bg" Value="{x:Static SystemColors.HighlightBrush}" Property="Panel.Background" />
+              <Setter Value="{x:Static SystemColors.HighlightTextBrush}" Property="Foreground" />
+            </Trigger>
+            <Trigger Property="Default:DragTreeViewItem.IsDragHover" Value="True">
+              <Setter TargetName="contentBorder" Property="Border.Background" Value="{StaticResource InsertBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

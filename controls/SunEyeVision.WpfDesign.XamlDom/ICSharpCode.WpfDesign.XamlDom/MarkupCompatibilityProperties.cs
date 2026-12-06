@@ -1,0 +1,30 @@
+using System.Windows;
+
+namespace ICSharpCode.WpfDesign.XamlDom;
+
+/// <summary>
+/// Helper Class for the Markup Compatibility Properties used by VS and Blend
+/// </summary>
+public class MarkupCompatibilityProperties : FrameworkElement
+{
+	/// <summary>
+	/// Gets/Sets whether a XAML namespace may be ignored by the XAML parser.
+	/// </summary>
+	public static readonly DependencyProperty IgnorableProperty = DependencyProperty.RegisterAttached("Ignorable", typeof(string), typeof(MarkupCompatibilityProperties));
+
+	/// <summary>
+	/// Getter for the <see cref="F:ICSharpCode.WpfDesign.XamlDom.MarkupCompatibilityProperties.IgnorableProperty" />
+	/// </summary>
+	public static string GetIgnorable(DependencyObject obj)
+	{
+		return (string)obj.GetValue(IgnorableProperty);
+	}
+
+	/// <summary>
+	/// Setter for the <see cref="F:ICSharpCode.WpfDesign.XamlDom.MarkupCompatibilityProperties.IgnorableProperty" />
+	/// </summary>
+	public static void SetIgnorable(DependencyObject obj, string value)
+	{
+		obj.SetValue(IgnorableProperty, value);
+	}
+}

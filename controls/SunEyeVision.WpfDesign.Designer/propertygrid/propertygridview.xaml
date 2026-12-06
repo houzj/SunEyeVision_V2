@@ -1,0 +1,295 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/netfx/2007/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:Converters="clr-namespace:ICSharpCode.WpfDesign.Designer.Converters" xmlns:PropertyGrid="clr-namespace:ICSharpCode.WpfDesign.Designer.PropertyGrid" xmlns:PropertyGridBase="clr-namespace:ICSharpCode.WpfDesign.PropertyGrid;assembly=SunEyeVision.WpfDesign" xmlns:Controls="clr-namespace:ICSharpCode.WpfDesign.Designer.Controls" xmlns:propertyGrid="clr-namespace:ICSharpCode.WpfDesign.Designer.PropertyGrid">
+  <Style x:Key="ExpandButtonStyle" TargetType="{x:Type ToggleButton}">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type ToggleButton}">
+          <Border Background="#00FFFFFF">
+            <Border Width="9" Height="9" SnapsToDevicePixels="True" BorderBrush="#FF7898B5" BorderThickness="1" CornerRadius="1">
+              <Border.Background>
+                <LinearGradientBrush EndPoint="1,1" StartPoint="0,0">
+                  <GradientStop Color="White" Offset=".2" />
+                  <GradientStop Color="#FFC0B7A6" Offset="1" />
+                </LinearGradientBrush>
+              </Border.Background>
+              <Path Name="ExpandPath" Margin="1,1,1,1" Fill="#FF000000" Data="M0,2 L0,3 L2,3 L2,5 L3,5 L3,3 L5,3 L5,2 L3,2 L3,0 L2,0 L2,2" />
+            </Border>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="ToggleButton.IsChecked" Value="True">
+              <Setter TargetName="ExpandPath" Property="Path.Data" Value="M0,2 L0,3 L5,3 L5,2" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="MoreButtonStyle" TargetType="{x:Type ToggleButton}">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type ToggleButton}">
+          <Border Background="#F9F9F4" BorderThickness="0 0 0 1" BorderBrush="{x:Static SystemColors.ControlBrush}">
+            <Path Name="arrow" Data="M0,0 L5,5 L10,0" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="{x:Static SystemColors.ControlDarkBrush}" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="ToggleButton.IsChecked" Value="True">
+              <Setter TargetName="arrow" Property="Path.Data" Value="M0,5 L5,0 L10,5" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="CategoryToggleStyle" TargetType="{x:Type ToggleButton}">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type ToggleButton}">
+          <Border BorderThickness="0 1 0 0" BorderBrush="#ECE9D8">
+            <StackPanel Orientation="Horizontal" Background="{x:Static SystemColors.ControlLightBrush}">
+              <ToggleButton VerticalAlignment="Center" Margin="3 0 7 0" Style="{StaticResource ExpandButtonStyle}" IsChecked="{Binding IsExpanded}" />
+              <TextBlock VerticalAlignment="Center" FontWeight="Bold" Foreground="{x:Static SystemColors.ControlDarkBrush}" Text="{Binding Name}" />
+            </StackPanel>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="CategoryExpanderStyle" TargetType="{x:Type Expander}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Expander}">
+          <DockPanel>
+            <ToggleButton Height="17" DockPanel.Dock="Top" Style="{StaticResource CategoryToggleStyle}" IsChecked="{Binding IsExpanded}" />
+            <ContentPresenter Name="ExpandSite" Visibility="Collapsed" />
+          </DockPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Expander.IsExpanded" Value="True">
+              <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="MoreExpanderStyle" TargetType="{x:Type Expander}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Expander}">
+          <DockPanel>
+            <ToggleButton DockPanel.Dock="Top" Height="12" Style="{StaticResource MoreButtonStyle}" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+            <ContentPresenter Name="ExpandSite" Visibility="Collapsed" />
+          </DockPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Expander.IsExpanded" Value="True">
+              <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="SelectedImageButton" TargetType="{x:Type RadioButton}" BasedOn="{StaticResource {x:Type ToggleButton}}">
+    <Setter Property="BorderBrush" Value="#00FFFFFF" />
+    <Style.Triggers>
+      <Trigger Property="ToggleButton.IsChecked" Value="True">
+        <Setter Property="BorderBrush" Value="#FF0000FF" />
+      </Trigger>
+      <Trigger Property="UIElement.IsMouseOver" Value="True">
+        <Setter Property="BorderBrush" Value="#FF000000" />
+        <Setter Property="BorderBrush" Value="#FF00BFFF" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="{x:Type PropertyGrid:PropertyGridView}" TargetType="{x:Type PropertyGrid:PropertyGridView}">
+    <Setter Property="Background" Value="{x:Static SystemColors.ControlLightBrush}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type PropertyGrid:PropertyGridView}">
+          <DockPanel LastChildFill="True" Background="{TemplateBinding Control.Background}">
+            <FrameworkElement.Resources>
+              <ResourceDictionary>
+                <DataTemplate x:Key="{DataTemplateKey {x:Type PropertyGridBase:Category}}" DataType="{x:Type PropertyGridBase:Category}">
+                  <Expander Style="{StaticResource CategoryExpanderStyle}" Header="{Binding Name}" IsExpanded="{Binding IsExpanded}" Visibility="{Binding IsVisible, Converter={x:Static Converters:CollapsedWhenFalse.Instance}}">
+                    <ItemsControl VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.IsVirtualizing="True" ScrollViewer.CanContentScroll="True" ItemsSource="{Binding Properties}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <VirtualizingStackPanel />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <Control.Template>
+                        <ControlTemplate>
+                          <Border BorderThickness="{TemplateBinding Border.BorderThickness}" Padding="{TemplateBinding Control.Padding}" BorderBrush="{TemplateBinding Border.BorderBrush}" Background="{TemplateBinding Panel.Background}" SnapsToDevicePixels="True">
+                            <ItemsPresenter SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" />
+                          </Border>
+                        </ControlTemplate>
+                      </Control.Template>
+                    </ItemsControl>
+                  </Expander>
+                </DataTemplate>
+                <DataTemplate x:Key="{DataTemplateKey {x:Type PropertyGridBase:PropertyNode}}" DataType="{x:Type PropertyGridBase:PropertyNode}">
+                  <StackPanel Visibility="{Binding IsVisible, Converter={x:Static Converters:CollapsedWhenFalse.Instance}}">
+                    <Border Name="uxPropertyNodeRow" MinHeight="20" BorderThickness="0 0 0 1" BorderBrush="{x:Static SystemColors.ControlBrush}" DockPanel.Dock="Top">
+                      <DockPanel>
+                        <DockPanel Dock="Left" Width="{Binding FirstColumnWidth, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type PropertyGrid:PropertyGridView}}}">
+                          <ToggleButton Name="expandButton" DockPanel.Dock="Left" Style="{StaticResource ExpandButtonStyle}" Margin="{Binding Level, Converter={x:Static Converters:LevelConverter.Instance}}" IsChecked="{Binding IsExpanded}" Visibility="{Binding HasChildren, Converter={x:Static Converters:HiddenWhenFalse.Instance}}" />
+                          <Rectangle Width="8" Height="8" Stroke="#FF000000" StrokeThickness="1" DockPanel.Dock="Right" Margin="4,0,4,0" VerticalAlignment="Center" Fill="{Binding IsSet, Converter={x:Static Converters:BlackWhenTrue.Instance}}" />
+                          <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="7 0 0 0" Text="{Binding Name}" ToolTip="{Binding Description}" FontWeight="{Binding IsSet, Converter={x:Static Converters:BoldWhenTrue.Instance}}" Foreground="{Binding NameForeground}" />
+                        </DockPanel>
+                        <Border BorderThickness="1 0 0 0" BorderBrush="{x:Static SystemColors.ControlBrush}">
+                          <ContentPresenter Name="editorContainer" VerticalAlignment="Center" Margin="3 0" Content="{Binding Editor}" />
+                        </Border>
+                      </DockPanel>
+                    </Border>
+                    <StackPanel Visibility="{Binding IsExpanded, Converter={x:Static Converters:CollapsedWhenFalse.Instance}}">
+                      <ItemsControl Background="#F9F9F4" VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.IsVirtualizing="True" ScrollViewer.CanContentScroll="True" Visibility="{Binding Children.Count, Converter={x:Static Converters:CollapsedWhenZero.Instance}}" ItemsSource="{Binding Children}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <VirtualizingStackPanel />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <Control.Template>
+                          <ControlTemplate>
+                            <Border BorderThickness="{TemplateBinding Border.BorderThickness}" Padding="{TemplateBinding Control.Padding}" BorderBrush="{TemplateBinding Border.BorderBrush}" Background="{TemplateBinding Panel.Background}" SnapsToDevicePixels="True">
+                              <ItemsPresenter SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" />
+                            </Border>
+                          </ControlTemplate>
+                        </Control.Template>
+                      </ItemsControl>
+                      <Expander Style="{StaticResource MoreExpanderStyle}" Visibility="{Binding MoreChildren.Count, Converter={x:Static Converters:CollapsedWhenZero.Instance}}">
+                        <ItemsControl Background="#F9F9F4" VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.IsVirtualizing="True" ScrollViewer.CanContentScroll="True" ItemsSource="{Binding MoreChildren}">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                              <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <Control.Template>
+                            <ControlTemplate>
+                              <Border BorderThickness="{TemplateBinding Border.BorderThickness}" Padding="{TemplateBinding Control.Padding}" BorderBrush="{TemplateBinding Border.BorderBrush}" Background="{TemplateBinding Panel.Background}" SnapsToDevicePixels="True">
+                                <ScrollViewer Padding="{TemplateBinding Control.Padding}" Focusable="False">
+                                  <ItemsPresenter SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" />
+                                </ScrollViewer>
+                              </Border>
+                            </ControlTemplate>
+                          </Control.Template>
+                        </ItemsControl>
+                      </Expander>
+                    </StackPanel>
+                  </StackPanel>
+                  <DataTemplate.Triggers>
+                    <DataTrigger Value="False" Binding="{Binding IsEnabled}">
+                      <Setter TargetName="editorContainer" Property="UIElement.Opacity" Value="0.5" />
+                    </DataTrigger>
+                  </DataTemplate.Triggers>
+                </DataTemplate>
+                <DataTemplate x:Key="{DataTemplateKey {x:Type FontFamily}}" DataType="{x:Type FontFamily}">
+                  <TextBlock Height="15" FontSize="12" Text="{Binding}" FontFamily="{Binding}" />
+                </DataTemplate>
+              </ResourceDictionary>
+            </FrameworkElement.Resources>
+            <Grid DockPanel.Dock="Top" Height="78">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="50" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <Border Background="#FFFFFFFF" Grid.Column="0" BorderBrush="#FF000000" BorderThickness="1" Width="44" Height="44" HorizontalAlignment="Left" Padding="2" Margin="6,0,0,0">
+                <Rectangle>
+                  <Shape.Fill>
+                    <VisualBrush Stretch="Uniform" Visual="{Binding SingleItem.Component}" />
+                  </Shape.Fill>
+                </Rectangle>
+              </Border>
+              <TextBlock Grid.Column="1" Text="Name:" Margin="6,30,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+              <TextBlock Grid.Column="1" Text="Type:" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,8,0,0" />
+              <TextBlock Grid.Column="1" Text="Filter:" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,54,0,0" />
+              <Controls:EnterTextBox x:Name="NameTextBox" Grid.Column="1" Margin="44,28,6,0" Height="19.277" VerticalAlignment="Top" Text="{Binding Name}" IsEnabled="{Binding IsNameEnabled}">
+                <FrameworkElement.Style>
+                  <Style TargetType="{x:Type TextBox}">
+                    <Style.Triggers>
+                      <DataTrigger Value="False" Binding="{Binding IsNameCorrect}">
+                        <Setter Property="BorderBrush" Value="#FFFF0000" />
+                      </DataTrigger>
+                      <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                          <Condition Value="True" Binding="{Binding IsNameEnabled}" />
+                          <Condition Value="Events" Binding="{Binding CurrentTab}" />
+                          <Condition Value="" Binding="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="BorderBrush" Value="#FFFF0000" />
+                      </MultiDataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </FrameworkElement.Style>
+              </Controls:EnterTextBox>
+              <TextBlock Grid.Column="1" Margin="44,8,6,0" Height="13.277" VerticalAlignment="Top" Text="{Binding SingleItem.ComponentType.Name}" ToolTip="{Binding SingleItem.ComponentType}" />
+              <Controls:ClearableTextBox Grid.Column="1" Margin="44,52,6,0" VerticalAlignment="Top" Height="19" Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" />
+            </Grid>
+            <Grid DockPanel.Dock="Top" Height="30">
+              <StackPanel Orientation="Horizontal">
+                <StackPanel Margin="3" HorizontalAlignment="Left" Orientation="Horizontal">
+                  <RadioButton GroupName="SortMode" Margin="3,0,0,0" Width="20" Height="20" Style="{StaticResource SelectedImageButton}" IsChecked="{Binding GroupMode, Converter={x:Static Converters:EnumBoolean.Instance}, ConverterParameter=GroupByPopularCategorys}">
+                    <Image Source="pack://application:,,,/Frontend.Resources;component/ImageResources/Icons.16x16.Properties.Categorized.png" Stretch="None" />
+                  </RadioButton>
+                </StackPanel>
+                <StackPanel Margin="3" HorizontalAlignment="Left" Orientation="Horizontal" Visibility="{Binding ShowPropertiesEventsSelector, Converter={x:Static Converters:CollapsedWhenFalse.Instance}, ElementName=root}">
+                  <RadioButton GroupName="ShowType" Margin="3,0,0,0" Width="20" Height="20" Style="{StaticResource SelectedImageButton}" IsChecked="{Binding CurrentTab, Converter={x:Static Converters:EnumBoolean.Instance}, ConverterParameter=Properties}">
+                    <Image Source="pack://application:,,,/Frontend.Resources;component/ImageResources/Icons.16x16.Properties.Properties.png" Stretch="None" />
+                  </RadioButton>
+                  <RadioButton GroupName="ShowType" Margin="3,0,0,0" Width="20" Height="20" Style="{StaticResource SelectedImageButton}" IsChecked="{Binding CurrentTab, Converter={x:Static Converters:EnumBoolean.Instance}, ConverterParameter=Events}">
+                    <Image Source="pack://application:,,,/Frontend.Resources;component/ImageResources/Icons.16x16.Properties.Events.png" Stretch="None" />
+                  </RadioButton>
+                </StackPanel>
+              </StackPanel>
+            </Grid>
+            <Grid Name="c1" Background="#FFFFFFFF">
+              <ItemsControl VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.IsVirtualizing="True" ScrollViewer.CanContentScroll="True" Visibility="{Binding CurrentTab, Converter={x:Static Converters:EnumVisibility.Instance}, ConverterParameter=Properties}" ItemsSource="{Binding Categories}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <VirtualizingStackPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <Control.Template>
+                  <ControlTemplate>
+                    <Border BorderThickness="{TemplateBinding Border.BorderThickness}" Padding="{TemplateBinding Control.Padding}" BorderBrush="{TemplateBinding Border.BorderBrush}" Background="{TemplateBinding Panel.Background}" SnapsToDevicePixels="True">
+                      <ScrollViewer Padding="{TemplateBinding Control.Padding}" Focusable="False">
+                        <ItemsPresenter SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" />
+                      </ScrollViewer>
+                    </Border>
+                  </ControlTemplate>
+                </Control.Template>
+              </ItemsControl>
+              <ItemsControl VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.IsVirtualizing="True" ScrollViewer.CanContentScroll="True" Visibility="{Binding CurrentTab, Converter={x:Static Converters:EnumVisibility.Instance}, ConverterParameter=Events}" ItemsSource="{Binding Events}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <VirtualizingStackPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <Control.Template>
+                  <ControlTemplate>
+                    <Border BorderThickness="{TemplateBinding Border.BorderThickness}" Padding="{TemplateBinding Control.Padding}" BorderBrush="{TemplateBinding Border.BorderBrush}" Background="{TemplateBinding Panel.Background}" SnapsToDevicePixels="True">
+                      <ScrollViewer Padding="{TemplateBinding Control.Padding}" Focusable="False">
+                        <ItemsPresenter SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" />
+                      </ScrollViewer>
+                    </Border>
+                  </ControlTemplate>
+                </Control.Template>
+              </ItemsControl>
+              <Thumb Name="PART_Thumb" HorizontalAlignment="Left" Width="4" Margin="-2 0 0 0" Cursor="SizeWE">
+                <UIElement.RenderTransform>
+                  <TranslateTransform X="{Binding FirstColumnWidth, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+                </UIElement.RenderTransform>
+                <Control.Template>
+                  <ControlTemplate>
+                    <Border Background="#00FFFFFF" />
+                  </ControlTemplate>
+                </Control.Template>
+              </Thumb>
+            </Grid>
+          </DockPanel>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

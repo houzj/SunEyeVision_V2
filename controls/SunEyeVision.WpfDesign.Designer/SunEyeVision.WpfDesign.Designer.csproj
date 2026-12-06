@@ -1,0 +1,121 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  第三方源码接入：原厂 3rdLib\ICSharpCode\ICSharpCode.WpfDesign.Designer.dll（上游 WpfDesign 的定制分支）。
+    原程序集 643,072 B，SHA256 DC01772498D2CC629FC06D9BCA73A62415C1D8EE97E3AD539AF2ECF604DECB8E。
+    来源：ilspycmd 反编译（docs 证据见 docs/collaboration/CURRENT_TASK.md T7）。
+    命名空间保留第三方原名 ICSharpCode.WpfDesign.Designer（rule-026 例外：第三方原名）。
+    定制符号 ScaleConvert / SliderValueConvert 为本分支新增，上游 NuGet 没有，故随源码接入。
+    产品耦合点：HikMessageBox → SevMessageBox（SunEyeVision.Controls）、Apps.Localization → SunEyeVision.Localization、
+    VM.Controls 的无效 using 删除；其余逐类未改行为。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>SunEyeVision.WpfDesign.Designer</AssemblyName>
+    <RootNamespace>ICSharpCode.WpfDesign.Designer</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SunEyeVision.WpfDesign\SunEyeVision.WpfDesign.csproj" />
+    <ProjectReference Include="..\SunEyeVision.WpfDesign.XamlDom\SunEyeVision.WpfDesign.XamlDom.csproj" />
+    <ProjectReference Include="..\SunEyeVision.Controls\SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Localization\SunEyeVision.Localization.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Page Include="controls\collapsiblepanel.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/collapsiblepanel.xaml" />
+    <Page Include="controls\controlstyles.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/controlstyles.xaml" />
+    <Page Include="controls\nullablecombobox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/nullablecombobox.xaml" />
+    <Page Include="controls\numericupdown.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/numericupdown.xaml" />
+    <Page Include="controls\zoomscrollviewer.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/zoomscrollviewer.xaml" />
+    <Page Include="designsurface.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="designsurface.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.Controls\ColorPicker.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/colorpicker.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.Controls\EnumBar.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/enumbar.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.Controls\GridUnitSelector.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/gridunitselector.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.Extensions\ArrangeItemsContextMenu.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="extensions/arrangeitemscontextmenu.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.Extensions\DefaultCommandsContextMenu.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="extensions/defaultcommandscontextmenu.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.Extensions\EditStyleContextMenu.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="extensions/editstylecontextmenu.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.Extensions\PathContextMenu.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="extensions/pathcontextmenu.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.Extensions\RightClickContextMenu.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="extensions/rightclickcontextmenu.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.Extensions\TextBlockRightClickContextMenu.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="extensions/textblockrightclickcontextmenu.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.Extensions\WrapItemContextMenu.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="extensions/wrapitemcontextmenu.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.Extensions\WrapItemsContextMenu.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="extensions/wrapitemscontextmenu.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.OutlineView\Outline.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="outlineview/outline.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors.BrushEditor\BrushEditorPopup.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/brusheditor/brusheditorpopup.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors.BrushEditor\BrushEditorView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/brusheditor/brusheditorview.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors.BrushEditor\BrushTypeEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/brusheditor/brushtypeeditor.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors.BrushEditor\GradientBrushEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/brusheditor/gradientbrusheditor.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors.BrushEditor\GradientSlider.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/brusheditor/gradientslider.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors.BrushEditor\SolidBrushEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/brusheditor/solidbrusheditor.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors.ColorEditor\ColorEditorPopup.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/coloreditor/coloreditorpopup.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors.ColorEditor\ColorTypeEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/coloreditor/colortypeeditor.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors.FormatedTextEditor\FormatedTextEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/formatedtexteditor/formatedtexteditor.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors.FormatedTextEditor\RichTextBoxToolbar.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/formatedtexteditor/richtextboxtoolbar.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors\BoolEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/booleditor.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors\CollectionEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/collectioneditor.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors\ComboBoxEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/comboboxeditor.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors\EventEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/eventeditor.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors\FlatCollectionEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/flatcollectioneditor.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors\NumberEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/numbereditor.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors\OpenCollectionEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/opencollectioneditor.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors\TextBoxEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/textboxeditor.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors\TimeSpanEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/timespaneditor.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.PropertyGrid\PropertyContextMenu.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/propertycontextmenu.xaml" />
+    <Page Include="ICSharpCode.WpfDesign.Designer.Services\ChooseClassDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="services/chooseclassdialog.xaml" />
+    <Page Include="outlineview\outlineview.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="outlineview/outlineview.xaml" />
+    <Page Include="propertygrid\propertygridview.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/propertygridview.xaml" />
+    <Page Include="themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/generic.xaml" />
+    <Page Include="thumbnailview\thumbnailview.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="thumbnailview/thumbnailview.xaml" />
+    <Resource Include="images\ayers-alignment-vertspacemakeequal.png" LogicalName="images/ayers-alignment-vertspacemakeequal.png" />
+    <Resource Include="images\canvas.png" LogicalName="images/canvas.png" />
+    <Resource Include="images\class.png" LogicalName="images/class.png" />
+    <Resource Include="images\edit-bold.png" LogicalName="images/edit-bold.png" />
+    <Resource Include="images\edit-color.png" LogicalName="images/edit-color.png" />
+    <Resource Include="images\edit-italic.png" LogicalName="images/edit-italic.png" />
+    <Resource Include="images\edit-strike.png" LogicalName="images/edit-strike.png" />
+    <Resource Include="images\edit-underline.png" LogicalName="images/edit-underline.png" />
+    <Resource Include="images\edit.png" LogicalName="images/edit.png" />
+    <Resource Include="images\grid.png" LogicalName="images/grid.png" />
+    <Resource Include="images\group2.png" LogicalName="images/group2.png" />
+    <Resource Include="images\icons.16x16.copyicon.png" LogicalName="images/icons.16x16.copyicon.png" />
+    <Resource Include="images\icons.16x16.cuticon.png" LogicalName="images/icons.16x16.cuticon.png" />
+    <Resource Include="images\icons.16x16.deleteicon.png" LogicalName="images/icons.16x16.deleteicon.png" />
+    <Resource Include="images\icons.16x16.gridsnap.png" LogicalName="images/icons.16x16.gridsnap.png" />
+    <Resource Include="images\icons.16x16.guidesnap.png" LogicalName="images/icons.16x16.guidesnap.png" />
+    <Resource Include="images\icons.16x16.pasteicon.png" LogicalName="images/icons.16x16.pasteicon.png" />
+    <Resource Include="images\icons.16x16.properties.categorized.png" LogicalName="images/icons.16x16.properties.categorized.png" />
+    <Resource Include="images\icons.16x16.properties.events.png" LogicalName="images/icons.16x16.properties.events.png" />
+    <Resource Include="images\icons.16x16.properties.properties.png" LogicalName="images/icons.16x16.properties.properties.png" />
+    <Resource Include="images\icons.16x16.properties.sortalphabet.png" LogicalName="images/icons.16x16.properties.sortalphabet.png" />
+    <Resource Include="images\icons.16x16.redoicon.png" LogicalName="images/icons.16x16.redoicon.png" />
+    <Resource Include="images\icons.16x16.undoicon.png" LogicalName="images/icons.16x16.undoicon.png" />
+    <Resource Include="images\icons.16x16.wpfoutline.eye.png" LogicalName="images/icons.16x16.wpfoutline.eye.png" />
+    <Resource Include="images\icons.16x16.wpfoutline.eyeclose.png" LogicalName="images/icons.16x16.wpfoutline.eyeclose.png" />
+    <Resource Include="images\icons.32x32.emptyprojecticon.png" LogicalName="images/icons.32x32.emptyprojecticon.png" />
+    <Resource Include="images\layers-alignment-bottom.png" LogicalName="images/layers-alignment-bottom.png" />
+    <Resource Include="images\layers-alignment-center.png" LogicalName="images/layers-alignment-center.png" />
+    <Resource Include="images\layers-alignment-horizspacemakeequal.png" LogicalName="images/layers-alignment-horizspacemakeequal.png" />
+    <Resource Include="images\layers-alignment-left.png" LogicalName="images/layers-alignment-left.png" />
+    <Resource Include="images\layers-alignment-middle.png" LogicalName="images/layers-alignment-middle.png" />
+    <Resource Include="images\layers-alignment-right.png" LogicalName="images/layers-alignment-right.png" />
+    <Resource Include="images\layers-alignment.png" LogicalName="images/layers-alignment.png" />
+    <Resource Include="images\layers-arrange-back.png" LogicalName="images/layers-arrange-back.png" />
+    <Resource Include="images\layers-arrange.png" LogicalName="images/layers-arrange.png" />
+    <Resource Include="images\layers-stack-arrange-back.png" LogicalName="images/layers-stack-arrange-back.png" />
+    <Resource Include="images\layers-stack-arrange.png" LogicalName="images/layers-stack-arrange.png" />
+    <Resource Include="images\license.txt" LogicalName="images/license.txt" />
+    <Resource Include="images\lock.png" LogicalName="images/lock.png" />
+    <Resource Include="images\paint-can-color.png" LogicalName="images/paint-can-color.png" />
+    <Resource Include="images\pantoolcursor.cur" LogicalName="images/pantoolcursor.cur" />
+    <Resource Include="images\pantoolcursormousedown.cur" LogicalName="images/pantoolcursormousedown.cur" />
+    <Resource Include="images\rotate.cur" LogicalName="images/rotate.cur" />
+    <Resource Include="images\tag.png" LogicalName="images/tag.png" />
+    <Resource Include="images\wrap-option.png" LogicalName="images/wrap-option.png" />
+    <Resource Include="images\zoomin.png" LogicalName="images/zoomin.png" />
+    <Resource Include="images\zoomout.png" LogicalName="images/zoomout.png" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,73 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors.TimeSpanEditor" xmlns="http://schemas.microsoft.com/netfx/2007/xaml/presentation" xmlns:widgets="clr-namespace:ICSharpCode.WpfDesign.Designer.Controls" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Name="root">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <Style x:Key="FocusVisual">
+        <Setter Property="Control.Template">
+          <Setter.Value>
+            <ControlTemplate>
+              <Rectangle Margin="2" SnapsToDevicePixels="True" Stroke="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" StrokeThickness="1" StrokeDashArray="1 2" />
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <SolidColorBrush x:Key="OptionMark.Static.Background" Color="#FFFFFFFF" />
+      <SolidColorBrush x:Key="OptionMark.Static.Border" Color="#FF707070" />
+      <Style x:Key="OptionMarkFocusVisual">
+        <Setter Property="Control.Template">
+          <Setter.Value>
+            <ControlTemplate>
+              <Rectangle Margin="14,0,0,0" SnapsToDevicePixels="True" Stroke="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" StrokeThickness="1" StrokeDashArray="1 2" />
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="negativeCheckbox" TargetType="{x:Type CheckBox}">
+        <Setter Property="FrameworkElement.FocusVisualStyle" Value="{StaticResource FocusVisual}" />
+        <Setter Property="Background" Value="{StaticResource OptionMark.Static.Background}" />
+        <Setter Property="BorderBrush" Value="{StaticResource OptionMark.Static.Border}" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type CheckBox}">
+              <Grid Name="templateRoot" Background="#00FFFFFF" SnapsToDevicePixels="True">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid Name="markGrid">
+                  <TextBlock Name="optionMark" Margin="0,-2,0,0" FontWeight="Bold" Text="-" />
+                </Grid>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="HasContent" Value="True">
+                  <Setter Property="FrameworkElement.FocusVisualStyle" Value="{StaticResource OptionMarkFocusVisual}" />
+                  <Setter Property="Padding" Value="4,-1,0,0" />
+                </Trigger>
+                <Trigger Property="ToggleButton.IsChecked" Value="true">
+                  <Setter TargetName="optionMark" Property="UIElement.Opacity" Value="1" />
+                </Trigger>
+                <Trigger Property="ToggleButton.IsChecked" Value="False">
+                  <Setter TargetName="optionMark" Property="UIElement.Opacity" Value="0" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <StackPanel Orientation="Horizontal" DataContext="{Binding ElementName=root}">
+    <CheckBox Margin="2,0,2,0" VerticalAlignment="Center" Style="{StaticResource negativeCheckbox}" IsThreeState="False" IsChecked="{Binding Neagtive}" />
+    <widgets:NumericUpDown MinWidth="40" Minimum="-1" Maximum="10675199" Value="{Binding Days}" />
+    <TextBlock Text="d " />
+    <widgets:NumericUpDown MinWidth="36" Minimum="-1" Maximum="25" Value="{Binding Hours}" />
+    <TextBlock Text="h " />
+    <widgets:NumericUpDown MinWidth="36" Minimum="-1" Maximum="60" Value="{Binding Minutes}" />
+    <TextBlock Text="m " />
+    <widgets:NumericUpDown MinWidth="36" Minimum="-1" Maximum="60" Value="{Binding Seconds}" />
+    <TextBlock Text="s " />
+    <widgets:NumericUpDown MinWidth="44" Minimum="-1" Maximum="1000" Value="{Binding MiliSeconds}" />
+    <TextBlock Text="ms" />
+  </StackPanel>
+</UserControl>

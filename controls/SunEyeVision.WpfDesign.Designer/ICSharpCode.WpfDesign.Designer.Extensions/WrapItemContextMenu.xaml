@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ContextMenu x:Class="ICSharpCode.WpfDesign.Designer.Extensions.WrapItemContextMenu" xmlns="http://schemas.microsoft.com/netfx/2007/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:Translation="clr-namespace:ICSharpCode.WpfDesign.Designer" xmlns:extensions="clr-namespace:ICSharpCode.WpfDesign.Designer.Extensions">
+  <MenuItem Header="{Binding WrapInViewbox, Source={x:Static Translation:Translations.Instance}}" Click="Click_WrapInViewbox">
+    <MenuItem.Icon>
+      <Image Source="pack://application:,,,/Frontend.Resources;component/ImageResources/wrap-option.png" />
+    </MenuItem.Icon>
+  </MenuItem>
+</ContextMenu>

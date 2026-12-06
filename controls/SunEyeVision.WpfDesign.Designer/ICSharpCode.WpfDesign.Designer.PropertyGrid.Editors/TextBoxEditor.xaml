@@ -1,0 +1,2 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<controls:ClearableTextBox x:Class="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors.TextBoxEditor" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:ICSharpCode.WpfDesign.Designer.Controls" BorderThickness="0" Text="{Binding ValueString}" Background="{x:Null}" />

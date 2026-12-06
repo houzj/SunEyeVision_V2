@@ -1,0 +1,6 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors.BrushEditor.BrushTypeEditor" xmlns="http://schemas.microsoft.com/netfx/2007/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:brusheditor="clr-namespace:ICSharpCode.WpfDesign.Designer.PropertyGrid.Editors.BrushEditor;assembly=SunEyeVision.WpfDesign.Designer">
+  <Border BorderThickness="1" BorderBrush="#FF000000" Background="#00FFFFFF" HorizontalAlignment="Left" Cursor="Hand" Width="30" Height="16">
+    <Border Background="{Binding Value}" />
+  </Border>
+</UserControl>

@@ -1,0 +1,5 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ContextMenu x:Class="ICSharpCode.WpfDesign.Designer.PropertyGrid.PropertyContextMenu" xmlns="http://schemas.microsoft.com/netfx/2007/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <MenuItem Header="Reset" IsEnabled="{Binding IsSet}" Click="Click_Reset" />
+  <MenuItem Header="Binding" Click="Click_Binding" />
+</ContextMenu>

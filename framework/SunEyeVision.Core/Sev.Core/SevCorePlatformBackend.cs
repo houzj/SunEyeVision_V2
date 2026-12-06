@@ -963,7 +963,13 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
-	/// <summary>恢复模块默认参数（原厂 IMVS_SetDefaultParamList）：清用户覆盖层，默认值仍来自模块 XML。</summary>
+	/// <summary>
+	/// 恢复模块默认参数（原厂 IMVS_SetDefaultParamList）。
+	/// 原厂 SDK 侧只发命令（IMVS_SetDefaultParamList.c:12-53）；服务端链路为
+	/// CUserModuleDelegate::GetDefaultAlgConfigFromXmlFile 从 XML 组装默认清单
+	/// （03192_180125510.c:59-225），再由 CControlDelegate::SetModuleParam 逐项写入
+	/// （01076_180042760.c:62-105）。本方单进程后端等价为清用户覆盖层后按模块 XML 读取默认值。
+	/// </summary>
 	public bool TryResetModuleParams(uint moduleId)
 	{
 		SevSolution solution = SevSolution.Instance;

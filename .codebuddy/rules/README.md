@@ -31,7 +31,8 @@ provider:
 │   ├── plan-task-classify.mdc                # rule-020 计划任务归类
 │   ├── ai-collaboration-boundaries.mdc       # rule-021 双 AI 协作写入边界
 │   ├── verification-cost-discipline.mdc      # rule-024 验证成本纪律
-│   └── task-list-progress.mdc                # rule-025 对话任务列表
+│   ├── task-list-progress.mdc                # rule-025 对话任务列表
+│   └── reply-language.mdc                    # rule-027 思考与回复语言
 ├── 04-workflow-guidance/
 │   ├── implementation-approval.mdc   # rule-005 实施审批
 │   └── documentation-policy.mdc      # rule-006 文档管理
@@ -66,3 +67,4 @@ provider:
 | 026 | 命名中立 | 目录/文件/命名空间/类型/成员/资源键/配置项/进程服务名禁止出现 `VisionMaster`、`Hik`、`VM`/`Vm`/`vm`；统一 `Sev` 或 `SunEyeVision`；迁移前先改名；仅原厂数据契约与证据注释例外 |
 | 024 | 验证成本纪律 | 改动中只跑 `--filter "Tool=X"` 定向；共享层改动同样只跑定向，**不构成全量理由**；全量仅在用户要求/发布前/契约或序列化边界/合并集成时跑；构建与测试不并发；大批失败先排除载荷过期假象 |
 | 025 | 对话任务列表 | 多步骤计划必须拆成会话任务并建卡；六个时刻回填状态；对话首贴全表、进展只报增量、收尾给终态表与未完成/未验证分列；只写文档不算执行 |
+| 027 | 思考与回复语言 | 回复、思考、进度说明、任务标题一律简体中文；代码、命令、路径、API 名、日志原文保持英文不翻译 |

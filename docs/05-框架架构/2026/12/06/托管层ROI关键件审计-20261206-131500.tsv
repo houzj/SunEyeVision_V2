@@ -11,3 +11,11 @@ framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/RoiType.cs	legacy/docs/
 framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/RoiStruct.cs	legacy/docs/07-工具逆向/decompiled/Managed/Apps.XmlParser.Project/Apps.XmlParser.ParamTab/RoiStruct.cs	604	604	是	命名空间与 MessageBox 中立化；ROI 文本解析、字段赋值和错误分支一致
 framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/RoiList_Com.cs	legacy/docs/07-工具逆向/decompiled/Managed/Apps.XmlParser.Project/Apps.XmlParser.ParamTab/RoiList_Com.cs	193	193	是	仅命名空间中立化；ROI 类型启用/禁用与列表状态一致
 framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/ROISelecter_Com.cs	legacy/docs/07-工具逆向/decompiled/Managed/Apps.XmlParser.Project/Apps.XmlParser.ParamTab/ROISelecter_Com.cs	368	368	是	命名空间与控件接口中立化；ROI 类型选择、启用状态和继承逻辑一致
+framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/RoiAnnulus.cs	legacy/docs/07-工具逆向/decompiled/Managed/VM.PlatformSDKCS.Project/VM.PlatformSDKCS/RoiAnnulus.cs	16	16	是	仅命名空间中立化；字段布局一致
+framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/RoiBox.cs	legacy/docs/07-工具逆向/decompiled/Managed/VM.PlatformSDKCS.Project/VM.PlatformSDKCS/RoiBox.cs	16	16	是	仅命名空间中立化；字段布局一致
+framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/RoiCircleCaliper.cs	legacy/docs/07-工具逆向/decompiled/Managed/VM.PlatformSDKCS.Project/VM.PlatformSDKCS/RoiCircleCaliper.cs	19	19	是	仅命名空间中立化；字段布局一致
+framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/RoiPoint.cs	legacy/docs/07-工具逆向/decompiled/Managed/VM.PlatformSDKCS.Project/VM.PlatformSDKCS/RoiPoint.cs	11	11	是	仅命名空间中立化；字段布局一致
+framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/RoiPolygon.cs	legacy/docs/07-工具逆向/decompiled/Managed/VM.PlatformSDKCS.Project/VM.PlatformSDKCS/RoiPolygon.cs	15	15	是	仅命名空间中立化；字段布局一致
+framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/RoiSectorCaliper.cs	legacy/docs/07-工具逆向/decompiled/Managed/VM.PlatformSDKCS.Project/VM.PlatformSDKCS/RoiSectorCaliper.cs	21	21	是	仅命名空间中立化；字段布局一致
+framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/RoiType.cs	legacy/docs/07-工具逆向/decompiled/Managed/VM.PlatformSDKCS.Project/VM.PlatformSDKCS/RoiType.cs	14	14	是	仅命名空间中立化；枚举数值一致
+framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/RoiManager.cs	legacy/docs/07-工具逆向/decompiled/Managed/VM.PlatformSDKCS.Project/VM.PlatformSDKCS/RoiManager.cs	378	309	否	本方扩展：SetDefaultRoi/WriteDefaultLineCaliperRoi/WriteFullImageRoi 抽取与异常细化；底层 SetBinaryData 链路保持

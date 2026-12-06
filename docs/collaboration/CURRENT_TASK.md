@@ -91,6 +91,6 @@
 - **人工验收**：删除旧节点、重新拖入；确认默认直线卡尺、参数页默认值、不绘制执行显示检测区域、保存重开正常；不把上述记作已通过。
 - **T2 证据索引**：`docs/07-工具逆向/native/default-param-roi-chain.tsv` 已固化默认参数与 ROI 链分片证据；`native/README.md` 增加大文件反编译硬约束。
 - **T4 起步审计**：`docs/05-框架架构/2026/12/06/托管层ROI关键件审计-20261206-131500.tsv` 已记录 8 件 ROI/参数页关键迁移件，当前均为命名中立化差异，业务逻辑一致；已覆盖重置按钮与 `AlgorithmTabRoot.ResetRunParamBind` 链路。
-- **T5 进展**：已在旧主工作区定位并固化 `IMVS_SetDefaultParamList` / `SM_SetDefaultParamList` 伪代码到仓库；补证服务端 `VM_M_ResetModuleNodeAlgParam → GetDefaultAlgConfigFromXmlFile → SetModuleParam` 链。`TryResetModuleParams` 已按证据收窄为只清算法参数覆盖层，保留 `ParamBinary` / `UIParams`。Core Release 构建通过。
+- **T5 进展**：已在旧主工作区定位并固化 `IMVS_SetDefaultParamList` / `SM_SetDefaultParamList` 伪代码到仓库；补证服务端 `VM_M_ResetModuleNodeAlgParam → GetDefaultAlgConfigFromXmlFile → SetModuleParam` 链。`TryResetModuleParams` 已按 Algorithm.xml 默认值逐项写回 ParamValues，并对每个键 `NotifyParamChanged`；保留 `ParamBinary` / `UIParams` 与运行状态。还补证 XML 解析链与 256 项上限。Core Release 构建通过。
 
 

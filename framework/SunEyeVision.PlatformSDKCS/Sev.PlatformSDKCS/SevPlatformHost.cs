@@ -948,6 +948,43 @@ internal static class SevPlatformHost
 					return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
 			}
 		}
+		if (command == SevPlatformClient.CommandGetMultiObjectLoadState)
+		{
+			// 1142 批量读模块加载/使能状态（原厂 SM_GetMultiObjectLoadState，权威表字节扫描；
+			// 客户端实现 05846_180675850）。载荷模块 ID 逗号串，应答 base64(id,enable,callback;…)。
+			// 服务端只经后端能力取状态（本程序集不能直接引用 Core 的对象图类型）。
+			ISevPlatformHostBackend stateBackend = SevPlatformHostBackend.Engine;
+			List<uint> stateIds = new List<uint>(ParseIdCsv(payload));
+			int stateBufferSize = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_STATE_LIST));
+			IntPtr stateBuffer = Marshal.AllocHGlobal(stateBufferSize);
+			try
+			{
+				if (!stateBackend.TryFillModuleStateList(stateIds.ToArray(), stateBuffer))
+				{
+					return SevPlatformFrameCodec.ComposeError(Retryable);
+				}
+				ImvsSdkDefine.IMVS_MODULE_STATE_LIST stateList =
+					(ImvsSdkDefine.IMVS_MODULE_STATE_LIST)Marshal.PtrToStructure(
+						stateBuffer, typeof(ImvsSdkDefine.IMVS_MODULE_STATE_LIST));
+				StringBuilder stateText = new StringBuilder();
+				int stateCount = Math.Max(stateList.nNum, 0);
+				for (int i = 0; i < stateCount && i < stateList.astModuState.Length; i++)
+				{
+					ImvsSdkDefine.IMVS_MODULE_STATE_INFO stateInfo = stateList.astModuState[i];
+					stateText.Append(stateInfo.nModuleId.ToString(CultureInfo.InvariantCulture));
+					stateText.Append(',');
+					stateText.Append(stateInfo.nEnable.ToString(CultureInfo.InvariantCulture));
+					stateText.Append(',');
+					stateText.Append(stateInfo.nCallback.ToString(CultureInfo.InvariantCulture));
+					stateText.Append(';');
+				}
+				return "OK-" + Convert.ToBase64String(Encoding.UTF8.GetBytes(stateText.ToString()));
+			}
+			finally
+			{
+				Marshal.FreeHGlobal(stateBuffer);
+			}
+		}
 		if (command == SevPlatformClient.CommandGetAllProcedureShieldState)
 		{
 			// 1104 读全方案屏蔽状态（原厂 SM_GetAllProcedureShieldState，0x450，
@@ -3634,18 +3671,75 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int FillMultiObjectLoadState(ref ImvsSdkDefine.IMVS_MODULE_ID_LIST moduleIds, IntPtr pstModuStateInfo)
 	{
-		LogLocalFallback("FillMultiObjectLoadState");
 		if (pstModuStateInfo == IntPtr.Zero)
 		{
 			return ParamNotExist;
 		}
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		int count = Math.Max(moduleIds.nNum, 0);
 		uint[] ids = new uint[count];
 		for (int i = 0; i < count; i++)
 		{
 			ids[i] = moduleIds.anModuleId[i];
 		}
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（原厂 1142）：使能/禁用状态在服务端，客户端本地镜像里的标记不可信。
+			try
+			{
+				string idPayload = string.Join(",", ids.Select(id => id.ToString(CultureInfo.InvariantCulture)));
+				if (!remote.TryGetMultiObjectLoadState(idPayload, out string stateBase64, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : ParamNotExist;
+				}
+				string text = stateBase64.Length == 0
+					? string.Empty
+					: Encoding.UTF8.GetString(Convert.FromBase64String(stateBase64));
+				ImvsSdkDefine.IMVS_MODULE_STATE_LIST remoteList = new ImvsSdkDefine.IMVS_MODULE_STATE_LIST
+				{
+					nNum = count,
+					astModuState = new ImvsSdkDefine.IMVS_MODULE_STATE_INFO[2064],
+					nReserved = new uint[4]
+				};
+				int filled = 0;
+				foreach (string entry in text.Split(';', StringSplitOptions.RemoveEmptyEntries))
+				{
+					string[] parts = entry.Split(',');
+					if (parts.Length < 3
+						|| !uint.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint stateId)
+						|| !uint.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint stateEnable)
+						|| !uint.TryParse(parts[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint stateCallback)
+						|| filled >= count)
+					{
+						continue;
+					}
+					remoteList.astModuState[filled] = new ImvsSdkDefine.IMVS_MODULE_STATE_INFO
+					{
+						nModuleId = stateId,
+						nEnable = stateEnable,
+						nCallback = stateCallback
+					};
+					filled++;
+				}
+				remoteList.nNum = filled;
+				Marshal.StructureToPtr(remoteList, pstModuStateInfo, false);
+				return Ok;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端批量读模块状态失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryFillModuleStateList(ids, pstModuStateInfo) ? Ok : ParamNotExist;
 	}
 

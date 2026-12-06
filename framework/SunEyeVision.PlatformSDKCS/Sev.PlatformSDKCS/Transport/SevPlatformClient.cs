@@ -55,6 +55,7 @@ internal sealed class SevPlatformClient : IDisposable
 	/// <c>05859_1806780b0:100</c> / 应答解析 <c>:130-145</c>）。
 	/// </summary>
 	internal const uint CommandGetModuleState = 1039u;
+	internal const uint CommandGetMultiObjectLoadState = 1142u;
 
 	/// <summary>
 	/// 关闭方案（原厂 1084，<c>CServerManager::SM_CloseSolution</c>，报文 <c>"%d-%u"</c> =
@@ -785,6 +786,27 @@ internal sealed class SevPlatformClient : IDisposable
 		}
 		string value = body.Length > 3 ? body.Substring(3) : "0";
 		return uint.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out shieldFlag);
+	}
+
+	/// <summary>
+	/// 批量查询模块加载/使能状态（原厂 <c>SM_GetMultiObjectLoadState</c> = 1142，权威表字节扫描；
+	/// 客户端实现 <c>05846_180675850</c>）。载荷模块 ID 逗号串，应答 <c>OK-&lt;base64(id,enable,callback;…)&gt;</c>。
+	/// </summary>
+	internal bool TryGetMultiObjectLoadState(string idPayload, out string base64Payload, out int errorCode)
+	{
+		errorCode = 0;
+		base64Payload = null;
+		string body = Request(CommandGetMultiObjectLoadState, idPayload);
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		if (body == null || !body.StartsWith("OK", StringComparison.Ordinal))
+		{
+			return false;
+		}
+		base64Payload = body.Length > 3 ? body.Substring(3) : string.Empty;
+		return true;
 	}
 
 	/// <summary>查询模块连线（我方 1036）：载荷模块 ID 逗号串，应答 base64(pre:next;…)。</summary>

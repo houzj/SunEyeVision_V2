@@ -302,3 +302,23 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
 | 结果表列 | 当前模块结果（`ModuleResultView` Decorator 数据源） | 同 | 一致 |
 
 结论：截图现象**符合原厂逻辑**——图像来自上游图像源输出、结果来自当前选中模块，不是切换 bug。
+
+### 结果回填缺陷修复（2026-12-06 深夜，`5cbc9f643`）
+
+现象：先运行、后选中直线查找节点时，右侧结果表与图形空白；原厂同序列选中即显示。
+
+取证与定位（实机日志 + 原厂源码）：
+1. 发布链路正常：`PublishOutputValue` 日志「值元素=2」，执行耗时正常；
+2. 显示层取数断点：`Object::GetValueList` 记录「取数=0」、`SevIO::GetValue` 记录「值类型=Object[] 值数=0」；
+3. 「端口被清空」日志 0 次 → 值未被覆盖，是「值个数」判定恒 0；
+4. 根因：`SevIO.isNull` 默认 true，`GetValueCount()` 遇 true 直接返回 0（`VmIO.cs:1004-1015`）。
+   原厂在结果回调把值写入 IO 后置 false（`VmSolution.cs:4278`），执行号变化时先清空并置 true
+   （`VmSolution.cs:4262-4267`）。本产品迁移了字段与短路判断，**漏了置位点**。
+5. 影响：任何「先运行后选中」的回填路径（非订阅路径）都取到 0 个值 → 空白；
+   「选中后运行」因走订阅事件直接拿值，不受影响——这解释了两种顺序表现不同。
+
+修复（对齐原厂语义，两处置位）：
+- `SevIO.Value` setter：有值 → `isNull=false`，清空 → `isNull=true`；
+- `SetValueFromServer` 末尾：`isNull=false`（原厂结果回调等价入口）。
+
+验证：用户按原序列（选图像源 → 运行 → 选直线查找）实测，结果表与图形即时显示，与原厂行为一致。

@@ -1,0 +1,69 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<local:BaseControl x:Class="SunEyeVision.FrontendUI.Wpf.Controls.ImageControl2" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.FrontendUI.Wpf.Controls" xmlns:controls="clr-namespace:SunEyeVision.PcUi.Controls;assembly=SunEyeVision.PcUi" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:imagecontrol="clr-namespace:SunEyeVision.BaseControls;assembly=SunEyeVision.BaseControls" x:Name="BaseControl">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/BottomButtonStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/ToggleButtonStyle.xaml" />
+        <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
+      </ResourceDictionary.MergedDictionaries>
+      <Style x:Key="rectStyle2" TargetType="{x:Type Rectangle}">
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="UIElement.IsHitTestVisible" Value="False" />
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Style.Triggers>
+          <DataTrigger Value="True" Binding="{Binding ShowCross, ElementName=BaseControl}">
+            <Setter Property="Visibility" Value="Visible" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+      <Style x:Key="{x:Type local:ImageControl2}" TargetType="{x:Type local:ImageControl2}">
+        <Setter Property="local:ImageControl2.CrossBrush" Value="#FFFF3C00" />
+        <Setter Property="local:ImageControl2.CrossThickness" Value="1" />
+        <Setter Property="Width" Value="Auto" />
+        <Setter Property="Height" Value="Auto" />
+        <Setter Property="Background" Value="#A0A0A0" />
+        <Setter Property="BorderBrush" Value="#212121" />
+        <Setter Property="Margin" Value="0.8" />
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid Name="imageControlGrid" ClipToBounds="True" SnapsToDevicePixels="False">
+    <imagecontrol:ImageViewBox Name="ImageView" ROIVisible="False" IsDisplayPixelAuto="True" IsSaveRenderImageVisible="True" ImageDataSource="{Binding ImageDataSource, ElementName=BaseControl}" ShapeList="{Binding OShapeList, ElementName=BaseControl}" ImageResizable="{Binding DragAndTransformEanble, ElementName=BaseControl}" ImageDragEanble="{Binding DragAndTransformEanble, ElementName=BaseControl}" />
+    <Rectangle Name="rectangleVertical" Style="{StaticResource rectStyle2}" HorizontalAlignment="Stretch" VerticalAlignment="Center" Height="{Binding CrossThickness, ElementName=BaseControl}" Fill="{Binding CrossBrush, ElementName=BaseControl}">
+      <UIElement.RenderTransform>
+        <TranslateTransform Y="{Binding VerticalOffset, ElementName=BaseControl}" />
+      </UIElement.RenderTransform>
+    </Rectangle>
+    <Rectangle Name="rectangleHorizontal" Style="{StaticResource rectStyle2}" HorizontalAlignment="Center" VerticalAlignment="Stretch" Width="{Binding CrossThickness, ElementName=BaseControl}" Fill="{Binding CrossBrush, ElementName=BaseControl}">
+      <UIElement.RenderTransform>
+        <TranslateTransform X="{Binding HorizontalOffset, ElementName=BaseControl}" />
+      </UIElement.RenderTransform>
+    </Rectangle>
+    <Button Name="btnToolBox" Width="34" Height="34" Style="{StaticResource WhiteNormal_ToolBoxButton}" HorizontalAlignment="Left" VerticalAlignment="Top" MouseEnter="Tb_MouseEnter" />
+    <TextBlock Name="tb" Margin="34,6,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Foreground="#d9d9d9" FontFamily="Microsoft YaHei" FontSize="14" FontStyle="Normal" FontWeight="Normal" Text="{Binding ImageControlName, ElementName=BaseControl}" />
+    <Popup Name="popupTools" PopupAnimation="Fade" StaysOpen="False" VerticalOffset="-34" PlacementTarget="{Binding ElementName=btnToolBox}">
+      <UniformGrid Name="uniformGridTools" Columns="5" Width="180" HorizontalAlignment="Left" VerticalAlignment="Top">
+        <FrameworkElement.Resources>
+          <ResourceDictionary>
+            <Style x:Key="{x:Type UniformGrid}" TargetType="{x:Type UniformGrid}">
+              <Setter Property="Background" Value="#00FFFFFF" />
+              <Setter Property="UIElement.Opacity" Value="0.5" />
+              <Style.Triggers>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter Property="Background" Value="#3B3E41" />
+                  <Setter Property="UIElement.Opacity" Value="1" />
+                </Trigger>
+              </Style.Triggers>
+            </Style>
+          </ResourceDictionary>
+        </FrameworkElement.Resources>
+        <controls:ZoomOutButton Width="34" Height="34" ToolTip="{DynamicResource 放大}" HookImageViewBox="{Binding ElementName=ImageView}" IsEnabled="{Binding DragAndTransformEanble, ElementName=BaseControl}" />
+        <controls:ZoomInButton Width="34" Height="34" ToolTip="{DynamicResource 缩小}" HookImageViewBox="{Binding ElementName=ImageView}" IsEnabled="{Binding DragAndTransformEanble, ElementName=BaseControl}" />
+        <Button Name="BtnToolRegionScale" Width="34" Height="34" Style="{StaticResource ClientOriginScaleBtn}" ToolTip="1:1" IsEnabled="{Binding DragAndTransformEanble, ElementName=BaseControl}" Click="BtnToolRegionScale_Click" />
+        <Button Name="BtnToolFullScreen" Width="34" Height="34" Style="{StaticResource ClientFullScreenBtn}" ToolTip="{DynamicResource 全屏}" Click="BtnToolFullScreen_Click" />
+        <ToggleButton Name="BtnToolLock" Width="34" Height="34" Style="{StaticResource btnFrontImageLockBtnStyle}" Click="BtnToolLock_Click" />
+      </UniformGrid>
+    </Popup>
+  </Grid>
+</local:BaseControl>

@@ -1,0 +1,179 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:hc="clr-namespace:SunEyeVision.PropertyGrid.Controls" xmlns:system="clr-namespace:System;assembly=mscorlib" xmlns:tools="clr-namespace:SunEyeVision.PropertyGrid.Tools" xmlns:converter="clr-namespace:SunEyeVision.PropertyGrid.Tools.Converter">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/PropertyGrid;component/Themes/AlignmentStyle.xaml" />
+    <ResourceDictionary Source="/PropertyGrid;component/Themes/ExpanderBaseStyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ExpanderStyle/ExpanderStyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ScrollBarStyle/RecScrollBarStyle.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+  <converter:LanguageConverter x:Key="languageConverter" />
+  <ItemsPanelTemplate x:Key="ComboBoxCapsuleItemsPanelTemplate">
+    <UniformGrid Rows="1" FocusVisualStyle="{x:Null}" />
+  </ItemsPanelTemplate>
+  <converter:GroupIndexConverter x:Key="groupIndexConverter" />
+  <Style x:Key="PropertyGroupItemBaseStyle" TargetType="{x:Type GroupItem}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type GroupItem}">
+          <StackPanel>
+            <Rectangle Name="rec" Fill="#E0DFDE" Height="1" Margin="0,16,0,12" />
+            <Expander Name="i" FontSize="14" IsExpanded="True" Style="{StaticResource ExpanderStyle1}" Header="{Binding Name, Converter={StaticResource languageConverter}}" Foreground="{Binding Foreground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type hc:PropertyGrid}}}">
+              <ItemsPresenter />
+            </Expander>
+          </StackPanel>
+          <ControlTemplate.Triggers>
+            <DataTrigger Value="0">
+              <DataTrigger.Binding>
+                <MultiBinding Converter="{StaticResource groupIndexConverter}">
+                  <Binding />
+                  <Binding Path="ItemsSource" RelativeSource="{RelativeSource Mode=FindAncestor, AncestorType=ItemsControl}" />
+                </MultiBinding>
+              </DataTrigger.Binding>
+              <Setter TargetName="rec" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <ControlTemplate x:Key="GroupBoxOriginalLeftTemplate" TargetType="{x:Type GroupBox}">
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Name="col1" Width="100" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <ContentPresenter Margin="0" TextElement.Foreground="{TemplateBinding Control.Foreground}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" ContentSource="Header" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" />
+      <Border Grid.Column="1" HorizontalAlignment="Stretch" CornerRadius="2" Background="{TemplateBinding Control.Background}" BorderThickness="0" BorderBrush="{TemplateBinding Control.BorderBrush}">
+        <ContentPresenter Margin="{TemplateBinding Control.Padding}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" />
+      </Border>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <DataTrigger Value="False" Binding="{Binding IsShowPropertyName, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type hc:PropertyItem}}}">
+        <Setter TargetName="col1" Property="ColumnDefinition.Width" Value="0" />
+      </DataTrigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <Style x:Key="PropertyItemBaseStyle" TargetType="{x:Type hc:PropertyItem}">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Margin" Value="0,6,0,0" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Background" Value="#00FFFFFF" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type hc:PropertyItem}">
+          <GroupBox HorizontalAlignment="Stretch" Template="{StaticResource GroupBoxOriginalLeftTemplate}">
+            <HeaderedContentControl.Header>
+              <TextBlock Padding="0,0,4,0" TextTrimming="CharacterEllipsis" Margin="0,8,0,0" Text="{TemplateBinding DisplayName, Converter={StaticResource languageConverter}}" ToolTip="{Binding Text, RelativeSource={RelativeSource self}}" />
+            </HeaderedContentControl.Header>
+            <ContentPresenter ContentSource="EditorElement" HorizontalAlignment="Stretch" />
+          </GroupBox>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="PropertyItemsControlBaseStyle" TargetType="{x:Type hc:PropertyItemsControl}">
+    <Setter Property="ItemContainerStyle" Value="{StaticResource PropertyItemBaseStyle}" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Background" Value="#00FFFFFF" />
+    <Setter Property="Margin" Value="14,7,14,0" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type hc:PropertyItemsControl}">
+          <ItemsPresenter SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="ItemsControl.IsGrouping" Value="False">
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="CustomRecScrollViewer" TargetType="{x:Type ScrollViewer}">
+    <Setter Property="FrameworkElement.OverridesDefaultStyle" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type ScrollViewer}">
+          <Border SnapsToDevicePixels="True">
+            <Grid Background="#00FFFFFF" Margin="0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+              <ScrollContentPresenter Grid.Column="0" Cursor="{TemplateBinding FrameworkElement.Cursor}" Margin="{TemplateBinding Control.Padding}" Grid.ColumnSpan="1" Grid.RowSpan="1" ContentTemplate="{TemplateBinding ContentControl.ContentTemplate}" />
+              <ScrollBar Name="PART_VerticalScrollBar" Tag="{TemplateBinding FrameworkElement.Tag}" Background="#00FFFFFF" Orientation="Vertical" Grid.Row="0" Grid.Column="1" Margin="-12,0,2,0" Opacity="0" Value="{TemplateBinding ScrollViewer.VerticalOffset}" Maximum="{TemplateBinding ScrollViewer.ScrollableHeight}" ViewportSize="{TemplateBinding ScrollViewer.ViewportHeight}" Visibility="{TemplateBinding ScrollViewer.ComputedVerticalScrollBarVisibility}" Style="{StaticResource RecScrollBarStyleForLightTheme}" />
+              <ScrollBar Name="PART_HorizontalScrollBar" Background="#00FFFFFF" Orientation="Horizontal" Grid.Row="1" Grid.Column="0" Margin="0,-12,0,2" Opacity="0" Value="{TemplateBinding ScrollViewer.HorizontalOffset}" Maximum="{TemplateBinding ScrollViewer.ScrollableWidth}" ViewportSize="{TemplateBinding ScrollViewer.ViewportWidth}" Visibility="{TemplateBinding ScrollViewer.ComputedHorizontalScrollBarVisibility}" Style="{StaticResource RecScrollBarStyleForLightTheme}" />
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <EventTrigger RoutedEvent="MouseEnter">
+              <BeginStoryboard>
+                <Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="PART_HorizontalScrollBar" Storyboard.TargetProperty="Opacity" Duration="0:0:0.5" To="1" />
+                </Storyboard>
+              </BeginStoryboard>
+              <BeginStoryboard>
+                <Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="PART_VerticalScrollBar" Storyboard.TargetProperty="Opacity" Duration="0:0:0.5" To="1" />
+                </Storyboard>
+              </BeginStoryboard>
+            </EventTrigger>
+            <EventTrigger RoutedEvent="MouseLeave">
+              <BeginStoryboard>
+                <Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="PART_HorizontalScrollBar" Storyboard.TargetProperty="Opacity" Duration="0:0:0.5" To="0" />
+                </Storyboard>
+              </BeginStoryboard>
+              <BeginStoryboard>
+                <Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="PART_VerticalScrollBar" Storyboard.TargetProperty="Opacity" Duration="0:0:0.5" To="0" />
+                </Storyboard>
+              </BeginStoryboard>
+            </EventTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="PropertyGridBaseStyle" TargetType="{x:Type hc:PropertyGrid}">
+    <Setter Property="hc:PropertyGrid.MaxTitleWidth" Value="200" />
+    <Setter Property="hc:PropertyGrid.MinTitleWidth" Value="120" />
+    <Setter Property="Padding" Value="0,0,0,20" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="hc:PropertyGrid.EditorBackground" Value="#FFFCFCFC" />
+    <Setter Property="hc:PropertyGrid.EditorBorderBrush" Value="#FFCCCCCD" />
+    <Setter Property="hc:PropertyGrid.EditorButtonBackground" Value="#464543" />
+    <Setter Property="hc:PropertyGrid.EditorForeground" Value="#FF808080" />
+    <Setter Property="hc:PropertyGrid.EditorHoverBorderBrush" Value="#f76900" />
+    <Setter Property="BorderBrush" Value="#FF000000" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type hc:PropertyGrid}">
+          <Border Background="{TemplateBinding Control.Background}" BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}">
+            <Grid Margin="{TemplateBinding Control.Padding}">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition />
+              </Grid.RowDefinitions>
+              <DockPanel LastChildFill="True" Margin="0,0,0,0" />
+              <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Style="{StaticResource CustomRecScrollViewer}">
+                <hc:PropertyItemsControl x:Name="PART_ItemsControl" Background="#00FFFFFF" Style="{StaticResource PropertyItemsControlBaseStyle}">
+                  <ItemsControl.GroupStyle>
+                    <GroupStyle ContainerStyle="{StaticResource PropertyGroupItemBaseStyle}" />
+                  </ItemsControl.GroupStyle>
+                </hc:PropertyItemsControl>
+              </ScrollViewer>
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="{x:Type hc:PropertyGrid}" BasedOn="{StaticResource PropertyGridBaseStyle}" TargetType="{x:Type hc:PropertyGrid}" />
+</ResourceDictionary>

@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:hc="clr-namespace:SunEyeVision.PropertyGrid.Controls">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/PropertyGrid;component/Themes/Geometries.xaml" />
+    <ResourceDictionary Source="/PropertyGrid;component/Themes/Converters.xaml" />
+    <ResourceDictionary Source="/PropertyGrid;component/Themes/Sizes.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+  <ControlTemplate x:Key="ExpanderDownTemplate" TargetType="{x:Type Expander}">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition />
+      </Grid.RowDefinitions>
+      <Border Name="BorderHeader" BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="1" Background="{TemplateBinding Control.Background}" CornerRadius="{Binding Path=(hc:BorderElement.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}">
+        <ToggleButton HorizontalAlignment="Stretch" Background="#00FFFFFF" BorderThickness="0" HorizontalContentAlignment="Stretch" Focusable="False" Padding="10,0,0,0" Foreground="{TemplateBinding Control.Foreground}" Width="{TemplateBinding FrameworkElement.Width}" Height="{TemplateBinding FrameworkElement.MinHeight}" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition />
+              <ColumnDefinition Width="32" />
+            </Grid.ColumnDefinitions>
+            <ContentPresenter ContentSource="Header" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
+            <Path Name="PathArrow" IsHitTestVisible="False" Grid.Column="1" Stretch="Uniform" Fill="{TemplateBinding Control.Foreground}" Margin="0,0,10,0" Width="12" Height="12" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" HorizontalAlignment="Right" Data="{StaticResource DownGeometry}" />
+          </Grid>
+        </ToggleButton>
+      </Border>
+      <ContentPresenter Name="ExpandSite" Visibility="Collapsed" Grid.Row="1" />
+      <Border BorderBrush="#FF000000" CornerRadius="3" BorderThickness="1" Grid.RowSpan="2" />
+    </Grid>
+    <ControlTemplate.Triggers>
+      <Trigger Property="Expander.IsExpanded" Value="True">
+        <Setter TargetName="BorderHeader" Property="Border.CornerRadius" Value="{Binding Path=(hc:BorderElement.CornerRadius), ConverterParameter='1,1,0,0', RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CornerRadiusSplitConverter}}" />
+        <Setter TargetName="ExpandSite" Property="UIElement.Visibility" Value="Visible" />
+        <Setter TargetName="PathArrow" Property="Path.Data" Value="{StaticResource UpGeometry}" />
+      </Trigger>
+      <Trigger Property="UIElement.IsEnabled" Value="False">
+        <Setter Property="UIElement.Opacity" Value=".4" />
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <Style x:Key="ExpanderBaseStyle" TargetType="{x:Type Expander}">
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+    <Setter Property="Background" Value="{DynamicResource SecondaryRegionBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="BorderBrush" Value="#00FFFFFF" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="MinHeight" Value="{StaticResource DefaultControlHeight}" />
+    <Setter Property="MinWidth" Value="{StaticResource DefaultControlHeight}" />
+    <Setter Property="hc:BorderElement.CornerRadius" Value="{StaticResource DefaultCornerRadius}" />
+    <Setter Property="Template" Value="{StaticResource ExpanderDownTemplate}" />
+  </Style>
+</ResourceDictionary>

@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<local:BaseControl x:Class="SunEyeVision.FrontendUI.Wpf.Controls.CameraPreviewControl" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.FrontendUI.Wpf.Controls" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:controls="clr-namespace:SunEyeVision.PcUi.Controls;assembly=SunEyeVision.PcUi" xmlns:imagecontrol="clr-namespace:SunEyeVision.BaseControls;assembly=SunEyeVision.BaseControls" xmlns:color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" x:Name="cameraPreviewControl">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/BottomButtonStyle.xaml" />
+        <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="40" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="40" />
+    </Grid.RowDefinitions>
+    <Grid Row="0">
+      <StackPanel Orientation="Horizontal" Grid.Row="0" HorizontalAlignment="Right">
+        <Button Name="find" Width="50" Height="34" Content="查找设备" Click="find_Click" />
+        <ComboBox Name="cmbDeviceList" Width="200" Height="25" />
+        <Button Width="50" Height="34" Content="打开设备" Click="bnOpen_Click" />
+        <Button Width="50" Height="34" Content="开始采集" Click="bnStartGrab_Click" />
+        <Button Width="50" Height="34" Content="停止采集" Click="bnStopGrab_Click" />
+        <Button Width="50" Height="34" Content="关闭设备" Click="bnClose_Click" />
+        <Rectangle Width="1" Height="18" Margin="4,0" Fill="{color:ColorResourceBinding DashedLineStroke}" />
+        <UniformGrid Columns="4" Width="150">
+          <Button Name="BtnToolZoomOut" Width="34" Height="34" Style="{StaticResource WhiteNormal_ZoomOutButton}" ToolTip="{DynamicResource 放大}" Click="BtnToolZoomOut_Click" />
+          <Button Name="BtnToolZoomIn" Width="34" Height="34" Style="{StaticResource WhiteNormal_ZoomInButton}" ToolTip="{DynamicResource 缩小}" Click="BtnToolZoomIn_Click" />
+          <Button Name="BtnToolRegionScale" Width="34" Height="34" Style="{StaticResource ClientOriginScaleBtn}" Content="1:1" Click="BtnToolRegionScale_Click" />
+          <Button Name="BtnToolFullScreen" Width="34" Height="34" Style="{StaticResource ClientFullScreenBtn}" Content="全屏" Click="m_btnFullScreen_Click" />
+        </UniformGrid>
+      </StackPanel>
+    </Grid>
+    <Grid Name="viewbox" Row="1">
+      <imagecontrol:ImageViewBox Name="imageView" ROIVisible="False" IsDisplayPixelAuto="True" ImageDataSource="{Binding ImageSource, ElementName=cameraPreviewControl}" />
+    </Grid>
+    <Grid Row="2">
+      <FrameworkElement.Resources>
+        <ResourceDictionary>
+          <Style x:Key="{x:Type TextBlock}" TargetType="{x:Type TextBlock}">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="#666666" />
+            <Setter Property="FontFamily" Value="Microsoft YaHei" />
+            <Setter Property="FontSize" Value="14px" />
+            <Setter Property="FontStyle" Value="Normal" />
+            <Setter Property="FontWeight" Value="Normal" />
+          </Style>
+        </ResourceDictionary>
+      </FrameworkElement.Resources>
+      <StackPanel Margin="18,1,1,1" Orientation="Horizontal" VerticalAlignment="Center">
+        <TextBlock Text="{DynamicResource lostpacketcount:}" Margin="0,0,2,0" />
+        <TextBlock Margin="5,0,0,0" Text="{Binding Path=LostPackgeNum, ElementName=cameraPreviewControl, Mode=OneWay, StringFormat=D}" />
+        <TextBlock Text="{DynamicResource ImageNum:}" Margin="10,0,2,0" />
+        <TextBlock Margin="5,0,0,0" Text="{Binding Path=ImageNum, ElementName=cameraPreviewControl, Mode=OneWay, StringFormat=D}" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</local:BaseControl>

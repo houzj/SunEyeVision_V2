@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<SevControls:BaseWindow x:Class="SunEyeVision.FrontendUI.Wpf.Editors.BindingPathCollectionTreeView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:controls="clr-namespace:SunEyeVision.FrontendUI.Wpf.Controls" xmlns:SevControls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" Height="400" Width="500" Title="{DynamicResource Lang_SetCnfg}" WindowStartupLocation="CenterScreen" xmlns:editors="clr-namespace:SunEyeVision.FrontendUI.Wpf.Editors" Loaded="Window_Loaded">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid Background="#F2F3F5">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="10" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Border Grid.Row="1" Margin="10" BorderBrush="#E0DFDE" BorderThickness="1">
+      <Grid Background="#FFFFFF">
+        <controls:TreeViewControl x:Name="treeView" MouseDoubleClick="TreeView_MouseDoubleClick" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+      </Grid>
+    </Border>
+  </Grid>
+</SevControls:BaseWindow>

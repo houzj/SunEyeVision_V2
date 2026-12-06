@@ -1,0 +1,6 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:Local="clr-namespace:SunEyeVision.FrontendUI.Wpf.Controls" xmlns:utility="clr-namespace:SunEyeVision.FrontendUI.Wpf.Utility" xmlns:color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme">
+  <Style x:Key="RootControl" TargetType="{x:Type Local:RootControl}">
+    <Setter Property="Background" Value="{color:ColorResourceBinding Col_FrontendUI_Background}" />
+  </Style>
+</ResourceDictionary>

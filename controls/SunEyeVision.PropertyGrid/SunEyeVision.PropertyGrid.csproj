@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  属性网格（原厂 myLibs\PropertyGrid.dll，187 KB）。来源：ilspycmd 反编译，逐类迁移未改行为。
+    本程序集是原厂对开源 HandyControl 属性网格的定制分叉（含 CustomEditor 扩展点与
+    HnadyControl.CustomAttribute 枚举显示特性——原厂内部命名空间的拼写原样存在，非本方笔误）。
+    命名中立化：HandyControl.Controls/Tools/Data/... → SunEyeVision.PropertyGrid.Controls/Tools/Data/...；
+    HnadyControl.CustomAttribute → SunEyeVision.PropertyGrid.CustomAttribute；CustomEditor → SunEyeVision.PropertyGrid.CustomEditor；
+    PropertyGrid.{Controls,Properties,Tools.Converter} → SunEyeVision.PropertyGrid.{Controls,Properties,Tools.Converter}；
+    HikMessageBox → SevMessageBox；VM.Controls → SunEyeVision.Controls；Apps.* → SunEyeVision.*；
+    Frontend.Controls → SunEyeVision.Frontend.Controls。
+    Page 的 LogicalName 保持原件的小写路径映射（HandyControl.Controls\ColorPicker.xaml → propertygrid/editors/...）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>Library</OutputType>
+    <AssemblyName>SunEyeVision.PropertyGrid</AssemblyName>
+    <RootNamespace>SunEyeVision.PropertyGrid</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Page Include="HandyControl.Controls\ColorPicker.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/colorpickereditor/colorpicker.xaml" />
+    <Page Include="HandyControl.Controls\ColorPickerShow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/colorpickereditor/colorpickershow.xaml" />
+    <Page Include="HandyControl.Controls\EnumEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/enumeditor/enumeditor.xaml" />
+    <Page Include="HandyControl.Controls\FontEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/fonteditor/fonteditor.xaml" />
+    <Page Include="HandyControl.Controls\FontStyleEditorUsercontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/fonteditor/fontstyleeditorusercontrol.xaml" />
+    <Page Include="HandyControl.Controls\MarginEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/margineditor/margineditor.xaml" />
+    <Page Include="HandyControl.Controls\MultiSelectionUsercontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/multiselectoreditor/multiselectionusercontrol.xaml" />
+    <Page Include="HandyControl.Controls\NormalTextBoxEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/normaltexteditor/normaltextboxeditor.xaml" />
+    <Page Include="HandyControl.Controls\SizeEditorControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/size/sizeeditorcontrol.xaml" />
+    <Page Include="HandyControl.Controls\ThicknessEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/thicknesseditor/thicknesseditor.xaml" />
+    <Page Include="PropertyGrid.Controls\BoolEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="propertygrid/editors/booleditor/booleditor.xaml" />
+    <Page Include="themes\alignmentstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/alignmentstyle.xaml" />
+    <Page Include="themes\brushes.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/brushes.xaml" />
+    <Page Include="themes\button.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/button.xaml" />
+    <Page Include="themes\converters.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/converters.xaml" />
+    <Page Include="themes\expanderbasestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/expanderbasestyle.xaml" />
+    <Page Include="themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/generic.xaml" />
+    <Page Include="themes\geometries.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/geometries.xaml" />
+    <Page Include="themes\imageselectorbasestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/imageselectorbasestyle.xaml" />
+    <Page Include="themes\propertygrid.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/propertygrid.xaml" />
+    <Page Include="themes\sizes.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/sizes.xaml" />
+    <Page Include="themes\theme.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/theme.xaml" />
+    <Page Include="themes\toggleblockbasestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/toggleblockbasestyle.xaml" />
+    <Page Include="themes\togglebutton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/togglebutton.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../controls/SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.XmlUi/SunEyeVision.XmlUi.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Frontend.Controls/SunEyeVision.Frontend.Controls.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Frontend.Resources/SunEyeVision.Frontend.Resources.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:control="clr-namespace:SunEyeVision.PropertyGrid.Controls">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/Themes/Generic.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/Themes/Generic.xaml" />
+    <ResourceDictionary Source="/PropertyGrid;component/Themes/Theme.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

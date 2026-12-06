@@ -1,0 +1,101 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:PropertyGrid.Themes" xmlns:FWControls="clr-namespace:SunEyeVision.Frontend.Controls;assembly=SunEyeVision.Frontend.Controls" xmlns:hc="clr-namespace:SunEyeVision.PropertyGrid.Controls">
+  <Style x:Key="ButtonCustom" TargetType="{x:Type Button}">
+    <Setter Property="Background" Value="{x:Null}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Button}">
+          <Border Name="Chrome" SnapsToDevicePixels="True" BorderThickness="{TemplateBinding Control.BorderThickness}" BorderBrush="{TemplateBinding Control.BorderBrush}" Background="{TemplateBinding Control.Background}" CornerRadius="{Binding Path=(hc:BorderElement.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}">
+            <ContentPresenter Margin="{TemplateBinding Control.Padding}" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter Property="UIElement.Opacity" Value=".9" />
+              <Setter TargetName="Chrome" Property="Border.Background" Value="{Binding Path=(hc:BackgroundSwitchElement.MouseHoverBackground), RelativeSource={RelativeSource TemplatedParent}}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter Property="UIElement.Opacity" Value=".6" />
+              <Setter TargetName="Chrome" Property="Border.Background" Value="{Binding Path=(hc:BackgroundSwitchElement.MouseDownBackground), RelativeSource={RelativeSource TemplatedParent}}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="UIElement.Opacity" Value="0.4" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="NormalBtnStyle" TargetType="{x:Type FWControls:FWButton}">
+    <Setter Property="Foreground" Value="{Binding EditorForeground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type hc:PropertyGrid}}}" />
+    <Setter Property="Background" Value="{Binding EditorButtonBackground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type hc:PropertyGrid}}}" />
+    <Setter Property="BorderBrush" Value="{Binding EditorBorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type hc:PropertyGrid}}}" />
+    <Setter Property="FWControls:FWButton.HoverBackground" Value="{Binding EditorHoverBorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type hc:PropertyGrid}}}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style x:Key="IsOnlyShowBtnStyle" TargetType="{x:Type FWControls:FWButton}">
+    <Setter Property="Foreground" Value="{Binding EditorForeground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type hc:PropertyGrid}}}" />
+    <Setter Property="Background" Value="{Binding EditorButtonBackground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type hc:PropertyGrid}}}" />
+    <Setter Property="BorderBrush" Value="{Binding EditorBorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type hc:PropertyGrid}}}" />
+    <Setter Property="FWControls:FWButton.HoverBackground" Value="{Binding EditorHoverBorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type hc:PropertyGrid}}}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Button}">
+          <Border Name="Chrome" CornerRadius="2" SnapsToDevicePixels="True" BorderThickness="{TemplateBinding Control.BorderThickness}" BorderBrush="{TemplateBinding Control.BorderBrush}" Background="{TemplateBinding Control.Background}">
+            <Grid>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+              <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
+              <Rectangle Grid.Column="1" Fill="#f76900" Height="1" VerticalAlignment="Bottom" />
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="Chrome" Property="Border.Background" Value="#f76900" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="{x:Type hc:TextButton}" TargetType="{x:Type hc:TextButton}">
+    <Setter Property="Background" Value="#FFFCFCFC" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="#FFCCCCCD" />
+    <Setter Property="hc:BorderElement.CornerRadius" Value="2" />
+    <Setter Property="UIElement.SnapsToDevicePixels" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type hc:TextButton}">
+          <Border Name="Chrome" SnapsToDevicePixels="True" BorderThickness="{TemplateBinding Control.BorderThickness}" BorderBrush="{TemplateBinding Control.BorderBrush}" Background="{TemplateBinding Control.Background}" CornerRadius="{Binding Path=(hc:BorderElement.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBlock VerticalAlignment="Center" Margin="5 0" Text="{TemplateBinding hc:TextButton.Text}" SnapsToDevicePixels="True" />
+              <ContentPresenter Margin="5 0" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0">
+                <FWControls:FWButton Name="PART_ClickBtn" Grid.Column="1" Width="24" Margin="1 0 0 0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Style="{StaticResource NormalBtnStyle}">...</FWControls:FWButton>
+                <FWControls:FWButton Name="PART_deleteBtn" Content="x" Width="24" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Style="{StaticResource NormalBtnStyle}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

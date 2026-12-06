@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SunEyeVision.FrontendUI.Wpf.Controls">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/SunEyeVision.FrontendUI.Wpf;component/Controls/Styles/RootControl.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.FrontendUI.Wpf;component/Controls/Styles/TabControl.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.FrontendUI.Wpf;component/Controls/Styles/BaseControl.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

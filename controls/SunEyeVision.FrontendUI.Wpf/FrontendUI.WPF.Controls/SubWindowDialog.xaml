@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<SevControl:BaseWindow x:Class="SunEyeVision.FrontendUI.Wpf.Controls.SubWindowDialog" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:SevControl="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" Height="300" Width="300" SizeAble="False" MaxButtonVisibility="Visible" MinButtonVisibility="Visible" BorderBrush="#333333" AllowsTransparency="False" xmlns:controls="clr-namespace:SunEyeVision.FrontendUI.Wpf.Controls;assembly=SunEyeVision.FrontendUI.Wpf" Title="{Binding Text}">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+</SevControl:BaseWindow>

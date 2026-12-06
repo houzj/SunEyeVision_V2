@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="SunEyeVision.PropertyGrid.Controls.EnumEditor" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.PropertyGrid.Controls" x:Name="us">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ComboBoxStyle/ComboBoxStyle.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <Style x:Key="enumComboBoxStyle" TargetType="{x:Type ComboBox}" BasedOn="{StaticResource ComboBoxStyle}">
+        <Setter Property="FontSize" Value="12" />
+        <Style.Triggers>
+          <DataTrigger Value="True" Binding="{Binding IsDisplayAttribute, ElementName=us}">
+            <Setter Property="ItemsControl.DisplayMemberPath" Value="Value" />
+            <Setter Property="Selector.SelectedValuePath" Value="Key" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid>
+    <ComboBox Name="combobox" Style="{StaticResource enumComboBoxStyle}" Background="{Binding EditorBackground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" BorderBrush="{Binding EditorBorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" SelectedValue="{Binding SelectedItem, ElementName=us, Mode=TwoWay}" ItemsSource="{Binding ItemSource, ElementName=us, Mode=TwoWay}" />
+  </Grid>
+</UserControl>

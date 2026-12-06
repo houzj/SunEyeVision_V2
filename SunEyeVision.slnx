@@ -55,9 +55,15 @@
     <Project Path="controls/SunEyeVision.WpfDesign.XamlDom/SunEyeVision.WpfDesign.XamlDom.csproj" />
     <Project Path="controls/SunEyeVision.WpfDesign/SunEyeVision.WpfDesign.csproj" />
     <Project Path="controls/SunEyeVision.WpfDesign.Designer/SunEyeVision.WpfDesign.Designer.csproj" />
+    <Project Path="controls/SunEyeVision.PropertyGrid/SunEyeVision.PropertyGrid.csproj" />
     <Project Path="tools/SunEyeVision.Tool.ImageSource/SunEyeVision.Tool.ImageSource.csproj" />
     <Project Path="tools/SunEyeVision.Tool.ContourMatch/SunEyeVision.Tool.ContourMatch.csproj" />
     <Project Path="tools/SunEyeVision.Tool.ImageBinarization/SunEyeVision.Tool.ImageBinarization.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.LineFind/SunEyeVision.Tool.LineFind.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.CircleFind/SunEyeVision.Tool.CircleFind.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.PixelCountVA/SunEyeVision.Tool.PixelCountVA.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.MedianLineFind/SunEyeVision.Tool.MedianLineFind.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.GlobalVariableModule/SunEyeVision.Tool.GlobalVariableModule.csproj" />
   </Folder>
 
   <Folder Name="/GateWay/">

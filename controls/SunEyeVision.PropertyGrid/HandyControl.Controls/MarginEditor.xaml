@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="SunEyeVision.PropertyGrid.Controls.MarginEditor" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.PropertyGrid.Controls" xmlns:controls="clr-namespace:SunEyeVision.Frontend.Controls;assembly=SunEyeVision.Frontend.Controls" x:Name="us">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <Style x:Key="b" TargetType="{x:Type local:RectangleButton}">
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Button}">
+              <Grid>
+                <Rectangle Name="t" Fill="{TemplateBinding Control.Background}" Stroke="{TemplateBinding Control.BorderBrush}" />
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="t" Property="Shape.Fill" Value="{Binding PressedBrush, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
+                </Trigger>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter TargetName="t" Property="Shape.Stroke" Value="{Binding HoverBorderBrush, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition />
+      <ColumnDefinition Width="12" />
+      <ColumnDefinition Width="12" />
+      <ColumnDefinition />
+      <ColumnDefinition Width="12" />
+    </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+      <RowDefinition MaxHeight="32" />
+      <RowDefinition MaxHeight="5" />
+      <RowDefinition MaxHeight="32" />
+    </Grid.RowDefinitions>
+    <local:RectangleButton x:Name="topData" PreviewMouseLeftButtonDown="SameData_Click" Style="{StaticResource b}" Grid.Column="1" Width="10" Height="10" PressedBrush="{Binding EditorHoverBorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" HoverBorderBrush="{Binding EditorHoverBorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" Background="{Binding EditorBackground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" />
+    <local:RectangleButton x:Name="leftData" PreviewMouseLeftButtonDown="SameData_Click" Style="{StaticResource b}" Grid.Column="1" Grid.Row="2" Width="10" Height="10" PressedBrush="{Binding EditorHoverBorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" HoverBorderBrush="{Binding EditorHoverBorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" Background="{Binding EditorBackground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" />
+    <local:RectangleButton x:Name="bottomData" PreviewMouseLeftButtonDown="SameData_Click" Style="{StaticResource b}" Grid.Column="4" Width="10" Height="10" PressedBrush="{Binding EditorHoverBorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" HoverBorderBrush="{Binding EditorHoverBorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" Background="{Binding EditorBackground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" />
+    <local:RectangleButton x:Name="rightData" PreviewMouseLeftButtonDown="SameData_Click" Style="{StaticResource b}" Grid.Column="4" Grid.Row="2" Width="10" Height="10" PressedBrush="{Binding EditorHoverBorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" HoverBorderBrush="{Binding EditorHoverBorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" Background="{Binding EditorBackground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" />
+    <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="{Binding EditorForeground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}">x</TextBlock>
+    <TextBlock Grid.Column="2" Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="{Binding EditorForeground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}">x</TextBlock>
+    <controls:NumericControl Name="Left" Minimum="-10000" Maximum="10000" Grid.Column="0" Grid.Row="2" Margin="0,3" CaretBrush="{Binding Foreground, RelativeSource={RelativeSource Self}}" Text="{Binding MarginLeft, ElementName=us, Mode=TwoWay}" TBackground="{Binding EditorBackground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" TBorderBrush="{Binding EditorBorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" Foreground="{Binding EditorForeground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" />
+    <controls:NumericControl Name="Top" Minimum="-10000" Maximum="10000" Grid.Column="0" Grid.Row="0" Margin="0,3" CaretBrush="{Binding Foreground, RelativeSource={RelativeSource Self}}" Text="{Binding MarginTop, ElementName=us, Mode=TwoWay}" TBackground="{Binding EditorBackground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" TBorderBrush="{Binding EditorBorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" Foreground="{Binding EditorForeground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" />
+    <controls:NumericControl Name="Right" Minimum="-10000" Maximum="10000" Grid.Column="3" Grid.Row="2" Margin="0,3" CaretBrush="{Binding Foreground, RelativeSource={RelativeSource Self}}" Text="{Binding MarginRight, ElementName=us, Mode=TwoWay}" TBackground="{Binding EditorBackground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" TBorderBrush="{Binding EditorBorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" Foreground="{Binding EditorForeground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" />
+    <controls:NumericControl Name="Bottom" Minimum="-10000" Maximum="10000" Grid.Column="3" Grid.Row="0" Margin="0,3" CaretBrush="{Binding Foreground, RelativeSource={RelativeSource Self}}" Text="{Binding MarginBottom, ElementName=us, Mode=TwoWay}" TBackground="{Binding EditorBackground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" TBorderBrush="{Binding EditorBorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" Foreground="{Binding EditorForeground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}" />
+    <TextBlock Grid.Column="1" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,1,0,0" FontSize="8" ToolTip="Top" Foreground="{Binding EditorForeground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}">T</TextBlock>
+    <TextBlock Grid.Column="4" Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,1,0,0" FontSize="8" ToolTip="Bottom" Foreground="{Binding EditorForeground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}">B</TextBlock>
+    <TextBlock Grid.Column="1" Grid.Row="2" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,1,0,0" FontSize="8" ToolTip="Left" Foreground="{Binding EditorForeground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}">L</TextBlock>
+    <TextBlock Grid.Column="4" Grid.Row="2" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,1,0,0" FontSize="8" ToolTip="Right" Foreground="{Binding EditorForeground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:PropertyGrid}}}">R</TextBlock>
+  </Grid>
+</UserControl>

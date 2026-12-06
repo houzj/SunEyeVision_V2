@@ -521,6 +521,71 @@ internal static class SevPlatformHost
 			bindBackend.DeleteParamBinding(isGlobalVar, bindModuleId, bindFields[1]);
 			return "OK";
 		}
+		if (command == SevPlatformClient.CommandGetBindGlobalVarParam
+			|| command == SevPlatformClient.CommandGetModuleParamBindingList)
+		{
+			// 1050 读全局变量绑定 / 1118 读模块参数绑定列表（05921_180695ff0:0x41a、05978_1806ab850:0x45e，
+			// 报文原型 "%d-%d-%s"）。本方载荷「模块ID \t 起始下标 \t 页大小」；
+			// 绑定项字节是客户端写入时送来的原始结构，服务端不解包、按分页口径原样回传。
+			bool readGlobal = command == SevPlatformClient.CommandGetBindGlobalVarParam;
+			string[] readFields = SevPlatformFrameCodec.SplitFields(payload, '\t');
+			if (readFields.Length < 1
+				|| !uint.TryParse(readFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint readModuleId))
+			{
+				return SevPlatformFrameCodec.ComposeError(ParamInvalid);
+			}
+			int readIndex = 0;
+			int readQueNum = 128;
+			if (readFields.Length > 1)
+			{
+				int.TryParse(readFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out readIndex);
+			}
+			if (readFields.Length > 2)
+			{
+				int.TryParse(readFields[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out readQueNum);
+			}
+			IList<byte[]> readItems = SevPlatformHostBackend.Engine.GetParamBindings(readModuleId, readGlobal);
+			if (readItems == null)
+			{
+				return SevPlatformFrameCodec.ComposeError(Retryable);
+			}
+			return "OK-" + ComposePagedBindingPayload(readItems, readIndex, readQueNum);
+		}
+		if (command == SevPlatformClient.CommandQueryIOBeSubscribed)
+		{
+			// 1146 查 IO 是否被订阅（05963_1806a6f60:0x47a，报文原型 "%d-%u-%s"）。
+			// 本方载荷「模块ID \t 输入名」（输入名为空表示该模块全部订阅）；
+			// 应答 base64(条数|base64(订阅结构)…)。
+			string[] subFields = SevPlatformFrameCodec.SplitFields(payload, '\t');
+			if (subFields.Length < 1
+				|| !uint.TryParse(subFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint subModuleId))
+			{
+				return SevPlatformFrameCodec.ComposeError(ParamInvalid);
+			}
+			string subIoName = subFields.Length > 1 ? subFields[1] : string.Empty;
+			IList<SevResultSubscribe> subscriptions = SevPlatformHostBackend.Engine.GetResultSubscriptions(new[] { subModuleId });
+			if (subscriptions == null)
+			{
+				return SevPlatformFrameCodec.ComposeError(Retryable);
+			}
+			StringBuilder subText = new StringBuilder();
+			int subCount = 0;
+			foreach (SevResultSubscribe item in subscriptions)
+			{
+				if (item.SubModuleId != subModuleId || item.IsPubConstant != 0)
+				{
+					continue;
+				}
+				if (!string.IsNullOrEmpty(subIoName) && item.SubInput != subIoName)
+				{
+					continue;
+				}
+				subText.Append('|').Append(Convert.ToBase64String(StructToBytes(ToSubscribeStruct(item))));
+				subCount++;
+			}
+			string subBody = string.Concat(subCount.ToString(CultureInfo.InvariantCulture), subText.ToString());
+			return "OK-" + Convert.ToBase64String(Encoding.UTF8.GetBytes(subBody));
+		}
 		if (command == SevPlatformClient.CommandSaveSolution)
 		{
 			// 1085 保存方案（原厂 SM_SaveSolution，命令码 0x43d = 1085，
@@ -2206,7 +2271,6 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int GetBindGlobalVarParam(uint moduleId, int index, int queNum, ref ImvsSdkDefine.IMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST output)
 	{
-		LogLocalFallback("GetBindGlobalVarParam");
 		const int Capacity = 128;
 		ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO[] buffer =
 			new ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO[Capacity];
@@ -2215,38 +2279,125 @@ internal static class SevPlatformHost
 			buffer[i] = CreateEmptyBindInfo();
 		}
 
-		int total = 0;
-		int copied = 0;
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		IList<byte[]> items = backend.GetParamBindings(moduleId, true);
-		if (items == null)
+		SevPlatformClient remote;
+		lock (SyncRoot)
 		{
-			return Retryable;
+			remote = _client;
 		}
+		IList<byte[]> items;
+		int total;
+		bool alreadyPaged;
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（原厂 1050）：绑定表在服务端，分页由服务端按同一 index/queNum 口径切好再回传。
+			if (!remote.TryGetBindGlobalVarParam(moduleId, index, queNum, out string payload, out int remoteCode))
+			{
+				return remoteCode != 0 ? remoteCode : Retryable;
+			}
+			items = ParsePagedBindingPayload(payload, out total);
+			if (items == null)
+			{
+				return Retryable;
+			}
+			alreadyPaged = true;
+		}
+		else
+		{
+			LogLocalFallback("GetBindGlobalVarParam");
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+			items = backend.GetParamBindings(moduleId, true);
+			if (items == null)
+			{
+				return Retryable;
+			}
+			total = items.Count;
+			alreadyPaged = false;
+		}
+
+		int copied = 0;
 		int start = index < 0 ? 0 : index;
 		int pageSize = queNum < 0 ? 0 : Math.Min(queNum, Capacity);
-		for (int i = 0; i < items.Count; i++)
+		for (int i = 0; i < items.Count && copied < Capacity; i++)
 		{
-			if (i >= start && copied < pageSize)
+			if (!alreadyPaged && (i < start || copied >= pageSize))
 			{
-				ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO item =
-					BytesToStruct<ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO>(items[i]);
-				// 结构体里的定长数组如果被写成 null，后续封送会抛异常，这里统一补成空表。
-				buffer[copied] = item.strParamName == null ? CreateEmptyBindInfo() : item;
-				if (buffer[copied].strParamName == null)
-				{
-					buffer[copied].strParamName = new byte[128];
-				}
-				copied++;
+				continue;
 			}
+			ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO item =
+				BytesToStruct<ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO>(items[i]);
+			// 结构体里的定长数组如果被写成 null，后续封送会抛异常，这里统一补成空表。
+			buffer[copied] = item.strParamName == null ? CreateEmptyBindInfo() : item;
+			if (buffer[copied].strParamName == null)
+			{
+				buffer[copied].strParamName = new byte[128];
+			}
+			copied++;
 		}
-		total = items.Count;
 
 		output.nTotalNum = (uint)total;
 		output.nNum = (uint)copied;
 		output.astBindGlobalVarList = buffer;
 		output.nReserved = new uint[4];
 		return Ok;
+	}
+
+	/// <summary>
+	/// 解析服务端回传的分页绑定列表：<c>base64(总数|本页条数|base64(绑定项)…)</c>。
+	/// 返回 null 表示载荷非法（调用方按可重试处理，不伪造空结果）。
+	/// </summary>
+	private static IList<byte[]> ParsePagedBindingPayload(string base64Payload, out int total)
+	{
+		total = 0;
+		if (string.IsNullOrEmpty(base64Payload))
+		{
+			return null;
+		}
+		try
+		{
+			string text = Encoding.UTF8.GetString(Convert.FromBase64String(base64Payload));
+			string[] fields = SevPlatformFrameCodec.SplitFields(text, '|');
+			if (fields.Length < 2
+				|| !int.TryParse(fields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out total)
+				|| !int.TryParse(fields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int count))
+			{
+				return null;
+			}
+			List<byte[]> items = new List<byte[]>(count);
+			for (int i = 0; i < count && i + 2 < fields.Length; i++)
+			{
+				items.Add(fields[i + 2].Length == 0 ? null : Convert.FromBase64String(fields[i + 2]));
+			}
+			return items;
+		}
+		catch (FormatException)
+		{
+			return null;
+		}
+	}
+
+	/// <summary>
+	/// 服务端按分页口径回传绑定项：<c>base64(总数|本页条数|base64(绑定项)…)</c>。
+	/// 绑定项字节是写入时客户端送来的原始结构字节，服务端不解包、原样回传。
+	/// </summary>
+	private static string ComposePagedBindingPayload(IList<byte[]> all, int index, int queNum)
+	{
+		int start = index < 0 ? 0 : index;
+		int pageSize = queNum < 0 ? 0 : Math.Min(queNum, 128);
+		StringBuilder tail = new StringBuilder();
+		int copied = 0;
+		for (int i = start; i < all.Count && copied < pageSize; i++)
+		{
+			byte[] item = all[i];
+			tail.Append('|');
+			tail.Append(item == null || item.Length == 0 ? string.Empty : Convert.ToBase64String(item));
+			copied++;
+		}
+		string text = string.Concat(
+			all.Count.ToString(CultureInfo.InvariantCulture),
+			"|",
+			copied.ToString(CultureInfo.InvariantCulture),
+			tail.ToString());
+		return Convert.ToBase64String(Encoding.UTF8.GetBytes(text));
 	}
 
 	/// <summary>构造一个字段已初始化的空绑定项（ByValArray 不能为 null，否则封送时抛异常）。</summary>
@@ -2391,7 +2542,6 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int GetModuleParamBindingList(uint moduleId, int index, int queNum, IntPtr pOutput)
 	{
-		LogLocalFallback("GetModuleParamBindingList");
 		if (pOutput == IntPtr.Zero)
 		{
 			return ParamInvalid;
@@ -2402,27 +2552,55 @@ internal static class SevPlatformHost
 		{
 			buffer[i] = CreateEmptyModuleBindInfo();
 		}
-		int total;
-		int copied = 0;
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		IList<byte[]> items = backend.GetParamBindings(moduleId, false);
-		if (items == null)
+		SevPlatformClient remote;
+		lock (SyncRoot)
 		{
-			return Retryable;
+			remote = _client;
 		}
+		IList<byte[]> items;
+		int total;
+		bool alreadyPaged;
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（原厂 1118）：绑定表在服务端，分页由服务端切好后回传。
+			if (!remote.TryGetModuleParamBindingList(moduleId, index, queNum, out string payload, out int remoteCode))
+			{
+				return remoteCode != 0 ? remoteCode : Retryable;
+			}
+			items = ParsePagedBindingPayload(payload, out total);
+			if (items == null)
+			{
+				return Retryable;
+			}
+			alreadyPaged = true;
+		}
+		else
+		{
+			LogLocalFallback("GetModuleParamBindingList");
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+			items = backend.GetParamBindings(moduleId, false);
+			if (items == null)
+			{
+				return Retryable;
+			}
+			total = items.Count;
+			alreadyPaged = false;
+		}
+
+		int copied = 0;
 		int startIndex = index < 0 ? 0 : index;
 		int pageSize = queNum < 0 ? 0 : Math.Min(queNum, Capacity);
-		for (int i = 0; i < items.Count; i++)
+		for (int i = 0; i < items.Count && copied < Capacity; i++)
 		{
-			if (i >= startIndex && copied < pageSize)
+			if (!alreadyPaged && (i < startIndex || copied >= pageSize))
 			{
-				ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO item =
-					BytesToStruct<ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO>(items[i]);
-				buffer[copied] = item.strParamName == null ? CreateEmptyModuleBindInfo() : item;
-				copied++;
+				continue;
 			}
+			ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO item =
+				BytesToStruct<ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO>(items[i]);
+			buffer[copied] = item.strParamName == null ? CreateEmptyModuleBindInfo() : item;
+			copied++;
 		}
-		total = items.Count;
 		ImvsSdkDefine.IMVS_GET_BIND_MODULE_PARAM_INFO_LIST output =
 			new ImvsSdkDefine.IMVS_GET_BIND_MODULE_PARAM_INFO_LIST
 			{
@@ -2436,7 +2614,7 @@ internal static class SevPlatformHost
 	}
 
 	/// <summary>构造一个字段已初始化的模块参数绑定项（ByValArray 不能为 null）。</summary>
-	private static ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO CreateEmptyModuleBindInfo()
+	internal static ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO CreateEmptyModuleBindInfo()
 	{
 		return new ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO
 		{
@@ -4736,6 +4914,34 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int QueryIoBeSubscribed(uint moduleId, string ioName, IntPtr pstIOSubInfoList)
 	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		int size = Marshal.SizeOf<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>();
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（原厂 1146）：订阅表由服务端维护，客户端只按需查询。
+			if (pstIOSubInfoList == IntPtr.Zero)
+			{
+				return Ok;
+			}
+			if (!remote.TryQueryIOBeSubscribed(moduleId, ioName, out string payload, out int remoteCode))
+			{
+				return remoteCode != 0 ? remoteCode : Retryable;
+			}
+			IList<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO> structs = ParseSubscribePayload(payload);
+			if (structs == null)
+			{
+				return Retryable;
+			}
+			for (int i = 0; i < structs.Count; i++)
+			{
+				Marshal.StructureToPtr(structs[i], IntPtr.Add(pstIOSubInfoList, i * size), false);
+			}
+			return Ok;
+		}
 		LogLocalFallback("QueryIoBeSubscribed");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		IList<SevResultSubscribe> subscriptions = backend.GetResultSubscriptions(new[] { moduleId });
@@ -4760,12 +4966,49 @@ internal static class SevPlatformHost
 		{
 			return Ok;
 		}
-		int size = Marshal.SizeOf<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>();
 		for (int i = 0; i < matched.Count; i++)
 		{
 			Marshal.StructureToPtr(ToSubscribeStruct(matched[i]), IntPtr.Add(pstIOSubInfoList, i * size), false);
 		}
 		return Ok;
+	}
+
+	/// <summary>
+	/// 解析服务端回传的订阅列表：<c>base64(条数|base64(订阅结构)…)</c>。
+	/// 返回 null 表示载荷非法或结构长度不符（调用方按可重试处理）。
+	/// </summary>
+	private static IList<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO> ParseSubscribePayload(string base64Payload)
+	{
+		if (string.IsNullOrEmpty(base64Payload))
+		{
+			return null;
+		}
+		try
+		{
+			string text = Encoding.UTF8.GetString(Convert.FromBase64String(base64Payload));
+			string[] fields = SevPlatformFrameCodec.SplitFields(text, '|');
+			if (fields.Length < 1
+				|| !int.TryParse(fields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int count))
+			{
+				return null;
+			}
+			int size = Marshal.SizeOf<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>();
+			List<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO> items = new List<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>(count);
+			for (int i = 0; i < count && i + 1 < fields.Length; i++)
+			{
+				byte[] bytes = Convert.FromBase64String(fields[i + 1]);
+				if (bytes.Length != size)
+				{
+					return null;
+				}
+				items.Add(BytesToStruct<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>(bytes));
+			}
+			return items;
+		}
+		catch (FormatException)
+		{
+			return null;
+		}
 	}
 
 	/// <summary>

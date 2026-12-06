@@ -263,6 +263,30 @@ internal sealed class SevPlatformClient : IDisposable
 	internal const uint CommandUnsubscribeResultEx = 1012u;
 
 	/// <summary>
+	/// 读全局变量绑定（原厂 <c>SM_GetBindGlobalVarParam</c>）：命令码 <c>0x41a</c> = 1050，协议号 <c>0xc0e</c>。
+	/// 证据：公开入口 <c>05401_18064af10_IMVS_GetBindGlobalVarParam.c:36</c> 调 <c>FUN_180695ff0</c>；
+	/// 该函数协议组装处（VA <c>0x180695ff0</c> +0x1d6/+0x1db）写入 <c>0xc0e</c> 与 <c>0x41a</c>，
+	/// 格式串 <c>"%d-%d-%s"</c>（+0x1e8），日志名 <c>AssembGetBindGlobalVarProtocol</c>。
+	/// </summary>
+	internal const uint CommandGetBindGlobalVarParam = 1050u;
+
+	/// <summary>
+	/// 读模块参数绑定列表（原厂 <c>SM_GetModuleParamBindingList</c>）：命令码 <c>0x45e</c> = 1118，
+	/// 协议号 <c>0xc33</c>。证据：<c>05462_18064ed80_IMVS_GetModuleParamBindingList.c:36</c> 调
+	/// <c>FUN_1806ab850</c>；该函数 +0x1d6/+0x1db 写入 <c>0xc33</c> 与 <c>0x45e</c>，
+	/// 格式串 <c>"%d-%d-%s"</c>（+0x1e8），日志名 <c>AssembGetBindModuleVarProtocol</c>。
+	/// </summary>
+	internal const uint CommandGetModuleParamBindingList = 1118u;
+
+	/// <summary>
+	/// 查 IO 是否被订阅（原厂 <c>SM_QueryIOBeSubscribed</c>）：命令码 <c>0x47a</c> = 1146，协议号 <c>0xc3c</c>。
+	/// 证据：<c>05438_18064d560_IMVS_QueryIOBeSubscribed.c:36</c> 调 <c>FUN_1806a6f60</c>；
+	/// 该函数 +0x289/+0x291 写入 <c>0xc3c</c> 与 <c>0x47a</c>，格式串 <c>"%d-%u-%s"</c>（+0x299），
+	/// 日志名 <c>CServerManager::SM_QueryIOBeSubscribed</c>。
+	/// </summary>
+	internal const uint CommandQueryIOBeSubscribed = 1146u;
+
+	/// <summary>
 	/// 推送宏的下界（参考口径，不用于分流判定）。原厂请求命令码多在 <c>0x3e9</c>–<c>0x48f</c>
 	/// （1001–1167），推送宏从 <c>0x7d0</c>（2000）起；但请求-应答命令也存在超过 2000 的
 	/// （原厂 0xbd2=3026 二进制参数写入），故应答一律按「宏号 == 在等命令号」匹配（见读循环）。
@@ -742,6 +766,81 @@ internal sealed class SevPlatformClient : IDisposable
 			return false;
 		}
 		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// 读全局变量绑定（原厂 <c>SM_GetBindGlobalVarParam</c> 0x41a = 1050，报文原型 <c>"%d-%d-%s"</c>）。
+	/// 本方载荷「模块ID \t 起始下标 \t 页大小」；应答 base64(<c>总数|本页条数|base64(绑定项)…</c>)，
+	/// 绑定项字节由服务端原样回传（写入时即为同结构字节，客户端据此还原结构体）。
+	/// </summary>
+	internal bool TryGetBindGlobalVarParam(uint moduleId, int index, int queNum,
+		out string base64Payload, out int errorCode)
+	{
+		errorCode = 0;
+		base64Payload = null;
+		string body = Request(CommandGetBindGlobalVarParam, string.Concat(
+			moduleId.ToString(CultureInfo.InvariantCulture), "\t",
+			index.ToString(CultureInfo.InvariantCulture), "\t",
+			queNum.ToString(CultureInfo.InvariantCulture)));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		if (body == null || !body.StartsWith("OK", StringComparison.Ordinal))
+		{
+			return false;
+		}
+		base64Payload = body.Length > 3 ? body.Substring(3) : string.Empty;
+		return true;
+	}
+
+	/// <summary>
+	/// 读模块参数绑定列表（原厂 <c>SM_GetModuleParamBindingList</c> 0x45e = 1118，报文原型 <c>"%d-%d-%s"</c>）。
+	/// 载荷与应答口径同 <see cref="TryGetBindGlobalVarParam"/>。
+	/// </summary>
+	internal bool TryGetModuleParamBindingList(uint moduleId, int index, int queNum,
+		out string base64Payload, out int errorCode)
+	{
+		errorCode = 0;
+		base64Payload = null;
+		string body = Request(CommandGetModuleParamBindingList, string.Concat(
+			moduleId.ToString(CultureInfo.InvariantCulture), "\t",
+			index.ToString(CultureInfo.InvariantCulture), "\t",
+			queNum.ToString(CultureInfo.InvariantCulture)));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		if (body == null || !body.StartsWith("OK", StringComparison.Ordinal))
+		{
+			return false;
+		}
+		base64Payload = body.Length > 3 ? body.Substring(3) : string.Empty;
+		return true;
+	}
+
+	/// <summary>
+	/// 查 IO 是否被订阅（原厂 <c>SM_QueryIOBeSubscribed</c> 0x47a = 1146，报文原型 <c>"%d-%u-%s"</c>）。
+	/// 本方载荷「模块ID \t 输入名」（输入名为空表示该模块全部订阅）；
+	/// 应答 base64(<c>条数|base64(订阅结构)…</c>)。
+	/// </summary>
+	internal bool TryQueryIOBeSubscribed(uint moduleId, string ioName,
+		out string base64Payload, out int errorCode)
+	{
+		errorCode = 0;
+		base64Payload = null;
+		string body = Request(CommandQueryIOBeSubscribed,
+			string.Concat(moduleId.ToString(CultureInfo.InvariantCulture), "\t", ioName ?? string.Empty));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		if (body == null || !body.StartsWith("OK", StringComparison.Ordinal))
+		{
+			return false;
+		}
+		base64Payload = body.Length > 3 ? body.Substring(3) : string.Empty;
+		return true;
 	}
 
 	/// <summary>

@@ -661,6 +661,11 @@ public static class ServerSDKAPI
 			astBindModuVarList = new ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO[128],
 			nNum = stModuleVarInfo.nNum
 		};
+		// 未使用的槽位也要给已初始化的定长数组，否则封送时 null 数组会抛异常。
+		for (int i = 0; i < structure.astBindModuVarList.Length; i++)
+		{
+			structure.astBindModuVarList[i] = SevPlatformHost.CreateEmptyModuleBindInfo();
+		}
 		if (stModuleVarInfo.astBindModuVarList != null)
 		{
 			for (int i = 0; i < stModuleVarInfo.nNum; i++)
@@ -685,6 +690,22 @@ public static class ServerSDKAPI
 	public static int IMVS_GetModuleParamBindingList(IntPtr handle, uint nModuleId, int nIndex, int nQueNum, ref ImvsSdkDefine.IMVS_GET_BIND_MODULE_PARAM_INFO_LIST stModuleVarInfo)
 	{
 		IntPtr intPtr = new IntPtr(0);
+		// 嵌入数组（ByValArray SizeConst=128）为 null 时 StructureToPtr 会抛异常，
+		// 调用方按原厂写法只给 default 结构，这里与全局变量版本同口径补齐再封送。
+		if (stModuleVarInfo.astBindModuVarList == null || stModuleVarInfo.astBindModuVarList.Length != 128)
+		{
+			ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO[] slots =
+				new ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO[128];
+			for (int i = 0; i < slots.Length; i++)
+			{
+				slots[i] = SevPlatformHost.CreateEmptyModuleBindInfo();
+			}
+			stModuleVarInfo.astBindModuVarList = slots;
+		}
+		if (stModuleVarInfo.nReserved == null)
+		{
+			stModuleVarInfo.nReserved = new uint[4];
+		}
 		intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_GET_BIND_MODULE_PARAM_INFO_LIST)));
 		Marshal.StructureToPtr(stModuleVarInfo, intPtr, fDeleteOld: true);
 		int result = NativeMethods.IMVS_GetModuleParamBindingList(handle, nModuleId, nIndex, nQueNum, intPtr);

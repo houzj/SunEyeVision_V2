@@ -223,6 +223,79 @@ internal static class Program
 			Marshal.FreeHGlobal(subscribePtr);
 		}
 
+		// 1146 查 IO 是否被订阅（远端）：服务端订阅表应返回刚经 1011 建立的那一条。
+		int subscribeSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>();
+		IntPtr ioSubBuffer = Marshal.AllocHGlobal(subscribeSize);
+		try
+		{
+			for (int i = 0; i < subscribeSize; i++)
+			{
+				Marshal.WriteByte(ioSubBuffer, i, 0);
+			}
+			code = ServerSDKAPI.IMVS_QueryIOBeSubscribed(handle, binModuleId, "InImage",
+				ImvsSdkDefine.IMVS_IO_BE_SUBSCRIBED_TYPE.IO_BE_SUBSCRIBED_TYPE_GENARAL, ref ioSubBuffer);
+			Check("1146 IMVS_QueryIOBeSubscribed(远端)", code);
+			if (code == 0)
+			{
+				ImvsSdkDefine.IMVS_SUBSCRIBE_INFO subInfo =
+					Marshal.PtrToStructure<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>(ioSubBuffer);
+				string subInput = ReadFixed(subInfo.strSubInput);
+				string subOutput = ReadFixed(subInfo.strPubOutput);
+				Log($"  subscribe sub={subInfo.nSubModuleID} input={subInput} pub={subInfo.nPubModuleID} output={subOutput}");
+				if (subInfo.nSubModuleID != binModuleId || subInput != "InImage")
+				{
+					Log("FAIL 1146 返回的订阅项与 1011 写入不一致");
+					_failures++;
+				}
+			}
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(ioSubBuffer);
+		}
+
+		// 1116 写一条模块参数绑定 → 1118 读回（远端）：绑定表在服务端，读回的必须是刚写的那条。
+		ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO_LIST bindWrite = default;
+		bindWrite.nNum = 1;
+		bindWrite.astBindModuVarList = new[] { DefaultModuleBindInfo(binModuleId, "Exposure") };
+		Check("1116 IMVS_SetModuleParamBinding(远端)", ServerSDKAPI.IMVS_SetModuleParamBinding(handle, bindWrite));
+
+		ImvsSdkDefine.IMVS_GET_BIND_MODULE_PARAM_INFO_LIST bindList = default;
+		code = ServerSDKAPI.IMVS_GetModuleParamBindingList(handle, binModuleId, 0, 128, ref bindList);
+		Check("1118 IMVS_GetModuleParamBindingList(远端)", code);
+		if (code == 0)
+		{
+			string readName = bindList.nNum > 0 && bindList.astBindModuVarList != null
+				? ReadFixed(bindList.astBindModuVarList[0].strParamName)
+				: string.Empty;
+			Log($"  binding total={bindList.nTotalNum} page={bindList.nNum} first={readName}");
+			if (bindList.nTotalNum != 1 || readName != "Exposure")
+			{
+				Log("FAIL 1118 读回的绑定与 1116 写入不一致");
+				_failures++;
+			}
+		}
+
+		ImvsSdkDefine.IMVS_UNBIND_MODULE_PARAM_INFO_LIST bindDelete = default;
+		bindDelete.nNum = 1;
+		bindDelete.astBindModuVarList = new[]
+		{
+			new ImvsSdkDefine.IMVS_UNBIND_MODULE_PARAM_INFO
+			{
+				nModuleId = binModuleId,
+				strParamName = Fill("Exposure", 128)
+			}
+		};
+		Check("1117 IMVS_DelModuleParamBinding(远端)", ServerSDKAPI.IMVS_DelModuleParamBinding(handle, bindDelete));
+
+		ImvsSdkDefine.IMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST globalBindList = default;
+		code = ServerSDKAPI.IMVS_GetBindGlobalVarParam(handle, binModuleId, 0, 128, ref globalBindList);
+		Check("1050 IMVS_GetBindGlobalVarParam(远端)", code);
+		if (code == 0)
+		{
+			Log($"  global binding total={globalBindList.nTotalNum} page={globalBindList.nNum}");
+		}
+
 		// 1038 启用 + 1039 查状态。
 		Check("1038 IMVS_EnableModule", ServerSDKAPI.IMVS_EnableModule(handle, binModuleId, 1u));
 		uint moduleState = 0u;
@@ -497,6 +570,37 @@ internal static class Program
 			strIndex = new byte[256],
 			nIsIndexConstant = 0u,
 			nReserved = new uint[4]
+		};
+	}
+
+	/// <summary>
+	/// 模块参数绑定项画像：定长数组全部初始化，否则 <c>StructureToPtr</c> 会因 null 数组抛异常。
+	/// 值是常量字符串，与界面「参数绑定到常量」的写入路径同结构。
+	/// </summary>
+	private static ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO DefaultModuleBindInfo(uint moduleId, string paramName)
+	{
+		return new ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO
+		{
+			nModuleId = moduleId,
+			eVarType = ImvsSdkDefine.IMVS_ENUM_MODULE_RESULT_TYPE.IMVS_MODURES_TYPE_STRING,
+			strParamName = Fill(paramName, 128),
+			stBindValue = new ImvsSdkDefine.IMVS_SUBSCRIBE_MODU_PARAM_INFO
+			{
+				eVarType = ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_CONSTANT,
+				strConstantValue = Fill("1", 256),
+				stVariableValue = new ImvsSdkDefine.IMVS_VARIABLE_VALUE_INFO
+				{
+					strIndexConstant = new byte[256],
+					stIndexVariable = new ImvsSdkDefine.IMVS_SUBSCRIBE_MODULE_PARAM_INFO
+					{
+						byParamName = new byte[128]
+					},
+					stModuleParam = new ImvsSdkDefine.IMVS_SUBSCRIBE_MODULE_PARAM_INFO
+					{
+						byParamName = new byte[128]
+					}
+				}
+			}
 		};
 	}
 

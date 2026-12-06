@@ -1,0 +1,120 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  前端设计器控件集（原厂 myLibs\Frontend.Controls.dll，800 KB）。来源：ilspycmd 反编译，逐类迁移未改行为。
+    命名中立化：Frontend.Controls.* → SunEyeVision.Frontend.Controls.*；Frontend.Data → SunEyeVision.Frontend.Data；
+    Apps.Localization → SunEyeVision.Localization；VM.CodeCompletion → SunEyeVision.CodeCompletion；
+    资源 Uri /Frontend.Controls;component/、/Frontend.Resources;component/ 同步改名。
+    平台适配：System.Windows.Interactivity → Microsoft.Xaml.Behaviors（与本产品其他已迁 XAML 同口径）。
+    CustomTabControl 命名空间是本程序集内联的开源 TabControl 实现（原厂即编在同一 DLL），保留第三方原名。
+    资源图片不在本工程：全部来自 SunEyeVision.Frontend.Resources（279 处 Uri 引用）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>Library</OutputType>
+    <AssemblyName>SunEyeVision.Frontend.Controls</AssemblyName>
+    <RootNamespace>SunEyeVision.Frontend.Controls</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Page Include="Frontend.Controls\AdvancedColorPickerDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/listview/colorpicker/advancedcolorpickerdialog.xaml" />
+    <Page Include="Frontend.Controls\BooleanControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/listview/booleancontrol.xaml" />
+    <Page Include="Frontend.Controls\CalculatorTextBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/appxmlui/paramtabui/subui/calculatortextbox.xaml" />
+    <Page Include="Frontend.Controls\ColorPickerControlView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/listview/colorpicker/colorpickercontrolview.xaml" />
+    <Page Include="Frontend.Controls\ColorPickerFirstItem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/listview/colorpicker/colorpickerfirstitem.xaml" />
+    <Page Include="Frontend.Controls\ColorPickerSecondItem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/listview/colorpicker/colorpickerseconditem.xaml" />
+    <Page Include="Frontend.Controls\DeleteTextBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/deletetextbox/deletetextbox.xaml" />
+    <Page Include="Frontend.Controls\DeleteTextBox2.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/appxmlui/paramtabui/subui/deletetextbox2.xaml" />
+    <Page Include="Frontend.Controls\DicEvent.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/classicdatagridstyle/classicdatagridstyle.xaml" />
+    <Page Include="Frontend.Controls\ExpressionEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/appxmlui/expressioneditor.xaml" />
+    <Page Include="Frontend.Controls\FullScreen.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/fullscreen/fullscreen.xaml" />
+    <Page Include="Frontend.Controls\FwMessageBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/fwmessagebox/fwmessagebox.xaml" />
+    <Page Include="Frontend.Controls\GroupParam.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/listview/groupparam.xaml" />
+    <Page Include="Frontend.Controls\SevCheckBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/sevcheckbox/sevcheckbox.xaml" />
+    <Page Include="Frontend.Controls\ImageButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/imagebutton/imagebutton.xaml" />
+    <Page Include="Frontend.Controls\IPTextBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/listview/iptextbox.xaml" />
+    <Page Include="Frontend.Controls\LeftRightControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/appxmlui/paramtabui/subui/leftrightcontrol.xaml" />
+    <Page Include="Frontend.Controls\NumericControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/numericcontrol/numericcontrol.xaml" />
+    <Page Include="Frontend.Controls\ParamListView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/appxmlui/paramlistview.xaml" />
+    <Page Include="Frontend.Controls\ParamsTabControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/appxmlui/paramstabcontrol.xaml" />
+    <Page Include="Frontend.Controls\ParamsTabControlPanal.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/appxmlui/paramstabcontrolpanal.xaml" />
+    <Page Include="Frontend.Controls\ParamUserControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/appxmlui/paramusercontrol.xaml" />
+    <Page Include="Frontend.Controls\PopupButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/popupbutton/popupbutton.xaml" />
+    <Page Include="Frontend.Controls\ProgressMask.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/progressmask/progressmask.xaml" />
+    <Page Include="Frontend.Controls\ShellRun.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/paramtabcontrol/paramtabui/subui/shellrun.xaml" />
+    <Page Include="Frontend.Controls\SliderArrange.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/listview/sliderarrange.xaml" />
+    <Page Include="Frontend.Controls\SliderArrangeDictionary.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/listview/sliderarrangedictionary.xaml" />
+    <Page Include="Frontend.Controls\SliderArrangeFloat.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/listview/sliderarrangefloat.xaml" />
+    <Page Include="Frontend.Controls\SubTreeView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/subtreeview/subtreeview.xaml" />
+    <Page Include="Frontend.Controls\SuperImageButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/superimagebutton/superimagebutton.xaml" />
+    <Page Include="Frontend.Controls\SuperRadioButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/superradiobutton/superradiobutton.xaml" />
+    <Page Include="Frontend.Controls\TextEditingControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/appxmlui/texteditingcontrol.xaml" />
+    <Page Include="themes\commomdictionary.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/commomdictionary.xaml" />
+    <Page Include="themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/generic.xaml" />
+    <Page Include="themes\globalresources.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/globalresources.xaml" />
+    <Page Include="utilitystyles\appxmlui\globalresources.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/appxmlui/globalresources.xaml" />
+    <Page Include="utilitystyles\appxmlui\paramusercontroldatatemplate.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/appxmlui/paramusercontroldatatemplate.xaml" />
+    <Page Include="utilitystyles\basewindow\basewindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/basewindow/basewindow.xaml" />
+    <Page Include="utilitystyles\checkboxstyle\checkboxstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/checkboxstyle/checkboxstyle.xaml" />
+    <Page Include="utilitystyles\comboboxstyle\comboboxstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/comboboxstyle/comboboxstyle.xaml" />
+    <Page Include="utilitystyles\comboboxstyle\listviewcomboboxstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/comboboxstyle/listviewcomboboxstyle.xaml" />
+    <Page Include="utilitystyles\comboboxstyle\main_combobox_style.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/comboboxstyle/main_combobox_style.xaml" />
+    <Page Include="utilitystyles\datagridstyle\datagridstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/datagridstyle/datagridstyle.xaml" />
+    <Page Include="utilitystyles\datepickerex\datepickerex.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/datepickerex/datepickerex.xaml" />
+    <Page Include="utilitystyles\dragedlistbox\dragedlistbox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/dragedlistbox/dragedlistbox.xaml" />
+    <Page Include="utilitystyles\expanderstyle\expanderstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/expanderstyle/expanderstyle.xaml" />
+    <Page Include="utilitystyles\fwbuttonstyle\fwbutton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/fwbuttonstyle/fwbutton.xaml" />
+    <Page Include="utilitystyles\fwbuttonstyle\fw_normal_button_style.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/fwbuttonstyle/fw_normal_button_style.xaml" />
+    <Page Include="utilitystyles\fwbuttonstyle\fw_normal_button_style_ex.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/fwbuttonstyle/fw_normal_button_style_ex.xaml" />
+    <Page Include="utilitystyles\fwcontextmenu\fwcontextmenu.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/fwcontextmenu/fwcontextmenu.xaml" />
+    <Page Include="utilitystyles\fwradiobuttonstyle\fwradiobutton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/fwradiobuttonstyle/fwradiobutton.xaml" />
+    <Page Include="utilitystyles\fwradiobuttonstyle\fw_normal_radiobutton_style.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/fwradiobuttonstyle/fw_normal_radiobutton_style.xaml" />
+    <Page Include="utilitystyles\fwradiobuttonstyle\fw_normal_radiobutton_style_ex.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/fwradiobuttonstyle/fw_normal_radiobutton_style_ex.xaml" />
+    <Page Include="utilitystyles\fwscrollviewer\fwscrollviewer.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/fwscrollviewer/fwscrollviewer.xaml" />
+    <Page Include="utilitystyles\fwscrollviewer\scrollbarstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/fwscrollviewer/scrollbarstyle.xaml" />
+    <Page Include="utilitystyles\fwtogglebuttonstyle\fwtogglebutton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/fwtogglebuttonstyle/fwtogglebutton.xaml" />
+    <Page Include="utilitystyles\fwtogglebuttonstyle\fw_normal_togglebutton_style.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/fwtogglebuttonstyle/fw_normal_togglebutton_style.xaml" />
+    <Page Include="utilitystyles\fwtogglebuttonstyle\fw_normal_togglebutton_style_ex.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/fwtogglebuttonstyle/fw_normal_togglebutton_style_ex.xaml" />
+    <Page Include="utilitystyles\iconmenuitem\iconmenuitem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/iconmenuitem/iconmenuitem.xaml" />
+    <Page Include="utilitystyles\listboxstyle\defaultlistboxstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/listboxstyle/defaultlistboxstyle.xaml" />
+    <Page Include="utilitystyles\listboxstyle\listboxstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/listboxstyle/listboxstyle.xaml" />
+    <Page Include="utilitystyles\menustyle\menustyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/menustyle/menustyle.xaml" />
+    <Page Include="utilitystyles\nounloadedwhenswitchtab\nounloadedwhenswitchtab.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/nounloadedwhenswitchtab/nounloadedwhenswitchtab.xaml" />
+    <Page Include="utilitystyles\numericcontrol\main_numericcontrol_style.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/numericcontrol/main_numericcontrol_style.xaml" />
+    <Page Include="utilitystyles\progressbarstyle\progressbarstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/progressbarstyle/progressbarstyle.xaml" />
+    <Page Include="utilitystyles\radiobuttonstyle\classicalradiobutton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/radiobuttonstyle/classicalradiobutton.xaml" />
+    <Page Include="utilitystyles\rangeselection\rangeselection.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/rangeselection/rangeselection.xaml" />
+    <Page Include="utilitystyles\scrollbarstyle\recscrollbarstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/scrollbarstyle/recscrollbarstyle.xaml" />
+    <Page Include="utilitystyles\searchtextbox\searchtextboxstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/searchtextbox/searchtextboxstyle.xaml" />
+    <Page Include="utilitystyles\tabcontrolstyle\tabcontrolstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/tabcontrolstyle/tabcontrolstyle.xaml" />
+    <Page Include="utilitystyles\textblockstyle\main_textblock_style.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/textblockstyle/main_textblock_style.xaml" />
+    <Page Include="utilitystyles\textblockstyle\textblockstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/textblockstyle/textblockstyle.xaml" />
+    <Page Include="utilitystyles\textboxstyle\main_textbox_style.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/textboxstyle/main_textbox_style.xaml" />
+    <Page Include="utilitystyles\textboxstyle\textboxstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/textboxstyle/textboxstyle.xaml" />
+    <Page Include="utilitystyles\treeviewstyle\treeviewstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/treeviewstyle/treeviewstyle.xaml" />
+    <Page Include="utilitystyles\turnpage\turnpage.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="utilitystyles/turnpage/turnpage.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+    <PackageReference Include="Mvvm" Version="1.0.4" />
+    <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+    <PackageReference Include="ICSharpCode.NRefactory" Version="5.5.1" />
+    <PackageReference Include="System.Management" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../framework/SunEyeVision.Frontend.Data/SunEyeVision.Frontend.Data.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Frontend.Interface/SunEyeVision.Frontend.Interface.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Frontend.Resources/SunEyeVision.Frontend.Resources.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.CodeCompletion/SunEyeVision.CodeCompletion.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+  </ItemGroup>
+</Project>

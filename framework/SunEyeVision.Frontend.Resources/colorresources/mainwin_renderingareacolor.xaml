@@ -1,0 +1,96 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="MW_RenderingArea_Background_Brush" Color="#FF000000" />
+  <SolidColorBrush x:Key="MW_RenderingArea_NoProduct_TextBlock_Foreground_Brush" Color="#8FFFFFFF" />
+  <SolidColorBrush x:Key="MW_RenderingArea_NoProduct_Button_Foreground_Brush" Color="#FFFFFFFF" />
+  <LinearGradientBrush x:Key="MW_RenderingArea_NoProduct_Button_Background_Brush" StartPoint="1,0" EndPoint="1,1">
+    <GradientBrush.GradientStops>
+      <GradientStop Color="#FF974A " Offset="0.027" />
+      <GradientStop Color="#F76900" Offset="0.948" />
+    </GradientBrush.GradientStops>
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="MW_RenderingArea_NoProduct_Button_BorderBrush_Brush" Color="#FF707070" />
+  <SolidColorBrush x:Key="MW_RenderingArea_NoProduct_Button_HoverBackground_Brush" Color="#FFBEE6FD" />
+  <SolidColorBrush x:Key="MW_RenderingArea_NoProduct_Button_HoverBorderBrush_Brush" Color="#FF3C7FB1" />
+  <SolidColorBrush x:Key="MW_RenderingArea_NoProduct_Button_PressedBackground_Brush" Color="#FFC4E5F6" />
+  <SolidColorBrush x:Key="MW_RenderingArea_NoProduct_Button_PressedBorderBrush_Brush" Color="#FF2C628B" />
+  <SolidColorBrush x:Key="MW_RenderingArea_NoProduct_Button_DisabledBackground_Brush" Color="#FFF4F4F4" />
+  <SolidColorBrush x:Key="MW_RenderingArea_NoProduct_Button_DisabledForeground_Brush" Color="#FFADB2B5" />
+  <SolidColorBrush x:Key="MW_RenderingArea_NoProduct_Button_DisabledBorderBrush_Brush" Color="#FF838383" />
+  <SolidColorBrush x:Key="MW_RenderingArea_VerticalSplitLine_Background_Brush" Color="#FF000000" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_Background_Brush" Color="#FF3f4042" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_BorderBrush_Brush" Color="#FF1D1D1D" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_DisabledForeground_Brush" Color="#FF6D6D6D" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_TabPanel_Background_Brush" Color="#FF3E3F3F" />
+  <Color x:Key="MW_RightSideBarArea_LogShow_TabControl_DropShadowEffect_Color">#FF000000</Color>
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_TabItem_Foreground_Brush" Color="#FFD9D9D9" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_TabItem_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_TabItem_BorderBrush_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_TabItem_HoverBackground_Brush" Color="#FF5D6064" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_TabItem_DisabledBackground_Brush" Color="#FF3E3F3F" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_TabItem_SelectedForeground_Brush" Color="#FFD9D9D9" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_TabItem_SplitLine_Stroke_Brush" Color="#FF28292B" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_TabItem_BottomLine_Stroke_Brush" Color="#FFF76900" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_LogSearchInfo_TextBox_Foreground_Brush" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_LogSearchInfo_TextBox_Background_Brush" Color="#FF1E1E20" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_LogSearchInfo_TextBox_BorderBrush_Brush" Color="#FF646464" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_LogSearchInfo_TextBox_SearchText_Foreground_Brush" Color="#FF9C9C9C" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_LogSearchInfo_TextBox_HoverBorderBrush_Brush" Color="#FFF76900" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_LogSearchInfo_TextBox_FocusedBorderBrush_Brush" Color="#FFF76900" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_LogSearchInfo_TextBox_DisabledForeground_Brush" Color="#FF6D6D6D" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_LogSearchInfo_TextBox_DisabledBackground_Brush" Color="#FFF0F0F0" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_LogSearchInfo_TextBox_SelectionBrush_Brush" Color="#FFF0F0F0" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_Button_Foreground_Brush" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_ToolTip_Foreground_Brush" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_ToolTip_Background_Brush" Color="#FF686A6F" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_ToolTip_BorderBrush_Brush" Color="#FF2D2E30" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGrid_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGrid_BorderBrush_Brush" Color="#FF2B2B2E" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGrid_HorizontalGridLinesBrush_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGrid_VerticalGridLinesBrush_Brush" Color="#802D2F32" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGrid_Cell_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGrid_Cell_Foreground_Brush" Color="#FFC2C2C2" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGrid_Cell_BorderBrush_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGrid_Cell_SelectedForeground_Brush" Color="#FFF76900" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGrid_ColumnHeader_Foreground_Brush" Color="#FFE6E6E6" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGrid_ColumnHeader_Background_Brush" Color="#FF4D4F53" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGrid_ColumnHeader_BorderBrush_Brush" Color="#802D2F32" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_Background_Brush" Color="#FF343538" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_Alter0_Background_Brush" Color="#FF343538" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_Alter1_Background_Brush" Color="#FF424245" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_HoverBackground_Brush" Color="#FF686A6F" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_SelectedBackground_Brush" Color="#FF744B2E" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_WarnMsg_Foreground_Brush" Color="#FFFFFF00" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_ErrorMsg_Foreground_Brush" Color="#FFFF0000" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_DefalultMsg_Foreground_Brush" Color="#FFB2B2B2" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_LogCreatedTimeCell_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_LogCreatedTimeCell_SelectedForeground_Brush" Color="#FFF76900" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_LogMessageCell_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_LogMessageCell_SelectedForeground_Brush" Color="#FFF76900" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_LogTypeFilterCell_Foreground_Brush" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_LogTypeFilterCell_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_LogTypeFilterCell_Popup_Background_Brush" Color="#FF252525" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_LogTypeFilterCell_Popup_BorderBrush_Brush" Color="#FF161617" />
+  <Color x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_LogTypeFilterCell_NorDropShadow_Color">#00FFFFFF</Color>
+  <Color x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_LogTypeFilterCell_HasDropShadow_Color">#71000000</Color>
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_LogTypeFilterCell_ComboBoxItem_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_LogTypeFilterCell_ComboBoxItem_HoverBackground_Brush" Color="#99626266" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_LogTypeFilterCell_ComboBoxItem_HoverForeground_Brush" Color="#FFFCFCFA" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_LogShow_TabControl_LogPage_DataGridRow_LogTypeFilterCell_ComboBoxItem_BottomLineFill_Brush" Color="#FFF76900" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_MockTest_TabControl_Background_Brush" Color="#FF3F4042" />
+  <Color x:Key="MW_RightSideBarArea_MockTest_TabControl_DropShadowEffect_Color">#FF000000</Color>
+  <SolidColorBrush x:Key="MW_RightSideBarArea_MockTest_TabControl_TabItem_Foreground_Brush" Color="#FFD9D9D9" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_MockTest_TabControl_ListView_BorderBrush_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_MockTest_TabControl_ListView_Background_Brush" Color="#FF3F4042" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_MockTest_TabControl_ListView_Expander_Foreground_Brush" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_MockTest_TabControl_ListView_DashSplitLine_Stroke_Brush" Color="#FF565657" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_MockTest_TabControl_ListView_BottomSplitLine_Stroke_Brush" Color="#FF252525" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_RightSideBorder_Background_Brush" Color="#FF202123" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_RightSideBorder_BorderBrush_Brush" Color="#CC000000" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_RightSideBorder_CheckBox_Foreground_Brush" Color="#FFC8C8C8" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_RightSideBorder_CheckBox_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_RightSideBorder_CheckBox_BorderBrush_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_RightSideBorder_CheckBox_HoverForeground_Brush" Color="#FFF0DCDC" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_RightSideBorder_CheckBox_HoverBackground_Brush" Color="#FF4B4D4D" />
+  <SolidColorBrush x:Key="MW_RightSideBarArea_RightSideBorder_CheckBox_HoverBorderBrush_Brush" Color="#FFFF6600" />
+</ResourceDictionary>

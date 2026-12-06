@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="SunEyeVision.CalibGuide.GuidePage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:guide="clr-namespace:SunEyeVision.CalibGuide" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" x:Name="guidePage">
+  <Grid IsEnabled="{Binding CanEdit, ElementName=guidePage}">
+    <FrameworkElement.Resources>
+      <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+          <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamUserControlDataTemplate.xaml" />
+        </ResourceDictionary.MergedDictionaries>
+        <SolidColorBrush x:Key="SolidColorBrush" Color="#2E3032" />
+        <SolidColorBrush x:Key="FocusBrush" Color="#CF9F81" />
+        <Style x:Key="label" TargetType="{x:Type TextBlock}">
+          <Setter Property="VerticalAlignment" Value="Center" />
+          <Setter Property="HorizontalAlignment" Value="Center" />
+          <Setter Property="FontSize" Value="14px" />
+          <Setter Property="FontFamily" Value="Microsoft YaHei" />
+          <Setter Property="FrameworkElement.ToolTip" Value="{Binding Path=Text, RelativeSource={RelativeSource Self}}" />
+        </Style>
+        <Style x:Key="{x:Type guide:GuideButton}" TargetType="{x:Type guide:GuideButton}">
+          <Setter Property="Height" Value="56" />
+          <Setter Property="Width" Value="200" />
+          <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+          <Setter Property="FontSize" Value="15px" />
+          <Setter Property="Foreground" Value="{DynamicResource Col_Theme}" />
+          <Setter Property="FontWeight" Value="Bold" />
+          <Setter Property="FontFamily" Value="Microsoft YaHei" />
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="{x:Type guide:GuideButton}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="28" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <Grid Column="0">
+                    <Path Name="path" Height="28" Width="28" HorizontalAlignment="Center" VerticalAlignment="Center">
+                      <FrameworkElement.Style>
+                        <Style TargetType="{x:Type Path}">
+                          <Setter Property="Fill" Value="{DynamicResource Col_Theme}" />
+                          <Setter Property="StrokeThickness" Value="0" />
+                          <Setter Property="Data">
+                            <Setter.Value>
+                              <EllipseGeometry RadiusX="13" RadiusY="13" Center="14,14" />
+                            </Setter.Value>
+                          </Setter>
+                        </Style>
+                      </FrameworkElement.Style>
+                    </Path>
+                    <TextBlock Name="label" FontFamily="Microsoft YaHei" FontSize="15px" Foreground="#FFFFFF" FontWeight="Bold" Text="{TemplateBinding guide:GuideButton.LabelContent}" Style="{StaticResource label}" />
+                  </Grid>
+                  <Grid Column="1">
+                    <Image Name="Image" Source="{TemplateBinding guide:GuideButton.BackImage}" />
+                    <ContentPresenter Margin="10,18,0,0" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                  </Grid>
+                </Grid>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="guide:GuideButton.IsCurrentStep" Value="False">
+                    <Setter Property="Foreground" Value="#947764" />
+                    <Setter TargetName="label" Property="TextBlock.Foreground" Value="#947764" />
+                    <Setter TargetName="path" Property="Shape.Stroke" Value="#B19B8C" />
+                    <Setter TargetName="path" Property="Shape.Fill" Value="#00FFFFFF" />
+                    <Setter TargetName="path" Property="Shape.StrokeThickness" Value="2" />
+                  </Trigger>
+                  <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Foreground" Value="#A6A6A6" />
+                    <Setter TargetName="label" Property="TextBlock.Foreground" Value="#999999" />
+                    <Setter TargetName="path" Property="Shape.Stroke" Value="#C9C9C9" />
+                    <Setter TargetName="path" Property="Shape.Fill" Value="#00FFFFFF" />
+                    <Setter TargetName="path" Property="Shape.StrokeThickness" Value="2" />
+                  </Trigger>
+                  <Trigger Property="UIElement.IsMouseOver" Value="True">
+                    <Setter Value="{DynamicResource Col_Theme}" Property="Foreground" />
+                    <Setter TargetName="label" Property="TextBlock.Foreground" Value="#947764" />
+                    <Setter TargetName="path" Value="{DynamicResource Col_Theme}" Property="Shape.Stroke" />
+                    <Setter TargetName="path" Property="Shape.Fill" Value="#00FFFFFF" />
+                    <Setter TargetName="path" Property="Shape.StrokeThickness" Value="2" />
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+        <Style x:Key="CommonButtonStyle" TargetType="{x:Type Button}">
+          <Setter Property="FrameworkElement.ToolTip" Value="{Binding Path=Content, RelativeSource={RelativeSource Self}}" />
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="{x:Type Button}">
+                <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Col_Theme}" CornerRadius="2" Background="#585A5D">
+                  <Border Name="border" BorderThickness="0" CornerRadius="2" Padding="4">
+                    <TextBlock Name="text" FontFamily="Microsoft YaHei" FontSize="12px" Foreground="#FFFFFF" FontWeight="Bold" Text="{TemplateBinding ContentControl.Content}" TextAlignment="Center" />
+                  </Border>
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="UIElement.IsMouseOver" Value="True">
+                    <Setter TargetName="border" Value="{DynamicResource Col_Theme}" Property="Border.Background" />
+                    <Setter TargetName="text" Property="TextBlock.Foreground" Value="#FFFFFFFF" />
+                  </Trigger>
+                  <Trigger Property="IsPressed" Value="True">
+                    <Setter TargetName="border" Value="{DynamicResource Col_Theme}" Property="Border.Background" />
+                    <Setter TargetName="text" Property="TextBlock.Foreground" Value="#FFFFFFFF" />
+                  </Trigger>
+                  <Trigger Property="IsEnabled" Value="False">
+                    <Setter TargetName="border" Property="UIElement.Opacity" Value="0.5" />
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+        <Style x:Key="SwitchButtonStyle" TargetType="{x:Type Button}">
+          <Setter Property="FrameworkElement.ToolTip" Value="{Binding Path=Content, RelativeSource={RelativeSource Self}}" />
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="{x:Type Button}">
+                <Border BorderThickness="1" BorderBrush="#323232" CornerRadius="2" Background="#585A5D">
+                  <Border Name="border" BorderThickness="0" CornerRadius="2" Padding="5">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                      <Image Name="image" Source="/SunEyeVision.CalibGuide;component/Resources/ic_btn_切换_normal.png" Margin="2,0" Width="20" Height="20" HorizontalAlignment="Left" />
+                      <TextBlock FontFamily="Microsoft YaHei" FontSize="12px" Foreground="#FFFFFF" FontWeight="Bold" Text="{TemplateBinding ContentControl.Content}" TextAlignment="Center" />
+                    </StackPanel>
+                  </Border>
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="UIElement.IsMouseOver" Value="True">
+                    <Setter TargetName="image" Property="Image.Source" Value="/SunEyeVision.CalibGuide;component/Resources/ic_btn_切换_click.png" />
+                    <Setter TargetName="border" Property="Border.BorderThickness" Value="0,0,0,1" />
+                    <Setter TargetName="border" Value="{DynamicResource Col_Theme}" Property="Border.BorderBrush" />
+                  </Trigger>
+                  <Trigger Property="IsPressed" Value="True">
+                    <Setter TargetName="image" Property="Image.Source" Value="/SunEyeVision.CalibGuide;component/Resources/ic_btn_切换_click.png" />
+                    <Setter TargetName="border" Property="Border.BorderThickness" Value="0,0,0,1" />
+                    <Setter TargetName="border" Value="{DynamicResource Col_Theme}" Property="Border.BorderBrush" />
+                  </Trigger>
+                  <Trigger Property="IsEnabled" Value="False">
+                    <Setter TargetName="image" Property="Image.Source" Value="/SunEyeVision.CalibGuide;component/Resources/ic_btn_切换_disable.png" />
+                    <Setter TargetName="border" Property="UIElement.Opacity" Value="0.5" />
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+        <Style x:Key="DiagramScrollViewerStyle" TargetType="{x:Type ScrollViewer}" BasedOn="{StaticResource RecScrollViewer}">
+          <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+          <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        </Style>
+      </ResourceDictionary>
+    </FrameworkElement.Resources>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="42" />
+    </Grid.RowDefinitions>
+    <ScrollViewer Name="scrollViewer" Style="{StaticResource DiagramScrollViewerStyle}" Focusable="False" PreviewMouseWheel="ScrollViewer_PreviewMouseWheel">
+      <Grid>
+        <Grid Background="#46474A" UseLayoutRounding="True">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="10*" />
+          </Grid.RowDefinitions>
+          <Grid Margin="60,22,10,5">
+            <TextBlock Name="tilteStatic" Text="{DynamicResource 静态标定标题}" ToolTip="{DynamicResource 静态标定标题}" FontFamily="Microsoft YaHei" FontSize="20px" FontWeight="Bold" Foreground="#D9D9D9" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="5" Height="26" Visibility="Collapsed" />
+            <TextBlock Name="titleDynamic" Text="{DynamicResource 动态标定标题}" ToolTip="{DynamicResource 动态标定标题}" FontFamily="Microsoft YaHei" FontSize="20px" FontWeight="Bold" Foreground="#D9D9D9" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="5" Height="26" Visibility="Collapsed" />
+            <TextBlock Name="titleReflect" Text="{DynamicResource 映射标定标题}" ToolTip="{DynamicResource 映射标定标题}" FontFamily="Microsoft YaHei" FontSize="20px" FontWeight="Bold" Foreground="#D9D9D9" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="5" Height="26" Visibility="Collapsed" />
+          </Grid>
+          <Grid Row="1">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="56" />
+              <RowDefinition />
+            </Grid.RowDefinitions>
+            <Grid Row="0" Height="50" Margin="70,0">
+              <Panel.Background>
+                <LinearGradientBrush>
+                  <GradientBrush.GradientStops>
+                    <GradientStop Offset="0.00" Color="#46474A" />
+                    <GradientStop Offset="0.25" Color="#3E4041" />
+                    <GradientStop Offset="0.50" Color="#353639" />
+                    <GradientStop Offset="0.75" Color="#3E4041" />
+                    <GradientStop Offset="1.00" Color="#46474A" />
+                  </GradientBrush.GradientStops>
+                </LinearGradientBrush>
+              </Panel.Background>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="120" />
+                <ColumnDefinition Width="65" />
+                <ColumnDefinition Width="120" />
+                <ColumnDefinition Width="65" />
+                <ColumnDefinition Width="120" />
+                <ColumnDefinition Width="65" />
+                <ColumnDefinition Width="120" />
+              </Grid.ColumnDefinitions>
+              <guide:GuideButton x:Name="gbConfigureNetworkCommunication" Click="GuideButton_OnClick" Grid.Column="0" IsCurrentStep="True" Height="56" LabelContent="1" CalibrationGuideStep="ConfigureNetworkCommunication" Margin="17,0,0,0" IsEnabled="{Binding Step0Enable, Mode=TwoWay}">
+                <TextBlock Text="{DynamicResource 通信配置}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}" />
+              </guide:GuideButton>
+              <Image Width="80" Height="34" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="1" Stretch="None" Source="/SunEyeVision.CalibGuide;component/Resources/fold.png" />
+              <guide:GuideButton x:Name="gbSelectImageSource" Click="GuideButton_OnClick" Grid.Column="2" IsCurrentStep="False" Height="56" LabelContent="2" CalibrationGuideStep="SelectImageSource" IsEnabled="{Binding Step1Enable, Mode=TwoWay}">
+                <TextBlock Text="{DynamicResource 图像来源}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}" />
+              </guide:GuideButton>
+              <Image Margin="-20,0,0,0" Width="80" Height="34" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="3" Stretch="None" Source="/SunEyeVision.CalibGuide;component/Resources/fold.png" />
+              <guide:GuideButton x:Name="gbSelectCalibrationMethodOrMappingMethod" Click="GuideButton_OnClick" Grid.Column="4" IsCurrentStep="False" Height="56" LabelContent="3" CalibrationGuideStep="SelectCalibrationMethodOrMappingMethod" IsEnabled="{Binding Step2Enable, Mode=TwoWay}">
+                <TextBlock Text="{DynamicResource 标定方式}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}" />
+              </guide:GuideButton>
+              <Image Margin="-20,0,0,0" Width="80" Height="34" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="5" Stretch="None" Source="/SunEyeVision.CalibGuide;component/Resources/fold.png" />
+              <guide:GuideButton x:Name="gbViewResults" Click="GuideButton_OnClick" Grid.Column="6" IsCurrentStep="False" Height="56" LabelContent="4" CalibrationGuideStep="ViewResults" IsEnabled="{Binding Step3Enable, Mode=TwoWay}">
+                <TextBlock Text="{DynamicResource 结果查看}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}" />
+              </guide:GuideButton>
+            </Grid>
+            <ScrollViewer Grid.Row="1" Padding="140,0" Style="{StaticResource RecScrollViewer}">
+              <Grid>
+                <guide:CommunicationConfiguration x:Name="pageCommunicationConfig" IsConfigOK="{Binding IsCommunicationConfigOK, ElementName=guidePage, Mode=TwoWay}">
+                  <FrameworkElement.Style>
+                    <Style TargetType="{x:Type UserControl}">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                      <Style.Triggers>
+                        <DataTrigger Value="ConfigureNetworkCommunication" Binding="{Binding CurGuideStep, ElementName=guidePage}">
+                          <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </FrameworkElement.Style>
+                </guide:CommunicationConfiguration>
+                <guide:ImageSource x:Name="pageImageSource" IsConfigOK="{Binding IsImageSourceConfigOK, ElementName=guidePage, Mode=TwoWay}">
+                  <FrameworkElement.Style>
+                    <Style TargetType="{x:Type UserControl}">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                      <Style.Triggers>
+                        <DataTrigger Value="SelectImageSource" Binding="{Binding CurGuideStep, ElementName=guidePage}">
+                          <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </FrameworkElement.Style>
+                </guide:ImageSource>
+                <guide:CalibrationMethod x:Name="pageCalibrationMethod" IsConfigOK="{Binding IsMethodConfigOK, ElementName=guidePage, Mode=TwoWay}">
+                  <FrameworkElement.Style>
+                    <Style TargetType="{x:Type UserControl}">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                      <Style.Triggers>
+                        <DataTrigger Value="SelectCalibrationMethodOrMappingMethod" Binding="{Binding CurGuideStep, ElementName=guidePage}">
+                          <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </FrameworkElement.Style>
+                </guide:CalibrationMethod>
+                <guide:ResultsView x:Name="pageResultsView">
+                  <FrameworkElement.Style>
+                    <Style TargetType="{x:Type UserControl}">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                      <Style.Triggers>
+                        <DataTrigger Value="ViewResults" Binding="{Binding CurGuideStep, ElementName=guidePage}">
+                          <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </FrameworkElement.Style>
+                </guide:ResultsView>
+              </Grid>
+            </ScrollViewer>
+          </Grid>
+        </Grid>
+        <Grid Name="windowShadow" Margin="-50,-50,-50,-50" Visibility="Collapsed" Background="#55F0F4F9" />
+      </Grid>
+    </ScrollViewer>
+    <Border Grid.Row="1" Background="#3F4042" BorderThickness="0,1,0,0" BorderBrush="{StaticResource SolidColorBrush}">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Grid.Row="2" VerticalAlignment="Bottom" Margin="5">
+        <FrameworkElement.Resources>
+          <ResourceDictionary>
+            <Style x:Key="NextStep_ButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource CommonButtonStyle}">
+              <Style.Triggers>
+                <DataTrigger Value="ViewResults" Binding="{Binding CurGuideStep, ElementName=guidePage}">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter Property="UIElement.Opacity" Value="0.5" />
+                </Trigger>
+              </Style.Triggers>
+            </Style>
+            <Style x:Key="LastStep_ButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource CommonButtonStyle}">
+              <Setter Property="Visibility" Value="Visible" />
+              <Style.Triggers>
+                <DataTrigger Value="ConfigureNetworkCommunication" Binding="{Binding CurGuideStep, ElementName=guidePage}">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter Property="UIElement.Opacity" Value="0.5" />
+                </Trigger>
+              </Style.Triggers>
+            </Style>
+          </ResourceDictionary>
+        </FrameworkElement.Resources>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button Style="{StaticResource LastStep_ButtonStyle}" Width="80" Height="30" Margin="0,0,10,0" Content="{DynamicResource Lang_OCRDefect_LastStep}" ToolTip="{DynamicResource Lang_OCRDefect_LastStep}" Click="LastStep_OnClick" />
+          <Button Name="btnNextStep" HorizontalAlignment="Right" Width="80" Height="30" Style="{StaticResource NextStep_ButtonStyle}" Margin="0,0,10,0" Content="{DynamicResource Lang_OCRDefect_NextStep}" ToolTip="{DynamicResource Lang_OCRDefect_NextStep}" IsEnabled="{Binding IsConfigOK, ElementName=guidePage}" Click="NextStep_OnClick" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

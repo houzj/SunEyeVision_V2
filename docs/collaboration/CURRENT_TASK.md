@@ -31,10 +31,10 @@
 
 ## 三、菜单/工具栏线的工作顺序
 
-1. **菜单自身能力补齐**（不依赖子系统）：最近方案子菜单 `GetRecentlySolutions` 未注册、工具栏图标/启用条件逐项与原厂 `menuitems.xml`（422 行）核对；本项先做。
-2. **查找表工具 `ModuleParamTool.exe`（52 KB）**：菜单 `OpenModuleParamTool` 目前是占位，按原厂窗口 1:1 迁，接线后去掉占位提示。
-3. **标定引导 `VM.CalibGuide.dll`（240 KB）**：菜单 `CreateCalibGuide`；已有 `controls/.../SevControls.WPF.CalibGuide`（`CalibHelper`/`CalibrationGuideData`/`IGuidePage`）作基础，补类型选择与向导页。
-4. **前端设计器 `FrontendUI.Design.dll`（2.98 MB）**：菜单 `EditFrontendUI`，量级最大，放最后。
+1. **菜单自身能力补齐**（不依赖子系统）：最近方案子菜单 `GetRecentlySolutions` 未注册、工具栏图标/启用条件逐项与原厂 `menuitems.xml`（422 行）核对；本项先做。—— **未开始**
+2. **查找表工具 `ModuleParamTool.exe`（52 KB）**：菜单 `OpenModuleParamTool`，按原厂窗口 1:1 迁，接线后去掉占位提示。—— **代码已完成**（`SunEyeVision.ModuleParamTool` + `WpfCustomPlot`，占位已删），实机菜单点击待人工验收（Popup 不被辅助功能暴露）。
+3. **标定引导 `VM.CalibGuide.dll`（240 KB）**：菜单 `CreateCalibGuide`，`CalibHelper`/`CalibrationGuideData`/`IGuidePage` 已迁；本次迁入 17 类 + 6 XAML + 17 PNG + 六个 `.prc` 模板并接线。—— **代码已完成**，标定执行链等工具线 A 的 Calibration 工具。
+4. **前端设计器 `FrontendUI.Design.dll`（2.98 MB）**：菜单 `EditFrontendUI`，量级最大。—— **底层 6 件已完成；卡在第三方 WpfDesign 定制版**，下一步先迁 3rdLib 三件套。
 
 三个入口在迁完前保留显式占位提示，不得静默成功。
 
@@ -45,26 +45,30 @@
 - 三方合并冲突口径：**取更接近原厂的实现**；两边都是原厂等价实现时保留功能并集，共享层以本线为准。
 - 台账：`docs/05-框架架构/2026/12/06/服务端与SDK导出能力台账-554项-20261206-095038.html`（批次进展）、`消费侧自造接缝清理台账-20261206-100138.html`（接缝）、`docs/07-工具逆向/native/consumer-matrix.tsv`（消费方矩阵）。
 
-## 五、基线现状（截至 `204b6692e`）
+## 五、基线现状（截至 `bdcbe32c1`）
 
 已闭口（代码 + 构建验证）：
 
 - 平台 SDK 入口：`245 项 / 缺 0 / 待核 0 / 部分 0 / 实现 223 / 等价 56`，`4_check_coverage.py` PASS。
 - 服务端导出台账：242 项无「缺」；21 项「待核」全部是工具层原生契约（`VM_M_*`），随工具迁移销账。
 - 消费侧自造接缝批 1–3：执行历史删除；工具箱建模块改走 `ISevModuleSet.AddModuleByName`；静态存储判定不合并（`state-readwrite-map.tsv`）。
-- 多分支合流：并行分支的全局变量/相机/通信模块分支与 `ProcedureComm` 并存；二进制参数钩子按主分支单参收敛；全局变量创建收敛到 `EnsureGlobalVariableModule`。
+- 多分支合流：并行分支的全局变量/相机/通信模块分支与 `ProcedureComm` 并存；二进制参数钩子按主分支单参收敛；全局变量创建收敛到 `EnsureGlobalVariableModule`，`GetOrCreate` 已删除。
 - 三个守卫脚本：`4_check_coverage.py`、`5_check_consumers.py`（锚 A 内部符号 / 锚 B 家族调用点）、`6_map_state.py`。
+- **菜单三项已落地两项**：
+  - 查找表工具 `OpenModuleParamTool`：`controls/SunEyeVision.ModuleParamTool`（16 类）+ `SunEyeVision.WpfCustomPlot`（42 类）+ 原厂 `RelatioData.xaml`，按原厂入口接线（单实例 + 权限 + `Show()`）。
+  - 标定引导 `CreateCalibGuide`：`controls/SunEyeVision.CalibGuide`（17 类 + 4 Converter + 6 XAML + 17 PNG）+ `CalibGuideSample` 六个 `.prc` 模板；`CalibHelper` 改按 `SunEyeVision.CalibGuide` 加载，流程画布引导页可用。
+- **前端设计器底层 6 件已落地**：`SunEyeVision.Frontend.Interface`（51 文件）、`Frontend.Data`（20 类）、`DesignerModifyDataSource`（29 类）、`Frontend.Resources`（943 资源）、`Frontend.Controls`（149 cs + 76 XAML）、`CommonData`（1 类），各自 Release 0 警告 0 错误。
 
 未闭口：
 
 | 项 | 状态 |
 |---|---|
-| 菜单三个入口（标定引导 / 查找表工具 / 前端设计器） | 占位提示，依赖子系统未迁 |
+| 前端设计器 `EditFrontendUI` | **第三方依赖阻塞**：原厂 `3rdLib\ICSharpCode` 的 WpfDesign 是定制分支（NuGet 1.0.17 与 8.1.56 都没有 `ScaleConvert`/`SliderValueConvert`）。需先按 1.0.0.0 迁 `WpfDesign` / `.Designer` / `.XamlDom` 三件套，再做 `FrontendUI.WPF`（127 cs + 53 XAML，源码已迁至工作区未提交）与 `FrontendUI.Design`（558 类） |
+| 标定执行链 | 向导 UI 已通，`CalibGuideSample` 模板内 `IMVSCalibBoardCalibModu` / `IMVSNImageCalibModu` / `IMVSMapCalibModu` 依赖工具线 A 的 Calibration 工具（HALCON 实现） |
 | 子集导出/导入仍写旧 `solution.json` 容器 | 证据阻塞（SDK 载荷内部形态） |
 | 绑定表仍用 `SolutionFile/ModuleBindings` 条目 | 证据阻塞（每条 404 字节字段布局） |
 | 模式 2 对象同步 11 条命令两进程往返 | 代码已接完，验证未跑；`RemoteBusinessOperationsEnabled` 保持 false |
 | 循环容器 | 按用户决定暂停 |
-| `GetOrCreateGlobalVariableModule` 名字仍留并行分支痕迹 | 已委托 `Ensure`，仅名字待收 |
 
 ## 六、分工外的约束
 

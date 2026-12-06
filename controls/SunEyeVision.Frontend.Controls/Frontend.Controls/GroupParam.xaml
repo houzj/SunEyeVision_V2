@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="SunEyeVision.Frontend.Controls.GroupParam" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:FWControls="clr-namespace:SunEyeVision.Frontend.Controls" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/ColorResources/ColorStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ListBoxStyle/ListBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/TextBoxStyle/TextBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/DataGridStyle/DataGridStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/Themes/Generic.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid>
+    <StackPanel>
+      <ListBox Name="listBox" Background="#00FFFFFF" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+      <FWControls:FWButton Margin="34,0,0,0" CommandParameter="true" Style="{StaticResource FW_SquarePlusIcon_Button_Style}" HorizontalAlignment="Left" VerticalAlignment="Center" Width="40" Command="{Binding ElementName=paramWindow, Path=DataContext.Owner.AddCaremaParamCommand}" />
+    </StackPanel>
+  </Grid>
+</UserControl>

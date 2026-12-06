@@ -13,6 +13,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Forms;
 using System.Windows.Input;
+using SunEyeVision.CalibGuide;
 using SunEyeVision.ColorTheme;
 using SunEyeVision.Data;
 using SunEyeVision.ErrorCode;
@@ -979,10 +980,10 @@ public class TitleMenueItemData : ItemData
 
 	public void CreateCalibGuide()
 	{
-		// 原件打开 VM.CalibGuide.TypeSelectWindow（标定引导类型选择），该程序集未接入 v2。
-		// ItemClickCommandExecute 按 methodName 反射调用并吞掉异常，若只抛异常用户会看到「点了没反应」，
-		// 这里显式提示，避免把未实现伪装成静默成功。
-		SevMessageBox.Show("标定引导（VM.CalibGuide）尚未接入 v2，功能不可用。", MessageIcons.Warning);
+		// 原厂 TitleMenueItemData.cs:969-975：new TypeSelectWindow().ShowDialog()。
+		// 窗口选择静态/动态/映射后由 Editor 自身加载 CalibGuideSample 预置流程模板。
+		TypeSelectWindow typeSelectWindow = new TypeSelectWindow();
+		typeSelectWindow.ShowDialog();
 	}
 
 	public void OnLangPropertyChanged()

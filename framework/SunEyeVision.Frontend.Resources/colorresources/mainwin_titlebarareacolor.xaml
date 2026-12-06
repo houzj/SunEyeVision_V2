@@ -1,0 +1,118 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <LinearGradientBrush x:Key="MW_TitleBarArea_TopmostLine_Fill_Brush" StartPoint="0 0" EndPoint="1 0">
+    <GradientBrush.GradientStops>
+      <GradientStop Color="#FFFD4F41" Offset="0.02" />
+      <GradientStop Color="#FFF76900" Offset="0.54" />
+      <GradientStop Color="#FFFD4F41" Offset="0.99" />
+    </GradientBrush.GradientStops>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="MW_TitleBarArea_MiddleLayer_Background_Brush" StartPoint="0 1" EndPoint="0 0">
+    <GradientBrush.GradientStops>
+      <GradientStop Color="#FF1E1E1E" Offset="0.03" />
+      <GradientStop Color="#FF1E1F22" Offset="0.86" />
+      <GradientStop Color="#FF2C2420" Offset="1" />
+    </GradientBrush.GradientStops>
+  </LinearGradientBrush>
+  <DropShadowEffect x:Key="MW_TitleBarArea_MiddleLayer_DropShadowEffect_Effect" Color="#FF0F101F" Opacity="0.4" BlurRadius="6" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MiddleLayer_TitleText_Foreground_Brush" Color="#FFF9F9F9" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MenuBar_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MenuBar_Foreground_Brush" Color="#FFD9D9D9" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MenuBar_Popup_Background_Brush" Color="#FF252525" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MenuBar_Popup_BorderBrush_Brush" Color="#FF161617" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MenuBar_TopLevelHeader_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MenuBar_TopLevelHeader_HoverForeground_Brush" Color="#FFF76900" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MenuBar_TopLevelItem_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MenuBar_TopLevelItem_HoverForeground_Brush" Color="#FFFCFCFA" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MenuBar_TopLevelItem_HoverBackground_Brush" Color="#99626266" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MenuBar_SubmenuItem_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MenuBar_SubmenuItem_HoverForeground_Brush" Color="#FFFCFCFA" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MenuBar_SubmenuItem_HoverBackground_Brush" Color="#99626266" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MenuBar_SubmenuItem_BottomLineFill_Brush" Color="#FFF76900" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MenuBar_SubmenuHeader_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MenuBar_SubmenuHeader_HoverForeground_Brush" Color="#FFFCFCFA" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MenuBar_SubmenuHeader_HoverBackground_Brush" Color="#99626266" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MenuBar_SubmenuHeader_BottomLineFill_Brush" Color="#FFF76900" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MenuBar_Separator_Fill_Brush" Color="#FF575757" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_MiddleLayer_SplitLine_Background_Brush" Color="#FF46484C" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_Foreground_Brush" Color="#FF000000" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_DisabledBackground_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_DisabledBorderBrush_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SpotLineItem_Stroke_Brush" Color="#FF575858" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SpotLineItem_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SpotLineItem_BorderBrush_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_IconAndTextItem_Background_Brush" Color="#FF464543" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_IconAndTextItem_HoverBackground_Brush" Color="#FFF76900" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_IconAndTextItem_Foreground_Brush" Color="#FFD9D9D9" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_IconAndTextItem_HoverForeground_Brush" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_IconAndTextItem_DisabledForeground_Brush" Color="#FF6D6D6D" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_HoverBackground_Brush" Color="#FFF76900" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_HoverForeground_Brush" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_DisabledForeground_Brush" Color="#FF6D6D6D" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_ToggleButton_Background_Brush" Color="#FF464543" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_ToggleButton_Foreground_Brush" Color="#FFD9D9D9" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_ToggleButton_HoverBorderBrush_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_ToggleButton_HoverForeground_Brush" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_ToggleButton_PressedBorderBrush_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_ToggleButton_PressedForeground_Brush" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_ToggleButton_DisabledBorderBrush_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_ToggleButton_DisabledForeground_Brush" Color="#FFD9D9D9" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_ToggleButton_DisabledBackground_Brush" Color="#FF464543" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_Popup_Background_Brush" Color="#FF252525" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_Popup_BorderBrush_Brush" Color="#FF4A4A4C" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_Popup_ItemsControl_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_Popup_ItemsControl_Foreground_Brush" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_Popup_ItemsControl_Button_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_Popup_ItemsControl_Button_Foreground_Brush" Color="#FFBFBFC6" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_Popup_ItemsControl_Button_BorderBrush_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_Popup_ItemsControl_Button_HoverBackground_Brush" Color="#FF4A4A4C" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_Popup_ItemsControl_Button_HoverBorderBrush_Brush" Color="#FFF76900" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_Popup_ItemsControl_Button_PressedBackground_Brush" Color="#FF4A4A4C" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_Popup_ItemsControl_Button_PressedForeground_Brush" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_Popup_ItemsControl_Button_PressedBorderBrush_Brush" Color="#FFF76900" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_Popup_ItemsControl_Button_DisabledBackground_Brush" Color="#FF4A4A4C" Opacity="0.6" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_Popup_ItemsControl_Button_DisabledForeground_Brush" Color="#FFBFBFC6" Opacity="0.6" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_PopupSubItemsItem_Popup_ItemsControl_Button_DisabledBorderBrush_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SwitchProductItem_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SwitchProductItem_ComboBox_Background_Brush" Color="#FF464543" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SwitchProductItem_ComboBox_Foreground_Brush" Color="#FFd9d9d9" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SwitchProductItem_ComboBox_HoverForeground_Brush" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SwitchProductItem_ComboBox_DisabledForeground_Brush" Color="#FF6D6D6D" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SwitchProductItem_ComboBox_DisabledBackground_Brush" Color="#FF464543" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SwitchProductItem_ComboBox_Popup_Background_Brush" Color="#FF252525" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SwitchProductItem_ComboBox_Popup_BorderBrush_Brush" Color="#FF161617" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SwitchProductItem_ComboBox_ToggleButton_Background_Brush" Color="#FF464543" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SwitchProductItem_ComboBox_ToggleButton_Icon_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SwitchProductItem_ComboBox_ToggleButton_BorderBrush_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SwitchProductItem_ComboBox_DropdownArrow_Fill_Brush" Color="#FFD1B6A4" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SwitchProductItem_ComboBox_DropdownArrow_HoverFill_Brush" Color="#FFF76900" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SwitchProductItem_ComboBox_DropdownArrow_DisabledFill_Brush" Color="#FF656566" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SwitchProductItem_ComboBoxItem_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SwitchProductItem_ComboBoxItem_Foreground_Brush" Color="#FFD9D9D9" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SwitchProductItem_ComboBoxItem_BottomLineFill_Brush" Color="#FFF76900" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SwitchProductItem_ComboBoxItem_HoverBackground_Brush" Color="#99626266" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ToolBar_SwitchProductItem_ComboBoxItem_HoverForeground_Brush" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_RightSide_RadioButtons_Foreground_Brush" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_RightSide_RadioButtons_Background_Brush" Color="#00FFFFFF" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_RightSide_RadioButtons_BorderBrush_Brush" Color="#FF646464" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_RightSide_RadioButtons_CheckedForeground_Brush" Color="#FFF2F2F2" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_RightSide_RadioButtons_CheckedBackground_Brush" Color="#FFAC4D06" Opacity="0.6" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_RightSide_RadioButtons_CheckedBorderBrush_Brush" Color="#FFF76900" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_RunningModeLayer_Background_Brush" Color="#FF1E1F22" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_RunningModeLayer_Foreground_Brush" Color="#FFED4646" />
+  <Color x:Key="MW_TitleBarArea_RunningModeLayer_TextColorAnimation_From_Color">#FFED4646</Color>
+  <Color x:Key="MW_TitleBarArea_RunningModeLayer_TextColorAnimation_To_Color">#FFF0F2F7</Color>
+  <SolidColorBrush x:Key="MW_TitleBarArea_RunningModeLayer_SplitLine_Background_Brush" Color="#FF000000" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ImageListBox_Background_Brush" Color="#FF3A3E42" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ImageListBox_Foreground_Brush" Color="#FFD9D9D9" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ImageListBox_BorderBrush_Brush" Color="#FFABADB3" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ImageListBoxItem_Background_Brush" Color="#FF5D6064" Opacity="0.45" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ImageListBoxItem_BorderBrush_Brush" Color="#FF282828" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ImageListBoxItem_BottomLineFill_Brush" Color="#FFF76900" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ImageListBoxItem_HoverForeground_Brush" Color="#FFE9E9E9" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ImageListBoxItem_HoverBackground_Brush" Color="#FF5D6064" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ImageListBoxItem_SelectedForeground_Brush" Color="#FFE9E9E9" />
+  <SolidColorBrush x:Key="MW_TitleBarArea_ImageListBoxItem_SelectedBackground_Brush" Color="#FF5D6064" />
+</ResourceDictionary>

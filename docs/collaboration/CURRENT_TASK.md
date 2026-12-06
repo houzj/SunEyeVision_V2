@@ -29,7 +29,7 @@
 
 未闭口（按影响排序，下一批）：
 
-1. 轮廓匹配模型数据未物化：原厂方案把模型放在界面条目 `SolModelFile_{i}_BasicData/CurImageData/PointsData`（`3333.sev` 实测：`_0+0+ContourMatch` 1.68MB，键 `GUID/IsReady/Position/SolModelFile_0_*`），模块执行读二进制参数 `CandidateData{i}`（原厂 `IMVSContourMatchModuCs.decompiled.cs:109`）。当前装载只把界面参数写进引擎表，没有把模型转成 `CandidateData{i}`，执行报「模板「新建模板1」没有模型数据」；**单进程同样复现**，不是两进程特有。需先取证原厂由谁在装载后做这一步（原厂模块 wrapper 只有 GetModel/ImportModel 两处读 `SolModelFile_*`，`decompiled.cs:115/158/194`），再决定物化位置。
+1. 轮廓匹配模型数据未物化：原厂方案把模型放在界面条目 `SolModelFile_{i}_BasicData/CurImageData/PointsData`（`3333.sev` 实测：`_0+0+ContourMatch` 1.68MB，键 `GUID/IsReady/Position/SolModelFile_0_*`），模块执行读二进制参数 `CandidateData{i}`（原厂 `IMVSContourMatchModuCs.decompiled.cs:109`）。当前装载只把界面参数写进引擎表，没有把模型转成 `CandidateData{i}`，执行报「模板「新建模板1」没有模型数据」；**单进程同样复现**，不是两进程特有。已确认 `3333.sev` 的 `MoudleFrame` 里轮廓匹配块（名 `0-ContourMatch.mdata`，UTF-16 名在 46760、参数槽起点 47024）只有 88 个参数槽且到文件尾，没有自定义数据段；`ModuleAttachments` 里也没有 `.mdata` 附件，即该文件本身不含模型字节。下一步需按原厂写入路径取证二进制参数落在哪个段（帧内 `.mdata` 自定义段 vs 附件条目），再决定物化位置；已核对原厂模块 wrapper 只有 GetModel/ImportModel 两处读 `SolModelFile_*`（`decompiled.cs:115/158/194`）。
 2. 客户端在 2065 之前还会收到一次模块结果外发事件，`ModuleResultView.OnPreduceResultCallBackArrived` 报「不应该进这个分支（1 vs 0）」：这一轮渲染被跳过，随后 2065 回灌仍能出图与填表，属时序残留，需按原厂「工作状态先于结果」把该早发事件挪到执行号推进之后。
 3. `SetExecuteDelayTime`：原件走 `SM_SetVarReportState`(0xc43=3139) 的子协议 `ParseSetExecuteDelayTimeProtocol`，且本方无任何消费者读取该值 → 暂不实现，实现时需先解子协议。
 4. `GetAutoLoadSolution`：本产品口径固定"不自动加载"，是有意的占位实现，不接远端。

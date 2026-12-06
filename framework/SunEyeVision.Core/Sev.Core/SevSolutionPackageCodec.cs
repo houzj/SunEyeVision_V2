@@ -1326,21 +1326,74 @@ public static class SevSolutionPackageCodec
 				}
 			}
 			int dataLength = found ? existing.BlockEnd - existing.DataStart : 0;
+			// 全局变量模块：变量表按原厂放自定义数据段的 V440VarData（不是参数槽）。
+			byte[] varSection = string.IsNullOrEmpty(module.VarDataXml) ? null : BuildVarDataSection(module.VarDataXml);
 			if (!wide)
 			{
 				// 块头末 8 字节：内容字节数（参数区 + 自定义数据段 + 4）与参数槽个数。
-				WriteUInt32(header, headerSize - 8, (uint)(body.Length + dataLength + 4));
+				WriteUInt32(header, headerSize - 8, (uint)(body.Length + (varSection?.Length ?? dataLength) + 4));
 				WriteUInt32(header, headerSize - 4, (uint)slots);
 			}
 			output.Write(header, 0, header.Length);
 			body.WriteTo(output);
-			if (dataLength > 0)
+			if (varSection != null)
+			{
+				output.Write(varSection, 0, varSection.Length);
+			}
+			else if (dataLength > 0)
 			{
 				output.Write(template, existing.DataStart, dataLength);
 			}
 		}
 		output.Write(template, tailStart, template.Length - tailStart);
 		return output.ToArray();
+	}
+
+	/// <summary>
+	/// 模块自定义数据段里的具名段：<c>名(260 字节 ASCII 补 0) + 长度(4 字节大端) + 载荷</c>。
+	/// 原厂 vm-full.sol 的 13000 块实测：名 <c>V440VarData</c>、长度 <c>00 00 03 3d</c>、载荷为变量表 XML。
+	/// </summary>
+	internal const string VarDataSectionName = "V440VarData";
+
+	private static byte[] BuildVarDataSection(string xml)
+	{
+		byte[] payload = Encoding.UTF8.GetBytes(xml ?? string.Empty);
+		byte[] section = new byte[264 + payload.Length];
+		byte[] name = Encoding.ASCII.GetBytes(VarDataSectionName);
+		Array.Copy(name, section, name.Length);
+		WriteUInt32BigEndian(section, 260, (uint)payload.Length);
+		Array.Copy(payload, 0, section, 264, payload.Length);
+		return section;
+	}
+
+	/// <summary>从块的 [start,end) 里读 <c>V440VarData</c> 段；段不存在或越界时返回 null。</summary>
+	private static string ReadVarDataSection(byte[] data, int start, int end)
+	{
+		if (end <= start || end > data.Length)
+		{
+			return null;
+		}
+		byte[] marker = Encoding.ASCII.GetBytes(VarDataSectionName);
+		int nameOffset = IndexOfBytes(data, marker, start);
+		if (nameOffset < 0 || nameOffset + 264 > end)
+		{
+			return null;
+		}
+		uint length = ((uint)data[nameOffset + 260] << 24) | ((uint)data[nameOffset + 261] << 16)
+			| ((uint)data[nameOffset + 262] << 8) | data[nameOffset + 263];
+		if (length == 0 || nameOffset + 264 + length > end)
+		{
+			return null;
+		}
+		return Encoding.UTF8.GetString(data, nameOffset + 264, (int)length);
+	}
+
+	private static void WriteUInt32BigEndian(byte[] buffer, int offset, uint value)
+	{
+		buffer[offset] = (byte)(value >> 24);
+		buffer[offset + 1] = (byte)(value >> 16);
+		buffer[offset + 2] = (byte)(value >> 8);
+		buffer[offset + 3] = (byte)value;
 	}
 
 	/// <summary>
@@ -1389,6 +1442,10 @@ public static class SevSolutionPackageCodec
 		foreach (SevSolutionFileStore.ModuleNode module in modules)
 		{
 			total += 264 + (module.Params == null ? 0 : module.Params.Count) * FrameSlotSize;
+			if (!string.IsNullOrEmpty(module.VarDataXml))
+			{
+				total += BuildVarDataSection(module.VarDataXml).Length;
+			}
 		}
 		if (total < 8 + 264) total = 8 + 264;
 
@@ -1402,12 +1459,20 @@ public static class SevSolutionPackageCodec
 			byte[] wide = Encoding.Unicode.GetBytes(header);
 			Array.Copy(wide, 0, buffer, position, Math.Min(wide.Length, 262));
 			position += 264;
-			if (module.Params == null) continue;
-			foreach (KeyValuePair<string, string> pair in module.Params)
+			if (module.Params != null)
 			{
-				WriteAscii(buffer, position, pair.Key, FrameValueOffset - 1);
-				WriteUtf8(buffer, position + FrameValueOffset, pair.Value ?? string.Empty, FrameSlotSize - FrameValueOffset - 1);
-				position += FrameSlotSize;
+				foreach (KeyValuePair<string, string> pair in module.Params)
+				{
+					WriteAscii(buffer, position, pair.Key, FrameValueOffset - 1);
+					WriteUtf8(buffer, position + FrameValueOffset, pair.Value ?? string.Empty, FrameSlotSize - FrameValueOffset - 1);
+					position += FrameSlotSize;
+				}
+			}
+			if (!string.IsNullOrEmpty(module.VarDataXml))
+			{
+				byte[] section = BuildVarDataSection(module.VarDataXml);
+				Array.Copy(section, 0, buffer, position, section.Length);
+				position += section.Length;
 			}
 		}
 		return buffer;
@@ -2006,6 +2071,12 @@ public static class SevSolutionPackageCodec
 				}
 				string value = ReadUtf8(data, offset + FrameValueOffset, FrameSlotSize - FrameValueOffset - 1);
 				owner.Params[name] = value;
+			}
+			// 自定义数据段的 V440VarData（全局变量表，属性式 XML）：原厂把它放在参数槽之后。
+			string varData = ReadVarDataSection(data, regions[i].RegionStart, end);
+			if (!string.IsNullOrEmpty(varData))
+			{
+				owner.VarDataXml = varData;
 			}
 		}
 	}

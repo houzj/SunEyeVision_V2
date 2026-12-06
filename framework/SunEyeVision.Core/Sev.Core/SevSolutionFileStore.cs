@@ -210,6 +210,14 @@ public static class SevSolutionFileStore
 
 		public Dictionary<string, string> Params { get; set; } = new Dictionary<string, string>();
 
+		/// <summary>
+		/// 全局变量表（原厂 13000 块自定义数据段的 <c>V440VarData</c> 段，属性式 XML 原文）。
+		/// 原厂格式见 vm-full.sol 实测：<c>&lt;Root Version="V440"&gt;&lt;VarItem Index Name Type
+		/// CommEnable Combination Remark GroupInfo Guid&gt;&lt;Value/&gt;&lt;/VarItem&gt;&lt;GroupInfo/&gt;&lt;/Root&gt;</c>。
+		/// 只有全局变量模块节点会带这一项。
+		/// </summary>
+		public string VarDataXml { get; set; }
+
 		public Dictionary<string, string> BinaryParams { get; set; } = new Dictionary<string, string>();
 
 		public Dictionary<string, string> UiParams { get; set; } = new Dictionary<string, string>();
@@ -805,6 +813,8 @@ public static class SevSolutionFileStore
 		{
 			node.UiParams[pair3.Key] = Convert.ToBase64String(pair3.Value ?? Array.Empty<byte>());
 		}
+		// 模块自有结构（原厂块内自定义数据段）：全局变量表走 V440VarData（属性式 XML）。
+		node.VarDataXml = module.ExportCustomData();
 		if (module is SevModuleSet set)
 		{
 			foreach (SevModule child in set.Modules)
@@ -847,6 +857,13 @@ public static class SevSolutionFileStore
 		foreach (KeyValuePair<string, string> pair in node.UiParams)
 		{
 			engine.UiParameters[pair.Key] = Convert.FromBase64String(pair.Value);
+		}
+		// 自定义数据段（全局变量表的 V440VarData）：随模块一起交给引擎侧，
+		// 客户端节点建好后由 SevGlobalVariableModule.EnsureLoaded 从 UI 参数取回并解析。
+		if (!string.IsNullOrEmpty(node.VarDataXml))
+		{
+			engine.UiParameters[SevSolutionPackageCodec.VarDataSectionName] =
+				System.Text.Encoding.UTF8.GetBytes(node.VarDataXml);
 		}
 		foreach (ModuleNode child in node.Children)
 		{

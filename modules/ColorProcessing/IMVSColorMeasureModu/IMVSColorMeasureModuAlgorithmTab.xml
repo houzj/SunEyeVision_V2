@@ -1,0 +1,825 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_ROI Area" CanTriggerRun = "TRUE">
+          <Items>
+            <GroupLinkItem Name="RoiSelectGroup">
+              <LinkName>RoiSelectGroup</LinkName>
+            </GroupLinkItem>
+            <ROISelecter Name="RoiType">
+              <Description>Shape</Description>
+              <DisplayName>Shape</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <FullScreenEnable>True</FullScreenEnable>
+              <CustomVisible>False</CustomVisible>
+              <SelectType>Single</SelectType>
+              <ROISelection>Box SectorRing</ROISelection>
+            </ROISelecter>
+            <GroupLinkItem Name="InheritWayGroup">
+              <LinkName>InheritWayGroup2</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="AssistGroup">
+              <LinkName>AssistGroup</LinkName>
+            </GroupLinkItem>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Run Params" CanTriggerRun = "TRUE">
+          <Items>
+            <Enumeration Name="ColorSpace">
+              <Description>Color Space</Description>
+              <DisplayName>Color Space</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0001</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="RGB">
+                  <Description>RGB</Description>
+                  <DisplayName>RGB</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="HSV">
+                  <Description>HSV</Description>
+                  <DisplayName>HSV</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="HSI">
+                  <Description>HSI</Description>
+                  <DisplayName>HSI</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <!--<Expand>
+                            <CurValue>False</CurValue>
+                            <Triggers>
+                                <Trigger>
+                                    <Property>CurValue</Property>
+                                    <Value>False</Value>
+                                    <Setters>
+                                        <Setter>
+                                            <TargetName>HistBinBum</TargetName>
+                                            <OperationName>HiddenOperation</OperationName>
+                                        </Setter>
+                                    </Setters>
+                                </Trigger>
+                            </Triggers>
+                        </Expand>-->
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Check Result" SubscribeVisible="False" CanTriggerRun = "TRUE">
+          <Items>
+            <Boolean Name="C1MaxValueLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Channel 1 Max Value Check</Description>
+              <DisplayName>C1Max</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangC1MaxValueLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <IntegerBettween Name="RangC1MaxValueLimit">
+              <Description>Channel 1 Max Value Range</Description>
+              <DisplayName>Max Value Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0x1</IncValue>
+              <Integers>
+                <Integer Name="C1MaxValueLimitLow">
+                  <Description>Channel 1 Max Value Lower Limit</Description>
+                  <DisplayName>Max Value Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+                <Integer Name="C1MaxValueLimitHigh">
+                  <Description>Channel 1 Max Value Upper Limit</Description>
+                  <DisplayName>Max Value Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>255</CurValue>
+                  <DefaultValue>255</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+            <Boolean Name="C1MinValueLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Channel 1 Min Value Check</Description>
+              <DisplayName>C1Min</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangC1MinValueLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <IntegerBettween Name="RangC1MinValueLimit">
+              <Description>Channel 1 Min Value Range</Description>
+              <DisplayName>Min Value Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0x1</IncValue>
+              <Integers>
+                <Integer Name="C1MinValueLimitLow">
+                  <Description>Channel 1 Min Value Lower Limit</Description>
+                  <DisplayName>Min Value Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+                <Integer Name="C1MinValueLimitHigh">
+                  <Description>Channel 1 Min Value Upper Limit</Description>
+                  <DisplayName>Min Value Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>255</CurValue>
+                  <DefaultValue>255</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+            <Boolean Name="C1MeanLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Channel 1 Mean Value Check</Description>
+              <DisplayName>C1Mean</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangC1MeanLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangC1MeanLimit">
+              <Description>Channel 1 Mean Value Range</Description>
+              <DisplayName>Mean Value Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0.1</IncValue>
+              <Floats>
+                <Float Name="C1MeanLimitLow">
+                  <Description>Channel 1 Mean Value Lower Limit</Description>
+                  <DisplayName>Mean Value Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+                <Float Name="C1MeanLimitHigh">
+                  <Description>Channel 1 Mean Value Upper Limit</Description>
+                  <DisplayName>Mean Value Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>255</CurValue>
+                  <DefaultValue>255</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+            <Boolean Name="C1StdLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Channel 1 Standard Deviation Check</Description>
+              <DisplayName>C1Std</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangC1StdLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangC1StdLimit">
+              <Description>Channel 1 Standard Deviation Ranger</Description>
+              <DisplayName>SD Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0.1</IncValue>
+              <Floats>
+                <Float Name="C1StdLimitLow">
+                  <Description>Channel 1 Standard Deviation Lower Limit</Description>
+                  <DisplayName>SD lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+                <Float Name="C1StdLimitHigh">
+                  <Description>Channel 1 Standard Deviation Upper Limit</Description>
+                  <DisplayName>SD Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>255</CurValue>
+                  <DefaultValue>255</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+            <Boolean Name="C2MaxValueLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Channel 2 Max Value Check</Description>
+              <DisplayName>C2Max</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangC2MaxValueLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <IntegerBettween Name="RangC2MaxValueLimit">
+              <Description>Channel 2 Max Value Range</Description>
+              <DisplayName>Max Value Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0x1</IncValue>
+              <Integers>
+                <Integer Name="C2MaxValueLimitLow">
+                  <Description>Channel 2 Max Value Lower Limit</Description>
+                  <DisplayName>Max Value Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+                <Integer Name="C2MaxValueLimitHigh">
+                  <Description>Channel 2 Max Value Upper Limit</Description>
+                  <DisplayName>Max Value Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>255</CurValue>
+                  <DefaultValue>255</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+            <Boolean Name="C2MinValueLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Channel 2 Min Value Check</Description>
+              <DisplayName>C2Min</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangC2MinValueLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <IntegerBettween Name="RangC2MinValueLimit">
+              <Description>Channel 2 Min Value Range</Description>
+              <DisplayName>Min Value Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0x1</IncValue>
+              <Integers>
+                <Integer Name="C2MinValueLimitLow">
+                  <Description>Channel 2 Min Value Lower Limit</Description>
+                  <DisplayName>Min Value Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+                <Integer Name="C2MinValueLimitHigh">
+                  <Description>Channel 2 Min Value Upper Limit</Description>
+                  <DisplayName>Min Value Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>255</CurValue>
+                  <DefaultValue>255</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+            <Boolean Name="C2MeanLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Channel 2 Mean Value Check</Description>
+              <DisplayName>C2Mean</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangC2MeanLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangC2MeanLimit">
+              <Description>Channel 2 Mean Value Range</Description>
+              <DisplayName>Mean Value Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0.1</IncValue>
+              <Floats>
+                <Float Name="C2MeanLimitLow">
+                  <Description>Channel 2 Mean Value Lower Limit</Description>
+                  <DisplayName>Mean Value Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+                <Float Name="C2MeanLimitHigh">
+                  <Description>Channel 2 Mean Value Upper Limit</Description>
+                  <DisplayName>Mean Value Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>255</CurValue>
+                  <DefaultValue>255</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+            <Boolean Name="C2StdLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Channel 2 Standard Deviation Check</Description>
+              <DisplayName>C2Std</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangC2StdLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangC2StdLimit">
+              <Description>Channel 2 Standard Deviation Range</Description>
+              <DisplayName>SD Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0.1</IncValue>
+              <Floats>
+                <Float Name="C2StdLimitLow">
+                  <Description>Channel 2 Standard Deviation Lower Limit</Description>
+                  <DisplayName>SD lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+                <Float Name="C2StdLimitHigh">
+                  <Description>Channel 2 Standard Deviation Upper Limit</Description>
+                  <DisplayName>SD Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>255</CurValue>
+                  <DefaultValue>255</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+            <Boolean Name="C3MaxValueLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Channel 3 Max Value Check</Description>
+              <DisplayName>C3Max</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangC3MaxValueLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <IntegerBettween Name="RangC3MaxValueLimit">
+              <Description>Channel 3 Max Value Range</Description>
+              <DisplayName>Max Value Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0x1</IncValue>
+              <Integers>
+                <Integer Name="C3MaxValueLimitLow">
+                  <Description>Channel 3 Max Value Lower Limit</Description>
+                  <DisplayName>Max Value Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+                <Integer Name="C3MaxValueLimitHigh">
+                  <Description>Channel 3 Max Value Upper Limit</Description>
+                  <DisplayName>Max Value Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>255</CurValue>
+                  <DefaultValue>255</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+            <Boolean Name="C3MinValueLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Channel 3 Min Value Check</Description>
+              <DisplayName>C3Min</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangC3MinValueLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <IntegerBettween Name="RangC3MinValueLimit">
+              <Description>Channel 3 Min Value Range</Description>
+              <DisplayName>Min Value Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0x1</IncValue>
+              <Integers>
+                <Integer Name="C3MinValueLimitLow">
+                  <Description>Channel 3 Min Value Lower Limit</Description>
+                  <DisplayName>Min Value Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+                <Integer Name="C3MinValueLimitHigh">
+                  <Description>Channel 3 Min Value Upper Limit</Description>
+                  <DisplayName>Min Value Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>255</CurValue>
+                  <DefaultValue>255</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+            <Boolean Name="C3MeanLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Channel 3 Mean Value Check</Description>
+              <DisplayName>C3Mean</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangC3MeanLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangC3MeanLimit">
+              <Description>Channel 3 Mean Value Range</Description>
+              <DisplayName>Mean Value Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0.1</IncValue>
+              <Floats>
+                <Float Name="C3MeanLimitLow">
+                  <Description>Channel 3 Mean Value Lower Limit</Description>
+                  <DisplayName>Mean Value Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+                <Float Name="C3MeanLimitHigh">
+                  <Description>Channel 3 Mean Value Upper Limit</Description>
+                  <DisplayName>Mean Value Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>255</CurValue>
+                  <DefaultValue>255</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+            <Boolean Name="C3StdLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Channel 3 Standard Deviation Check</Description>
+              <DisplayName>C3Std</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangC3StdLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangC3StdLimit">
+              <Description>Channel 3 Standard Deviation Range</Description>
+              <DisplayName>SD Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0.1</IncValue>
+              <Floats>
+                <Float Name="C3StdLimitLow">
+                  <Description>Channel 3 Standard Deviation Lower Limit</Description>
+                  <DisplayName>SD lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+                <Float Name="C3StdLimitHigh">
+                  <Description>Channel 3 Standard Deviation Upper Limit</Description>
+                  <DisplayName>SD Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>255</CurValue>
+                  <DefaultValue>255</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+          </Items>
+        </Category>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="CheckZone">
+              <Description>ROI</Description>
+              <DisplayName>ROI</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureInitPoint">
+              <Description>Fixtured Point</Description>
+              <DisplayName>Fixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Fixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <!--<Value>False</Value>-->
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Fixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureRunPoint">
+              <Description>Unfixtured Point</Description>
+              <DisplayName>Unfixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Unfixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <!--<Value>False</Value>-->
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Unfixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="ResutlText">
+              <Description>Text</Description>
+              <DisplayName>RunParam_Text</DisplayName>
+              <AccessMode>O</AccessMode>
+              <PanVisible>False</PanVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Show Text</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

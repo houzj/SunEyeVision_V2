@@ -1,0 +1,162 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSColorMeasureModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSColorMeasureModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="InputImage" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="InImageWidth" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImageHeight" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImagePixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputROI" Style="ROIBOX">
+          <Filters>
+            <Combination Name="ROI CenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="roicenterx" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="roicentery" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="roiwidth" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="roiheight" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="roiangle" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputROIAnnulus" Style="ROIANNULUS">
+          <Filters>
+            <Combination Name="ROI Annulus CenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="roiAnnulusCenterX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="roiAnnulusCenterY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="roiAnnulusInnerRadius" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="roiAnnulusOuterRadius" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="roiAnnulusStartAngle" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="roiAnnulusAngleExtend" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Position Correction Info" Style="FIXTURE">
+          <Filters>
+            <Combination Name="Fixtured Point" Style="POINT">
+              <Filters>
+                <Filter Name="FixtureInitPointX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="FixtureInitPointY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="FixtureInitAngle" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureInitScaleX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureInitScaleY" ValueType="float" IsForce="false"></Filter>
+            <Combination Name="Unfixtured Point" Style="POINT">
+              <Filters>
+                <Filter Name="FixtureRunPointX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="FixtureRunPointY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="FixtureRunAngle" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureRunScaleX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureRunScaleY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="C1Min" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="C1Max" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="C1Mean" ValueType="float" IsForce="true"></Filter>
+        <Filter Name="C1Std" ValueType="float" IsForce="true"></Filter>
+        <Filter Name="C1Hist" ValueType="int" IsForce="false" IsArray="true"></Filter>
+        <Filter Name="C2Min" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="C2Max" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="C2Mean" ValueType="float" IsForce="true"></Filter>
+        <Filter Name="C2Std" ValueType="float" IsForce="true"></Filter>
+        <Filter Name="C2Hist" ValueType="int" IsForce="false" IsArray="true"></Filter>
+        <Filter Name="C3Min" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="C3Max" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="C3Mean" ValueType="float" IsForce="true"></Filter>
+        <Filter Name="C3Std" ValueType="float" IsForce="true"></Filter>
+        <Filter Name="C3Hist" ValueType="int" IsForce="false" IsArray="true"></Filter>
+        <Combination Name="ROI" Style="ROIBOX">
+          <Filters>
+            <Combination Name="DetectRectCenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="DetectCenterX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="DetectCenterY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="DetectWidth" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="DetectHeight" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="DetectAngle" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="ROIAnnulus" Style="ROIANNULUS">
+          <Filters>
+            <Combination Name="DetectAnnulusCenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="DetectAnnulusCenterX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="DetectAnnulusCenterY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="DetectAnnulusInnerRadius" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="DetectAnnulusOuterRadius" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="DetectAnnulusStartAngle" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="DetectAnnulusAngleExtend" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Output Position Correction Info" Style="FIXTURE" Visible="false">
+          <Filters>
+            <Combination Name="Output Fixtured Point" Style="POINT" Visible="false">
+              <Filters>
+                <Filter Name="OutputFixtureInitPointX" ValueType="float" IsForce="false" Visible="false"></Filter>
+                <Filter Name="OutputFixtureInitPointY" ValueType="float" IsForce="false" Visible="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutputFixtureInitAngle" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureInitScaleX" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureInitScaleY" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Combination Name="Output Unfixtured Point" Style="POINT" Visible="false">
+              <Filters>
+                <Filter Name="OutputFixtureRunPointX" ValueType="float" IsForce="false" Visible="false"></Filter>
+                <Filter Name="OutputFixtureRunPointY" ValueType="float" IsForce="false" Visible="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutputFixtureRunAngle" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureRunScaleX" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureRunScaleY" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

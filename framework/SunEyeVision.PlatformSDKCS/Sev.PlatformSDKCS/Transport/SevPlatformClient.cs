@@ -288,10 +288,15 @@ internal sealed class SevPlatformClient : IDisposable
 	/// </summary>
 	internal event Action<uint, string> PlatformOutput;
 
+	/// <summary>待分发的推送帧（读循环只入队，由独立线程处理，见 <see cref="DispatchPushLoopAsync"/>）。</summary>
+	private readonly System.Collections.Concurrent.BlockingCollection<(uint Macro, string Body)> pushQueue =
+		new System.Collections.Concurrent.BlockingCollection<(uint Macro, string Body)>();
+
 	private SevPlatformClient(TcpClient client)
 	{
 		this.client = client;
 		stream = client.GetStream();
+		_ = Task.Run(DispatchPushLoopAsync);
 		_ = Task.Run(ReadLoopAsync);
 	}
 
@@ -924,7 +929,16 @@ internal sealed class SevPlatformClient : IDisposable
 					pendingResponse.TrySetResult(body);
 					continue;
 				}
-				RaisePlatformOutput(macro, body);
+				// 推送交给独立分发线程：读循环必须随时回到收包，否则订阅方在推送处理里
+				// 再发的请求会自己等自己（请求-应答共用一条连接）。
+				try
+				{
+					pushQueue.Add((macro, body));
+				}
+				catch (InvalidOperationException)
+				{
+					// 连接已在关闭，丢弃后续推送。
+				}
 			}
 		}
 		catch (OperationCanceledException)
@@ -957,8 +971,30 @@ internal sealed class SevPlatformClient : IDisposable
 		}
 		catch (Exception ex)
 		{
-			// 订阅方异常不能拖垮读循环，否则后续推送与应答全部停摆。
+			// 订阅方异常不能拖垮分发线程，否则后续推送与应答全部停摆。
 			LogHelper.Error($"平台推送处理抛出异常（宏 {macro}）：{ex.Message}");
+		}
+	}
+
+	/// <summary>
+	/// 推送分发线程：把推送处理移出读循环线程。
+	///
+	/// 读循环同时负责把应答交给等待项，订阅方在推送处理里可能再发请求
+	/// （例如结果回灌时客户端按需读端口定义 3027）。若就地处理，读循环被占住，
+	/// 自己发的请求永远等不到应答（请求-应答共用一条连接），表现为界面所有操作卡死。
+	/// 原厂的 PUB 回调同样在独立线程上触发（<c>ServerMsgCallbackFuncSub</c>），不在收包线程里做业务。
+	/// </summary>
+	private async Task DispatchPushLoopAsync()
+	{
+		try
+		{
+			foreach ((uint macro, string body) in pushQueue.GetConsumingEnumerable(shutdown.Token))
+			{
+				RaisePlatformOutput(macro, body);
+			}
+		}
+		catch (OperationCanceledException)
+		{
 		}
 	}
 
@@ -972,6 +1008,13 @@ internal sealed class SevPlatformClient : IDisposable
 		try
 		{
 			shutdown.Cancel();
+		}
+		catch (ObjectDisposedException)
+		{
+		}
+		try
+		{
+			pushQueue.CompleteAdding();
 		}
 		catch (ObjectDisposedException)
 		{

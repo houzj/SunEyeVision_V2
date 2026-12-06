@@ -163,6 +163,18 @@ internal sealed class SevPlatformClient : IDisposable
 	internal const uint CommandGetProcedureShieldGlobalCtrl = 1037u;
 	internal const uint CommandGetAllProcedureShieldState = 1104u;
 
+	/// <summary>
+	/// 取方案修改标记：<b>原厂 1078</b>（SM_GetSolModifyInfo，`05959_1806a5dd0:72-73` 立即数 0x436，
+	/// 报文 `"%d"` 只带命令码；应答 `OK-&lt;标记&gt;`，客户端 `atoi` 取整数）。
+	/// </summary>
+	internal const uint CommandGetSolModifyInfo = 1078u;
+
+	/// <summary>
+	/// 写方案修改标记：<b>原厂 1080</b>（SM_SetSolModifyFlag，`05962_1806a6c80:52-53` 立即数 0x438，
+	/// 报文 `"%d-%u"` = 命令码、标记）。
+	/// </summary>
+	internal const uint CommandSetSolModifyFlag = 1080u;
+
 	/// <summary>启动连续运行（方案级）：<b>原厂 1007</b>（SM_ContinousRunStart，字节扫描取证，
 	/// 与 1003/1038/1039/1011 等既有取证交叉吻合）。载荷：间隔毫秒（可空=默认周期）。</summary>
 	internal const uint CommandStartContinuousRun = 1007u;
@@ -919,6 +931,39 @@ internal sealed class SevPlatformClient : IDisposable
 		}
 		string value = body.Length > 3 ? body.Substring(3) : "0";
 		return uint.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out shieldFlag);
+	}
+
+	/// <summary>
+	/// 取方案修改标记（原厂 <c>SM_GetSolModifyInfo</c> = 1078，报文 <c>"%d"</c> 无字段，
+	/// 应答 <c>OK-&lt;标记&gt;</c>，客户端 <c>atoi</c> 取整）。
+	/// </summary>
+	internal bool TryGetSolModifyInfo(out uint modified, out int errorCode)
+	{
+		errorCode = 0;
+		modified = 0u;
+		string body = Request(CommandGetSolModifyInfo, null);
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		if (body == null || !body.StartsWith("OK", StringComparison.Ordinal))
+		{
+			return false;
+		}
+		string value = body.Length > 3 ? body.Substring(3) : "0";
+		return uint.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out modified);
+	}
+
+	/// <summary>写方案修改标记（原厂 <c>SM_SetSolModifyFlag</c> = 1080，报文 <c>"%d-%u"</c>）。</summary>
+	internal bool TrySetSolModifyFlag(uint state, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(CommandSetSolModifyFlag, state.ToString(CultureInfo.InvariantCulture));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
 	}
 
 	/// <summary>

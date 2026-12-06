@@ -375,6 +375,25 @@ internal static class Program
 			Log("  1037 读回 3 字节一致");
 		}
 
+		// 1078/1080 方案修改标记（原厂 SM_GetSolModifyInfo 0x436 / SM_SetSolModifyFlag 0x438）：
+		// 服务端参数写入会置脏，客户端经 1078 必须读到 1；写 0 后再读回 0。
+		uint modifyFlag = 0u;
+		code = ServerSDKAPI.IMVS_GetSolModifyInfo(handle, ref modifyFlag);
+		Check("1078 IMVS_GetSolModifyInfo(远端)", code);
+		if (code == 0 && modifyFlag == 0)
+		{
+			Log("FAIL 1078 服务端已写参数，脏标记应为 1");
+			_failures++;
+		}
+		Check("1080 IMVS_SetSolModifyFlag(0)", ServerSDKAPI.IMVS_SetSolModifyFlag(handle, 0u));
+		modifyFlag = 99u;
+		code = ServerSDKAPI.IMVS_GetSolModifyInfo(handle, ref modifyFlag);
+		if (code == 0 && modifyFlag != 0)
+		{
+			Log($"FAIL 1080 清零后 1078 仍返回 {modifyFlag}");
+			_failures++;
+		}
+
 		// 3026 二进制参数写入（两进程形态，T10d）：写 RoiType（box ROI 22 字节）→ 读回逐字节比对。
 		byte[] binaryPayload = new byte[22];
 		binaryPayload[0] = 2;
@@ -488,6 +507,15 @@ internal static class Program
 		else
 		{
 			Log("FAIL 1085 未生成方案文件");
+			_failures++;
+		}
+
+		// 保存成功后服务端脏标记应清零（与客户端 Save→ClearModified 同口径），否则关闭会再提示保存。
+		uint savedModifyFlag = 99u;
+		code = ServerSDKAPI.IMVS_GetSolModifyInfo(handle, ref savedModifyFlag);
+		if (code == 0 && savedModifyFlag != 0)
+		{
+			Log($"FAIL 1085 保存后 1078 仍返回 {savedModifyFlag}");
 			_failures++;
 		}
 

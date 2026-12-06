@@ -1054,6 +1054,27 @@ internal static class SevPlatformHost
 				? "OK-" + allShieldFlag.ToString(CultureInfo.InvariantCulture)
 				: SevPlatformFrameCodec.ComposeError(allShieldCode);
 		}
+		if (command == SevPlatformClient.CommandGetSolModifyInfo)
+		{
+			// 1078 读方案修改标记（原厂 SM_GetSolModifyInfo，0x436，报文 "%d" 无字段；
+			// 客户端 atoi 取应答第二段，05959_1806a5dd0:72-73/151）。应答 "OK-<0|1>"。
+			uint modifyState = 0u;
+			int modifyCode = GetSolutionModifyInfo(ref modifyState);
+			return modifyCode == Ok
+				? "OK-" + modifyState.ToString(CultureInfo.InvariantCulture)
+				: SevPlatformFrameCodec.ComposeError(modifyCode);
+		}
+		if (command == SevPlatformClient.CommandSetSolModifyFlag)
+		{
+			// 1080 写方案修改标记（原厂 SM_SetSolModifyFlag，0x438，报文 "%d-%u"；
+			// 05962_1806a6c80:52-53）。载荷只剩标记本身（命令号已由帧解析剥掉）。
+			if (!uint.TryParse(payload?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint modifyFlag))
+			{
+				return SevPlatformFrameCodec.ComposeError(ParamInvalid);
+			}
+			int setModifyCode = SetSolutionModifyFlag(modifyFlag);
+			return setModifyCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(setModifyCode);
+		}
 		if (command == SevPlatformClient.CommandGetProcedureShieldGlobalCtrl)
 		{
 			// 1037 读流程屏蔽全局控制标记（原厂 SM_GetProcedureShieldGlobalCtrl，0x40d，
@@ -4424,10 +4445,36 @@ internal static class SevPlatformHost
 		return Ok;
 	}
 
-	/// <summary>方案修改标记：本产品由宿主自身跟踪脏标记，这里返回 0（未修改）。</summary>
+	/// <summary>
+	/// 方案修改标记（原厂 <c>IMVS_GetSolModifyInfo</c> / <c>SM_GetSolModifyInfo</c> = 1078）。
+	/// 模式 2 下脏标记在服务端（参数写入、模块增删都发生在那边），必须读远端；
+	/// 否则客户端只看本进程方案对象，改过参数再关闭不会提示保存。
+	/// </summary>
 	internal static int GetSolutionModifyInfo(ref uint modifyFlag)
 	{
-		LogLocalFallback("GetSolutionModifyInfo");
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			try
+			{
+				return remote.TryGetSolModifyInfo(out modifyFlag, out int remoteCode)
+					? Ok
+					: (remoteCode != 0 ? remoteCode : Retryable);
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端读方案修改标记失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryGetSolModify(out uint state))
 		{
@@ -4437,10 +4484,32 @@ internal static class SevPlatformHost
 		return Ok;
 	}
 
-	/// <summary>设置方案修改标记（原厂 IMVS_SetSolModifyFlag）。</summary>
+	/// <summary>设置方案修改标记（原厂 <c>IMVS_SetSolModifyFlag</c> / <c>SM_SetSolModifyFlag</c> = 1080）。</summary>
 	internal static int SetSolutionModifyFlag(uint modifyFlag)
 	{
-		LogLocalFallback("SetSolutionModifyFlag");
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			try
+			{
+				return remote.TrySetSolModifyFlag(modifyFlag, out int remoteCode)
+					? Ok
+					: (remoteCode != 0 ? remoteCode : Retryable);
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端写方案修改标记失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.SetSolModify(modifyFlag) ? Ok : ParamNotExist;
 	}

@@ -1886,15 +1886,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetSolModifyInfo(IntPtr handle, ref uint nSolModify)
 	{
-		// 原厂由服务端在改动时置位；本产品由内核在参数写入/模块增删时置位、保存与加载时清零。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		uint state;
-		if (backend.TryGetSolModify(out state))
-		{
-			nSolModify = state;
-			return SevPlatformHost.Ok;
-		}
-		return SevPlatformHost.Retryable;
+		// 脏标记在方案对象上；模式 2 时由服务端持有，经原厂 1078 读远端。
+		return SevPlatformHost.GetSolutionModifyInfo(ref nSolModify);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1913,13 +1906,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetSolModifyFlag(IntPtr handle, uint nModifyFlag)
 	{
-		// 原厂由服务端记录方案脏标记；本产品写内核方案对象（与 IMVS_GetSolModifyInfo 同一来源）。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		if (backend.SetSolModify(nModifyFlag))
-		{
-			return SevPlatformHost.Ok;
-		}
-		return SevPlatformHost.Retryable;
+		// 同 IMVS_GetSolModifyInfo：模式 2 时脏标记由服务端持有，经原厂 1080 写远端。
+		return SevPlatformHost.SetSolutionModifyFlag(nModifyFlag);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

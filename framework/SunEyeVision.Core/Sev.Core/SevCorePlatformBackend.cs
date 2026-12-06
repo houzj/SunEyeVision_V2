@@ -2401,6 +2401,9 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			throw;
 		}
 		SevPlatformHostBackend.NotifySolutionSaveEnd(path, 0u);
+		// 与客户端 Save 成功后的口径一致（SevSolution.Export → ClearModified）、也与加载后一致：
+		// 落盘成功即视为无修改。不清的话 1078 读到的仍是 1，关闭方案会再提示保存。
+		SevSolution.ClearModified();
 		return true;
 	}
 

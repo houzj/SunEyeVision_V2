@@ -191,6 +191,7 @@ Select-String -Path docs/07-工具逆向/decompiled/Lang/zh-cn.xaml -Pattern 'Ta
 | **同一 id 出现在多份 Schema 就按 `Single` 取** | 已知两处同源缺陷：`CandidateInputValidation:41-42`（编辑期校验）与 `DocumentSession.ReferenceSelections:38-42`（打开绑定/订阅时的来源查询），都用 `Single` 跨「执行 + 设置 + 显示」三份 Schema 解析端口，而执行契约**故意**把参数以可选副本写进去（`ManifestCompiler.ExecutionSchema:207-214`）。表现分别是“任何参数写入都抛 `Sequence contains more than one matching element`（点不动/红框）”和“点绑定就报‘目标字段缺失或正式声明身份不唯一’” | 多份声明是设计不是脏数据。按**最具体的声明**取：设置契约（参数行实际编辑的那份）→ 显示契约 → 执行契约（输入端口）；禁用 `Single` 做跨 Schema 解析。凡新增“按字段 id 找端口”的调用点，都按这条写 |
 | **公式对但链路错**（2026-11-30 ROI） | 逐行抄对了 `CircleCaliperROI.cs:248-261` 的归一化公式，落库值实测与鼠标落点完全一致，就判定"绘制已同构"；实际漏了数据源分组、清除规则、显示值域三处，界面位置尺寸全错 | 公式只覆盖七段里的第 5 段。**先做题干链路表（5.6 七段），再抄公式**；落库正确不等于界面正确，必须另取"回读换算"证据 |
 | **把原厂的可变列表操作塞进单对象提案** | 原厂绘制完成是「先 `ROIList.Add`，再 `ClearOldROI` 删旧」，一次手势改多项；我把它塞进 `RoiDocumentStore.TryApply` 的 `Create` 分支，实机立刻抛 `单对象提案必须回传一个受影响对象`（`NativeRoiSession.cs:535`） | 遇到"原厂一次改多项、我方契约只接受单对象"时，**先改契约语义（放宽校验并明确 `Affected` 含义），再实施**；不要在文档库层私自删行绕过校验 |
+| **迁了状态字段却漏了置位点** | `VmIO.isNull` 与 `GetValueCount` 的短路判断逐行迁了过来，但**原厂在结果回调写入端口后置 `isNull=false`**（`VmSolution.cs:4278`）这一步没迁。结果所有端口「值个数」恒 0，表现为「先运行、后选中节点」时结果表与图形空白，而「选中后运行」正常（后者走订阅事件不查计数）。判断耗时三轮加日志才定位 | 迁移**带默认值的状态字段**时，必须同时找出它的**全部置位点**（`grep "<字段> ="` 覆盖全程序集，不止定义处），逐个确认是否落地；只迁定义 + 读取分支 = 状态永远停在默认值。同类高危字段：`isNull`/`needRebuild`/`isDirty` 一类布尔开关 |
 
 ## 8 交付物格式
 

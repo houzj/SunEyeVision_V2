@@ -1,0 +1,103 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  标定引导（原厂 VM.CalibGuide.dll，myLibs\VM.CalibGuide.dll，17 类 + 4 Converter + 6 BAML + 17 PNG / 240 KB）。
+    来源：ilspycmd 反编译自上述程序集，逐类迁移，未改行为。
+    命名中立化：命名空间 VM.CalibGuide.* → SunEyeVision.CalibGuide.*；VM.* → SunEyeVision.*；
+    VmSolution/VmModule/VmProcedure/VmIO → Sev*；HikMessageBox → SevMessageBox。
+    资源引用改名：/VM.CalibGuide;component/ → /SunEyeVision.CalibGuide;component/；
+    /Apps.Style;component/ → /SunEyeVision.Style;component/；
+    /Apps.XmlUI;component/ → /SunEyeVision.XmlUi;component/。
+    行为库适配：System.Windows.Interactivity → Microsoft.Xaml.Behaviors；
+    Microsoft.Expression.Interactions → Microsoft.Xaml.Behaviors（与本产品其他已迁 XAML 同口径）。
+
+  算法归属（取证结论，不在此工程）：
+    本程序集只做向导编排——TypeSelectWindow 选择静态/动态/映射后加载
+    CalibGuideSample\{static,dynamic,reflect}.prc 预置流程模板，GuidePage 四步引导
+    配置通信/图像源/标定方法并执行。AssemblyRef 无任何 MVD 算法 SDK。
+    标定算法在 Calibration 工具包（IMVSCalibBoardCalibModu / IMVSNImageCalibModu /
+    IMVSMapCalibModu，原厂对应 MVDCalibBoardCalibCpp / MVDNImageCalibV2Cpp / MVDMapCalibCpp），
+    按项目原则以 HALCON 对标实现，属工具线范围。
+
+  接线：菜单「标定引导」→ TitleMenueItemData.CreateCalibGuide → new TypeSelectWindow().ShowDialog()；
+       流程画布 DiagramArea 经 CalibHelper.GetGuidePageControl() 反射取实现 IGuidePage 的页面。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>Library</OutputType>
+    <AssemblyName>SunEyeVision.CalibGuide</AssemblyName>
+    <RootNamespace>SunEyeVision.CalibGuide</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 原件 BAML 资源名为小写路径，保持 LogicalName 一致。 -->
+    <Page Remove="CalibrationMethod.xaml" />
+    <Page Remove="CommunicationConfiguration.xaml" />
+    <Page Remove="GuidePage.xaml" />
+    <Page Remove="ImageSource.xaml" />
+    <Page Remove="ResultsView.xaml" />
+    <Page Remove="TypeSelectWindow.xaml" />
+    <Page Include="CalibrationMethod.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="calibrationmethod.xaml" />
+    <Page Include="CommunicationConfiguration.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="communicationconfiguration.xaml" />
+    <Page Include="GuidePage.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="guidepage.xaml" />
+    <Page Include="ImageSource.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imagesource.xaml" />
+    <Page Include="ResultsView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="resultsview.xaml" />
+    <Page Include="TypeSelectWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="typeselectwindow.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 图标资源：名称与 XAML 里的 pack URI 大小写一致（原厂 DLL 内为小写 n，反编译 XAML 为 N，
+         这里统一取 XAML 口径，避免运行时资源查找大小写失配）。 -->
+    <Resource Remove="Resources\*.png" />
+    <Resource Include="Resources\add_click.png" LogicalName="Resources/add_click.png" />
+    <Resource Include="Resources\add_normal.png" LogicalName="Resources/add_normal.png" />
+    <Resource Include="Resources\btn_动态标定_disable.png" LogicalName="Resources/btn_动态标定_disable.png" />
+    <Resource Include="Resources\btn_动态标定_normal.png" LogicalName="Resources/btn_动态标定_normal.png" />
+    <Resource Include="Resources\btn_映射标定_disable.png" LogicalName="Resources/btn_映射标定_disable.png" />
+    <Resource Include="Resources\btn_映射标定_normal.png" LogicalName="Resources/btn_映射标定_normal.png" />
+    <Resource Include="Resources\btn_静态标定_disable.png" LogicalName="Resources/btn_静态标定_disable.png" />
+    <Resource Include="Resources\btn_静态标定_normal.png" LogicalName="Resources/btn_静态标定_normal.png" />
+    <Resource Include="Resources\fold.png" LogicalName="Resources/fold.png" />
+    <Resource Include="Resources\ic_btn_切换_click.png" LogicalName="Resources/ic_btn_切换_click.png" />
+    <Resource Include="Resources\ic_btn_切换_disable.png" LogicalName="Resources/ic_btn_切换_disable.png" />
+    <Resource Include="Resources\ic_btn_切换_normal.png" LogicalName="Resources/ic_btn_切换_normal.png" />
+    <Resource Include="Resources\ic_toolbar_N图标定_normal.png" LogicalName="Resources/ic_toolbar_N图标定_normal.png" />
+    <Resource Include="Resources\ic_toolbar_映射标定_normal.png" LogicalName="Resources/ic_toolbar_映射标定_normal.png" />
+    <Resource Include="Resources\toolbar_popovers_ic_N点标定.png" LogicalName="Resources/toolbar_popovers_ic_N点标定.png" />
+    <Resource Include="Resources\toolbar_popovers_ic_图像源.png" LogicalName="Resources/toolbar_popovers_ic_图像源.png" />
+    <Resource Include="Resources\toolbar_popovers_ic_棋盘格标定.png" LogicalName="Resources/toolbar_popovers_ic_棋盘格标定.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 原厂 Applications\CalibGuideSample\{static,dynamic,reflect}[_en].prc（6 个预置流程模板）。
+         TypeSelectWindow 按 Environment.CurrentDirectory + "\CalibGuideSample\" 加载，与原件同路径；
+         模板内模块名（IMVSCalibBoardCalibModu / IMVSNImageCalibModu / IMVSMapCalibModu / IMVSProcessControl）
+         是原厂数据契约，保持原文。 -->
+    <None Include="CalibGuideSample\*.prc" CopyToOutputDirectory="PreserveNewest" Link="CalibGuideSample\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+    <PackageReference Include="Mvvm" Version="1.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Util/SunEyeVision.Util.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.Wpf/SunEyeVision.Controls.Wpf.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.PcUi.App/SunEyeVision.PcUi.App.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.ColorTheme/SunEyeVision.ColorTheme.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.XmlUi/SunEyeVision.XmlUi.csproj" />
+  </ItemGroup>
+</Project>

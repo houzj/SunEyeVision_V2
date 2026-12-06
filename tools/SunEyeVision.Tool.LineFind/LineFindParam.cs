@@ -10,8 +10,7 @@ namespace SunEyeVision.Tool.LineFind;
 /// 原件构造时建立 <c>new LineFindRoiManager(this, "RoiType", "LineCaliper")</c>
 /// （LineFindParam.cs:517）与图像输入项；其余 24 项参数由包内 LineFindAlgorithm.xml 提供默认值，
 /// 代码统一从 <c>Params</c> 读取，不再重复声明一套默认值。
-/// 「Full」是本方创建钩子需要的整幅图默认 ROI：原厂由原生模块在创建时建 ROI，
-/// 本框架的 <c>RoiManager.SetDrawRoi()</c> 只在允许 IMAGE 时写整幅图（RoiManager.cs:78）。
+/// 原厂无 "Full"：创建时的默认直线卡尺 ROI 由 <c>RoiManager.SetDefaultRoi()</c> 写（创建钩子里调用）。
 /// </summary>
 public class LineFindParam : CModuleParamBase
 {
@@ -23,7 +22,7 @@ public class LineFindParam : CModuleParamBase
 	public LineFindParam(uint moduleId)
 		: base(moduleId)
 	{
-		RoiManager = new RoiManager(this, "RoiType", "Full LineCaliper");
+		RoiManager = new RoiManager(this, "RoiType", "LineCaliper");
 	}
 
 	/// <summary>

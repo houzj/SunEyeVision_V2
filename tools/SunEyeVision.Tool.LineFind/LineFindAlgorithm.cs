@@ -146,14 +146,21 @@ internal static class LineFindAlgorithm
 		}
 	}
 
-	/// <summary>ROI 的归一化线卡尺转成像素坐标，并按卡尺数量排布卡尺框。</summary>
-	public static List<CaliperBox> BuildCaliperBoxes(RoiLineCaliper roi, int imageWidth, int imageHeight, int rayNum)
+	/// <summary>
+	/// ROI 的归一化线卡尺转成像素坐标，并按卡尺数量排布卡尺框。
+	/// 卡尺框沿基线宽度取「Projection Width」（原厂参数 RegionWidth，默认 5），
+	/// 与测量矩形使用同一宽度口径（LineFindAlgorithmTab.xml:206-216）。
+	/// 位置口径按原厂算法输出：ROI 全长等分 N 段，卡尺中心落在每段中点 (i+0.5)/N，
+	/// 实测 MVDLineFind.Net 默认全区 ROI（1280×960，RayNum=20）输出中心
+	/// X=32,96,…,1248（= (i+0.5)×64），Y=480，宽 5、高 960、角度 0。
+	/// </summary>
+	public static List<CaliperBox> BuildCaliperBoxes(RoiLineCaliper roi, int imageWidth, int imageHeight,
+		int rayNum, double projectionWidth)
 	{
 		double startX = roi.fStartX * imageWidth;
 		double startY = roi.fStartY * imageHeight;
 		double endX = roi.fEndX * imageWidth;
 		double endY = roi.fEndY * imageHeight;
-		double boxWidth = roi.fWidth * imageWidth;
 		double boxHeight = roi.fHeight * imageHeight;
 
 		double dx = endX - startX;
@@ -163,9 +170,9 @@ internal static class LineFindAlgorithm
 		{
 			throw new InvalidOperationException("直线卡尺的起点与终点重合，无法排布卡尺。");
 		}
-		if (!(boxWidth > 0) || !(boxHeight > 0))
+		if (!(boxHeight > 0))
 		{
-			throw new InvalidOperationException("直线卡尺的卡尺宽/高无效，无法排布卡尺。");
+			throw new InvalidOperationException("直线卡尺的卡尺高无效，无法排布卡尺。");
 		}
 		if (rayNum < 2)
 		{
@@ -174,10 +181,10 @@ internal static class LineFindAlgorithm
 
 		double angleDegrees = Math.Atan2(dy, dx) * 180d / Math.PI;
 		var boxes = new List<CaliperBox>(rayNum);
-		for (int index = 1; index <= rayNum; index++)
+		for (int index = 0; index < rayNum; index++)
 		{
-			double ratio = (double)index / (rayNum + 1);
-			boxes.Add(new CaliperBox(startX + dx * ratio, startY + dy * ratio, boxWidth, boxHeight, angleDegrees));
+			double ratio = (index + 0.5) / rayNum;
+			boxes.Add(new CaliperBox(startX + dx * ratio, startY + dy * ratio, projectionWidth, boxHeight, angleDegrees));
 		}
 		return boxes;
 	}
@@ -201,7 +208,8 @@ internal static class LineFindAlgorithm
 
 	public static LineFindOutcome Run(ImageData image, RoiLineCaliper roi, LineFindOptions options)
 	{
-		List<CaliperBox> boxes = BuildCaliperBoxes(roi, image.Width, image.Height, options.RayNum);
+		List<CaliperBox> boxes = BuildCaliperBoxes(roi, image.Width, image.Height, options.RayNum,
+			Math.Max(1, options.RegionWidth));
 		using HObject himage = ToHImage(image);
 		var edges = MeasureEdges(himage, boxes, options, image.Width, image.Height);
 		if (edges.Count < 2)
@@ -211,6 +219,7 @@ internal static class LineFindAlgorithm
 		}
 
 		FitResult fit = FitWithRejection(edges, options, out List<int> kept);
+		fit = ExtendToRoiExtent(fit, roi, image.Width, image.Height);
 		var outcome = new LineFindOutcome
 		{
 			StartX = fit.StartX,
@@ -478,6 +487,80 @@ internal static class LineFindAlgorithm
 				distance.Dispose();
 			}
 		}
+	}
+
+	/// <summary>
+	/// 把拟合出的直线延伸到 ROI 全长：原厂算法输出的直线起终点是 ROI 起终点在拟合直线上的截点，
+	/// 不是首末边缘点。实测 MVDLineFind.Net 默认全区 ROI（1280×960）输出直线
+	/// 起点 X=0、终点 X=1279，而首末边缘点并不在图像边缘。
+	/// 截点取「过 ROI 端点、垂直于 ROI 走向的平面」与拟合直线的交点；全屏 ROI 的右/下边界
+	/// 归一化到 1.0 即像素 W/H，原厂输出落在像素范围 [0,W-1]×[0,H-1]（终点 1279=W-1），
+	/// 因此再把截点沿途裁剪到像素边界，直线走向不变。
+	/// </summary>
+	private static FitResult ExtendToRoiExtent(FitResult fit, RoiLineCaliper roi, int imageWidth, int imageHeight)
+	{
+		double roiStartX = roi.fStartX * imageWidth;
+		double roiStartY = roi.fStartY * imageHeight;
+		double roiEndX = roi.fEndX * imageWidth;
+		double roiEndY = roi.fEndY * imageHeight;
+		double roiDx = roiEndX - roiStartX;
+		double roiDy = roiEndY - roiStartY;
+		double roiLength = Math.Sqrt(roiDx * roiDx + roiDy * roiDy);
+		double fitDx = fit.EndX - fit.StartX;
+		double fitDy = fit.EndY - fit.StartY;
+		double fitLength = Math.Sqrt(fitDx * fitDx + fitDy * fitDy);
+		if (!(roiLength > 0) || !(fitLength > 0))
+		{
+			return fit;
+		}
+		double dirX = roiDx / roiLength;
+		double dirY = roiDy / roiLength;
+		double fitDirX = fitDx / fitLength;
+		double fitDirY = fitDy / fitLength;
+		double denominator = fitDirX * dirX + fitDirY * dirY;
+		if (Math.Abs(denominator) < 1e-6)
+		{
+			// 拟合直线与 ROI 走向垂直：无法用 ROI 端点截取，保持拟合得到的线段。
+			return fit;
+		}
+		double startT = ((roiStartX - fit.StartX) * dirX + (roiStartY - fit.StartY) * dirY) / denominator;
+		double endT = ((roiEndX - fit.StartX) * dirX + (roiEndY - fit.StartY) * dirY) / denominator;
+		double lowT = double.NegativeInfinity;
+		double highT = double.PositiveInfinity;
+		if (!ClipToPixelRange(fit.StartX, fitDirX, imageWidth - 1, ref lowT, ref highT)
+			|| !ClipToPixelRange(fit.StartY, fitDirY, imageHeight - 1, ref lowT, ref highT))
+		{
+			throw new InvalidOperationException("拟合直线不在图像像素范围内，无法给出端点。");
+		}
+		startT = Math.Min(Math.Max(startT, lowT), highT);
+		endT = Math.Min(Math.Max(endT, lowT), highT);
+		return new FitResult(
+			fit.StartX + fitDirX * startT,
+			fit.StartY + fitDirY * startT,
+			fit.StartX + fitDirX * endT,
+			fit.StartY + fitDirY * endT,
+			fit.AngleDegrees,
+			fit.Error);
+	}
+
+	/// <summary>把直线参数 t 的可行范围收紧到某一轴的像素区间 [0, max]（方向分量为 0 时只检查原点）。</summary>
+	private static bool ClipToPixelRange(double origin, double direction, double max, ref double low, ref double high)
+	{
+		if (Math.Abs(direction) < 1e-9)
+		{
+			return origin >= 0 && origin <= max;
+		}
+		double first = (0 - origin) / direction;
+		double second = (max - origin) / direction;
+		if (first > second)
+		{
+			double temp = first;
+			first = second;
+			second = temp;
+		}
+		low = Math.Max(low, first);
+		high = Math.Min(high, second);
+		return low <= high;
 	}
 
 	private static string LineAlgorithm(int initType, int fitFun)

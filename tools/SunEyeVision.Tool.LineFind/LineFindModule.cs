@@ -23,7 +23,7 @@ public class LineFindModule : SevModule
 	}
 
 	/// <summary>
-	/// 创建后钩子：新节点写 ROI 默认（整幅图）与空屏蔽区；重开方案保持用户已保存的值。
+	/// 创建后钩子：新节点写直线查找默认 ROI 与空屏蔽区；重开方案保持用户已保存的值。
 	/// 原厂由原生模块在创建时建立 ROI，本框架由工具在创建后补。
 	/// </summary>
 	protected override void OnModuleCreated()
@@ -31,7 +31,9 @@ public class LineFindModule : SevModule
 		LineFindParam toolParam = new LineFindParam(ID);
 		if (!HasBinaryParam(toolParam.RoiManager.RoiName))
 		{
-			toolParam.RoiManager.SetDrawRoi();
+			// 实机默认界面是居中线卡尺、「形状」选中直线卡尺；本方创建后用 SetDefaultRoi() 写该可见默认值。
+			// 原生 ResetDefaultRoi 的全屏 ROI 语义与 UI 默认值的对应关系待原生服务链继续取证（验收 §17/§19）。
+			toolParam.RoiManager.SetDefaultRoi();
 		}
 		if (!HasBinaryParam("ExternRoiType"))
 		{
@@ -44,19 +46,69 @@ public class LineFindModule : SevModule
 	{
 		EnsureUnsupportedInputsAbsent();
 
-		ImageData image = Inputs["InputImage"]?.Children["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
-		if (image?.ImageBuffer == null || image.Width <= 0 || image.Height <= 0)
-		{
-			throw new InvalidOperationException("直线查找未取到输入图像（InputImage.InImage）。");
-		}
-
+		ImageData image = ReadInputImage();
 		RoiLineCaliper roi = ReadCaliperRoi(image.Width, image.Height);
 		LineFindOptions options = ReadOptions();
+		// 原厂 ProcessAlg 在 LineCaliper 分支用 ROI 展开的卡尺数量覆盖参数 RayNum
+		// （IMVSLineFindModu.dll:0x18001ebe0，SetParam("RayNum") 的取值来自 param_1+0x50 的 ROI 集合计数）；
+		// 单 ROI 时该计数即 ROI 的卡尺数 nNum。全屏 ROI 的 nNum=0，保留参数默认值 20。
+		if (roi.nNum >= 2)
+		{
+			options.RayNum = roi.nNum;
+		}
 		long started = Stopwatch.GetTimestamp();
 		LineFindOutcome outcome = LineFindAlgorithm.Run(image, roi, options);
 		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, runTime);
+	}
+
+	/// <summary>
+	/// 读输入图像：直连时端口值是 <see cref="ImageData"/>；模块结果回写后平台按原厂口径把
+	/// image 端口承载为 chunk（SevIO.SetValueFromServer 的 ImageType 分支，
+	/// framework/SunEyeVision.Core/Sev.Core/SevIO.cs:1322-1324），需要按同组
+	/// InImageWidth/InImageHeight/InImagePixelFormat 还原（同
+	/// framework/SunEyeVision.Core/Sev.Core/SevModule.cs:1203-1210 的点云图像读取口径）。
+	/// </summary>
+	private ImageData ReadInputImage()
+	{
+		SevIO port = Inputs["InputImage"];
+		SevIO leaf = port?.Children["InImage"];
+		object raw = leaf?.GetValue(ExecuteCount, 0);
+		if (raw is ImageData direct && direct.ImageBuffer != null && direct.Width > 0 && direct.Height > 0)
+		{
+			return direct;
+		}
+		if (raw is ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data chunk)
+		{
+			byte[] buffer = chunk.GetData();
+			int width = ReadLeafInt("InputImage", "InImageWidth");
+			int height = ReadLeafInt("InputImage", "InImageHeight");
+			int pixelFormat = ReadLeafInt("InputImage", "InImagePixelFormat");
+			if (buffer == null || buffer.Length == 0 || width <= 0 || height <= 0)
+			{
+				throw new InvalidOperationException(
+					$"直线查找未取到输入图像（InputImage.InImage）：chunk 缓冲={(buffer == null ? "null" : buffer.Length + " 字节")}，" +
+					$"尺寸={width}x{height}，像素格式={pixelFormat}");
+			}
+			return new ImageData
+			{
+				ImageBuffer = buffer,
+				Size = buffer.Length,
+				Width = width,
+				Height = height,
+				PixelFormat = ImageData.GetPixelFormatByProtocol((uint)pixelFormat),
+				DetailedPixelFormat = (uint)pixelFormat
+			};
+		}
+		throw new InvalidOperationException(
+			$"直线查找未取到输入图像（InputImage.InImage）：值={(raw == null ? "null" : raw.GetType().Name)}");
+	}
+
+	private int ReadLeafInt(string portName, string leafName)
+	{
+		object value = Inputs[portName]?.Children[leafName]?.GetValue(ExecuteCount, 0);
+		return value == null ? 0 : Convert.ToInt32(value, CultureInfo.InvariantCulture);
 	}
 
 	/// <summary>原厂支持但本轮未迁移的输入：连接即报错，避免产出看似正常的结果。</summary>
@@ -84,8 +136,12 @@ public class LineFindModule : SevModule
 	}
 
 	/// <summary>
-	/// 生效 ROI：输入端口（继承）优先，其次参数页绘制的直线卡尺。
-	/// 原厂该工具的 ROI 形状只有 LineCaliper（LineFindParam.cs:517）。
+	/// 生效 ROI：输入端口（继承）优先，其次参数页绘制值。
+	/// 无 ROI / 全屏 ROI 是原厂默认检测区域：原厂原生 <c>ResetDefaultRoi</c> 写入
+	/// type=1（全屏）、中心 0.5/0.5、宽高 1/1、角度 0（IMVSLineFindModu.dll:0x180014ef0），
+	/// 平台空 ROI 序列化同样写 <c>[1][0]</c>（Apps.XmlParser.ParamTab/ROISelecter.cs:2649-2661）。
+	/// 全屏时按这个全图矩形换算直线卡尺（框架交付原厂数据，算法侧自行转类型）。
+	/// 用户绘制后为 LineCaliper（LineFindParam.cs:517）。
 	/// </summary>
 	private RoiLineCaliper ReadCaliperRoi(int imageWidth, int imageHeight)
 	{
@@ -104,11 +160,11 @@ public class LineFindModule : SevModule
 
 		if (!TryGetBinaryParam("RoiType", out byte[] data) || data == null || data.Length < 2)
 		{
-			throw new InvalidOperationException("直线查找未取到 ROI（RoiType）：请在参数页绘制直线卡尺。");
+			return FullImageCaliper(imageWidth, imageHeight);
 		}
 		if (data[0] == (byte)RoiType.ROI_TYPE_IMAGE)
 		{
-			throw new InvalidOperationException("检测区域是全幅图：原厂该工具没有整图模式，请先绘制直线卡尺。");
+			return FullImageCaliper(imageWidth, imageHeight);
 		}
 		if (data[0] != (byte)RoiType.ROI_TYPE_LINECALIPER
 			|| data.Length < Marshal.SizeOf(typeof(RoiLineCaliper)))
@@ -118,9 +174,15 @@ public class LineFindModule : SevModule
 		return ToStructure<RoiLineCaliper>(data);
 	}
 
+	/// <summary>全屏 ROI（中心 0.5/0.5、宽高 1/1、角度 0，原厂 ResetDefaultRoi）→ 直线卡尺。</summary>
+	private static RoiLineCaliper FullImageCaliper(int imageWidth, int imageHeight)
+	{
+		return LineFromInheritedBox(imageWidth / 2d, imageHeight / 2d, imageWidth, imageHeight, 0d, imageWidth, imageHeight);
+	}
+
 	/// <summary>
-	/// 继承矩形转直线卡尺：长轴方向为直线走向，长边为测量长度，短边为搜索长度，
-	/// 卡尺宽度取相邻卡尺间距的一半（不沿用圆卡尺的弧长公式）。
+	/// 矩形检测区域转直线卡尺：长轴方向为直线走向（基线），长边为测量长度，短边为搜索长度。
+	/// 卡尺沿基线的宽度由参数「Projection Width」(RegionWidth) 决定，不写进 ROI 的 fWidth。
 	/// </summary>
 	private static RoiLineCaliper LineFromInheritedBox(double centerX, double centerY, double width, double height,
 		double angleDegrees, int imageWidth, int imageHeight)
@@ -132,7 +194,6 @@ public class LineFindModule : SevModule
 		double radians = lineAngle * Math.PI / 180d;
 		double dx = Math.Cos(radians);
 		double dy = Math.Sin(radians);
-		double boxWidth = Math.Max(2d, length / 4d);
 		return new RoiLineCaliper
 		{
 			bRoiType = (byte)RoiType.ROI_TYPE_LINECALIPER,
@@ -140,7 +201,7 @@ public class LineFindModule : SevModule
 			fStartY = (float)((centerY - dy * length / 2d) / imageHeight),
 			fEndX = (float)((centerX + dx * length / 2d) / imageWidth),
 			fEndY = (float)((centerY + dy * length / 2d) / imageHeight),
-			fWidth = (float)(boxWidth / imageWidth),
+			fWidth = 0f,
 			fHeight = (float)(search / imageHeight),
 			fAngle = (float)lineAngle,
 			nNum = 0
@@ -181,9 +242,10 @@ public class LineFindModule : SevModule
 	private void PublishResult(LineFindOutcome outcome, double runTime)
 	{
 		PublishOutputValue(Outputs["ModuRunTime"], new object[] { runTime });
-		// 原厂 LineFindResult.ModuStatus 由原生模块赋值，静态证据未给出 0/1 的方向；
-		// 这里按 0=通过、1=判据不通过 发布，使 FitPoints/Angle/FitError/LineAngle 四项判据在结果图上可见。
-		PublishOutputValue(Outputs["ModuStatus"], new object[] { outcome.Passed ? 0 : 1 });
+		// 原厂 ModuStatus 由原生模块按算法结果状态写入：CIMVSLineFindModu::ProcessAlg
+		// 末尾 `*(uint*)local_e8 = (result->GetStatus() != 0)`（IMVSLineFindModu.dll:0x18001ebe0），
+		// 算法接口 GetStatus 文档为「0:查找失败；1:查找成功」（MVDLineFindCpp.h:ILineFindResult::GetStatus）。
+		PublishOutputValue(Outputs["ModuStatus"], new object[] { outcome.Passed ? 1 : 0 });
 
 		SevIO line = Outputs["OutputLine"];
 		PublishOutputValue(line.Children["LineStartPoint"].Children["LineStartPointX"], new object[] { outcome.StartX });

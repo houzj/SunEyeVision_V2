@@ -77,34 +77,106 @@ public class RoiManager
 	{
 		if (RoiTypeAllowed.Contains(RoiType.ROI_TYPE_IMAGE))
 		{
-			RoiBox structure = new RoiBox
-			{
-				bRoiType = 1,
-				fCenterX = 0.5f,
-				fCenterY = 0.5f,
-				fWidth = 1f,
-				fHeight = 1f,
-				fAngle = 0f
-			};
-			IntPtr intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(structure));
-			if (IntPtr.Zero == intPtr)
-			{
-				throw new SevCoreException(-536870910);
-			}
+			WriteFullImageRoi();
+			return;
+		}
+		throw new SevCoreException(-536869612);
+	}
+
+	/// <summary>
+	/// 写本方创建后钩子的默认 ROI。
+	/// 默认值由工具允许的 ROI 类型决定：
+	/// 允许整幅图（roiType 含 "Full"）→ 全屏头 [1][0]，参数页显示为「全屏」选中；
+	/// 直线卡尺（roiType 含 "LineCaliper" 且不含 "Full"）→ 一条真实的直线卡尺条目，
+	/// 参数页显示默认卡尺并选中「直线卡尺」。
+	/// 注意：参数页选择器遇到全屏头 [1][0] 直接返回、不生成任何 ROI 条目
+	/// （ROISelecter.cs:2373-2375），工具没有可见的「全屏」按钮时界面就什么都不显示，
+	/// 所以卡尺类工具不能写 [1][0]。
+	/// 原生 <c>ResetDefaultRoi</c> 已取证为全屏 ROI（IMVSLineFindModu.dll:0x180014ef0）；
+	/// 本方 UI 默认线卡尺与该底层语义的对应关系仍待原生服务链补证。
+	/// </summary>
+	public void SetDefaultRoi()
+	{
+		if (RoiTypeAllowed.Contains(RoiType.ROI_TYPE_IMAGE))
+		{
+			WriteFullImageRoi();
+			return;
+		}
+		if (RoiTypeAllowed.Contains(RoiType.ROI_TYPE_LINECALIPER))
+		{
+			WriteDefaultLineCaliperRoi();
+			return;
+		}
+		throw new InvalidOperationException(
+			$"RoiManager.SetDefaultRoi 不支持该工具的 ROI 类型集合（RoiName={RoiName}），无法给出默认 ROI。");
+	}
+
+	/// <summary>
+	/// 默认直线卡尺条目（字节 [5][版本][RoiLineCaliper 32 字节]）。
+	/// 几何取原厂实机「ROI参数」面板的默认值（新建直线查找未做任何操作，图像 1280×960）：
+	/// 起点X 293.36、起点Y 258.85、终点X 832.96、终点Y 258.85、卡尺数量 20、卡尺高 77.09、卡尺宽 5.00。
+	/// 这里按该图像尺寸换成归一化值存储（参数页显示时再乘当前图像宽高还原）。
+	/// </summary>
+	private void WriteDefaultLineCaliperRoi()
+	{
+		RoiLineCaliper structure = default;
+		structure.bRoiType = (byte)RoiType.ROI_TYPE_LINECALIPER;
+		structure.fStartX = 0.2291875f;
+		structure.fStartY = 0.2696354f;
+		structure.fEndX = 0.65075f;
+		structure.fEndY = 0.2696354f;
+		structure.fWidth = 0.00390625f;
+		structure.fHeight = 0.08030208f;
+		structure.fAngle = 0f;
+		structure.nNum = 20;
+		int size = Marshal.SizeOf(structure);
+		IntPtr intPtr = Marshal.AllocHGlobal(size);
+		if (IntPtr.Zero == intPtr)
+		{
+			throw new SevCoreException(-536870910);
+		}
+		try
+		{
 			Marshal.StructureToPtr(structure, intPtr, fDeleteOld: true);
-			int num = RefModuParams.SetBinaryData(RoiName, intPtr, 2u);
-			if (IntPtr.Zero != intPtr)
-			{
-				Marshal.FreeHGlobal(intPtr);
-				intPtr = IntPtr.Zero;
-			}
+			int num = RefModuParams.SetBinaryData(RoiName, intPtr, (uint)size);
 			if (num != 0)
 			{
 				throw new SevCoreException(num);
 			}
-			return;
 		}
-		throw new SevCoreException(-536869612);
+		finally
+		{
+			Marshal.FreeHGlobal(intPtr);
+		}
+	}
+
+	private void WriteFullImageRoi()
+	{
+		RoiBox structure = new RoiBox
+		{
+			bRoiType = 1,
+			fCenterX = 0.5f,
+			fCenterY = 0.5f,
+			fWidth = 1f,
+			fHeight = 1f,
+			fAngle = 0f
+		};
+		IntPtr intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(structure));
+		if (IntPtr.Zero == intPtr)
+		{
+			throw new SevCoreException(-536870910);
+		}
+		Marshal.StructureToPtr(structure, intPtr, fDeleteOld: true);
+		int num = RefModuParams.SetBinaryData(RoiName, intPtr, 2u);
+		if (IntPtr.Zero != intPtr)
+		{
+			Marshal.FreeHGlobal(intPtr);
+			intPtr = IntPtr.Zero;
+		}
+		if (num != 0)
+		{
+			throw new SevCoreException(num);
+		}
 	}
 
 	/// <summary>

@@ -320,11 +320,11 @@ Input 4 组 + Output 14 组端口、13 个显示对象、3 页签参数页；参
 <h2>15 S4/S5 实施记录与验证</h2>
 <table>
 <tr><th>项</th><th>落点</th><th>验证</th></tr>
-<tr><td>参数对象</td><td><code>LineFindParam.cs</code>：<code>RoiManager("RoiType", "Full LineCaliper")</code> + <code>EnsureEmptyExternRoi</code></td><td>与 <code>ContourMatchParam</code>/<code>ImageBinarizationParam</code> 同构；构建通过</td></tr>
+<tr><td>参数对象</td><td><code>LineFindParam.cs</code>：<code>RoiManager("RoiType", "LineCaliper")</code> + <code>EnsureEmptyExternRoi</code>；创建后默认 ROI 由 <code>RoiManager.SetDefaultRoi()</code> 写（见 §19）</td><td>与原厂 <code>LineFindParam.cs:517</code> 的 ROI 名一致；构建通过</td></tr>
 <tr><td>参数读写</td><td><code>LineFindModule.ReadOptions</code> 读 <code>Params</code> 24 项，缺键直接抛异常</td><td>脚本核对：代码读取 24 项 = Algorithm.xml 24 项，双向差集为空</td></tr>
 <tr><td>端口读写</td><td><code>InputImage.InImage</code> 取图；<code>InputROI</code> 继承优先；输出全部走 <code>PublishOutputValue</code></td><td>脚本核对：代码内 37 个端口/子项字面量全部命中 <code>LineFind.xml</code> 的 Name</td></tr>
-<tr><td>ROI 读取</td><td>工具侧解析 <code>RoiType</code> 二进制为 <code>RoiLineCaliper</code>（首字节 5）；首字节 1（整幅图）报“请先绘制”；其他类型报不支持</td><td>类型值对照 <code>RoiType.cs:12</code>（LINECALIPER=5）</td></tr>
-<tr><td>算法</td><td><code>LineFindAlgorithm.cs</code>：卡尺等分（i/(N+1)）→ <code>gen_measure_rectangle2</code>+<code>measure_pos</code> → 极性/边缘类型挑选 → 剔除（距离/点数，最多 3 轮）→ <code>fit_line_contour_xld</code>（algebraic/geometric/huber/tukey）→ 4 项判据</td><td>单工具构建 0 错误；算子签名对照 <code>halcondotnetxl.xml</code>（31754/37574/37606 行）</td></tr>
+<tr><td>ROI 读取</td><td>工具侧解析 <code>RoiType</code> 二进制为 <code>RoiLineCaliper</code>（首字节 5）；首字节 1（全屏默认 ROI）按全图矩形换算卡尺；其他类型报不支持（见 §18）</td><td>类型值对照 <code>RoiType.cs:12/32</code>（FullScreen=1、LINECALIPER=5）</td></tr>
+<tr><td>算法</td><td><code>LineFindAlgorithm.cs</code>：卡尺中心按 ROI 全长 <code>(i+0.5)/N</code> 等分，宽度取 <code>RegionWidth</code> → <code>gen_measure_rectangle2</code>+<code>measure_pos</code> → 极性/边缘类型挑选 → 剔除（距离/点数，最多 3 轮）→ <code>fit_line_contour_xld</code> → 延伸/裁剪到 ROI 范围 → 4 项判据</td><td>单工具构建 0 错误；算子签名对照 <code>halcondotnetxl.xml</code>（31754/37574/37606 行）</td></tr>
 <tr><td>结果发布</td><td>14 个结果字段对应的全部输出叶子：直线、中点、角度、拟合误差、轮廓点/状态/数量、ROI、两组卡尺框、屏蔽区空数组</td><td>Display 映射 ⊆ 输出叶子（43 个输出叶子）</td></tr>
 <tr><td>未迁移输入</td><td>Fixture* 与 <code>InputBlindPolygonString</code> 连接即抛 <code>NotSupportedException</code>；<code>ExternRoiType</code> 非空同理</td><td>与 <code>ImageBinarizationModule.EnsureUnsupportedInputsAbsent</code> 同一口径，不静默忽略</td></tr>
 <tr><td>部署</td><td>工具 <code>LineFindCs.dll</code> 与 5 XML + <code>Librarys.Config</code> + 3 图标落在 <code>artifacts/Release/SunEyeVision/Module(sp)/x64/Location/LineFind/</code></td><td>宿主 Release 构建 0 错误（28 条既有警告均在 FeatureMatchUI 等无关工程）；目录仅 10 个文件，无框架 dll 污染</td></tr>
@@ -345,15 +345,53 @@ Input 4 组 + Output 14 组端口、13 个显示对象、3 页签参数页；参
 <tr><td>位置修正</td><td>Fixture* 输入 + 输出位置修正信息</td><td>连接即报错，未迁移</td><td><span class="bad">未实现</span>（依赖框架位置修正能力）</td></tr>
 <tr><td>屏蔽区</td><td><code>InputBlindPolygonString</code> + <code>ExternRoiType</code>，输出 BlindPolygon*</td><td>非空即报错；空时输出空数组</td><td><span class="bad">未实现</span>（原厂二进制/字符串格式无静态证据）</td></tr>
 <tr><td>角度归一化</td><td>开关存在，归一区间未公开</td><td>≤−90° +180；&gt;90° −180</td><td><span class="warn">推断</span></td></tr>
-<tr><td>ModuStatus</td><td>原生赋值，0/1 方向无静态证据</td><td>0=通过、1=判据不通过</td><td><span class="warn">推断</span></td></tr>
+<tr><td>ModuStatus</td><td>原生赋值，0/1 方向无静态证据</td><td>0=通过、1=判据不通过</td><td><span class="warn">推断</span>；后续按 §19 改为 1=成功、0=失败，需实机确认</td></tr>
 </table>
 
-<h2>17 待菜单/工具栏线执行</h2>
+<h2>17 默认全屏 ROI 与输入图像链路修正（2026-12-06 实机定位后）</h2>
+<p>实机现象：未绘制 ROI 直接运行时，工具抛「检测区域是全幅图：原厂该工具没有整图模式」。该判断为无依据推断，已撤销。</p>
+<table>
+<tr><th>项</th><th>原厂证据</th><th>结论</th></tr>
+<tr><td>默认 ROI 类型</td><td><code>CVmAlgModuleBase::ResetDefaultRoi</code> 在 <code>IMVSLineFindModu.dll</code>（sha256 <code>8eb2ced2…18f5</code>，module base <code>0x180000000</code>）函数 <code>0x180014ef0</code>：写入 <code>type=1</code>，矩形 <code>center=(0.5,0.5)</code>、<code>width=1.0</code>、<code>height=1.0</code>、<code>angle=0</code></td><td>全屏 ROI 是原厂默认检测区域</td></tr>
+<tr><td>执行期分支</td><td><code>CIMVSLineFindModu::ProcessAlg</code>（<code>0x18001ebe0</code>）：<code>RoiType==5</code>（LineCaliper）走逐 ROI 设置；其余类型（含 1）走基础参数 mode=0</td><td>原厂对全屏 ROI 有执行路径，不是“请先绘制”</td></tr>
+<tr><td>平台空 ROI 序列化</td><td><code>Apps.XmlParser.ParamTab/ROISelecter.cs:2649-2661</code>：ROI 列表为空时写 <code>[1][0]</code></td><td>与 <code>RoiManager.SetDrawRoi()</code> 写的 2 字节一致（<code>RoiManager.cs:76-108</code>）</td></tr>
+<tr><td>参数页不提供全图手选</td><td><code>LineFindAlgorithmTab.xml:19</code> <code>FullScreenEnable=False</code></td><td>只约束选择器，不改变“无 ROI 即全屏”的默认语义</td></tr>
+<tr><td>输入图像承载</td><td><code>SevIO.SetValueFromServer</code> ImageType 分支写 chunk 数组（<code>framework/SunEyeVision.Core/Sev.Core/SevIO.cs:1322-1324</code>）；框架读图口径见 <code>SevModule.cs:1203-1210</code>（chunk + 相邻 Width/Height/PixelFormat）</td><td>上游模块结果回写后，<code>InputImage.InImage</code> 的值是 chunk，不再能直接 <code>as ImageData</code></td></tr>
+<tr><td>卡尺框宽度</td><td><code>RegionWidth</code>（Projection Width，默认 5，范围 1–100，<code>LineFindAlgorithmTab.xml:206-216</code>）</td><td>卡尺框沿基线宽度与测量矩形统一取该参数</td></tr>
+</table>
+<table>
+<tr><th>代码改动</th><th>内容</th><th>验证</th></tr>
+<tr><td><code>LineFindModule.ReadCaliperRoi</code></td><td>接受 <code>ROI_TYPE_IMAGE</code>(1)：按全图矩形（0.5/0.5/1/1/0）换算直线卡尺；<code>RoiType</code> 缺失同样按全屏处理</td><td>单工具 Release 构建 0 警告 0 错误</td></tr>
+<tr><td><code>LineFindModule.ReadInputImage</code></td><td>新增：<code>ImageData</code> 直读；chunk 时按 <code>InImageWidth/Height/PixelFormat</code> 还原；两者都不是则抛出带值类型的错误</td><td>构建通过；部署 <code>LineFindCs.dll</code> 31744 字节（2026-12-06 12:31）</td></tr>
+<tr><td><code>LineFindAlgorithm.BuildCaliperBoxes</code></td><td>卡尺框宽度改为 <code>RegionWidth</code>，与 <code>gen_measure_rectangle2</code> 的投影宽度同口径</td><td>构建通过</td></tr>
+<tr><td><code>LineFindModule.ExecuteModule</code></td><td>已绘制直线卡尺时（<code>nNum≥2</code>）用 ROI 卡尺数覆盖参数 <code>RayNum</code>；全屏 ROI 保留参数默认 20。<code>ProcessAlg</code> 汇编在 <code>0x18001ed83-0x18001ee1b</code> 以 <code>param_1+0x50</code> 的 ROI 集合计数调用 <code>SetParam("RayNum")</code>（字符串 <code>0x18002b3d4</code>）</td><td>构建通过；<span class="warn">推断</span>：集合计数与单 ROI 的 <code>nNum</code> 等价的结论来自平台 ROI 展开语义，待实机比对卡尺数</td></tr>
+</table>
+<p class="warn">未验证：默认全屏 ROI 的实机运行结果与原生逐值一致性未测（用户人工验收）；全屏时原生 mode=0 的内部卡尺排布仍属未确认，本方按全图矩形换算，若实机显示与原件不符需按原生输出继续取证。</p>
+
+<h2>18 待菜单/工具栏线执行</h2>
 <ol>
 <li><code>SunEyeVision.slnx</code> 增加：<code>&lt;Project Path="tools/SunEyeVision.Tool.LineFind/SunEyeVision.Tool.LineFind.csproj" /&gt;</code>（现登记 3 个工具，第 55–57 行之后）。</li>
 <li>框架侧补 §13 的 G1/G2/G3 统一 ROI/屏蔽区入口（可选，补后本工具改调用）。</li>
 <li>完整 Release 集成构建（<code>SunEyeVision.slnx</code>）时确认 LineFind 参与。</li>
 </ol>
+
+<h2>19 默认直线卡尺 UI 基线（2026-12-06 T1 冻结）</h2>
+<p>本节只固化当前基线，不宣称任意图像尺寸逐值同构。</p>
+<table>
+<tr><th>项</th><th>证据 / 现状</th><th>状态</th></tr>
+<tr><td>参数 ROI 名</td><td>本方 <code>LineFindParam.cs:25</code> 改为 <code>RoiManager(this, "RoiType", "LineCaliper")</code>；原厂 <code>LineFindParam.cs:517</code> 为 <code>new LineFindRoiManager(this, "RoiType", "LineCaliper")</code></td><td class="ok">已证实</td></tr>
+<tr><td>UI 默认形状</td><td>实机新建节点后「形状」选中直线卡尺；<code>LineFindAlgorithmTab.xml:19-21</code>：<code>FullScreenEnable=False</code>、<code>SelectType=Single</code>、<code>ROISelection=LineCaliper</code>；<code>ROISelecter.cs:2373-2375</code> 对全屏头直接 <code>return</code></td><td class="ok">已证实</td></tr>
+<tr><td>默认线卡尺几何（1280×960）</td><td>原厂实机「ROI参数」面板：StartX 293.36、StartY 258.85、EndX 832.96、EndY 258.85、Num 20、CaliperHeight 77.09、CaliperWidth 5.00；本方归一化写入 <code>RoiLineCaliper</code>：<code>fStartX=0.2291875</code>、<code>fStartY=0.2696354</code>、<code>fEndX=0.65075</code>、<code>fEndY=0.2696354</code>、<code>fWidth=0.00390625</code>、<code>fHeight=0.08030208</code>、<code>nNum=20</code></td><td class="warn">仅 1280×960 证据；任意尺寸公式待 T5 取证</td></tr>
+<tr><td>创建后默认入口</td><td><code>LineFindModule.OnModuleCreated</code> 无已保存 <code>RoiType</code> 时调用 <code>RoiManager.SetDefaultRoi()</code>；<code>RoiManager.SetDefaultRoi</code> 支持 IMAGE 与 LINECALIPER 两类，不支持类型直接抛异常</td><td class="warn">UI 基线；不等价宣称原生 <code>ResetDefaultRoi</code> 全屏语义</td></tr>
+<tr><td>执行期 ROI 数量</td><td><code>nNum≥2</code> 时用 ROI 卡尺数覆盖 <code>RayNum</code>；全屏/继承 ROI 保留参数默认 20。证据：<code>IMVSLineFindModu.dll:0x18001ed83-0x18001ee1b</code>，<code>SetParam("RayNum")</code></td><td class="warn">单 ROI 计数等价性待实机比对</td></tr>
+<tr><td>ModuStatus</td><td>改为 1=查找成功、0=查找失败。证据：<code>ProcessAlg</code> <code>0x18001ebe0</code> 尾部 <code>GetStatus() != 0</code>；<code>MVDLineFindCpp.h:ILineFindResult::GetStatus</code></td><td class="warn">需实机确认显示方向</td></tr>
+</table>
+<table>
+<tr><th>T1 构建验证</th><th>结果</th></tr>
+<tr><td><code>dotnet build framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj -c Release --no-restore</code></td><td>0 警告 0 错误</td></tr>
+<tr><td><code>dotnet build tools/SunEyeVision.Tool.LineFind/SunEyeVision.Tool.LineFind.csproj -c Release --no-restore</code></td><td>0 错误；1 条既有 <code>SunEyeVision.GlobalScript</code> SYSLIB0037 警告，与本工具无关</td></tr>
+</table>
+<p class="warn">未验证：删除旧节点后重新拖入的实机验收；任意图像尺寸默认公式；HALCON 算法与原生算法逐值一致；Fixture 与屏蔽区。上述均不记作完成。</p>
 
 </body>
 </html>

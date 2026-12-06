@@ -969,8 +969,9 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// VM_M_ResetModuleNodeAlgParam → CUserModuleDelegate::GetDefaultAlgConfigFromXmlFile
 	/// （03192_180125510.c:59-225）→ CControlDelegate::SetModuleParam 逐项写入
 	/// （01076_180042760.c:62-105），只覆盖算法参数。
-	/// 本方单进程后端等价为清 ParamValues 后按模块 XML 读取默认值；
-	/// 不清 ParamBinary / UIParams，避免把 ROI、屏蔽区等二进制和界面状态一并重置。
+	/// 本方单进程后端按模块 Algorithm.xml 的 DefaultValue 逐项写回 ParamValues，
+	/// 并对实际变化的键调用 NotifyParamChanged；不 clear 整表，
+	/// 避免丢失 ImageNumber 等运行状态，也不清 ParamBinary / UIParams。
 	/// </summary>
 	public bool TryResetModuleParams(uint moduleId)
 	{
@@ -980,7 +981,21 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			return false;
 		}
 		// 不能调 SevModule.ResetParam()：它的实现正是回调本 seam，直接调用会递归。
-		module.ParamValues.Clear();
+		string moduleDir = ((ISevModule)module).ModuleDir;
+		string moduleName = module.StrModuleName;
+		if (string.IsNullOrEmpty(moduleDir) || string.IsNullOrEmpty(moduleName))
+		{
+			return false;
+		}
+		foreach (KeyValuePair<string, string> pair in SevModuleDeclaration.GetDefaultParams(moduleDir, moduleName))
+		{
+			if (module.ParamValues.TryGetValue(pair.Key, out string oldValue) && string.Equals(oldValue, pair.Value, StringComparison.Ordinal))
+			{
+				continue;
+			}
+			module.ParamValues[pair.Key] = pair.Value;
+			module.NotifyParamChanged(pair.Key, pair.Value);
+		}
 		SevSolution.MarkModified();
 		return true;
 	}

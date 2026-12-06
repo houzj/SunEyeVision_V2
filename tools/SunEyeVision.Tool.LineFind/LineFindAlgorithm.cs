@@ -150,9 +150,13 @@ internal static class LineFindAlgorithm
 	/// ROI 的归一化线卡尺转成像素坐标，并按卡尺数量排布卡尺框。
 	/// 卡尺框沿基线宽度取「Projection Width」（原厂参数 RegionWidth，默认 5），
 	/// 与测量矩形使用同一宽度口径（LineFindAlgorithmTab.xml:206-216）。
-	/// 位置口径按原厂算法输出：ROI 全长等分 N 段，卡尺中心落在每段中点 (i+0.5)/N，
-	/// 实测 MVDLineFind.Net 默认全区 ROI（1280×960，RayNum=20）输出中心
-	/// X=32,96,…,1248（= (i+0.5)×64），Y=480，宽 5、高 960、角度 0。
+	/// 位置口径按原厂两端留边均分：卡尺中心 = 起点 + 全长 × (i+1)/(N+1)。
+	/// 证据：①交互层 ROI 控件（原厂件逐行迁移）LineCaliperROI.DrawCaliper 的
+	/// 排布步长 = (End−Start)/(CaliperNum+1)，即两端各留 1/(N+1) 空位；
+	/// ②T3 实测原厂公式「卡尺高 = 距离÷21」（N=20 → ÷(N+1)）同口径；
+	/// ③原厂两层（结果层/交互层）显示必然一致，故 native 输出与交互控件同口径。
+	/// 旧口径 (i+0.5)/N 与交互层相差 ≈14.5px，即用户实测的两层卡尺错开。
+	/// 旧注释「MVDLineFind.Net 全区 ROI 输出 (i+0.5)×64」待原厂实机复核（§遗留）。
 	/// </summary>
 	public static List<CaliperBox> BuildCaliperBoxes(RoiLineCaliper roi, int imageWidth, int imageHeight,
 		int rayNum, double projectionWidth)
@@ -168,7 +172,7 @@ internal static class LineFindAlgorithm
 		double length = Math.Sqrt(dx * dx + dy * dy);
 		if (!(length > 0))
 		{
-			throw new InvalidOperationException("直线卡尺的起点与终点重合，无法排布卡尺。");
+			throw new InvalidOperationException("直线查找的起点与终点重合，无法排布卡尺。");
 		}
 		if (!(boxHeight > 0))
 		{
@@ -183,7 +187,7 @@ internal static class LineFindAlgorithm
 		var boxes = new List<CaliperBox>(rayNum);
 		for (int index = 0; index < rayNum; index++)
 		{
-			double ratio = (index + 0.5) / rayNum;
+			double ratio = (index + 1) / (rayNum + 1.0);
 			boxes.Add(new CaliperBox(startX + dx * ratio, startY + dy * ratio, projectionWidth, boxHeight, angleDegrees));
 		}
 		return boxes;

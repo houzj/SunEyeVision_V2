@@ -357,12 +357,8 @@ public class SevIO : SevFrameTreeBase, IDisposable, ISevIO, ISevFrameBase, IPare
 				{
 					_valueList.Add(_value);
 				}
-				// 原厂 isNull 语义（VmSolution.cs:4262-4278）：执行号变化先清空并置 true，
-				// 结果回调把值写入该 IO 后才置 false（:4278 dictionary2[hashCode].isNull = false）。
-				// 本产品由模块发布直写端口（无服务端结果回调），等价置位点就是这里：
-				// 有值 → false，清空 → true。缺这一步时 GetValueCount 因 isNull 短路恒返回 0，
-				// 显示层「取数=0」导致先运行后选中节点时结果表/图形空白。
-				isNull = value == null;
+				// isNull 置位对齐原厂：只在结果回调统一处理处（SevSolution.SetValue 清空置 true、
+				// 写入置 false，VmSolution.cs:4262-4278），不在赋值点散置。
 			}
 		}
 	}
@@ -1215,6 +1211,12 @@ public class SevIO : SevFrameTreeBase, IDisposable, ISevIO, ISevFrameBase, IPare
 
 	internal void SetValueFromServer(ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data struResultInfo)
 	{
+		// 结果回调是本轮的权威值。原厂靠「回调时模块执行号落后一轮」触发 VmSolution.SetValue
+		// 的清空分支（VmSolution.cs:4256-4270）保证覆盖；本产品执行与回调同进程交织、
+		// 执行号在执行开始即推进（SevExecutionEngine.ExecuteOne，工具取输入依赖该匹配），
+		// 原厂清空判据不命中——若不清，回调写入经泛型 SetValue 的 _valueList.Add 与
+		// PublishOutputValue 直写值累积，结果表逐轮多行。故写前清累积、按替换语义落库。
+		_valueList.Clear();
 		switch (struResultInfo.nParamType)
 		{
 		case 1:
@@ -1239,8 +1241,6 @@ public class SevIO : SevFrameTreeBase, IDisposable, ISevIO, ISevFrameBase, IPare
 			SetValue(struResultInfo.pDoubleValue);
 			break;
 		}
-		// 原厂结果回调写入该 IO 后置 isNull=false（VmSolution.cs:4278），本方法即该回调的等价入口。
-		isNull = false;
 	}
 
 	/// <summary>

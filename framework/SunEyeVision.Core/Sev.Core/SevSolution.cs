@@ -4874,6 +4874,10 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			flag2 = true;
 		}
 		bool flag4 = result.bIsSelfExecute == 1;
+		// 原厂原样判据（VmSolution.cs:4256-4270）。依赖原厂时序：子模块执行号由本方法写入段
+		// 推进（下方 module.executeCount = result.nExecuteCount），回调到达时 module.ExecuteCount
+		// 落后于 result.nExecuteCount → 判据命中 → 每轮结果先清空该模块全部输出端口再写本轮。
+		// （执行开始不得推进子模块执行号，见 SevExecutionEngine.ExecuteOne 注释。）
 		if (((module.ExecuteCount != result.nExecuteCount || (flag4 && !flag2)) | flag3) || !module.NeedMergeValueInLoop || module is SevProcedure)
 		{
 			foreach (SevIO value in dictionary2.Values)

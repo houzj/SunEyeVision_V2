@@ -1596,6 +1596,15 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		// SevSolution.DeleteModule（SevSolution.cs:3710）幂等：模块不存在记日志返回 true；
 		// 删流程/组时递归摘子节点，与引擎侧 CollectEngineSubtree 的子树口径一致。
 		SevSolution.Instance?.DeleteModule(moduleId);
+		// 按 moduleId 清理各「按 ID 存数据」的观察者（原厂 CTopoDataMgr::DeleteModule 删除后遍历监听者表
+		// 逐个通知，ModuleFrame/03024_18010ad10:130-150）。本产品等价观察者：模块结果缓存
+		// （CModuleRstCache::ClearModuleHistoryResult，02269_1800ce670:51-53 已迁为 SevModuleResultCache.Clear）。
+		// 不清理的后果：原厂模块 ID 取最小空槽、删除后立即复用（SevSolution.NextModuleId 注释实机取证），
+		// 重建的同 ID 模块会看到已删模块的历史结果。
+		foreach (uint deletedId in ids)
+		{
+			SevModuleResultCache.Clear(deletedId);
+		}
 		lock (ResultSubscriptions)
 		{
 			List<string> stale = new List<string>();
@@ -2002,7 +2011,8 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		{
 			return false;
 		}
-		return module.ParamBinary.TryGetValue(key, out value);
+		bool found = module.ParamBinary.TryGetValue(key, out value);
+		return found;
 	}
 
 	public bool SetBinaryParam(uint moduleId, string key, byte[] value)

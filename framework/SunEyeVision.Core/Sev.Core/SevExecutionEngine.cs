@@ -244,6 +244,12 @@ internal static class SevExecutionEngine
 	/// <summary>执行单个节点：组递归成作用域，普通模块调 ExecuteModule。</summary>
 	private static void ExecuteOne(SevModule module, RunContext context, bool skipped)
 	{
+		// 子模块执行号在执行开始推进（与原厂回调推进时序不同，原因见下）：
+		// 原厂两进程下工具取输入由服务端内存直供，不依赖客户端端口执行号匹配；
+		// 本产品单进程直调，工具经 SevIO.GetValue 按「模块执行号 == 端口执行号」匹配取上游值，
+		// 执行开始必须推进，否则跨模块取输入全部落空（曾实测 NG、找不到边）。
+		// 由此 SevSolution.SetValue 的原厂清空判据（执行号落后）在本产品不命中，
+		// 结果回调的覆盖语义改由 SevIO.SetValueFromServer 写前清累积保证（见该处注释）。
 		module.ExecuteCount = context.ExecuteCount;
 		// 原厂为每个模块的每次执行新建一份结果对象（CSingleModuleRst：构造只建空容器，
 		// 字段在模块写入时才创建，见 ModuleFrame/02708_1800f4900、02743_1800f9c80）。

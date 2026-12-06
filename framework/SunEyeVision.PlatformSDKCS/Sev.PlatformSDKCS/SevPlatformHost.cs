@@ -557,6 +557,61 @@ internal static class SevPlatformHost
 			int closeCode = RemoveModule(closedModuleId);
 			return closeCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(closeCode);
 		}
+		if (command == SevPlatformClient.CommandSetBinaryData)
+		{
+			// 3026 二进制参数写入（原厂 PF_M_SetBinaryData 0xbd2，02972_1806a0320:56 →
+			// FUN_1805f62e0:72-80：载荷按 '\t' 拆段 = 模块 ID、参数名，数据另行送达；
+			// 本产品数据随报文第三段直达，见 SevPlatformClient.CommandSetBinaryData 注释链）。
+			string[] binaryFields = SevPlatformFrameCodec.SplitFields(payload, '\t');
+			if (binaryFields.Length < 2
+				|| !uint.TryParse(binaryFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint binaryModuleId)
+				|| binaryModuleId > int.MaxValue
+				|| string.IsNullOrEmpty(binaryFields[1]))
+			{
+				// 模块 ID 断言与原厂一致：> MODULE_ID_INVALID 拒绝（FUN_18066f150:10e8）。
+				return SevPlatformFrameCodec.ComposeError(ParamNotExist);
+			}
+			byte[] binaryValue = Array.Empty<byte>();
+			if (binaryFields.Length > 2 && binaryFields[2].Length > 0)
+			{
+				// 非法 base64 视为参数错误（原厂同段解析失败按 SM 层错误码回），不抛异常打断服务端线程。
+				binaryValue = new byte[binaryFields[2].Length];
+				if (!Convert.TryFromBase64String(binaryFields[2], binaryValue, out int writtenBytes))
+				{
+					return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000001));
+				}
+				if (writtenBytes < binaryValue.Length)
+				{
+					Array.Resize(ref binaryValue, writtenBytes);
+				}
+			}
+			ISevPlatformHostBackend binaryBackend = SevPlatformHostBackend.Engine;
+			bool binaryWritten = binaryBackend.SetBinaryParam(binaryModuleId, binaryFields[1], binaryValue);
+			return binaryWritten
+				? "OK"
+				: SevPlatformFrameCodec.ComposeError(Retryable);
+		}
+		if (command == SevPlatformClient.CommandGetBinaryData)
+		{
+			// 3027 二进制参数读取（原厂 CServerManager::SM_GetBinaryData 下发 0xbd3，
+			// 05822_18066f6b0:0x377/0xbd3：载荷 "%u\t%s" = 模块 ID、参数名；
+			// 前置断言模块 ID < 0x80000000，容量由客户端校验）。
+			string[] readBinaryFields = SevPlatformFrameCodec.SplitFields(payload, '\t');
+			if (readBinaryFields.Length < 2
+				|| !uint.TryParse(readBinaryFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint readBinaryModuleId)
+				|| readBinaryModuleId > int.MaxValue
+				|| string.IsNullOrEmpty(readBinaryFields[1]))
+			{
+				return SevPlatformFrameCodec.ComposeError(ParamNotExist);
+			}
+			ISevPlatformHostBackend readBinaryBackend = SevPlatformHostBackend.Engine;
+			if (!readBinaryBackend.TryGetBinaryParam(readBinaryModuleId, readBinaryFields[1], out byte[] readBinaryValue)
+				|| readBinaryValue == null)
+			{
+				return SevPlatformFrameCodec.ComposeError(ParamNotExist);
+			}
+			return "OK" + Convert.ToBase64String(readBinaryValue);
+		}
 		if (command == SevPlatformClient.CommandConnectOneModule
 			|| command == SevPlatformClient.CommandDisconnectOneModule)
 		{
@@ -2268,13 +2323,40 @@ internal static class SevPlatformHost
 
 	internal static int SetBinaryParam(uint moduleId, ref ImvsSdkDefine.IMVS_SET_BINARY_DATA_INFO info)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		string name = ReadFixedName(info.strName);
 		byte[] data = new byte[info.nBinaryLenth];
 		if (info.nBinaryLenth != 0 && info.pBinaryData != IntPtr.Zero)
 		{
 			Marshal.Copy(info.pBinaryData, data, 0, (int)info.nBinaryLenth);
 		}
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：二进制参数由服务端写引擎参数表（原厂 3026，证据见
+			// SevPlatformClient.CommandSetBinaryData 注释链）。
+			try
+			{
+				if (!remote.SetBinaryData(moduleId, name, data, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : Retryable;
+				}
+				return Ok;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端写二进制参数失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.SetBinaryParam(moduleId, name, data) ? Ok : Retryable;
 	}
 
@@ -3429,16 +3511,45 @@ internal static class SevPlatformHost
 
 	internal static int GetBinaryData(uint moduleId, ref ImvsSdkDefine.IMVS_GET_BINARY_DATA_INFO info)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		string binaryName = ReadFixedName(info.strName);
 		byte[] data;
-		if (!backend.TryGetBinaryParam(moduleId, ReadFixedName(info.strName), out data) || data == null)
+		SevPlatformClient remote;
+		lock (SyncRoot)
 		{
-			return ParamNotExist;
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：二进制参数由服务端回传（原厂 3027，证据见 SevPlatformClient.CommandGetBinaryData）。
+			try
+			{
+				if (!remote.TryGetBinaryData(moduleId, binaryName, out data, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : Retryable;
+				}
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端读二进制参数失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		else
+		{
+			if (remote != null)
+			{
+				LogRemoteBusinessDeferredOnce();
+			}
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+			if (!backend.TryGetBinaryParam(moduleId, binaryName, out data) || data == null)
+			{
+				return ParamNotExist;
+			}
 		}
 		if (data.Length > info.nBinaryDataMallocSize)
 		{
 			// 调用方应先经 IMVS_GetBinaryLength 申请容量；容量不足属于调用方用法错误，直接报错不截断。
-			throw new InvalidOperationException($"二进制参数 {ReadFixedName(info.strName)} 长度 {data.Length} 超过调用方缓冲 {info.nBinaryDataMallocSize}");
+			throw new InvalidOperationException($"二进制参数 {binaryName} 长度 {data.Length} 超过调用方缓冲 {info.nBinaryDataMallocSize}");
 		}
 		if (data.Length != 0 && info.pBinaryData != IntPtr.Zero)
 		{

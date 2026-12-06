@@ -104,6 +104,30 @@ internal sealed class SevPlatformClient : IDisposable
 	internal const uint CommandSetParamValue = 1016u;
 
 	/// <summary>
+	/// 二进制参数写入（原厂 PF 层命令 0xbd2 = 3026）。证据链：
+	/// <c>CClientManager::PF_SetBinaryData</c>（<c>04994_1806318f0:2eaa</c>，类型码 1=WriteString/
+	/// 2=WriteInt/3=WriteFloat/4=WriteBytes，非法类型 0xE0000001）→
+	/// <c>CServerManager::SM_SetBinaryData</c>（<c>FUN_18066f150:10ec</c>）：报文 <c>"%u\t%s"</c>
+	/// = 模块 ID、参数名，数据经第三参指针另行传递，实际下发命令 0xbd2 →
+	/// 服务端 <c>PF_M_SetBinaryData</c>（<c>02972_1806a0320:56</c>）→ <c>FUN_1805f62e0</c>：
+	/// 载荷按 <c>'\t'</c> 拆两段（格式串 <c>.rdata 0x7cc60c</c>），经请求槽登记（<c>FUN_18066cd10</c>）
+	/// 后由 <c>VM_PROXY_RecvServerCommand</c>（<c>.rdata 0x7e3ba8</c>）转发给模块代理取数。
+	///
+	/// 本产品形态适配：模块在服务端进程内（无 ModuleProxy 三进程），数据不另走共享内存通道，
+	/// 直接作为报文第三段随帧送达（base64 编码，帧为文本协议）；前两段与分隔符保持原厂口径。
+	/// </summary>
+	internal const uint CommandSetBinaryData = 3026u;
+
+	/// <summary>
+	/// 二进制参数读取（原厂 PF 层命令 0xbd3 = 3027）。证据：<c>CServerManager::SM_GetBinaryData</c>
+	/// （<c>05822_18066f6b0:0x377</c>/<c>:0xbd3</c>）：报文 <c>"%u\t%s"</c> = 模块 ID、参数名，
+	/// 数据经第三参缓冲回填；前置断言模块 ID &lt; 0x80000000 与「申请容量非 0」（-0x1fffffff），
+	/// 服务端回填长度超过申请容量时返回 -0x1fffffe6。
+	/// 本产品应答把数据 base64 编码放正文，客户端按 <c>nBinaryDataMallocSize</c> 自行校验容量。
+	/// </summary>
+	internal const uint CommandGetBinaryData = 3027u;
+
+	/// <summary>
 	/// 设置模块数量上限（原厂 1010，<c>CServerManager::SM_SetMaxModuleNum</c>，
 	/// 报文 <c>"%d-%u"</c> = 命令码、上限；<c>05850_180677020:18</c>）。
 	/// </summary>
@@ -166,8 +190,9 @@ internal sealed class SevPlatformClient : IDisposable
 	internal const uint CommandUnsubscribeResultEx = 1012u;
 
 	/// <summary>
-	/// 推送宏的下界。原厂请求命令码是 <c>0x3e9</c>–<c>0x48f</c>（1001–1167），
-	/// 推送宏是 <c>0x7d0</c>（2000）起，两者区间不重叠，可据此在同一连接上分流。
+	/// 推送宏的下界（参考口径，不用于分流判定）。原厂请求命令码多在 <c>0x3e9</c>–<c>0x48f</c>
+	/// （1001–1167），推送宏从 <c>0x7d0</c>（2000）起；但请求-应答命令也存在超过 2000 的
+	/// （原厂 0xbd2=3026 二进制参数写入），故应答一律按「宏号 == 在等命令号」匹配（见读循环）。
 	/// </summary>
 	internal const uint PushMacroThreshold = 2000u;
 
@@ -181,6 +206,10 @@ internal sealed class SevPlatformClient : IDisposable
 
 	/// <summary>当前等待应答的请求。请求按 <see cref="requestGate"/> 串行，因此最多一个。</summary>
 	private TaskCompletionSource<string> pendingRequest;
+
+	/// <summary>当前等待应答的命令号：读循环按「宏号与在等命令匹配」判定应答，
+	/// 避免用号段阈值粗判（原厂请求-应答命令 0xbd2=3026 大于 2000，会被误当推送丢弃）。</summary>
+	private uint pendingCommand;
 
 	private bool disposed;
 
@@ -239,6 +268,7 @@ internal sealed class SevPlatformClient : IDisposable
 				throw new ObjectDisposedException(nameof(SevPlatformClient));
 			}
 			TaskCompletionSource<string> pending = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+			Volatile.Write(ref pendingCommand, command);
 			Volatile.Write(ref pendingRequest, pending);
 			try
 			{
@@ -389,6 +419,67 @@ internal sealed class SevPlatformClient : IDisposable
 			return false;
 		}
 		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// 写模块二进制参数（原厂 3026，见 <see cref="CommandSetBinaryData"/> 证据链）。
+	/// 载荷：<c>模块ID\t参数名\tbase64(值)</c>——前两段为原厂口径，第三段为本产品数据直达适配。
+	/// </summary>
+	internal bool SetBinaryData(uint moduleId, string name, byte[] data, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(
+			CommandSetBinaryData,
+			string.Concat(
+				moduleId.ToString(CultureInfo.InvariantCulture),
+				"\t",
+				name ?? string.Empty,
+				"\t",
+				data == null || data.Length == 0 ? string.Empty : Convert.ToBase64String(data)));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// 读模块二进制参数（原厂 3027，见 <see cref="CommandGetBinaryData"/> 证据链）。
+	/// 载荷 <c>模块ID\t参数名</c>，应答正文为 base64(值)。
+	/// </summary>
+	internal bool TryGetBinaryData(uint moduleId, string name, out byte[] data, out int errorCode)
+	{
+		errorCode = 0;
+		data = null;
+		string body = Request(
+			CommandGetBinaryData,
+			string.Concat(moduleId.ToString(CultureInfo.InvariantCulture), "\t", name ?? string.Empty));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		if (body == null || !body.StartsWith("OK", StringComparison.Ordinal))
+		{
+			return false;
+		}
+		string encoded = body.Length > 2 ? body.Substring(2) : string.Empty;
+		if (encoded.Length == 0)
+		{
+			data = Array.Empty<byte>();
+			return true;
+		}
+		byte[] buffer = new byte[encoded.Length];
+		if (!Convert.TryFromBase64String(encoded, buffer, out int writtenBytes))
+		{
+			errorCode = unchecked((int)0xE0000001);
+			return false;
+		}
+		if (writtenBytes < buffer.Length)
+		{
+			Array.Resize(ref buffer, writtenBytes);
+		}
+		data = buffer;
+		return true;
 	}
 
 	/// <summary>读模块运行参数（原厂 1016 Get）：载荷 <c>模块ID-Get*名字*缓冲长度</c>，应答 <c>OK&lt;值&gt;</c>。</summary>
@@ -613,13 +704,17 @@ internal sealed class SevPlatformClient : IDisposable
 					LogHelper.Error($"平台报文无法解析，已丢弃：{frame}");
 					continue;
 				}
-				if (macro >= PushMacroThreshold)
+				// 应答判定：宏号等于当前在等的命令号即应答（我方单请求串行，服务端按序应答）。
+				// 不能用号段阈值：原厂请求-应答命令 0xbd2=3026 超过推送阈值，曾被当推送丢弃后
+				// 客户端一直等到超时（T10d 3026 案例）。
+				TaskCompletionSource<string> pendingResponse = Volatile.Read(ref pendingRequest);
+				if (pendingResponse != null && Volatile.Read(ref pendingCommand) == macro
+					&& Interlocked.CompareExchange(ref pendingRequest, null, pendingResponse) == pendingResponse)
 				{
-					RaisePlatformOutput(macro, body);
+					pendingResponse.TrySetResult(body);
 					continue;
 				}
-				TaskCompletionSource<string> pending = Interlocked.Exchange(ref pendingRequest, null);
-				pending?.TrySetResult(body);
+				RaisePlatformOutput(macro, body);
 			}
 		}
 		catch (OperationCanceledException)

@@ -23,9 +23,13 @@ internal static class Program
 {
 	private static int _failures;
 
+	/// <summary>本进程角色（Main 解析），Log 按角色追加写 harness-&lt;role&gt;.log。</summary>
+	private static string _roleName = "client";
+
 	private static int Main(string[] args)
 	{
 		string role = GetArg(args, "--role") ?? "client";
+		_roleName = role;
 		int port = int.TryParse(GetArg(args, "--port"), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedPort) ? parsedPort : 5556;
 		Log($"role={role} port={port}");
 		try
@@ -71,18 +75,26 @@ internal static class Program
 		// 空流程会让「执行方案内全部流程」在 CheckBeforeRun 处直接失败，掩盖真正的对象图问题。
 
 		// 自适应等待：等客户端写出完成标记（harness-client.log 含 roundtrip done）再打印服务端对象图。
-		// 只认本次启动之后写入的日志，避免上一轮遗留的标记让服务端提前退出。
+		// 只认本次启动之后写入的内容：日志为追加写，旧轮次的 "roundtrip done" 会残留，
+		// 仅按 mtime 判断会在客户端刚写首行时误命中并提前退出（本轮 3026 用例即因此被断开连接）。
 		string clientLog = System.IO.Path.Combine(
 			AppContext.BaseDirectory, "harness-client.log");
+		long initialLength = System.IO.File.Exists(clientLog)
+			? new System.IO.FileInfo(clientLog).Length
+			: 0L;
 		DateTime waitStart = DateTime.Now;
 		Log("server waiting for client roundtrip...");
 		for (int waited = 0; waited < 120_000; waited += 2000)
 		{
 			if (System.IO.File.Exists(clientLog)
-				&& System.IO.File.GetLastWriteTime(clientLog) >= waitStart
-				&& ReadShared(clientLog).Contains("roundtrip done"))
+				&& System.IO.File.GetLastWriteTime(clientLog) >= waitStart)
 			{
-				break;
+				string fullText = ReadShared(clientLog);
+				if (fullText.Length > initialLength
+					&& fullText.Substring((int)initialLength).Contains("roundtrip done"))
+				{
+					break;
+				}
 			}
 			Thread.Sleep(2000);
 		}
@@ -215,6 +227,59 @@ internal static class Program
 		if (code == 0)
 		{
 			Log($"  moduleState(enable)={moduleState}");
+		}
+
+		// 3026 二进制参数写入（两进程形态，T10d）：写 RoiType（box ROI 22 字节）→ 读回逐字节比对。
+		byte[] binaryPayload = new byte[22];
+		binaryPayload[0] = 2;
+		for (int i = 2; i < binaryPayload.Length; i++)
+		{
+			binaryPayload[i] = (byte)(i * 3);
+		}
+		ImvsSdkDefine.IMVS_SET_BINARY_DATA_INFO setBinInfo = default;
+		setBinInfo.strName = Fill("RoiType", 256);
+		IntPtr setBinPtr = Marshal.AllocHGlobal(binaryPayload.Length);
+		try
+		{
+			Marshal.Copy(binaryPayload, 0, setBinPtr, binaryPayload.Length);
+			setBinInfo.pBinaryData = setBinPtr;
+			setBinInfo.nBinaryLenth = (uint)binaryPayload.Length;
+			Check("3026 IMVS_SetBinaryData(RoiType)",
+				ServerSDKAPI.IMVS_SetBinaryData(handle, binModuleId, ref setBinInfo, 3000u));
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(setBinPtr);
+		}
+		ImvsSdkDefine.IMVS_GET_BINARY_DATA_INFO getBinInfo = default;
+		getBinInfo.strName = Fill("RoiType", 256);
+		const int readCapacity = 256;
+		IntPtr getBinPtr = Marshal.AllocHGlobal(readCapacity);
+		try
+		{
+			getBinInfo.pBinaryData = getBinPtr;
+			getBinInfo.nBinaryDataMallocSize = readCapacity;
+			int readCode = ServerSDKAPI.IMVS_GetBinaryData(handle, binModuleId, ref getBinInfo, 3000u);
+			Check("3027 IMVS_GetBinaryData(RoiType 读回)", readCode);
+			if (readCode == 0)
+			{
+				byte[] readBack = new byte[getBinInfo.nBinaryLength];
+				Marshal.Copy(getBinPtr, readBack, 0, (int)getBinInfo.nBinaryLength);
+				bool identical = readBack.Length == binaryPayload.Length;
+				for (int i = 0; identical && i < readBack.Length; i++)
+				{
+					identical = readBack[i] == binaryPayload[i];
+				}
+				Log($"{(identical ? "OK  " : "FAIL")} 3026 读回比对 len={readBack.Length}/{binaryPayload.Length}");
+				if (!identical)
+				{
+					_failures++;
+				}
+			}
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(getBinPtr);
 		}
 
 		// 1003 执行一次（服务端执行全部流程；完成后的工作状态经服务端 2003 推送回客户端，
@@ -442,6 +507,19 @@ internal static class Program
 
 	private static void Log(string message)
 	{
-		Console.WriteLine($"[{DateTime.Now:HH:mm:ss.fff}] {message}");
+		string line = $"[{DateTime.Now:HH:mm:ss.fff}] {message}";
+		Console.WriteLine(line);
+		// 服务端靠 harness-client.log 的完成标记判断客户端跑完，本方法必须落文件；
+		// 只写控制台时服务端会空转到超时。共享读写打开已被 ReadShared 支持。
+		try
+		{
+			System.IO.File.AppendAllText(
+				System.IO.Path.Combine(AppContext.BaseDirectory, $"harness-{_roleName}.log"),
+				line + Environment.NewLine);
+		}
+		catch (Exception ex)
+		{
+			Console.WriteLine($"log file write failed: {ex.Message}");
+		}
 	}
 }

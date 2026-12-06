@@ -171,7 +171,7 @@ public class LineFindModule : SevModule
 		{
 			throw new InvalidOperationException($"直线查找不支持 ROI 类型 {data[0]}：请绘制直线卡尺。");
 		}
-		return ToStructure<RoiLineCaliper>(data);
+		return SevRoiCodec.ToStructure<RoiLineCaliper>(data);
 	}
 
 	/// <summary>全屏 ROI（中心 0.5/0.5、宽高 1/1、角度 0，原厂 ResetDefaultRoi）→ 直线卡尺。</summary>
@@ -330,18 +330,5 @@ public class LineFindModule : SevModule
 	{
 		object value = Inputs[portName]?.GetValue(ExecuteCount, 0);
 		return value == null ? fallback : Convert.ToDouble(value, CultureInfo.InvariantCulture);
-	}
-
-	private static T ToStructure<T>(byte[] data) where T : struct
-	{
-		GCHandle handle = GCHandle.Alloc(data, GCHandleType.Pinned);
-		try
-		{
-			return Marshal.PtrToStructure<T>(handle.AddrOfPinnedObject());
-		}
-		finally
-		{
-			handle.Free();
-		}
 	}
 }

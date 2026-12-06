@@ -160,7 +160,7 @@ public class CircleFindModule : SevModule
 				return CircleFindAlgorithm.CoarseDetect(image, options, null, null, null, null, null);
 			case RoiType.ROI_TYPE_BOX:
 			{
-				RoiBox box = ToStructure<RoiBox>(data);
+				RoiBox box = SevRoiCodec.ToStructure<RoiBox>(data);
 				return CoarseDetectInBox(image, options,
 					box.fCenterX * imageWidth, box.fCenterY * imageHeight,
 					box.fWidth * imageWidth, box.fHeight * imageHeight, box.fAngle,
@@ -168,12 +168,12 @@ public class CircleFindModule : SevModule
 			}
 			case RoiType.ROI_TYPE_CIRCLECALIPER:
 			{
-				RoiCircleCaliper roi = ToStructure<RoiCircleCaliper>(data);
+				RoiCircleCaliper roi = SevRoiCodec.ToStructure<RoiCircleCaliper>(data);
 				return CircleFindAlgorithm.AnnulusFromRoi(roi, imageWidth, imageHeight);
 			}
 			case RoiType.ROI_TYPE_SECTORCALIPER:
 			{
-				RoiSectorCaliper roi = ToStructure<RoiSectorCaliper>(data);
+				RoiSectorCaliper roi = SevRoiCodec.ToStructure<RoiSectorCaliper>(data);
 				return CircleFindAlgorithm.AnnulusFromSectorRoi(roi, imageWidth, imageHeight);
 			}
 			default:
@@ -373,18 +373,5 @@ public class CircleFindModule : SevModule
 	{
 		object value = Inputs[portName]?.GetValue(ExecuteCount, 0);
 		return value == null ? fallback : Convert.ToDouble(value, CultureInfo.InvariantCulture);
-	}
-
-	private static T ToStructure<T>(byte[] data) where T : struct
-	{
-		GCHandle handle = GCHandle.Alloc(data, GCHandleType.Pinned);
-		try
-		{
-			return Marshal.PtrToStructure<T>(handle.AddrOfPinnedObject());
-		}
-		finally
-		{
-			handle.Free();
-		}
 	}
 }

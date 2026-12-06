@@ -380,6 +380,86 @@ public class RoiManager
 	}
 
 	/// <summary>
+	/// 读当前模块 ROI 参数（<see cref="RoiName"/>）的二进制（原始字节，可能含多条条目）。
+	/// 读取失败或参数不存在返回 null。
+	/// </summary>
+	public byte[] TryReadRoiBinary()
+	{
+		return ReadBinaryOrNull(RoiName);
+	}
+
+	/// <summary>
+	/// 读当前 ROI 条目列表（统一入口，01649 流式解析语义，见 <see cref="SevRoiCodec"/>）。
+	/// 单条 ROI 时列表长度为 1；空流/未知类型按原厂错误码抛 <see cref="SevCoreException"/>。
+	/// </summary>
+	public List<byte[]> GetRoiEntries()
+	{
+		return SevRoiCodec.ParseEntries(TryReadRoiBinary());
+	}
+
+	/// <summary>按强类型取第一条指定形状的 ROI 条目；不存在返回 null。</summary>
+	public T? TryGetRoiEntry<T>(RoiType roiType) where T : struct
+	{
+		byte[] binary = TryReadRoiBinary();
+		if (binary == null)
+		{
+			return null;
+		}
+		foreach (byte[] entry in SevRoiCodec.ParseEntries(binary))
+		{
+			if (entry[0] == (byte)roiType)
+			{
+				return SevRoiCodec.ToStructure<T>(entry);
+			}
+		}
+		return null;
+	}
+
+	/// <summary>
+	/// 读屏蔽区多边形列表（统一入口，01650 解析语义，见 <see cref="SevRoiCodec.ParseBlindAreas"/>）。
+	/// 参数名默认 ExternRoiType（参数页屏蔽区条目）。
+	/// </summary>
+	public List<RoiPolygon> GetBlindAreas(string binaryParamName = "ExternRoiType")
+	{
+		return SevRoiCodec.ParseBlindAreas(ReadBinaryOrNull(binaryParamName));
+	}
+
+	/// <summary>两阶段 binary 读：先取长度再读内容；失败或不存在返回 null。</summary>
+	private byte[] ReadBinaryOrNull(string strName)
+	{
+		ImvsSdkDefine.IMVS_GET_BINARY_LENGTH_INFO lenInfo = default;
+		lenInfo.strName = StringUtil.UTF8GetFixLenBytes(strName, 256);
+		int num = ServerSDKAPI.IMVS_GetBinaryLength(CSevObjectBase.mhandle, RefModuParams.ModuleID, ref lenInfo, 3000u);
+		if (num != 0 || lenInfo.nBinaryLength == 0)
+		{
+			return null;
+		}
+		byte[] data = new byte[lenInfo.nBinaryLength];
+		GCHandle handle = GCHandle.Alloc(data, GCHandleType.Pinned);
+		try
+		{
+			ImvsSdkDefine.IMVS_GET_BINARY_DATA_INFO dataInfo = default;
+			dataInfo.strName = StringUtil.UTF8GetFixLenBytes(strName, 256);
+			dataInfo.pBinaryData = handle.AddrOfPinnedObject();
+			dataInfo.nBinaryDataMallocSize = (uint)data.Length;
+			num = ServerSDKAPI.IMVS_GetBinaryData(CSevObjectBase.mhandle, RefModuParams.ModuleID, ref dataInfo, 3000u);
+			if (num != 0)
+			{
+				return null;
+			}
+			if (dataInfo.nBinaryLength < data.Length)
+			{
+				Array.Resize(ref data, (int)dataInfo.nBinaryLength);
+			}
+			return data;
+		}
+		finally
+		{
+			handle.Free();
+		}
+	}
+
+	/// <summary>
 	/// 设置掩膜图像
 	/// </summary>
 	public void SetMaskImage(ImageBaseData maskImage)

@@ -253,13 +253,13 @@ public class PixelCountModule : SevModule
 				return DirectBox(imageWidth / 2d, imageHeight / 2d, imageWidth, imageHeight, 0d);
 			case RoiType.ROI_TYPE_BOX:
 			{
-				RoiBox box = ToStructure<RoiBox>(data);
+				RoiBox box = SevRoiCodec.ToStructure<RoiBox>(data);
 				return DirectBox(box.fCenterX * imageWidth, box.fCenterY * imageHeight,
 					box.fWidth * imageWidth, box.fHeight * imageHeight, box.fAngle);
 			}
 			case RoiType.ROI_TYPE_ANNULUS:
 			{
-				RoiAnnulus annulus = ToStructure<RoiAnnulus>(data);
+				RoiAnnulus annulus = SevRoiCodec.ToStructure<RoiAnnulus>(data);
 				return DirectAnnulus(annulus.stCenterPoint.fX * imageWidth, annulus.stCenterPoint.fY * imageHeight,
 					annulus.fInnerRadius * imageWidth, annulus.fOuterRadius * imageWidth,
 					annulus.fStartAngle, annulus.fEndAngle - annulus.fStartAngle);
@@ -267,7 +267,7 @@ public class PixelCountModule : SevModule
 			case RoiType.ROI_TYPE_SECTORCALIPER:
 			{
 				// 扇形 ROI：三点弧（起终点+半径）解圆心（与圆查找同一几何），内径取半径一半（未确认口径）。
-				RoiSectorCaliper sector = ToStructure<RoiSectorCaliper>(data);
+				RoiSectorCaliper sector = SevRoiCodec.ToStructure<RoiSectorCaliper>(data);
 				return SectorToAnnulus(sector, imageWidth, imageHeight);
 			}
 			default:
@@ -431,18 +431,5 @@ public class PixelCountModule : SevModule
 	{
 		object value = Inputs[portName]?.GetValue(ExecuteCount, 0);
 		return value == null ? fallback : Convert.ToDouble(value, CultureInfo.InvariantCulture);
-	}
-
-	private static T ToStructure<T>(byte[] data) where T : struct
-	{
-		GCHandle handle = GCHandle.Alloc(data, GCHandleType.Pinned);
-		try
-		{
-			return Marshal.PtrToStructure<T>(handle.AddrOfPinnedObject());
-		}
-		finally
-		{
-			handle.Free();
-		}
 	}
 }

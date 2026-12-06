@@ -296,7 +296,7 @@ public class ContourMatchModule : SevModule
 		{
 			return false;
 		}
-		RoiBox raw = ToStructure<RoiBox>(data);
+		RoiBox raw = SevRoiCodec.ToStructure<RoiBox>(data);
 		if (raw.fWidth <= 0 || raw.fHeight <= 0)
 		{
 			return false;
@@ -309,19 +309,6 @@ public class ContourMatchModule : SevModule
 			Angle = raw.fAngle
 		};
 		return true;
-	}
-
-	private static T ToStructure<T>(byte[] data) where T : struct
-	{
-		GCHandle handle = GCHandle.Alloc(data, GCHandleType.Pinned);
-		try
-		{
-			return Marshal.PtrToStructure<T>(handle.AddrOfPinnedObject());
-		}
-		finally
-		{
-			handle.Free();
-		}
 	}
 
 	/// <summary>

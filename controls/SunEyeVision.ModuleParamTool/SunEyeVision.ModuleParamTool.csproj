@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  查找表工具（原厂 ModuleParamTool.exe，myLibs\ModuleParamTool.exe，16 类 / 52 KB / 1 个 BAML）。
+    来源：ilspycmd 反编译自上述程序集，逐类迁移，未改行为。
+    命名中立化：命名空间 ModuleParamTool.* → SunEyeVision.ModuleParamTool.*；
+    VM.* → SunEyeVision.*；WpfCustomPlot → SunEyeVision.WpfCustomPlot。
+    原厂 Properties/Resources、Settings 两辅助类未被引用，未迁。
+  接线：菜单「模块参数工具」→ ExternTitleMenueItemData.OpenModuleParamTool（单实例 + 权限检查 + Show()）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>Library</OutputType>
+    <AssemblyName>SunEyeVision.ModuleParamTool</AssemblyName>
+    <RootNamespace>SunEyeVision.ModuleParamTool</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 原件 BAML 资源名为小写路径，保持 LogicalName 一致。 -->
+    <Page Remove="MainWindow.xaml" />
+    <Page Include="MainWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="mainwindow.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 原厂 Applications\Resources\RelatioData.xaml（模块/参数 → 算法参数名映射表），
+         工具运行时按 BaseDirectory\Resources\RelatioData.xaml 读取；文件内容保持原厂格式
+         （属性名 VmModuleName / VmParamName 是数据契约，见 RelationItem.cs）。 -->
+    <None Include="Resources\RelatioData.xaml" CopyToOutputDirectory="PreserveNewest" Link="Resources\RelatioData.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../SunEyeVision.WpfCustomPlot/SunEyeVision.WpfCustomPlot.csproj" />
+  </ItemGroup>
+</Project>

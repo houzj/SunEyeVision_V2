@@ -860,27 +860,21 @@ internal static class SevPlatformHost
 		}
 		if (command == SevPlatformClient.CommandGetSubscriptions)
 		{
-			// 1033 订阅表快照（我方协议号）：载荷模块 ID 逗号串（"p:<流程ID>" = 首层模块），
-			// 应答 OK-<base64 订阅项序列化>。
+			// 1075 批量订阅（原厂 SM_GetMultiModuleSubscribe）：载荷模块 ID 逗号串，应答 OK-<base64 订阅项>。
 			// 客户端 LoadModuleRelateIO 经此建立端口 RelateIO（缺本 case 时应答 ParamNotExist，
 			// 端口关联全部为空 → 必填端口未就绪 → 模块构造 ReFlashReadyState 抛异常弹框）。
-			uint[] subIds;
-			string trimmedSub = payload?.Trim() ?? string.Empty;
-			if (trimmedSub.StartsWith("p:", StringComparison.Ordinal)
-				&& uint.TryParse(trimmedSub.Substring(2), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint subProcessId))
+			return AnswerSubscriptions(ParseIdCsv(payload));
+		}
+		if (command == SevPlatformClient.CommandGetFirstLayerModuleSubscribe)
+		{
+			// 1065 首层订阅（原厂 SM_GetFirstLayerModuleSubscribe）：报文 "%d-%u-%u" = 命令、对象 ID、对象类型
+			// （05936_18069bce0:80-82）。对象既可能是流程也可能是组，直属模块按父 ID 取。
+			if (!TryParseObjectIdType(payload, out uint subObjectId, out _))
 			{
-				subIds = SevPlatformHostBackend.Engine.GetFirstLayerModuleIds(subProcessId) ?? Array.Empty<uint>();
+				return SevPlatformFrameCodec.ComposeError(ParamInvalid);
 			}
-			else
-			{
-				subIds = ParseIdCsv(payload);
-			}
-			IList<SevResultSubscribe> subSnapshot = SevPlatformHostBackend.Engine.GetResultSubscriptions(subIds);
-			if (subSnapshot == null)
-			{
-				return SevPlatformFrameCodec.ComposeError(Retryable);
-			}
-			return "OK-" + SerializeSubscriptions(subSnapshot);
+			return AnswerSubscriptions(
+				SevPlatformHostBackend.Engine.GetFirstLayerModuleIds(subObjectId) ?? Array.Empty<uint>());
 		}
 		if (command == SevPlatformClient.CommandGetProcessList)
 		{
@@ -905,37 +899,18 @@ internal static class SevPlatformHost
 		}
 		if (command == SevPlatformClient.CommandGetModuleConnects)
 		{
-			// 1036 模块连线（我方协议号，P0 域 2）：载荷模块 ID 逗号串，应答 base64(pre:next;…)；
-			// 载荷 "p:<流程ID>" = 该流程首层模块的连线（原厂 GetFirstLayerModuleConnect 语义）。
-			uint[] connectIds;
-			string trimmedConnect = payload?.Trim() ?? string.Empty;
-			if (trimmedConnect.StartsWith("p:", StringComparison.Ordinal)
-				&& uint.TryParse(trimmedConnect.Substring(2), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint firstLayerProcessId))
+			// 1074 批量连线（原厂 SM_GetMultiModuleConnect）：载荷模块 ID 逗号串，应答 base64(pre:next;…)。
+			return AnswerModuleConnects(ParseIdCsv(payload));
+		}
+		if (command == SevPlatformClient.CommandGetFirstLayerModuleConnect)
+		{
+			// 1064 首层连线（原厂 SM_GetFirstLayerModuleConnect）：报文 "%d-%u-%u"（05935_18069b100:93-95）。
+			if (!TryParseObjectIdType(payload, out uint connectObjectId, out _))
 			{
-				connectIds = SevPlatformHostBackend.Engine.GetFirstLayerModuleIds(firstLayerProcessId) ?? Array.Empty<uint>();
+				return SevPlatformFrameCodec.ComposeError(ParamInvalid);
 			}
-			else
-			{
-				connectIds = ParseIdCsv(payload);
-			}
-			IList<(uint PreModuleId, uint NextModuleId)> connectEdges =
-				SevPlatformHostBackend.Engine.GetModuleConnects(connectIds);
-			if (connectEdges == null)
-			{
-				return SevPlatformFrameCodec.ComposeError(Retryable);
-			}
-			StringBuilder edgeText = new StringBuilder();
-			foreach ((uint preId, uint nextId) in connectEdges)
-			{
-				if (edgeText.Length > 0)
-				{
-					edgeText.Append(';');
-				}
-				edgeText.Append(preId.ToString(CultureInfo.InvariantCulture));
-				edgeText.Append(':');
-				edgeText.Append(nextId.ToString(CultureInfo.InvariantCulture));
-			}
-			return "OK-" + Convert.ToBase64String(Encoding.UTF8.GetBytes(edgeText.ToString()));
+			return AnswerModuleConnects(
+				SevPlatformHostBackend.Engine.GetFirstLayerModuleIds(connectObjectId) ?? Array.Empty<uint>());
 		}
 		if (command == SevPlatformClient.CommandFuzzyQueryUiParamValue)
 		{
@@ -3491,7 +3466,7 @@ internal static class SevPlatformHost
 	/// 因此这里用 Marshal.AllocHGlobal 分配（不能指向托管内存）。
 	/// </summary>
 	/// <summary>流程第一层模块的连接信息（原厂 IMVS_GetFirstLayerModuleConnect）。</summary>
-	internal static int GetFirstLayerModuleConnect(uint processId, ref IntPtr connectInfoList)
+	internal static int GetFirstLayerModuleConnect(uint processId, uint objectType, ref IntPtr connectInfoList)
 	{
 		connectInfoList = IntPtr.Zero;
 		SevPlatformClient remote;
@@ -3501,10 +3476,8 @@ internal static class SevPlatformHost
 		}
 		if (RemoteBusinessOperationsEnabled && remote != null)
 		{
-			// 模式 2（P0 域 2）：首层 id 由服务端解析——1036 载荷 "p:<流程ID>"。
-			if (!remote.TryGetModuleConnects(
-					"p:" + processId.ToString(CultureInfo.InvariantCulture),
-					out string edgeBase64, out int remoteCode))
+			// 1064 首层连线（原厂 SM_GetFirstLayerModuleConnect，报文 "%d-%u-%u"）：服务端按对象解析直属模块。
+			if (!remote.TryGetFirstLayerModuleConnects(processId, objectType, out string edgeBase64, out int remoteCode))
 			{
 				return remoteCode != 0 ? remoteCode : Retryable;
 			}
@@ -3534,7 +3507,7 @@ internal static class SevPlatformHost
 
 	/// <summary>流程第一层模块的连线（原厂 IMVS_GetFirstLayerModuleConnect）。</summary>
 	/// <summary>流程第一层模块的订阅信息（原厂 IMVS_GetFirstLayerModuleSubscribe）。</summary>
-	internal static int GetFirstLayerModuleSubscribe(uint processId, ref IntPtr subscribeInfoList)
+	internal static int GetFirstLayerModuleSubscribe(uint processId, uint objectType, ref IntPtr subscribeInfoList)
 	{
 		subscribeInfoList = IntPtr.Zero;
 		SevPlatformClient remote;
@@ -3544,20 +3517,12 @@ internal static class SevPlatformHost
 		}
 		if (RemoteBusinessOperationsEnabled && remote != null)
 		{
-			// 模式 2（P0 域 2）：首层订阅由服务端按流程解析——1033 载荷 "p:<流程ID>"。
-			string body = remote.Request(
-				SevPlatformClient.CommandGetSubscriptions,
-				"p:" + processId.ToString(CultureInfo.InvariantCulture));
-			if (SevPlatformFrameCodec.TryParseError(body, out int remoteCode))
+			// 1065 首层订阅（原厂 SM_GetFirstLayerModuleSubscribe，报文 "%d-%u-%u"）：服务端按对象解析直属模块。
+			if (!remote.TryGetFirstLayerModuleSubscribes(processId, objectType, out string subBase64, out int remoteCode))
 			{
-				return remoteCode;
+				return remoteCode != 0 ? remoteCode : Retryable;
 			}
-			if (body == null || !body.StartsWith("OK", StringComparison.Ordinal))
-			{
-				return Fail(Retryable);
-			}
-			string base64 = body.Length > 3 ? body.Substring(3) : string.Empty;
-			IList<SevResultSubscribe> remoteSubs = DeserializeSubscriptions(base64);
+			IList<SevResultSubscribe> remoteSubs = DeserializeSubscriptions(subBase64);
 			MarshalSubscribeList(remoteSubs, ref subscribeInfoList);
 			return Ok;
 		}
@@ -4688,6 +4653,61 @@ internal static class SevPlatformHost
 			}
 		}
 		return ids.ToArray();
+	}
+
+	/// <summary>
+	/// 解析原厂首层查询报文的后两段：`&lt;对象ID&gt;-&lt;对象类型&gt;`
+	/// （帧组装已剥掉最前面的命令号，见 <c>SevPlatformFrameCodec.TryParse</c>）。
+	/// </summary>
+	private static bool TryParseObjectIdType(string payload, out uint objectId, out uint objectType)
+	{
+		objectId = 0u;
+		objectType = 0u;
+		if (string.IsNullOrWhiteSpace(payload))
+		{
+			return false;
+		}
+		string[] parts = payload.Trim().Split('-');
+		if (parts.Length < 2)
+		{
+			return false;
+		}
+		return uint.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out objectId)
+			&& uint.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out objectType);
+	}
+
+	/// <summary>订阅表应答：<c>OK-&lt;base64 订阅项&gt;</c>；订阅表尚未建立时回可重试。</summary>
+	private static string AnswerSubscriptions(uint[] moduleIds)
+	{
+		IList<SevResultSubscribe> subscriptions = SevPlatformHostBackend.Engine.GetResultSubscriptions(moduleIds);
+		if (subscriptions == null)
+		{
+			return SevPlatformFrameCodec.ComposeError(Retryable);
+		}
+		return "OK-" + SerializeSubscriptions(subscriptions);
+	}
+
+	/// <summary>连线应答：<c>OK-&lt;base64(pre:next;…)&gt;</c>；取不到连线表时回可重试。</summary>
+	private static string AnswerModuleConnects(uint[] moduleIds)
+	{
+		IList<(uint PreModuleId, uint NextModuleId)> edges =
+			SevPlatformHostBackend.Engine.GetModuleConnects(moduleIds);
+		if (edges == null)
+		{
+			return SevPlatformFrameCodec.ComposeError(Retryable);
+		}
+		StringBuilder edgeText = new StringBuilder();
+		foreach ((uint preId, uint nextId) in edges)
+		{
+			if (edgeText.Length > 0)
+			{
+				edgeText.Append(';');
+			}
+			edgeText.Append(preId.ToString(CultureInfo.InvariantCulture));
+			edgeText.Append(':');
+			edgeText.Append(nextId.ToString(CultureInfo.InvariantCulture));
+		}
+		return "OK-" + Convert.ToBase64String(Encoding.UTF8.GetBytes(edgeText.ToString()));
 	}
 
 	/// <summary>本地回退记录（全链路对照分析用，用户 2026-12-07 指示）：模式 2 已连服务端时，

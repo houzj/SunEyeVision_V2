@@ -177,10 +177,11 @@ internal sealed class SevPlatformClient : IDisposable
 	internal const uint CommandStopContinuousRunV30 = 1032u;
 
 	/// <summary>
-	/// 查询订阅表快照（<b>我方协议号 1033</b>）。载荷 = 模块 ID 逗号串；应答 <c>OK-&lt;base64&gt;</c>。
-	/// 原厂订阅表查询（SM_GetMultiModuleSubscribe 05957_1806a49f0）命令号经通用发送内层未取证，
-	/// 暂用我方协议号（rule-023 登记）。模式 2 客户端 LoadModuleRelateIO 建立端口关联依赖本查询。
+	/// 批量订阅查询：<b>原厂 1075</b>（SM_GetMultiModuleSubscribe）。载荷 = 模块 ID 逗号串；应答 <c>OK-&lt;base64&gt;</c>。
+	/// 模式 2 客户端 LoadModuleRelateIO 建立端口关联依赖本查询；首层范围走 <see cref="CommandGetFirstLayerModuleSubscribe"/>。
 	/// </summary>
+	internal const uint CommandGetSubscriptions = 1075u;
+
 	/// <summary>单模块自执行：<b>原厂 1013</b>（SM_SelfExecuteOneModule，字节扫描取证）。
 	/// 参数页/缩略图触发的单模块执行走本命令；服务端同步执行完应答。</summary>
 	internal const uint CommandSelfExecuteModule = 1013u;
@@ -188,13 +189,23 @@ internal sealed class SevPlatformClient : IDisposable
 	/// <summary>单流程执行 V30：<b>原厂 1030</b>（SM_ExecuteOnce_V30）。载荷流程 ID。</summary>
 	internal const uint CommandExecuteOnceV30 = 1030u;
 
-	internal const uint CommandGetSubscriptions = 1075u;
+	/// <summary>
+	/// 首层连线：<b>原厂 1064</b>（SM_GetFirstLayerModuleConnect，`05935_18069b100:93-95` 立即数 0x428，
+	/// 报文 `"%d-%u-%u"` = 命令、对象 ID、对象类型）。应答 <c>OK-&lt;base64(pre:next;…)&gt;</c>。
+	/// </summary>
+	internal const uint CommandGetFirstLayerModuleConnect = 1064u;
+
+	/// <summary>
+	/// 首层订阅：<b>原厂 1065</b>（SM_GetFirstLayerModuleSubscribe，`05936_18069bce0:80-82` 立即数 0x429，
+	/// 报文 `"%d-%u-%u"`）。应答 <c>OK-&lt;base64 订阅项序列化&gt;</c>。
+	/// </summary>
+	internal const uint CommandGetFirstLayerModuleSubscribe = 1065u;
 
 	/// <summary>查询流程列表（<b>我方协议号 1035</b>）：应答 <c>OK-&lt;base64(id:name;…)&gt;</c>。
 	/// 原厂流程表查询命令号未取得（SM_GetAllProcessList 经通用发送内层），登记。</summary>
 	internal const uint CommandGetProcessList = 1028u;
 
-	/// <summary>查询模块连线（<b>我方协议号 1036</b>）：载荷模块 ID 逗号串，应答 <c>OK-&lt;base64(pre:next;…)&gt;</c>。</summary>
+	/// <summary>批量连线：<b>原厂 1074</b>（SM_GetMultiModuleConnect）：载荷模块 ID 逗号串，应答 <c>OK-&lt;base64(pre:next;…)&gt;</c>。</summary>
 	internal const uint CommandGetModuleConnects = 1074u;
 
 	/// <summary>界面参数存在检查：<b>原厂 1145</b>（SM_CheckUIParamExist）。</summary>
@@ -934,9 +945,32 @@ internal sealed class SevPlatformClient : IDisposable
 	/// <summary>查询模块连线（我方 1036）：载荷模块 ID 逗号串，应答 base64(pre:next;…)。</summary>
 	internal bool TryGetModuleConnects(string idPayload, out string base64Payload, out int errorCode)
 	{
+		return TryGetOkBase64(CommandGetModuleConnects, idPayload, out base64Payload, out errorCode);
+	}
+
+	/// <summary>
+	/// 首层连线（原厂 <c>IMVS_GetFirstLayerModuleConnect</c>）：1064 载荷按原厂 `"%d-%u-%u"`
+	/// 拼成 `&lt;对象ID&gt;-&lt;对象类型&gt;`（帧组装再前置命令号，见 `SevPlatformFrameCodec.Compose`）。
+	/// </summary>
+	internal bool TryGetFirstLayerModuleConnects(uint objectId, uint objectType, out string base64Payload, out int errorCode)
+	{
+		string payload = objectId.ToString(CultureInfo.InvariantCulture) + "-" + objectType.ToString(CultureInfo.InvariantCulture);
+		return TryGetOkBase64(CommandGetFirstLayerModuleConnect, payload, out base64Payload, out errorCode);
+	}
+
+	/// <summary>首层订阅（原厂 <c>IMVS_GetFirstLayerModuleSubscribe</c>）：1065，载荷同上。</summary>
+	internal bool TryGetFirstLayerModuleSubscribes(uint objectId, uint objectType, out string base64Payload, out int errorCode)
+	{
+		string payload = objectId.ToString(CultureInfo.InvariantCulture) + "-" + objectType.ToString(CultureInfo.InvariantCulture);
+		return TryGetOkBase64(CommandGetFirstLayerModuleSubscribe, payload, out base64Payload, out errorCode);
+	}
+
+	/// <summary>发命令并取 <c>OK-&lt;base64&gt;</c> 应答体（无载荷体时为空串）。</summary>
+	private bool TryGetOkBase64(uint command, string payload, out string base64Payload, out int errorCode)
+	{
 		errorCode = 0;
 		base64Payload = null;
-		string body = Request(CommandGetModuleConnects, idPayload);
+		string body = Request(command, payload);
 		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
 		{
 			return false;

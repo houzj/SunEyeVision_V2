@@ -42,9 +42,9 @@
 1059	SM_SetUIParamValue	界面参数写	本轮对齐
 1061	SM_GetUIParamValueByObject	界面参数按对象	本轮对齐
 1062	SM_FuzzyQueryUIParamValue	界面参数模糊查	本轮对齐
-1063	SM_GetFirstLayerModuleTree	首层模块树	待实现
-1064	SM_GetFirstLayerModuleConnect	首层连线	待对齐(我方暂用1074 p:)
-1065	SM_GetFirstLayerModuleSubscribe	首层订阅	待对齐(我方暂用1075 p:)
+1063	SM_GetFirstLayerModuleTree	首层模块树	本地合法(客户端投影对象图；报文"%d-%u-%u"已取证 05934:83-85)
+1064	SM_GetFirstLayerModuleConnect	首层连线	本轮对齐(1064，报文"%d-%u-%u"；05935:93-95)
+1065	SM_GetFirstLayerModuleSubscribe	首层订阅	本轮对齐(1065，报文"%d-%u-%u"；05936:80-82)
 1070	SM_SetInputInt/Float/String/Bytes/Image/Pointset	写输入值	待实现
 1071	SM_DeleteUIParamValue	界面参数删	本轮对齐
 1074	SM_GetMultiModuleConnect	批量连线	本轮对齐

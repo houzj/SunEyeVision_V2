@@ -254,6 +254,33 @@ internal static class Program
 			Marshal.FreeHGlobal(ioSubBuffer);
 		}
 
+		// 1064/1065 首层连线/订阅（原厂报文 "%d-%u-%u" = 命令、对象 ID、对象类型；
+		// 05935_18069b100:93-95 / 05936_18069bce0:80-82）：服务端按对象取直属模块，
+		// 应答与本进程直取同一份订阅/连线表。
+		IntPtr firstLayerConnect = IntPtr.Zero;
+		code = ServerSDKAPI.IMVS_GetFirstLayerModuleConnect(handle, processId, 1u, ref firstLayerConnect);
+		Check("1064 IMVS_GetFirstLayerModuleConnect(远端)", code);
+		if (firstLayerConnect != IntPtr.Zero)
+		{
+			Marshal.FreeHGlobal(firstLayerConnect);
+		}
+
+		IntPtr firstLayerSubscribe = IntPtr.Zero;
+		code = ServerSDKAPI.IMVS_GetFirstLayerModuleSubscribe(handle, processId, 1u, ref firstLayerSubscribe);
+		Check("1065 IMVS_GetFirstLayerModuleSubscribe(远端)", code);
+		if (code == 0 && firstLayerSubscribe != IntPtr.Zero)
+		{
+			ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST_Ex subHeader =
+				Marshal.PtrToStructure<ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST_Ex>(firstLayerSubscribe);
+			Log($"  firstLayer subscribe nNum={subHeader.nNum}");
+			if (subHeader.nNum < 1)
+			{
+				Log("FAIL 1065 首层订阅未返回 1011 建立的订阅项");
+				_failures++;
+			}
+			Marshal.FreeHGlobal(firstLayerSubscribe);
+		}
+
 		// 1116 写一条模块参数绑定 → 1118 读回（远端）：绑定表在服务端，读回的必须是刚写的那条。
 		ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO_LIST bindWrite = default;
 		bindWrite.nNum = 1;

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="SunEyeVision.Frontend.Controls.FullScreen" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Name="window" WindowStyle="None" Title="FullScreen" Height="300" Width="300" Background="#FFFFFFFF" WindowStartupLocation="Manual" AllowsTransparency="False" xmlns:controls="clr-namespace:SunEyeVision.Frontend.Controls;assembly=SunEyeVision.Frontend.Controls" MouseDoubleClick="window_MouseDoubleClick">
+  <Grid />
+</Window>

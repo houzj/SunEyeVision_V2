@@ -1,0 +1,79 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=mscorlib" xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options" po:Freeze="True">
+  <sys:Double x:Key="NormalFontSize">14</sys:Double>
+  <sys:Double x:Key="MediumFontSize">15</sys:Double>
+  <sys:Double x:Key="TitleFontSize" xmlns="clr-namespace:System;assembly=System.Private.CoreLib">18</sys:Double>
+  <FontFamily x:Key="NormalFontFamily">Helvetica Neue For Number, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Helvetica Neue, Helvetica, Arial, sans-serif</FontFamily>
+  <FontStretch x:Key="NormalFontStretch">Normal</FontStretch>
+  <FontStyle x:Key="NormalFontStyle">Normal</FontStyle>
+  <FontWeight x:Key="NormalFontWeight">Normal</FontWeight>
+  <Color x:Key="PrimaryTextColor" po:Freeze="True">#303133</Color>
+  <SolidColorBrush x:Key="PrimaryTextSolidColorBrush" po:Freeze="True" Color="{StaticResource PrimaryTextColor}" />
+  <Color x:Key="RegularTextColor" po:Freeze="True">#606266</Color>
+  <SolidColorBrush x:Key="RegularTextSolidColorBrush" po:Freeze="True" Color="{StaticResource RegularTextColor}" />
+  <Color x:Key="BackgroundColor" po:Freeze="True">#FFFFFF</Color>
+  <SolidColorBrush x:Key="BackgroundSolidColorBrush" po:Freeze="True" Color="{StaticResource BackgroundColor}" />
+  <SolidColorBrush x:Key="WindowForegroundColorBrush" po:Freeze="True" Color="{StaticResource BackgroundColor}" />
+  <Color x:Key="BaseColor" po:Freeze="True">#DCDFE6</Color>
+  <SolidColorBrush x:Key="BaseSolidColorBrush" po:Freeze="True" Color="{StaticResource BaseColor}" />
+  <Color x:Key="BaseMoveColor" po:Freeze="True">#F5F7FA</Color>
+  <SolidColorBrush x:Key="BaseMoveColorSolidColorBrush" po:Freeze="True" Color="{StaticResource BaseMoveColor}" />
+  <Color x:Key="LighterColor" po:Freeze="True">#F2F3F5</Color>
+  <SolidColorBrush x:Key="LighterSolidColorBrush" po:Freeze="True" Color="{StaticResource LighterColor}" />
+  <Color x:Key="LightColor" po:Freeze="True">#E4E7ED</Color>
+  <SolidColorBrush x:Key="LightSolidColorBrush" po:Freeze="True" Color="{StaticResource LightColor}" />
+  <CubicEase x:Key="CubicEaseInOut" EasingMode="EaseInOut" />
+  <PowerEase x:Key="PowerEaseInOut" EasingMode="EaseInOut" />
+  <ExponentialEase x:Key="ExponentialEaseOut" EasingMode="EaseOut" />
+  <SineEase x:Key="SineEaseOut" EasingMode="EaseOut" />
+  <SineEase x:Key="SineEaseInOut" EasingMode="EaseInOut" />
+  <Geometry x:Key="PathCheckMark" po:Freeze="True">M384 690l452-452 60 60-512 512-238-238 60-60z</Geometry>
+  <Geometry x:Key="PathComboBoxToggleButton" po:Freeze="True">M998 352c0 -8 -4 -17 -10 -23l-50 -50c-6 -6 -14 -10 -23 -10c-8 0 -17 4 -23 10l-393 393l-393 -393c-6 -6 -15 -10 -23 -10s-17 4 -23 10l-50 50c-6 6 -10 15 -10 23s4 17 10 23l466 466c6 6 15 10 23 10s17 -4 23 -10l466 -466c6 -6 10 -15 10 -23z</Geometry>
+  <Geometry x:Key="PathBlackout" po:Freeze="True">M8.1772461,11.029181 L10.433105, 11.029181 L11.700684,12.801641 L12.973633, 11.029181 L15.191895,11.029181 L12.844727, 13.999395 L15.21875,17.060919 L12.962891, 17.060919 L11.673828,15.256231 L10.352539, 17.060919 L8.1396484,17.060919 L10.519043, 14.042364 z</Geometry>
+  <Geometry x:Key="PathPrevious" po:Freeze="True">M658 316l-196 196 196 196-60 60-256-256 256-256z</Geometry>
+  <Geometry x:Key="PathNext" po:Freeze="True">M426 256l256 256-256 256-60-60 196-196-196-196z</Geometry>
+  <Geometry x:Key="PathDatePickerDropDown" po:Freeze="True">M11.426758,8.4305077 L11.749023,8.4305077 L11.749023,16.331387 L10.674805,16.331387 L10.674805,10.299648 L9.0742188,11.298672 L9.0742188,10.294277 C9.4788408,10.090176 9.9094238,9.8090878 10.365967,9.4510155 C10.82251,9.0929432 11.176106,8.7527733 11.426758,8.4305077 z M14.65086,8.4305077 L18.566387,8.4305077 L18.566387,9.3435936 L15.671368,9.3435936 L15.671368,11.255703 C15.936341,11.058764 16.27293,10.960293 16.681133,10.960293 C17.411602,10.960293 17.969301,11.178717 18.354229,11.615566 C18.739157,12.052416 18.931622,12.673672 18.931622,13.479336 C18.931622,15.452317 18.052553,16.438808 16.294415,16.438808 C15.560365,16.438808 14.951641,16.234707 14.468243,15.826504 L14.881817,14.929531 C15.368796,15.326992 15.837872,15.525723 16.289043,15.525723 C17.298809,15.525723 17.803692,14.895514 17.803692,13.635098 C17.803692,12.460618 17.305971,11.873379 16.310528,11.873379 C15.83071,11.873379 15.399232,12.079271 15.016094,12.491055 L14.65086,12.238613 z</Geometry>
+  <Geometry x:Key="PathMenuItem" po:Freeze="True">M678.4 512l-365.619-379.904c-13.722-13.824-13.722-36.198 0-50.125 13.722-13.824 35.891-13.824 49.613 0l400.896 404.89c13.722 13.875 13.722 36.301 0 50.125l-400.896 404.89c-13.722 13.875-35.891 13.824-49.613 0-13.722-13.773-13.722-36.198 0-50.125l365.619-379.75z</Geometry>
+  <Geometry x:Key="PathSortArrow" po:Freeze="True">M854 512l-342 342-342-342 62-60 238 238v-520h84v520l240-238z</Geometry>
+  <Geometry x:Key="PathMetroWindowMaximize" po:Freeze="True">M0.99999994,0.99999994 L0.99999994,9 9,9 9,0.99999994 z M0,0 L10,0 10,10 0,10 z</Geometry>
+  <Geometry x:Key="PathMetroWindowRestore" po:Freeze="True">M1,3 L1,9 7,9 7,3 z M3,0.99999994 L3,2 8,2 8,7 9,7 9,0.99999994 z M2,0 L10,0 10,8 8,8 8,10 0,10 0,2 2,2 z</Geometry>
+  <Geometry x:Key="PathMetroWindowClose" po:Freeze="True">M 1301 69.6875 L 1305.3049 74 L 1300.9375 78.5313 L 1301.6324 79.2263 L 1306 74.735 L 1310.4263 79.2613 L 1311.1563 78.5313 L 1306.7 74 L 1310.9375 69.6875 L 1310.2075 68.9575 L 1306 73.265 L 1301.6949 68.9925 L 1301 69.6875 Z</Geometry>
+  <Geometry x:Key="PathInformation" po:Freeze="True">M426 726l384-384-60-62-324 324-152-152-60 60zM512 86c236 0 426 190 426 426s-190 426-426 426-426-190-426-426 190-426 426-426z</Geometry>
+  <Geometry x:Key="PathWarning" po:Freeze="True">M512 960c-281.6 0-512-230.4-512-512s230.4-512 512-512 512 230.4 512 512-230.4 512-512 512zM576 128h-128v448h128v-448zM576 640h-128v128h128v-128z</Geometry>
+  <Geometry x:Key="PathQuestion" po:Freeze="True">M10 20a10 10 0 1 1 0-20 10 10 0 0 1 0 20zm2-13c0 .28-.21.8-.42 1L10 9.58c-.57.58-1 1.6-1 2.42v1h2v-1c0-.29.21-.8.42-1L13 9.42c.57-.58 1-1.6 1-2.42a4 4 0 1 0-8 0h2a2 2 0 1 1 4 0zm-3 8v2h2v-2H9z</Geometry>
+  <Geometry x:Key="PathError" po:Freeze="True">M264 456Q210 456 164 429 118 402 91 356 64 310 64 256 64 202 91 156 118 110 164 83 210 56 264 56 318 56 364 83 410 110 437 156 464 202 464 256 464 310 437 356 410 402 364 429 318 456 264 456ZM264 288L328 352 360 320 296 256 360 192 328 160 264 224 200 160 168 192 232 256 168 320 200 352 264 288Z</Geometry>
+  <sys:Double x:Key="EnabledOpacity" xmlns="clr-namespace:System;assembly=System.Private.CoreLib">0.7</sys:Double>
+  <sys:Double x:Key="NormalCornerRadius" xmlns="clr-namespace:System;assembly=System.Private.CoreLib">4</sys:Double>
+  <sys:Double x:Key="MinHeight" xmlns="clr-namespace:System;assembly=System.Private.CoreLib">40</sys:Double>
+  <sys:Double x:Key="MinDataGridRowHeight" xmlns="clr-namespace:System;assembly=System.Private.CoreLib">48</sys:Double>
+  <DropShadowEffect x:Key="NormalShadowDepth" BlurRadius="5" ShadowDepth="1" Direction="270" Color="#AA000000" Opacity=".42" RenderingBias="Performance" />
+  <DropShadowEffect x:Key="PopupShadowDepth" BlurRadius="12" ShadowDepth="2" Color="#000000" Opacity="0.1" />
+  <BooleanToVisibilityConverter x:Key="bool2VisibilityConverter" />
+  <Style x:Key="ControlBasicStyle" TargetType="{x:Type Control}">
+    <Setter Property="FontSize" Value="{DynamicResource NormalFontSize}" />
+    <Setter Property="FontFamily" Value="{DynamicResource NormalFontFamily}" />
+    <Setter Property="FontStyle" Value="{DynamicResource NormalFontStyle}" />
+    <Setter Property="FontWeight" Value="{DynamicResource NormalFontWeight}" />
+    <Setter Property="FontStretch" Value="{DynamicResource NormalFontStretch}" />
+    <Setter Property="FontSize" Value="{DynamicResource NormalFontSize}" />
+    <Setter Property="FontFamily" Value="{DynamicResource NormalFontFamily}" />
+    <Setter Property="FontStyle" Value="{DynamicResource NormalFontStyle}" />
+    <Setter Property="FontWeight" Value="{DynamicResource NormalFontWeight}" />
+    <Setter Property="FontStretch" Value="{DynamicResource NormalFontStretch}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextSolidColorBrush}" />
+    <Setter Property="FontSize" Value="{DynamicResource NormalFontSize}" />
+    <Setter Property="FontFamily" Value="{DynamicResource NormalFontFamily}" />
+    <Setter Property="FontStyle" Value="{DynamicResource NormalFontStyle}" />
+    <Setter Property="FontWeight" Value="{DynamicResource NormalFontWeight}" />
+    <Setter Property="FontStretch" Value="{DynamicResource NormalFontStretch}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextSolidColorBrush}" />
+    <Setter Property="UIElement.SnapsToDevicePixels" Value="True" />
+    <Setter Property="FrameworkElement.UseLayoutRounding" Value="True" />
+    <Setter Property="FrameworkElement.OverridesDefaultStyle" Value="True" />
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="UIElement.Opacity" Value="{StaticResource EnabledOpacity}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+</ResourceDictionary>

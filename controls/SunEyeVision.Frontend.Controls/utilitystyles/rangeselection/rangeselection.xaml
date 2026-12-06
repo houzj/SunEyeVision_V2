@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:converters="clr-namespace:SunEyeVision.Frontend.Controls" xmlns:local="clr-namespace:SunEyeVision.Frontend.Controls">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/ColorResources/CommonBrush.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+  <local:DoubleToStringConverter x:Key="DoubleToStringConverter" />
+  <Style x:Key="MinMaxTextBoxStyle" TargetType="{x:Type TextBox}">
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="#808080" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type TextBox}">
+          <Border Name="PART_Background" BorderBrush="#CCCCCD" BorderThickness="0,0,0,1">
+            <ScrollViewer Name="PART_ContentHost" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="False">
+              <Setter TargetName="PART_Background" Property="Border.BorderBrush" Value="#CCCCCD" />
+            </Trigger>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="PART_Background" Property="Border.BorderBrush" Value="{StaticResource BrushYellow}" />
+            </Trigger>
+            <Trigger Property="UIElement.IsKeyboardFocused" Value="True">
+              <Setter TargetName="PART_Background" Property="Border.BorderBrush" Value="{StaticResource BrushYellow}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="SliderThumbStyle" TargetType="{x:Type Thumb}">
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Canvas.Top" Value="6" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Thumb}">
+          <Grid HorizontalAlignment="Center" VerticalAlignment="Center" UseLayoutRounding="True">
+            <Image Name="SliderImage" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Source="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/icon_slider_white.png" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="SliderImage" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/icon_slider_orange.png" />
+            </Trigger>
+            <Trigger Property="Thumb.IsDragging" Value="True">
+              <Setter TargetName="SliderImage" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/icon_slider_orange.png" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="SliderImage" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/icon_slider_white.png" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="{x:Type converters:RangeSelection}" TargetType="{x:Type converters:RangeSelection}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type converters:RangeSelection}">
+          <Border Background="{TemplateBinding Control.Background}" BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}">
+            <Grid Name="PART_GridContainerName">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBox Name="PART_TextBoxMin" Width="{TemplateBinding converters:RangeSelection.TextBoxWidth}" IsEnabled="True" Style="{StaticResource MinMaxTextBoxStyle}" Text="{TemplateBinding MinValue, Converter={StaticResource DoubleToStringConverter}}" />
+              <TextBox Name="PART_TextBoxMax" Grid.Column="2" Width="{TemplateBinding converters:RangeSelection.TextBoxWidth}" IsEnabled="True" Style="{StaticResource MinMaxTextBoxStyle}" Text="{TemplateBinding MaxValue, Converter={StaticResource DoubleToStringConverter}}" />
+              <Grid Column="1" Height="28" Margin="8,0,8,0">
+                <Grid Name="PART_GridBar" Height="6" Cursor="Hand">
+                  <Rectangle Height="6" Panel.ZIndex="-1" Fill="#CCCBCA" />
+                  <Path Name="PART_RangePath" VerticalAlignment="Center" Fill="#F47809">
+                    <Path.Data>
+                      <RectangleGeometry Rect="6,0,332,6" />
+                    </Path.Data>
+                  </Path>
+                </Grid>
+                <Canvas Name="PART_CanvasThumb" Height="28">
+                  <Thumb Name="PART_LeftThumb" Canvas.Left="200" Style="{StaticResource SliderThumbStyle}" />
+                  <Thumb Name="PART_RightThumb" Canvas.Left="200" Style="{StaticResource SliderThumbStyle}" />
+                </Canvas>
+              </Grid>
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

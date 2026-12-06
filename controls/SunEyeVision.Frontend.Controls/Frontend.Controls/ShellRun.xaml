@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="SunEyeVision.Frontend.Controls.ShellRun" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.Frontend.Controls" Loaded="UserControl_Loaded">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/MenuStyle/MenuStyle.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid>
+    <local:ShellCodeEditor x:Name="textEditorControl" TextChanged="textEditorControl_TextChanged" Control.FontFamily="Consolas" Control.FontSize="10pt" avalonedit:TextEditor.ShowLineNumbers="True" avalonedit:TextEditor.IsReadOnly="False" xmlns:avalonedit="clr-namespace:ICSharpCode.AvalonEdit;assembly=ICSharpCode.AvalonEdit" avalonedit:TextEditor.VerticalScrollBarVisibility="Auto" avalonedit:TextEditor.HorizontalScrollBarVisibility="Auto" avalonedit:TextEditor.SyntaxHighlighting="C#" />
+  </Grid>
+</UserControl>

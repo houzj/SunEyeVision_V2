@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:FWControls="clr-namespace:SunEyeVision.Frontend.Controls">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/ColorResources/ControlBasic.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/Themes/Generic.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+  <SolidColorBrush x:Key="Expander.MouseOver.Circle.Stroke" Color="#FF3C7FB1" />
+  <SolidColorBrush x:Key="Expander.MouseOver.Circle.Fill" Color="Transparent" />
+  <SolidColorBrush x:Key="Expander.MouseOver.Arrow.Stroke" Color="#222" />
+  <SolidColorBrush x:Key="Expander.Pressed.Circle.Stroke" Color="#FF526C7B" />
+  <SolidColorBrush x:Key="Expander.Pressed.Circle.Fill" Color="Transparent" />
+  <SolidColorBrush x:Key="Expander.Pressed.Arrow.Stroke" Color="#FF003366" />
+  <SolidColorBrush x:Key="Expander.Disabled.Circle.Stroke" Color="DarkGray" />
+  <SolidColorBrush x:Key="Expander.Disabled.Circle.Fill" Color="Transparent" />
+  <SolidColorBrush x:Key="Expander.Disabled.Arrow.Stroke" Color="#666" />
+  <SolidColorBrush x:Key="Expander.Static.Circle.Fill" Color="Transparent" />
+  <SolidColorBrush x:Key="Expander.Static.Circle.Stroke" Color="DarkGray" />
+  <SolidColorBrush x:Key="Expander.Static.Arrow.Stroke" Color="#666" />
+  <Style x:Key="ExpanderHeaderFocusVisual">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border>
+            <Rectangle Margin="0" SnapsToDevicePixels="True" Stroke="#FF000000" StrokeThickness="1" StrokeDashArray="1 2" />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="ExpanderStyle1" TargetType="{x:Type Expander}">
+    <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+    <Setter Property="Background" Value="#00FFFFFF" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="BorderBrush" Value="#00FFFFFF" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Expander}">
+          <Border BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}" Background="{TemplateBinding Control.Background}" CornerRadius="3" SnapsToDevicePixels="True">
+            <DockPanel>
+              <FWControls:FWToggleButton x:Name="HeaderSite" ContentTemplate="{TemplateBinding HeaderedContentControl.HeaderTemplate}" ContentTemplateSelector="{TemplateBinding HeaderedContentControl.HeaderTemplateSelector}" Content="{TemplateBinding HeaderedContentControl.Header}" DockPanel.Dock="Top" Foreground="{TemplateBinding Control.Foreground}" FontWeight="{TemplateBinding Control.FontWeight}" FontStyle="{TemplateBinding Control.FontStyle}" FontStretch="{TemplateBinding Control.FontStretch}" FontSize="{TemplateBinding Control.FontSize}" FontFamily="{TemplateBinding Control.FontFamily}" Margin="1" MinWidth="0" MinHeight="0" VerticalContentAlignment="{TemplateBinding Control.VerticalContentAlignment}" Style="{DynamicResource FW_CollapseToExpand_ToggleButton_Style}" Width="Auto" Height="Auto" HorizontalContentAlignment="Left" FocusVisualStyle="{StaticResource ExpanderHeaderFocusVisual}" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+              <ContentPresenter Name="ExpandSite" DockPanel.Dock="Bottom" Focusable="False" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" Margin="{TemplateBinding Control.Padding}" Visibility="Collapsed" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
+            </DockPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Expander.IsExpanded" Value="True">
+              <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="Expander.ExpandDirection" Value="Left">
+              <Setter TargetName="ExpandSite" Property="DockPanel.Dock" Value="Left" />
+              <Setter TargetName="HeaderSite" Property="DockPanel.Dock" Value="Right" />
+              <Setter TargetName="HeaderSite" Property="Style" Value="{StaticResource FW_CollapseToExpand_ToggleButton_Style}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" Property="Foreground" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="DefaultExpander" TargetType="{x:Type Expander}" BasedOn="{StaticResource ControlBasicStyle}">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="{DynamicResource BackgroundSolidColorBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LighterSolidColorBrush}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Expander}">
+          <Border Background="{TemplateBinding Control.Background}" SnapsToDevicePixels="True">
+            <DockPanel>
+              <ToggleButton Name="HeaderSite" ContentTemplate="{TemplateBinding HeaderedContentControl.HeaderTemplate}" Content="{TemplateBinding HeaderedContentControl.Header}" DockPanel.Dock="Top" HorizontalContentAlignment="{TemplateBinding Control.HorizontalContentAlignment}" MinWidth="0" MinHeight="0" Padding="{TemplateBinding Control.Padding}" VerticalContentAlignment="{TemplateBinding Control.VerticalContentAlignment}" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <FrameworkElement.Style>
+                  <Style TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource ControlBasicStyle}">
+                    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+                    <Setter Property="Template">
+                      <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type ToggleButton}">
+                          <Border Padding="2,10" BorderThickness="0" BorderBrush="{DynamicResource BaseSolidColorBrush}" Background="{DynamicResource LighterSolidColorBrush}">
+                            <VisualStateManager.VisualStateGroups>
+                              <VisualStateGroup x:Name="CheckStates">
+                                <VisualState x:Name="Checked">
+                                  <Storyboard>
+                                    <DoubleAnimation Duration="00:00:.2" To="90" Storyboard.TargetProperty="(Path.RenderTransform).(RotateTransform.Angle)" Storyboard.TargetName="ExpandededArrow" />
+                                  </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Unchecked">
+                                  <Storyboard>
+                                    <DoubleAnimation Duration="00:00:.2" To="0" Storyboard.TargetProperty="(Path.RenderTransform).(RotateTransform.Angle)" Storyboard.TargetName="ExpandededArrow" />
+                                  </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Indeterminate" />
+                              </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <Grid Background="#00FFFFFF" SnapsToDevicePixels="False" Margin="{TemplateBinding Control.Padding}">
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="19" />
+                                <ColumnDefinition Width="*" />
+                              </Grid.ColumnDefinitions>
+                              <Path Name="ExpandededArrow" Stretch="Fill" Height="10" Width="6" RenderTransformOrigin=".5,.5" Data="{StaticResource PathNext}">
+                                <Shape.Fill>
+                                  <SolidColorBrush Color="{DynamicResource PrimaryTextColor}" />
+                                </Shape.Fill>
+                                <UIElement.RenderTransform>
+                                  <RotateTransform />
+                                </UIElement.RenderTransform>
+                              </Path>
+                              <ContentPresenter ContentTemplate="{TemplateBinding ContentControl.ContentTemplate}" Content="{TemplateBinding ContentControl.Content}" Grid.Column="1" ContentStringFormat="{TemplateBinding ContentControl.ContentStringFormat}" HorizontalAlignment="Left" Margin="4,0,0,0" RecognizesAccessKey="True" SnapsToDevicePixels="True" VerticalAlignment="Center" />
+                            </Grid>
+                          </Border>
+                        </ControlTemplate>
+                      </Setter.Value>
+                    </Setter>
+                  </Style>
+                </FrameworkElement.Style>
+              </ToggleButton>
+              <Border Name="PART_Content" DockPanel.Dock="Bottom" BorderBrush="{DynamicResource BaseSolidColorBrush}" BorderThickness="0" SnapsToDevicePixels="True">
+                <ContentPresenter Name="ExpandSite" ContentTemplate="{TemplateBinding ContentControl.ContentTemplate}" Content="{TemplateBinding ContentControl.Content}" ContentStringFormat="{TemplateBinding ContentControl.ContentStringFormat}" Focusable="False" Margin="{TemplateBinding Control.Padding}" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" Visibility="Collapsed" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
+              </Border>
+            </DockPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Expander.IsExpanded" Value="True">
+              <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="Expander.ExpandDirection" Value="Right">
+              <Setter TargetName="ExpandSite" Property="DockPanel.Dock" Value="Right" />
+              <Setter TargetName="HeaderSite" Property="DockPanel.Dock" Value="Left" />
+              <Setter TargetName="HeaderSite" Property="Style">
+                <Setter.Value>
+                  <Style TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource ControlBasicStyle}">
+                    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+                    <Setter Property="Template">
+                      <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type ToggleButton}">
+                          <Border Padding="10,2" BorderThickness="0" BorderBrush="{DynamicResource BaseSolidColorBrush}" Background="{DynamicResource LighterSolidColorBrush}">
+                            <VisualStateManager.VisualStateGroups>
+                              <VisualStateGroup x:Name="CheckStates">
+                                <VisualState x:Name="Checked">
+                                  <Storyboard>
+                                    <DoubleAnimation Duration="00:00:.2" To="-90" Storyboard.TargetProperty="(Path.RenderTransform).(RotateTransform.Angle)" Storyboard.TargetName="ExpandededArrow" />
+                                  </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Unchecked">
+                                  <Storyboard>
+                                    <DoubleAnimation Duration="00:00:.2" To="0" Storyboard.TargetProperty="(Path.RenderTransform).(RotateTransform.Angle)" Storyboard.TargetName="ExpandededArrow" />
+                                  </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Indeterminate" />
+                              </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <Grid Background="#00FFFFFF" SnapsToDevicePixels="False" Margin="{TemplateBinding Control.Padding}">
+                              <Grid.RowDefinitions>
+                                <RowDefinition Height="19" />
+                                <RowDefinition Height="*" />
+                              </Grid.RowDefinitions>
+                              <Grid>
+                                <FrameworkElement.LayoutTransform>
+                                  <TransformGroup>
+                                    <RotateTransform Angle="90" />
+                                  </TransformGroup>
+                                </FrameworkElement.LayoutTransform>
+                                <Path Name="ExpandededArrow" Stretch="Fill" Height="10" Width="6" RenderTransformOrigin=".5,.5" Data="{StaticResource PathNext}">
+                                  <Shape.Fill>
+                                    <SolidColorBrush Color="{DynamicResource PrimaryTextColor}" />
+                                  </Shape.Fill>
+                                  <UIElement.RenderTransform>
+                                    <RotateTransform />
+                                  </UIElement.RenderTransform>
+                                </Path>
+                              </Grid>
+                              <ContentPresenter ContentTemplate="{TemplateBinding ContentControl.ContentTemplate}" Content="{TemplateBinding ContentControl.Content}" ContentStringFormat="{TemplateBinding ContentControl.ContentStringFormat}" HorizontalAlignment="Center" Margin="0,4,0,0" Grid.Row="1" RecognizesAccessKey="True" SnapsToDevicePixels="True" VerticalAlignment="Top" />
+                            </Grid>
+                          </Border>
+                        </ControlTemplate>
+                      </Setter.Value>
+                    </Setter>
+                  </Style>
+                </Setter.Value>
+              </Setter>
+            </Trigger>
+            <Trigger Property="Expander.ExpandDirection" Value="Up">
+              <Setter TargetName="ExpandSite" Property="DockPanel.Dock" Value="Top" />
+              <Setter TargetName="HeaderSite" Property="DockPanel.Dock" Value="Bottom" />
+              <Setter TargetName="HeaderSite" Property="Style">
+                <Setter.Value>
+                  <Style TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource ControlBasicStyle}">
+                    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+                    <Setter Property="Template">
+                      <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type ToggleButton}">
+                          <Border Padding="2,10" BorderThickness="0" BorderBrush="{DynamicResource BaseSolidColorBrush}" Background="{DynamicResource LighterSolidColorBrush}">
+                            <VisualStateManager.VisualStateGroups>
+                              <VisualStateGroup x:Name="CheckStates">
+                                <VisualState x:Name="Checked">
+                                  <Storyboard>
+                                    <DoubleAnimation Duration="00:00:.2" To="-90" Storyboard.TargetProperty="(Path.RenderTransform).(RotateTransform.Angle)" Storyboard.TargetName="ExpandededArrow" />
+                                  </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Unchecked">
+                                  <Storyboard>
+                                    <DoubleAnimation Duration="00:00:.2" To="0" Storyboard.TargetProperty="(Path.RenderTransform).(RotateTransform.Angle)" Storyboard.TargetName="ExpandededArrow" />
+                                  </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Indeterminate" />
+                              </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <Grid Background="#00FFFFFF" SnapsToDevicePixels="False" Margin="{TemplateBinding Control.Padding}">
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="19" />
+                                <ColumnDefinition Width="*" />
+                              </Grid.ColumnDefinitions>
+                              <Grid>
+                                <Path Name="ExpandededArrow" Stretch="Fill" Height="10" Width="6" RenderTransformOrigin=".5,.5" Data="{StaticResource PathNext}">
+                                  <Shape.Fill>
+                                    <SolidColorBrush Color="{DynamicResource PrimaryTextColor}" />
+                                  </Shape.Fill>
+                                  <UIElement.RenderTransform>
+                                    <RotateTransform />
+                                  </UIElement.RenderTransform>
+                                </Path>
+                              </Grid>
+                              <ContentPresenter ContentTemplate="{TemplateBinding ContentControl.ContentTemplate}" Content="{TemplateBinding ContentControl.Content}" Grid.Column="1" ContentStringFormat="{TemplateBinding ContentControl.ContentStringFormat}" HorizontalAlignment="Left" Margin="4,0,0,0" RecognizesAccessKey="True" SnapsToDevicePixels="True" VerticalAlignment="Center" />
+                            </Grid>
+                          </Border>
+                        </ControlTemplate>
+                      </Setter.Value>
+                    </Setter>
+                  </Style>
+                </Setter.Value>
+              </Setter>
+            </Trigger>
+            <Trigger Property="Expander.ExpandDirection" Value="Left">
+              <Setter TargetName="ExpandSite" Property="DockPanel.Dock" Value="Left" />
+              <Setter TargetName="HeaderSite" Property="DockPanel.Dock" Value="Right" />
+              <Setter TargetName="HeaderSite" Property="Style">
+                <Setter.Value>
+                  <Style TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource ControlBasicStyle}">
+                    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+                    <Setter Property="Template">
+                      <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type ToggleButton}">
+                          <Border Padding="10,2" BorderThickness="0" BorderBrush="{DynamicResource BaseSolidColorBrush}" Background="{DynamicResource LighterSolidColorBrush}">
+                            <VisualStateManager.VisualStateGroups>
+                              <VisualStateGroup x:Name="CheckStates">
+                                <VisualState x:Name="Checked">
+                                  <Storyboard>
+                                    <DoubleAnimation Duration="00:00:.2" To="90" Storyboard.TargetProperty="(Path.RenderTransform).(RotateTransform.Angle)" Storyboard.TargetName="ExpandededArrow" />
+                                  </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Unchecked">
+                                  <Storyboard>
+                                    <DoubleAnimation Duration="00:00:.2" To="0" Storyboard.TargetProperty="(Path.RenderTransform).(RotateTransform.Angle)" Storyboard.TargetName="ExpandededArrow" />
+                                  </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Indeterminate" />
+                              </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <Grid Background="#00FFFFFF" SnapsToDevicePixels="False" Margin="{TemplateBinding Control.Padding}">
+                              <Grid.RowDefinitions>
+                                <RowDefinition Height="19" />
+                                <RowDefinition Height="*" />
+                              </Grid.RowDefinitions>
+                              <Grid>
+                                <FrameworkElement.LayoutTransform>
+                                  <TransformGroup>
+                                    <RotateTransform Angle="90" />
+                                  </TransformGroup>
+                                </FrameworkElement.LayoutTransform>
+                                <Path Name="ExpandededArrow" Stretch="Fill" Height="10" Width="6" RenderTransformOrigin=".5,.5" Data="{StaticResource PathNext}">
+                                  <Shape.Fill>
+                                    <SolidColorBrush Color="{DynamicResource PrimaryTextColor}" />
+                                  </Shape.Fill>
+                                  <UIElement.RenderTransform>
+                                    <RotateTransform />
+                                  </UIElement.RenderTransform>
+                                </Path>
+                              </Grid>
+                              <ContentPresenter ContentTemplate="{TemplateBinding ContentControl.ContentTemplate}" Content="{TemplateBinding ContentControl.Content}" ContentStringFormat="{TemplateBinding ContentControl.ContentStringFormat}" HorizontalAlignment="Center" Margin="0,4,0,0" Grid.Row="1" RecognizesAccessKey="True" SnapsToDevicePixels="True" VerticalAlignment="Top" />
+                            </Grid>
+                          </Border>
+                        </ControlTemplate>
+                      </Setter.Value>
+                    </Setter>
+                  </Style>
+                </Setter.Value>
+              </Setter>
+            </Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="Expander.IsExpanded" Value="True" />
+                <Condition Property="Expander.ExpandDirection" Value="Down" />
+              </MultiTrigger.Conditions>
+              <Setter TargetName="PART_Content" Property="Border.BorderThickness" Value="0,0,0,0" />
+            </MultiTrigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="Expander.IsExpanded" Value="True" />
+                <Condition Property="Expander.ExpandDirection" Value="Right" />
+              </MultiTrigger.Conditions>
+              <Setter TargetName="PART_Content" Property="Border.BorderThickness" Value="0,0,0,0" />
+            </MultiTrigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="Expander.IsExpanded" Value="True" />
+                <Condition Property="Expander.ExpandDirection" Value="Up" />
+              </MultiTrigger.Conditions>
+              <Setter TargetName="PART_Content" Property="Border.BorderThickness" Value="0,0,0,0" />
+            </MultiTrigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="Expander.IsExpanded" Value="True" />
+                <Condition Property="Expander.ExpandDirection" Value="Left" />
+              </MultiTrigger.Conditions>
+              <Setter TargetName="PART_Content" Property="Border.BorderThickness" Value="0,0,0,0" />
+            </MultiTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

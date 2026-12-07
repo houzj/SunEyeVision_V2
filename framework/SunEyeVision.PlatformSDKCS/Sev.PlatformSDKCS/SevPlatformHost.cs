@@ -1047,6 +1047,28 @@ internal static class SevPlatformHost
 					return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
 			}
 		}
+		if (command == SevPlatformClient.CommandDeleteAllUiParamValue)
+		{
+			// 1079 清空某对象的全部界面参数（原厂 SM_DeleteAllUIParamValue）。载荷 = 对象 ID；应答 OK。
+			if (!uint.TryParse(payload, NumberStyles.Integer, CultureInfo.InvariantCulture, out uint clearObjectId))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			return SevPlatformHostBackend.Engine.ClearUIParams(clearObjectId)
+				? "OK"
+				: SevPlatformFrameCodec.ComposeError(Retryable);
+		}
+		if (command == SevPlatformClient.CommandSetDefaultParamList)
+		{
+			// 1049 恢复模块算法参数为声明默认值（原厂 SM_SetDefaultParamList）。载荷 = 模块 ID；应答 OK。
+			if (!uint.TryParse(payload, NumberStyles.Integer, CultureInfo.InvariantCulture, out uint resetModuleId))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			return SevPlatformHostBackend.Engine.TryResetModuleParams(resetModuleId)
+				? "OK"
+				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
+		}
 		if (command == SevPlatformClient.CommandGetMultiObjectLoadState)
 		{
 			// 1142 批量读模块加载/使能状态（原厂 SM_GetMultiObjectLoadState，权威表字节扫描；
@@ -3274,9 +3296,64 @@ internal static class SevPlatformHost
 
 	internal static int ClearUIParams(uint moduleId)
 	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：界面参数表在服务端，清空必须落到服务端（原厂 SM_DeleteAllUIParamValue 1079）。
+			// 只清本地副本会让服务端残留旧条目，重开方案时又被回灌。
+			try
+			{
+				if (remote.DeleteAllUiParamValue(moduleId, out int remoteCode))
+				{
+					return Ok;
+				}
+				return remoteCode != 0 ? remoteCode : Retryable;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端清空界面参数失败：{ex.Message}");
+				return Retryable;
+			}
+		}
 		LogLocalFallback("ClearUIParams");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.ClearUIParams(moduleId) ? Ok : Retryable;
+	}
+
+	/// <summary>
+	/// 恢复模块算法参数为声明默认值（原厂 <c>IMVS_SetDefaultParamList</c> 1049）。
+	/// 模式 2 时参数表在服务端，必须经服务端重置；本地回退只服务单进程形态。
+	/// </summary>
+	internal static int ResetModuleParams(uint moduleId)
+	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			try
+			{
+				if (remote.SetDefaultParamList(moduleId, out int remoteCode))
+				{
+					return Ok;
+				}
+				return remoteCode != 0 ? remoteCode : ParamNotExist;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端恢复默认参数失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		LogLocalFallback("ResetModuleParams");
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		return backend.TryResetModuleParams(moduleId) ? Ok : ParamNotExist;
 	}
 
 	/// <summary>

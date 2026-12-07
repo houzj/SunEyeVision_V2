@@ -484,6 +484,34 @@ internal static class Program
 			Log("  1037 读回 3 字节一致");
 		}
 
+		// 1079 清空该对象全部界面参数（远端）：清空后 1145 必须查不到刚写的 TestKey。
+		Check("1079 IMVS_DeleteAllUIParamValue(远端)",
+			ServerSDKAPI.IMVS_DeleteAllUIParamValue(handle, binModuleId));
+		int existAfterClear = ServerSDKAPI.IMVS_CheckUIParamExist(handle, binModuleId, "TestKey");
+		if (existAfterClear == 0)
+		{
+			Log("FAIL 1079 清空界面参数后 1145 仍命中 TestKey");
+			_failures++;
+		}
+		else
+		{
+			Log($"  1079 清空后 1145 不再命中（0x{existAfterClear:X8}）");
+		}
+
+		// 1049 恢复默认算法参数（远端）：把 HighThreshold 改成 42，重置后必须回到声明默认 255。
+		Check("1016 写入 HighThreshold=42",
+			ServerSDKAPI.IMVS_SetParamValue(handle, binModuleId, "HighThreshold", "42"));
+		Check("1049 IMVS_SetDefaultParamList(远端)",
+			ServerSDKAPI.IMVS_SetDefaultParamList(handle, binModuleId));
+		string thresholdAfterReset = string.Empty;
+		code = ServerSDKAPI.IMVS_GetParamValue(handle, binModuleId, "HighThreshold", ref thresholdAfterReset);
+		Log($"  1049 重置后 HighThreshold={(code == 0 ? thresholdAfterReset : "(读取失败)")}（声明默认 255）");
+		if (code != 0 || thresholdAfterReset != "255")
+		{
+			Log("FAIL 1049 重置后 HighThreshold 未回到声明默认值");
+			_failures++;
+		}
+
 		// 1078/1080 方案修改标记（原厂 SM_GetSolModifyInfo 0x436 / SM_SetSolModifyFlag 0x438）：
 		// 服务端参数写入会置脏，客户端经 1078 必须读到 1；写 0 后再读回 0。
 		uint modifyFlag = 0u;

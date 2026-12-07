@@ -931,8 +931,8 @@ internal static class NativeMethods
 		// 原厂只重置算法参数：SDK发命令（05390_18064a420.c:12-53），服务端经
 		// GetDefaultAlgConfigFromXmlFile（03192_180125510.c:59-225）→ SetModuleParam（01076_180042760.c:62-105）。
 		// 本方按 Algorithm.xml 默认值逐项写回 ParamValues 并通知每个键；不清 ParamBinary/UIParams。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		return backend.TryResetModuleParams(nModuleID) ? SevPlatformHost.Ok : SevPlatformHost.ParamNotExist;
+		// 模式 2 时参数表在服务端，经 1049 远端重置（见 SevPlatformHost.ResetModuleParams）。
+		return SevPlatformHost.ResetModuleParams(nModuleID);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

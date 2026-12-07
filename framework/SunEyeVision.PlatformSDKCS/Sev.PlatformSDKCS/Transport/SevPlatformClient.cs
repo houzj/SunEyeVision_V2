@@ -241,6 +241,18 @@ internal sealed class SevPlatformClient : IDisposable
 	/// <summary>界面参数删除：<b>原厂 1071</b>（SM_DeleteUIParamValue）。</summary>
 	internal const uint CommandDeleteUiParamValue = 1071u;
 
+	/// <summary>
+	/// 清空某对象的全部界面参数：<b>原厂 1079</b>（SM_DeleteAllUIParamValue）。
+	/// 载荷 = 对象 ID；应答 <c>OK</c>。界面参数表在服务端，客户端只删本地副本会让服务端残留。
+	/// </summary>
+	internal const uint CommandDeleteAllUiParamValue = 1079u;
+
+	/// <summary>
+	/// 恢复模块算法参数为声明默认值：<b>原厂 1049</b>（SM_SetDefaultParamList）。
+	/// 载荷 = 模块 ID；应答 <c>OK</c>。参数表在服务端，客户端只重置本地投影会让执行仍用旧值。
+	/// </summary>
+	internal const uint CommandSetDefaultParamList = 1049u;
+
 	/// <summary>界面参数按对象取全部：<b>原厂 1061</b>（SM_GetUIParamValueByObject）。</summary>
 	internal const uint CommandGetUiParamValueByObject = 1061u;
 
@@ -1150,6 +1162,34 @@ internal sealed class SevPlatformClient : IDisposable
 			base64Result = body.Length > 3 ? body.Substring(3) : string.Empty;
 		}
 		return true;
+	}
+
+	/// <summary>
+	/// 清空某对象的全部界面参数（原厂 <c>SM_DeleteAllUIParamValue</c> 1079）。载荷 = 对象 ID；应答 <c>OK</c>。
+	/// </summary>
+	internal bool DeleteAllUiParamValue(uint objectId, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(CommandDeleteAllUiParamValue, objectId.ToString(CultureInfo.InvariantCulture));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// 恢复模块算法参数为声明默认值（原厂 <c>SM_SetDefaultParamList</c> 1049）。载荷 = 模块 ID；应答 <c>OK</c>。
+	/// </summary>
+	internal bool SetDefaultParamList(uint moduleId, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(CommandSetDefaultParamList, moduleId.ToString(CultureInfo.InvariantCulture));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
 	}
 
 	/// <summary>

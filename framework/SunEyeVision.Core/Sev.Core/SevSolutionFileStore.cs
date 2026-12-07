@@ -1045,7 +1045,7 @@ public static class SevSolutionFileStore
 	/// <summary>流程树 + 方案级模块（全局变量 13000 等）的全部节点。</summary>
 	internal static IEnumerable<ModuleNode> AllNodes(SolutionFile file)
 	{
-		return AllNodes(file).Concat(file.GlobalModules ?? Enumerable.Empty<ModuleNode>());
+		return AllNodes(file.Procedures).Concat(file.GlobalModules ?? Enumerable.Empty<ModuleNode>());
 	}
 
 	private static void RestoreModule(SevModule module, ModuleNode node, List<SevModule> created, Dictionary<uint, uint> idMap)

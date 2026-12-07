@@ -2183,6 +2183,12 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	{
 	}
 
+	/// <summary>
+	/// 方案帧里模块块自定义数据段的统一段名（原厂 13000 块的 <c>V440VarData</c>）。
+	/// 文件层按该名写入 UI 参数，模块用 <see cref="GetCustomData"/> 取回自行解析。
+	/// </summary>
+	public const string VarDataSectionName = "V440VarData";
+
 	/// <summary>取模块自定义数据段原文（文件层按名写入 UI 参数，模块启动时按名取回）。</summary>
 	public byte[] GetCustomData(string name)
 	{

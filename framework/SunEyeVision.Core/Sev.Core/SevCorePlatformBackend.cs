@@ -686,7 +686,20 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		// 原厂建模块在服务端：引擎侧持有模块对象与端口，客户端随后按描述建自己的投影节点。
 		// 这里只动引擎侧，不碰客户端对象图（SevSolution），两边因此各有各的集合。
 		SevEngineWorld world = SevEngineWorld.Instance;
-		if (parentNodeType == 1u && (parentId == 0u || parentId == 10999u))
+		// 父容器：10999 = 方案根（原厂 SevModule(object) 里 param is SevSolution 传 (1u, 10999u)），
+		// 1 = 流程，20 = 组。
+		bool isRootContainer = parentNodeType == 1u && (parentId == 0u || parentId == 10999u);
+		string moduleDir = null;
+		if (SevSolution.ModulePathList != null)
+		{
+			SevSolution.ModulePathList.TryGetValue(moduleName, out moduleDir);
+		}
+		// 根下的节点是流程还是全局模块，由包声明的 ModuleType 区分（原厂声明实测：
+		// GlobalVariableModule.xml=5、GlobalCameraModule.xml=6、CommManagerModule.xml=3；
+		// 普通工具包如 ImageFilter.xml 不声明该项=0）。
+		// 流程走 1020 时 strModuleDllName 是本地化显示名（「流程」），包目录里查不到，ModuleType 即为 0。
+		uint declaredType = string.IsNullOrEmpty(moduleDir) ? 0u : SevModuleDeclaration.GetModuleType(moduleDir, moduleName);
+		if (isRootContainer && declaredType == 0u)
 		{
 			uint procId = world.NextProcedureId();
 			string procName = UniqueEngineProcedureName(world, moduleName);
@@ -696,22 +709,36 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			return true;
 		}
 		bool isGroup = string.Equals(moduleName, "IMVSGroup", StringComparison.Ordinal);
-		string finalDisplayName = UseDefaultDisplayName(moduleName, createdDisplayName)
+		// 方案根下声明了 ModuleType 的模块就是全局模块（GlobalVariableModule / GlobalCameraModule /
+		// CommManagerModule 都挂在方案根，不进流程）：ID 走 13000 起的全局段。
+		bool isGlobalModule = isRootContainer && !isGroup && declaredType != 0u;
+		if (isGlobalModule)
+		{
+			// 一个方案只有一份同类全局模块（vm-full.sol 只有一个 Index=13000 的 GlobalVariableModule）；
+			// 已存在时原样复用，重复建会在服务端分出第二个 ID，客户端按 13000 查不到。
+			SevEngineModule existGlobal = world.FindRootModule(moduleName);
+			if (existGlobal != null)
+			{
+				moduleId = existGlobal.Id;
+				createdDisplayName = existGlobal.Name;
+				return true;
+			}
+		}
+		// 全局模块的模块类型由包声明给出（GlobalVariableModule.xml 的 Base/ModuleType = 5，
+		// 与 vm-full.sol 的 Type="5" 一致）；普通模块保持 0。
+		uint moduleType = isGroup ? 20u : (isGlobalModule ? declaredType : 0u);
+		// 全局模块是方案级单例，显示名不追加同类序号（原厂 GlobalVariableModule 就叫这个名字）。
+		string finalDisplayName = !isGlobalModule && UseDefaultDisplayName(moduleName, createdDisplayName)
 			? NextEngineModuleName(world, parentId, createdDisplayName)
 			: createdDisplayName;
-		uint id = isGroup ? world.NextGroupId() : world.NextModuleId();
-		SevEngineModule engineModule = world.Add(id, finalDisplayName, moduleName, parentId, isGroup ? 20u : 0u);
+		uint id = isGroup ? world.NextGroupId() : (isGlobalModule ? world.NextGlobalModuleId() : world.NextModuleId());
+		SevEngineModule engineModule = world.Add(id, finalDisplayName, moduleName, isGlobalModule ? 0u : parentId, moduleType);
 		FillEnginePorts(engineModule, moduleName);
 		// 原厂服务端在建模块时按包内声明把参数初值写进参数表：
 		// <模块名>Algorithm.xml 的 ParamItem/DefaultValue，以及 AlgorithmTab/Group.xml 里连带声明的公共参数。
 		// 客户端构造不写参数（原厂 ImageSourceModuleTool 也不写），参数读取一律回到这里。
 		if (!isGroup && engineModule != null)
 		{
-			string moduleDir = null;
-			if (SevSolution.ModulePathList != null)
-			{
-				SevSolution.ModulePathList.TryGetValue(moduleName, out moduleDir);
-			}
 			foreach (KeyValuePair<string, string> pair in SevModuleDeclaration.GetDefaultParams(moduleDir, moduleName))
 			{
 				if (!engineModule.Parameters.ContainsKey(pair.Key))
@@ -746,13 +773,21 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// 本方 <see cref="TryCreateModule"/> 只建引擎侧表，本地模式由客户端自行投影，远端模式没有投影来源。
 	/// </summary>
 	public bool TryCreateServerModule(uint parentId, uint parentNodeType, string moduleName, string displayName,
-		out uint moduleId, out string createdDisplayName)
+		out uint moduleId, out string createdDisplayName, out uint moduleType)
 	{
+		moduleType = 0u;
 		if (!TryCreateModule(parentId, parentNodeType, moduleName, displayName, out moduleId, out createdDisplayName))
 		{
 			return false;
 		}
-		ProjectModuleToServerSolution(moduleId, parentId, parentNodeType, moduleName, createdDisplayName);
+		// 应答里的模块类型以引擎侧登记为准（全局变量模块 5、组 20、普通模块 0）：
+		// 原厂客户端按这一项决定建哪个托管类（vm-full.sol ModuleBase 的 Type 列同源）。
+		SevEngineModule created = SevEngineWorld.Instance.Get(moduleId);
+		if (created != null)
+		{
+			moduleType = created.ModuleType;
+		}
+		ProjectModuleToServerSolution(moduleId, parentId, parentNodeType, moduleName, createdDisplayName, moduleType);
 		return true;
 	}
 
@@ -768,7 +803,8 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		{
 			return false;
 		}
-		ProjectModuleToServerSolution(id, processId, 1u, moduleName, createdName);
+		SevEngineModule createdEngine = SevEngineWorld.Instance.Get(id);
+		ProjectModuleToServerSolution(id, processId, 1u, moduleName, createdName, createdEngine?.ModuleType ?? 0u);
 		moduleId = id;
 		return true;
 	}
@@ -779,14 +815,17 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// 两者都按给定 ID 建对象、不再向平台申请新 ID，保证两图同 ID；同 ID 已存在时直接复用，不重建。
 	/// </summary>
 	private static void ProjectModuleToServerSolution(uint moduleId, uint parentId, uint parentNodeType,
-		string moduleName, string displayName)
+		string moduleName, string displayName, uint moduleType)
 	{
 		SevSolution solution = SevSolution.Instance;
 		if (solution == null || solution.GetModule(moduleId) != null)
 		{
 			return;
 		}
-		bool isProcedure = parentNodeType == 1u && (parentId == 0u || parentId == 10999u);
+		bool isRootContainer = parentNodeType == 1u && (parentId == 0u || parentId == 10999u);
+		// 与 TryCreateModule 同一口径：根下模块类型为 0 的是流程（1020 的模块名是本地化流程名，
+		// 包目录里没有对应声明），声明了 ModuleType 的才是全局模块。
+		bool isProcedure = isRootContainer && moduleType == 0u;
 		if (isProcedure)
 		{
 			ImvsSdkDefine.IMVS_PROCESS_INFO processInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO
@@ -803,19 +842,23 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			LogHelper.Info($"[平台服务端] 对象图登记流程 id={moduleId} name={displayName} -> {(procedure == null ? "null" : "OK")}");
 			return;
 		}
+		bool isGroup = string.Equals(moduleName, "IMVSGroup", StringComparison.Ordinal);
+		// 全局模块挂方案根（parentId 0 = 方案本身，原厂 ModuleBase 里它与流程并列）；
+		// 流程内模块挂所属流程；组内模块挂组。
+		uint createParentId = isRootContainer && !isGroup ? 0u : parentId;
 		ImvsSdkDefine.IMVS_MODULE_INFO moduleInfo = new ImvsSdkDefine.IMVS_MODULE_INFO
 		{
 			nNodeID = moduleId,
 			strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 64),
 			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(
 				string.IsNullOrEmpty(displayName) ? moduleName : displayName, 256),
-			nModuleType = string.Equals(moduleName, "IMVSGroup", StringComparison.Ordinal) ? 20u : 0u,
-			nProcessID = parentNodeType == 1u ? parentId : 0u,
+			nModuleType = moduleType,
+			nProcessID = isRootContainer && !isGroup ? 0u : (parentNodeType == 1u ? parentId : 0u),
 			strModuleGUID = new byte[256],
 			nReserved = new uint[4]
 		};
-		SevModule created = solution.CreateModule(parentId, moduleInfo);
-		LogHelper.Info($"[平台服务端] 对象图登记模块 id={moduleId} name={moduleName} parent={parentId} -> {(created == null ? "null" : created.GetType().Name)}");
+		SevModule created = solution.CreateModule(createParentId, moduleInfo);
+		LogHelper.Info($"[平台服务端] 对象图登记模块 id={moduleId} name={moduleName} type={moduleType} parent={createParentId} -> {(created == null ? "null" : created.GetType().Name)}");
 	}
 
 	/// <summary>把包内声明 XML 的端口声明装进引擎侧模块（原厂由模块原生化提供同一份声明）。</summary>

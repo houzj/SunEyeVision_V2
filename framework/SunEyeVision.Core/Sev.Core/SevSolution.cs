@@ -1647,6 +1647,15 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		{
 			return exist;
 		}
+		// 模式 2（RemoteBusiness=1，客户端只是代理）：全局模块由服务端建立，客户端只建投影节点。
+		// 原厂命令 1020 IMVS_AddOneModule，父容器 = 方案根（1 / 10999，与 SevModule(object param)
+		// 里 param is SevSolution 的 CreateToModuleSet(sevModuleSet, typeName, 1u, 10999u) 同口径）。
+		// 服务端按模块名在全局段分配 ID（13000 起；vm-full.sol 实测 Index="13000" Type="5"），
+		// 客户端按应答的 IMVS_MODULE_INFO 建同一 ID 的投影，参数读写经 1016 回服务端。
+		if (ServerSDKAPI.IsRemoteBusinessMode)
+		{
+			return CreateGlobalVariableModuleRemote();
+		}
 		SevEngineWorld world = SevEngineWorld.Instance;
 		if (world.Get(GlobalVariableModuleId) == null)
 		{
@@ -1670,6 +1679,52 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 				"全局变量模块创建失败：Module(sp)/x64/Global/GlobalVariableModule/GlobalVariableModuleCs.dll 未部署或类型不匹配");
 		}
 		return module;
+	}
+
+	/// <summary>
+	/// 模式 2 下建全局变量模块：服务端负责建模块与端口（原厂 1020 <c>IMVS_AddOneModule</c>），
+	/// 客户端按应答的 <c>IMVS_MODULE_INFO</c> 建同 ID 投影节点。客户端引擎不持有该模块，
+	/// 参数/界面参数读写经平台命令回服务端（1016 / 1060 / 3027）。
+	/// </summary>
+	private SevModule CreateGlobalVariableModuleRemote()
+	{
+		if (!ServerSDKAPI.HasRemoteClient)
+		{
+			throw new SevCoreException(-536870911,
+				"模式 2 下全局变量模块必须由服务端创建，但当前未连上服务端（RemoteBusiness=1 且无客户端连接）。");
+		}
+		ImvsSdkDefine.IMVS_SYNC_ADD_ONE_MODULE_INFO input = new ImvsSdkDefine.IMVS_SYNC_ADD_ONE_MODULE_INFO
+		{
+			nParentNodeType = 1u,
+			nParentNodeID = 10999u,
+			strModuleDllName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes("GlobalVariableModule", 64),
+			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes("GlobalVariableModule", 256),
+			nWaitTime = 5000u
+		};
+		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
+		{
+			strModuleName = new byte[64],
+			strDisplayName = new byte[256],
+			strModuleGUID = new byte[256],
+			nReserved = new uint[4]
+		};
+		int code = ServerSDKAPI.IMVS_AddOneModule(CSevObjectBase.mhandle, ref input, ref info);
+		if (code != 0)
+		{
+			throw new SevCoreException(code,
+				$"服务端创建全局变量模块失败：0x{code:X8}（Module(sp)/x64/Global/GlobalVariableModule 未部署或服务端未就绪）。");
+		}
+		// 与服务端同 ID 的投影节点：类型映射（GlobalVariableModule → SevGlobalVariableModule）
+		// 与加载通道 LoadGlobleModules 同一入口，端口/变量表仍由该模块自身按服务端参数重建。
+		SevModule created = SevModuleSet.CreatModuleByInfo(info);
+		if (created == null || !created.IsGlobalModu)
+		{
+			throw new SevCoreException(-536870911,
+				"全局变量模块投影创建失败：Module(sp)/x64/Global/GlobalVariableModule/GlobalVariableModuleCs.dll 未部署或类型不匹配");
+		}
+		created.PreAddModuleTo(this);
+		Modules.Add(created);
+		return created;
 	}
 
 	private SevSolution()

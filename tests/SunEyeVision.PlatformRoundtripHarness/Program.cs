@@ -750,6 +750,45 @@ internal static class Program
 		Check("1026 IMVS_DeleteOneProcess", ServerSDKAPI.IMVS_DeleteOneProcess(handle, processId));
 		Check("1084 IMVS_CloseSolution", ServerSDKAPI.IMVS_CloseSolution(handle));
 
+		// 1086 重开刚落盘的方案：1085 写盘 → 1084 关闭 → 1086 读回。
+		// 这条覆盖此前往返台无法验证的「重开」链路（服务端按文件重建对象图，客户端只建投影）。
+		Group("方案重开往返");
+		code = ServerSDKAPI.IMVS_LoadSolution(handle, savePath, string.Empty);
+		Check("1086 IMVS_LoadSolution(重开刚落盘方案)", code);
+		if (code == 0)
+		{
+			IntPtr reloadedBuffer = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_PROCESS_INFO_LIST)));
+			try
+			{
+				int listCode = ServerSDKAPI.IMVS_GetAllProcessList(handle, reloadedBuffer);
+				ImvsSdkDefine.IMVS_PROCESS_INFO_LIST reloaded = listCode == 0
+					? Marshal.PtrToStructure<ImvsSdkDefine.IMVS_PROCESS_INFO_LIST>(reloadedBuffer)
+					: default;
+				Log($"  重开后流程数={reloaded.nNum}（保存前 1）");
+				if (listCode != 0 || reloaded.nNum != 1)
+				{
+					Log("FAIL 1086 重开后流程数与保存前不一致");
+					_failures++;
+				}
+			}
+			finally
+			{
+				Marshal.FreeHGlobal(reloadedBuffer);
+			}
+
+			// 参数随方案重开保留：保存前源二值化模块 HighThreshold=99。
+			string reloadedThreshold = string.Empty;
+			int reloadedThresholdCode = ServerSDKAPI.IMVS_GetParamValue(
+				handle, binModuleId, "HighThreshold", ref reloadedThreshold);
+			Log($"  重开后模块 {binModuleId} HighThreshold={(reloadedThresholdCode == 0 ? reloadedThreshold : "(读取失败)")}（保存前 99）");
+			if (reloadedThresholdCode != 0 || reloadedThreshold != "99")
+			{
+				Log("FAIL 1086 重开后模块参数未保留");
+				_failures++;
+			}
+			Check("1084 IMVS_CloseSolution(重开后)", ServerSDKAPI.IMVS_CloseSolution(handle));
+		}
+
 		Log($"client roundtrip done，failures={_failures}");
 		DumpGroupStats();
 		return Finish(handle);

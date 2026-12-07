@@ -56,6 +56,12 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 	/// <summary>变量条数（VariableManager.cs:1026）。</summary>
 	public const string VarCountParam = "VarCount";
 
+	/// <summary>
+	/// 方案内变量表所在的自定义数据段名（原厂 vm-full.sol 的 13000 块实测：<c>V440VarData</c>）。
+	/// 文件层把它作为模块 UI 参数随方案还原，本类在 <see cref="EnsureLoaded"/> 里优先解析。
+	/// </summary>
+	public const string VarDataParamName = "V440VarData";
+
 	/// <summary>分组清单，读取端按 '\v' 切分（VariableManager.cs:1556）。</summary>
 	public const string VarGroupInfoParam = "VarGroupInfo";
 
@@ -304,6 +310,15 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 			{
 				return;
 			}
+			// 方案内的变量表优先：原厂把变量定义/值/绑定写成 13000 块自定义数据段的
+			// V440VarData（属性式 XML，vm-full.sol 实测），装载时由文件层经 UI 参数带进来。
+			// 没有该段（新建方案、旧文件）时才回落参数通道（VarCount / GlobalValueList）。
+			byte[] varData = GetCustomData(VarDataParamName);
+			if (varData != null && varData.Length > 0)
+			{
+				ImportVarDataXml(Encoding.UTF8.GetString(varData));
+				return;
+			}
 			entries.Clear();
 			groups.Clear();
 			string countText = ReadStringParam(VarCountParam);
@@ -462,6 +477,117 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 			Buffer.BlockCopy(one, 0, buffer, i * size, size);
 		}
 		return buffer;
+	}
+
+	/// <summary>方案保存时把变量表交给文件层（原厂 13000 块的 <c>V440VarData</c> 自定义段）。</summary>
+	public override string ExportCustomData()
+	{
+		return ExportVarDataXml();
+	}
+
+	/// <summary>方案装载时从 <c>V440VarData</c> 段还原变量表。</summary>
+	public override void ImportCustomData(string data)
+	{
+		if (!string.IsNullOrWhiteSpace(data))
+		{
+			lock (gate)
+			{
+				loaded = false;
+			}
+			ImportVarDataXml(data);
+		}
+	}
+
+	/// <summary>
+	/// 导出方案内变量表（原厂 <c>V440VarData</c> 段，属性式 XML）。
+	///
+	/// 证据（vm-full.sol 的 <c>13000-GlobalVariableModule.mdata</c> 自定义数据段原文）：
+	/// <c>&lt;Root Version="V440"&gt;&lt;VarItem Index="1" Name="%var0%" Type="int" CommEnable="false"
+	/// Combination="false" Remark="" GroupInfo="分组0" Guid="..."&gt;&lt;Value&gt;0&lt;/Value&gt;
+	/// &lt;LinkInfo LinkCount="1"&gt;&lt;LinkItem ModuleID="9" Name="LowThreshold" Type="int"/&gt;&lt;/LinkInfo&gt;
+	/// &lt;/VarItem&gt;&lt;GroupInfo&gt;分组0&lt;/GroupInfo&gt;&lt;/Root&gt;</c>。
+	/// 与 <see cref="SevGlobalVariableFile"/>（.gvar 导出文件，元素式）不是同一格式，不能混用。
+	/// </summary>
+	internal string ExportVarDataXml()
+	{
+		lock (gate)
+		{
+			EnsureLoaded();
+			System.Xml.Linq.XElement root = new System.Xml.Linq.XElement("Root",
+				new System.Xml.Linq.XAttribute("Version", "V440"));
+			foreach (VariableEntry entry in entries)
+			{
+				System.Xml.Linq.XElement item = new System.Xml.Linq.XElement("VarItem",
+					new System.Xml.Linq.XAttribute("Index", entry.Index + 1),
+					new System.Xml.Linq.XAttribute("Name", entry.Name ?? string.Empty),
+					new System.Xml.Linq.XAttribute("Type", (entry.Type ?? "int").ToLowerInvariant()),
+					new System.Xml.Linq.XAttribute("CommEnable", entry.CommEnable ? "true" : "false"),
+					new System.Xml.Linq.XAttribute("Combination", entry.Combination ? "true" : "false"),
+					new System.Xml.Linq.XAttribute("Remark", entry.Remark ?? string.Empty),
+					new System.Xml.Linq.XAttribute("GroupInfo", entry.Group ?? string.Empty),
+					new System.Xml.Linq.XAttribute("Guid", string.IsNullOrEmpty(entry.Guid) ? Guid.NewGuid().ToString("D") : entry.Guid),
+					new System.Xml.Linq.XElement("Value", entry.Value ?? string.Empty));
+				root.Add(item);
+			}
+			foreach (string group in groups)
+			{
+				root.Add(new System.Xml.Linq.XElement("GroupInfo", group));
+			}
+			System.Xml.Linq.XDocument document = new System.Xml.Linq.XDocument(
+				new System.Xml.Linq.XDeclaration("1.0", "UTF-8", null), root);
+			return document.ToString(System.Xml.Linq.SaveOptions.DisableFormatting);
+		}
+	}
+
+	/// <summary>
+	/// 从方案内的 <c>V440VarData</c> 段还原变量表（Element/Attribute 名与 <see cref="ExportVarDataXml"/> 一致）。
+	/// 值带编码标记时直接报错，不静默读成空值（rule-015）。
+	/// </summary>
+	internal void ImportVarDataXml(string xml)
+	{
+		if (string.IsNullOrWhiteSpace(xml))
+		{
+			return;
+		}
+		System.Xml.Linq.XDocument document = System.Xml.Linq.XDocument.Parse(xml);
+		System.Xml.Linq.XElement root = document.Root;
+		if (root == null || root.Name != "Root")
+		{
+			throw new InvalidDataException("全局变量数据段根元素应为 Root。");
+		}
+		lock (gate)
+		{
+			entries.Clear();
+			groups.Clear();
+			foreach (System.Xml.Linq.XElement item in root.Elements("VarItem"))
+			{
+				System.Xml.Linq.XElement valueElement = item.Element("Value");
+				if (valueElement != null && valueElement.HasAttributes)
+				{
+					throw new InvalidDataException(
+						$"全局变量 {item.Attribute("Name")?.Value} 的 Value 带编码标记（{valueElement.Attributes().First().Name}），本产品尚未支持。");
+				}
+				VariableEntry entry = new VariableEntry
+				{
+					Index = (int?)item.Attribute("Index") ?? (entries.Count + 1),
+					Name = (string)item.Attribute("Name") ?? string.Empty,
+					Type = ((string)item.Attribute("Type") ?? "int").ToLowerInvariant(),
+					CommEnable = string.Equals((string)item.Attribute("CommEnable"), "true", StringComparison.OrdinalIgnoreCase),
+					Combination = string.Equals((string)item.Attribute("Combination"), "true", StringComparison.OrdinalIgnoreCase),
+					Remark = (string)item.Attribute("Remark") ?? string.Empty,
+					Group = (string)item.Attribute("GroupInfo") ?? string.Empty,
+					Guid = (string)item.Attribute("Guid") ?? string.Empty,
+					Value = valueElement?.Value ?? string.Empty
+				};
+				entries.Add(entry);
+				AddGroupName(entry.Group);
+			}
+			foreach (System.Xml.Linq.XElement group in root.Elements("GroupInfo"))
+			{
+				AddGroupName(group.Value);
+			}
+			loaded = true;
+		}
 	}
 
 	/// <summary>新增变量（载荷为单个 <c>IMVS_VARIABLE</c>，VariableManager.AddVar:949-975）。</summary>
@@ -1212,108 +1338,114 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 		}
 	}
 
-	private static NotSupportedException Unsupported(string member, string reason)
-	{
-		return new NotSupportedException($"全局变量模块尚未支持 {member}：{reason}");
-	}
+	// 复杂类型变量的存取全部由 VariableManager 承担：该类按原厂实现逐类型维护变量表与子 IO
+	// （VariableManager.cs:1921-3562，SetVarByteValue/SetVarImageValue/SetVarPointValue/
+	// SetVarBox/SetVarAnnulus/SetVarEllipse/SetVarLine/SetVarRect/SetVarFixture/SetVarPolygon
+	// 与对应的 GetVar*Array/GetVarImageData）。本类只做 IVarModule 接口转发，不另立存储。
+	private VariableManager Vars => new VariableManager(this);
 
 	void IVarModule.SetVarByte(string varName, ByteArrayData stBytesData)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarByte), "字节量变量的值存储尚未实现");
+		byte[] data = stBytesData.pData;
+		if (data != null && stBytesData.nDataLen > 0 && stBytesData.nDataLen < data.Length)
+		{
+			Array.Resize(ref data, (int)stBytesData.nDataLen);
+		}
+		Vars.SetVarByteValue(varName, data);
 	}
 
 	void IVarModule.SetVarImage(string varName, ImageBaseData stImageData)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarImage), "图像变量需要图像内存管理，尚未接入");
+		Vars.SetVarImageValue(varName, stImageData);
 	}
 
 	void IVarModule.SetVarPoint(string varName, List<SunEyeVision.PlatformSDKCS.PointF> pointList)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarPoint), "点集变量的值存储尚未实现");
+		Vars.SetVarPointValue(varName, pointList);
 	}
 
 	void IVarModule.SetVarBox(string varName, List<RectBox> stRoiBox)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarBox), "矩形框变量的值存储尚未实现");
+		Vars.SetVarBox(varName, stRoiBox);
 	}
 
 	void IVarModule.SetVarAnnulus(string varName, List<Annulus> stAnnulus)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarAnnulus), "圆环变量的值存储尚未实现");
+		Vars.SetVarAnnulus(varName, stAnnulus);
 	}
 
 	void IVarModule.SetVarEllipse(string varName, List<Ellipse> stEllipse)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarEllipse), "椭圆变量的值存储尚未实现");
+		Vars.SetVarEllipse(varName, stEllipse);
 	}
 
 	void IVarModule.SetVarLine(string varName, List<Line> stLine)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarLine), "直线变量的值存储尚未实现");
+		Vars.SetVarLine(varName, stLine);
 	}
 
 	void IVarModule.SetVarRect(string varName, List<RectF> stRectF)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarRect), "矩形变量的值存储尚未实现");
+		Vars.SetVarRect(varName, stRectF);
 	}
 
 	void IVarModule.SetVarFixture(string varName, List<Fixture> stFixture)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarFixture), "位置修正变量的值存储尚未实现");
+		Vars.SetVarFixture(varName, stFixture);
 	}
 
 	void IVarModule.SetVarPolygon(string varName, List<Polygon> stPolygon)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarPolygon), "多边形变量的值存储尚未实现");
+		Vars.SetVarPolygon(varName, stPolygon);
 	}
 
 	ByteArrayData IVarModule.GetVarByte(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarByte), "字节量变量的值存储尚未实现");
+		return Vars.GetVarByteStringValue(varName);
 	}
 
 	ImageBaseData IVarModule.GetVarImage(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarImage), "图像变量需要图像内存管理，尚未接入");
+		return Vars.GetVarImageData(varName);
 	}
 
 	List<SunEyeVision.PlatformSDKCS.PointF> IVarModule.GetVarPoint(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarPoint), "点集变量的值存储尚未实现");
+		return Vars.GetVarPointArray(varName);
 	}
 
 	List<Line> IVarModule.GetVarLine(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarLine), "直线变量的值存储尚未实现");
+		return Vars.GetVarLineArray(varName);
 	}
 
 	List<Ellipse> IVarModule.GetVarEllipse(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarEllipse), "椭圆变量的值存储尚未实现");
+		return Vars.GetVarEllipseArray(varName);
 	}
 
 	List<RectBox> IVarModule.GetVarBox(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarBox), "矩形框变量的值存储尚未实现");
+		return Vars.GetVarRectBoxArray(varName);
 	}
 
 	List<RectF> IVarModule.GetVarRect(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarRect), "矩形变量的值存储尚未实现");
+		return Vars.GetVarRectFArray(varName);
 	}
 
 	List<Annulus> IVarModule.GetVarAnnulus(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarAnnulus), "圆环变量的值存储尚未实现");
+		return Vars.GetVarAnnulusArray(varName);
 	}
 
 	List<Fixture> IVarModule.GetVarFixture(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarFixture), "位置修正变量的值存储尚未实现");
+		return Vars.GetVarFixtureArray(varName);
 	}
 
 	List<Polygon> IVarModule.GetVarPolygon(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarPolygon), "多边形变量的值存储尚未实现");
+		return Vars.GetVarPolygonArray(varName);
 	}
 }

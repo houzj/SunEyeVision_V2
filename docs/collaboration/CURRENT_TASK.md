@@ -585,3 +585,20 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
 - 颜色空间换算沿用本方颜色测量/转换的通用公式（帮助未给逐像素公式，原生库为薄壳调共享 `MVDAlgorithm.dll`），
   与原厂的逐像素边界值可能有 ±1 差异；
 - 输出二值图按 MONO8（17301505）发布，依据为帮助「二值图（255/0）」与二值化工具同口径，未取得原生格式常量。
+
+### 颜色分割 `IMVSColorSegmentModu`（仅取证，未实施）
+
+声明包与参数语义已读：帮助 `GUID-B32A03FC-D428-4277-A80F-F78C36ACBC80.html`、`IMVSColorSegmentModuAlgorithm.xml`
+（`InputColorRange=255,0,255,0,255,0,2,0,1,1,100,100,1,class1`、`HoleArea=ClutterArea=100`）、
+`ColorSegmentRangeInfo.ToString`（14 字段，字段 9 `IsUseSelfAreaParam` 写反值）、`ColorSegmentList.Serialize`、
+`ColorSegmentParam.cs:114-124`（ROI 串 `Full Box SectorRing Sector`）与 `IMVSColorSegmentModu.xml`
+（输出多 `ClassInfo` 数组与 `OutRenderImage`）。
+
+阻塞项（无证据不改码）：
+1. **类别灰度值分配规则**：帮助示例两类为 15 与 31，推测 `15+16×(类别序号-1)`，未证实；
+2. **不同类别颜色交集时的像素归属**：帮助只说「模块将自动处理」，未给优先级；
+3. **输出渲染图伪彩色板**与灰度映射；
+4. 孔洞填充/杂斑筛除在类别图上的执行顺序（逐范围还是逐类别、填充是否跨类别）。
+
+取证尝试：`IMVSColorSegmentModuCpp.dll` 只暴露 SDK 的 `ParseResultToGenerateClass` 与参数名；
+算法逻辑在共享 `MVD_Algorithm.dll`（约 52 MB），静态解读该函数成本高，未取得上述 4 项。任务 #58 保留。

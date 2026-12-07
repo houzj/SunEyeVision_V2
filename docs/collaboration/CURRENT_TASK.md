@@ -1078,3 +1078,61 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 `d:/MyWork/…/controls$0` 等碎片，已不是合法 XML），非本线改动，本线未触碰该共享文件；
 因此宿主验证改用 `host/SunEyeVision/SunEyeVision.csproj` 而非解决方案构建。另：`gateway/SunEyeVision.GateWay.Server`
 新增的 `System.IO.Ports` 包引用在 `--no-restore` 下会报 CS1069，需先还原；与本批无关。
+
+## 圆圆测量工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Measurement/IMVSC2CMeasureModu` 按同族链路迁移：工具工程 `tools/SunEyeVision.Tool.C2CMeasure/`
+（`AssemblyName=IMVSC2CMeasureModuCs`），声明包复制到 `modules/Measurement/IMVSC2CMeasureModu/`
+（9 份文件与原厂逐份 SHA256 一致）。输入为两个圆（圆心 + 半径），输出两圆心距、圆心连线角度、
+两个交点、位置关系文本，6 组判据写 `ModuStatus`。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 5 份 xml + `ToolItemInfo.xml` + 3 张 png 与原厂同目录逐份哈希一致 | `IMVSC2CMeasureModu.xml` `E595B30AEB99`、`…Algorithm.xml` `A4A8DE1EFC68`、`…AlgorithmTab.xml` `2A0BD781508C`、`…Cs.xml` `3B4CD853DFD3`、`…Display.xml` `E7A2A419E49E`、`ToolItemInfo.xml` `53BFB4F46ADB`、3 张 png `4DCCEFCF473E`/`1E2F8F67D359`/`C9580E27D601` |
+| 端口结构 | 输入：`InputImage`(IMAGE)、`InputCircleAnnulus1/2`(ROIANNULUS，含 `CircleCenterPoint1/2` POINT 与 `InputCircle1/2Radius`/`InnerRadius`/`StartAngle`/`AngleExtend`)、`Position Correction Info`(FIXTURE)、`CalibMatrix`(float 数组)；`InputCircle1/2`(CIRCLE) 在 xml 里是注释掉的。输出：`ModuRunTime`/`ModuStatus`、`MeasureCircle1/2`(CIRCLE)、`MeasureCircleAnnulus1/2`(ROIANNULUS)、`Intersection 1/2`(POINT `PointInter1x/y`、`PointInter2x/y`)、`Angle`、`Dist`、`C2CType`(string)、`DetectCaliperBox1/2`(ROIBOX 数组)、`Visible=false` 的位置修正与 `MeasureCalibMatrix` | `IMVSC2CMeasureModu.xml:29-239` |
+| 主链顺序 | `GetProcessCalibMatrixInput` → 按 `this+0x3e0` 分派（0=订阅 `GetProcessInput`、非 0=`FindProcess`）→ 两圆在位标志任一为 0 返回 `0xE0000309` → `ProcessAlg` → `LimitJudge` → `ProcessOutput` → `OutputExtra` | `IMVSC2CMeasureModu.dll`（SHA256 `10F4B40B4548…`）`0x18000d9f0` Process |
+| 来源选择 | `SourceSelect` 只接受 0/1，读入后写 `this+0x3e0`，>=2 返回 `0xE0000001`；0=订阅、1=绘制（圆卡尺 1/2）；声明默认值 1 | `0x180014960` SetParam（`SourceSelect` 分支）；`IMVSC2CMeasureModuAlgorithm.xml` `SourceSelect=1` |
+| 输入读取 | 先经 `FUN_1800080c0` 读输入图像（失败记 `GetInputImage`）；再依次读 `InputCircle1Radius`、`InputCircle1CenterX`、`InputCircle1CenterY`（三者齐备才置圆 1 在位标志 `+0x74`），再忽略返回值读 `InputCircle1InnerRadius`/`StartAngle`/`AngleExtend`；圆 2 同序（`+0x78`）；图像在位标志 `+0x70` | `0x18000baa0` GetProcessInput |
+| 弧段限制 | `\|InnerRadius\|>0.0001`、`\|StartAngle\|>0.0001`、`AngleExtend` 既非 ≈0 也非 ≈360（容差 0.0001）时返回 `0xE000030E`，即只接受整圆 | `0x18000baa0` 内四组 `-0x1ffffcf2` 返回 |
+| 标定输入 | 默认 `this[0x14b74]=0`；`CalibMatrix` 非空时读 9 个 float 到 `this+0x14b50`、置 `this[0x14b74]=1` 并 `SetCalibMatrix`；`ProcessOutput` 只在标志为 1 时输出 `MeasureCalibMatrix` 并对圆心/交点做 `CalibTrans` | `0x18000b590` GetProcessCalibMatrixInput；`0x18000cb00:113-128` |
+| 算法执行 | 用两组圆心/半径各 `CreateCircleInstance`，经基本参数 `SetCircle1/SetCircle2` 后 `Run`；输出结构 `+0` 成功标志、`+4` 返回码、`+8` 耗时(ms) | `0x18000c5c0` ProcessAlg；`0x180001da0`（算法壳 Run） |
+| 算法壳与内核 | 算法壳 `MVDC2CMeasureCpp.dll`（SHA256 `FE28C5F1796D…`）把两圆心/半径共 6 个 float 送入 `MVD_Algorithm_Process(handle,0x191,&in,&out)`；out 依次为交点 1(x,y)、交点 2(x,y)、角度、距离、关系枚举 | `0x180001da0`；官方头 `C2CMeasureCpp.h` 的 GetInterPoint1/2、GetAngle、GetDist、GetC2CType |
+| 角度范围 | `GetNormalizeAngleType()==0` 时对角度 `fmod(180)`：`<-90` 加 180、`>=90` 减 180；`OutputAngleRange==1` 映射归一化类型 1（-180..180），否则 0（-90..90） | `0x180001da0:118-133`；`0x180014960` 的 `OutputAngleRange` 分支；托管枚举 `…Cs.decompiled.cs:111-121` |
+| 判据顺序与容差 | InterPoint1.X → InterPoint1.Y → InterPoint2.X → InterPoint2.Y → Angle → Dist；块基址 `+0x14`/`+0x20`/`+0x2c`/`+0x38`/`+0x44`/`+0x50`，每块 12 字节 `{enable, low, high}`；每项「使能 && (值 < Low-1.1920929e-07 \|\| High+1.1920929e-07 < 值)」即 NG，逐项与进 `this+0x10` | `0x18000c8f0` LimitJudge；`0x180014960` 的 `Inter1XLimitEnable`→`+0x14`、`Inter1YLimitEnable`→`+0x20`、`Inter2XLimitEnable`→`+0x2c`、`Inter2YLimitEnable`→`+0x38`、`AngleLimitEnable`→`+0x44`、`DistLimitEnable`→`+0x50` |
+| 输出字段与顺序 | `ModuStatus` 先写 →（物理模式 `MeasureCalibMatrix`）→ 圆 1 圆心 X/Y/半径 → 圆环 1 圆心/半径/内径 0/起始角 0/角度范围 360 → 圆 2 与圆环 2 同序 → 交点 1 X/Y → 交点 2 X/Y → `Angle` → `Dist` → `C2CType`；耗时走 `VM_M_SetModuleRuntimeInfo` 而非端口 | `0x18000cb00` ProcessOutput；`Dist` 端口名字符串在 `0x1800246d8`（实测字节 `44697374`="Dist"） |
+| 位置关系字符串 | 字符串表 1=`Inside`、2=`Inscribe`、3=`Intersect`、4=`Circumscribe`、5=`Outside`；枚举 UNDEFINED=0 时原厂只记 `GetC2CType == 0` 日志、不写该端口 | `0x18000cb00:66-71,389-397`；`MVD_AlgoParamDefine.h` `_MVD_MEASURE_C2C_TYPES__`；帮助页 `GUID-B405EF10-8757-408F-AF44-EC96C69FC259.html` |
+| 参数值域 | 交点 X/Y [0,99999]、角度 [-180,180]、距离 [0,99999]；`ImageCor=1`/`SpecCor=2`；`RangeSegment=0`/`RangeLinear=1`；`SourceSelect` 默认 1、`CircleChoose` 默认 1 | `…Cs.decompiled.cs:96-107,111-121`；`IMVSC2CMeasureModuAlgorithm.xml`（55 项默认值） |
+| 量的定义 | `Angle`=圆心连线与水平坐标系的角度（连线在水平线下方为负、上方为正）；`Dist`=两个圆心之间的距离（非两交点距离） | `C2CMeasureCpp.h` 的 `GetAngle`/`GetDist` 注释；帮助页“连线线段长度即为两个圆之间的距离”与角度正负说明 |
+
+验证：工具工程 `tools/SunEyeVision.Tool.C2CMeasure/SunEyeVision.Tool.C2CMeasure.csproj` Release 0 错误
+（仅 1 条框架遗留 `SYSLIB0037` 警告）；宿主 `host/SunEyeVision/SunEyeVision.csproj` Release 0 错误
+（32 条警告均为既有）；产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Measurement/IMVSC2CMeasureModu/`
+含 9 份声明/图标文件（哈希与源包一致）与 `IMVSC2CMeasureModuCs.dll`（SHA256 `D57E7B06A1A0069C…`，
+与构建输出逐字节一致）；`host/SunEyeVision/ModulePathGenerate.txt:163` 已含该模块，无共享文件改动；
+`artifacts/calipertest` ALL PASS，新增 `c2cmeasure.*` 49 项（相交/外切/内切/内含/外离五分类与文本、
+圆心距、水平与斜连线角度及正负、分段归一边界、6 组判据越界与边界、同心退化、物理坐标系与非法枚举拒绝、
+负半径拒绝）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页来源选择（订阅/绘制）切换、圆输入方式、ROI 区域、
+  卡尺框与交点显示、`ModuStatus` 状态条未实机走查；
+- **绘制方式未迁移**：`SourceSelect=1` 需要圆卡尺 1/2 查找与拟合链（`FindProcess`、`CircleChoose`），
+  本工具抛 `NotSupportedException`；而声明默认值就是 1，默认配置直接运行会报错，需手工改为订阅；
+- **物理坐标系未迁移**：`ChooseCoordinate=SpecCor` 或已连接 `CalibMatrix` 时直接抛 `NotSupportedException`，
+  `MeasureCalibMatrix` 在当前实现下恒为空。原厂其实只在 `CalibMatrix` 存在时输出物理坐标，
+  本工具为不冒充物理坐标，把 `SpecCor` 也一并拒绝，属有意收紧；
+- 输入侧 `Position Correction Info`（FIXTURE）原厂订阅链 `0x18000baa0` 不读取（仅绘制方式使用），
+  本工具同样不消费，与已交付的 L2L 处理一致；
+- 交点、角度、距离**未取得 `MVD_Algorithm.dll` 算法 `0x191` 逐行证据**（52MB 镜像导入超时）：
+  按两圆解析交点（半弦公式）、`atan2(dy,dx)` 角度 + fmod(180) 归一、圆心距实现，
+  位置关系按标准几何五分类，**不声称与原生逐位一致**；交点 1/2 的先后次序、相切时两点重合方式、
+  同心退化归类为“内含”均属推断；
+- 临界判定沿用模块统一的 `1.1920929e-07` 容差；原生内核对“外切/内切”的容差口径未取证，
+  极接近相切的输入可能出现分类差异；
+- `ModuStatus` 由模块按判据写入，但执行引擎在模块返回后仍会按「无异常即 OK」重写该端口（平台级缺口，非本工具特有）。
+
+反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/c2c/main/functions/`
+（`IMVSC2CMeasureModu.dll` 全部非外部函数 33 份，含 Process/GetProcessInput/ProcessAlg/LimitJudge/ProcessOutput）、
+`artifacts/decomp/c2c/cpp/functions/`（`MVDC2CMeasureCpp.dll` 非外部函数 88 份，含 `0x180001da0`）、
+`artifacts/decomp/c2c/cpp/decompile-index.json`、`artifacts/decomp/c2c/main/decompile-index.json`、
+`artifacts/decomp/c2c/cs/IMVSC2CMeasureModuCs.decompiled.cs`（ilspycmd 反编译，1163 行）。

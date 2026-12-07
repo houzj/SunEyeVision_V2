@@ -111,25 +111,34 @@ public class RegionCopyModule : SevModule
 				image.Width,
 				image.Height);
 		}
-		if (TryGetBinaryParam("RoiType", out byte[] data) && data != null && data.Length >= 2)
+		if (TryGetBinaryParam("RoiType", out byte[] data) && data != null && data.Length > 0)
 		{
-			if (data[0] == RoiTypeFull)
+			// 参数页写回的是 ROI 条目流（可含多条）：逐条按类型取，不能只解码首条。
+			bool sawUnsupported = false;
+			foreach (byte[] entry in SevRoiCodec.ParseEntries(data))
 			{
-				return CopyRoiInfo.FullFrame();
+				if (entry[0] == RoiTypeFull)
+				{
+					return CopyRoiInfo.FullFrame();
+				}
+				if (entry[0] == RoiTypeBox)
+				{
+					return CopyRoiInfo.FromBox(SevRoiCodec.ToStructure<RoiBox>(entry));
+				}
+				if (entry[0] == RoiTypeAnnulus)
+				{
+					return CopyRoiInfo.FromAnnulus(SevRoiCodec.ToStructure<RoiAnnulus>(entry));
+				}
+				if (entry[0] == RoiTypePolygon)
+				{
+					return CopyRoiInfo.FromPolygon(entry);
+				}
+				sawUnsupported = true;
 			}
-			if (data[0] == RoiTypeBox && data.Length >= Marshal.SizeOf(typeof(RoiBox)))
+			if (sawUnsupported)
 			{
-				return CopyRoiInfo.FromBox(ToStructure<RoiBox>(data));
+				throw new NotSupportedException("拷贝填充 ROI 类型不受执行侧支持（全图/矩形/扇环/多边形）");
 			}
-			if (data[0] == RoiTypeAnnulus && data.Length >= Marshal.SizeOf(typeof(RoiAnnulus)))
-			{
-				return CopyRoiInfo.FromAnnulus(ToStructure<RoiAnnulus>(data));
-			}
-			if (data[0] == RoiTypePolygon)
-			{
-				return CopyRoiInfo.FromPolygon(data);
-			}
-			throw new NotSupportedException($"拷贝填充 ROI 类型 {data[0]} 尚未迁移（支持 全图/矩形/扇环/多边形）");
 		}
 		return CopyRoiInfo.FullFrame();
 	}

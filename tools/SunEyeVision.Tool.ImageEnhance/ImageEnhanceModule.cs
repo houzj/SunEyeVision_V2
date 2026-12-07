@@ -132,21 +132,35 @@ public class ImageEnhanceModule : SevModule
 				ReadInputDouble("roiheight"),
 				ReadInputDouble("roiangle"));
 		}
-		if (TryGetBinaryParam("RoiType", out byte[] data) && data != null && data.Length >= Marshal.SizeOf(typeof(RoiBox)))
+		if (TryGetBinaryParam("RoiType", out byte[] data) && data != null && data.Length > 0)
 		{
-			RoiBox raw = ToStructure<RoiBox>(data);
-			if (raw.bRoiType != 1 && raw.bRoiType != 2)
+			// 参数页写回的是 ROI 条目流（可含多条）：逐条按类型取，不能只解码首条（切换形状后首条可能不是矩形）。
+			bool sawUnsupported = false;
+			foreach (byte[] entry in SevRoiCodec.ParseEntries(data))
 			{
-				throw new NotSupportedException($"图像增强 ROI 类型 {raw.bRoiType} 尚未迁移（仅矩形 ROI）");
+				if (entry[0] == (byte)RoiType.ROI_TYPE_IMAGE)
+				{
+					return new RoiRect(image.Width / 2.0, image.Height / 2.0, image.Width, image.Height, 0);
+				}
+				if (entry[0] != (byte)RoiType.ROI_TYPE_BOX)
+				{
+					sawUnsupported = true;
+					continue;
+				}
+				RoiBox raw = SevRoiCodec.ToStructure<RoiBox>(entry);
+				if (raw.fWidth > 0 && raw.fHeight > 0)
+				{
+					return new RoiRect(
+						raw.fCenterX * image.Width,
+						raw.fCenterY * image.Height,
+						raw.fWidth * image.Width,
+						raw.fHeight * image.Height,
+						raw.fAngle);
+				}
 			}
-			if (raw.bRoiType == 2 && raw.fWidth > 0 && raw.fHeight > 0)
+			if (sawUnsupported)
 			{
-				return new RoiRect(
-					raw.fCenterX * image.Width,
-					raw.fCenterY * image.Height,
-					raw.fWidth * image.Width,
-					raw.fHeight * image.Height,
-					raw.fAngle);
+				throw new NotSupportedException("图像增强 ROI 类型不受执行侧支持（仅矩形或全屏）");
 			}
 		}
 		return new RoiRect(image.Width / 2.0, image.Height / 2.0, image.Width, image.Height, 0);

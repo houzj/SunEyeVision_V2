@@ -119,42 +119,51 @@ public class ColorMeasureModule : SevModule
 			};
 		}
 
-		if (TryGetBinaryParam("RoiType", out byte[] data) && data != null && data.Length >= 2)
+		if (TryGetBinaryParam("RoiType", out byte[] data) && data != null && data.Length > 0)
 		{
-			if (data[0] == RoiTypeFull)
+			// 参数页写回的是 ROI 条目流（可含多条）：逐条按类型取，不能只解码首条。
+			bool sawUnsupported = false;
+			foreach (byte[] entry in SevRoiCodec.ParseEntries(data))
 			{
-				return ColorMeasureRoi.FullFrame();
-			}
-			if (data[0] == RoiTypeBox && data.Length >= Marshal.SizeOf(typeof(RoiBox)))
-			{
-				RoiBox box = ToStructure<RoiBox>(data);
-				return new ColorMeasureRoi
+				if (entry[0] == RoiTypeFull)
 				{
-					Type = RoiTypeBox,
-					CenterX = box.fCenterX * image.Width,
-					CenterY = box.fCenterY * image.Height,
-					Width = box.fWidth * image.Width,
-					Height = box.fHeight * image.Height,
-					Angle = box.fAngle
-				};
-			}
-			if (data[0] == RoiTypeAnnulus && data.Length >= Marshal.SizeOf(typeof(RoiAnnulus)))
-			{
-				RoiAnnulus annulus = ToStructure<RoiAnnulus>(data);
-				double startAngle = annulus.fStartAngle;
-				double endAngle = annulus.fEndAngle;
-				return new ColorMeasureRoi
+					return ColorMeasureRoi.FullFrame();
+				}
+				if (entry[0] == RoiTypeBox)
 				{
-					Type = RoiTypeAnnulus,
-					CenterX = annulus.stCenterPoint.fX * image.Width,
-					CenterY = annulus.stCenterPoint.fY * image.Height,
-					InnerRadius = annulus.fInnerRadius * image.Width,
-					OuterRadius = annulus.fOuterRadius * image.Width,
-					StartAngle = startAngle,
-					AngleExtend = Math.Abs(endAngle - startAngle) < 1e-4 ? 360.0 : endAngle - startAngle
-				};
+					RoiBox box = SevRoiCodec.ToStructure<RoiBox>(entry);
+					return new ColorMeasureRoi
+					{
+						Type = RoiTypeBox,
+						CenterX = box.fCenterX * image.Width,
+						CenterY = box.fCenterY * image.Height,
+						Width = box.fWidth * image.Width,
+						Height = box.fHeight * image.Height,
+						Angle = box.fAngle
+					};
+				}
+				if (entry[0] == RoiTypeAnnulus)
+				{
+					RoiAnnulus annulus = SevRoiCodec.ToStructure<RoiAnnulus>(entry);
+					double startAngle = annulus.fStartAngle;
+					double endAngle = annulus.fEndAngle;
+					return new ColorMeasureRoi
+					{
+						Type = RoiTypeAnnulus,
+						CenterX = annulus.stCenterPoint.fX * image.Width,
+						CenterY = annulus.stCenterPoint.fY * image.Height,
+						InnerRadius = annulus.fInnerRadius * image.Width,
+						OuterRadius = annulus.fOuterRadius * image.Width,
+						StartAngle = startAngle,
+						AngleExtend = Math.Abs(endAngle - startAngle) < 1e-4 ? 360.0 : endAngle - startAngle
+					};
+				}
+				sawUnsupported = true;
 			}
-			throw new NotSupportedException($"颜色测量 ROI 类型 {data[0]} 尚未迁移（支持 全图/矩形/圆环）");
+			if (sawUnsupported)
+			{
+				throw new NotSupportedException("颜色测量 ROI 类型不受执行侧支持（全图/矩形/圆环）");
+			}
 		}
 		return ColorMeasureRoi.FullFrame();
 	}

@@ -111,14 +111,25 @@ public class PolarUnwarpModule : SevModule
 	/// </summary>
 	private void ReadAnnulusRoi(ImageData image, PolarOptions options)
 	{
-		if (!TryGetBinaryParam("RoiType", out byte[] data) || data == null || data.Length < Marshal.SizeOf(typeof(RoiAnnulus)))
+		if (!TryGetBinaryParam("RoiType", out byte[] data) || data == null || data.Length == 0)
 		{
 			throw new InvalidOperationException("圆环展开未取到扇环 ROI（参数 RoiType），请在参数页绘制扇环 ROI");
 		}
-		RoiAnnulus roi = ToStructure<RoiAnnulus>(data);
-		if (roi.bRoiType != RoiTypeAnnulus)
+		// 参数页写回的是 ROI 条目流（可含多条）：按类型取扇环，不能只解码首条。
+		RoiAnnulus roi = default;
+		bool found = false;
+		foreach (byte[] entry in SevRoiCodec.ParseEntries(data))
 		{
-			throw new NotSupportedException($"圆环展开 ROI 类型 {roi.bRoiType} 不受支持（该模块只接受扇环 ROI）");
+			if (entry[0] == RoiTypeAnnulus)
+			{
+				roi = SevRoiCodec.ToStructure<RoiAnnulus>(entry);
+				found = true;
+				break;
+			}
+		}
+		if (!found)
+		{
+			throw new NotSupportedException("圆环展开 ROI 类型不受支持（该模块只接受扇环 ROI）");
 		}
 		options.CenterX = roi.stCenterPoint.fX * image.Width;
 		options.CenterY = roi.stCenterPoint.fY * image.Height;

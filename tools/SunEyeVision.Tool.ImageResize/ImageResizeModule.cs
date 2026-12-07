@@ -104,25 +104,26 @@ public class ImageResizeModule : SevModule
 		{
 			return FullFrameRoi();
 		}
-		if (data.Length < Marshal.SizeOf(typeof(RoiBox)))
+		// 参数页写回的是 ROI 条目流（可含多条）：逐条按类型取；全屏头是只含 2 字节的 image 条目。
+		bool sawUnsupported = false;
+		foreach (byte[] entry in SevRoiCodec.ParseEntries(data))
 		{
-			// 原厂全图 ROI 只写 2 字节头（bRoiType=1），按全幅处理。
-			if (data.Length >= 1 && data[0] == 1)
+			if (entry[0] == (byte)RoiType.ROI_TYPE_IMAGE)
 			{
 				return FullFrameRoi();
 			}
-			throw new InvalidOperationException($"图像缩放 ROI 数据长度 {data.Length} 小于 RoiBox 结构长度");
+			if (entry[0] != RoiTypeBox)
+			{
+				sawUnsupported = true;
+				continue;
+			}
+			return SevRoiCodec.ToStructure<RoiBox>(entry);
 		}
-		RoiBox roi = ToStructure<RoiBox>(data);
-		if (roi.bRoiType == 1)
+		if (sawUnsupported)
 		{
-			return FullFrameRoi();
+			throw new NotSupportedException("图像缩放 ROI 类型不受执行侧支持（仅矩形或全屏）");
 		}
-		if (roi.bRoiType != RoiTypeBox)
-		{
-			throw new NotSupportedException($"图像缩放 ROI 类型 {roi.bRoiType} 尚未迁移（仅矩形 ROI）");
-		}
-		return roi;
+		return FullFrameRoi();
 	}
 
 	/// <summary>

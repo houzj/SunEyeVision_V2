@@ -257,24 +257,28 @@ public class ContourMatchModule : SevModule
 		// 分数/个数/角度限值判定尚未实现，因此它目前只表示“有命中”，不代表原厂全部判定语义。
 		PublishOutputValue(Outputs["MatchStatus"], results.ConvertAll(_ => (object)1).ToArray());
 
+		// 原厂这些结果参数声明为 float（ContourMatch.xml:97-103：MatchBoxCenterX / MatchBoxCenterY /
+		// MatchBoxWidth / MatchBoxHeight / MatchBoxAngle 均 ValueType="float"）。
+		// 按 float 发布，界面与结果表显示的位数才与原件一致；用 double 会多出 8 位小数
+		// （实测 654.949805… / -4.3383265，原件为 652.0508 / -9.27664）。
 		SevIO matchRect = Outputs["MatchRect"];
 		SevIO matchRectCenter = matchRect.Children["MatchRectCenter"];
-		PublishOutputValue(matchRectCenter.Children["MatchBoxCenterX"], results.ConvertAll(p => (object)p.BoxCenterX).ToArray());
-		PublishOutputValue(matchRectCenter.Children["MatchBoxCenterY"], results.ConvertAll(p => (object)p.BoxCenterY).ToArray());
-		PublishOutputValue(matchRect.Children["MatchBoxWidth"], results.ConvertAll(p => (object)p.Width).ToArray());
-		PublishOutputValue(matchRect.Children["MatchBoxHeight"], results.ConvertAll(p => (object)p.Height).ToArray());
-		PublishOutputValue(matchRect.Children["MatchBoxAngle"], results.ConvertAll(p => (object)p.BoxAngleDeg).ToArray());
+		PublishOutputValue(matchRectCenter.Children["MatchBoxCenterX"], results.ConvertAll(p => (object)(float)p.BoxCenterX).ToArray());
+		PublishOutputValue(matchRectCenter.Children["MatchBoxCenterY"], results.ConvertAll(p => (object)(float)p.BoxCenterY).ToArray());
+		PublishOutputValue(matchRect.Children["MatchBoxWidth"], results.ConvertAll(p => (object)(float)p.Width).ToArray());
+		PublishOutputValue(matchRect.Children["MatchBoxHeight"], results.ConvertAll(p => (object)(float)p.Height).ToArray());
+		PublishOutputValue(matchRect.Children["MatchBoxAngle"], results.ConvertAll(p => (object)(float)p.BoxAngleDeg).ToArray());
 
 		SevIO matchPoint = Outputs["Match Point"];
-		PublishOutputValue(matchPoint.Children["MatchPointX"], results.ConvertAll(p => (object)p.CenterX).ToArray());
-		PublishOutputValue(matchPoint.Children["MatchPointY"], results.ConvertAll(p => (object)p.CenterY).ToArray());
+		PublishOutputValue(matchPoint.Children["MatchPointX"], results.ConvertAll(p => (object)(float)p.CenterX).ToArray());
+		PublishOutputValue(matchPoint.Children["MatchPointY"], results.ConvertAll(p => (object)(float)p.CenterY).ToArray());
 
-		PublishOutputValue(Outputs["MatchScale"], results.ConvertAll(p => (object)p.Scale).ToArray());
-		PublishOutputValue(Outputs["MatchScaleX"], results.ConvertAll(p => (object)p.ScaleX).ToArray());
-		PublishOutputValue(Outputs["MatchScaleY"], results.ConvertAll(p => (object)p.ScaleY).ToArray());
+		PublishOutputValue(Outputs["MatchScale"], results.ConvertAll(p => (object)(float)p.Scale).ToArray());
+		PublishOutputValue(Outputs["MatchScaleX"], results.ConvertAll(p => (object)(float)p.ScaleX).ToArray());
+		PublishOutputValue(Outputs["MatchScaleY"], results.ConvertAll(p => (object)(float)p.ScaleY).ToArray());
 		PublishOutputValue(Outputs["MatchModelIndex"], results.ConvertAll(p => (object)p.ModelIndex).ToArray());
 		PublishOutputValue(Outputs["MatchModelName"], results.ConvertAll(p => (object)p.ModelName).ToArray());
-		PublishOutputValue(Outputs["MatchScore"], results.ConvertAll(p => (object)p.Score).ToArray());
+		PublishOutputValue(Outputs["MatchScore"], results.ConvertAll(p => (object)(float)p.Score).ToArray());
 		PublishMatchOutline(results);
 		if (results.Count > 0)
 		{

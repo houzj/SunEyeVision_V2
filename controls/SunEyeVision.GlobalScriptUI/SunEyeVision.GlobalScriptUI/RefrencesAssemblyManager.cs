@@ -22,17 +22,22 @@ public class RefrencesAssemblyManager
 		}
 	}
 
-	public static string VisionMasterPath => CurrentPathHelper.Instance.GetCurrentPath();
+	/// <summary>
+	/// 产品安装目录（程序目录，带结尾分隔符）。
+	/// 原厂脚本引擎在安装目录下的 GlobalScript\ 子目录放可引用程序集；
+	/// 本产品按命名中立规则把 SunEyeVision.* 程序集平铺在程序目录，引用清单按同一目录解析。
+	/// </summary>
+	public static string ProductPath => CurrentPathHelper.Instance.GetCurrentPath();
 
-	public static string GlobalScriptPath => VisionMasterPath + "GlobalScript";
+	public static string GlobalScriptPath => ProductPath;
 
-	public static string GlobalScriptCustomPath => VisionMasterPath + "GlobalScript\\DLL";
+	public static string GlobalScriptCustomPath => ProductPath + "GlobalScript\\DLL";
 
-	public static string ShellScriptPath => VisionMasterPath + "Module(sp)\\x64\\Logic\\ShellModule";
+	public static string ShellScriptPath => ProductPath + "Module(sp)\\x64\\Logic\\ShellModule";
 
-	public static string ShellScriptCusotmPath => VisionMasterPath + "Module(sp)\\x64\\Logic\\ShellModule\\DLL";
+	public static string ShellScriptCusotmPath => ProductPath + "Module(sp)\\x64\\Logic\\ShellModule\\DLL";
 
-	public static string VMPath
+	public static string PlatformInstallPath
 	{
 		get
 		{
@@ -44,7 +49,7 @@ public class RefrencesAssemblyManager
 		}
 	}
 
-	public static string VMPlatformPath => VisionMasterPath + "publicFile\\x64";
+	public static string PlatformPath => ProductPath;
 
 	public static string GetSystemPath()
 	{

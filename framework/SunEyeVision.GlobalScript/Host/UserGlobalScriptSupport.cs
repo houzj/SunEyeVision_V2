@@ -311,16 +311,16 @@ public class UserGlobalScriptSupport
 		ArrayRefrences.Add("System.Windows.dll");
 		ArrayRefrences.Add("System.Windows.Forms.dll");
 		ArrayRefrences.Add("System.Drawing.dll");
-		ArrayRefrences.Add(AppBaseDirectory + "iMVS-6000PlatformSDKCS.dll");
-		ArrayRefrences.Add(AppBaseDirectory + "SunEyeVision.GlobalScript.Methods.dll");
+		ArrayRefrences.Add(AppBaseDirectory + "SunEyeVision.PlatformSDKCS.dll");
+		ArrayRefrences.Add(AppBaseDirectory + "SunEyeVision.GlobalScript.dll");
 		ArrayRefrences.Add(AppBaseDirectory + "Newtonsoft.Json.dll");
 		if (IsUsePlatformSDK)
 		{
-			ArrayRefrences.Add(GetVMAssemblyPath(VMRegisterPath + "VM.Core.dll", "VM.Core"));
-			ArrayRefrences.Add(GetVMAssemblyPath(VMRegisterPath + "VM.PlatformSDKCS.dll", "VM.PlatformSDKCS"));
-			ArrayRefrences.Add(GetVMAssemblyPath(VMRegisterPath + "VMControls.BaseInterface.dll", "VMControls.BaseInterface"));
-			ArrayRefrences.Add(GetVMAssemblyPath(VMRegisterPath + "VMControls.Interface.dll", "VMControls.Interface"));
-			ArrayRefrences.Add(GetVMAssemblyPath(VMRegisterPath + "VMControls.RenderInterface.dll", "VMControls.RenderInterface"));
+			ArrayRefrences.Add(GetVMAssemblyPath(VMRegisterPath + "SunEyeVision.Core.dll", "SunEyeVision.Core"));
+			ArrayRefrences.Add(GetVMAssemblyPath(VMRegisterPath + "SunEyeVision.PlatformSDKCS.dll", "SunEyeVision.PlatformSDKCS"));
+			ArrayRefrences.Add(GetVMAssemblyPath(VMRegisterPath + "SunEyeVision.Controls.BaseInterface.dll", "SunEyeVision.Controls.BaseInterface"));
+			ArrayRefrences.Add(GetVMAssemblyPath(VMRegisterPath + "SunEyeVision.Controls.Interface.dll", "SunEyeVision.Controls.Interface"));
+			ArrayRefrences.Add(GetVMAssemblyPath(VMRegisterPath + "SunEyeVision.Controls.RenderInterface.dll", "SunEyeVision.Controls.RenderInterface"));
 			string vMAssemblyPath = GetVMAssemblyPath(VMRegisterPath + "ImageSourceModuleCs.dll", "ImageSourceModuleCs");
 			if (!File.Exists(vMAssemblyPath))
 			{

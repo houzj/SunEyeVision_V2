@@ -149,12 +149,12 @@ public class UserGlobalScriptManger
 				});
 				_defaultRefrences.Add(new ShellRefrences
 				{
-					Name = "SunEyeVision.GlobalScript.Methods.dll",
+					Name = "SunEyeVision.GlobalScript.dll",
 					refrencesType = 1
 				});
 				_defaultRefrences.Add(new ShellRefrences
 				{
-					Name = "iMVS-6000PlatformSDKCS.dll",
+					Name = "SunEyeVision.PlatformSDKCS.dll",
 					refrencesType = 1
 				});
 				_defaultRefrences.Add(new ShellRefrences
@@ -166,37 +166,27 @@ public class UserGlobalScriptManger
 				{
 					_defaultRefrences.Add(new ShellRefrences
 					{
-						Name = "VM.Core.dll",
+						Name = "SunEyeVision.Core.dll",
 						refrencesType = 6
 					});
 					_defaultRefrences.Add(new ShellRefrences
 					{
-						Name = "VM.PlatformSDKCS.dll",
+						Name = "SunEyeVision.PlatformSDKCS.dll",
 						refrencesType = 7
 					});
 					_defaultRefrences.Add(new ShellRefrences
 					{
-						Name = "VMControls.BaseInterface.dll",
+						Name = "SunEyeVision.Controls.BaseInterface.dll",
 						refrencesType = 6
 					});
 					_defaultRefrences.Add(new ShellRefrences
 					{
-						Name = "VMControls.Interface.dll",
+						Name = "SunEyeVision.Controls.Interface.dll",
 						refrencesType = 6
 					});
 					_defaultRefrences.Add(new ShellRefrences
 					{
-						Name = "VMControls.RenderInterface.dll",
-						refrencesType = 6
-					});
-					_defaultRefrences.Add(new ShellRefrences
-					{
-						Name = "ImageSourceModuleCs.dll",
-						refrencesType = 6
-					});
-					_defaultRefrences.Add(new ShellRefrences
-					{
-						Name = "IMVSFastFeatureMatchModuCs.dll",
+						Name = "SunEyeVision.Controls.RenderInterface.dll",
 						refrencesType = 6
 					});
 				}
@@ -1248,12 +1238,12 @@ public class UserGlobalScriptManger
 			});
 			list.Add(new ShellRefrences
 			{
-				Name = "iMVS-6000PlatformSDKCS.dll",
+				Name = "SunEyeVision.PlatformSDKCS.dll",
 				refrencesType = 1
 			});
 			list.Add(new ShellRefrences
 			{
-				Name = "SunEyeVision.GlobalScript.Methods.dll",
+				Name = "SunEyeVision.GlobalScript.dll",
 				refrencesType = 1
 			});
 			list.Add(new ShellRefrences

@@ -29,13 +29,13 @@ public class ShellRefrences
 		case RefrencesType.ShellScriptCustom:
 			text = RefrencesAssemblyManager.ShellScriptCusotmPath;
 			break;
-		case RefrencesType.VM:
-			text = RefrencesAssemblyManager.VMPath;
+		case RefrencesType.Core:
+			text = RefrencesAssemblyManager.PlatformInstallPath;
 			break;
-		case RefrencesType.VmPlatfrom:
-			text = RefrencesAssemblyManager.VMPlatformPath;
+		case RefrencesType.Platform:
+			text = RefrencesAssemblyManager.PlatformPath;
 			break;
 		}
-		return text + "\\" + Name;
+		return text.TrimEnd('\\') + "\\" + Name;
 	}
 }

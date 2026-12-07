@@ -20,7 +20,7 @@ public partial class RefrenceEditUI : BaseWindow, IComponentConnector, IStyleCon
 
 	private const string VmPlatformDLLName = "SunEyeVision.PlatformSDKCS.dll";
 
-	private string[] vmRefrenceList = new string[4] { "VM.Core.dll", "VMControls.BaseInterface.dll", "VMControls.Interface.dll", "ImageSourceModuleCs.dll" };
+	private string[] productRefrenceList = new string[4] { "SunEyeVision.Core.dll", "SunEyeVision.Controls.BaseInterface.dll", "SunEyeVision.Controls.Interface.dll", "SunEyeVision.Controls.RenderInterface.dll" };
 
 	public ObservableCollection<ShellRefrences> RefrencesList
 	{
@@ -113,7 +113,7 @@ public partial class RefrenceEditUI : BaseWindow, IComponentConnector, IStyleCon
 
 	private void WriteVmDllList()
 	{
-		string path = RefrencesAssemblyManager.VMPath + "\\Vdll.txt";
+		string path = RefrencesAssemblyManager.PlatformInstallPath + "\\Vdll.txt";
 		if (!File.Exists(path))
 		{
 			return;
@@ -129,7 +129,7 @@ public partial class RefrenceEditUI : BaseWindow, IComponentConnector, IStyleCon
 				text = streamReader.ReadLine();
 			}
 		}
-		vmRefrenceList = list.ToArray();
+		productRefrenceList = list.ToArray();
 	}
 
 	private bool CheckRefrence(string refrencePath)
@@ -174,12 +174,12 @@ public partial class RefrenceEditUI : BaseWindow, IComponentConnector, IStyleCon
 					refrencesType = (flag ? RefrencesType.GlobalScriptCustom : RefrencesType.ShellScriptCustom)
 				};
 			}
-			else if (vmRefrenceList.FirstOrDefault((string x) => x == refrenceName) != null)
+			else if (productRefrenceList.FirstOrDefault((string x) => x == refrenceName) != null)
 			{
 				shellRefrences = new ShellRefrences
 				{
 					Name = refrenceName,
-					refrencesType = RefrencesType.VM
+					refrencesType = RefrencesType.Core
 				};
 			}
 			else if (refrenceName == "SunEyeVision.PlatformSDKCS.dll")
@@ -187,7 +187,7 @@ public partial class RefrenceEditUI : BaseWindow, IComponentConnector, IStyleCon
 				shellRefrences = new ShellRefrences
 				{
 					Name = refrenceName,
-					refrencesType = RefrencesType.VmPlatfrom
+					refrencesType = RefrencesType.Platform
 				};
 			}
 			else

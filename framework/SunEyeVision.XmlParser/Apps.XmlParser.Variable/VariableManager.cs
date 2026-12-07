@@ -980,6 +980,15 @@ public class VariableManager
 		byte[] value = ExternalCallHelper.StructToBytes(iMVS_VARIABLE, Marshal.SizeOf(typeof(IMVS_VARIABLE)));
 		((IUserBytesData)DataSource.Params)["AddVar"] = value;
 		object ioType = GetIoType(varType);
+		// 端口按名入集合（SevIOCollection 用 Name 作键），写参数后再建同名端口会抛字典重复键；
+		// 已存在同名端口时直接复用，语义与原厂 GlobalVarHelper.InitGlobalVarOutputIO:82 的「有则跳过」一致。
+		SevIO existIo = DataSource.Outputs.GetIO(varName);
+		if (existIo != null)
+		{
+			LogHelper.Info($"AddVar 端口已存在，复用：{varName}；现有端口：{string.Join("|", DataSource.Outputs.Select(x => x.Name))}");
+			existIo.Index = DataSource.Outputs.Count - 4;
+			return;
+		}
 		SevIO sevIO2 = AddIoByType(ioType, varName, DataSource.Outputs);
 		sevIO2.Index = DataSource.Outputs.Count - 4;
 	}

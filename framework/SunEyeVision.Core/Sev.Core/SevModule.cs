@@ -2168,6 +2168,31 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	{
 	}
 
+	/// <summary>
+	/// 模块自定义数据段原文（原厂 <c>MoudleFrame</c> 块内「自定义数据段」里的具名段，如全局变量模块的
+	/// <c>V440VarData</c>）。默认无自定义数据；由需要持久化自有结构的模块 override。
+	/// 序列化格式归模块自己（Core 不引用 XmlParser，避免反向依赖）。
+	/// </summary>
+	public virtual string ExportCustomData()
+	{
+		return null;
+	}
+
+	/// <summary>从方案内的自定义数据段还原模块自有结构（与 <see cref="ExportCustomData"/> 成对）。</summary>
+	public virtual void ImportCustomData(string data)
+	{
+	}
+
+	/// <summary>取模块自定义数据段原文（文件层按名写入 UI 参数，模块启动时按名取回）。</summary>
+	public byte[] GetCustomData(string name)
+	{
+		if (string.IsNullOrEmpty(name))
+		{
+			return null;
+		}
+		return UIParams != null && UIParams.TryGetValue(name, out byte[] value) ? value : null;
+	}
+
 	internal void ReloadModule()
 	{
 		ReloadModuleData();

@@ -2667,7 +2667,10 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 
 	/// <summary>
 	/// 填充全部全局模块（原厂 <c>IMVS_GetAllGlobalModule</c>）。
-	/// 判定与模块自身一致：<c>IsGlobalModu</c>（全局变量模块 override 为 true）。
+	/// 判据与原厂一致：服务端对象图里的全局变量模块（<c>ModuleType == 5</c>，
+	/// 与 <c>SevSolution.GetSelfExternNode</c> 的 [UserVar] 解析、<c>SevModuleExtern.SetLinkWithVar</c> 同判据）。
+	/// 只读引擎世界：客户端 <c>SevSolution.AllModules</c> 在 <c>Modules</c> 懒加载期间回读会形成
+	/// 「Modules → LoadModules → LoadGlobleModules → AllModules → Modules」递归（System.StackOverflowException）。
 	/// </summary>
 	public bool TryFillGlobalModuleList(IntPtr buffer)
 	{
@@ -2675,22 +2678,20 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		{
 			return false;
 		}
-		SevSolution solution = SevSolution.Instance;
-		List<SevModule> globals = new List<SevModule>();
-		if (solution?.AllModules != null)
+		SevEngineWorld world = SevEngineWorld.Instance;
+		List<SevEngineModule> globals = new List<SevEngineModule>();
+		foreach (SevEngineModule module in world.Modules.Values)
 		{
-			foreach (SevModule module in solution.AllModules.Values)
+			if (module != null && module.ModuleType == 5u)
 			{
-				if (module != null && module.IsGlobalModu)
+				globals.Add(module);
+				if (globals.Count >= MaxNodeCount)
 				{
-					globals.Add(module);
-					if (globals.Count >= MaxNodeCount)
-					{
-						break;
-					}
+					break;
 				}
 			}
 		}
+		globals.Sort((a, b) => a.Id.CompareTo(b.Id));
 		ImvsSdkDefine.IMVS_MODULE_INFO_LIST list = new ImvsSdkDefine.IMVS_MODULE_INFO_LIST
 		{
 			nNum = (uint)globals.Count,
@@ -2706,14 +2707,14 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		}
 		for (int i = 0; i < globals.Count; i++)
 		{
-			SevModule module = globals[i];
+			SevEngineModule module = globals[i];
 			list.astModuleInfo[i] = new ImvsSdkDefine.IMVS_MODULE_INFO
 			{
-				nNodeID = module.ID,
+				nNodeID = module.Id,
 				strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(module.Name ?? string.Empty, 256),
-				strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(module.StrModuleName ?? string.Empty, 64),
-				nModuleType = ((ISevModule)module).ModuleType,
-				nProcessID = module.Parent is SevModule parent ? parent.ID : 0u,
+				strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(module.ModuleTypeName ?? string.Empty, 64),
+				nModuleType = module.ModuleType,
+				nProcessID = module.ParentId,
 				strModuleGUID = new byte[256],
 				nReserved = new uint[4]
 			};

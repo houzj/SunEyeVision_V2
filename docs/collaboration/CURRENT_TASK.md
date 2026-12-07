@@ -139,6 +139,37 @@ GS-1：窗口打不开的三层原因、脚本执行被绕过、编译产物被�
 - 接收事件触发：原件由 `GW-PlatformSDK` 原生 `CServerManager` 接收线程按 `RECV_EVENT_INPUT_TEXT_RULE`/`RECV_EVENT_INPUT_BYTES_RULE` 匹配后回调；仓内 `Legacy` 只有 `GateWayServer.Project` 的 SDK 壳（9 个文件 2935 行），不含服务端解析实现，需原生取证后再做。
 - 待确认：新建接收事件列表序号显示 `-999`（仓内与反编译源码均无该字面量），需原厂实机同操作对照，暂不按缺陷处理。
 
+## 2026-12-08 变量链路进展与崩溃缺陷（#21 / #36）
+
+### 已打通：变量表落盘（此前阻塞项）
+
+「加载含工具模块的方案 → 全局变量对话框添加变量（var0, int）→ 保存变量 → 保存方案」后，
+方案 `MoudleFrame` 的自定义段已含变量表：
+`<VarItem Index="1" Name="%var0%" Type="int" ...><Value>0</Value></VarItem>`（`V440VarData`）。
+即 G2/G3 的「变量定义与值落盘」路径已实际工作。
+
+### 新缺陷 #36：含变量表的方案打开全局变量对话框 → 客户端进程退出
+
+复现：打开 `gv-mod-var.sol`（含 var0）→ 点工具栏「全局变量」→ 客户端进程消失（服务端尚在）。
+`log/error.txt` 栈：
+
+```
+SevModuleSet.AddOrGetLocalVariableModule → CreateModuleToolReCore → GlobalVariableModuleTool..ctor
+  → SevModule.Init → UserData.set_Item → ModuleManager.SetUIParamValue (line 803)
+  → SevCoreException: Error in the application.
+  at ProcedureConfigControl.VarConfigParamsCommandExecute (line 1538)
+```
+
+命令链：客户端 1059（SetUiParamValue，服务端映射 op=2）→ `SevPlatformHost` 界面参数族分支 →
+`SevCorePlatformBackend.SetUIParam` → `ModuleParamTableExists(13000)` 判 false → 回错误码 →
+客户端 `SetUIParamValue` 抛 `SevCoreException` → `DelegateCommand` 执行期未捕获 → 进程退出。
+
+服务端日志中除客户端侧的 `获取userdata模块ID名为13000 ... key为IsReady` 外，**没有** 13000 的对象图登记记录，
+说明服务端引擎表/对象图里没有 13000 变量模块，参数表判定为不存在。
+
+待查：含变量表时 `AddOrGetLocalVariableModule` 为何走「客户端建工具实例」路径、服务端 13000 是否应由方案装载建立；
+修复前不按现象在客户端 catch 吞掉（会把真实缺口藏起来）。
+
 ## 2026-12-08 通信整链收发（#32，提交见下）
 
 设备建出后点「发送」被「请连接通信设备！」挡住，定位到三处托管侧缺口并逐项补齐：

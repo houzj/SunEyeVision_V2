@@ -88,6 +88,15 @@ internal static class Program
 			CompanionProcessLauncher.EnsureProcessRunning("SunEyeVision.LogService",
 				Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "SunEyeVision.LogService", "SunEyeVision.LogService.exe"),
 				"run", 8000, message => LogHelper.Info(message));
+			// 双进程形态：RemoteBusiness=1 时引擎在 SunEyeVision.Server 进程，客户端只做代理
+			// （CSevObjectBase.CreateHandle 按 ServerSetting + RemoteBusiness 选 nHandleType=2）。
+			// 服务端与控制台同目录部署（csproj OutDir 平铺），按进程名确保常驻；单进程不拉起。
+			if (SunEyeVision.Utility.ConfigurationHelper.GetConfig("RemoteBusiness") == "1")
+			{
+				CompanionProcessLauncher.EnsureProcessRunning("SunEyeVision.Server",
+					Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "SunEyeVision.Server.exe"),
+					string.Empty, 8000, message => LogHelper.Info(message));
+			}
 			// 访问即装配：装载失败在这里直接抛出，不留到第一次平台调用。
 			_ = SevPlatformHostBackend.Engine;
 			LogHelper.Info("平台引擎：进程内（对应原厂 SDK 初始化装载 PlatformManager）");

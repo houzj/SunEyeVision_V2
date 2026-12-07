@@ -680,3 +680,39 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
 反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/managed/hist/IMVSHistToolModuCs.dll`
 与 `histtoolcs.il.txt`（57 个方法的伪 IL，已解析 `#US` 字面量与 `ParamItem` 值域）、
 `artifacts/decomp/native/histtool/functions/`（`MVDHistToolCpp.dll` 全量函数）。
+
+## 点对点测量工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Measurement/IMVSP2PMeasureModu` 本体按原厂声明包 + 托管参数类反编译 + 原生模块反编译迁移：工具工程
+`tools/SunEyeVision.Tool.P2PMeasure/`（`AssemblyName=IMVSP2PMeasureModuCs`），声明包复制到
+`modules/Measurement/IMVSP2PMeasureModu/`（9 份文件与原厂逐份 SHA256 一致）。
+本工具无 ROI、无掩膜、无位置修正端口，是测量类里链路最短的一个。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 8 份 xml + 3 张 png 与原厂同目录逐份哈希一致 | `IMVSP2PMeasureModu.xml` `014F7E34A918`、`…Algorithm.xml` `020A33BF9D63`、`…AlgorithmTab.xml` `061456DCF089`、`…Cs.xml` `FF1A07811111`、`…Display.xml` `0D21EB38C2EB` |
+| 参数对象构造 | 4 个 `InputItem`：IMAGE{InImage,InImageWidth,InImageHeight,InImagePixelFormat}、POINT{Point1X,Point1Y}、POINT{Point2X,Point2Y}、CalibMatrix；13 个 `ParamItem`，值域（max/min）：角度 180/-180、距离 99999/0、中点 99999/-99999、开关与两个枚举 0/0 | `IMVSP2PMeasureModuCs.dll`（SHA256 `9FB49FCCCF8B…`）`P2PMeasureParam::.ctor(u4)` 伪 IL（`ldstr` 名 + `ldc.r8` 成对常量） |
+| 输入必填 | 依次读 `Point1X/Point1Y/Point2X/Point2Y`，任一缺失（`-0x1ffffce5`）或非法（`-0x1ffffce4`）都直接返回错误，不做可选回退 | `IMVSP2PMeasureModu.dll`（SHA256 `155297B50A50E8D7…`）`0x18000a360` GetProcessInput |
+| 输入图像不参与执行 | `InputImage` 声明为 `IsPrefer`，GetProcessInput 完全不读 `InImage*`；图像只供显示与「图像坐标系」语义 | 同上函数体 + `IMVSP2PMeasureModu.xml` Input 段 |
+| 判据顺序与容差 | MidX→MidY→Angle→Dist，每项「使能 && (值 < Low-1.1920929e-07 \|\| High+1.1920929e-07 < 值)」即 NG，结果按位与并入状态 | `0x18000aa30` LimitJudge |
+| 输出字段与顺序 | `ModuStatus` 先写 → `InputPoint1X/Y` → `InputPoint2X/Y` → `PointMidX/Y` → `P2P1Angle` → `P2P1Dist`；`*(int*)param_2 == 0` 时不写结果；物理坐标系下先写 `MeasureCalibMatrix`(9 个 float) 再对输入点/中点做 `CalibTrans` | `0x18000aba0` ProcessOutput |
+| 枚举取值 | `ChooseCoordinate`：`0x1`=ImageCor（图像坐标系，默认）、`0x2`=SpecCor（物理坐标系）；`OutputAngleRange`：`0`=RangeSegment（分段）、`1`=RangeLinear（线性，默认）。SetParam 把 `OutputAngleRange` 取整后交给算法实例，未知参数名返回 `-0x1ffffcf3` | `IMVSP2PMeasureModuAlgorithmTab.xml` 两个 `<Enumeration>`；`0x18000bb40` SetParam |
+| 算法壳位置 | 原厂算法壳 `MVDP2PMeasureCpp.dll` 仅 16KB（124 函数，79 写/45 external），只把 handle 交给 52MB 的 `MVD_Algorithm.dll` | 已全量反编译到 `artifacts/decomp/native/p2p/functions/` |
+
+验证：工具工程 Release 0 错误；宿主 `SunEyeVision.slnx` Release 0 错误（36 条警告均为框架层既有）；
+产物 `artifacts/Release/SunEyeVision/Module(sp)\x64\Measurement\IMVSP2PMeasureModu\` 含 9 份声明/图标文件
+（哈希与源包一致）与 `IMVSP2PMeasureModuCs.dll`；`artifacts/calipertest` 190 项 ALL PASS，
+新增 `p2pmeasure.*` 19 项（距离/角度/中点在斜线与水平两种构型、分段与线性两种角度范围及其归一化、
+MidX/Angle/Dist 判据的越界与边界、物理坐标系与非法枚举拒绝）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页枚举切换、结果线/点/文本绘制、`MeasureCalibMatrix` 显示未实机走查；
+- 距离与角度算式**未取得原生逐行证据**（在 52MB 的 `MVD_Algorithm.dll` 内），按标准定义取欧氏距离与
+  `atan2(P2Y-P1Y, P2X-P1X)`，角度线性归一化边界（`-180` 归一为 `180`）同样未经原生核对；
+- **物理坐标系（ChooseCoordinate=SpecCor）未迁移**，模块直接抛 `NotSupportedException`；
+  `CalibMatrix` 输入在图像坐标系下不参与计算（原生同样只在物理模式使用），
+  `MeasureCalibMatrix` 因此不输出——该端口在当前实现下恒为空，接入物理测量前必须补齐；
+- `ModuStatus` 由模块按判据写入，但执行引擎在模块返回后仍会按「无异常即 OK」重写该端口（平台级缺口，非本工具特有）。
+
+反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/managed/p2p/IMVSP2PMeasureModuCs.dll`
+与 `p2pcs.il.txt`（53 个方法的伪 IL）、`artifacts/decomp/native/p2p/functions/`（`MVDP2PMeasureCpp.dll` 全量函数）。

@@ -1,0 +1,70 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Display" okcolor="#7cfc00" ngcolor="#ff0000">
+      <Items>
+        <Object Name="InImage" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="InImage" Value="{0}" />
+            <Feature Name="Height" Mapping="InImageHeight" Value="0" />
+            <Feature Name="Width" Mapping="InImageWidth" Value="0" />
+            <Feature Name="PixelFormat" Value="0" Mapping="InImagePixelFormat" />
+          </Features>
+        </Object>
+        <Object Name="Line Result" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="true" arrowsize="10" UseConvertMatrix="true">
+          <Features>
+            <Feature Name="StartLineX" Mapping="InputPoint1X" Value="0" />
+            <Feature Name="StartLineY" Mapping="InputPoint1Y" Value="0" />
+            <Feature Name="EndLineX" Mapping="InputPoint2X" Value="0" />
+            <Feature Name="EndLineY" Mapping="InputPoint2Y" Value="0" />
+            <Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="InputPoint1X,InputPoint1Y,InputPoint2X,InputPoint2Y" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Show Text" Type="text" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" IsDisplay="true">
+          <Features>
+            <Feature Name="PositionX" Mapping="NULL" Value="0" />
+            <Feature Name="PositionY" Mapping="NULL" Value="0" />
+            <Feature Name="FontSize" Mapping="NULL" Value="10" />
+            <Feature Name="Angle" Mapping="NULL" Value="0" />
+            <Feature Name="Content" Value="ModuleStatus:{0}Angle:{1} ,Distance{2}" Mapping="ModuStatus,P2P1Angle,P2P1Dist" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="InputPoint1" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true" UseConvertMatrix="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="InputPoint1X" Value="0" />
+            <Feature Name="CenterY" Mapping="InputPoint1Y" Value="0" />
+            <Feature Name="Tips" Value="Point:({0},{1}) " Mapping="InputPoint1X,InputPoint1Y" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="InputPoint2" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true" UseConvertMatrix="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="InputPoint2X" Value="0" />
+            <Feature Name="CenterY" Mapping="InputPoint2Y" Value="0" />
+            <Feature Name="Tips" Value="Point:({0},{1}) " Mapping="InputPoint2X,InputPoint2Y" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+		<Object Name="Output Matrix" Type="shepematrix" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Matrix" Value="0" Mapping="MeasureCalibMatrix" Type="Array"/>
+          </Features>
+        </Object>
+        <Object Name="Data Record" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="ModuleStatus:{0}Angle:{1} ,Dist{2},CenterPoint({3},{4})" Mapping="ModuStatus,P2P1Angle,P2P1Dist,PointMidX,PointMidY" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Result List" Type="datalist" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Colume" Value="P2P1Angle,P2P1Dist,PointMidX,PointMidY" Mapping="NULL" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+      </Items>
+    </Category>
+  </Categorys>
+</ParamRoot>

@@ -732,6 +732,61 @@ internal sealed class SevGatewayRuntime
 
 	#endregion
 
+	#region 环境枚举
+
+	/// <summary>
+	/// 对应原件 <c>GW_PF_GetSerialList</c>。
+	/// 输出格式由已迁移的消费方确定：UTF-8 文本、端口名之间以制表符 <c>\t</c> 分隔、
+	/// 有效字节数经 <c>pDataLen</c> 返回（证据：
+	/// <c>gateway/SunEyeVision.GateWay.Xml/GateWay.XmlParser.ParamTab/EnumEntryCOM.cs:222-235</c>
+	/// 用 <c>Encoding.UTF8.GetString(buffer, 0, pDataLen)</c> 后 <c>Split('\t')</c>）。
+	/// </summary>
+	internal int GetSerialList(IntPtr buffer, int bufferSize, ref int dataLen)
+	{
+		string[] ports = EnumerateSerialPorts();
+		byte[] payload = Encoding.UTF8.GetBytes(string.Join("\t", ports));
+		dataLen = payload.Length;
+		if (buffer == IntPtr.Zero || bufferSize <= 0)
+		{
+			return Ok;
+		}
+		int copy = Math.Min(payload.Length, bufferSize);
+		global::System.Runtime.InteropServices.Marshal.Copy(payload, 0, buffer, copy);
+		return Ok;
+	}
+
+	/// <summary>
+	/// 枚举本机串口。取 <c>HKLM\HARDWARE\DEVICEMAP\SERIALCOMM</c> 的值（与
+	/// <c>System.IO.Ports.SerialPort.GetPortNames</c> 同源），不额外引入串口包依赖。
+	/// </summary>
+	private static string[] EnumerateSerialPorts()
+	{
+		List<string> ports = new List<string>();
+		try
+		{
+			using Microsoft.Win32.RegistryKey key = Microsoft.Win32.Registry.LocalMachine
+				.OpenSubKey(@"HARDWARE\DEVICEMAP\SERIALCOMM");
+			if (key != null)
+			{
+				foreach (string name in key.GetValueNames())
+				{
+					if (key.GetValue(name) is string port && !string.IsNullOrEmpty(port))
+					{
+						ports.Add(port);
+					}
+				}
+			}
+		}
+		catch (Exception ex)
+		{
+			LogHelper.objLog.Error("[网关托管] 枚举串口失败：" + ex.Message);
+		}
+		ports.Sort(StringComparer.OrdinalIgnoreCase);
+		return ports.ToArray();
+	}
+
+	#endregion
+
 	#region 内部工具
 
 	private bool TryGetModule(uint moduleId, string operation, out SevGatewayModuleEntry entry)

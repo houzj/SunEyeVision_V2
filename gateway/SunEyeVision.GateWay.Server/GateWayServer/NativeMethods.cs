@@ -184,8 +184,7 @@ public class NativeMethods
 
 	public static int GW_PF_GetSerialList(IntPtr pBuffer, int nBufferSize, ref int pDataLen)
 	{
-		SevGatewayRuntime.ThrowNotMigrated("GW_PF_GetSerialList");
-		return SevGatewayRuntime.InvalidParam;
+		return SevGatewayRuntime.Instance.GetSerialList(pBuffer, nBufferSize, ref pDataLen);
 	}
 
 	public static int GW_PF_GetGeneralLightList(bool bSync, IntPtr pBuffer, int nBufferSize, ref int pDataLen)

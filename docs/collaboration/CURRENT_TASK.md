@@ -513,7 +513,7 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
 - DefectDetection 剩余 5 包：`EdgeFlawInsp`（`Panel_EdgepatMatch`）、`EdgePairFlawInsp`（`CircleSelector`+`Panel_EdgePairpatMatch`）、
   `InspectModu`（`InspectData`）、`MarkInspModu`（`MarkInspData`+`FloatSum`）、`MarkInspModuVA`（`MarkInspDataVA`）；
   两个组合包 `EdgeInspGroupModu`/`EdgePairInspGroupModu`（`AddList_EdgeInspGroup`+`SubModuleInfo`）。
-- ColorProcessing `ColorExtractModu`/`ColorSegmentModu`：`ColorExtractList`/`ColorSegmentList`。
+- ColorProcessing `ColorSegmentModu`：控件已补（`ColorSegmentList`），工具本体待下次批次；`ColorExtractModu` 已交付（见下节）。
 - ImageProcessing `ImageCorrectManualModu`（图像矫正）：曲张量/缩放量的畸变公式在共享 `MVDAlgorithm.dll` 内，
   导出壳 `MVDImageCorrectManualCpp.dll` 仅调 `MVD_Algorithm_Process`，静/动态取证均取不到公式；未取证不实现。
 - `ImageFixtureModu`（图像修正）：参数全部是按钮选择器绑定（按信息/按点/按坐标），依赖绑定值如何进入模块执行的平台口径，待平台线确认后再做。
@@ -559,3 +559,29 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
 - `InspectData` / `MarkInspData(VA)` 只补了参数页数据类；这两个工具的**算法**（缺陷分割/OCR 训练推理）未迁移，
   参数页部分按钮会走到未实现链路。
 - 控件补到「能声明、能构建」，工具本体（`IMVSEdgeFlawInspModu` 等 4 个）仍待按算法迁移流程实现。
+
+## 颜色抽取工具迁移（2026-12-07）
+
+`ColorExtractList` 控件补齐后，`IMVSColorExtractModu` 本体按原厂声明包 + 帮助迁移，工具工程
+`tools/SunEyeVision.Tool.ColorExtract/`（`AssemblyName=IMVSColorExtractModuCs`），声明包复制到
+`modules/ColorProcessing/IMVSColorExtractModu/`。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 算法语义 | 彩色图 → 指定颜色空间（RGB/HSV/HSI）三通道阈值抽取 → 二值图（目标 255、其它 0）+ 总面积；多范围取并集、仅勾选范围参与、颜色反转为该范围集合的补集 | 帮助 `GUID-C0B99F55-AEA1-47A2-8A8E-FCAEA4F4D8D9.html`（参数配置/模块结果正文） |
+| 参数键与默认值 | `InputColorRange=255,0,255,0,255,0,1,0,1`、`AreaLimitEnable=False`、`AreaLimitLow=1`、`AreaLimitHigh=9999999` | `IMVSColorExtractModuAlgorithm.xml`；`ColorExtractParam.cs:80-88`（ROI 类型串 `Full Box SectorRing Sector`） |
+| 范围格式 | 9 字段：`C1High,C1Low,C2High,C2Low,C3High,C3Low,ColorTypes(1/2/3),IsColorInversion,IsChecked`，多条以 `#` 分隔 | `RangeInfo.cs:576-579`（ToString）、`ColorExtractList.cs:391-461`（Serialize） |
+| 色相口径 | H 按 0~255 缩放；HSV/HSI 通道一允许 `High<Low` 表首尾相接（`[low,255]∪[0,high]`） | `RangeInfo.SetColor:428-433`（换向色相取中值 +255）；与颜色测量/转换同换算口径 |
+| 端口/ROI | 输入 `InputImage/InputROI/InputROIAnnulus`；输出 `TotalArea/OutputImage/ROI/ROIAnnulus`；ROI 全图/矩形/圆环（`ROI_TYPE_ANNULUS` 同时承载 SectorRing 与 Sector，角度区分）；屏蔽区读 `ExternRoiType`；位置修正未迁连接即报错 | `IMVSColorExtractModu.xml`；`ROISelecter.GetRoiType`（"OverSector"/"Sector"/"Circle" → SectorRing）；`RoiManager.cs:46-70` |
+| 状态 | `ModuStatus` 按 `AreaLimitEnable` 与总面积判 OK/NG（原厂 `LimitJudge`），模块自发布，不交给引擎覆盖 | 原生字符串 `CIMVSColorExtractModu::LimitJudge`、`TotalArea` |
+
+验证：工具工程 Release 0 错误；宿主 Release 0 错误，产物
+`artifacts/Release/SunEyeVision/Module(sp)/x64/ColorProcessing/IMVSColorExtractModu/` 含四份声明 xml、三张图标与
+`IMVSColorExtractModuCs.dll`（声明文件与源包 SHA256 一致）；`artifacts/calipertest` 103 项 ALL PASS，新增
+`colorextract.*` 14 项（全范围/单通道/并集/反转/色相首尾相接/面积判据/矩形 ROI/屏蔽区/空与错误范围/非彩色拒绝）。
+
+未验证 / 风险：
+- 只做构建与合成图自测，**未启动产品**验证参数页渲染（`ColorRangeScrollView`、颜色范围条目的增删勾选）与真机结果；
+- 颜色空间换算沿用本方颜色测量/转换的通用公式（帮助未给逐像素公式，原生库为薄壳调共享 `MVDAlgorithm.dll`），
+  与原厂的逐像素边界值可能有 ±1 差异；
+- 输出二值图按 MONO8（17301505）发布，依据为帮助「二值图（255/0）」与二值化工具同口径，未取得原生格式常量。

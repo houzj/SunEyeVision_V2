@@ -16,21 +16,25 @@
 
 未做：CM-1 通信、CA-1 相机（任务列表 P3–P4 保留）。
 
-## 2026-12-07 全局脚本线（本对话，提交 `305fab624`）
+## 2026-12-07 全局脚本线（本对话，提交 `305fab624` / `ffc594586` / `c1d7f0ad0`）
 
-GS-1 第一批：把「点工具栏全局脚本打不开」的三层原因逐项修掉，并做双进程实机验证。
+GS-1：窗口打不开的三层原因、脚本执行被绕过、编译产物被占用、写变量幻影值，逐项修掉并做双进程实机验证。
 
 | 项 | 结论 | 验证 |
 |---|---|---|
 | 窗口打不开（资源） | XAML 里 `/Apps.Style;component/`、`/Apps.XmlUI;component/`、43 处 `/GlobalScriptUI;component/` 仍用原厂程序集名 → 全改中性名 | 窗口正常打开 836×584，默认模板载入 |
 | 窗口打不开（.NET Core API） | `ShellCodeEditor` 与 `CodeCompletion` 构造期用 `Delegate.BeginInvoke`，.NET Core 抛 PlatformNotSupportedException → 改 `Task.Run` | 构造不再抛异常 |
-| 引用清单是老名字 | 默认引用清单与引擎常量仍是 `VM.GlobalScript.Methods` / `iMVS-6000PlatformSDKCS` / `VM.Core` / `VMControls.*`；路径按原厂 `GlobalScript\` 子目录 → 全改 `SunEyeVision.*` 并从程序目录解析（`RefrencesType.Core/Platform`） | 自定义 Hello 脚本预编译 `0 Errors` |
+| 引用清单是老名字 | 默认引用清单与引擎常量仍是 `VM.GlobalScript.Methods` / `iMVS-6000PlatformSDKCS` / `VM.Core` / `VMControls.*`；路径按原厂 `GlobalScript\` 子目录 → 全改 `SunEyeVision.*` 并从程序目录解析（`RefrencesType.Core/Platform`） | 默认模板脚本预编译 `0 Errors` |
 | 脚本工作目录 | UI 保存脚本到 `GlobalScript\GlobalScript.cs`，部署不带该目录 → 保存前按需创建 | 预编译不再报 `Could not find a part of the path` |
 | 编译错误行号 | — | 含语法错误脚本：`1 Errors` + `Line:13 -- Error:表达式项 ";" 无效` |
+| **脚本执行被绕过** | 模式 2 下 `IMVS_ExecuteOnce4GlobalScript` 直接投 1003「执行全部流程」，跳过脚本引擎，`Process` 永不执行 → 改为两种形态同链：`TryStartGlobalScript` → `TryRunGlobalScriptOnce` | 实机 21:36:49 写出 `Hello: Process`，随后 `DefaultExecuteProcess` 触发服务端执行（服务端报两个模块「未实现执行入口」，属工具线缺口） |
+| 编译产物被占用 | 固定 `GlobalUserScript.dll` 在 .NET Core 下不可卸载，二次编译必失败 → 改带时间戳独立文件 | 连续多次编译生成不同 `GlobalUserScript_<时间戳>_<线程>.dll`，不再报占用 |
+| 编译失败无诊断 | 引擎 log4net 配置（`Apps.BaseLog.config`）未部署 → 失败写程序目录 `GlobalScriptCompileError.log`（含完整错误与行号） | 已用该文件定位到上述占用与引用问题 |
+| 写变量幻影值 | 变量不存在时 `SetGlobalVariableIntValue` 报错但 `GlobalScipt-<name>` 参数已写入，随后 Get 读回该值 → 失败时 `RemoveParam` 回滚 | 服务端 3026 异常栈按预期在 `ThrowIfVarOperationFailed` 结束，写失败后读不到幻影值 |
 
-未通（下一步）：
-- 默认模板脚本编译报 19 个错，全是 `ImvsSdkPFDefine` 未解析（该类型在 `SunEyeVision.PlatformSDKCS`），说明编译引用清单实际没带上该程序集，需查 `GetRefrences/DefaultRefrences` 传入路径；
-- 脚本 `Process` 在方案运行时是否被调用未验证（空方案点执行被「流程1:等待添加模块」挡住，需带模块方案回归）。
+未验证（下一步）：
+- 变量存在时的脚本写入成功路径：需要同时含工具模块与变量表的方案。现有样本 `linefind-fresh` 有模块无变量、`gvdual2.Sev` 有变量无模块（后者被执行前的「等待添加模块」挡住），需造一个两者兼备的方案或先修变量对话框的默认行与变量表不一致问题。
+- 方案内嵌的 VM 时代脚本（`using VM.GlobalScript`）在命名中立化后必然编译失败，点运行会提示「预编译失败」并不执行方案（与原厂一致：脚本是运行链一部分）；旧方案需按新程序集名改写脚本。
 
 ## 当前有效批次（2026-12-07 两进程接入收口，本对话执行）
 

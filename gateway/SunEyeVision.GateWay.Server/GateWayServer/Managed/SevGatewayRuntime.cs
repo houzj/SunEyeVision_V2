@@ -113,6 +113,11 @@ internal sealed class SevGatewayRuntime
 	{
 		lock (_sync)
 		{
+			foreach (SevGatewayTransport transport in _transports.Values)
+			{
+				transport.Dispose();
+			}
+			_transports.Clear();
 			_modules.Clear();
 			_recvEvents.Clear();
 			_sendEvents.Clear();
@@ -194,6 +199,7 @@ internal sealed class SevGatewayRuntime
 				LogHelper.objLog.Error($"[网关托管] DeleteModule 模块不存在 id={moduleId}");
 				return InvalidParam;
 			}
+			CloseTransport((int)moduleId);
 			return Ok;
 		}
 	}
@@ -728,6 +734,167 @@ internal sealed class SevGatewayRuntime
 		_recvEventUserData = userData;
 		LogHelper.objLog.Info("[网关托管] 接收事件回调已登记（接收解析属 T4，尚未触发）");
 		return Ok;
+	}
+
+	#endregion
+
+	#region 数据面
+
+	private readonly Dictionary<int, SevGatewayTransport> _transports = new Dictionary<int, SevGatewayTransport>();
+
+	internal int WriteString(uint moduleId, int addressId, string text)
+	{
+		if (text == null)
+		{
+			LogHelper.objLog.Error("[网关托管] GW_PF_WriteString 内容为 NULL");
+			return InvalidParam;
+		}
+		return WritePayload(moduleId, addressId, Encoding.UTF8.GetBytes(text), "GW_PF_WriteString");
+	}
+
+	internal int WriteBytes(uint moduleId, int addressId, uint dataLength, IntPtr data)
+	{
+		if (data == IntPtr.Zero || dataLength == 0)
+		{
+			LogHelper.objLog.Error("[网关托管] GW_PF_WriteBytes 缓冲区为空");
+			return InvalidParam;
+		}
+		byte[] payload = new byte[dataLength];
+		global::System.Runtime.InteropServices.Marshal.Copy(data, payload, 0, (int)dataLength);
+		return WritePayload(moduleId, addressId, payload, "GW_PF_WriteBytes");
+	}
+
+	internal int ReadData(uint moduleId, uint addressId, uint dataSize, ref int dataLength, IntPtr data)
+	{
+		lock (_sync)
+		{
+			if (!TryGetModule(moduleId, "GW_PF_ReadData", out SevGatewayModuleEntry entry))
+			{
+				return InvalidParam;
+			}
+			SevGatewayTransport transport = GetTransport(entry, "GW_PF_ReadData");
+			int read = transport.Dequeue(data, (int)Math.Min(dataSize, int.MaxValue));
+			dataLength = read;
+			return Ok;
+		}
+	}
+
+	private int WritePayload(uint moduleId, int addressId, byte[] payload, string operation)
+	{
+		lock (_sync)
+		{
+			if (!TryGetModule(moduleId, operation, out SevGatewayModuleEntry entry))
+			{
+				return InvalidParam;
+			}
+			SevGatewayTransport transport = GetTransport(entry, operation);
+			byte[] send = ApplyEndCode(entry, addressId, payload);
+			try
+			{
+				transport.Send(send);
+				return Ok;
+			}
+			catch (Exception ex)
+			{
+				LogHelper.objLog.Error($"[网关托管] {operation} 发送失败 id={moduleId}: {ex.Message}");
+				return InvalidParam;
+			}
+		}
+	}
+
+	/// <summary>
+	/// 结束码：原件模块声明 <c>EndCodeEnable</c>（布尔，默认 false）与 <c>EndCode</c>（EndChar，最长 32，默认空），
+	/// 证据 <c>GateWay/Module/TcpClientModule/TcpClientModuleAlgorithmTab.xml:49-80</c>。
+	/// 开启时在每次发送内容尾部追加该字符串的 UTF-8 字节。
+	/// </summary>
+	private static byte[] ApplyEndCode(SevGatewayModuleEntry entry, int addressId, byte[] payload)
+	{
+		if (!TryGetParam(entry, addressId, "EndCodeEnable", out string enable)
+			|| !bool.TryParse(enable, out bool enabled)
+			|| !enabled)
+		{
+			return payload;
+		}
+		if (!TryGetParam(entry, addressId, "EndCode", out string endCode) || string.IsNullOrEmpty(endCode))
+		{
+			return payload;
+		}
+		byte[] suffix = Encoding.UTF8.GetBytes(endCode);
+		byte[] result = new byte[payload.Length + suffix.Length];
+		Array.Copy(payload, result, payload.Length);
+		Array.Copy(suffix, 0, result, payload.Length, suffix.Length);
+		return result;
+	}
+
+	/// <summary>
+	/// 按模块名取传输实现。模块目录名即模块名（<c>GateWay/Module/&lt;模块&gt;</c>），
+	/// 参数名来自各模块 <c>AlgorithmTab.xml</c>（HostIP/HostPort、TargetIP/TargetPort）。
+	/// </summary>
+	private SevGatewayTransport GetTransport(SevGatewayModuleEntry entry, string operation)
+	{
+		if (_transports.TryGetValue(entry.Id, out SevGatewayTransport exist))
+		{
+			return exist;
+		}
+		SevGatewayTransport created = entry.Name switch
+		{
+			"TcpClientModule" => new SevTcpClientTransport(
+				RequireParam(entry, "TargetIP", operation),
+				RequireIntParam(entry, "TargetPort", operation),
+				RequireIntParam(entry, "TimeoutMs", operation, 3000)),
+			"TcpServerModule" => new SevTcpServerTransport(
+				RequireParam(entry, "HostIP", operation),
+				RequireIntParam(entry, "HostPort", operation)),
+			"UdpModule" => new SevUdpTransport(
+				RequireParam(entry, "HostIP", operation),
+				RequireIntParam(entry, "HostPort", operation),
+				RequireParam(entry, "TargetIP", operation),
+				RequireIntParam(entry, "TargetPort", operation)),
+			"SerialModule" => throw new NotSupportedException(
+				"网关托管迁移未完成：串口传输（SerialModule）。参数 ReadIntervalTimeout/ReadTime/EndCodeEnable 已取证，串口会话实现属 T26 第二批。"),
+			_ => throw new NotSupportedException(
+				$"网关托管迁移未完成：模块 {entry.Name} 的传输类型。设备驱动迁移属 T31。")
+		};
+		_transports[entry.Id] = created;
+		LogHelper.objLog.Info($"[网关托管] 已为模块 {entry.Name}(id={entry.Id}) 创建传输 {created.GetType().Name}");
+		return created;
+	}
+
+	private static bool TryGetParam(SevGatewayModuleEntry entry, int addressId, string name, out string value)
+	{
+		return entry.Params.TryGetValue(addressId + "#" + name, out value);
+	}
+
+	private static string RequireParam(SevGatewayModuleEntry entry, string name, string operation)
+	{
+		if (TryGetParam(entry, -1, name, out string value) && !string.IsNullOrEmpty(value))
+		{
+			return value;
+		}
+		throw new NotSupportedException($"{operation}：模块 {entry.Name} 缺少参数 {name}，无法建立连接（未提供默认值）。");
+	}
+
+	private static int RequireIntParam(SevGatewayModuleEntry entry, string name, string operation, int? fallback = null)
+	{
+		if (TryGetParam(entry, -1, name, out string value) && int.TryParse(value, out int parsed))
+		{
+			return parsed;
+		}
+		if (fallback.HasValue)
+		{
+			return fallback.Value;
+		}
+		throw new NotSupportedException($"{operation}：模块 {entry.Name} 缺少整型参数 {name}，无法建立连接（未提供默认值）。");
+	}
+
+	/// <summary>模块注销/删除时释放传输。</summary>
+	private void CloseTransport(int moduleId)
+	{
+		if (_transports.TryGetValue(moduleId, out SevGatewayTransport transport))
+		{
+			transport.Dispose();
+			_transports.Remove(moduleId);
+		}
 	}
 
 	#endregion

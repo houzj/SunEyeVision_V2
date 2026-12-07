@@ -144,8 +144,7 @@ public class NativeMethods
 
 	public static int GW_PF_WriteString(uint nModuleId, int nAddressId, string pStringContent)
 	{
-		SevGatewayRuntime.ThrowNotMigrated("GW_PF_WriteString");
-		return SevGatewayRuntime.InvalidParam;
+		return SevGatewayRuntime.Instance.WriteString(nModuleId, nAddressId, pStringContent);
 	}
 
 	public static int GW_PF_WriteInt(uint nModuleId, uint nAddressId, int nIntNum, string pIntContent)
@@ -162,8 +161,7 @@ public class NativeMethods
 
 	public static int GW_PF_WriteBytes(uint nModuleId, int nAddressId, uint nDataLength, IntPtr pData)
 	{
-		SevGatewayRuntime.ThrowNotMigrated("GW_PF_WriteBytes");
-		return SevGatewayRuntime.InvalidParam;
+		return SevGatewayRuntime.Instance.WriteBytes(nModuleId, nAddressId, nDataLength, pData);
 	}
 
 	public static int GW_PF_WriteBySendEvent(uint nSendEventId, IntPtr pArraySendEventValue, int nArraySize)
@@ -174,8 +172,7 @@ public class NativeMethods
 
 	public static int GW_PF_ReadData(uint nModuleId, uint nAddressId, uint nDataSize, ref int nDataLength, IntPtr pData)
 	{
-		SevGatewayRuntime.ThrowNotMigrated("GW_PF_ReadData");
-		return SevGatewayRuntime.InvalidParam;
+		return SevGatewayRuntime.Instance.ReadData(nModuleId, nAddressId, nDataSize, ref nDataLength, pData);
 	}
 
 	#endregion

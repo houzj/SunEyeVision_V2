@@ -2,6 +2,6 @@
 <ToolBoxItemData>
   <name>PixelCountVA</name>
   <priority>9</priority>
-  <toolTip>IMVSPixelCountModu_Tip</toolTip>
+  <toolTip>PixelCountVA_Tip</toolTip>
   <helpUrl>GUID-60D8AD05-7006-44E3-B7B3-8D8AAF9EC3B6</helpUrl>
 </ToolBoxItemData>

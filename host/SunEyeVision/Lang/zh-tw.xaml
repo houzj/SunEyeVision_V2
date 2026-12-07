@@ -11723,4 +11723,12 @@
   <sys:String x:Key="SubPixel">亞像素精度</sys:String>
   <sys:String x:Key="FindLevels">搜尋金字塔層數</sys:String>
   <sys:String x:Key="Greediness">貪心度</sys:String>
+  <!-- 工具顯示名：ToolItemInfo.xml 的 name / toolTip 對應鍵，三語必須齊全（缺鍵時工具箱顯示英文標識） -->
+  <sys:String x:Key="ImageSource">圖像源</sys:String>
+  <sys:String x:Key="ContourMatch">輪廓匹配</sys:String>
+  <sys:String x:Key="CircleFind">圓查找</sys:String>
+  <sys:String x:Key="CircleFind_Tip">定位並檢測圓形</sys:String>
+  <sys:String x:Key="MedianLineFind">中線查找</sys:String>
+  <sys:String x:Key="PixelCountVA">像素統計</sys:String>
+  <sys:String x:Key="PixelCountVA_Tip">統計圖像中像素總數</sys:String>
 </ResourceDictionary>

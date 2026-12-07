@@ -11559,4 +11559,12 @@ Operation:
   <sys:String x:Key="SubPixel">SubPixel</sys:String>
   <sys:String x:Key="FindLevels">Search Pyramid Levels</sys:String>
   <sys:String x:Key="Greediness">Greediness</sys:String>
+  <!-- Tool display names: keys referenced by ToolItemInfo.xml name / toolTip; all three languages required -->
+  <sys:String x:Key="ImageSource">Image Source</sys:String>
+  <sys:String x:Key="ContourMatch">Contour Matching</sys:String>
+  <sys:String x:Key="CircleFind">Circle Search</sys:String>
+  <sys:String x:Key="CircleFind_Tip">Locate and detect circles</sys:String>
+  <sys:String x:Key="MedianLineFind">Median Line Search</sys:String>
+  <sys:String x:Key="PixelCountVA">Pixel Statistics</sys:String>
+  <sys:String x:Key="PixelCountVA_Tip">Count the total number of pixels in the image</sys:String>
 </ResourceDictionary>

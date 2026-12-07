@@ -630,13 +630,13 @@
   <sys:String x:Key="缩小">缩小</sys:String>
   <sys:String x:Key="全屏">全屏</sys:String>
   <sys:String x:Key="灰度值">灰度值 :</sys:String>
-  <sys:String x:Key="PyramidScaleFlag">尺度模式</sys:String>
-  <sys:String x:Key="PyramidScaleLevel">速度尺度</sys:String>
-  <sys:String x:Key="PyramidScaleRLevel">特征尺度</sys:String>
-  <sys:String x:Key="EdgeThreshold">边缘阈值</sys:String>
+  <sys:String x:Key="PyramidScaleFlag">金字塔层数模式</sys:String>
+  <sys:String x:Key="PyramidScaleLevel">金字塔层数</sys:String>
+  <sys:String x:Key="PyramidScaleRLevel">返回层数</sys:String>
+  <sys:String x:Key="EdgeThreshold">对比度</sys:String>
   <sys:String x:Key="WeightMaskFlag">权重掩膜使能标记</sys:String>
-  <sys:String x:Key="ChainFlag">链长模式</sys:String>
-  <sys:String x:Key="MinChainLen">最小链长</sys:String>
+  <sys:String x:Key="ChainFlag">最小尺寸模式</sys:String>
+  <sys:String x:Key="MinChainLen">最小尺寸</sys:String>
   <!-- 图像处理组合操作 陈凯9 -->
   <sys:String x:Key="处理列表">处理列表</sys:String>
   <!-- 形态学模块 陈凯9-->
@@ -3541,7 +3541,7 @@
   <sys:String x:Key="Mannual">手动</sys:String>
   <sys:String x:Key="Fine Granularity">精度金字塔尺度</sys:String>
   <sys:String x:Key="Coarse Granularity">速度金字塔尺度</sys:String>
-  <sys:String x:Key="Thresh Mode">阈值模式</sys:String>
+  <sys:String x:Key="Thresh Mode">对比度模式</sys:String>
   <sys:String x:Key="Model Low Threshold">模型低阈值</sys:String>
   <sys:String x:Key="Normalization Type">归一化类型</sys:String>
   <sys:String x:Key="Not Deal">不处理</sys:String>
@@ -11747,4 +11747,10 @@
   <sys:String x:Key="SubPixel">亚像素精度</sys:String>
   <sys:String x:Key="FindLevels">搜索金字塔层数</sys:String>
   <sys:String x:Key="Greediness">贪心度</sys:String>
+  <!-- 工具显示名：ToolItemInfo.xml 的 name / toolTip 对应键，三语必须齐全（缺键时工具箱显示英文标识） -->
+  <sys:String x:Key="CircleFind">圆查找</sys:String>
+  <sys:String x:Key="CircleFind_Tip">定位并检测圆形</sys:String>
+  <sys:String x:Key="MedianLineFind">中线查找</sys:String>
+  <sys:String x:Key="PixelCountVA">像素统计</sys:String>
+  <sys:String x:Key="PixelCountVA_Tip">统计图像中像素总数</sys:String>
 </ResourceDictionary>

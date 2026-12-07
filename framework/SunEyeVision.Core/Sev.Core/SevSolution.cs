@@ -1624,45 +1624,59 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// <summary>全局变量模块的固定 ID（原厂客户端按 ID=13000 查找，见 SevModuleExtern.GetGlobalVarModule）。</summary>
 	public const uint GlobalVariableModuleId = 13000u;
 
-	/// <summary>全局变量模块的模块类型（原厂 GlobalVariableModule.xml 的 ModuleType=5）。</summary>
-	private const uint GlobalVariableModuleType = 5u;
+	/// <summary>通信模块固定 ID（原厂 PlatformSdkFunction.cs:31 的 uGlobalCommModuleID=11000；CommSet 按该 ID 查找）。</summary>
+	public const uint CommManagerModuleId = 11000u;
+
+	/// <summary>相机模块固定 ID（按原厂千位步长推定；原厂相机包不在现有样本中，待补证）。</summary>
+	public const uint GlobalCameraModuleId = 12000u;
+
+	/// <summary>控制器（光源）模块固定 ID（TitleMenueItemData.LightSet 按该 ID 查找）。</summary>
+	public const uint LightControllerModuleId = 14000u;
 
 	/// <summary>
-	/// 确保方案里有全局变量模块。
-	/// 原厂由服务端随方案创建、客户端只按 ID=13000 查找；本产品没有服务端，
-	/// 因此在方案建立后按原厂声明补齐（ID 13000 / 类型 5 / 名称 GlobalVariableModule）。
-	/// 模块包缺失或程序集名不符时直接抛错，不退化成基类空壳（否则全局变量表永远挂不上）。
+	/// 确保方案里有全局变量模块（ID 13000）。
+	/// 原厂由服务端随方案创建、客户端只按 ID 查找；本产品按原厂固定 ID 补齐，
+	/// 模块包缺失或类型不匹配时直接抛错，不退化成基类空壳（否则全局变量表永远挂不上）。
 	/// </summary>
 	public SevModule EnsureGlobalVariableModule()
 	{
-		// 原厂链条：服务端对象图持有全局变量模块（装载 ModuleBase 时建、新建方案时由插件建），
-		// 客户端节点由 LoadModules → LoadGlobleModules（IMVS_GetAllGlobalModule）建。
-		// 这里不再用客户端 AddModuleByInfo 造节点——那会绕过 GetGlobleModules 通道，
-		// 并在 Modules 懒加载期间回读 AllModules 形成递归（StackOverflowException）。
-		// 服务端侧缺失（新建方案尚无全局模块）：按原厂声明补建引擎模块与端口声明。
-		// 客户端节点由 Modules 懒加载里的 LoadModules → LoadGlobleModules 从服务端表建；
-		// 这里绝不能再以 Modules 属性为参数调 LoadGlobleModules —— 懒加载进行中回读该属性会递归。
-		SevModule exist = Modules.FirstOrDefault(module => module != null && module.ID == GlobalVariableModuleId);
+		return EnsureGlobalModule("GlobalVariableModule", GlobalVariableModuleId);
+	}
+
+	/// <summary>
+	/// 确保方案里有指定名字的全局模块（挂在方案根，不进流程）。
+	///
+	/// 两种进程形态：
+	/// 1. 模式 2（RemoteBusiness=1，客户端只是代理）：由服务端按原厂 1020 <c>IMVS_AddOneModule</c> 建模块，
+	///    父容器 = 方案根（1 / 10999，与 SevModule(object param) 的 CreateToModuleSet 同口径），
+	///    客户端按应答的 <c>IMVS_MODULE_INFO</c> 建同 ID 投影；
+	/// 2. 单进程：引擎侧补建模块与端口声明，再走原厂通道 LoadGlobleModules 建客户端节点。
+	///
+	/// 注意：这里绝不能再以 Modules 属性为参数调 LoadGlobleModules —— 懒加载进行中回读该属性会递归。
+	/// </summary>
+	public SevModule EnsureGlobalModule(string moduleName, uint preferredId)
+	{
+		if (string.IsNullOrEmpty(moduleName))
+		{
+			throw new ArgumentException("全局模块名不能为空", nameof(moduleName));
+		}
+		SevModule exist = Modules.FirstOrDefault(module => module != null && module.ID == preferredId);
 		if (exist != null)
 		{
 			return exist;
 		}
-		// 模式 2（RemoteBusiness=1，客户端只是代理）：全局模块由服务端建立，客户端只建投影节点。
-		// 原厂命令 1020 IMVS_AddOneModule，父容器 = 方案根（1 / 10999，与 SevModule(object param)
-		// 里 param is SevSolution 的 CreateToModuleSet(sevModuleSet, typeName, 1u, 10999u) 同口径）。
-		// 服务端按模块名在全局段分配 ID（13000 起；vm-full.sol 实测 Index="13000" Type="5"），
-		// 客户端按应答的 IMVS_MODULE_INFO 建同一 ID 的投影，参数读写经 1016 回服务端。
 		if (ServerSDKAPI.IsRemoteBusinessMode)
 		{
-			return CreateGlobalVariableModuleRemote();
+			return CreateGlobalModuleRemote(moduleName, preferredId);
 		}
 		SevEngineWorld world = SevEngineWorld.Instance;
-		if (world.Get(GlobalVariableModuleId) == null)
+		if (world.Get(preferredId) == null)
 		{
-			SevEngineModule engineModule = world.Add(GlobalVariableModuleId, "GlobalVariableModule",
-				"GlobalVariableModule", 0u, GlobalVariableModuleType);
 			string moduleDir = null;
-			ModulePathList?.TryGetValue("GlobalVariableModule", out moduleDir);
+			ModulePathList?.TryGetValue(moduleName, out moduleDir);
+			// 模块类型取包声明：GlobalVariableModule.xml=5、CommManagerModule.xml=3、GlobalCameraModule.xml=6。
+			uint declaredType = SevModuleDeclaration.GetModuleType(moduleDir, moduleName);
+			SevEngineModule engineModule = world.Add(preferredId, moduleName, moduleName, 0u, declaredType);
 			SevEngineWorld.FillPorts(engineModule, moduleDir);
 		}
 		// 懒加载已完成（上面访问过 Modules）：用局部集合走原厂通道，再并入 Modules。
@@ -1672,33 +1686,33 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		{
 			Modules.Add(item);
 		}
-		SevModule module = Modules.FirstOrDefault(p => p != null && p.ID == GlobalVariableModuleId);
+		SevModule module = Modules.FirstOrDefault(p => p != null && p.ID == preferredId);
 		if (module == null || !module.IsGlobalModu)
 		{
 			throw new SevCoreException(-536870911,
-				"全局变量模块创建失败：Module(sp)/x64/Global/GlobalVariableModule/GlobalVariableModuleCs.dll 未部署或类型不匹配");
+				$"{moduleName} 创建失败：Module(sp)/x64/Global/{moduleName} 未部署或类型不匹配");
 		}
 		return module;
 	}
 
 	/// <summary>
-	/// 模式 2 下建全局变量模块：服务端负责建模块与端口（原厂 1020 <c>IMVS_AddOneModule</c>），
+	/// 模式 2 下建全局模块：服务端负责建模块与端口（原厂 1020 <c>IMVS_AddOneModule</c>），
 	/// 客户端按应答的 <c>IMVS_MODULE_INFO</c> 建同 ID 投影节点。客户端引擎不持有该模块，
 	/// 参数/界面参数读写经平台命令回服务端（1016 / 1060 / 3027）。
 	/// </summary>
-	private SevModule CreateGlobalVariableModuleRemote()
+	private SevModule CreateGlobalModuleRemote(string moduleName, uint preferredId)
 	{
 		if (!ServerSDKAPI.HasRemoteClient)
 		{
 			throw new SevCoreException(-536870911,
-				"模式 2 下全局变量模块必须由服务端创建，但当前未连上服务端（RemoteBusiness=1 且无客户端连接）。");
+				$"模式 2 下 {moduleName} 必须由服务端创建，但当前未连上服务端（RemoteBusiness=1 且无客户端连接）。");
 		}
 		ImvsSdkDefine.IMVS_SYNC_ADD_ONE_MODULE_INFO input = new ImvsSdkDefine.IMVS_SYNC_ADD_ONE_MODULE_INFO
 		{
 			nParentNodeType = 1u,
 			nParentNodeID = 10999u,
-			strModuleDllName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes("GlobalVariableModule", 64),
-			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes("GlobalVariableModule", 256),
+			strModuleDllName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 64),
+			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 256),
 			nWaitTime = 5000u
 		};
 		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
@@ -1712,15 +1726,22 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		if (code != 0)
 		{
 			throw new SevCoreException(code,
-				$"服务端创建全局变量模块失败：0x{code:X8}（Module(sp)/x64/Global/GlobalVariableModule 未部署或服务端未就绪）。");
+				$"服务端创建 {moduleName} 失败：0x{code:X8}（Module(sp)/x64/Global/{moduleName} 未部署或服务端未就绪）。");
 		}
-		// 与服务端同 ID 的投影节点：类型映射（GlobalVariableModule → SevGlobalVariableModule）
-		// 与加载通道 LoadGlobleModules 同一入口，端口/变量表仍由该模块自身按服务端参数重建。
+		if (info.nNodeID != preferredId)
+		{
+			// 服务端按固定 ID 建模块（11000 通信 / 13000 变量 / 14000 控制器…）；ID 不一致说明
+			// 服务端没有该模块名的固定号或已被别的模块占用，直接暴露，避免客户端按错 ID 查不到。
+			throw new SevCoreException(-536870911,
+				$"服务端为 {moduleName} 分配的 ID={info.nNodeID} 与预期 {preferredId} 不一致。");
+		}
+		// 与服务端同 ID 的投影节点：类型映射与加载通道 LoadGlobleModules 同一入口，
+		// 端口/内部表仍由该模块自身按服务端参数重建。
 		SevModule created = SevModuleSet.CreatModuleByInfo(info);
 		if (created == null || !created.IsGlobalModu)
 		{
 			throw new SevCoreException(-536870911,
-				"全局变量模块投影创建失败：Module(sp)/x64/Global/GlobalVariableModule/GlobalVariableModuleCs.dll 未部署或类型不匹配");
+				$"{moduleName} 投影创建失败：Module(sp)/x64/Global/{moduleName} 未部署或类型不匹配");
 		}
 		created.PreAddModuleTo(this);
 		Modules.Add(created);

@@ -806,18 +806,18 @@ public class TitleMenueItemData : ItemData
 			Program.MainData.MaskMessage = AppLocalizationService.GetLang("Lang_LoadingCommManagerModule");
 			System.Windows.Forms.Application.DoEvents();
 			SevModule sevModule = null;
-			sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == 11000);
+			sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == SevSolution.CommManagerModuleId);
 			if (CheckConfigAvailable(sevModule))
 			{
 				return;
 			}
 			if (sevModule == null)
 			{
-				string path = CurrentPathHelper.Instance.GetCurrentPath() + "module(sp)\\x64\\Global\\CommManagerModule\\CommManagerModuleCs.dll";
-				Assembly assembly = Assembly.LoadFile(path);
-				Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(ISevModule).IsAssignableFrom(p));
-				Activator.CreateInstance(type, SevSolution.Instance);
-				sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == 11000);
+				// 原厂由服务端随方案建通信模块并固定 ID=11000（PlatformSdkFunction.uGlobalCommModuleID）；
+				// 本产品统一走平台建模块通道：模式 2 投 1020 由服务端建、客户端按应答建投影。
+				// 不再加载原厂 CommManagerModuleCs.dll —— 该实现已迁进 SunEyeVision.XmlParser.GlobalModules，
+				// 模块包里也没有同名 Cs 程序集（只有声明 XML），LoadFile 必抛 FileNotFound。
+				sevModule = SevSolution.Instance.EnsureGlobalModule("CommManagerModule", SevSolution.CommManagerModuleId);
 				if (GlobalCommunicationMgr.globalCommunication != null)
 				{
 					GlobalCommunicationMgr.globalCommunication = null;
@@ -873,7 +873,8 @@ public class TitleMenueItemData : ItemData
 					ex2 = ex.InnerException as SevCoreException;
 				}
 				ShowMessage.ShowSevExceptionMessage(ex2);
-				LogHelper.Error(ex2.errorMessage);
+				// 保留完整堆栈：错误码本身无法定位是哪个平台命令/哪个参数出的问题。
+				LogHelper.Error(ex2.ToString());
 			}
 			else
 			{

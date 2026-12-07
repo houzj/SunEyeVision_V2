@@ -382,15 +382,13 @@ public partial class CommunicationConfiguration : UserControl, INotifyPropertyCh
 	private void CommunicationSet()
 	{
 		LogHelper.objLog.Info("Try to create and open inner communication config window.");
-		SevModule vmModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == 11000);
+		SevModule vmModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == SevSolution.CommManagerModuleId);
 		if (vmModule == null)
 		{
 			LogHelper.objLog.Info("Global communication module not exit. Try reload.");
-			string path = AppDomain.CurrentDomain.BaseDirectory + "module(sp)\\x64\\Global\\CommManagerModule\\CommManagerModuleCs.dll";
-			Assembly assembly = Assembly.LoadFile(path);
-			Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(ISevModule).IsAssignableFrom(p));
-			Activator.CreateInstance(type, SevSolution.Instance);
-			vmModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == 11000);
+			// 通信模块由平台统一创建（模式 2 由服务端 1020 建、固定 ID=11000）；不再加载原厂
+			// CommManagerModuleCs.dll —— 实现已迁进 SunEyeVision.XmlParser.GlobalModules，包内无该程序集。
+			vmModule = SevSolution.Instance.EnsureGlobalModule("CommManagerModule", SevSolution.CommManagerModuleId);
 			LogHelper.objLog.Info("Global communication module reload done.");
 		}
 		if (vmModule != null)

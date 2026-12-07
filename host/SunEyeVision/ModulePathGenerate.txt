@@ -69,9 +69,9 @@ IMVSMarkInspModu # Module(sp)\x64\DefectDetection\IMVSMarkInspModu # NORMAL
 IMVSMarkInspModuVA # Module(sp)\x64\DefectDetection\IMVSMarkInspModuVA # NORMAL
 IMVSSurfaceDefectFilterModu # Module(sp)\x64\DefectDetection\IMVSSurfaceDefectFilterModu # NORMAL
 CommDeviceModule # Module(sp)\x64\Global\CommDeviceModule # NORMAL
-CommManagerModule # Modules\Global\CommManagerModule # NONE
+CommManagerModule # Module(sp)\x64\Global\CommManagerModule # NONE
 DataQueueModule # Module(sp)\x64\Global\DataQueueModule # NORMAL
-GlobalCameraModule # Modules\Global\GlobalCameraModule # NORMAL
+GlobalCameraModule # Module(sp)\x64\Global\GlobalCameraModule # NORMAL
 GlobalTriggerModule # Module(sp)\x64\Global\GlobalTriggerModule # NONE
 GlobalVariableModule # Module(sp)\x64\Global\GlobalVariableModule # NONE
 ImageCollectDalsaModu # Module(sp)\x64\Global\ImageCollectDalsaModu # NORMAL

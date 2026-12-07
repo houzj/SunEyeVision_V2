@@ -136,8 +136,13 @@ public class CircleEdgeInspModule : SevModule
 			TrackDistTol = ReadInt("TrackDistTol")
 		};
 
-		CircleEdgeInspResultData result = CircleEdgeInspAlgorithm.Run(image, standardAnnulus, roiAnnulus, options);
+		List<(float[] Xs, float[] Ys)> blindAreas = ReadBlindAreas(image.Width, image.Height);
+		Func<double, double, bool> isBlindArea = blindAreas.Count == 0
+			? null
+			: (x, y) => IsInAnyPolygon(x, y, blindAreas);
+		CircleEdgeInspResultData result = CircleEdgeInspAlgorithm.Run(image, standardAnnulus, roiAnnulus, options, isBlindArea);
 		Publish(result);
+		PublishBlindAreas(blindAreas);
 	}
 
 	private void EnsureUnsupportedInputsAbsent()
@@ -146,10 +151,10 @@ public class CircleEdgeInspModule : SevModule
 		{
 			throw new NotSupportedException("圆弧边缘缺陷检测位置修正（夹具）尚未迁移（Fixture* 输入）");
 		}
-		string blind = Inputs["InputBlindPolygonString"]?.GetValue(ExecuteCount, 0) as string;
-		if (!string.IsNullOrWhiteSpace(blind))
+		string inheritedBlind = Inputs["InputBlindPolygonString"]?.GetValue(ExecuteCount, 0) as string;
+		if (!string.IsNullOrWhiteSpace(inheritedBlind))
 		{
-			throw new NotSupportedException("圆弧边缘缺陷检测屏蔽多边形尚未迁移（InputBlindPolygonString）");
+			throw new NotSupportedException("圆弧边缘缺陷检测屏蔽区继承尚未迁移（InputBlindPolygonString：上游屏蔽区字符串格式未取证）");
 		}
 	}
 
@@ -230,13 +235,108 @@ public class CircleEdgeInspModule : SevModule
 		PublishArray(standardAnnulus.Children["StandardAnnulusOuterRadius"], new object[] { (float)result.StandardAnnulus.OuterRadius });
 		PublishArray(standardAnnulus.Children["StandardAnnulusStartAngle"], new object[] { (float)result.StandardAnnulus.StartAngleDeg });
 		PublishArray(standardAnnulus.Children["StandardAnnulusAngleExtend"], new object[] { (float)result.StandardAnnulus.AngleExtentDeg });
+	}
 
+	/// <summary>
+	/// 读屏蔽区多边形（<c>ExternRoiType</c>）：ROISelecter 写回归一化坐标
+	/// （ROISelecter.cs:2585-2610 → <c>GetNormalizeParseBytes</c>），按图像尺寸换算为像素。
+	/// 未绘制屏蔽区时参数为 2 字节空头（[0][0]），解析结果为零条多边形。
+	/// </summary>
+	private List<(float[] Xs, float[] Ys)> ReadBlindAreas(int width, int height)
+	{
+		List<(float[] Xs, float[] Ys)> areas = new();
+		if (!TryGetBinaryParam("ExternRoiType", out byte[] data) || data == null || data.Length == 0)
+		{
+			return areas;
+		}
+		foreach (RoiPolygon polygon in SevRoiCodec.ParseBlindAreas(data))
+		{
+			int count = (int)polygon.nVertexNum;
+			if (count < 3)
+			{
+				continue;
+			}
+			float[] xs = new float[count];
+			float[] ys = new float[count];
+			for (int i = 0; i < count; i++)
+			{
+				xs[i] = polygon.stVertexPoints[i].fX * width;
+				ys[i] = polygon.stVertexPoints[i].fY * height;
+			}
+			areas.Add((xs, ys));
+		}
+		return areas;
+	}
+
+	private static bool IsInAnyPolygon(double x, double y, List<(float[] Xs, float[] Ys)> areas)
+	{
+		foreach ((float[] xs, float[] ys) in areas)
+		{
+			if (IsInPolygon(x, y, xs, ys))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/// <summary>奇偶射线法（与 HALCON select_region_point 的闭合多边形口径一致）。</summary>
+	private static bool IsInPolygon(double x, double y, float[] xs, float[] ys)
+	{
+		bool inside = false;
+		for (int i = 0, j = xs.Length - 1; i < xs.Length; j = i++)
+		{
+			if ((ys[i] > y) != (ys[j] > y) &&
+				x < (xs[j] - xs[i]) * (y - ys[i]) / (ys[j] - ys[i]) + xs[i])
+			{
+				inside = !inside;
+			}
+		}
+		return inside;
+	}
+
+	/// <summary>发布屏蔽区结果端口（多边形点数 / 顶点 X-Y / 字符串）。</summary>
+	private void PublishBlindAreas(List<(float[] Xs, float[] Ys)> areas)
+	{
 		SevIO blindPolygon = Require("BlindPolygon");
-		PublishArray(blindPolygon.Children["BlindPolygonPointNum"], Array.Empty<object>());
+		int total = 0;
+		foreach ((float[] xs, _) in areas)
+		{
+			total += xs.Length;
+		}
+		float[] allXs = new float[total];
+		float[] allYs = new float[total];
+		object[] pointNums = new object[areas.Count];
+		object[] xsByPolygon = new object[areas.Count];
+		object[] ysByPolygon = new object[areas.Count];
+		object[] strings = new object[areas.Count];
+		int offset = 0;
+		for (int i = 0; i < areas.Count; i++)
+		{
+			(float[] xs, float[] ys) = areas[i];
+			Array.Copy(xs, 0, allXs, offset, xs.Length);
+			Array.Copy(ys, 0, allYs, offset, ys.Length);
+			offset += xs.Length;
+			pointNums[i] = xs.Length;
+			xsByPolygon[i] = allXs;
+			ysByPolygon[i] = allYs;
+			strings[i] = FormatPolygonString(xs, ys);
+		}
+		PublishArray(blindPolygon.Children["BlindPolygonPointNum"], pointNums);
 		SevIO blindPoints = blindPolygon.Children["BlindPolygonPoints"];
-		PublishArray(blindPoints.Children["BlindPolygonPointsX"], Array.Empty<object>());
-		PublishArray(blindPoints.Children["BlindPolygonPointsY"], Array.Empty<object>());
-		PublishArray(Require("BlindPolygonString"), Array.Empty<object>());
+		PublishArray(blindPoints.Children["BlindPolygonPointsX"], xsByPolygon);
+		PublishArray(blindPoints.Children["BlindPolygonPointsY"], ysByPolygon);
+		PublishArray(Require("BlindPolygonString"), strings);
+	}
+
+	private static string FormatPolygonString(float[] xs, float[] ys)
+	{
+		string[] pairs = new string[xs.Length];
+		for (int i = 0; i < xs.Length; i++)
+		{
+			pairs[i] = xs[i].ToString("0.###", CultureInfo.InvariantCulture) + "," + ys[i].ToString("0.###", CultureInfo.InvariantCulture);
+		}
+		return string.Join(";", pairs);
 	}
 
 	private AnnulusBox ReadAnnulus(string centerXName, string centerYName, string innerName, string outerName,

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using SunEyeVision.Data;
-using SunEyeVision.PlatformSDKCS;
 
 namespace SunEyeVision.Tool.PixelCountVA;
 

@@ -210,12 +210,18 @@ internal static class LineFindAlgorithm
 		angleDegrees = Math.Atan2(dy, dx) * 180d / Math.PI;
 	}
 
-	public static LineFindOutcome Run(ImageData image, RoiLineCaliper roi, LineFindOptions options)
+	public static LineFindOutcome Run(ImageData image, RoiLineCaliper roi, LineFindOptions options,
+		Func<double, double, bool> isBlindArea = null)
 	{
 		List<CaliperBox> boxes = BuildCaliperBoxes(roi, image.Width, image.Height, options.RayNum,
 			Math.Max(1, options.RegionWidth));
 		using HObject himage = ToHImage(image);
 		var edges = MeasureEdges(himage, boxes, options, image.Width, image.Height);
+		if (isBlindArea != null)
+		{
+			// 屏蔽区“不进行检测”：落在屏蔽多边形内的边缘点不参与拟合。
+			edges.RemoveAll(point => isBlindArea(point.X, point.Y));
+		}
 		if (edges.Count < 2)
 		{
 			throw new InvalidOperationException(

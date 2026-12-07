@@ -126,6 +126,17 @@
     <None Include="Lang\*.xaml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <!--
+    通信网关有一套自己的本地化字典：SunEyeVision.GateWay.Localization.CurrentPathHelper
+    取「<程序目录>\SunEyeVision.GateWay」作为网关根目录（映射原厂 GetCurrentPath 在 SDK 形态下
+    按注册表定位到的 <安装根>\GateWay），AppLocalizationService 再从该根的 Lang\ 下读 <语言>.xaml。
+    原件 Applications\GateWay\Lang 下 en-us/zh-cn/zh-tw 齐全；不按该子目录部署时，
+    网关界面所有 {Lang:LangResource ...} 取不到值，直接显示 Lang_xxx 键名。
+    -->
+    <None Include="Lang\*.xaml">
+      <Link>SunEyeVision.GateWay\Lang\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="resources\en-us.xaml;resources\zh-tw.xaml;resources\zh-cn.xaml">
       <Link>Resources\%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

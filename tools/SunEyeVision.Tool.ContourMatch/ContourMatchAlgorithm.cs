@@ -192,7 +192,7 @@ internal sealed class ContourMatchAlgorithm
 
 	/// <summary>
 	/// 把模板轮廓按每条结果的位姿变换到图像坐标，写入 <see cref="ContourMatchResult.Outline"/>；
-	/// 同时用这组点的外接框覆盖匹配框宽高/中心（原厂框 = 包住匹配轮廓的外接框）。
+	/// 同时用这组点的最小外接矩形覆盖匹配框的中心/宽高/角度（原厂框 = 将匹配对象框选起来的最小矩形框）。
 	///
 	/// <c>create_shape_model</c> 的模型轮廓以模型原点 (0,0) 为中心，完全按 HALCON 官方
 	/// find_shape_model 示例：先 <c>vector_angle_to_rigid(0, 0, 0, Row, Column, Angle)</c>
@@ -217,10 +217,6 @@ internal sealed class ContourMatchAlgorithm
 					{
 						HOperatorSet.CountObj(transformed, out HTuple transformedCount);
 						List<ContourOutlinePoint> outline = new List<ContourOutlinePoint>();
-						double minX = double.MaxValue;
-						double minY = double.MaxValue;
-						double maxX = double.MinValue;
-						double maxY = double.MinValue;
 						try
 						{
 							for (int index = 1; index <= transformedCount.I; index++)
@@ -243,10 +239,6 @@ internal sealed class ContourMatchAlgorithm
 												Score = 0f,
 												Index = outline.Count
 											});
-											minX = Math.Min(minX, x);
-											maxX = Math.Max(maxX, x);
-											minY = Math.Min(minY, y);
-											maxY = Math.Max(maxY, y);
 										}
 									}
 									finally
@@ -266,15 +258,23 @@ internal sealed class ContourMatchAlgorithm
 							transformedCount.Dispose();
 						}
 						result.Outline = outline;
-						result.Width = maxX - minX;
-						result.Height = maxY - minY;
-						// 原厂框中心取匹配点（实测 MatchBoxCenter 551.615 ≈ MatchPoint 551.505）。
-						result.BoxCenterX = result.CenterX;
-						result.BoxCenterY = result.CenterY;
+						// 原厂匹配框 = 「将匹配对象框选起来的最小矩形框」（VM 手册·模块结果·匹配框），
+						// 中心取该最小矩形框中心（≠ 匹配点，G0 实测差 0.18/0.20px），
+						// 宽高取它的两条边，角度取较长边到水平轴（顺时针为正）。
+						// 曾用轴向包围盒（maxX-minX / maxY-minY）再叠命中角度：旋转被算了两遍，
+						// 框必然偏大、转角也对不上。
+						(double boxCenterX, double boxCenterY, double boxWidth, double boxHeight, double boxAngleDeg) =
+							MinimumAreaBox(outline);
+						result.BoxCenterX = boxCenterX;
+						result.BoxCenterY = boxCenterY;
+						result.Width = boxWidth;
+						result.Height = boxHeight;
+						result.BoxAngleDeg = boxAngleDeg;
 						if (results.Count > 0 && ReferenceEquals(result, results[0]))
 						{
-							LogHelper.Info($"轮廓点变换诊断: 中心=({result.CenterX:F2},{result.CenterY:F2}) 角={result.AngleDeg:F4} "
-								+ $"轮廓点={outline.Count} 变换后 x=[{minX:F1},{maxX:F1}] y=[{minY:F1},{maxY:F1}]");
+							LogHelper.Info($"轮廓点变换诊断: 匹配点=({result.CenterX:F2},{result.CenterY:F2}) 位姿角={result.AngleDeg:F4} "
+								+ $"轮廓点={outline.Count} 框中心=({boxCenterX:F2},{boxCenterY:F2}) "
+								+ $"框宽={boxWidth:F2} 框高={boxHeight:F2} 框角={boxAngleDeg:F4}");
 						}
 					}
 					finally
@@ -292,6 +292,238 @@ internal sealed class ContourMatchAlgorithm
 		{
 			contours.Dispose();
 		}
+	}
+
+	/// <summary>
+	/// 按原厂语义建立检测域并返回作用域后的图像：检测区域（ROI）内，再挖掉屏蔽区。
+	/// 手册：「ROI 区域可设置输入图像的检测区域」「模块运行时不检测 ROI 区域中的屏蔽区域」。
+	/// 返回 null 表示整幅图（未绘制 ROI 且无屏蔽区），调用方直接用原图。
+	/// 四角按图像坐标「顺时针为正」的角度算出，与参数页绘制/显示同一口径，不依赖 HALCON 的角度方向。
+	/// </summary>
+	public static HObject ApplyDetectRegion(HObject image, int imageWidth, int imageHeight,
+		double centerX, double centerY, double roiWidth, double roiHeight, double angleDeg,
+		List<List<(double X, double Y)>> roiPolygons,
+		List<List<(double X, double Y)>> blindPolygons)
+	{
+		bool fullImage = roiPolygons.Count == 0
+			&& roiWidth >= imageWidth - 0.5 && roiHeight >= imageHeight - 0.5
+			&& Math.Abs(angleDeg) < 1e-6;
+		if (fullImage && blindPolygons.Count == 0)
+		{
+			return null;
+		}
+
+		HObject region;
+		if (roiPolygons.Count > 0)
+		{
+			// 原厂 ProcessAlg 只取形状列表第一条（0x1800239b0），这里同样只用第一条多边形。
+			region = GenFilledPolygon(roiPolygons[0]);
+		}
+		else if (fullImage)
+		{
+			HOperatorSet.GenRectangle1(out region, 0, 0, imageHeight - 1, imageWidth - 1);
+		}
+		else
+		{
+			double rad = angleDeg * Math.PI / 180.0;
+			double cos = Math.Cos(rad);
+			double sin = Math.Sin(rad);
+			double halfWidth = roiWidth / 2.0;
+			double halfHeight = roiHeight / 2.0;
+			double[] dx = { -halfWidth, halfWidth, halfWidth, -halfWidth };
+			double[] dy = { -halfHeight, -halfHeight, halfHeight, halfHeight };
+			double[] rows = new double[4];
+			double[] columns = new double[4];
+			for (int i = 0; i < 4; i++)
+			{
+				columns[i] = centerX + dx[i] * cos - dy[i] * sin;
+				rows[i] = centerY + dx[i] * sin + dy[i] * cos;
+			}
+			HOperatorSet.GenRegionPolygonFilled(out region, new HTuple(rows), new HTuple(columns));
+		}
+
+		try
+		{
+			foreach (List<(double X, double Y)> polygon in blindPolygons)
+			{
+				if (polygon.Count < 3)
+				{
+					continue;
+				}
+				HObject blindRegion = GenFilledPolygon(polygon);
+				try
+				{
+					HOperatorSet.Difference(region, blindRegion, out HObject remain);
+					region.Dispose();
+					region = remain;
+				}
+				finally
+				{
+					blindRegion.Dispose();
+				}
+			}
+			HOperatorSet.ReduceDomain(image, region, out HObject reduced);
+			return reduced;
+		}
+		finally
+		{
+			region.Dispose();
+		}
+	}
+
+	/// <summary>像素点集 → 填充区域。</summary>
+	private static HObject GenFilledPolygon(List<(double X, double Y)> polygon)
+	{
+		double[] rows = new double[polygon.Count];
+		double[] columns = new double[polygon.Count];
+		for (int i = 0; i < polygon.Count; i++)
+		{
+			rows[i] = polygon[i].Y;
+			columns[i] = polygon[i].X;
+		}
+		HOperatorSet.GenRegionPolygonFilled(out HObject region, new HTuple(rows), new HTuple(columns));
+		return region;
+	}
+
+	/// <summary>
+	/// 匹配对象的最小外接矩形：凸包 + 旋转卡壳，返回中心、宽高与较长边角度。
+	/// 角度口径按原厂手册「匹配框 / 角度」：较长边旋转至水平轴，**顺时针为正、逆时针为负**。
+	/// 图像坐标 y 向下，<c>atan2(dy, dx)</c> 得到的就是屏幕顺时针角，与 WPF <c>RotateTransform</c> 同号，
+	/// 因此这里不把 HALCON 的旋转量直接交给渲染层：HALCON 的角度按其坐标系定义，
+	/// 与渲染侧是否同号取决于其轴方向，直接透传会出现「框转向反了」。
+	/// </summary>
+	private static (double CenterX, double CenterY, double Width, double Height, double AngleDeg)
+		MinimumAreaBox(List<ContourOutlinePoint> points)
+	{
+		if (points.Count == 0)
+		{
+			throw new InvalidOperationException("轮廓点为空，无法计算匹配框");
+		}
+
+		List<(double X, double Y)> hull = ConvexHull(points);
+		if (hull.Count < 3)
+		{
+			// 点集退化（共线）：轴向包围盒就是最小矩形，角度取 0。
+			double minX = double.MaxValue, minY = double.MaxValue;
+			double maxX = double.MinValue, maxY = double.MinValue;
+			foreach ((double X, double Y) point in hull)
+			{
+				minX = Math.Min(minX, point.X);
+				maxX = Math.Max(maxX, point.X);
+				minY = Math.Min(minY, point.Y);
+				maxY = Math.Max(maxY, point.Y);
+			}
+			return ((minX + maxX) / 2.0, (minY + maxY) / 2.0, maxX - minX, maxY - minY, 0.0);
+		}
+
+		double bestArea = double.MaxValue;
+		double bestUx = 1, bestUy = 0;
+		double bestMinU = 0, bestMaxU = 0, bestMinV = 0, bestMaxV = 0;
+		for (int i = 0; i < hull.Count; i++)
+		{
+			(double X, double Y) a = hull[i];
+			(double X, double Y) b = hull[(i + 1) % hull.Count];
+			double dx = b.X - a.X;
+			double dy = b.Y - a.Y;
+			double edgeLength = Math.Sqrt(dx * dx + dy * dy);
+			if (edgeLength < 1e-9)
+			{
+				continue;
+			}
+			double ux = dx / edgeLength;
+			double uy = dy / edgeLength;
+			double minU = double.MaxValue, maxU = double.MinValue;
+			double minV = double.MaxValue, maxV = double.MinValue;
+			foreach ((double X, double Y) point in hull)
+			{
+				double u = point.X * ux + point.Y * uy;
+				double v = -point.X * uy + point.Y * ux;
+				minU = Math.Min(minU, u);
+				maxU = Math.Max(maxU, u);
+				minV = Math.Min(minV, v);
+				maxV = Math.Max(maxV, v);
+			}
+			double area = (maxU - minU) * (maxV - minV);
+			if (area < bestArea)
+			{
+				bestArea = area;
+				bestUx = ux;
+				bestUy = uy;
+				bestMinU = minU;
+				bestMaxU = maxU;
+				bestMinV = minV;
+				bestMaxV = maxV;
+			}
+		}
+
+		double centerU = (bestMinU + bestMaxU) / 2.0;
+		double centerV = (bestMinV + bestMaxV) / 2.0;
+		double centerX = centerU * bestUx - centerV * bestUy;
+		double centerY = centerU * bestUy + centerV * bestUx;
+		double width = bestMaxU - bestMinU;
+		double height = bestMaxV - bestMinV;
+		double angleDeg = Math.Atan2(bestUy, bestUx) * 180.0 / Math.PI;
+		if (width < height)
+		{
+			double swap = width;
+			width = height;
+			height = swap;
+			angleDeg += 90.0;
+		}
+		while (angleDeg > 90.0)
+		{
+			angleDeg -= 180.0;
+		}
+		while (angleDeg <= -90.0)
+		{
+			angleDeg += 180.0;
+		}
+		return (centerX, centerY, width, height, angleDeg);
+	}
+
+	/// <summary>点集凸包（Andrew 单调链），供最小外接矩形使用。</summary>
+	private static List<(double X, double Y)> ConvexHull(List<ContourOutlinePoint> points)
+	{
+		List<(double X, double Y)> sorted = new List<(double X, double Y)>(points.Count);
+		foreach (ContourOutlinePoint point in points)
+		{
+			sorted.Add((point.X, point.Y));
+		}
+		sorted.Sort((left, right) => left.X != right.X ? left.X.CompareTo(right.X) : left.Y.CompareTo(right.Y));
+
+		List<(double X, double Y)> lower = new List<(double X, double Y)>();
+		foreach ((double X, double Y) point in sorted)
+		{
+			while (lower.Count >= 2 && Cross(lower[lower.Count - 2], lower[lower.Count - 1], point) <= 0)
+			{
+				lower.RemoveAt(lower.Count - 1);
+			}
+			lower.Add(point);
+		}
+
+		List<(double X, double Y)> upper = new List<(double X, double Y)>();
+		for (int i = sorted.Count - 1; i >= 0; i--)
+		{
+			(double X, double Y) point = sorted[i];
+			while (upper.Count >= 2 && Cross(upper[upper.Count - 2], upper[upper.Count - 1], point) <= 0)
+			{
+				upper.RemoveAt(upper.Count - 1);
+			}
+			upper.Add(point);
+		}
+
+		// 两条链的首尾各是同一个点：各去掉尾点后拼成闭合凸包。
+		// 点集完全共线时两条链各只剩一个点，结果为 2 点，由调用方按退化情形处理。
+		lower.RemoveAt(lower.Count - 1);
+		upper.RemoveAt(upper.Count - 1);
+		lower.AddRange(upper);
+		return lower;
+	}
+
+	/// <summary>二维叉积：(b-a)×(c-a)，用于单调链判断转向。</summary>
+	private static double Cross((double X, double Y) a, (double X, double Y) b, (double X, double Y) c)
+	{
+		return (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
 	}
 
 	/// <summary>
@@ -472,9 +704,15 @@ internal sealed class ContourMatchResult
 	public double Width;
 	public double Height;
 
-	/// <summary>匹配框中心（原厂 MatchBoxCenterX/Y）：取匹配轮廓外接框中心，与匹配点（模型原点）不同。</summary>
+	/// <summary>匹配框中心（原厂 MatchBoxCenterX/Y）：最小外接矩形中心，与匹配点（模型原点）不同。</summary>
 	public double BoxCenterX;
 	public double BoxCenterY;
+
+	/// <summary>
+	/// 匹配框角度（原厂 MatchBoxAngle）：最小外接矩形较长边到水平轴的角度，
+	/// 顺时针为正、逆时针为负（VM 手册「角度」条目），与 <see cref="AngleDeg"/>（命中位姿角）不是一个量。
+	/// </summary>
+	public double BoxAngleDeg;
 
 	/// <summary>
 	/// 本条结果对应的匹配轮廓点（图像坐标，原厂 <c>MatchOutline</c> 点集）。

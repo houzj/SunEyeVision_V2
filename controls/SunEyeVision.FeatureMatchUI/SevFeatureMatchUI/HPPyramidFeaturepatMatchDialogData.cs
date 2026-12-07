@@ -6,13 +6,13 @@ public class HPPyramidFeaturepatMatchDialogData : HPFeaturepatMatchDialogData
 {
 	public int _IncludeImageFlag = 0;
 
-	public int _pyramidScaleFlag = 1;
+	public int _pyramidScaleFlag = 0;
 
 	public int _pyramidScaleLevel = 5;
 
 	public int _pyramidScaleRLevel = 1;
 
-	public float _edgeThresholdFlag = 1f;
+	public float _edgeThresholdFlag = 0f;
 
 	public int _edgeThreshold = 15;
 

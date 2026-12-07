@@ -55,7 +55,7 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 
 			HTuple modelId = mode == FeatureMatchPatternMode.Pyramid
 				? CreatePyramidModel(template, data as HPPyramidFeaturepatMatchDialogData, options)
-				: CreatePatternModel(template);
+				: CreatePatternModel(template, options);
 			try
 			{
 				FillEdgePoints(data, modelId, centerRow, centerColumn);
@@ -75,11 +75,18 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 		}
 	}
 
-	/// <summary>常规特征模板（原厂 CreateDipolePatE）：全角度范围 + auto 金字塔。</summary>
-	private static HTuple CreatePatternModel(HObject template)
+	/// <summary>
+	/// 常规特征模板（原厂 CreateDipolePatE）：训练窗没有金字塔层级/对比度设置，
+	/// 这两项按 HALCON <c>"auto"</c>；angleStep/optimization/metric/minContrast 与金字塔分支
+	/// 同源取运行页参数——极向是建模期参数，写死 <c>use_polarity</c> 会让运行页改极向不生效，
+	/// 并与查找端 <c>find_shape_model</c> 的 metric 不一致（HALCON 直接报错）。
+	/// </summary>
+	private static HTuple CreatePatternModel(HObject template, FeatureMatchTrainOptions options)
 	{
-		HOperatorSet.CreateShapeModel(template, "auto", -Math.PI, 2 * Math.PI, "auto", "auto",
-			"use_polarity", "auto", "auto", out HTuple modelId);
+		BuildCommonTrainParams(options, out HTuple angleStep, out HTuple optimization,
+			out string metric, out HTuple minContrast);
+		HOperatorSet.CreateShapeModel(template, "auto", -Math.PI, 2 * Math.PI, angleStep,
+			optimization, metric, "auto", minContrast, out HTuple modelId);
 		return modelId;
 	}
 
@@ -97,13 +104,16 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 		HTuple contrast = "auto";
 		if (pyramid != null)
 		{
-			// 原厂训练窗「金字塔尺度」手动模式：层数 + 返回层（HALCON 两值写法 = [最大层, -最低层]）。
+			// HALCON create_shape_model 的 numLevels 是「金字塔最大层数」单值
+			// （libs/halcon/net/halcondotnetxl.xml:19985 "Maximum number of pyramid levels"）。
+			// 传两值 [层数, -返回层] 会在本机 HALCON 报 #1401（控制参数 1 值数量错）。
+			// 「返回层数」属于查找期参数（find_shape_model 的 numLevels 第二值），不参与建模。
 			if (pyramid.PyramidScaleFlag == 0)
 			{
-				numLevels = new HTuple(pyramid.PyramidScaleLevel, -pyramid.PyramidScaleRLevel);
+				numLevels = new HTuple(pyramid.PyramidScaleLevel);
 			}
-			// 原厂训练窗「阈值模式」手动模式：边缘阈值就是 HALCON 的 contrast；
-			// 链长手动时把最小链长作为 contrast 的第三个值（对象最小尺寸）。
+			// 「对比度」手动即 HALCON 的 contrast：滞后阈值两项取同一值，
+			// 「最小尺寸」手动时作为第三值（对象最小尺寸）。数量 1–3 均合法。
 			if (pyramid.EdgeThresholdFlag == 0)
 			{
 				contrast = pyramid.ChainFlag == 0
@@ -112,9 +122,22 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 			}
 		}
 
-		string metric = ToMetric(options.Polarity);
+		string metric;
+		BuildCommonTrainParams(options, out HTuple angleStep, out HTuple optimization,
+			out metric, out HTuple minContrast);
 
-		// 运行页高级参数：未开（null）时按 HALCON 的 "auto"，行为与不暴露时一致。
+		HOperatorSet.CreateShapeModel(template, numLevels, -Math.PI, 2 * Math.PI, angleStep,
+			optimization, metric, contrast, minContrast, out HTuple modelId);
+		return modelId;
+	}
+
+	/// <summary>
+	/// 两条建模分支共用的训练期参数：角度步长 / 优化档 / 极向(metric) / 最小对比度。
+	/// 全部来自运行页参数快照（0 或 null = HALCON <c>"auto"</c>），校验不合法直接抛错。
+	/// </summary>
+	private static void BuildCommonTrainParams(FeatureMatchTrainOptions options,
+		out HTuple angleStep, out HTuple optimization, out string metric, out HTuple minContrast)
+	{
 		if (options.AngleStepDegrees.HasValue && options.AngleStepDegrees.Value <= 0)
 		{
 			throw new InvalidOperationException($"建模失败：角度步长必须大于 0（当前 {options.AngleStepDegrees.Value} 度）");
@@ -123,16 +146,12 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 		{
 			throw new InvalidOperationException($"建模失败：最小对比度必须在 1–255（当前 {options.MinContrast.Value}）");
 		}
-
-		HTuple angleStep = options.AngleStepDegrees.HasValue
+		angleStep = options.AngleStepDegrees.HasValue
 			? new HTuple(options.AngleStepDegrees.Value * Math.PI / 180.0)
 			: new HTuple("auto");
-		HTuple optimization = new HTuple(ToOptimization(options.Optimization));
-		HTuple minContrast = options.MinContrast.HasValue ? new HTuple(options.MinContrast.Value) : new HTuple("auto");
-
-		HOperatorSet.CreateShapeModel(template, numLevels, -Math.PI, 2 * Math.PI, angleStep,
-			optimization, metric, contrast, minContrast, out HTuple modelId);
-		return modelId;
+		optimization = new HTuple(ToOptimization(options.Optimization));
+		metric = ToMetric(options.Polarity);
+		minContrast = options.MinContrast.HasValue ? new HTuple(options.MinContrast.Value) : new HTuple("auto");
 	}
 
 	/// <summary>优化档 → HALCON optimization 字符串；不接受未定义值。</summary>

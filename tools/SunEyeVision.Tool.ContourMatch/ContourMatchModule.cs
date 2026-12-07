@@ -168,12 +168,23 @@ public class ContourMatchModule : SevModule
 		{
 			throw new InvalidOperationException("轮廓匹配未取到输入图像（InputImage.InImage）");
 		}
+		// 【错位判据·临时】取证后删除：本轮取用的像素指纹，与图像源 [像素] 发布行对比。
+		if (image.ImageBuffer.Length >= 8)
+		{
+			LogHelper.Info($"[像素] 取用 轮={ExecuteCount} 尺寸={image.Width}x{image.Height} "
+				+ $"头={image.ImageBuffer[0]:X2}{image.ImageBuffer[1]:X2}{image.ImageBuffer[2]:X2}{image.ImageBuffer[3]:X2}"
+				+ $"{image.ImageBuffer[4]:X2}{image.ImageBuffer[5]:X2}{image.ImageBuffer[6]:X2}{image.ImageBuffer[7]:X2} "
+				+ $"实例={System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(image)}");
+		}
 
-		// ROI：优先用输入端口，缺省则整幅图（仅用于结果里的检测框，不参与匹配）。
-		// 原厂模块每轮先写检测区域这类已确定的结果，再写匹配类结果；NG 轮同样保留已写字段，
-		// 平台不补字段（ModuleFrame/02708 构造只建空容器、02743 写入才建字段）。
-		ResolveRoi((uint)image.Width, (uint)image.Height, out double roiX, out double roiY, out double roiW, out double roiH);
-		PublishRoiOutput(roiX, roiY, roiW, roiH);
+		// 检测区域（ROI）与屏蔽区在匹配前作用到图像域：手册「ROI 区域可设置输入图像的检测区域」、
+		// 「模块运行时不检测 ROI 区域中的屏蔽区域」。原厂 ProcessAlg（0x1800239b0）把整幅图 +
+		// 掩膜（ROI−屏蔽区）+ ROI 形状交给算法，不裁图；HALCON 没有单独掩膜通道，等价做法是取域。
+		List<List<(double X, double Y)>> roiPolygons = ReadRoiPolygonsPixels(image.Width, image.Height);
+		ResolveRoi((uint)image.Width, (uint)image.Height,
+			out double roiX, out double roiY, out double roiW, out double roiH, out double roiAngleDeg,
+			roiPolygons);
+		PublishRoiOutput(roiX, roiY, roiW, roiH, roiAngleDeg);
 
 		try
 		{
@@ -199,15 +210,21 @@ public class ContourMatchModule : SevModule
 			}
 
 			HObject halconImage = ContourMatchAlgorithm.ToHImage(image);
+			// 检测域 = 检测区域 − 屏蔽区；返回 null 表示整幅图（未绘制 ROI 且无屏蔽区）。
+			HObject searchImage = ContourMatchAlgorithm.ApplyDetectRegion(
+				halconImage, image.Width, image.Height, roiX, roiY, roiW, roiH, roiAngleDeg,
+				roiPolygons, ReadBlindPolygonsPixels(image.Width, image.Height));
+			HObject matchImage = searchImage ?? halconImage;
 			List<ContourMatchResult> results;
 			try
 			{
 				results = matchAll
-					? MatchAllModels(halconImage, models, search)
-					: MatchFirstModel(halconImage, models[0], search);
+					? MatchAllModels(matchImage, models, search)
+					: MatchFirstModel(matchImage, models[0], search);
 			}
 			finally
 			{
+				searchImage?.Dispose();
 				halconImage.Dispose();
 			}
 
@@ -246,7 +263,7 @@ public class ContourMatchModule : SevModule
 		PublishOutputValue(matchRectCenter.Children["MatchBoxCenterY"], results.ConvertAll(p => (object)p.BoxCenterY).ToArray());
 		PublishOutputValue(matchRect.Children["MatchBoxWidth"], results.ConvertAll(p => (object)p.Width).ToArray());
 		PublishOutputValue(matchRect.Children["MatchBoxHeight"], results.ConvertAll(p => (object)p.Height).ToArray());
-		PublishOutputValue(matchRect.Children["MatchBoxAngle"], results.ConvertAll(p => (object)p.AngleDeg).ToArray());
+		PublishOutputValue(matchRect.Children["MatchBoxAngle"], results.ConvertAll(p => (object)p.BoxAngleDeg).ToArray());
 
 		SevIO matchPoint = Outputs["Match Point"];
 		PublishOutputValue(matchPoint.Children["MatchPointX"], results.ConvertAll(p => (object)p.CenterX).ToArray());
@@ -319,12 +336,14 @@ public class ContourMatchModule : SevModule
 	/// 任何情况下宽高必须大于 0：未绘制 ROI 时检测区域就是整幅图。
 	/// </summary>
 	private void ResolveRoi(uint imageWidth, uint imageHeight,
-		out double centerX, out double centerY, out double width, out double height)
+		out double centerX, out double centerY, out double width, out double height, out double angleDeg,
+		List<List<(double X, double Y)>> roiPolygons)
 	{
 		centerX = imageWidth / 2.0;
 		centerY = imageHeight / 2.0;
 		width = imageWidth;
 		height = imageHeight;
+		angleDeg = 0.0;
 
 		SevIO inputRoi = Inputs["InputROI"];
 		if (inputRoi?.RelateIO != null)
@@ -337,7 +356,29 @@ public class ContourMatchModule : SevModule
 				centerY = ParseInputDouble("InputROI", "roicentery", centerY);
 				width = inputWidth;
 				height = inputHeight;
+				angleDeg = ParseInputDouble("InputROI", "roiangle", 0.0);
 			}
+			return;
+		}
+
+		if (roiPolygons.Count > 0)
+		{
+			// 多边形检测区域：原厂结果里检测区域只有 box 型回读，这里按多边形外接框发布
+			// （原厂多边形 ROI 的回读口径未取证，先给能对齐绘制范围的矩形）。
+			List<(double X, double Y)> polygon = roiPolygons[0];
+			double minX = double.MaxValue, minY = double.MaxValue;
+			double maxX = double.MinValue, maxY = double.MinValue;
+			foreach ((double X, double Y) point in polygon)
+			{
+				minX = Math.Min(minX, point.X);
+				maxX = Math.Max(maxX, point.X);
+				minY = Math.Min(minY, point.Y);
+				maxY = Math.Max(maxY, point.Y);
+			}
+			centerX = (minX + maxX) / 2.0;
+			centerY = (minY + maxY) / 2.0;
+			width = maxX - minX;
+			height = maxY - minY;
 			return;
 		}
 
@@ -347,7 +388,51 @@ public class ContourMatchModule : SevModule
 			centerY = box.CenterPoint.Y;
 			width = box.BoxWidth;
 			height = box.BoxHeight;
+			angleDeg = box.Angle;
 		}
+	}
+
+	/// <summary>
+	/// 读参数页绘制的多边形检测区域（像素坐标）。原厂 <c>SetROI</c> 收的是 <c>IMvdShape</c>，
+	/// 矩形与多边形都走同一入口（IMVSContourMatchModu.dll:?SetROI@…），
+	/// 且 <c>ProcessAlg</c> 只取形状列表的**第一条**（0x1800239b0），这里同样只用第一条。
+	/// </summary>
+	private List<List<(double X, double Y)>> ReadRoiPolygonsPixels(int imageWidth, int imageHeight)
+	{
+		List<List<(double X, double Y)>> polygons = new List<List<(double X, double Y)>>();
+		if (!TryGetBinaryParam("RoiType", out byte[] data) || data == null || data.Length < 2)
+		{
+			return polygons;
+		}
+		if (data[0] == (byte)RoiType.ROI_TYPE_IMAGE || data[0] == (byte)RoiType.ROI_TYPE_BOX)
+		{
+			// 全屏头 / 矩形走各自的解析分支。
+			return polygons;
+		}
+		if (data[0] != (byte)RoiType.ROI_TYPE_POLYGON)
+		{
+			throw new NotSupportedException(
+				$"轮廓匹配检测区域：ROI 类型 {data[0]} 尚未迁移（当前支持全屏 / 矩形 / 多边形）");
+		}
+		foreach (RoiPolygon polygon in SevRoiCodec.ParseBlindAreas(data))
+		{
+			int count = Math.Min((int)polygon.nVertexNum, polygon.stVertexPoints?.Length ?? 0);
+			if (count < 3)
+			{
+				continue;
+			}
+			List<(double X, double Y)> points = new List<(double X, double Y)>(count);
+			for (int i = 0; i < count; i++)
+			{
+				points.Add((polygon.stVertexPoints[i].fX * imageWidth, polygon.stVertexPoints[i].fY * imageHeight));
+			}
+			polygons.Add(points);
+		}
+		if (polygons.Count == 0)
+		{
+			throw new InvalidOperationException("轮廓匹配检测区域：多边形 ROI 解析结果为空");
+		}
+		return polygons;
 	}
 
 	/// <summary>
@@ -383,16 +468,46 @@ public class ContourMatchModule : SevModule
 	/// 发布检测区域（ROI）结果。原厂服务端每轮都写这段结果（状态 NG 只影响显示颜色），
 	/// 因此独立成方法并在匹配之前调用：模板未训练导致执行失败时也能画出检测区域。
 	/// </summary>
-	private void PublishRoiOutput(double roiX, double roiY, double roiW, double roiH)
+	private void PublishRoiOutput(double roiX, double roiY, double roiW, double roiH, double roiAngleDeg)
 	{
-		// 检测区域回读：本工具的 ROI 是轴对齐矩形，角度恒为 0。
 		SevIO roiPort = Outputs["ROI"];
 		SevIO detectCenter = roiPort.Children["DetectRectCenterPoint"];
 		PublishOutputValue(detectCenter.Children["DetectCenterX"], new object[] { roiX });
 		PublishOutputValue(detectCenter.Children["DetectCenterY"], new object[] { roiY });
 		PublishOutputValue(roiPort.Children["DetectWidth"], new object[] { roiW });
 		PublishOutputValue(roiPort.Children["DetectHeight"], new object[] { roiH });
-		PublishOutputValue(roiPort.Children["DetectAngle"], new object[] { 0.0 });
+		// 原厂「检测区域角度」：相对水平方向的旋转角，顺时针为正（VM 手册·检测区域角度）。
+		PublishOutputValue(roiPort.Children["DetectAngle"], new object[] { roiAngleDeg });
+	}
+
+	/// <summary>
+	/// 读屏蔽区多边形并还原成像素坐标。原厂参数页把屏蔽区写在 <c>ExternRoiType</c>
+	/// （<c>SevRoiCodec.ParseBlindAreas</c>，归一化顶点），运行期用它把检测区域挖空：
+	/// 手册「模块运行时不检测 ROI 区域中的屏蔽区域」。
+	/// </summary>
+	private List<List<(double X, double Y)>> ReadBlindPolygonsPixels(int imageWidth, int imageHeight)
+	{
+		List<List<(double X, double Y)>> polygons = new List<List<(double X, double Y)>>();
+		if (!TryGetBinaryParam("ExternRoiType", out byte[] data) || data == null || data.Length < 6)
+		{
+			// 未绘制屏蔽区时参数是空头 [0][0]（见 ContourMatchParam.EnsureEmptyExternRoi）。
+			return polygons;
+		}
+		foreach (RoiPolygon polygon in SevRoiCodec.ParseBlindAreas(data))
+		{
+			int count = Math.Min((int)polygon.nVertexNum, polygon.stVertexPoints?.Length ?? 0);
+			if (count < 3)
+			{
+				continue;
+			}
+			List<(double X, double Y)> points = new List<(double X, double Y)>(count);
+			for (int i = 0; i < count; i++)
+			{
+				points.Add((polygon.stVertexPoints[i].fX * imageWidth, polygon.stVertexPoints[i].fY * imageHeight));
+			}
+			polygons.Add(points);
+		}
+		return polygons;
 	}
 
 	/// <summary>汇总全部模型槽位（撤销重做用）；格式为本方格式，不与原厂模型文件互通。</summary>
@@ -682,6 +797,18 @@ public class ContourMatchModule : SevModule
 		try
 		{
 			List<ContourMatchResult> results = ContourMatchAlgorithm.Find(image, modelId, search);
+			if (results.Count == 0)
+			{
+				// 【匹配失败诊断·临时】取证后删除：无命中时把实际查找参数与模型信息打全，
+				// 用于区分「参数越界/模型过弱/图像异常」三类失败，而不是靠猜。
+				HOperatorSet.GetImageSize(image, out HTuple diagW, out HTuple diagH);
+				LogHelper.Info($"[匹配失败诊断] 模板槽={model.Slot} 模板名={model.Name} 模型字节={model.Data?.Length ?? 0} "
+					+ $"图={diagW?.I}x{diagH?.I} 角度={search.AngleStartDeg:F1}..{search.AngleEndDeg:F1} "
+					+ $"最小分数={search.MinScore:F3} 最大数={search.MaxMatches} 层数={search.NumLevels} "
+					+ $"贪心度={search.Greediness:F2} 重叠={search.MaxOverlap:F2} 亚像素={search.SubPixel} 超时={search.TimeOutMs}");
+				diagW?.Dispose();
+				diagH?.Dispose();
+			}
 			// 模型轮廓以模型原点 (0,0) 为中心：仿射到命中位姿后转点显示（HALCON find_shape_model 标准用法）。
 			ContourMatchAlgorithm.AttachOutline(results, modelId);
 			foreach (ContourMatchResult item in results)
@@ -746,20 +873,20 @@ public class ContourMatchModule : SevModule
 				results.Sort((a, b) => b.AngleDeg.CompareTo(a.AngleDeg));
 				break;
 			case 4:
-				results.Sort((a, b) => a.CenterX.CompareTo(b.CenterX));
+				results.Sort((a, b) => a.BoxCenterX.CompareTo(b.BoxCenterX));
 				break;
 			case 5:
-				results.Sort((a, b) => a.CenterY.CompareTo(b.CenterY));
+				results.Sort((a, b) => a.BoxCenterY.CompareTo(b.BoxCenterY));
 				break;
 			case 6:
-				results.Sort((a, b) => a.CenterX != b.CenterX
-					? a.CenterX.CompareTo(b.CenterX)
-					: a.CenterY.CompareTo(b.CenterY));
+				results.Sort((a, b) => a.BoxCenterX != b.BoxCenterX
+					? a.BoxCenterX.CompareTo(b.BoxCenterX)
+					: a.BoxCenterY.CompareTo(b.BoxCenterY));
 				break;
 			case 7:
-				results.Sort((a, b) => a.CenterY != b.CenterY
-					? a.CenterY.CompareTo(b.CenterY)
-					: a.CenterX.CompareTo(b.CenterX));
+				results.Sort((a, b) => a.BoxCenterY != b.BoxCenterY
+					? a.BoxCenterY.CompareTo(b.BoxCenterY)
+					: a.BoxCenterX.CompareTo(b.BoxCenterX));
 				break;
 			default:
 				throw new InvalidOperationException($"排序方式 {sortType} 不是支持的取值（2–7）");

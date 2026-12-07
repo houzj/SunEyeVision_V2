@@ -473,8 +473,14 @@ internal static class SevPlatformHost
 					? "OK"
 					: SevPlatformFrameCodec.ComposeError(ParamNotExist);
 			}
-			return paramBackend.TryGetParamValue(paramModuleId, paramFields[0], out string paramValue)
-				&& paramValue != null
+			bool paramFound = paramBackend.TryGetParamValue(paramModuleId, paramFields[0], out string paramValue)
+				&& paramValue != null;
+			if (!paramFound)
+			{
+				// 失败只在异常路径记一次：带模块与参数名，否则界面只显示错误码无法定位。
+				LogHelper.Error($"读参数失败：模块={paramModuleId} 参数={paramFields[0]}（服务端参数表无此项）");
+			}
+			return paramFound
 				? "OK" + paramValue
 				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
 		}

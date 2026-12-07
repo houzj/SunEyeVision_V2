@@ -640,3 +640,43 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
 `8bc2fa8e8094579068ac8ef642cfccde2c753394bb3aace7c516eba57494168e`）、
 `artifacts/decomp/imagegen/geometrycreate/GeometryCreateCs.decompiled.cs`（原厂托管壳，只做结果查询与
 `SyncSelfRun`，无算法）。
+
+## 直方图工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Measurement/IMVSHistToolModu` 本体按原厂声明包 + 托管参数类反编译 + 原生模块反编译迁移：工具工程
+`tools/SunEyeVision.Tool.HistTool/`（`AssemblyName=IMVSHistToolModuCs`），声明包复制到
+`modules/Measurement/IMVSHistToolModu/`（9 份文件与原厂逐份 SHA256 一致）。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 8 份 xml + 3 张 png + `ToolItemInfo.xml` 与原厂 `Applications/Module(sp)/x64/Measurement/IMVSHistToolModu/` 逐份哈希一致 | 逐文件 SHA256 比对（`IMVSHistToolModu.xml` `0C22971AE3ED`、`…Algorithm.xml` `2803F3FDCC84`、`…AlgorithmTab.xml` `6E9BD69F43DF`、`…Cs.xml` `ADD01ACDCAD2`、`…Display.xml` `713169B93A3C`） |
+| 参数对象构造 | `InputItem(this, IMAGE, {InImage, InImageWidth, InImageHeight, InImagePixelFormat})` + `new HistToolRoiManager(this, "RoiType", "Full Box SectorRing Polygon Sector")`；24 个 `ParamItem` 值域为数量 [0,999999999]、其余 [0,255]，默认值来自 `…Algorithm.xml`（Low=0、High=255、Count High=999999999、Enable=False） | `IMVSHistToolModuCs.dll`（SHA256 `B9339F4E8AFC56DC…`，MVID `ddb2baf9-a75c-4a6b-912c-caf3f51ab416`）`HistToolParam::.ctor(u4)` 伪 IL：`#US` 字面量 `0x7000009f` = `"Full Box SectorRing Polygon Sector"`，`ldc.r8` 值域对见 `.ctor` 偏移 83..916 |
+| 判据顺序与语义 | Count→Max→Min→Median→Mode→Mean→Std→Contrast，每项「使能 && (值 < Low \|\| High < 值)」即 NG；数量/极值/中值/峰值整数严格比较，均值/标准差/对比度浮点带 ±1.1920929e-07 容差 | `IMVSHistToolModu.dll`（SHA256 `4a918ab1f0099c73…`）`0x18001ef90`（LimitJudge） |
+| 输出字段与顺序 | `ModuStatus` 先写；随后 `Count`、`LumMin`、`LumMax`、`LumMedian`、`LumMode`、`LumMean`、`LumStd`、`HistContrast`、`LumHistogram[0x100]`、`CumHistogram[0x100]` | `0x18001f290`（ProcessOutput） |
+| 掩膜输出 | `FUN_18001cb80`（`VmModule_OutputImageByName_Mvd`）按 `OutMask`/`OutMaskWidth`/`OutMaskHeight`/`OutMaskPixelFormat` 回填一张图像对象；像素格式 1→`0x1080001`(Mono8)、0xc9/200 为其它格式 | `0x18001cb80` 伪代码；字符串 `OutMask*` 位于 `0x180029640-0x180029678` |
+| 算法内核库 | 不在 HALCON：`MVD_Algorithm.dll`（52MB）只导入 Intel IPP（`ippiMean_8u_C1R`、`ippiCompare_8u_C1R`、`ippiAddC/SubC_8u_C1RSfs`、`FilterBorder*`）与 MSVCR90/libmmd 数学库 | `MVD_Algorithm.dll` 导入表（imphash `314c53e746e680b4ee42f9d0651988bb`，18 个 DLL / 399 个函数） |
+| 语义口径 | 256 灰度级；对比度 = 自动二值化分红暗两部分后两均值之差，范围 [0,255]；掩膜 Mono8=17301505；ROI 类型为绘制/继承（矩形/圆形）与图像掩膜 | 帮助页 `Applications/Help/CH/GUID-BE952939-4965-43CA-AB2D-FF0B610A9904.html` |
+| 参数页形状默认值 | 创建模块时写全屏头 `[1][0]`（`FullScreenEnable=True` 且 `ROISelection=Box SectorRing Polygon Sector`），否则 `ROISelecter` 读不到参数显示黄框；本工具参数页无屏蔽区条目，不写 `ExternRoiType` | `IMVSHistToolModuAlgorithmTab.xml` 的 `ROISelecter Name="RoiType"`；`ROISelecter.cs:1393-1414`、`ROISelecter.cs:2373-2375` |
+
+验证：工具工程 Release 0 错误 0 自身警告；宿主 `SunEyeVision.slnx` Release 0 错误（36 条警告均为框架层既有）；
+产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Measurement/IMVSHistToolModu/` 含 9 份声明/图标文件
+（哈希与源包一致）与 `IMVSHistToolModuCs.dll`；`artifacts/calipertest` 171 项 ALL PASS，
+新增 `histtool.*` 28 项（直方图/累计直方图、数量/极值/中值/峰值/均值/标准差/对比度、
+8 组判据含整数边界与浮点上限、全图/矩形/扇环/扇形/多边形区域、掩膜交集、空区域、
+非 Mono8 拒绝、掩膜尺寸不匹配拒绝）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页形状/继承方式切换、节点状态条、`LumHistogram`/`CumHistogram` 数据图表未实机走查；
+- 四项取值规则**未取得原生逐行证据**（内核在 52MB 的 `MVD_Algorithm.dll`，REA 每次分析超时）：
+  中值取「累计首次达到 N/2 的灰度级」、峰值取「计数最大且序号最小的灰度级」、标准差按总体口径（分母 N）、
+  对比度用 Otsu 阈值分割；以上按帮助页语义 + 标准定义实现，**不声称与原厂逐位一致**，待原生核对后修正；
+- `CumHistogram` 按 0→255 递增累计（原厂只证明写入了 256 项，未证明累计方向）；
+- 掩膜像素判定用「非 0 参与统计」（原厂只声明 Mono8 掩膜，未证明以 255 还是非 0 为有效）；
+- `OutMask` 内容为本工具生成的「区域∩掩膜」二值图（区域内 255）；原厂掩膜图由算法内核返回，内容口径未取证；
+- 位置修正（`FixtureInitPointX`/`FixtureRunPointX`）未迁移，连接即抛 `NotSupportedException`；
+  原生在位置修正生效时会额外输出 `OutputFixture*` 十个字段，本工具未实现（模块抛错在前，不会写出半套值）；
+- `ModuStatus` 由模块按判据写入，但执行引擎在模块返回后仍会按「无异常即 OK」重写该端口（平台级缺口，非本工具特有）。
+
+反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/managed/hist/IMVSHistToolModuCs.dll`
+与 `histtoolcs.il.txt`（57 个方法的伪 IL，已解析 `#US` 字面量与 `ParamItem` 值域）、
+`artifacts/decomp/native/histtool/functions/`（`MVDHistToolCpp.dll` 全量函数）。

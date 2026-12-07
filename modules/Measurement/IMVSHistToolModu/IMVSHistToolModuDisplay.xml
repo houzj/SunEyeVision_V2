@@ -1,0 +1,96 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Display" okcolor="#7cfc00" ngcolor="#ff0000">
+      <Items>
+        <Object Name="InputImage" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="InImage" Value="{0}" />
+            <Feature Name="Height" Mapping="InImageHeight" Value="0" />
+            <Feature Name="Width" Mapping="InImageWidth" Value="0" />
+            <Feature Name="PixelFormat" Value="0" Mapping="InImagePixelFormat" />
+          </Features>
+        </Object>
+        <Object Name="Show Text" Type="text" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" IsDisplay="true">
+          <Features>
+            <Feature Name="PositionX" Mapping="NULL" Value="0" />
+            <Feature Name="PositionY" Mapping="NULL" Value="0" />
+            <Feature Name="FontSize" Mapping="NULL" Value="10" />
+            <Feature Name="Angle" Mapping="NULL" Value="0" />
+            <Feature Name="Content" Value="ModuleStatus:{0} MinValue:{1} MaxValue:{2} MidValue:{3} UpValue:{4} AvgValue:{5} StdValue:{6} PixelNum:{7} Contrast:{8}" Mapping="ModuStatus,LumMin,LumMax,LumMedian,LumMode,LumMean,LumStd,Count,HistContrast" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="ROI" Type="rect" okcolor="#0000ff" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" highLightEnable="false">
+          <Features>
+            <Feature Name="CenterX" Mapping="DetectCenterX" Value="0" />
+            <Feature Name="CenterY" Mapping="DetectCenterY" Value="0" />
+            <Feature Name="Width" Mapping="DetectWidth" Value="0" />
+            <Feature Name="Height" Mapping="DetectHeight" Value="0" />
+            <Feature Name="Angle" Value="0" Mapping="DetectAngle" />
+            <Feature Name="Tips" Value="CenterX:{0},CenterY:{1} Width:{2} Height:{3} Angle:{4}" Mapping="DetectCenterX,DetectCenterY,DetectWidth,DetectHeight,DetectAngle" />
+            <Feature Name="Status" Value="1" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Fixtured Point" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="OutputFixtureInitPointX" Value="0" />
+            <Feature Name="CenterY" Mapping="OutputFixtureInitPointY" Value="0" />
+            <Feature Name="Tips" Value="Fixture BasePoint:({0},{1}) " Mapping="OutputFixtureInitPointX,OutputFixtureInitPointY" />
+            <Feature Name="Status" Mapping="NULL" Value="1" />
+          </Features>
+        </Object>
+        <Object Name="Unfixtured Point" Type="point" okcolor="#ff0000" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="OutputFixtureRunPointX" Value="0" />
+            <Feature Name="CenterY" Mapping="OutputFixtureRunPointY" Value="0" />
+            <Feature Name="Tips" Value="Fixture RunPoint:({0},{1}) " Mapping="OutputFixtureRunPointX,OutputFixtureRunPointY" />
+            <Feature Name="Status" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Data Record" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="ModuleStatus:{0} MinValue:{1} MaxValue:{2} MidValue:{3} UpValue:{4} AvgValue:{5} StdValue:{6} PixelNum:{7} Contrast:{8}" Mapping="ModuStatus,LumMin,LumMax,LumMedian,LumMode,LumMean,LumStd,Count,HistContrast" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Result List" Type="datalist" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Colume" Value="ModuStatus,LumMin,LumMax,LumMedian,LumMode,LumMean,LumStd,Count,HistContrast" Mapping="NULL" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="LumHistogram" Type="datachart" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="VerticalAxis" Mapping="LumHistogram" />
+          </Features>
+        </Object>
+        <Object Name="CumHistogram" Type="datachart" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="VerticalAxis" Mapping="CumHistogram" />
+          </Features>
+        </Object>
+        <Object Name="OutputMask" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="OutMask" Value="{0}" />
+            <Feature Name="Height" Mapping="OutMaskHeight" Value="0" />
+            <Feature Name="Width" Mapping="OutMaskWidth" Value="0" />
+            <Feature Name="PixelFormat" Value="0" Mapping="OutMaskPixelFormat" />
+          </Features>
+        </Object>
+        <Object Name="Annular" Type="annularsector" okcolor="#0000ff" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="DetectAnnulusCenterX" Value="0" />
+            <Feature Name="CenterY" Mapping="DetectAnnulusCenterY" Value="0" />
+            <Feature Name="OuterRadius" Mapping="DetectAnnulusOuterRadius" Value="0" />
+            <Feature Name="InnerRadius" Mapping="DetectAnnulusInnerRadius" Value="0" />
+            <Feature Name="StartAngle" Mapping="DetectAnnulusStartAngle" Value="0" />
+            <Feature Name="AngleRange" Mapping="DetectAnnulusAngleExtend" Value="0" />
+            <Feature Name="Tips" Value="CenterX:{0} CenterY:{1} OuterRadius:{2} InnerRadius:{3} StartAngle:{4} AngleRange:{5}" Mapping="DetectAnnulusCenterX,DetectAnnulusCenterY,DetectAnnulusOuterRadius,DetectAnnulusInnerRadius,DetectAnnulusStartAngle,DetectAnnulusAngleExtend" />
+            <Feature Name="Status" Value="1" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+      </Items>
+    </Category>
+  </Categorys>
+</ParamRoot>

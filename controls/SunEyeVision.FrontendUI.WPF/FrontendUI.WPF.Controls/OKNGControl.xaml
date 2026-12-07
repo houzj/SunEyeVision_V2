@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<controls:BaseControl x:Class="SunEyeVision.FrontendUI.WPF.Controls.OKNGControl" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:controls="clr-namespace:SunEyeVision.FrontendUI.WPF.Controls" xmlns:convert="clr-namespace:SunEyeVision.FrontendUI.WPF.Convert" xmlns:color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <convert:FontWeightConvert x:Key="FontWeightConvert" />
+      <convert:FontSizeConvert x:Key="FontSizeConvert" />
+      <convert:FontStyleConvert x:Key="FontStyleConvert" />
+      <convert:FontFamilyConvert x:Key="FontFamilyConvert" />
+      <Style x:Key="{x:Type controls:OKNGControl}" TargetType="{x:Type controls:OKNGControl}">
+        <Setter Property="Background" Value="{Binding NGBackColor, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="Foreground" Value="{Binding NGForeColor, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="BorderThickness" Value="{Binding NGBorderThickness, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="BorderBrush" Value="{Binding NGBorderColor, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="IsEnabled" Value="{Binding Path=IsOperatorEnabled, UpdateSourceTrigger=PropertyChanged, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="Height" Value="80" />
+        <Setter Property="Width" Value="80" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type controls:OKNGControl}">
+              <Border Name="Border" Background="{TemplateBinding Control.Background}" BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource TemplatedParent}}">
+                <TextBlock Name="TextBlock" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding NGContent, RelativeSource={RelativeSource TemplatedParent}}" FontSize="{Binding NGFont, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource FontSizeConvert}}" FontFamily="{Binding NGFont, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource FontFamilyConvert}}" FontWeight="{Binding NGFont, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource FontWeightConvert}}" FontStyle="{Binding NGFont, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource FontStyleConvert}}" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="controls:OKNGControl.IsOK" Value="True">
+                  <Setter TargetName="Border" Property="Border.Background" Value="{Binding OKBackColor, RelativeSource={RelativeSource TemplatedParent}}" />
+                  <Setter TargetName="Border" Property="Border.BorderBrush" Value="{Binding OKBorderColor, RelativeSource={RelativeSource TemplatedParent}}" />
+                  <Setter TargetName="Border" Property="Border.BorderThickness" Value="{Binding OKBorderThickness, RelativeSource={RelativeSource TemplatedParent}}" />
+                  <Setter TargetName="TextBlock" Property="TextBlock.Text" Value="{Binding OKContent, RelativeSource={RelativeSource TemplatedParent}}" />
+                  <Setter TargetName="TextBlock" Property="TextBlock.Foreground" Value="{Binding OKForeColor, RelativeSource={RelativeSource TemplatedParent}}" />
+                  <Setter TargetName="TextBlock" Property="TextBlock.FontSize" Value="{Binding OKFont, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource FontSizeConvert}}" />
+                  <Setter TargetName="TextBlock" Property="TextBlock.FontFamily" Value="{Binding OKFont, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource FontFamilyConvert}}" />
+                  <Setter TargetName="TextBlock" Property="TextBlock.FontWeight" Value="{Binding OKFont, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource FontWeightConvert}}" />
+                  <Setter TargetName="TextBlock" Property="TextBlock.FontStyle" Value="{Binding OKFont, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource FontStyleConvert}}" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+</controls:BaseControl>

@@ -15,13 +15,14 @@ namespace SunEyeVision.Core;
 /// 托管执行器：原厂由平台服务端按方案/流程调度原生模块的 <c>Process</c>，
 /// 本产品没有服务端，改由这里驱动托管模块的 <see cref="SevModule.ExecuteModule"/>。
 ///
-/// 执行模型（按原厂实测语义）：
+/// 执行模型（按原厂 CWorkFlow::ScheduleHelper，ModuleFrame 0x180100090）：
 /// ① 依赖只来自连线（PreModules），全局变量绑定不建依赖边；
-/// ② 就绪模块并行执行（波次），扇入节点等所有前驱完成；
-/// ③ 禁用节点递归跳过其下游整支路；
-/// ④ 组（SevModuleSet）作为作用域：先执行组内子模块，再标记组完成；
-/// ⑤ 单个模块失败不阻断其他分支（StopWhenNG 默认关），流程整体按 NG 上报；
-/// ⑥ 回填模块耗时/算法耗时，流程耗时取实际墙钟（并行即关键路径）。
+/// ② 严格串行：同一时刻只有一个模块在执行，派发在调度线程内同步递归；
+/// ③ 前驱全部完成的模块立即执行，不等同一层其它节点（扇入节点等所有前驱完成）；
+/// ④ 禁用节点递归跳过其下游整支路；
+/// ⑤ 组（SevModuleSet）作为作用域：先执行组内子模块，再标记组完成；
+/// ⑥ 单个模块失败不阻断其他分支（StopWhenNG 默认关），流程整体按 NG 上报；
+/// ⑦ 回填模块耗时/算法耗时，流程耗时取实际墙钟。
 ///
 /// 执行前校验 CheckBeforeRun 尚未接入（需要 UI 错误通道），见框架能力清单 E1。
 /// </summary>
@@ -176,7 +177,7 @@ internal static class SevExecutionEngine
 	}
 
 	/// <summary>
-	/// 执行一个作用域（流程或组）：按连线依赖分波次并行执行。
+	/// 执行一个作用域（流程或组）：按连线依赖推进，前驱全部完成的模块立即执行。
 	/// </summary>
 	private static bool ExecuteScope(SevModuleSet set, RunContext context)
 	{
@@ -204,46 +205,51 @@ internal static class SevExecutionEngine
 
 		HashSet<uint> skipped = CollectForbiddenSubtree(modules, successors);
 		HashSet<uint> completed = new HashSet<uint>();
-		int guard = 0;
 
-		while (completed.Count < modules.Count)
+		// 原厂 CWorkFlow::ScheduleHelper（ModuleFrame 0x180100090，02859_180100090）：
+		// 节点执行结束后遍历后继，按「剩余前驱计数」递减（计数带模块级互斥锁，:612-625），
+		// 计数减到 0 立即执行该后继（:627-655），不等同一层其它节点跑完。
+		// 派发在调度线程内同步递归，同一时刻只有一个模块在执行。
+		// 起点取无前驱的节点，顺序按 ChildrenOf（模块 ID）；无连线节点的原厂次序未取证。
+		foreach (SevModule module in modules)
 		{
-			if (++guard > modules.Count + 8)
+			if (indegree[module.ID] == 0)
 			{
-				LogHelper.Error($"执行依赖成环:{set.Name}({set.ID})");
-				context.IsNormal = false;
-				return false;
-			}
-
-			List<SevModule> ready = modules
-				.Where(m => !completed.Contains(m.ID) && indegree[m.ID] == 0)
-				.ToList();
-			if (ready.Count == 0)
-			{
-				LogHelper.Error($"执行依赖成环（无就绪节点）:{set.Name}({set.ID})");
-				context.IsNormal = false;
-				return false;
-			}
-
-			List<Task> tasks = new List<Task>();
-			foreach (SevModule module in ready)
-			{
-				SevModule local = module;
-				bool isSkipped = skipped.Contains(local.ID);
-				tasks.Add(Task.Run(() => ExecuteOne(local, context, isSkipped)));
-			}
-			Task.WaitAll(tasks.ToArray());
-
-			foreach (SevModule module in ready)
-			{
-				completed.Add(module.ID);
-				foreach (SevModule next in successors[module.ID])
-				{
-					indegree[next.ID]--;
-				}
+				ExecuteChain(module, context, successors, indegree, completed, skipped);
 			}
 		}
+
+		if (completed.Count < modules.Count)
+		{
+			LogHelper.Error($"执行依赖成环:{set.Name}({set.ID})");
+			context.IsNormal = false;
+			return false;
+		}
 		return true;
+	}
+
+	/// <summary>
+	/// 执行一个节点，并在其后继的前驱计数减到 0 时立即递归执行该后继。
+	/// 对应原厂 ScheduleHelper 的后继遍历 + 就绪即跑：递归即深度优先推进，
+	/// 一条链跑到底后才回到同层其它节点。
+	/// </summary>
+	private static void ExecuteChain(SevModule module, RunContext context,
+		Dictionary<uint, List<SevModule>> successors, Dictionary<uint, int> indegree,
+		HashSet<uint> completed, HashSet<uint> skipped)
+	{
+		if (!completed.Add(module.ID))
+		{
+			return;
+		}
+		ExecuteOne(module, context, skipped.Contains(module.ID));
+		foreach (SevModule next in successors[module.ID])
+		{
+			indegree[next.ID]--;
+			if (indegree[next.ID] == 0)
+			{
+				ExecuteChain(next, context, successors, indegree, completed, skipped);
+			}
+		}
 	}
 
 	/// <summary>执行单个节点：组递归成作用域，普通模块调 ExecuteModule。</summary>
@@ -590,7 +596,6 @@ internal static class SevExecutionEngine
 		ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[] chunks =
 			new ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[values.Length];
 		bool any = false;
-		int slot = SevResultSharedMemory.SlotOf(moduleId, executeCount);
 		for (int i = 0; i < values.Length; i++)
 		{
 			ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data chunk =
@@ -601,11 +606,13 @@ internal static class SevExecutionEngine
 			{
 				continue;
 			}
-			string name = SevResultSharedMemory.BuildName(moduleId, itemIndex, i, slot);
+			string name = SevResultSharedMemory.BuildName(moduleId, itemIndex, i, (int)executeCount);
 			if (SevResultSharedMemory.TryWrite(name, image.ImageBuffer, executeCount, out IntPtr ptr, out int length))
 			{
 				chunk.SetSharedMemoryReference(name, ptr, length);
 				any = true;
+				// 【错位判据·临时】取证后删除：服务端本轮实际发布的图像缓冲名（含执行号）。
+				SunEyeVision.Log.LogHelper.Info($"[发布图] 模块={moduleId} 轮={executeCount} 名={name} 长={length}");
 			}
 		}
 		return any ? chunks : null;
@@ -623,7 +630,6 @@ internal static class SevExecutionEngine
 		ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[] chunks =
 			new ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[values.Length];
 		bool any = false;
-		int slot = SevResultSharedMemory.SlotOf(moduleId, executeCount);
 		for (int i = 0; i < values.Length; i++)
 		{
 			ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data chunk =
@@ -634,7 +640,7 @@ internal static class SevExecutionEngine
 			{
 				continue;
 			}
-			string name = SevResultSharedMemory.BuildName(moduleId, itemIndex, i, slot);
+			string name = SevResultSharedMemory.BuildName(moduleId, itemIndex, i, (int)executeCount);
 			if (SevResultSharedMemory.TryWrite(name, data, executeCount, out IntPtr ptr, out int length))
 			{
 				chunk.SetSharedMemoryReference(name, ptr, length);

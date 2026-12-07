@@ -1,0 +1,95 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Display" okcolor="#7cfc00" ngcolor="#ff0000">
+      <Items>
+        <Object Name="Display Input Image" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="InImage" Value="{0}" />
+            <Feature Name="Height" Mapping="InImageHeight" Value="0" />
+            <Feature Name="Width" Mapping="InImageWidth" Value="0" />
+            <Feature Name="PixelFormat" Value="0" Mapping="InImagePixelFormat" />
+          </Features>
+        </Object>
+        <Object Name="ROI" Type="rect" okcolor="#0000ff" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" highLightEnable="false">
+          <Features>
+            <Feature Name="CenterX" Mapping="DetectCenterX" Value="0" />
+            <Feature Name="CenterY" Mapping="DetectCenterY" Value="0" />
+            <Feature Name="Width" Mapping="DetectWidth" Value="0" />
+            <Feature Name="Height" Mapping="DetectHeight" Value="0" />
+            <Feature Name="Angle" Value="0" Mapping="DetectAngle" />
+            <Feature Name="Tips" Value="CenterX:{0},CenterY:{1} Width:{2} Height:{3} Angle:{4}" Mapping="DetectCenterX,DetectCenterY,DetectWidth,DetectHeight,DetectAngle" />
+            <Feature Name="Status" Value="1" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+		<Object Name="EdgePoint0" Type="micropoint" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="CaliperEdge0PointX" Value="0" ArrayMatch="true" />
+            <Feature Name="CenterY" Mapping="CaliperEdge0PointY" Value="0" ArrayMatch="true" />
+            <Feature Name="Tips" Value="Edge Cross Point0:({0},{1})" Mapping="CaliperEdge0PointX,CaliperEdge0PointY" ArrayMatch="true" />
+            <Feature Name="Status" Value="0" Mapping="Edge_Point_Search_Status" ArrayMatch="true" />
+            <Feature Name="Num" Value="0" Mapping="EdgePairNum" />
+          </Features>
+        </Object>
+		<Object Name="EdgePoint1" Type="micropoint" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="CaliperEdge1PointX" Value="0" ArrayMatch="true" />
+            <Feature Name="CenterY" Mapping="CaliperEdge1PointY" Value="0" ArrayMatch="true" />
+            <Feature Name="Tips" Value="Edge Cross Point1:({0},{1})" Mapping="CaliperEdge1PointX,CaliperEdge1PointY" ArrayMatch="true" />
+            <Feature Name="Status" Value="0" Mapping="Edge_Point_Search_Status" ArrayMatch="true" />
+            <Feature Name="Num" Value="0" Mapping="EdgePairNum" />
+          </Features>
+        </Object>
+		<Object Name="MinDistLine" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="false" arrowsize="10">
+          <Features>
+            <Feature Name="StartLineX" Mapping="MinDistPoint0X" Value="0" />
+            <Feature Name="StartLineY" Mapping="MinDistPoint0Y" Value="0" />
+            <Feature Name="EndLineX" Mapping="MinDistPoint1X" Value="0" />
+            <Feature Name="EndLineY" Mapping="MinDistPoint1Y" Value="0" />
+            <Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="MinDistPoint0X,MinDistPoint0Y,MinDistPoint1X,MinDistPoint1Y" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus"/>
+          </Features>
+        </Object>
+		<Object Name="MaxDistLine" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="false" arrowsize="10">
+          <Features>
+            <Feature Name="StartLineX" Mapping="MaxDistPoint0X" Value="0" />
+            <Feature Name="StartLineY" Mapping="MaxDistPoint0Y" Value="0" />
+            <Feature Name="EndLineX" Mapping="MaxDistPoint1X" Value="0" />
+            <Feature Name="EndLineY" Mapping="MaxDistPoint1Y" Value="0" />
+            <Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="MaxDistPoint0X,MaxDistPoint0Y,MaxDistPoint1X,MaxDistPoint1Y" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus"/>
+          </Features>
+        </Object>
+        <Object Name="Show Text" Type="text" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" IsDisplay="true">
+          <Features>
+            <Feature Name="PositionX" Mapping="NULL" Value="0" />
+            <Feature Name="PositionY" Mapping="NULL" Value="0" />
+            <Feature Name="FontSize" Mapping="NULL" Value="10" />
+            <Feature Name="Angle" Mapping="NULL" Value="0" />
+            <Feature Name="Content" Value="RunParam_EdgePoint0({0},{1}) RunParam_EdgePoint1({2},{3}) Edge_Score({4}) Edge0_Polarity({5}) Edge1_Polarity({6}) EdgeDist({7}) Edge_Point_Search_Status({8})" Mapping="CaliperEdge0PointX,CaliperEdge0PointY,CaliperEdge1PointX,CaliperEdge1PointY,Edge_Score,Edge0_Polarity,Edge1_Polarity,EdgeDist,Edge_Point_Search_Status" />
+            <Feature Name="Tips" Value="RunParam_EdgePoint0({0},{1}) RunParam_EdgePoint1({2},{3}) Edge_Score({4}) Edge0_Polarity({5}) Edge1_Polarity({6}) EdgeDist({7}) Edge_Point_Search_Status({8})" Mapping="CaliperEdge0PointX,CaliperEdge0PointY,CaliperEdge1PointX,CaliperEdge1PointY,Edge_Score,Edge0_Polarity,Edge1_Polarity,EdgeDist,Edge_Point_Search_Status" />
+            <Feature Name="Status" Value="0" Mapping="Edge_Point_Search_Status" ArrayMatch="true" />
+          </Features>
+        </Object>
+        <Object Name="Data Record" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="ModuleStatus:{0}EdgePair Num:{1}" Mapping="ModuStatus,EdgePairNum" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Data Record" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="EdgePairInfo{ID}:RunParam_EdgePoint0({0},{1}) RunParam_EdgePoint1({2},{3}) Edge_Score({4}) Edge0_Polarity({5}) Edge1_Polarity({6}) EdgeDist({7}) Edge_Point_Search_Status({8})" Mapping="CaliperEdge0PointX,CaliperEdge0PointY,CaliperEdge1PointX,CaliperEdge1PointY,Edge_Score,Edge0_Polarity,Edge1_Polarity,EdgeDist,Edge_Point_Search_Status" ArrayMatch="true" />
+            <Feature Name="Num" Value="0" Mapping="EdgePairNum" />
+          </Features>
+        </Object>
+        <Object Name="Result List" Type="datalist" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Colume" Value="CaliperEdge0PointX,CaliperEdge0PointY,CaliperEdge1PointX,CaliperEdge1PointY,Edge_Score,Edge0_Polarity,Edge1_Polarity,EdgeDist,Edge_Point_Search_Status" Mapping="NULL" ArrayMatch="true" />
+            <Feature Name="Num" Value="0" Mapping="EdgePairNum" />
+          </Features>
+        </Object>
+      </Items>
+    </Category>
+  </Categorys>
+</ParamRoot>

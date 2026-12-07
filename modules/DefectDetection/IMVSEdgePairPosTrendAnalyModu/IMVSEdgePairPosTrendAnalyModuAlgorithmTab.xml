@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_ROI Area" CanTriggerRun = "TRUE">
+          <Items>
+            <GroupLinkItem Name="RoiSelectGroup">
+              <LinkName>RoiSelectGroup</LinkName>
+            </GroupLinkItem>
+            <ROISelecter Name="RoiType">
+              <Description>Shape</Description>
+              <DisplayName>Shape</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <FullScreenEnable>False</FullScreenEnable>
+              <CustomVisible>False</CustomVisible>
+              <SelectType>Single</SelectType>
+              <ROISelection>Box</ROISelection>
+            </ROISelecter>
+            <GroupLinkItem Name="InheritWayGroup">
+              <LinkName>InheritWayGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="AssistGroup">
+              <LinkName>AssistGroup</LinkName>
+            </GroupLinkItem>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Run Params" CanTriggerRun = "TRUE">
+          <Items>
+            <Enumeration Name="FindMode">
+              <Description>Edge Type</Description>
+              <DisplayName>Edge Type</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0101</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="WidestEdgePair">
+                  <Description>RunParam_WidestEdgePair</Description>
+                  <DisplayName>RunParam_WidestEdgePair</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="NarrowestEdgePair">
+                  <Description>RunParam_NarrowestEdgePair</Description>
+                  <DisplayName>RunParam_NarrowestEdgePair</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="StrongestEdgePair">
+                  <Description>RunParam_StrongestEdgePair</Description>
+                  <DisplayName>RunParam_StrongestEdgePair</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+                <EnumEntry Name="WeakestEdgePair">
+                  <Description>RunParam_WeakestEdgePair</Description>
+                  <DisplayName>RunParam_WeakestEdgePair</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x4</Value>
+                </EnumEntry>
+                <EnumEntry Name="FirstEdgePair">
+                  <Description>RunParam_FirstEdgePair</Description>
+                  <DisplayName>RunParam_FirstEdgePair</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x5</Value>
+                </EnumEntry>
+                <EnumEntry Name="LastEdgePair">
+                  <Description>RunParam_LastEdgePair</Description>
+                  <DisplayName>RunParam_LastEdgePair</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x6</Value>
+                </EnumEntry>
+                <EnumEntry Name="NearestEdgePair">
+                  <Description>RunParam_NearestEdgePair</Description>
+                  <DisplayName>RunParam_NearestEdgePair</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x7</Value>
+                </EnumEntry>
+                <EnumEntry Name="FarthestEdgePair">
+                  <Description>RunParam_FarthestEdgePair</Description>
+                  <DisplayName>RunParam_FarthestEdgePair</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x8</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Enumeration Name="Edge0Polarity">
+              <Description>Edge0_Polarity</Description>
+              <DisplayName>Edge0_Polarity</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0102</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="B2W">
+                  <Description>Dark to Light.</Description>
+                  <DisplayName>Dark to Light</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="W2B">
+                  <Description>Light to Dark.</Description>
+                  <DisplayName>Light to Dark</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="All">
+                  <Description>RunParam_Both</Description>
+                  <DisplayName>RunParam_Both</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Enumeration Name="Edge1Polarity">
+              <Description>Edge1_Polarity</Description>
+              <DisplayName>Edge1_Polarity</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0103</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="B2W">
+                  <Description>Dark to Light.</Description>
+                  <DisplayName>Dark to Light</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="W2B">
+                  <Description>Light to Dark.</Description>
+                  <DisplayName>Light to Dark</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="All">
+                  <Description>RunParam_Both</Description>
+                  <DisplayName>RunParam_Both</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="HalfKernelSize">
+              <Description>KernelSize</Description>
+              <DisplayName>KernelSize</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0104</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>50</MaxValue>
+              <IncValue>0x1</IncValue>
+              <SubscribeVisible>True</SubscribeVisible>
+            </Integer>
+            <Integer Name="EdgeStrength">
+              <Description>EdgeThreshold</Description>
+              <DisplayName>EdgeThreshold</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0105</AlgorithmIndex>
+              <CurValue>25</CurValue>
+              <DefaultValue>25</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0x1</IncValue>
+              <SubscribeVisible>True</SubscribeVisible>
+            </Integer>
+            <Integer Name="IdeaWid">
+              <Description>RunParam_IdeaEdgeWith</Description>
+              <DisplayName>RunParam_IdeaEdgeWith</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0106</AlgorithmIndex>
+              <CurValue>30</CurValue>
+              <DefaultValue>30</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>1000</MaxValue>
+              <IncValue>0x1</IncValue>
+              <SubscribeVisible>True</SubscribeVisible>
+            </Integer>
+            <Integer Name="CaliperCount">
+              <Description>Caliper Number</Description>
+              <DisplayName>Caliper Number</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0107</AlgorithmIndex>
+              <CurValue>20</CurValue>
+              <DefaultValue>20</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>1000</MaxValue>
+              <IncValue>0x1</IncValue>
+              <SubscribeVisible>True</SubscribeVisible>
+            </Integer>
+            <Enumeration Name="DetechOrient">
+              <Description>Edge Search Direction</Description>
+              <DisplayName>Edge Search Direction</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0108</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="T2B">
+                  <Description>Top to Bottom</Description>
+                  <DisplayName>Top to Bottom</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="L2R">
+                  <Description>Left to Right</Description>
+                  <DisplayName>Left to Right</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="ProjectionLength">
+              <Description>CaliperWidth</Description>
+              <DisplayName>CaliperWidth</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0109</AlgorithmIndex>
+              <CurValue>5</CurValue>
+              <DefaultValue>5</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>500</MaxValue>
+              <IncValue>0x1</IncValue>
+              <SubscribeVisible>True</SubscribeVisible>
+            </Integer>
+            <Integer Name="DistLow">
+              <Description>Distance Lower Threshold</Description>
+              <DisplayName>Distance Lower Threshold</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x010A</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>10000</MaxValue>
+              <IncValue>0x1</IncValue>
+              <SubscribeVisible>True</SubscribeVisible>
+            </Integer>
+            <Boolean Name="DistHighIsAutoEnable">
+              <AlgorithmIndex>0x010B</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Distance High Threshold Enable</Description>
+              <DisplayName>RunParam_High_Threshold_Enable</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>True</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>DistHigh</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <Integer Name="DistHigh">
+              <Description>Distance High Threshold</Description>
+              <DisplayName>Distance High Threshold</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x010C</AlgorithmIndex>
+              <CurValue>10000</CurValue>
+              <DefaultValue>10000</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>10000</MaxValue>
+              <IncValue>0x1</IncValue>
+              <SubscribeVisible>True</SubscribeVisible>
+            </Integer>
+			<Boolean Name="MidPointEnable">
+              <AlgorithmIndex>0x010D</AlgorithmIndex>
+              <CurValue>True</CurValue>
+              <DefaultValue>True</DefaultValue>
+              <Description>Output Mid Point Enable</Description>
+              <DisplayName>MidPointEnable</DisplayName>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="SensorFiled">
+              <Description>ROI</Description>
+              <DisplayName>ROI</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="EdgeLocation">
+              <Description>EdgePoint0</Description>
+              <DisplayName>EdgePoint0</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>EdgePoint0</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="EdgeLocation">
+              <Description>EdgePoint1</Description>
+              <DisplayName>EdgePoint1</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>EdgePoint1</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="MinDistLine">
+              <Description>MinDistMatchedLine</Description>
+              <DisplayName>MinDistLine</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>MinDistLine</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="MaxDistLine">
+              <Description>MaxDistMatchedLine</Description>
+              <DisplayName>MaxDistLine</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>MaxDistLine</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="ResutlText">
+              <Description>Text</Description>
+              <DisplayName>RunParam_Text</DisplayName>
+              <AccessMode>O</AccessMode>
+              <PanVisible>False</PanVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Show Text</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

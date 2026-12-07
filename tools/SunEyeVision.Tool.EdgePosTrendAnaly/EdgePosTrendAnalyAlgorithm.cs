@@ -194,7 +194,10 @@ internal static class EdgePosTrendAnalyAlgorithm
 		// 距离基准：扫描起点所在的 ROI 边（从上到下 → 上边；从左到右 → 左边）。
 		double baseX = roi.CenterX - dirX * scanLength / 2d;
 		double baseY = roi.CenterY - dirY * scanLength / 2d;
-		double phi = Math.Atan2(dirY, dirX);
+		// 剖面方向：HALCON 的 Phi 按「行轴向上」的逆时针角解释，而扫描方向按图像坐标（行向下）给出，
+		// 取 phi = -atan2(dirY, dirX) 才能让 transition 的 positive（沿剖面灰度升高）等于扫描方向上的
+		// 「从黑到白」。与既有卡尺工具口径一致（LineEdgePairInspAlgorithm.cs:330 的 phi = -(角+90°)）。
+		double phi = -Math.Atan2(dirY, dirX);
 		double halfLength = Math.Max(0.5, scanLength / 2d);
 		double halfWidth = Math.Max(0.5, caliperWidth / 2d);
 		double sigma = Math.Max(0.4, options.HalfKernelSize / 2d);
@@ -260,7 +263,8 @@ internal static class EdgePosTrendAnalyAlgorithm
 					double distance = (columnArray[at] - baseX) * dirX + (rowArray[at] - baseY) * dirY;
 					if (options.FindMode == 1)
 					{
-						if (amplitudeArray[at] > amplitudeArray[pick])
+						// 振幅带符号（正=沿扫描方向变亮），最“强”按梯度幅值比较。
+						if (Math.Abs(amplitudeArray[at]) > Math.Abs(amplitudeArray[pick]))
 						{
 							pick = at;
 							pickDistance = distance;
@@ -283,8 +287,9 @@ internal static class EdgePosTrendAnalyAlgorithm
 				double edgeX = columnArray[pick];
 				double edgeY = rowArray[pick];
 				outcome.EdgePoints.Add(new EdgePoint((float)edgeX, (float)edgeY));
-				outcome.Scores.Add((float)amplitudeArray[pick]);
-				outcome.Polarities.Add(ResolvePolarity(image, edgeX, edgeY, dirX, dirY, options.EdgePolarity));
+				outcome.Scores.Add((float)Math.Abs(amplitudeArray[pick]));
+				// 振幅符号即梯度方向：正=沿扫描方向变亮（从黑到白 1），负=从白到黑 2。
+				outcome.Polarities.Add(amplitudeArray[pick] >= 0 ? 1 : 2);
 				outcome.Distances.Add((float)pickDistance);
 				outcome.SearchStatus.Add(1);
 				distances.Add(pickDistance);
@@ -371,27 +376,4 @@ internal static class EdgePosTrendAnalyAlgorithm
 		average = sum / distances.Count;
 	}
 
-	/// <summary>
-	/// 边缘极性：指定极性时直接取参数值；任意极性时按扫描方向上的灰度变化判定
-	/// （沿扫描方向灰度升高 = 从黑到白 1，降低 = 从白到黑 2）。
-	/// </summary>
-	private static int ResolvePolarity(ImageData image, double x, double y, double dirX, double dirY, int requested)
-	{
-		if (requested == 1 || requested == 2)
-		{
-			return requested;
-		}
-		byte ahead = Sample(image, x + dirX, y + dirY);
-		byte behind = Sample(image, x - dirX, y - dirY);
-		return ahead >= behind ? 1 : 2;
-	}
-
-	private static byte Sample(ImageData image, double x, double y)
-	{
-		int column = (int)Math.Round(x);
-		int row = (int)Math.Round(y);
-		column = Math.Clamp(column, 0, image.Width - 1);
-		row = Math.Clamp(row, 0, image.Height - 1);
-		return image.ImageBuffer[row * image.Width + column];
-	}
 }

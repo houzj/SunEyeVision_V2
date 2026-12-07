@@ -50,6 +50,14 @@
 | `GP_*` 27 个导出 | 判定**不需要实现**：托管下模块与运行时同进程，已迁移的 `SevCommManagerModule` 走 `ServerSDKManager.SetBinaryData`（模块参数通道）而非 `GP_*` | 保留 `NotSupportedException`，避免被当成可用 |
 | 串口传输 | 原厂 `SerialModule` XML 未声明 COM 名/波特率/数据位等，仅 `ReadIntervalTimeout`/`ReadTime`/`EndCodeEnable`/`ReConnectState`/`Upload` → 缺证据，单列任务 #33 | 未做 |
 
+### 第 4 批：地址枚举与 `GetProxyInitPort`（提交 `5cd4f3cb4`）
+
+| 项 | 结论 | 验证 |
+|---|---|---|
+| 地址枚举 | `GW_PF_GetModuleAllAddressInfo` 按原厂两段式协议实现：缓冲区不足返回非 0 并回填所需条数，调用方扩容后二次取（依据 `GatewaySdkManager.GetAllAddressInfo` 先以 `nArraySize=0` 试读）；元素用已声明的 `ADDRESS_INFO`（4+256+256=516 字节） | 探数量 `code≠0 real=2` → 取内容 `code=0 real=2` → `addr[0]/addr[1]` 中文名读回正确 |
+| `GetProxyInitPort` | 不在模块 XML 声明内（`CommManagerModuleAlgorithm.xml` 只有 `LoadSolution`/`SolEndChar` 等业务参数），原件由原生模块运行时给值；托管实现下网关与宿主同进程、无独立服务端口 → 在声明文件补该参数，默认 `0` 表示同进程 | 部署后的 `Module(sp)/x64/Global/CommManagerModule/CommManagerModuleAlgorithm.xml` 已含该参数；`host` 构建 0 错 |
+| 窗口实机 | 未启动 UI（按“只构建不自行启动程序”约定），窗口能否打开待实机确认 | 未验证 |
+
 ## 2026-12-07 全局变量线（本对话，提交 `458a36d3e`）
 
 按用户定的优先级（全局变量 → 全局脚本 → 通信 → 相机）推进第一条，双进程实机验证：

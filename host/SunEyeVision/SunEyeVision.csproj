@@ -192,6 +192,17 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <!--
+    网关类型表清单：原件网关 ActivatorWrap（GateWay.Util）静态构造按「程序集目录\Librarys.Config」
+    逐行装载，原厂该文件在 Applications\GateWay\Librarys.Config（与 GateWay.Util.dll 同目录）。
+    本产品网关程序集与主程序同目录，故清单部署到输出根；缺该文件时
+    AlgorithmTabRoot 取参数页会抛 TypeInitializationException，表现为设备对话框「通信参数」区空白。
+    文件内容为原厂清单 4 项的中立程序集名（GateWay.Xml/Data/FrameworkData/FrameworkMain）。
+    -->
+    <None Update="Librarys.Config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <!--
     菜单配置：原件 GlobalToolData.loadXml("Resources//MenuItems.xml") 按物理路径读取，
     原厂位于 Applications\Resources\MenuItems.xml，因此除程序集资源外还要按数据文件复制一份。
     -->

@@ -365,8 +365,10 @@ public class ActivatorWrap
 				textReader = null;
 			}
 		}
-		text = text.Trim().Replace("\n", "");
-		string[] array = text.Split('\r');
+		// 原件清单为 CRLF 文本（先剔 \n 再按 \r 切分）。改用通用换行切分：
+		// CRLF 文件结果与原件一致，同时不会因清单被编辑器存成 LF 而把多行拼成一个程序集名。
+		text = text.Trim();
+		string[] array = text.Split(new string[3] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
 		string[] array2 = new string[array.Length + 1];
 		FileInfo fileInfo = new FileInfo(Application.ExecutablePath);
 		array2[0] = fileInfo.Name;

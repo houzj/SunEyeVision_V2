@@ -106,6 +106,20 @@ GS-1：窗口打不开的三层原因、脚本执行被绕过、编译产物被�
 阻塞（需原厂原生取证）：
 - 通信对话框初始化读 `GetProxyInitPort` 报 E0000001。该参数由原厂**原生** `CommManagerModule.dll` 在 GetParam 时算出（托管 `CommManagerModuleCs` 里没有），我们的迁移实现未提供，服务端参数表无此项。按「原厂证据先行」不能编造端口值，需先反编译原生 GetParam 分支补证；本轮只补了失败日志定位（客户端写拒/服务端读失败均记录模块与参数名）。
 
+## 2026-12-08 通信线 设备参数页（本对话，提交见下）
+
+`#35` 收官：设备管理对话框「通信参数」区从空白到可渲染中文参数控件。三层原因逐项取证修复：
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 网关类型表配置缺失 | 网关 `ActivatorWrap` 静态构造按「程序集目录\Librarys.Config」装载类型；原件该文件在 `Applications\GateWay\Librarys.Config`（与 GateWay.Util.dll 同目录），本产品网关程序集在输出根却没有该文件 → `TypeInitializationException` → `AlgorithmTabRoot` 解析出 0 个页签 | 临时探针：缺文件时 `TypeInitializationException: 加载动态库配置文件异常`；补文件后 `tabs=1 visible=1 tab=通信配置 cats=1` |
+| 清单换行符 | 原件 `GetLibs` 先剔 `\n` 再按 `\r` 切分；我们生成的清单是 LF，整体被拼成一行 → 装载全部跳过（无异常、无日志，最隐蔽） | 输出根 `Librarys.Config` 改 CRLF；同时把切分改为通用换行（CRLF 结果与原件一致） |
+| 网关日志配置路径 | 网关 `LogHelper` 按「程序集目录\SunEyeVision.BaseLog.config」配置，本产品日志统一在 `Config\`，缺文件时 `objLog` 取值抛 FileNotFound，把 catch 分支里的真实异常吞掉 | 改为 `Config\SunEyeVision.BaseLog.config`，且宿主已配置同一仓库时不再重复 Configure |
+| .NET 10 根标签 StaticResource | `ParamListView`/`ParamUserControl` 沿用原件把 `Style`/`ItemContainerStyle`/`ItemsSource`/`ContentTemplate` 以 StaticResource 写在根标签；.NET 10 在 `FrameworkElement.Resources` 建立前解析 → 「无法找到名为 ListViewStyle1 / userTempConverter 的资源」 | 与主界面 `controls/SunEyeVision.XmlUi` 已验证的适配同口径：Style/ItemContainerStyle 改 DynamicResource，ItemsSource/ContentTemplate 在代码里绑定同一实例 |
+| 设备参数名未本地化 | 设备包 AlgorithmTab 的 `DisplayName` 是语言键（`RunParam_Target IP` 等），主语言文件只并入了源码里 `GetLang()` 引用的键，数据里引用的键没并入 | 从原厂 `gateway-zh-cn.xaml` 并入设备包 XML 实际引用的键（Lang +48/33、resources +73/49），实机标签显示「目标IP/目标端口/数据上传/自动重连/接收结束符」 |
+
+实机验证（Release，`p7-dev.png`/`p8-dev.png`）：设备管理对话框显示 协议类型 TCP客户端、设备名称 TCP客户端，通信参数区渲染 目标IP（4 段输入框 127.0.0.1）、目标端口（7920）、数据上传、自动重连、接收结束符，无「程序异常」弹窗。守卫 `4_check_coverage` PASS、`5_check_consumers` 0、`6_check_gateway_native` PASS；全量 Release 构建 0 错误 4 警告。
+
 ## 当前有效批次（2026-12-07 两进程接入收口，本对话执行）
 
 架构决策 `d0a0452d8`：走完整两进程（路线 C，单进程直调退役）。当前按「按类批量接 + 自动回归」推进，不再逐个现象修。

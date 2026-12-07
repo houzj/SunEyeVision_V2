@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ContentControl x:Class="SunEyeVision.GateWay.XmlUI.ParamUserControl" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" x:Name="paramControl" FontSize="12" FontFamily="Microsoft YaHei" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" xmlns:xmlui="clr-namespace:SunEyeVision.GateWay.XmlUI;assembly=SunEyeVision.GateWay.Xml" Content="{Binding}" ContentTemplate="{Binding Path=DisplayType, Converter={StaticResource userTempConverter}}">
+<!--
+  原件在根标签用 ContentTemplate="{Binding Path=DisplayType, Converter={StaticResource userTempConverter}}"；
+  .NET 10 下根标签的 StaticResource 会早于 <FrameworkElement.Resources> 建立而失败，
+  改为构造函数里用同一个转换器实例设置绑定（与主界面 ParamUserControl 的适配一致）。
+-->
+<ContentControl x:Class="SunEyeVision.GateWay.XmlUI.ParamUserControl" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" x:Name="paramControl" FontSize="12" FontFamily="Microsoft YaHei" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" xmlns:xmlui="clr-namespace:SunEyeVision.GateWay.XmlUI;assembly=SunEyeVision.GateWay.Xml" Content="{Binding}">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>

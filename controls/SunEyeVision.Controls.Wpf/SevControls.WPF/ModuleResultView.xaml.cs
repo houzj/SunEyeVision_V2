@@ -175,12 +175,6 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 	/// </summary>
 	private bool isRendering = false;
 
-	/// <summary>
-	/// 工作状态先于结果到达时（两进程），该执行号的数据还没到、渲染不出来；
-	/// 记下执行号，等这轮结果写进渲染缓存后再补一次渲染。
-	/// </summary>
-	private uint pendingRenderExecuteCount;
-
 	private bool needActiveUpdateShapes = false;
 
 	private bool isDecoratorRebuilding;
@@ -497,16 +491,6 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 				}
 			}
 			m_CurrentInfo?.RenderDataCenter.SetDataToStore(sender, e);
-			// 两进程：结果推送晚于「工作状态 0」，状态触发的渲染拿不到本轮数据（首轮空白、之后落后一轮）。
-			// 那一次渲染会把执行号记到 pendingRenderExecuteCount，这里等本轮结果到齐后补一次。
-			if (!isclose && m_CurrentInfo != null && pendingRenderExecuteCount != 0
-				&& e2.ExecuteCount == pendingRenderExecuteCount
-				&& !isRendering && !m_CurrentInfo.RenderDataCenter.IsBusy)
-			{
-				uint pendingCount = pendingRenderExecuteCount;
-				pendingRenderExecuteCount = 0u;
-				UpdateRender(pendingCount);
-			}
 		}
 		else if (e != null && !isclose)
 		{
@@ -618,13 +602,6 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 						{
 							m_CurrentInfo.RenderDataCenter.ClearDisplayStore();
 						}
-						else if (ResultViewAddition != null)
-						{
-							// 图像经 ResultViewAddition 渲染时不经过 imageView.OnSetImageEnd，
-							// 形状不会自动重建（表现为运行后只有图没有框/轮廓，切换节点才出现）；
-							// 显式按本轮结果重建形状叠加。
-							UpdateShapesWithCallBackData(isSelfExecute: true);
-						}
 						RefreshDataListResult(datalist, needClear: true);
 						RefreshResultTree();
 					}
@@ -718,11 +695,20 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 				if (moduleDecorator == m_CurrentInfo)
 				{
 					m_CurrentInfo.RenderDataCenter.Exchange(OwnerProcessID, executeCount);
+					// 【错位判据·临时】取证后删除：本轮交换拿到的图像数据自身携带的执行号。
+					if (m_CurrentInfo.RenderDataCenter.TryGetImage("SelectedImage", out var diagImage))
+					{
+						LogHelper.Debug($"[错位判据] 轮={executeCount} 交换图执行号={diagImage.ExecuteCount} 形状仓库条数={m_CurrentInfo.RenderDataCenter.GetShapeStore().Count}");
+					}
 					if (!isclose && m_CurrentInfo != null)
 					{
 					bool hasRendered = false;
 					if (m_CurrentInfo.RenderDataCenter.TryGetImage("SelectedImage", out var image) && image != m_CurrentInfo.ImageDataSource)
 					{
+						// 【错位判据·临时】取证后删除：交换时库图执行号/入库时打的 Tag/当前选中名，
+						// 三者不一致即为「图与选中项错f拍」导致的轮廓画错图；
+						// 图籍=像素来源（共享内存名含执行号 / 字节缓冲），与服务端 [发布图] 对照可判定像素是否错轮。
+						LogHelper.Info($"[交换] 轮={executeCount} 图执行号={image.ExecuteCount} 图Tag={image.Tag} 选中={m_CurrentInfo.SelectedImage?.DisplayName} 图籍={image.MemoryAddress ?? $"字节缓冲({image.ImageBuffer?.Length})"}");
 						isRendering = true;
 						Dispatcher.Invoke(() =>
 						{
@@ -744,37 +730,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 							}
 						}, DispatcherPriority.Background);
 					}
-					if (!hasRendered && m_CurrentInfo.SelectedImage?.DisplayObject is SunEyeVision.XmlParser.Object obj)
-						{
-							image = obj.GetValue(uint.MaxValue) as ImageData;
-							// 取不到本轮图像时不能把 ImageDataSource 置空（会立刻白屏），
-							// 保留上一张，等本轮结果到达后由 P_ValueChanged 的补渲染换图。
-							if (image != null && image != m_CurrentInfo.ImageDataSource)
-							{
-								isRendering = true;
-								Dispatcher.Invoke(() =>
-								{
-									if (moduleDecorator != m_CurrentInfo)
-									{
-										isRendering = false;
-									}
-									else
-									{
-										needActiveUpdateShapes = true;
-										if (ResultViewAddition == null)
-										{
-											m_CurrentInfo.ImageDataSource = image;
-										}
-										else
-										{
-											ResultViewAddition.OnModuleCallBackArrived(0, image);
-										}
-										hasRendered = true;
-									}
-								}, DispatcherPriority.Background);
-							}
-						}
-						if (!hasRendered && m_CurrentInfo.IsDoubleImageMode && m_CurrentInfo.RenderDataCenter.TryGetImage("SelectedInputImage", out var imageIn) && imageIn != m_CurrentInfo.ImageDataSourceIn)
+					if (!hasRendered && m_CurrentInfo.IsDoubleImageMode && m_CurrentInfo.RenderDataCenter.TryGetImage("SelectedInputImage", out var imageIn) && imageIn != m_CurrentInfo.ImageDataSourceIn)
 						{
 							Dispatcher.Invoke(() =>
 							{
@@ -783,9 +739,6 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 						}
 						if (!hasRendered)
 						{
-							LogHelper.Debug($"本轮无图可渲染，等待结果到齐补渲染：执行号={executeCount}");
-							// 本轮没有可渲染数据：记下执行号，等结果推送到达后由 P_ValueChanged 补一次渲染。
-							pendingRenderExecuteCount = executeCount;
 							m_CurrentInfo.RenderDataCenter.ClearDisplayStore();
 						}
 						Dispatcher.BeginInvoke((BeginInvokeDelegate)(() =>
@@ -951,7 +904,16 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 			m_CurrentInfo.RenderDataCenter.ClearDisplayStore();
 			isRendering = false;
 			needActiveUpdateShapes = false;
-			if (needRenderSignal is ValueEventArgs e && !m_CurrentInfo.RenderDataCenter.IsBusy && (e.ExecuteCount == m_CurrentInfo.RenderDataCenter.SpareExecuteCount || e.ExecuteCount == m_CurrentInfo.RenderDataCenter.BufferExecuteCount || SunEyeVision.XmlParser.Object.GetDataSendFinishState(OwnerProcessID, e.ExecuteCount)))
+			// 原厂补渲染条件（VMControls.WPF/ModuleResultView.xaml.cs:920-924）：执行号还在双缓冲里，
+			// 或该轮数据仍在派发中。两进程下数据派发（refreshParamthread）可能早于本 finally 完成，
+			// 两项都不成立但该轮数据已写入显示仓库、从未被 Exchange 消费——快节奏连放下表现为
+			// 「匹配到但不渲染」（本轮信号被下一轮覆盖）。补一项：执行号尚未被渲染过即补渲染，
+			// UpdateRender 内 Exchange 会按 GetDataSendFinishState 等待/读取，语义与原厂一致。
+			if (needRenderSignal is ValueEventArgs e && !m_CurrentInfo.RenderDataCenter.IsBusy
+				&& (e.ExecuteCount == m_CurrentInfo.RenderDataCenter.SpareExecuteCount
+					|| e.ExecuteCount == m_CurrentInfo.RenderDataCenter.BufferExecuteCount
+					|| e.ExecuteCount > m_CurrentInfo.RenderDataCenter.FixedExcuteCount
+					|| SunEyeVision.XmlParser.Object.GetDataSendFinishState(OwnerProcessID, e.ExecuteCount)))
 			{
 				UpdateRender(e.ExecuteCount);
 			}

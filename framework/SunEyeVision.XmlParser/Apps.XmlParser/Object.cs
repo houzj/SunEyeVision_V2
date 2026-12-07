@@ -195,8 +195,6 @@ public class Object : ObjectBase, ISevFullPath
 		}
 		if (ExecuteCount != executeCount || !ExecuteCount.HasValue || valueStoreSumNum == 0)
 		{
-			SunEyeVision.Log.LogHelper.Debug(
-				$"显示值重置:{NameA}({TypeA}) 对象执行号={ExecuteCount?.ToString() ?? "null"} 本次={executeCount?.ToString() ?? "null"} 已收={valueStoreSumNum} 触发Feature={sevFeature.Name}");
 			ExecuteCount = executeCount;
 			int num = 0;
 			foreach (Feature feature in Features)
@@ -1047,8 +1045,16 @@ public class Object : ObjectBase, ISevFullPath
 		}
 		catch (Exception ex)
 		{
-			LogHelper.Error("异常信息：" + ex.Message);
-			LogHelper.Error("堆栈信息：" + ex.StackTrace);
+			// 【显示诊断·临时】取证后删除：越界只发生在「特征数组为空/长度不足」，把对象/特征/长度带出来。
+			int diagArrayLength = -2;
+			if (featureName != null
+				&& FeaturesDic.TryGetValue(featureName.GetHashCode(), out var diagFeature)
+				&& FeaturesStoreIndexDic.TryGetValue(diagFeature.GetHashCode(), out int diagStoreIndex)
+				&& ValueStore != null && diagStoreIndex >= 0 && diagStoreIndex < ValueStore.Length)
+			{
+				diagArrayLength = (ValueStore[diagStoreIndex] as Array)?.Length ?? -1;
+			}
+			LogHelper.Error($"取显示值失败:对象={NameA}({TypeA}) 特征={featureName} 索引={index} 特征数组长度={diagArrayLength} 异常={ex.Message}");
 			return ObjectBase.GetDefaultValue(type);
 		}
 	}

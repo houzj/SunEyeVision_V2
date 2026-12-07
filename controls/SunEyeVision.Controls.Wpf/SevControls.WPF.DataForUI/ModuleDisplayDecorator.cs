@@ -323,7 +323,6 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 		}
 		set
 		{
-			LogHelper.Info($"[缩略图诊断] set_SelectedImage 进入 当前={selectedImage?.DisplayName ?? "null"} 新值={value?.DisplayName ?? "null"}");
 			if (selectedImage == value)
 			{
 				return;
@@ -355,17 +354,12 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 					{
 						isShowLocalImageList = true;
 					}
-					// 原件此处是空 catch，读失败只会让本地图片列表静默消失，排查时看不出原因。
-					SunEyeVision.Log.LogHelper.Info($"本地图片列表显示判定:ImageSourceType={text},IsShowLocalImageList={isShowLocalImageList}");
 				}
 				catch (Exception ex)
 				{
+					// 原件此处是空 catch，读失败只会让本地图片列表静默消失；记录异常便于排查，行为不变。
 					SunEyeVision.Log.LogHelper.Error("读取 ImageSourceType 失败，本地图片列表按隐藏处理:" + ex.Message);
 				}
-			}
-			else
-			{
-				SunEyeVision.Log.LogHelper.Info("本地图片列表显示判定:ImageAlgorithmTabRoot 为空");
 			}
 			renderDataCenter.SelectedImage = selectedImage;
 			OnPropertyChanged("SelectedImage");
@@ -996,6 +990,15 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			ModuleCurrentResultList.Clear();
 			return;
 		}
+		// 两进程空结果轮：列端口值为空数组时 Colume 特征取值失败，显示值组装出的行里
+		// 会留下 null 或没有列数据的行（原厂单进程此时 maxLenth=0 根本不建行，表随轮清空）。
+		// 先剔除无效行再按原厂逻辑建行：既保证表随本轮结果刷新（不再停留上一轮数值），
+		// 也避免 null 进入结果集合——WPF DataGrid 以 null 为 key 会抛
+		// ArgumentNullException（DataGridItemAttachedStorage.TryGetValue → SyncProperties）。
+		if (curDatas.Any(p => p is not DataList dataListRow || dataListRow.Colume == null))
+		{
+			curDatas = curDatas.FindAll(p => p is DataList dataListRow && dataListRow.Colume != null);
+		}
 		int count = ModuleCurrentResultList.Count;
 		int count2 = curDatas.Count;
 		if (count > count2)
@@ -1169,7 +1172,6 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 		LogHelper.Info("模块" + sevModule.Name + "装饰器数据初始化开始");
 		renderDataCenter.Init();
 		ModuleParams = SevSolution.Instance[(sevModule as ISevFullPath).FullPath + ".[Display]"] as ParamRoot;
-		LogHelper.Info($"[缩略图诊断] Init 模块={sevModule.Name} FullPath={(sevModule as ISevFullPath)?.FullPath} 显示根={(ModuleParams != null)}");
 		WeakEventManager<ObservableCollection<SevModule>, NotifyCollectionChangedEventArgs>.RemoveHandler(sevModule.PreModules as ObservableCollection<SevModule>, "CollectionChanged", OnPreModulesChanged);
 		WeakEventManager<ObservableCollection<SevModule>, NotifyCollectionChangedEventArgs>.AddHandler(sevModule.PreModules as ObservableCollection<SevModule>, "CollectionChanged", OnPreModulesChanged);
 		if ((sevModule is ISevModuleSet || sevModule.IsDynamicModu) && ModuleParams != null)
@@ -1426,7 +1428,6 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			};
 			ImageViewList.Add(item);
 		});
-		LogHelper.Info($"[缩略图诊断] RefreshImageList 模块={SevModule?.Name} 候选图数={ImageViewList.Count}");
 		if (ImageViewList.Count > 0)
 		{
 			try

@@ -107,6 +107,9 @@ public class RenderDataCenter
 			if (imageData != null && SelectedImage != null)
 			{
 				imageData.Tag = SelectedImage.DisplayName;
+				// 【错位判据·临时】取证后删除：入库时刻的图像执行号与它被打上的选中名，
+				// 与渲染交换时库里的 Tag/选中名对比，可判定「图与选中项谁先更新」。
+				SunEyeVision.Log.LogHelper.Info($"[入库] 图像执行号={imageData.ExecuteCount} Tag={imageData.Tag} 选中={SelectedImage.DisplayName}");
 			}
 		}
 		else

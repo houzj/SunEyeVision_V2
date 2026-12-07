@@ -165,6 +165,14 @@ GS-1：窗口打不开的三层原因、脚本执行被绕过、编译产物被�
 
 **未验证**：界面侧「关闭通信窗口 → 提示保存 → 另存为 .gw → 重开 → 打开配置」整条 UI 回归未做（`TitleMenueItemData.GWClose → SaveAs` 路径已具备，需人工或后续实机确认）。
 
+### 事件规则往返（#27 验收项，同批）
+
+临时验证程序：`AddSendEvent` → `SetSendEventInputRule` 写入 2 条（参数A/参数B）→
+`GetSendEventInputRule` 返回 `code=0 real=2`，两条规则名读回一致。
+结合界面上已观察到的 `echo:TestData` 接收推送，#27 的可验收项（规则往返、接收数据可观察、
+Int/Float 写入）均已达成；仅 `WriteBySendEvent` 因无托管调用者且缺 `SEND_EVENT_INPUT_RULE`
+应用证据，保持显式拒绝。
+
 ### 串口传输（#33，同批）
 
 先前判「原厂 SerialModule 未声明 COM/波特率」是错的：参数就在 `SerialModule/SerialModuleAlgorithmTab.xml` 里，只是以枚举/控件形式声明。

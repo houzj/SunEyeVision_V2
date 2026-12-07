@@ -304,10 +304,35 @@ internal sealed class SevGatewayRuntime
 
 	internal int GetModuleAllAddressInfo(int moduleId, IntPtr buffer, int arraySize, ref int realNum)
 	{
-		// 原厂地址信息结构体未在托管侧声明（GW_PF 结构只覆盖模块与参数），
-		// 其字段布局与元素大小还未取证，不得凭名字猜一个布局写进调用方缓冲区。
-		ThrowNotMigrated("GW_PF_GetModuleAllAddressInfo");
-		return InvalidParam;
+		lock (_sync)
+		{
+			if (!TryGetModule((uint)moduleId, "GW_PF_GetModuleAllAddressInfo", out SevGatewayModuleEntry entry))
+			{
+				return InvalidParam;
+			}
+			int count = entry.Addresses.Count;
+			// 原厂协议：缓冲区不足时返回非 0 并把「需要的条数」回填到 realNum，
+			// 调用方据此扩容后二次调用（证据：GatewaySdkManager.GetAllAddressInfo 先以
+			// nArraySize=0 试读，num!=0 且 realNum>0 时重新分配再取）。
+			if (arraySize < count)
+			{
+				realNum = count;
+				return InvalidParam;
+			}
+			int elementSize = global::System.Runtime.InteropServices.Marshal.SizeOf(typeof(GatewaySdkDefine.ADDRESS_INFO));
+			int index = 0;
+			foreach (SevGatewayAddressEntry address in entry.Addresses.Values)
+			{
+				GatewaySdkDefine.ADDRESS_INFO info = default;
+				info.nAddressId = address.Id;
+				info.byDisplayName = FixedBytes(address.Name, 256);
+				info.byReserve = new byte[256];
+				global::System.Runtime.InteropServices.Marshal.StructureToPtr(info, buffer + index * elementSize, false);
+				index++;
+			}
+			realNum = count;
+			return Ok;
+		}
 	}
 
 	#endregion

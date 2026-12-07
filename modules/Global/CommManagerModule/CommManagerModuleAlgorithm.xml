@@ -92,4 +92,8 @@
 		<Name>DisConnectTrigger</Name>
 		<DefaultValue></DefaultValue>
 	</ParamItem>
+	<ParamItem>
+		<Name>GetProxyInitPort</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
 </AlgorithmParamList>

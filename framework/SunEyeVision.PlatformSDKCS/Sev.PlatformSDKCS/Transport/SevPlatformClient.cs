@@ -329,6 +329,13 @@ internal sealed class SevPlatformClient : IDisposable
 	internal const uint CommandQueryIOBeSubscribed = 1146u;
 
 	/// <summary>
+	/// 删除某输入端口上的参数订阅（原厂 <c>SM_DeleteIOBeSubscribedByParams</c>）：命令码 <c>0x47b</c> = 1147。
+	/// 原厂原生立即数取证见 <see cref="CommandQueryIOBeSubscribed"/> 同族扫描（0x47a / 0x47b 相邻）；
+	/// 本方载荷沿用 1146 的口径「模块ID \t 输入名」，应答 <c>OK</c> 或错误码。
+	/// </summary>
+	internal const uint CommandDeleteIoSubscribedByParams = 1147u;
+
+	/// <summary>
 	/// 推送宏的下界（参考口径，不用于分流判定）。原厂请求命令码多在 <c>0x3e9</c>–<c>0x48f</c>
 	/// （1001–1167），推送宏从 <c>0x7d0</c>（2000）起；但请求-应答命令也存在超过 2000 的
 	/// （原厂 0xbd2=3026 二进制参数写入），故应答一律按「宏号 == 在等命令号」匹配（见读循环）。
@@ -927,6 +934,22 @@ internal sealed class SevPlatformClient : IDisposable
 		}
 		base64Payload = body.Length > 3 ? body.Substring(3) : string.Empty;
 		return true;
+	}
+
+	/// <summary>
+	/// 删除某输入端口上的参数订阅（原厂 <c>SM_DeleteIOBeSubscribedByParams</c> 1147）。
+	/// 本方载荷「模块ID \t 输入名」（输入名为空表示该模块全部输入端口），应答 <c>OK</c>。
+	/// </summary>
+	internal bool DeleteIoSubscribedByParams(uint moduleId, string ioName, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(CommandDeleteIoSubscribedByParams,
+			string.Concat(moduleId.ToString(CultureInfo.InvariantCulture), "\t", ioName ?? string.Empty));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
 	}
 
 	/// <summary>

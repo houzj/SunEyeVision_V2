@@ -586,6 +586,21 @@ internal static class SevPlatformHost
 			string subBody = string.Concat(subCount.ToString(CultureInfo.InvariantCulture), subText.ToString());
 			return "OK-" + Convert.ToBase64String(Encoding.UTF8.GetBytes(subBody));
 		}
+		if (command == SevPlatformClient.CommandDeleteIoSubscribedByParams)
+		{
+			// 1147 删输入端口上的参数订阅（原厂 SM_DeleteIOBeSubscribedByParams 0x47b，与 1146 同族）。
+			// 本方载荷沿用 1146 的「模块ID \t 输入名」；删除失败按 ParamNotExist 返回，不静默成功。
+			string[] delFields = SevPlatformFrameCodec.SplitFields(payload, '\t');
+			if (delFields.Length < 1
+				|| !uint.TryParse(delFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint delModuleId))
+			{
+				return SevPlatformFrameCodec.ComposeError(ParamInvalid);
+			}
+			string delIoName = delFields.Length > 1 ? delFields[1] : string.Empty;
+			return SevPlatformHostBackend.Engine.DeleteIoSubscribedByParams(delModuleId, delIoName)
+				? "OK"
+				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
+		}
 		if (command == SevPlatformClient.CommandLoadSolution)
 		{
 			// 1086 加载方案（原厂 SM_LoadSolution，命令码 0x43e = 1086，
@@ -5257,6 +5272,29 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int DeleteIoSubscribedByParams(uint moduleId, string ioName)
 	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：订阅表在服务端，删订阅必须落到服务端（原厂 SM_DeleteIOBeSubscribedByParams 0x47b = 1147）。
+			// 只删本地投影会让服务端继续按旧输入名绑定，动态输入改名后执行取不到值。
+			try
+			{
+				if (remote.DeleteIoSubscribedByParams(moduleId, ioName, out int remoteCode))
+				{
+					return Ok;
+				}
+				return remoteCode != 0 ? remoteCode : ParamNotExist;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端删订阅失败：{ex.Message}");
+				return Retryable;
+			}
+		}
 		LogLocalFallback("DeleteIoSubscribedByParams");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.DeleteIoSubscribedByParams(moduleId, ioName) ? Ok : ParamNotExist;

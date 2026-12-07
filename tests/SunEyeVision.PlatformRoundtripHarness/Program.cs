@@ -263,6 +263,48 @@ internal static class Program
 			Marshal.FreeHGlobal(ioSubBuffer);
 		}
 
+		// 1147 删输入端口上的参数订阅（远端）：删掉后 1146 查不到该订阅，再重建订阅供后续执行段使用。
+		Check("1147 IMVS_DeleteIOBeSubscribedByParams(远端)",
+			ServerSDKAPI.IMVS_DeleteIOBeSubscribedByParams(handle, binModuleId, "InImage"));
+		IntPtr afterDeleteBuffer = Marshal.AllocHGlobal(subscribeSize);
+		try
+		{
+			for (int i = 0; i < subscribeSize; i++)
+			{
+				Marshal.WriteByte(afterDeleteBuffer, i, 0);
+			}
+			code = ServerSDKAPI.IMVS_QueryIOBeSubscribed(handle, binModuleId, "InImage",
+				ImvsSdkDefine.IMVS_IO_BE_SUBSCRIBED_TYPE.IO_BE_SUBSCRIBED_TYPE_GENARAL, ref afterDeleteBuffer);
+			ImvsSdkDefine.IMVS_SUBSCRIBE_INFO leftover = code == 0
+				? Marshal.PtrToStructure<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>(afterDeleteBuffer)
+				: default;
+			if (code == 0 && leftover.nSubModuleID == binModuleId)
+			{
+				Log("FAIL 1147 删订阅后 1146 仍能查到该订阅");
+				_failures++;
+			}
+			else
+			{
+				Log($"  1147 删订阅后 1146 查不到（0x{code:X8}）");
+			}
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(afterDeleteBuffer);
+		}
+
+		// 重建订阅：1003 执行依赖端口数据流，不能因为验证 1147 把输入断开。
+		IntPtr resubscribePtr = Marshal.AllocHGlobal(subscribeSize);
+		try
+		{
+			Marshal.StructureToPtr(subscribe, resubscribePtr, false);
+			Check("1011 重建订阅(供执行段)", ServerSDKAPI.IMVS_SubscribeResultEx(handle, resubscribePtr));
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(resubscribePtr);
+		}
+
 		// 1064/1065 首层连线/订阅（原厂报文 "%d-%u-%u" = 命令、对象 ID、对象类型；
 		// 05935_18069b100:93-95 / 05936_18069bce0:80-82）：服务端按对象取直属模块，
 		// 应答与本进程直取同一份订阅/连线表。

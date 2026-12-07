@@ -28,7 +28,15 @@
 
 **验证**：`SunEyeVision.GateWay.Server` 构建 0 错 0 警；`host/SunEyeVision` 构建 0 错（29 警告为存量）；`grep DllImport gateway/SunEyeVision.GateWay.Server` 已无原生声明。
 
-**未验证（下一步）**：`AddModule → GetAllModules` 的运行时往返尚未跑（仓内无网关测试工程，界面路径又被 `GetSerialList` 未迁移挡住），属任务 #25 的验收缺口。
+**验证（第 2 批补齐）**：临时验证程序（系统临时目录 `%TEMP%\sev-gw-verify`，不入库，经 ProjectReference 直接调用已构建程序集）实机结果 ——
+`Init=0` → `AddModule×2`（id=1/2）→ `GetAllModules` real=2、元素 624 字节、名称/显示名正确 →
+`SetModuleParam`/`GetModuleParam`（`IP=192.168.1.10`、`Port=6000` 读回一致）→ `GetModuleInfo`（GUID 生成）→
+`DeleteModule` 后 real=1 → `WriteString` 显式 `NotSupportedException` → `GetSerialList` 返回 `COM1`（len=4）→ `DeInit=0`。
+`GW_PF_GetSerialList` 已转真实现：`HKLM\HARDWARE\DEVICEMAP\SERIALCOMM` 枚举，UTF-8 + `\t` 分隔 + `pDataLen`（格式依据 `EnumEntryCOM.cs:222-235`）。
+
+**传输参数名取证（下一批用）**：`GateWay/Module/<模块>/<模块>AlgorithmTab.xml` —— TcpServerModule `HostIP`+`HostPort`（默认 127.0.0.1:7930）、TcpClientModule `TargetIP`+`TargetPort`、UdpModule `HostIP`/`HostPort`+`TargetIP`/`TargetPort`、SerialModule 另有 `ReadIntervalTimeout`/`ReadTime`/`EndCodeEnable`/`ReConnectState`/`Upload`。
+
+**遗留待补证**：模块编号原厂由服务端分配，托管暂按会话内单调递增，需从原厂 add-module 回包（命令码 `0x3e9`）确认编号规则。
 
 ## 2026-12-07 全局变量线（本对话，提交 `458a36d3e`）
 

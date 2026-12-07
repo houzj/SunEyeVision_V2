@@ -25,12 +25,27 @@ public class LocalizationResourceDictionary : DynamicResourceDictionary
 
 	private static AutoResetEvent autoReset = new AutoResetEvent(initialState: false);
 
+	/// <summary>
+	/// 单例。WPF <see cref="ResourceDictionary"/> 有线程亲和性：一旦在后台线程构造，
+	/// 后续 UI 线程读取会抛异常，<see cref="AppLocalizationService.GetLang"/> 的 catch
+	/// 便退回键名（实测日志：<c>LocalizationResourceDictionary----构造----catch----调用线程必须是 STA</c>）。
+	/// 因此：应用已建立时统一切到 Dispatcher 线程创建；应用尚未建立且当前线程不是 STA 时
+	/// 返回 null，由调用方回退为键名，等 UI 线程再创建。
+	/// </summary>
 	public static LocalizationResourceDictionary Instance
 	{
 		get
 		{
 			lock (syncObj)
 			{
+				if (instance.IsValueCreated)
+				{
+					return instance.Value;
+				}
+				if (Thread.CurrentThread.GetApartmentState() != ApartmentState.STA)
+				{
+					return null;
+				}
 				return instance.Value;
 			}
 		}

@@ -1,0 +1,113 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  前端界面设计器界面层（原厂 myLibs\FrontendUI.WPF.dll，715 KB）。来源：ilspycmd 反编译，逐类迁移。
+    命名中立化：FrontendUI.WPF.* → SunEyeVision.FrontendUI.WPF.*；VM.*/Apps.*/VMControls.*/SevPcUI.*
+    → SunEyeVision.*；资源 Uri /Apps.Style;component/ 等同步改名。
+
+    状态：源码已迁完，**尚未接入 v2/SunEyeVision.slnx、也未被任何工程 ProjectReference**，
+    因此不影响全量构建。当前未编译通过的唯一原因是第三方设计器框架版本：
+    原厂 3rdLib\ICSharpCode 的 WpfDesign 是定制分支（含 ScaleConvert / SliderValueConvert），
+    NuGet 的 1.0.17 与 8.1.56 都没有这两个类型。要闭口需先按 1.0.0.0 把
+    WpfDesign / WpfDesign.Designer / WpfDesign.XamlDom 迁成可编译工程，再回来接本工程。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>Library</OutputType>
+    <AssemblyName>SunEyeVision.FrontendUI.WPF</AssemblyName>
+    <RootNamespace>SunEyeVision.FrontendUI.WPF</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Page Include="controls\styles\basecontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/basecontrol.xaml" />
+    <Page Include="controls\styles\groupbox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/groupbox.xaml" />
+    <Page Include="controls\styles\label.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/label.xaml" />
+    <Page Include="controls\styles\numberictextbox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/numberictextbox.xaml" />
+    <Page Include="controls\styles\picbox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/picbox.xaml" />
+    <Page Include="controls\styles\rootcontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/rootcontrol.xaml" />
+    <Page Include="controls\styles\stringtextbox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/stringtextbox.xaml" />
+    <Page Include="controls\styles\tab.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/tab.xaml" />
+    <Page Include="controls\styles\tabcolumnitem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/tabcolumnitem.xaml" />
+    <Page Include="controls\styles\tabcontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/tabcontrol.xaml" />
+    <Page Include="controls\styles\updownbutton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/updownbutton.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\BooleanParamControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/booleanparamcontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\CalculatorParamControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/calculatorparamcontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\CameraPreviewControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/camerapreviewcontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\CommandButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/commandbutton.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\ConditionalLightControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/conditionallightcontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\Controller.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/controller.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\ImageControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/imagecontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\ImageControl2.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/imagecontrol2.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\MultiImageControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/multiimagecontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\NumbericParamControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/numbericparamcontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\OKNGControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/okngcontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\SignalStatusLightControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/signalstatuslightcontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\StringParamControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/stringparamcontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\SubWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/subwindow.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\SubWindowDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/subwindowdialog.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\TableControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/tablecontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\TreeViewControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/treeviewcontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\WorkStatusControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/workstatuscontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\BindingPathCollectionEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/bindingpathcollectioneditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\BindingPathCollectionTreeView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/bindingpathcollectiontreeview.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\ColorConditionEditorDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/colorconditioneditordialog.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\CurProcessInfoEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/curprocessinfoeditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\CurProcessInfoEditorWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/curprocessinfoeditorwindow.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\FontStyleEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/fontstyleeditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\FontStyleEditorWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/fontstyleeditorwindow.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\ImageDataBindingPathEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/imagedatabindingpatheditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\MultiImageSourcesEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/multiimagesourceseditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\MultiImageSourcesEditorDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/multiimagesourceseditordialog.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\OpenItemsCollectionEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/openitemscollectioneditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\ShapeBindingPathEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/shapebindingpatheditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\ShapesConfig.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/shapesconfig.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\SubWindowBindingPathEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/subwindowbindingpatheditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\SubWindowPasswordEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/subwindowpasswordeditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\TabControlSourcesEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/tabcontrolsourceseditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\TabControlSourcesEditorDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/tabcontrolsourceseditordialog.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\TableControlSourcesEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/tablecontrolsourceseditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\TableControlSourcesEditorDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/tablecontrolsourceseditordialog.xaml" />
+    <Page Include="FrontendUI.WPF\FrontendRootControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="frontendrootcontrol.xaml" />
+    <Page Include="FrontendUI.WPF\FrontendWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="frontendwindow.xaml" />
+    <Page Include="FrontendUI.WPF\GetExportInfoView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="getexportinfoview.xaml" />
+    <Page Include="FrontendUI.WPF\ToolBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="toolbox.xaml" />
+    <Page Include="themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/generic.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ICSharpCode.WpfDesigner" Version="1.0.17" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+    <PackageReference Include="Mvvm" Version="1.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.CommonData/SunEyeVision.CommonData.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.ErrorCode/SunEyeVision.ErrorCode.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Frontend.Base/SunEyeVision.Frontend.Base.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.UIHelper/SunEyeVision.UIHelper.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Util/SunEyeVision.Util.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
+    <ProjectReference Include="../SunEyeVision.BaseControls/SunEyeVision.BaseControls.csproj" />
+    <ProjectReference Include="../SunEyeVision.ColorTheme/SunEyeVision.ColorTheme.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.Wpf/SunEyeVision.Controls.Wpf.csproj" />
+    <ProjectReference Include="../SunEyeVision.PasswordWindowUI/SunEyeVision.PasswordWindowUI.csproj" />
+    <ProjectReference Include="../SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
+    <ProjectReference Include="../SunEyeVision.PcUi.App/SunEyeVision.PcUi.App.csproj" />
+    <ProjectReference Include="../SunEyeVision.Style/SunEyeVision.Style.csproj" />
+    <ProjectReference Include="../SunEyeVision.XmlUi/SunEyeVision.XmlUi.csproj" />
+  </ItemGroup>
+</Project>

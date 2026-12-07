@@ -777,6 +777,32 @@ internal sealed class SevGatewayRuntime
 		return WritePayload(moduleId, addressId, Encoding.UTF8.GetBytes(text), "GW_PF_WriteString");
 	}
 
+	internal int WriteInt(uint moduleId, uint addressId, int intCount, string content)
+	{
+		// 原件 GW_PF_WriteInt → FUN_1800385a0：把 模块/地址/个数/数值文本 组包后按命令码 2007
+		// （0x7d7）发给网关服务端，由服务端按设备模块编码成设备报文（证据：
+		// GW_PF_WriteInt@0x18003ce0 → FUN_1800385a0 → FUN_180018cd0 → FUN_180032b90(...,0x7d7,...)）。
+		// 托管实现下没有独立服务端，数值文本即设备要接收的内容，与 WriteString 同一条发送链；
+		// intCount 与文本内数值个数的校验属设备协议层（#31），此处不做静默截断或补值。
+		return WriteNumeric(moduleId, addressId, intCount, content, "GW_PF_WriteInt");
+	}
+
+	internal int WriteFloat(uint moduleId, uint addressId, int floatCount, string content)
+	{
+		// 与 WriteInt 同一组包链（原件按 type 区分 Int/Float，服务端按设备模块类型做编码）。
+		return WriteNumeric(moduleId, addressId, floatCount, content, "GW_PF_WriteFloat");
+	}
+
+	private int WriteNumeric(uint moduleId, uint addressId, int count, string content, string operation)
+	{
+		if (content == null)
+		{
+			LogHelper.objLog.Error($"[网关托管] {operation} 内容为 NULL");
+			return InvalidParam;
+		}
+		return WritePayload(moduleId, (int)addressId, Encoding.UTF8.GetBytes(content), operation);
+	}
+
 	internal int WriteBytes(uint moduleId, int addressId, uint dataLength, IntPtr data)
 	{
 		if (data == IntPtr.Zero || dataLength == 0)

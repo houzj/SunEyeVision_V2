@@ -149,14 +149,12 @@ public class NativeMethods
 
 	public static int GW_PF_WriteInt(uint nModuleId, uint nAddressId, int nIntNum, string pIntContent)
 	{
-		SevGatewayRuntime.ThrowNotMigrated("GW_PF_WriteInt");
-		return SevGatewayRuntime.InvalidParam;
+		return SevGatewayRuntime.Instance.WriteInt(nModuleId, nAddressId, nIntNum, pIntContent);
 	}
 
 	public static int GW_PF_WriteFloat(uint nModuleId, uint nAddressId, int nIntNum, string pFloatContent)
 	{
-		SevGatewayRuntime.ThrowNotMigrated("GW_PF_WriteFloat");
-		return SevGatewayRuntime.InvalidParam;
+		return SevGatewayRuntime.Instance.WriteFloat(nModuleId, nAddressId, nIntNum, pFloatContent);
 	}
 
 	public static int GW_PF_WriteBytes(uint nModuleId, int nAddressId, uint nDataLength, IntPtr pData)

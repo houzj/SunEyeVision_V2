@@ -205,8 +205,11 @@ internal sealed class GlobalVariableStore : IDisposable
 	/// <summary>
 	/// <c>GlobalValueList-str</c>：原厂 tinyxml2 文本清单，
 	/// 根节点 <c>Root</c>、属性 <c>Version="V440"</c>，逐项 <c>VarItem</c>（<c>0x180030470.c</c>）。
+	/// <paramref name="frameSection"/> 为真时产出方案帧 13000 块的自定义数据段
+	/// （原厂 <c>V440VarData</c>）：布尔写成 <c>true</c>/<c>false</c>，
+	/// <c>LinkInfo</c> 带 <c>LinkCount</c> 属性；实测原文见 ../evidence。
 	/// </summary>
-	public string BuildXml()
+	public string BuildXml(bool frameSection = false)
 	{
 		ThrowIfDisposed();
 		StringBuilder builder = new StringBuilder();
@@ -227,19 +230,25 @@ internal sealed class GlobalVariableStore : IDisposable
 			AppendAttribute(builder, "Index", entry.Index.ToString(CultureInfo.InvariantCulture));
 			AppendAttribute(builder, "Name", entry.Name);
 			AppendAttribute(builder, "Type", entry.Type);
-			AppendAttribute(builder, "CommEnable", entry.CommEnable ? "1" : "0");
-			AppendAttribute(builder, "Combination", entry.Combination ? "1" : "0");
+			AppendAttribute(builder, "CommEnable", BoolText(entry.CommEnable, frameSection));
+			AppendAttribute(builder, "Combination", BoolText(entry.Combination, frameSection));
 			AppendAttribute(builder, "Remark", entry.Remark);
 			AppendAttribute(builder, "GroupInfo", entry.GroupInfo);
 			AppendAttribute(builder, "Guid", entry.Guid);
 			builder.Append('>');
-			if (!string.IsNullOrEmpty(entry.ValueText))
+			// 原厂每个 VarItem 都带 Value 元素，数值型默认写 0（vm-full.sol 的三个 int 变量都是
+			// <Value>0</Value>）；变量值文本为空时按类型补默认值，不写空元素。
+			string valueText = entry.ValueText ?? string.Empty;
+			if (valueText.Length == 0 && IsNumericType(entry.Type))
 			{
-				builder.Append("<Value>").Append(Escape(entry.ValueText)).Append("</Value>");
+				valueText = "0";
 			}
+			builder.Append("<Value>").Append(Escape(valueText)).Append("</Value>");
 			if (entry.Links.Length > 0)
 			{
-				builder.Append("<LinkInfo>");
+				builder.Append(frameSection
+					? "<LinkInfo LinkCount=\"" + entry.Links.Length.ToString(CultureInfo.InvariantCulture) + "\">"
+					: "<LinkInfo>");
 				foreach (LinkItem link in entry.Links)
 				{
 					builder.Append("<LinkItem");
@@ -248,7 +257,10 @@ internal sealed class GlobalVariableStore : IDisposable
 					AppendAttribute(builder, "Type", link.RunParamType);
 					builder.Append("/>");
 				}
-				builder.Append("<LinkCount>").Append(entry.Links.Length.ToString(CultureInfo.InvariantCulture)).Append("</LinkCount>");
+				if (!frameSection)
+				{
+					builder.Append("<LinkCount>").Append(entry.Links.Length.ToString(CultureInfo.InvariantCulture)).Append("</LinkCount>");
+				}
 				builder.Append("</LinkInfo>");
 			}
 			if (entry.Combination && entry.SubItems.Length > 0)
@@ -271,6 +283,44 @@ internal sealed class GlobalVariableStore : IDisposable
 	}
 
 	/// <summary>
+	/// 方案帧 13000 块的自定义数据段（原厂 <c>V440VarData</c>）。
+	///
+	/// 证据：vm-full.sol 的 <c>13000-GlobalVariableModule.mdata</c> 自定义段原文 —
+	/// <c>&lt;Root Version="V440"&gt;&lt;VarItem Index="1" Name="%var0%" Type="int"
+	/// CommEnable="false" Combination="false" Remark="" GroupInfo="分组0" Guid="..."&gt;
+	/// &lt;Value&gt;0&lt;/Value&gt;&lt;LinkInfo LinkCount="1"&gt;&lt;LinkItem ModuleID="9"
+	/// Name="LowThreshold" Type="int"/&gt;&lt;/LinkInfo&gt;&lt;/VarItem&gt;&lt;GroupInfo&gt;分组0&lt;/GroupInfo&gt;&lt;/Root&gt;</c>，
+	/// 且该块参数区没有 <c>VarCount</c> / <c>GlobalValueList</c>：原厂变量表只落在自定义段。
+	/// </summary>
+	public string BuildVarDataXml()
+	{
+		return BuildXml(frameSection: true);
+	}
+
+	private static string BoolText(bool value, bool frameSection)
+	{
+		if (frameSection)
+		{
+			return value ? "true" : "false";
+		}
+		return value ? "1" : "0";
+	}
+
+	/// <summary>数值型变量（原厂 Type 取值 int / float）；默认值文本为空时按 0 输出。</summary>
+	private static bool IsNumericType(string typeName)
+	{
+		return string.Equals(typeName, "int", StringComparison.OrdinalIgnoreCase)
+			|| string.Equals(typeName, "float", StringComparison.OrdinalIgnoreCase);
+	}
+
+	/// <summary>原厂自定义段的布尔写 <c>true</c>/<c>false</c>，参数清单写 <c>1</c>/<c>0</c>，读取两种都认。</summary>
+	private static bool ParseBoolText(string text)
+	{
+		return string.Equals(text, "1", StringComparison.Ordinal)
+			|| string.Equals(text, "true", StringComparison.OrdinalIgnoreCase);
+	}
+
+	/// <summary>
 	/// 从 <c>GlobalValueList-str</c> 文本清单恢复变量表（方案重开时使用）。
 	/// 节点结构见 <see cref="BuildXml"/> 与原厂 <c>0x180030470.c</c>；
 	/// 文本里只带首个值（原厂 <c>FUN_18002b9e0</c> 同样只序列化第一个元素），
@@ -286,15 +336,20 @@ internal sealed class GlobalVariableStore : IDisposable
 		{
 			return false;
 		}
+		// 原厂 tinyxml2 直接在文本里用 0x0B('\v') 分隔组名（vm-full.sol 的 V440VarData 实测），
+		// 而 XML 1.0 不允许该控制字符，.NET 解析器会直接抛「无效的字符」。
+		// 解析前把分隔符换成换行，组名按分隔符正则还原，两边口径不变。
+		xml = xml.Replace(GroupReadSeparator, '\n');
 		XElement root = XDocument.Parse(xml).Root;
 		if (root == null || !string.Equals(root.Name.LocalName, "Root", StringComparison.Ordinal))
 		{
 			throw new InvalidOperationException("GlobalValueList-str 的根节点不是 Root，拒绝恢复变量表。");
 		}
-		XElement groupNode = root.Element("GroupInfo");
-		if (groupNode != null)
+		// 组清单两种落点都认：原厂单个 GroupInfo 内用 '\v' 拼接（已换成换行），
+		// 本方导出按每组建一个 GroupInfo 元素。
+		foreach (XElement groupNode in root.Elements("GroupInfo"))
 		{
-			foreach (string item in (groupNode.Value ?? string.Empty).Split(GroupReadSeparator, GroupWriteSeparator))
+			foreach (string item in (groupNode.Value ?? string.Empty).Split(GroupReadSeparator, GroupWriteSeparator, '\n'))
 			{
 				string name = item.TrimEnd('\0');
 				if (!string.IsNullOrEmpty(name) && !groups.Contains(name))
@@ -310,8 +365,8 @@ internal sealed class GlobalVariableStore : IDisposable
 				Index = ReadAttributeInt(node, "Index"),
 				Name = ReadAttribute(node, "Name"),
 				Type = ReadAttribute(node, "Type"),
-				CommEnable = ReadAttribute(node, "CommEnable") == "1",
-				Combination = ReadAttribute(node, "Combination") == "1",
+				CommEnable = ParseBoolText(ReadAttribute(node, "CommEnable")),
+				Combination = ParseBoolText(ReadAttribute(node, "Combination")),
 				Remark = ReadAttribute(node, "Remark"),
 				GroupInfo = ReadAttribute(node, "GroupInfo"),
 				Guid = ReadAttribute(node, "Guid"),

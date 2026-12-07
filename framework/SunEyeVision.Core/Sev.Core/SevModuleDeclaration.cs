@@ -152,6 +152,51 @@ internal static class SevModuleDeclaration
 		return result;
 	}
 
+	/// <summary>
+	/// 取模块包声明的模块类型（&lt;模块名&gt;.xml 的 <c>Category Name="Base"</c> 里
+	/// <c>Integer Name="ModuleType"</c> 的 CurValue）。
+	/// 原厂全局模块靠这一项登记类型：GlobalVariableModule.xml 声明 5，
+	/// 与 vm-full.sol 里 <c>Index="13000" Type="5"</c> 一致。包里没有该项时返回 0（普通模块）。
+	/// </summary>
+	internal static uint GetModuleType(string moduleDir, string moduleName)
+	{
+		if (string.IsNullOrEmpty(moduleDir))
+		{
+			return 0u;
+		}
+		XElement categorys = LoadCategorys(moduleDir);
+		if (categorys == null)
+		{
+			return 0u;
+		}
+		foreach (XElement category in categorys.Elements("Category"))
+		{
+			if (!string.Equals((string)category.Attribute("Name"), "Base", StringComparison.Ordinal))
+			{
+				continue;
+			}
+			XElement items = category.Element("Items");
+			if (items == null)
+			{
+				continue;
+			}
+			foreach (XElement item in items.Elements())
+			{
+				if (!string.Equals(item.Name.LocalName, "Integer", StringComparison.Ordinal)
+					|| !string.Equals((string)item.Attribute("Name"), "ModuleType", StringComparison.Ordinal))
+				{
+					continue;
+				}
+				XElement curValue = item.Element("CurValue");
+				if (curValue != null && uint.TryParse(curValue.Value.Trim(), out uint moduleType))
+				{
+					return moduleType;
+				}
+			}
+		}
+		return 0u;
+	}
+
 	/// <summary>把一棵声明树里「Name + DefaultValue」的节点收进结果（后出现的覆盖先出现的）。</summary>
 	private static void CollectDeclaredDefaults(XElement root, Dictionary<string, string> result, HashSet<string> booleanNames)
 	{

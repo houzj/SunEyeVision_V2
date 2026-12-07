@@ -174,6 +174,8 @@ internal sealed class SevEngineWorld
 
 	private uint _nextGroupId = 21000u;
 
+	private uint _nextGlobalModuleId = 13000u;
+
 	internal static SevEngineWorld Instance { get; } = new SevEngineWorld();
 
 	internal IReadOnlyDictionary<uint, SevEngineModule> Modules => _modules;
@@ -226,6 +228,49 @@ internal sealed class SevEngineWorld
 				}
 			}
 			throw new InvalidOperationException("组数量已达上限 1000");
+		}
+	}
+
+	/// <summary>
+	/// 分配全局模块 ID：原厂方案级全局模块单独一段（vm-full.sol ModuleBase 实测：
+	/// Index=13000 Type=5 GlobalVariableModule；流程 10000+、普通模块 0+、组 21000+ 各自独立）。
+	/// </summary>
+	internal uint NextGlobalModuleId()
+	{
+		lock (_sync)
+		{
+			for (uint id = 13000u; id <= 13999u; id++)
+			{
+				if (!_modules.ContainsKey(id))
+				{
+					_nextGlobalModuleId = id;
+					return id;
+				}
+			}
+			throw new InvalidOperationException("全局模块数量已达上限 1000");
+		}
+	}
+
+	/// <summary>
+	/// 按模块类型名找方案根下的全局模块（原厂一个方案只有一份全局变量/相机/通信模块）。
+	/// 找不到返回 null。
+	/// </summary>
+	internal SevEngineModule FindRootModule(string moduleTypeName)
+	{
+		if (string.IsNullOrEmpty(moduleTypeName))
+		{
+			return null;
+		}
+		lock (_sync)
+		{
+			foreach (SevEngineModule module in _modules.Values)
+			{
+				if (module.ParentId == 0u && string.Equals(module.ModuleTypeName, moduleTypeName, StringComparison.Ordinal))
+				{
+					return module;
+				}
+			}
+			return null;
 		}
 	}
 

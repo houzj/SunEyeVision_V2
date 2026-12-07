@@ -116,16 +116,46 @@ public class GlobalVariableModuleTool : SevModule, IVarModule
 	}
 
 	/// <summary>
-	/// 模块创建完成：先给四个变量表参数写入初始值，再按（空）表建立输出端口。
-	/// 原厂这四个参数由原生模块对象在构造时建立，读取端（<c>VariableManager.GetAllVar</c>）
-	/// 与回写端（<c>InitGlobalVarOutputIO</c>）都直接取数，缺一个就整表读不到。
+	/// 模块创建完成：按已有变量表建立参数与输出端口。
+	///
+	/// 两条路径都要照顾：
+	/// 1. 新建方案——此时表为空，写入四个参数初值（原厂这四个参数由原生模块对象在构造时建立，
+	///    读取端 <c>VariableManager.GetAllVar</c> 与回写端 <c>InitGlobalVarOutputIO</c> 都直接取数）；
+	/// 2. 装载方案——文件层先还原引擎参数表、后建模块对象（<c>SevSolutionFileStore.Load</c> 的
+	///    RestoreEngineModule → EnsureGlobalVariableModule），此时表已在引擎侧，
+	///    必须按它还原，不能用空表覆盖，否则刚读出的变量表会被清空。
 	/// </summary>
 	protected override void OnModuleCreated()
 	{
 		base.OnModuleCreated();
-		// 此时模块尚未登记到 SevSolution.AllModules，按表建端口的读取会落空；
+		if (RestoreFromExistingTable())
+		{
+			// 装载路径：表来自方案，不回写参数，只物化取值通道与端口。
+			PublishVarTable(rebuildOutputs: false, markModified: false);
+			GlobalVarHelper.InitGlobalVarOutputIO(IsParastic ? HostModule : this);
+			return;
+		}
+		// 新建路径：此时模块尚未登记到 SevSolution.AllModules，按表建端口的读取会落空；
 		// 创建期表必为空，无需同步端口，只把四个参数写成初始值。
 		PublishVarTable(rebuildOutputs: false);
+	}
+
+	/// <summary>
+	/// 从引擎侧已有的变量表还原（方案装载时文件层先写参数/自定义段，再建模块对象）。
+	/// 返回 false 表示引擎侧没有变量表，属新建模块。
+	/// </summary>
+	private bool RestoreFromExistingTable()
+	{
+		byte[] varData = GetCustomData(VarDataSectionName);
+		if (varData != null && varData.Length > 0 && varStore.LoadFromXml(StringUtil.UTF8GetString(varData)))
+		{
+			return true;
+		}
+		if (TryGetParam(GlobalValueListTextParam, out string text) && varStore.LoadFromXml(text))
+		{
+			return true;
+		}
+		return TryGetBinaryParam(GlobalValueListParam, out byte[] table) && varStore.LoadFromVariableBuffer(table);
 	}
 
 	/// <summary>
@@ -216,24 +246,53 @@ public class GlobalVariableModuleTool : SevModule, IVarModule
 	protected override void OnParamsRestored()
 	{
 		base.OnParamsRestored();
-		string xml = TryGetParam(GlobalValueListTextParam, out string text) ? text : null;
-		bool restored = varStore.LoadFromXml(xml);
-		if (!restored && TryGetBinaryParam(GlobalValueListParam, out byte[] table))
+		// 原厂方案的变量表落在 13000 块的自定义数据段 V440VarData（vm-full.sol 实测：该块参数区
+		// 没有 VarCount / GlobalValueList），文件层按同名 UI 参数注入，这里优先按它还原。
+		byte[] varData = GetCustomData(VarDataSectionName);
+		bool restored = varData != null && varData.Length > 0
+			&& varStore.LoadFromXml(StringUtil.UTF8GetString(varData));
+		if (!restored)
 		{
-			varStore.LoadFromVariableBuffer(table);
+			string xml = TryGetParam(GlobalValueListTextParam, out string text) ? text : null;
+			restored = varStore.LoadFromXml(xml);
+			if (!restored && TryGetBinaryParam(GlobalValueListParam, out byte[] table))
+			{
+				varStore.LoadFromVariableBuffer(table);
+			}
 		}
 		// 恢复态不回写变量表参数，只物化取值通道与端口，避免打开方案即被标记为已修改。
 		PublishVarTable(rebuildOutputs: false, markModified: false);
 		GlobalVarHelper.InitGlobalVarOutputIO(IsParastic ? HostModule : this);
 	}
 
+	/// <summary>
+	/// 方案保存：把变量表交给文件层，落到 13000 块的 <c>V440VarData</c> 自定义数据段。
+	/// 原厂方案的变量表只写这一处（vm-full.sol 的 13000 块参数区没有 VarCount / GlobalValueList）。
+	/// </summary>
+	public override string ExportCustomData()
+	{
+		return varStore.BuildVarDataXml();
+	}
+
+	/// <summary>方案装载：从 <c>V440VarData</c> 段还原变量表（与 <see cref="ExportCustomData"/> 成对）。</summary>
+	public override void ImportCustomData(string data)
+	{
+		if (string.IsNullOrWhiteSpace(data))
+		{
+			return;
+		}
+		varStore.LoadFromXml(data);
+		PublishVarTable(rebuildOutputs: true, markModified: false);
+	}
+
 	/// <summary>已经物化过 <c>GlobalScipt-&lt;变量名&gt;</c> 参数的变量名，用于删除后清理同名参数。</summary>
 	private readonly HashSet<string> publishedScriptValues = new HashSet<string>(StringComparer.Ordinal);
 
 	/// <summary>
-	/// 方案持久化只保留模块数据（<c>GlobalValueList-str</c>，带分组、链接、组合子项与值）。
+	/// 方案持久化只保留模块自定义数据段（<c>V440VarData</c>，见 <see cref="ExportCustomData"/>）。
 	/// <c>VarCount</c> / <c>VarGroupInfo</c> / <c>GlobalValueList</c> 是读取时由变量表派生的投影
 	/// （原厂 <c>0x18001c5a0.c</c> 现场计算，二进制里的 <c>stVarValue</c> 指针不跨进程），
+	/// <c>GlobalValueList-str</c> 是同一份表的运行期文本投影，原厂方案帧里也不出现这两项；
 	/// 其余是原厂一次性命令参数与 <c>GlobalScipt-</c> 取值通道，都不应落盘。
 	/// </summary>
 	protected override bool IsTransientParam(string key)
@@ -251,6 +310,7 @@ public class GlobalVariableModuleTool : SevModule, IVarModule
 		case VarCountParam:
 		case VarGroupInfoParam:
 		case GlobalValueListParam:
+		case GlobalValueListTextParam:
 		case AddVarParam:
 		case ModifyVarParam:
 		case DeleteVarParam:

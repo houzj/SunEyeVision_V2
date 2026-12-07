@@ -268,7 +268,7 @@ public interface ISevPlatformHostBackend
 	/// 故远端命令分支改走本入口；本地模式仍走 <see cref="TryCreateModule"/>，避免重复建对象。
 	/// </para>
 	/// </summary>
-	bool TryCreateServerModule(uint parentId, uint parentNodeType, string moduleName, string displayName, out uint moduleId, out string createdDisplayName);
+	bool TryCreateServerModule(uint parentId, uint parentNodeType, string moduleName, string displayName, out uint moduleId, out string createdDisplayName, out uint moduleType);
 
 	/// <summary>
 	/// 服务端命令分支的 <c>IMVS_AddOneModuleWithProcId</c>（1019）：引擎侧建表并在服务端方案对象图登记。

@@ -549,7 +549,8 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 		{
 			return;
 		}
-		System.Xml.Linq.XDocument document = System.Xml.Linq.XDocument.Parse(xml);
+		System.Xml.Linq.XDocument document = System.Xml.Linq.XDocument.Parse(
+			xml.Replace('\v', '\n'));
 		System.Xml.Linq.XElement root = document.Root;
 		if (root == null || root.Name != "Root")
 		{

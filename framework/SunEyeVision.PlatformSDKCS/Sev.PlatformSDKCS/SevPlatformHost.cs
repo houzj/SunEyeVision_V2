@@ -666,7 +666,7 @@ internal static class SevPlatformHost
 			// 服务端对象图：原厂服务端持有模块实例与端口并据此执行，客户端只是投影。
 			// 远端命令必须走 Server 变体，否则服务端只有引擎侧表、执行时按流程查不到模块（0xE0000001）。
 			if (!addBackend.TryCreateServerModule(parentNodeId, parentType, addFields[2], addFields[3],
-					out uint addedId, out string addedName))
+					out uint addedId, out string addedName, out uint addedModuleType))
 			{
 				return SevPlatformFrameCodec.ComposeError(Retryable);
 			}
@@ -679,8 +679,9 @@ internal static class SevPlatformHost
 				nIsFatherLoop = 0u,
 				nAlgorithmInitResult = 0u,
 				// 父节点是流程时可直接确定所属流程；父节点是组时由上层按 Parent 链解析（同本地路径）。
-				nProcessID = parentType == 1u ? parentNodeId : 0u,
-				nModuleType = 0u,
+				// 全局模块（方案根下的非流程模块）不属于任何流程，nProcessID 保持 0。
+				nProcessID = parentType == 1u && parentNodeId != 10999u && parentNodeId != 0u ? parentNodeId : 0u,
+				nModuleType = addedModuleType,
 				strModuleGUID = Fill(Guid.NewGuid().ToString("N"), 256),
 				nReserved = new uint[4]
 			};

@@ -602,3 +602,41 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
 
 取证尝试：`IMVSColorSegmentModuCpp.dll` 只暴露 SDK 的 `ParseResultToGenerateClass` 与参数名；
 算法逻辑在共享 `MVD_Algorithm.dll`（约 52 MB），静态解读该函数成本高，未取得上述 4 项。任务 #58 保留。
+
+## 几何创建工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`ImageGeneration/GeometryCreate` 本体按原厂声明包 + 原生模块反编译迁移：工具工程
+`tools/SunEyeVision.Tool.GeometryCreate/`（`AssemblyName=GeometryCreateCs`），声明包复制到
+`modules/ImageGeneration/GeometryCreate/`（`SunEyeVision.slnx` 与 `ModulePathGenerate.txt` 不需改动，
+后者第 84 行早已含该包）。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 运行期不读参数页开关 | 原生模块无 `InputType`/`ElementType` 字符串；「输入类型（绘制/订阅）」只决定几何写进二进制参数还是端口，运行期只看端口是否有值 | `GeometryCreate.dll` 字符串检索无该两名；`0x1800097c0` 输入读取只读 `InputPoint*`/`LinePoint*`/`InputCircle*`/`InputBox*` |
+| 输入回落规则 | 四类端口参数**全部**不存在才算绘制通道；任一类有值就全走端口（不再追加绘制值） | `0x1800097c0` 末尾：`local_ec/uVar16/iVar4/iVar5` 任一为 2（阵列模式）即标志 2 |
+| 绘制值格式 | 条目 = `[bRoiType][bVersion]` + 定长载荷：点 8、线 16、圆 12（圆心+半径）、矩形 20（中心+宽高+角度）；首字节 0 表示未绘制；条目总数上限 0x80 | `0x180010950` GeometryType 分支（`+10/+0x12/+0xe/+0x16` 长度、`memcpy` 尺寸） |
+| 绘制值坐标口径 | 归一化值按**当前输入图像尺寸**换算像素（x/w/半径 × 宽，y/h × 高）；仅在位置修正生效时才改用 `DrawImageSize` | `0x18000a9c0`：`local_250 != 1` 时取 `+0x6c/+0x70`（图像宽高）作缩放；`+0x74` 为 `DrawImageSize` |
+| 输出回填 | 列表 `ListPointX/Y`、`ListStartX/Y`、`ListEndX/Y`、`ListLineAngle`、`ListCircleCenterX/Y`、`ListRadius`、`ListCircleInnerRadius/StartAngle/AngleExtend`、`ListBoxCenterX/Y`、`ListBoxWidth/Height/Angle`；单值输出只在有数据时写首元素；直线角度 `atan2f(EndY-StartY, EndX-StartX)/3.1415925*180` | `0x18000a9c0:983-1312`；`EndX`/`EndY` 字符串取自 `0x180017b84`/`0x180017b9c` |
+| 圆输出语义 | 输出只回填圆心与半径，内半径/起始角恒 0、角度跨度恒 360（输入的内半径/起始角/跨度不参与计算） | `0x1800097c0` 圆分支只读 3 个字段；`0x18000a9c0:1176-1206` 固定写 0/0/360 |
+| 校验 | 圆半径 < 0、矩形宽/高 < 0、矩形角度绝对值 > 10000 直接报错；端口角度归一到 (-180, 180] | `0x1800097c0` 各类型循环内判断 |
+| 模块状态 | 四类几何全空为 0(NG)，否则 1(OK) | `0x18000a9c0:909` |
+| 参数页形状默认值 | 创建模块时写空条目头 `[0][0]`（`ROIType.Avoid`），否则 `ROISelecter` 读不到参数显示黄框 | `ROISelecter.cs:1393-1414`；`GeometryCreateAlgorithmTab.xml` 的 `ROISelecter Name="GeometryType"`（Point Line CircleMes Box、RoiMaxNum 128、FullScreenEnable=False） |
+
+验证：工具工程 Release 0 错误；宿主 Release 0 错误；产物
+`artifacts/Release/SunEyeVision/Module(sp)/x64/ImageGeneration/GeometryCreate/` 含九份声明/图标文件
+（四份 xml 与源包 SHA256 一致）与 `GeometryCreateCs.dll`；`artifacts/calipertest` 143 项 ALL PASS，
+新增 `geometrycreate.*` 25 项（订阅直传/直线角度/状态/归一化换算/条数上限/角度归一/负数与超限拒绝/
+绘制条目解析与截断/未知类型）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页「形状」ROISelecter 绘制、绘制值到端口的回显、节点状态条未实机走查；
+- 位置修正（`FixtureInitPointX`/`FixtureRunPointX`）未迁移，连接即抛 `NotSupportedException`；
+  原生在位置修正生效时会额外输出 `OutputFixture*` 十个字段，本工具未实现（模块抛错在前，不会写出半套值）；
+- 绘制通道缺输入图像尺寸时直接报错（原生此时按 0 缩放、结果退化为零点，本工具按报错优先处理）；
+- `ModuStatus` 由模块按原厂口径写入，但执行引擎在模块返回后仍会按「无异常即 OK」重写该端口（平台级缺口，非本工具特有）。
+
+反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/native/geometrycreate/functions/`
+（`GeometryCreate.dll` 全部 378 个函数，`decompile-index.json` 记录的 SHA256
+`8bc2fa8e8094579068ac8ef642cfccde2c753394bb3aace7c516eba57494168e`）、
+`artifacts/decomp/imagegen/geometrycreate/GeometryCreateCs.decompiled.cs`（原厂托管壳，只做结果查询与
+`SyncSelfRun`，无算法）。

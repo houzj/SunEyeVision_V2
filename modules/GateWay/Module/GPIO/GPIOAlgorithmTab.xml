@@ -1,0 +1,141 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<AlgorithmTabRoot>
+	<IsFullScreen>True</IsFullScreen>
+	<Tabs>
+		<Tab Name="GPIO">
+			<Categorys>
+				<CategoryNoHead Name="Tab_Com Param">
+					<Items>
+						<Boolean Name="ReConnectState">
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>False</CurValue>
+							<DefaultValue>False</DefaultValue>
+							<Description>RunParam_AutoReconnect</Description>
+							<DisplayName>RunParam_AutoReconnect</DisplayName>
+							<Visibility>Beginner</Visibility>
+							<AccessMode>RW</AccessMode>
+						</Boolean>
+					</Items>
+				</CategoryNoHead>
+				<Category Name="Lang_IOParams">
+				    <IsSuppressConciseDisplay>True</IsSuppressConciseDisplay>
+					<Items>
+						<Enumeration Name="OutputType">
+							<Description>RunParam_Output Type</Description>
+							<DisplayName>RunParam_Output Type</DisplayName>
+							<Visibility>Beginner</Visibility>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>1</AlgorithmIndex>
+							<CurValue>2</CurValue>
+							<DefaultValue>2</DefaultValue>
+							<CustomVisible>True</CustomVisible>
+							<SupportChangeEnable>True</SupportChangeEnable>
+							<EnumEntrys>
+								<EnumEntry Name="1">
+									<Description>Output when OK</Description>
+									<DisplayName>Output when OK</DisplayName>
+									<IsImplemented>0x1</IsImplemented>
+									<Value>0x1</Value>
+								</EnumEntry>
+								<EnumEntry Name="2">
+									<Description>Output when NG</Description>
+									<DisplayName>Output when NG</DisplayName>
+									<IsImplemented>0x1</IsImplemented>
+									<Value>0x2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Enumeration Name="OutputPolarity">
+							<Description>Lang_Output_Polarity</Description>
+							<DisplayName>Lang_Output_Polarity</DisplayName>
+							<Visibility>Beginner</Visibility>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>2</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>True</CustomVisible>
+							<SupportChangeEnable>True</SupportChangeEnable>
+							<EnumEntrys>
+								<EnumEntry Name="1">
+									<Description>PNP</Description>
+									<DisplayName>PNP</DisplayName>
+									<IsImplemented>0x1</IsImplemented>
+									<Value>0x1</Value>
+								</EnumEntry>
+								<EnumEntry Name="2">
+									<Description>NPN</Description>
+									<DisplayName>NPN</DisplayName>
+									<IsImplemented>0x1</IsImplemented>
+									<Value>0x2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Integer Name="Duration">
+					    	<AlgorithmIndex>3</AlgorithmIndex>
+							<MinValue>0</MinValue>
+							<MaxValue>30000</MaxValue>
+							<IncValue>1</IncValue>
+							<CurValue>500</CurValue>
+							<DefaultValue>500</DefaultValue>
+							<Description>Duration(ms)</Description>
+							<DisplayName>Duration(ms)</DisplayName>
+							<Visibility>Beginner</Visibility>
+							<AccessMode>RW</AccessMode>
+							<CustomVisible>True</CustomVisible>
+							<SupportChangeEnable>True</SupportChangeEnable>
+						</Integer>
+						<Integer Name="DelayTime">
+							<MinValue>0</MinValue>
+							<MaxValue>30000</MaxValue>
+							<IncValue>1</IncValue>
+							<CurValue>0</CurValue>
+							<DefaultValue>0</DefaultValue>
+							<AlgorithmIndex>4</AlgorithmIndex>
+							<Description>RunParam_Delay Time</Description>
+							<DisplayName>RunParam_Delay Time</DisplayName>
+							<Visibility>Beginner</Visibility>
+							<AccessMode>RW</AccessMode>
+							<CustomVisible>True</CustomVisible>
+							<SupportChangeEnable>True</SupportChangeEnable>
+						</Integer>
+					</Items>
+				</Category>
+				<Category Name="IOInput">
+		            <IsSuppressConciseDisplay>True</IsSuppressConciseDisplay>
+					<Items>
+						<Boolean Name="PollingEnable">
+							<AlgorithmIndex>5</AlgorithmIndex>
+							<CurValue>False</CurValue>
+							<DefaultValue>False</DefaultValue>
+							<Description>RunParam_Polling Enable</Description>
+							<DisplayName>RunParam_Polling Enable</DisplayName>
+							<Visibility>Beginner</Visibility>
+							<AccessMode>RW</AccessMode>
+						</Boolean>
+						<Integer Name="PollTime">
+							<MinValue>0</MinValue>
+							<MaxValue>500</MaxValue>
+							<IncValue>1</IncValue>
+							<CurValue>10</CurValue>
+							<DefaultValue>10</DefaultValue>
+							<AlgorithmIndex>6</AlgorithmIndex>
+							<Description>PollTime</Description>
+							<DisplayName>Lang_PollTime</DisplayName>
+							<Visibility>Beginner</Visibility>
+							<AccessMode>RW</AccessMode>
+							<CustomVisible>True</CustomVisible>
+							<SupportChangeEnable>True</SupportChangeEnable>
+						</Integer>
+					    <IOInputList Name="IOInputs">
+						  <AccessMode>O</AccessMode>
+						  <CustomVisible>True</CustomVisible>
+						  <SupportChangeEnable>True</SupportChangeEnable>
+						  <ItemWidth>606</ItemWidth>
+					      <InputCount>3</InputCount>
+					   </IOInputList>
+					</Items>
+				</Category>
+			</Categorys>
+		</Tab>
+	</Tabs>
+</AlgorithmTabRoot>

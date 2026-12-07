@@ -137,6 +137,16 @@
       <Link>SunEyeVision.GateWay\Lang\%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <!--
+    通信设备包（原厂 Applications\GateWay\Module，77 个纯声明 XML，无原生 DLL）：
+    AddComunicateDevice.GetAllDveice 读「<网关根>\Module\DeviceItemInfo.xml」得到设备类型清单，
+    再按「<网关根>\Module\<设备名>\<设备名>AlgorithmTab.xml / AddressParam.xml」取参数页与地址表。
+    不部署该目录时，通信管理「协议类型」下拉为空。
+    -->
+    <None Include="..\..\modules\GateWay\Module\**\*.xml">
+      <Link>SunEyeVision.GateWay\Module\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="resources\en-us.xaml;resources\zh-tw.xaml;resources\zh-cn.xaml">
       <Link>Resources\%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

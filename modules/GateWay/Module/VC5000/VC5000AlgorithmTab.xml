@@ -1,0 +1,1260 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<AlgorithmTabRoot>
+	<IsFullScreen>True</IsFullScreen>
+	<Tabs>
+		<Tab Name="VC5000">
+			<Categorys>
+				<Category Name="Lang_IOParams">
+					<IsSuppressConciseDisplay>True</IsSuppressConciseDisplay>
+					<Items>
+						<Enumeration Name="OutputType">
+							<Description>RunParam_Output Type</Description>
+							<DisplayName>RunParam_Output Type</DisplayName>
+							<Visibility>Beginner</Visibility>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>6</AlgorithmIndex>
+							<CurValue>2</CurValue>
+							<DefaultValue>2</DefaultValue>
+							<CustomVisible>True</CustomVisible>
+							<SupportChangeEnable>True</SupportChangeEnable>
+							<EnumEntrys>
+								<EnumEntry Name="1">
+									<Description>Output when OK</Description>
+									<DisplayName>Output when OK</DisplayName>
+									<IsImplemented>0x1</IsImplemented>
+									<Value>0x1</Value>
+								</EnumEntry>
+								<EnumEntry Name="2">
+									<Description>Output when NG</Description>
+									<DisplayName>Output when NG</DisplayName>
+									<IsImplemented>0x1</IsImplemented>
+									<Value>0x2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+                        <Enumeration Name="OutputPolarity">
+                            <Description>Lang_Output_Polarity</Description>
+                            <DisplayName>Lang_Output_Polarity</DisplayName>
+                            <Visibility>Beginner</Visibility>
+                            <AccessMode>RW</AccessMode>
+                            <AlgorithmIndex>2</AlgorithmIndex>
+                            <CurValue>1</CurValue>
+                            <DefaultValue>1</DefaultValue>
+                            <CustomVisible>True</CustomVisible>
+                            <SupportChangeEnable>True</SupportChangeEnable>
+                            <EnumEntrys>
+                                <EnumEntry Name="1">
+                                    <Description>PNP</Description>
+                                    <DisplayName>PNP</DisplayName>
+                                    <IsImplemented>0x1</IsImplemented>
+                                    <Value>0x1</Value>
+                                </EnumEntry>
+                                <EnumEntry Name="2">
+                                    <Description>NPN</Description>
+                                    <DisplayName>NPN</DisplayName>
+                                    <IsImplemented>0x1</IsImplemented>
+                                    <Value>0x2</Value>
+                                </EnumEntry>
+                            </EnumEntrys>
+                        </Enumeration>    
+					</Items>
+				</Category>
+				<CategoryNoHead Name="IOOutput">
+					<IsSuppressConciseDisplay>True</IsSuppressConciseDisplay>
+					<Items>
+						<IOOutputList Name="IOOutputs">
+							<AccessMode>O</AccessMode>
+							<CustomVisible>True</CustomVisible>
+							<SupportChangeEnable>True</SupportChangeEnable>
+							<ItemWidth>606</ItemWidth>
+							<Outputs>
+								<IOOutput>
+									<Port>1</Port>
+									<Duration Name="Duration1">
+										<AlgorithmIndex>9</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel1">
+										<AlgorithmIndex>10</AlgorithmIndex>
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+								<IOOutput>
+									<Port>2</Port>
+									<Duration Name="Duration2">
+										<AlgorithmIndex>11</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel2">
+										<AlgorithmIndex>12</AlgorithmIndex>
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+								<IOOutput>
+									<Port>3</Port>
+									<Duration Name="Duration3">
+										<AlgorithmIndex>13</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel3">
+										<AlgorithmIndex>14</AlgorithmIndex>
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+								<IOOutput>
+									<Port>4</Port>
+									<Duration Name="Duration4">
+										<AlgorithmIndex>15</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel4">
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<AlgorithmIndex>16</AlgorithmIndex>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+								<IOOutput>
+									<Port>5</Port>
+									<Duration Name="Duration5">
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<AlgorithmIndex>17</AlgorithmIndex>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel5">
+										<AlgorithmIndex>18</AlgorithmIndex>
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+								<IOOutput>
+									<Port>6</Port>
+									<Duration Name="Duration6">
+										<AlgorithmIndex>19</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel6">
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<AlgorithmIndex>20</AlgorithmIndex>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+								<IOOutput>
+									<Port>7</Port>
+									<Duration Name="Duration7">
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<AlgorithmIndex>21</AlgorithmIndex>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel7">
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<AlgorithmIndex>22</AlgorithmIndex>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+								<IOOutput>
+									<Port>8</Port>
+									<Duration Name="Duration8">
+										<AlgorithmIndex>23</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel8">
+										<AlgorithmIndex>24</AlgorithmIndex>
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+								<IOOutput>
+									<Port>9</Port>
+									<Duration Name="Duration9">
+										<AlgorithmIndex>25</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel9">
+										<AlgorithmIndex>26</AlgorithmIndex>
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+								<IOOutput>
+									<Port>10</Port>
+									<Duration Name="Duration10">
+										<AlgorithmIndex>27</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel10">
+										<AlgorithmIndex>28</AlgorithmIndex>
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+								<IOOutput>
+									<Port>11</Port>
+									<Duration Name="Duration11">
+										<AlgorithmIndex>29</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel11">
+										<AlgorithmIndex>30</AlgorithmIndex>
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+								<IOOutput>
+									<Port>12</Port>
+									<Duration Name="Duration12">
+										<AlgorithmIndex>31</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel12">
+										<AlgorithmIndex>32</AlgorithmIndex>
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+								<IOOutput>
+									<Port>13</Port>
+									<Duration Name="Duration13">
+										<AlgorithmIndex>33</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel13">
+										<AlgorithmIndex>34</AlgorithmIndex>
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+								<IOOutput>
+									<Port>14</Port>
+									<Duration Name="Duration14">
+										<AlgorithmIndex>35</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel14">
+										<AlgorithmIndex>36</AlgorithmIndex>
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+								<IOOutput>
+									<Port>15</Port>
+									<Duration Name="Duration15">
+										<AlgorithmIndex>37</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel15">
+										<AlgorithmIndex>38</AlgorithmIndex>
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+								<IOOutput>
+									<Port>16</Port>
+									<Duration Name="Duration16">
+										<AlgorithmIndex>39</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel16">
+										<AlgorithmIndex>40</AlgorithmIndex>
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+                                <IOOutput>
+									<Port>17</Port>
+									<Duration Name="Duration17">
+										<AlgorithmIndex>39</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel17">
+										<AlgorithmIndex>40</AlgorithmIndex>
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+                                <IOOutput>
+									<Port>18</Port>
+									<Duration Name="Duration18">
+										<AlgorithmIndex>39</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel18">
+										<AlgorithmIndex>40</AlgorithmIndex>
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+                                <IOOutput>
+									<Port>19</Port>
+									<Duration Name="Duration19">
+										<AlgorithmIndex>39</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel19">
+										<AlgorithmIndex>40</AlgorithmIndex>
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+                                <IOOutput>
+									<Port>20</Port>
+									<Duration Name="Duration20">
+										<AlgorithmIndex>39</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>30000</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>500</CurValue>
+										<DefaultValue>500</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</Duration>
+									<ActiveLevel Name="ActiveLevel20">
+										<AlgorithmIndex>40</AlgorithmIndex>
+										<Description>Lang_Active_Level</Description>
+										<DisplayName>Lang_Active_Level</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CurValue>2</CurValue>
+										<DefaultValue>2</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry Name="1">
+												<Description>RunParam_Active High</Description>
+												<DisplayName>RunParam_Active High</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry Name="2">
+												<Description>RunParam_Active Low</Description>
+												<DisplayName>RunParam_Active Low</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ActiveLevel>
+								</IOOutput>
+							</Outputs>
+						</IOOutputList>
+					</Items>
+				</CategoryNoHead>
+				<Category Name="IOInput">
+					<IsSuppressConciseDisplay>True</IsSuppressConciseDisplay>
+					<Items>
+						<Boolean Name="PollingEnable">
+							<AlgorithmIndex>25</AlgorithmIndex>
+							<CurValue>False</CurValue>
+							<DefaultValue>False</DefaultValue>
+							<Description>RunParam_Polling Enable</Description>
+							<DisplayName>RunParam_Polling Enable</DisplayName>
+							<Visibility>Beginner</Visibility>
+							<AccessMode>RW</AccessMode>
+						</Boolean>
+						<Integer Name="PollTime">
+							<MinValue>0</MinValue>
+							<MaxValue>500</MaxValue>
+							<IncValue>1</IncValue>
+							<CurValue>10</CurValue>
+							<DefaultValue>10</DefaultValue>
+							<AlgorithmIndex>26</AlgorithmIndex>
+							<Description>PollTime</Description>
+							<DisplayName>Lang_PollTime</DisplayName>
+							<Visibility>Beginner</Visibility>
+							<AccessMode>RW</AccessMode>
+							<CustomVisible>True</CustomVisible>
+							<SupportChangeEnable>True</SupportChangeEnable>
+						</Integer>
+						<IOInputList Name="IOInputs">
+							<AccessMode>O</AccessMode>
+							<CustomVisible>True</CustomVisible>
+							<SupportChangeEnable>True</SupportChangeEnable>
+							<ItemWidth>606</ItemWidth>
+							<InputCount>8</InputCount>
+						</IOInputList>
+					</Items>
+				</Category>
+				<Category Name="Light Parameters">
+					<IsSuppressConciseDisplay>True</IsSuppressConciseDisplay>
+					<Items>
+						<LightChannelList Name="LightChannelList"  NameSpace="List">
+							<ItemWidth>606</ItemWidth>
+							<Enable>False</Enable>
+							<LightChannels>
+								<LightChannel>
+									<ChannelPort>1</ChannelPort>
+									<ChannelBrightness Name="Channel1Brightness">
+										<IsInitGetValue>True</IsInitGetValue>
+										<AlgorithmIndex>43</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>100</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>0</CurValue>
+										<DefaultValue>0</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</ChannelBrightness>
+									<ChannelStatus Name="Channel1Status">
+										<IsInitGetValue>True</IsInitGetValue>
+										<AlgorithmIndex>44</AlgorithmIndex>
+										<Description>Lang_Light_State</Description>
+										<DisplayName>Lang_Light_State</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CurValue>0</CurValue>
+										<DefaultValue>1</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry>
+												<Description>RunParam_LightStateOnVB</Description>
+												<DisplayName>RunParam_LightStateOnVB</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry>
+												<Description>RunParam_LightStateOffVB</Description>
+												<DisplayName>RunParam_LightStateOffVB</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ChannelStatus>
+								</LightChannel>
+								<LightChannel>
+									<ChannelPort>2</ChannelPort>
+									<ChannelBrightness Name="Channel2Brightness">
+										<IsInitGetValue>True</IsInitGetValue>
+										<AlgorithmIndex>47</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>100</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>0</CurValue>
+										<DefaultValue>0</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</ChannelBrightness>
+									<ChannelStatus Name="Channel2Status">
+										<IsInitGetValue>True</IsInitGetValue>
+										<Description>Lang_Light_State</Description>
+										<DisplayName>Lang_Light_State</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<AlgorithmIndex>48</AlgorithmIndex>
+										<CurValue>0</CurValue>
+										<DefaultValue>1</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry>
+												<Description>RunParam_LightStateOnVB</Description>
+												<DisplayName>RunParam_LightStateOnVB</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry>
+												<Description>RunParam_LightStateOffVB</Description>
+												<DisplayName>RunParam_LightStateOffVB</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ChannelStatus>
+								</LightChannel>
+								<LightChannel>
+									<ChannelPort>3</ChannelPort>
+									<ChannelBrightness Name="Channel3Brightness">
+										<IsInitGetValue>True</IsInitGetValue>
+										<AlgorithmIndex>51</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>100</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>0</CurValue>
+										<DefaultValue>0</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</ChannelBrightness>
+									<ChannelStatus Name="Channel3Status">
+										<IsInitGetValue>True</IsInitGetValue>
+										<Description>Lang_Light_State</Description>
+										<DisplayName>Lang_Light_State</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<AlgorithmIndex>52</AlgorithmIndex>
+										<CurValue>0</CurValue>
+										<DefaultValue>1</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry>
+												<Description>RunParam_LightStateOnVB</Description>
+												<DisplayName>RunParam_LightStateOnVB</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry>
+												<Description>RunParam_LightStateOffVB</Description>
+												<DisplayName>RunParam_LightStateOffVB</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ChannelStatus>
+								</LightChannel>
+								<LightChannel>
+									<ChannelPort>4</ChannelPort>
+									<ChannelBrightness Name="Channel4Brightness">
+										<IsInitGetValue>True</IsInitGetValue>
+										<AlgorithmIndex>55</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>100</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>0</CurValue>
+										<DefaultValue>0</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</ChannelBrightness>
+									<ChannelStatus Name="Channel4Status">
+										<IsInitGetValue>True</IsInitGetValue>
+										<Description>Lang_Light_State</Description>
+										<DisplayName>Lang_Light_State</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<AlgorithmIndex>56</AlgorithmIndex>
+										<CurValue>0</CurValue>
+										<DefaultValue>1</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry>
+												<Description>RunParam_LightStateOnVB</Description>
+												<DisplayName>RunParam_LightStateOnVB</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry>
+												<Description>RunParam_LightStateOffVB</Description>
+												<DisplayName>RunParam_LightStateOffVB</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ChannelStatus>
+								</LightChannel>
+                                <LightChannel>
+									<ChannelPort>5</ChannelPort>
+									<ChannelBrightness Name="Channel5Brightness">
+										<IsInitGetValue>True</IsInitGetValue>
+										<AlgorithmIndex>55</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>100</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>0</CurValue>
+										<DefaultValue>0</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</ChannelBrightness>
+									<ChannelStatus Name="Channel5Status">
+										<IsInitGetValue>True</IsInitGetValue>
+										<Description>Lang_Light_State</Description>
+										<DisplayName>Lang_Light_State</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<AlgorithmIndex>56</AlgorithmIndex>
+										<CurValue>0</CurValue>
+										<DefaultValue>1</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry>
+												<Description>RunParam_LightStateOnVB</Description>
+												<DisplayName>RunParam_LightStateOnVB</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry>
+												<Description>RunParam_LightStateOffVB</Description>
+												<DisplayName>RunParam_LightStateOffVB</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ChannelStatus>
+								</LightChannel>
+                                <LightChannel>
+									<ChannelPort>6</ChannelPort>
+									<ChannelBrightness Name="Channel6Brightness">
+										<IsInitGetValue>True</IsInitGetValue>
+										<AlgorithmIndex>55</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>100</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>0</CurValue>
+										<DefaultValue>0</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</ChannelBrightness>
+									<ChannelStatus Name="Channel6Status">
+										<IsInitGetValue>True</IsInitGetValue>
+										<Description>Lang_Light_State</Description>
+										<DisplayName>Lang_Light_State</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<AlgorithmIndex>56</AlgorithmIndex>
+										<CurValue>0</CurValue>
+										<DefaultValue>1</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry>
+												<Description>RunParam_LightStateOnVB</Description>
+												<DisplayName>RunParam_LightStateOnVB</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry>
+												<Description>RunParam_LightStateOffVB</Description>
+												<DisplayName>RunParam_LightStateOffVB</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ChannelStatus>
+								</LightChannel>
+                                <LightChannel>
+									<ChannelPort>7</ChannelPort>
+									<ChannelBrightness Name="Channel7Brightness">
+										<IsInitGetValue>True</IsInitGetValue>
+										<AlgorithmIndex>55</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>100</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>0</CurValue>
+										<DefaultValue>0</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</ChannelBrightness>
+									<ChannelStatus Name="Channel7Status">
+										<IsInitGetValue>True</IsInitGetValue>
+										<Description>Lang_Light_State</Description>
+										<DisplayName>Lang_Light_State</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<AlgorithmIndex>56</AlgorithmIndex>
+										<CurValue>0</CurValue>
+										<DefaultValue>1</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry>
+												<Description>RunParam_LightStateOnVB</Description>
+												<DisplayName>RunParam_LightStateOnVB</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry>
+												<Description>RunParam_LightStateOffVB</Description>
+												<DisplayName>RunParam_LightStateOffVB</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ChannelStatus>
+								</LightChannel>
+                                <LightChannel>
+									<ChannelPort>8</ChannelPort>
+									<ChannelBrightness Name="Channel8Brightness">
+										<IsInitGetValue>True</IsInitGetValue>
+										<AlgorithmIndex>55</AlgorithmIndex>
+										<MinValue>0</MinValue>
+										<MaxValue>100</MaxValue>
+										<IncValue>1</IncValue>
+										<CurValue>0</CurValue>
+										<DefaultValue>0</DefaultValue>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+									</ChannelBrightness>
+									<ChannelStatus Name="Channel8Status">
+										<IsInitGetValue>True</IsInitGetValue>
+										<Description>Lang_Light_State</Description>
+										<DisplayName>Lang_Light_State</DisplayName>
+										<Visibility>Beginner</Visibility>
+										<AccessMode>RW</AccessMode>
+										<AlgorithmIndex>56</AlgorithmIndex>
+										<CurValue>0</CurValue>
+										<DefaultValue>1</DefaultValue>
+										<CustomVisible>True</CustomVisible>
+										<SupportChangeEnable>True</SupportChangeEnable>
+										<EnumEntrys>
+											<EnumEntry>
+												<Description>RunParam_LightStateOnVB</Description>
+												<DisplayName>RunParam_LightStateOnVB</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x1</Value>
+											</EnumEntry>
+											<EnumEntry>
+												<Description>RunParam_LightStateOffVB</Description>
+												<DisplayName>RunParam_LightStateOffVB</DisplayName>
+												<IsImplemented>0x1</IsImplemented>
+												<Value>0x2</Value>
+											</EnumEntry>
+										</EnumEntrys>
+									</ChannelStatus>
+								</LightChannel>
+							</LightChannels>
+						</LightChannelList>
+					</Items>
+				</Category>
+			</Categorys>
+		</Tab>
+	</Tabs>
+</AlgorithmTabRoot>

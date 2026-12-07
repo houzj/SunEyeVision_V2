@@ -36,6 +36,19 @@ GS-1：窗口打不开的三层原因、脚本执行被绕过、编译产物被�
 - 变量存在时的脚本写入成功路径：需要同时含工具模块与变量表的方案。现有样本 `linefind-fresh` 有模块无变量、`gvdual2.Sev` 有变量无模块（后者被执行前的「等待添加模块」挡住），需造一个两者兼备的方案或先修变量对话框的默认行与变量表不一致问题。
 - 方案内嵌的 VM 时代脚本（`using VM.GlobalScript`）在命名中立化后必然编译失败，点运行会提示「预编译失败」并不执行方案（与原厂一致：脚本是运行链一部分）；旧方案需按新程序集名改写脚本。
 
+## 2026-12-07 通信线 CM-1 第一批（本对话，提交 `0266c3315` / `a65f2883c`）
+
+按优先级进入 P3 通信，先把入口打通到「模块正确建在服务端」：
+
+| 项 | 结论 | 验证 |
+|---|---|---|
+| 全局模块固定 ID | 原来按 13000 起顺序分配，通信会撞变量号。证据：原厂 `PlatformSdkFunction.cs:25-31` 的 `uGlobalCommModuleID=11000`、`uGlobalScriptModuleID=13000`；`LightSet` 按 14000 取控制器。改为按模块名固定：通信 11000 / 变量 13000 / 控制器 14000（相机 12000 千位推定，待补证），未登记名从 15000 起 | 服务端「对象图登记模块 id=11000 name=CommManagerModule type=3」 |
+| 通信包路径 | `ModulePathGenerate.txt` 里通信/相机写 `Modules\Global\...`，部署实际 `Module(sp)\x64\Global\...` → 取不到包声明，被当流程建（id=10001 type=1） | 修正后按全局模块 type=3 建，端口/默认参数可读 |
+| 不再加载不存在的 Cs DLL | `CommSet` 与 CalibGuide 的 `Assembly.LoadFile(CommManagerModuleCs.dll)` 必抛 FileNotFound（实现已迁进 XmlParser，包内只有声明 XML）→ 改 `EnsureGlobalModule` | 入口不再报装配加载失败 |
+
+阻塞（需原厂原生取证）：
+- 通信对话框初始化读 `GetProxyInitPort` 报 E0000001。该参数由原厂**原生** `CommManagerModule.dll` 在 GetParam 时算出（托管 `CommManagerModuleCs` 里没有），我们的迁移实现未提供，服务端参数表无此项。按「原厂证据先行」不能编造端口值，需先反编译原生 GetParam 分支补证；本轮只补了失败日志定位（客户端写拒/服务端读失败均记录模块与参数名）。
+
 ## 当前有效批次（2026-12-07 两进程接入收口，本对话执行）
 
 架构决策 `d0a0452d8`：走完整两进程（路线 C，单进程直调退役）。当前按「按类批量接 + 自动回归」推进，不再逐个现象修。

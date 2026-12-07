@@ -1,0 +1,232 @@
+using System;
+using System.Diagnostics;
+using System.Globalization;
+using SunEyeVision.Core;
+
+namespace SunEyeVision.Tool.L2LMeasure;
+
+/// <summary>
+/// 线线测量模块（原厂 Measurement/IMVSL2LMeasureModu）。
+///
+/// 端口与参数声明沿用原厂包（IMVSL2LMeasureModu.xml / ...Algorithm.xml / ...AlgorithmTab.xml / ...Display.xml）。
+/// 执行链：两条输入直线（起点/终点）→ 交点、夹角、绝对距离、5 个角度标识点 → 4 组判据写 ModuStatus。
+/// 参数键与原生模块一致（ChooseCoordinate / SourceSelect / OutputAngleRange /
+/// InterXLimit* / InterYLimit* / AngleLimit* / DistLimit*）。
+/// 来源选择（原厂 `0x180019190` Process 按 `this+0x1e8` 分派，`0x180022ad0` SetParam 只接受 0/1）：
+/// 0=RunParam_Subscribe（订阅两条线，本工具已实现）、1=RunParam_Draw（直线卡尺 1/2，需卡尺查找与拟合链，
+/// 尚未迁移）。Algorithm.xml 与 AlgorithmTab 的默认值都是 1，因此默认配置直接报 NotSupportedException。
+/// 物理坐标系（ChooseCoordinate=SpecCor 或已连接 CalibMatrix）需要标定链：
+/// 原生 `0x180015850` 读到 9 个标定矩阵元素后置 this[0x174]=1，`0x180016b20` 对点做 CalibTrans，本工具直接报错。
+/// ModuStatus 由本模块按判据写入（原厂 `0x1800167e0`），不交给执行引擎覆盖。
+/// </summary>
+public class L2LMeasureModule : SevModule
+{
+	/// <summary>来源选择：订阅（原厂 RunParam_Subscribe）。</summary>
+	private const int SourceSubscribe = 0;
+
+	/// <summary>来源选择：绘制（原厂 RunParam_Draw，直线卡尺 1/2）。</summary>
+	private const int SourceDraw = 1;
+
+	// 原厂模块契约：构造只接收 proInfo 单参（CreateModuleToolRe 用 new object[1]{proInfo} 反射创建）。
+	public L2LMeasureModule(object param)
+		: base(param, "IMVSL2LMeasureModu")
+	{
+	}
+
+	public override void ExecuteModule()
+	{
+		EnsureCalibMatrixUnsupported();
+		EnsureSubscribeSource();
+
+		L2LMeasureLine line1 = ReadLine("Input Line 1", "Line1StartPoint", "Line1EndPoint", "Line1");
+		L2LMeasureLine line2 = ReadLine("Input Line 2", "Line2StartPoint", "Line2EndPoint", "Line2");
+		L2LMeasureOptions options = new L2LMeasureOptions
+		{
+			ChooseCoordinate = ParseEnum("ChooseCoordinate"),
+			OutputAngleRange = ParseEnum("OutputAngleRange"),
+			InterXLimitEnable = ParseBool("InterXLimitEnable"),
+			InterXLimitLow = ParseFloat("InterXLimitLow"),
+			InterXLimitHigh = ParseFloat("InterXLimitHigh"),
+			InterYLimitEnable = ParseBool("InterYLimitEnable"),
+			InterYLimitLow = ParseFloat("InterYLimitLow"),
+			InterYLimitHigh = ParseFloat("InterYLimitHigh"),
+			AngleLimitEnable = ParseBool("AngleLimitEnable"),
+			AngleLimitLow = ParseFloat("AngleLimitLow"),
+			AngleLimitHigh = ParseFloat("AngleLimitHigh"),
+			DistLimitEnable = ParseBool("DistLimitEnable"),
+			DistLimitLow = ParseFloat("DistLimitLow"),
+			DistLimitHigh = ParseFloat("DistLimitHigh")
+		};
+
+		long started = Stopwatch.GetTimestamp();
+		L2LMeasureOutcome outcome = L2LMeasureAlgorithm.Run(line1, line2, options);
+		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+
+		PublishResult(line1, line2, outcome, runTime);
+	}
+
+	/// <summary>
+	/// 原厂在 CalibMatrix 存在时（`0x180015850` 读到 9 个元素后置 this[0x174]=1，`0x180016b20` 对点做 CalibTrans）
+	/// 会输出物理坐标；本工具未迁移标定链，已连接即报错，不静默按图像坐标计算。
+	/// </summary>
+	private void EnsureCalibMatrixUnsupported()
+	{
+		object calib = Inputs["CalibMatrix"]?.GetValue(ExecuteCount, 0);
+		if (calib != null)
+		{
+			throw new NotSupportedException("线线测量 CalibMatrix（物理坐标系标定矩阵）尚未迁移，连接该输入即报错");
+		}
+	}
+
+	/// <summary>
+	/// 原厂 `0x180019190` 在来源选择非 0 时走 FindProcess（直线卡尺 1/2 找线并拟合，`LineChoose` 决定用哪条线），
+	/// 该链依赖卡尺查找与拟合能力，本工具未迁移。
+	/// </summary>
+	private void EnsureSubscribeSource()
+	{
+		int sourceSelect = ParseEnum("SourceSelect");
+		if (sourceSelect == SourceSubscribe)
+		{
+			return;
+		}
+		if (sourceSelect == SourceDraw)
+		{
+			throw new NotSupportedException(
+				"线线测量来源选择=绘制（直线卡尺 1/2）需要卡尺查找与拟合链，尚未迁移；请把来源选择改为订阅并连接两条输入直线");
+		}
+		throw new NotSupportedException($"线线测量来源选择取值 {sourceSelect} 不受支持（0=订阅、1=绘制）");
+	}
+
+	/// <summary>
+	/// 读一条线段：原厂 `0x180015ab0` 对每条线读 4 个坐标，四个齐备才置在位标志（+0x94 / +0x98）；
+	/// `0x180019190` 两条线在位标志任一为 0 时返回 0xE0000309，不做单线降级。
+	/// </summary>
+	private L2LMeasureLine ReadLine(string groupName, string startPointName, string endPointName, string displayName)
+	{
+		SevIO group = Inputs[groupName] ?? throw new InvalidOperationException(
+			$"线线测量缺少输入端口 {groupName}（检查 IMVSL2LMeasureModu.xml 声明）");
+		return new L2LMeasureLine
+		{
+			StartX = ReadLeaf(group, startPointName, displayName + "PointStartX"),
+			StartY = ReadLeaf(group, startPointName, displayName + "PointStartY"),
+			EndX = ReadLeaf(group, endPointName, displayName + "PointEndX"),
+			EndY = ReadLeaf(group, endPointName, displayName + "PointEndY")
+		};
+	}
+
+	private double ReadLeaf(SevIO group, string pointName, string leafName)
+	{
+		SevIO point = group.Children[pointName] ?? throw new InvalidOperationException(
+			$"线线测量缺少输入端口 {group.Name}/{pointName}（检查 IMVSL2LMeasureModu.xml 声明）");
+		object value = point.Children[leafName]?.GetValue(ExecuteCount, 0);
+		if (value == null)
+		{
+			throw new InvalidOperationException(
+				$"线线测量输入 {leafName} 本次执行无值（订阅方式下两条直线的四个坐标必填；原厂缺线返回 0xE0000309）");
+		}
+		return Convert.ToDouble(value, CultureInfo.InvariantCulture);
+	}
+
+	/// <summary>
+	/// 回填输出（原厂 0x180016b20 的写入顺序：ModuStatus → 直线 1 起点/终点 → InputLine1Angle →
+	/// 直线 2 起点/终点 → InputLine2Angle → 交点 → L2LAngle → L2LAbsDist → 5 个角度标识点）。
+	/// 角度标识点在退化输入下原厂不写（提前返回），本工具同样整组跳过。
+	/// MeasureCalibMatrix 只在物理坐标系下写，本工具该模式未迁移。
+	/// </summary>
+	private void PublishResult(L2LMeasureLine line1, L2LMeasureLine line2, L2LMeasureOutcome outcome, double runTime)
+	{
+		PublishOutputValue(RequireOutput("ModuRunTime"), new object[] { (float)runTime });
+		PublishOutputValue(RequireOutput("ModuStatus"), new object[] { outcome.Status });
+
+		SevIO measureLine1 = RequireOutput("MeasureLine1");
+		SevIO line1Start = measureLine1.Children["MeasureLine1StartPoint"];
+		PublishOutputValue(line1Start.Children["InputLine1StartPointX"], new object[] { (float)line1.StartX });
+		PublishOutputValue(line1Start.Children["InputLine1StartPointY"], new object[] { (float)line1.StartY });
+		SevIO line1End = measureLine1.Children["MeasureLine1EndPoint"];
+		PublishOutputValue(line1End.Children["InputLine1EndPointX"], new object[] { (float)line1.EndX });
+		PublishOutputValue(line1End.Children["InputLine1EndPointY"], new object[] { (float)line1.EndY });
+		PublishOutputValue(RequireOutput("InputLine1Angle"), new object[] { outcome.Line1Angle });
+
+		SevIO measureLine2 = RequireOutput("MeasureLine2");
+		SevIO line2Start = measureLine2.Children["MeasureLine2StartPoint"];
+		PublishOutputValue(line2Start.Children["InputLine2StartPointX"], new object[] { (float)line2.StartX });
+		PublishOutputValue(line2Start.Children["InputLine2StartPointY"], new object[] { (float)line2.StartY });
+		SevIO line2End = measureLine2.Children["MeasureLine2EndPoint"];
+		PublishOutputValue(line2End.Children["InputLine2EndPointX"], new object[] { (float)line2.EndX });
+		PublishOutputValue(line2End.Children["InputLine2EndPointY"], new object[] { (float)line2.EndY });
+		PublishOutputValue(RequireOutput("InputLine2Angle"), new object[] { outcome.Line2Angle });
+
+		SevIO intersection = RequireOutput("Intersection");
+		PublishOutputValue(intersection.Children["L2LPointInterX"], new object[] { outcome.InterX });
+		PublishOutputValue(intersection.Children["L2LPointInterY"], new object[] { outcome.InterY });
+
+		PublishOutputValue(RequireOutput("L2LAngle"), new object[] { outcome.Angle });
+		PublishOutputValue(RequireOutput("L2LAbsDist"), new object[] { outcome.AbsDist });
+
+		if (!outcome.HasAnglePoints)
+		{
+			return;
+		}
+		for (int i = 0; i < outcome.AnglePoints.Length; i++)
+		{
+			string portName = "ShowAnglePoint" + (i + 1);
+			SevIO point = RequireOutput(portName);
+			PublishOutputValue(point.Children[portName + "X"], new object[] { outcome.AnglePoints[i].X });
+			PublishOutputValue(point.Children[portName + "Y"], new object[] { outcome.AnglePoints[i].Y });
+		}
+	}
+
+	private SevIO RequireOutput(string portName)
+	{
+		return Outputs[portName] ?? throw new InvalidOperationException(
+			$"线线测量缺少输出端口 {portName}（检查 IMVSL2LMeasureModu.xml 声明）");
+	}
+
+	private bool ParseBool(string key)
+	{
+		string text = Params[key];
+		if (string.IsNullOrWhiteSpace(text))
+		{
+			throw new InvalidOperationException($"线线测量缺少参数 {key}（检查 IMVSL2LMeasureModuAlgorithm.xml 声明）");
+		}
+		return bool.Parse(text);
+	}
+
+	private float ParseFloat(string key)
+	{
+		string text = Params[key];
+		if (string.IsNullOrWhiteSpace(text))
+		{
+			throw new InvalidOperationException($"线线测量缺少参数 {key}（检查 IMVSL2LMeasureModuAlgorithm.xml 声明）");
+		}
+		if (!float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float value))
+		{
+			throw new InvalidOperationException($"线线测量参数 {key} 取值无法解析：{text}");
+		}
+		return value;
+	}
+
+	/// <summary>
+	/// 读枚举参数：参数页把 ChooseCoordinate/OutputAngleRange/SourceSelect 写成 <c>0x1</c> 形态
+	/// （AlgorithmTab 的 EnumEntry Value 与 Algorithm.xml 的 DefaultValue 都是 <c>0x1</c>），
+	/// 带 <c>0x</c> 前缀按十六进制解析。
+	/// </summary>
+	private int ParseEnum(string key)
+	{
+		string text = Params[key];
+		if (string.IsNullOrWhiteSpace(text))
+		{
+			throw new InvalidOperationException($"线线测量缺少参数 {key}（检查 IMVSL2LMeasureModuAlgorithm.xml 声明）");
+		}
+		string trimmed = text.Trim();
+		int value;
+		bool parsed = trimmed.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+			? int.TryParse(trimmed.Substring(2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out value)
+			: int.TryParse(trimmed, NumberStyles.Integer, CultureInfo.InvariantCulture, out value);
+		if (!parsed)
+		{
+			throw new InvalidOperationException($"线线测量参数 {key} 取值无法解析：{text}");
+		}
+		return value;
+	}
+}

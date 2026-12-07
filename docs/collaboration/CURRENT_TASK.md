@@ -1021,3 +1021,60 @@ MidX/Angle/Dist 判据的越界与边界、物理坐标系与非法枚举拒绝�
 反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/p2l/main/`（`IMVSP2LMeasureModu.dll`
 全量 395 份伪代码）、`artifacts/decomp/p2l/cpp/all/`（`MVDP2LMeasureCpp.dll` 88 份）、
 `artifacts/decomp/p2l/cs/IMVSP2LMeasureModuCs.decompiled.cs`。
+
+## 线线测量工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Measurement/IMVSL2LMeasureModu` 按同族链路迁移：工具工程 `tools/SunEyeVision.Tool.L2LMeasure/`
+（`AssemblyName=IMVSL2LMeasureModuCs`），声明包复制到 `modules/Measurement/IMVSL2LMeasureModu/`
+（9 份文件与原厂逐份 SHA256 一致）。输入为两条直线（各起点/终点），输出交点、两条线角度、夹角、
+绝对距离与 5 个角度标识点，4 组判据写 `ModuStatus`。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 5 份 xml + `ToolItemInfo.xml` + 3 张 png 与原厂同目录逐份哈希一致 | `IMVSL2LMeasureModu.xml` `F72FAAAA2AB9`、`…Algorithm.xml` `11739A3240B6`、`…AlgorithmTab.xml` `9594D5CA9BD2`、`…Cs.xml` `081AC1A3AF79`、`…Display.xml` `8EE8D8FA10CC`、`ToolItemInfo.xml` `E048EF1BC527`、3 张 png `5DEAB6D7EC3D`/`7FBCDA36A259`/`3C09C5761A50` |
+| 端口结构 | 输入：`InputImage`(IMAGE)、`Input Line 1`/`Input Line 2`(LINE，各含起点/终点 POINT 与 4 个 float)、`Position Correction Info`(FIXTURE)、`CalibMatrix`(float 数组)。输出：`ModuRunTime`/`ModuStatus`、`MeasureLine1`/`MeasureLine2`(LINE)、`InputLine1Angle`/`InputLine2Angle`、`Intersection`(POINT `L2LPointInterX/Y`)、`L2LAngle`、`L2LAbsDist`、`ShowAnglePoint1–5`、`DetectCaliperBox1/2`(ROIBOX 数组)、两个 `Visible=false` 的 FIXTURE/标定输出 | `IMVSL2LMeasureModu.xml:29-230` |
+| 主链顺序 | `GetProcessCalibMatrixInput` → 按 `this+0x1e8` 分派（0=订阅 `GetProcessInput`、非 0=`FindProcess`）→ `ProcessAlg` → `LimitJudge` → `ProcessOutput` → `OutputExtra`（按 TransmitInfo 声明逐类型透传，本包该段为空） | `IMVSL2LMeasureModu.dll`（SHA256 `595045EBA2258018…`）`0x180019190` Process、`0x1800261a0` OutputExtra |
+| 来源选择 | `SourceSelect` 只接受 0/1：0=`RunParam_Subscribe`（订阅两条线）、1=`RunParam_Draw`（直线卡尺 1/2）；声明默认值 1；选 1 时参数页隐藏两条线输入、显示 ROI 区域与线型选择 | `0x180022ad0` SetParam（`local_100==0\|\|==1` 才落 `this+0x1e8`，否则 `-0x1fffffff`）；`IMVSL2LMeasureModuAlgorithm.xml:8-10,147-150`；`…AlgorithmTab.xml:11-59` |
+| 输入读取 | 先读输入图像（失败记 `GetInputImage`），再依次读 `Line1PointStartX/Y`、`Line1PointEndX/Y`、`Line2PointStartX/Y`、`Line2PointEndX/Y`；四条齐备才置在位标志（线 1 `+0x94`、线 2 `+0x98`）；两条线任一不在位时 `Process` 返回 `0xE0000309`，不做单线降级 | `0x180015ab0` GetProcessInput；`0x180019190`（`local_34`/`local_30` 判断与 `-0x1ffffcf7`） |
+| 标定输入 | 默认 `this[0x174]=0`；`CalibMatrix` 存在且非空时读 9 个 float 到 `this+0x150` 并置 `this[0x174]=1`，同时取标定基本参数 | `0x180015850` GetProcessCalibMatrixInput |
+| 算法执行 | 用线 1 起点/终点建线段实例、写入后建线 2 并写入；输出结构 `+4` 写返回码、`+8` 写耗时(ms)、`+0` 写成功标志（1/0） | `0x1800161c0` ProcessAlg |
+| 算法壳与内核 | 算法壳 `MVDL2LMeasureCpp.dll`（SHA256 `ECBDB6B6CB9EDBD2…`）取两条线起点/终点/角度共 10 个浮点，调 `MVD_Algorithm_Process(handle,0x193,&in,&out)`；结果对象 `+8` 交点 X、`+0xc` 交点 Y、`+0x10` 夹角、`+0x14` 垂直距、`+0x18` 绝对距 | `FUN_180001d90`（`L2LMeasureCpp.h` 的 GetInterPoint/GetAngle/GetVerticalDist/GetVerticalAbsDist） |
+| 角度范围 | `GetNormalizeAngleType()==0` 时对夹角 `fmod(180)`：`<-90` 加 180、`>=90` 减 180；`OutputAngleRange==1` 映射为该参数 1（-180..180），否则 0（-90..90） | `FUN_180001d90:107-120`；`0x180022ad0:1328-1385`；托管枚举 `…Cs.decompiled.cs:261-273` |
+| 判据顺序与容差 | InterX→InterY→Angle→AbsDist；块基址 `+0x14`/`+0x20`/`+0x2c`/`+0x38`，每块 12 字节 `{enable, low, high}`；每项「使能 && (值 < Low-1.1920929e-07 \|\| High+1.1920929e-07 < 值)」即 NG，逐项与进状态 | `0x1800167e0` LimitJudge；`FUN_18000fe70`；`0x180022ad0` 的 `InterXLimitEnable`→`+0x14`、`InterYLimitEnable`→`+0x20`、`AngleLimitEnable`→`+0x2c`、`DistLimitEnable`→`+0x38` |
+| 输出字段与顺序 | `ModuStatus` 先写（NG 时就此返回，不再写后续项）→ 直线 1 起点/终点 → `InputLine1Angle` → 直线 2 起点/终点 → `InputLine2Angle` → `L2LPointInterX/Y` → `L2LAngle` → `L2LAbsDist` → `ShowAnglePoint1–5` | `0x180016b20` ProcessOutput；耗时走 `VM_M_SetModuleRuntimeInfo` 而非端口 |
+| 角度标识点选点 | 两线角度用 `atan2(yEnd-yStart, xEnd-xStart)*57.29578` 现算；交点 X 落在该线 X 区间内且距终点 ≥100px 时取「交点 + 沿角度 1px」，<100px 取「终点 + 沿角度 100px」，区间外按离哪个端点更近取「终点+100px」或「交点/终点」；点 3 恒为交点 | `0x180016b20:486-651`（含四个提前返回：夹角≈0 且交点≈原点、四个坐标两两相同、夹角差≈0、夹角差≈180） |
+| 参数值域 | 交点 X/Y [-99999,99999]、角度 [-180,180]、距离 [0,99999]；`ImageCor=1`/`SpecCor=2`；`RangeSegment=0`/`RangeLinear=1` | `…Cs.decompiled.cs:96-107,261-273,661-676,706-721,751-811` |
+| 量的定义 | 夹角为两线相交的（锐）角，从直线 1 到直线 2 顺时针为正、逆时针为负；绝对距离为两条线起点和终点（共 4 点）到对线垂直距离的平均值；模块状态 0=NG、1=OK | 帮助页 `Applications/Help/CH/GUID-B65A34E9-AFE3-404F-8CAF-189DD94871B5.html` |
+
+验证：工具工程 Release 0 错误（仅 1 条框架遗留 `SYSLIB0037` 警告）；宿主 `host/SunEyeVision/SunEyeVision.csproj`
+Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Measurement/IMVSL2LMeasureModu/`
+含 9 份声明/图标文件（哈希与源包一致）与 `IMVSL2LMeasureModuCs.dll`（SHA256 `41C6B00404E3A132…`，
+与构建输出逐字节一致）；`artifacts/calipertest` ALL PASS，新增 `l2lmeasure.*` 36 项
+（交点/两线角度/线性与分段夹角、绝对距离、5 个角度标识点的真实端点与延伸点、两种提前返回抑制、
+分段与线性归一化边界、4 组判据越界与边界、平行与退化直线、物理坐标系与非法枚举拒绝）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页来源选择（订阅/绘制）切换、线输入方式、ROI 区域、
+  5 个角度标识点与卡尺框绘制、`ModuStatus` 状态条未实机走查；
+- **绘制方式未迁移**：`SourceSelect=1` 需要直线卡尺 1/2 查找与拟合链（`FindProcess`、`LineChoose`），
+  本工具抛 `NotSupportedException`；而声明默认值就是 1，默认配置直接运行会报错，需手工改为订阅；
+- **物理坐标系未迁移**：`ChooseCoordinate=SpecCor` 或已连接 `CalibMatrix` 时直接抛 `NotSupportedException`，
+  `MeasureCalibMatrix` 在当前实现下恒为空；输入侧的 `Position Correction Info`（FIXTURE）原厂 `Process`
+  主链未读取（仅声明），本工具也未实现位置修正；
+- 交点、夹角、绝对距离**未取得 `MVD_Algorithm.dll` 算法 `0x193` 逐行证据**（52MB 镜像导入超时）：
+  按「两无限长直线解析交点、`atan2` 差的顺时针有号夹角 + fmod(180) 归一、四端点对线垂距平均」实现，
+  **不声称与原生逐位一致**；两线严格平行（分母为 0）时抛 `InvalidOperationException`，原生内核在平行输入下
+  的返回值未取证；
+- 角度标识点伪码已全解，但原厂**帮助页口径与实现不一致**（文档称点 1/点 2 为直线 1 起点/终点，实现按交点
+  所在区间选取端点或沿角度延伸点），本工具按反编译代码实现并在类注释中标注该差异；
+- `ModuStatus` 由模块按判据写入，但执行引擎在模块返回后仍会按「无异常即 OK」重写该端口（平台级缺口，非本工具特有）。
+
+反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/l2l/main/funcs/`（主链 5 段）、
+`artifacts/decomp/l2l/main/all/`（`IMVSL2LMeasureModu.dll` 689 份）、`artifacts/decomp/l2l/cpp/all/`
+（`MVDL2LMeasureCpp.dll`）、`artifacts/decomp/l2l/setparam/`、`artifacts/decomp/l2l/outextra/`、
+`artifacts/decomp/l2l/cs/IMVSL2LMeasureModuCs.decompiled.cs`。
+
+并行状态提示：本批开工时本工作区 `SunEyeVision.slnx` 已被并发写坏（正文夹入 `oject Path=…`、
+`d:/MyWork/…/controls$0` 等碎片，已不是合法 XML），非本线改动，本线未触碰该共享文件；
+因此宿主验证改用 `host/SunEyeVision/SunEyeVision.csproj` 而非解决方案构建。另：`gateway/SunEyeVision.GateWay.Server`
+新增的 `System.IO.Ports` 包引用在 `--no-restore` 下会报 CS1069，需先还原；与本批无关。

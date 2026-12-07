@@ -1,0 +1,482 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSL2LMeasureModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSL2LMeasureModuCs.IMVSL2LMeasureModuTool">
+            \addtogroup 线线测量
+            @{
+            <summary>
+            @~chinese 线线测量工具 @~english L2L Measurement Tool
+            </summary>
+        </member>
+        <member name="M:IMVSL2LMeasureModuCs.IMVSL2LMeasureModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.IMVSL2LMeasureModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.IMVSL2LMeasureModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.IMVSL2LMeasureModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSL2LMeasureModuCs.IMVSL2LMeasureModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSL2LMeasureModuCs.L2LMeasureParam">
+            \addtogroup 线线测量
+            @{
+            <summary>
+            @~chinese 线线测量参数 @~english L2L Measurement Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSL2LMeasureModuCs.L2LMeasureParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSL2LMeasureModuCs.L2LMeasureParam.InputLine1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSL2LMeasureModuCs.L2LMeasureParam.InputLine2”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSL2LMeasureModuCs.L2LMeasureParam.CalibMatrix”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.ChooseCoordinate">
+            <summary>
+            @~chinese 坐标系选择 @~english Choose Coordinate
+            </summary>
+        </member>
+        <member name="T:IMVSL2LMeasureModuCs.L2LMeasureParam.ChooseCoordinateEnum">
+            <summary>
+            @~chinese 坐标系选择 @~english Choose Coordinate
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.ChooseCoordinateEnum.ImageCor">
+            <summary>
+            @~chinese 图像坐标系 @~english Image Coordinate
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.ChooseCoordinateEnum.SpecCor">
+            <summary>
+            @~chinese 特定坐标系 @~english Special Coordinate
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.FindMode1">
+            <summary>
+            @~chinese 边缘类型1 @~english Edge Type1
+            </summary>
+        </member>
+        <member name="T:IMVSL2LMeasureModuCs.L2LMeasureParam.FindMode1Enum">
+            <summary>
+            @~chinese 边缘类型1 @~english Edge Type1
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.FindMode1Enum.Best">
+            <summary>
+            @~chinese 最强 @~english Strongest Edge
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.FindMode1Enum.First">
+            <summary>
+            @~chinese 第一条 @~english First Edge
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.FindMode1Enum.Last">
+            <summary>
+            @~chinese 最后一条 @~english Last Edge
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.FindMode1Enum.Mid">
+            <summary>
+            @~chinese 接近中线 @~english Close To Mid
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.EdgePolarity1">
+            <summary>
+            @~chinese 边缘极性1 @~english Edge Polarity1
+            </summary>
+        </member>
+        <member name="T:IMVSL2LMeasureModuCs.L2LMeasureParam.EdgePolarity1Enum">
+            <summary>
+            @~chinese 边缘极性1 @~english Edge Polarity1
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.EdgePolarity1Enum.BlackToWhite">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.EdgePolarity1Enum.WhiteToBlack">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.EdgePolarity1Enum.Both">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.EdgeThreshold1">
+            <summary>
+            @~chinese 边缘阈值1，范围：[1,255] @~english Contrast Threshold1, Range:[1,255]
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.KernelSize1">
+            <summary>
+            @~chinese 滤波尺寸1，范围：[1,50] @~english Filter Size1, Range:[1,50]
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.RejectNum1">
+            <summary>
+            @~chinese 剔除点数1，范围：[0,998] @~english Reject Number1, Range:[0,998]
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.RejectDist1">
+            <summary>
+            @~chinese 剔除距离1，范围：[1,1000] @~english Distance to remove1, Range:[1,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.InitType1">
+            <summary>
+            @~chinese 初始拟合1 @~english Initial Fit1
+            </summary>
+        </member>
+        <member name="T:IMVSL2LMeasureModuCs.L2LMeasureParam.InitType1Enum">
+            <summary>
+            @~chinese 初始拟合1 @~english Initial Fit1
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.InitType1Enum.ALS">
+            <summary>
+            @~chinese 全局 @~english Global
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.InitType1Enum.LLS">
+            <summary>
+            @~chinese 局部 @~english Local
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.FitFun1">
+            <summary>
+            @~chinese 拟合方式1 @~english Fit Mode1
+            </summary>
+        </member>
+        <member name="T:IMVSL2LMeasureModuCs.L2LMeasureParam.FitFun1Enum">
+            <summary>
+            @~chinese 拟合方式1 @~english Fit Mode1
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.FitFun1Enum.LS">
+            <summary>
+            @~chinese 最小二乘 @~english Least Squares
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.FitFun1Enum.Huber">
+            <summary>
+            @~chinese huber @~english huber
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.FitFun1Enum.Tukey">
+            <summary>
+            @~chinese tukey @~english tukey
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.FindMode2">
+            <summary>
+            @~chinese 边缘类型2 @~english Edge Type2
+            </summary>
+        </member>
+        <member name="T:IMVSL2LMeasureModuCs.L2LMeasureParam.FindMode2Enum">
+            <summary>
+            @~chinese 边缘类型2 @~english Edge Type2
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.FindMode2Enum.Best">
+            <summary>
+            @~chinese 最强 @~english Strongest Edge
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.FindMode2Enum.First">
+            <summary>
+            @~chinese 第一条 @~english First Edge
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.FindMode2Enum.Last">
+            <summary>
+            @~chinese 最后一条 @~english Last Edge
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.FindMode2Enum.Mid">
+            <summary>
+            @~chinese 接近中线 @~english Close To Mid
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.EdgePolarity2">
+            <summary>
+            @~chinese 边缘极性2 @~english Edge Polarity2
+            </summary>
+        </member>
+        <member name="T:IMVSL2LMeasureModuCs.L2LMeasureParam.EdgePolarity2Enum">
+            <summary>
+            @~chinese 边缘极性2 @~english Edge Polarity2
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.EdgePolarity2Enum.BlackToWhite">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.EdgePolarity2Enum.WhiteToBlack">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.EdgePolarity2Enum.Both">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.EdgeThreshold2">
+            <summary>
+            @~chinese 边缘阈值2，范围：[1,255] @~english Contrast Threshold2, Range:[1,255]
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.KernelSize2">
+            <summary>
+            @~chinese 滤波尺寸2，范围：[1,50] @~english Filter Size2, Range:[1,50]
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.RejectNum2">
+            <summary>
+            @~chinese 剔除点数2，范围：[0,998] @~english Reject Number2, Range:[0,998]
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.RejectDist2">
+            <summary>
+            @~chinese 剔除距离2，范围：[1,1000] @~english Distance to remove2, Range:[1,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.InitType2">
+            <summary>
+            @~chinese 初始拟合2 @~english Initial Fit2
+            </summary>
+        </member>
+        <member name="T:IMVSL2LMeasureModuCs.L2LMeasureParam.InitType2Enum">
+            <summary>
+            @~chinese 初始拟合2 @~english Initial Fit2
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.InitType2Enum.ALS">
+            <summary>
+            @~chinese 全局 @~english Global
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.InitType2Enum.LLS">
+            <summary>
+            @~chinese 局部 @~english Local
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.FitFun2">
+            <summary>
+            @~chinese 拟合方式2 @~english Fit Mode2
+            </summary>
+        </member>
+        <member name="T:IMVSL2LMeasureModuCs.L2LMeasureParam.FitFun2Enum">
+            <summary>
+            @~chinese 拟合方式2 @~english Fit Mode2
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.FitFun2Enum.LS">
+            <summary>
+            @~chinese 最小二乘 @~english Least Squares
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.FitFun2Enum.Huber">
+            <summary>
+            @~chinese huber @~english huber
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.FitFun2Enum.Tukey">
+            <summary>
+            @~chinese tukey @~english tukey
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.OutputAngleRange">
+            <summary>
+            @~chinese 输出角度范围 @~english Output Angle Range
+            </summary>
+        </member>
+        <member name="T:IMVSL2LMeasureModuCs.L2LMeasureParam.OutputAngleRangeEnum">
+            <summary>
+            @~chinese 输出角度范围 @~english Output Angle Range
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.OutputAngleRangeEnum.RangeSegment">
+            <summary>
+            @~chinese -90°-90° @~english -90°-90°
+            </summary>
+        </member>
+        <member name="F:IMVSL2LMeasureModuCs.L2LMeasureParam.OutputAngleRangeEnum.RangeLinear">
+            <summary>
+            @~chinese -180°-180° @~english 180°-180°
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.AngleLimitEnable">
+            <summary>
+            @~chinese 角度判断 @~english Angle Check
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.AngleLimitLow">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.AngleLimitHigh">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.DistLimitEnable">
+            <summary>
+            @~chinese 距离判断 @~english Distance Check
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.DistLimitLow">
+            <summary>
+            @~chinese 距离范围，范围：[0,99999] @~english Distance Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.DistLimitHigh">
+            <summary>
+            @~chinese 距离范围，范围：[0,99999] @~english Distance Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.InterXLimitEnable">
+            <summary>
+            @~chinese 交点X判断 @~english Intersection X Check
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.InterXLimitLow">
+            <summary>
+            @~chinese 交点X范围，范围：[-99999,99999] @~english Intersection X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.InterXLimitHigh">
+            <summary>
+            @~chinese 交点X范围，范围：[-99999,99999] @~english Intersection X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.InterYLimitEnable">
+            <summary>
+            @~chinese 交点Y判断 @~english Intersection Y Check
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.InterYLimitLow">
+            <summary>
+            @~chinese 交点Y范围，范围：[-99999,99999] @~english Intersection Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureParam.InterYLimitHigh">
+            <summary>
+            @~chinese 交点Y范围，范围：[-99999,99999] @~english Intersection Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="M:IMVSL2LMeasureModuCs.L2LMeasureParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSL2LMeasureModuCs.L2LMeasureResult">
+            \addtogroup 线线测量
+            @{
+            <summary>
+            @~chinese 线线测量结果 @~english L2L Measurement Result
+            </summary>
+        </member>
+        <member name="M:IMVSL2LMeasureModuCs.L2LMeasureResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureResult.MeasureLine1">
+            <summary>
+            @~chinese 测量直线1 @~english MeasureLine1
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureResult.InputLine1Angle">
+            <summary>
+            @~chinese 测量直线1角度 @~english Measure Line 1 Angle
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureResult.MeasureLine2">
+            <summary>
+            @~chinese 测量直线2 @~english MeasureLine2
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureResult.InputLine2Angle">
+            <summary>
+            @~chinese 测量直线2角度 @~english Measure Line 2 Angle
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureResult.Intersection">
+            <summary>
+            @~chinese 交点 @~english Intersection
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureResult.L2LAngle">
+            <summary>
+            @~chinese 夹角 @~english L2LAngle
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureResult.L2LAbsDist">
+            <summary>
+            @~chinese 绝对距离 @~english L2LAbsDist
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureResult.ShowAnglePoint1">
+            <summary>
+            @~chinese 角度标识点1 @~english ShowAnglePoint1
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureResult.ShowAnglePoint2">
+            <summary>
+            @~chinese 角度标识点2 @~english ShowAnglePoint2
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureResult.ShowAnglePoint3">
+            <summary>
+            @~chinese 角度标识点3 @~english ShowAnglePoint3
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureResult.ShowAnglePoint4">
+            <summary>
+            @~chinese 角度标识点4 @~english ShowAnglePoint4
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureResult.ShowAnglePoint5">
+            <summary>
+            @~chinese 角度标识点5 @~english ShowAnglePoint5
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureResult.DetectCaliperBox1">
+            <summary>
+            @~chinese 卡尺检测区1 @~english DetectCaliperBox1
+            </summary>
+        </member>
+        <member name="P:IMVSL2LMeasureModuCs.L2LMeasureResult.DetectCaliperBox2">
+            <summary>
+            @~chinese 卡尺检测区2 @~english DetectCaliperBox2
+            </summary>
+        </member>
+    </members>
+</doc>

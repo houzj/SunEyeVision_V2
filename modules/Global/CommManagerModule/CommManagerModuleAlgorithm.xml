@@ -96,4 +96,17 @@
 		<Name>GetProxyInitPort</Name>
 		<DefaultValue>0</DefaultValue>
 	</ParamItem>
+	<!--
+	CommManagerModuleAlgorithmTab.xml:463/471 的 TextNormal(SampleSeparatorTip / CameraSeparatorTip)
+	会经通用取参链读取同名参数；原厂这两个名字也不在算法参数声明里，由原生模块运行期给出空值。
+	托管实现沿用同一结果：声明为空串，避免参数页取参时报「服务端参数表无此项」。
+	-->
+	<ParamItem>
+		<Name>SampleSeparatorTip</Name>
+		<DefaultValue></DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CameraSeparatorTip</Name>
+		<DefaultValue></DefaultValue>
+	</ParamItem>
 </AlgorithmParamList>

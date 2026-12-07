@@ -520,3 +520,42 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
 
 未验证：两个趋势工具的参数页实机渲染与执行结果（本线只构建不启动产品）；模块路径清单 `ModulePathGenerate.txt`
 已含两包（63/64 行），但工具工程仍未登记 `SunEyeVision.slnx`（共享文件，本阶段不碰）。
+
+## 参数页控件库补齐（2026-12-07）
+
+原厂控件库早已在库内：`framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab`（317 个参数页控件）、
+`controls/SunEyeVision.XmlUi`（Apps.XmlUI 迁入），反编译树 `legacy/docs/07-工具逆向/decompiled/ModuleControls/`
+与安装目录 7 个 `*Control.dll` 的 SHA256 全部一致（换机可复核）。缺的只是模块专属那一小批类型，本轮按
+「反编译产物 → 改名（Apps.*→SunEyeVision.*、Hik*→Sev*）→ 批量迁入」补齐：
+
+| 来源程序集 | 迁入类型 | 落位 |
+|---|---|---|
+| IMVSColorExtractModuControl | `RangeInfo`、`ColorExtractList` | XmlParser.ParamTab |
+| IMVSColorSegmentModuControl | `ColorSegmentRangeInfo`（原厂同名 `RangeInfo`，两程序集各自定义且默认值不同，本方拆名）、`ColorSegmentList` | XmlParser.ParamTab |
+| 两者共用的 `UserScrollView` | `ColorRangeScrollView`（依赖抽成 `IColorRangeItem`） | XmlUi.ModuleControls |
+| IMVSEdgeFlawInspModuControl | `Panel_EdgepatMatch`、`EdgepatMatchData`、`SDKEdgepatMatchData(ModelData)`、`AlgorithmTabRoot_Edgepat`、`EdgeflawAlgorithmDef`、`EdgePatMatchConfigPanel`、`EdgePatMatchDialogWindow` | XmlParser.ParamTab / XmlUi.ModuleControls |
+| IMVSEdgePairFlawInspModuControl | `Panel_EdgePairpatMatch`、`EdgePairPatMatchData`、`SDKEdgePairPatMatchData(ModelData)`、`CircleSelector`、`EdgePairPatMatchConfigPanel`、`EdgePairPatMatchDialogWindow` | 同上 |
+| IMVSInspectModuControl / IMVSMarkInspModuControl / IMVSMarkInspModuVAControl | `InspectData`、`MarkInspData`、`MarkInspDataVA` | XmlParser.ParamTab |
+| IMVSImageNormlizeModuControl | `FloatSum`（MarkInsp 参数页也用） | XmlParser.ParamTab |
+| .CommonControl/ModelCommonHelper.dll | `ModelLibCrypto`（原厂 `EncryptionAndDecryptionHelper`，加密狗加解密） | XmlUi.ModuleControls |
+
+跨层调整（有据可查）：
+- `CompressMaskData` 从 `SunEyeVision.FeatureMatchUI` 移到 `SunEyeVision.XmlParser`：它只依赖 `Sev.Xml.BaseNode`，
+  而参数页面板要用它；留在 FeatureMatchUI 会形成 XmlParser↔FeatureMatchUI 循环引用。
+- `PxSlider` 从 FeatureMatchUI 移到 `SunEyeVision.PcUi`（命名空间不变）：XmlUi 引用 FeatureMatchUI 会经
+  Controls.Wpf 形成循环；PcUi 是两个使用方（FeatureMatchUI、XmlUi）的公共下层。
+- 新增 `ImageProcessManager`/`MVIMAGE`（原厂 `HikExternalCall.ImageProcess`，P/Invoke `myLibs/ImgProcLib.dll`
+  的 `Opencv_GetGrayImage`/`Opencv_ReleaseImage`），放在 PcUi.ImageView，供训练对话框「导入图片」使用；
+  原厂相对路径 `myLibs/ImgProcLib.dll` 改为按程序集基准目录解析。
+
+验证：`SunEyeVision.XmlParser`、`SunEyeVision.XmlUi`、`host/SunEyeVision`（Release）均 0 错误；宿主产物含
+`SunEyeVision.XmlUi.dll`、`SunEyeVision.PcUi.dll`；参数页 XML 元素名按原厂「类型名后缀匹配」规则静态核对，
+7 个模块（EdgeFlaw / EdgePairFlaw / Inspect / MarkInsp / MarkInspVA / ColorExtract / ColorSegment）已无未命中类型；
+`artifacts/calipertest` 89 项 ALL PASS（算法侧未改动，回归用）。
+
+未验证 / 风险：
+- 参数页与训练对话框只做了构建与静态核对，**未在真实程序里打开**（本线只构建不启动产品）；`ColorRangeScrollView`、
+  圆选择按钮样式、训练对话框的图片导入需要人工在 Release 程序里走查。
+- `InspectData` / `MarkInspData(VA)` 只补了参数页数据类；这两个工具的**算法**（缺陷分割/OCR 训练推理）未迁移，
+  参数页部分按钮会走到未实现链路。
+- 控件补到「能声明、能构建」，工具本体（`IMVSEdgeFlawInspModu` 等 4 个）仍待按算法迁移流程实现。

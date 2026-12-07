@@ -37,6 +37,23 @@ description: 视觉工具构建技能（2026-12 重构版）。按"代表工具�
 11. 每完成一个工具必须按 `09-evolution.md` **回填**分类卡；框架能力有变化同轮回填 `07`，并删除失效内容。
 12. **已知错误不再犯**：开工前扫 `08-pitfalls.md` 与 `06-acceptance.md` 的 L0 清单，交付前扫 L2；
     同一坑第二次出现必须固化成检查项，第三次出现必须重写检查方式（加"注意"不算固化）。
+13. **区域必须作用到算法输入，不能只发布结果**。原厂 `ProcessAlg`（`IMVS<X>Modu.dll`）是
+    「整幅图 + 掩膜（检测区域 − 屏蔽区）+ ROI 形状（只取第一条）」一起交给算法，不裁图；
+    HALCON 没有掩膜通道，用 `ReduceDomain`（区域减去屏蔽区）等价实现。全屏且无屏蔽区时**不取域**。
+    开工前核对：`grep -n 'RoiType\|ExternRoiType' 工具Module.cs` 是否既解析又真正用于算法。
+14. **角度与框几何不许透传 HALCON 语义**。VM 手册口径：匹配框＝「将匹配对象框选起来的最小矩形框」，
+    角度＝较长边到水平轴、**顺时针为正**；检测区域角度同样顺时针为正。HALCON 角度按其坐标系定义，
+    与 WPF `RotateTransform` 是否同号取决于轴方向，直接透传会出现"框转向反了"。做法：用点集在图像坐标
+    算几何（`atan2(dy,dx)`，y 向下即顺时针为正），或按该口径合成四角，不把 HALCON 角度交给渲染层。
+15. **原生模块的执行顺序与区域用法从导出表取**：`IMVS<X>Modu.dll` 导出 `Process`/`ProcessAlg`/
+    `SetInputImage`/`SetMaskImage`/`SetROI`/`GetResult`/`LimitJudge`/`ProcessOutput`。
+    REA：`open_binary` → `inspect_native_exports` → `procedure_pseudo_code(ProcessAlg)`，
+    一次拿到「谁在什么时机设置图像/掩膜/ROI/结果」；细节见 `01-evidence.md` §7。
+16. **显示名与登记三件套同批交付**（2026-12-07 盘点后固化，缺一项就是半成品）：
+    ① `ToolItemInfo.xml`：`name` = 英文标识（如 `CircleFind`），`toolTip` = `<name>_Tip`（禁止指向原厂键）；
+    ② `Lang/zh-cn.xaml`、`Lang/zh-tw.xaml`、`Lang/en-us.xaml` 各写 `<name>` 与 `<name>_Tip` 两个键；
+    ③ `host/SunEyeVision/ModulePathGenerate.txt` 一行 `<name> # Module(sp)\x64\<分类>\<name> # NORMAL`。
+    缺 ① / ② → 工具箱显示英文标识；缺 ③ → 节点无图标、双击参数页报「模块XML缺失」。
 
 ## 2 工作流（顺序不可颠倒）
 
@@ -62,8 +79,8 @@ S7 静态验收 + 回填  → L2 六项核对（06）；分类卡与框架能力
 |---|---|---|---|
 | 图像处理 | 二值化 | [image-processing](references/categories/image-processing.md) | 已落地（构建 + L2 通过，实机未验） |
 | 区域/Blob | Blob 分析 | [blob-region](references/categories/blob-region.md) | 未开始 |
-| 卡尺查找 | 直线查找 | [caliper-find](references/categories/caliper-find.md) | 未开始 |
-| 匹配 | 轮廓匹配 | [match](references/categories/match.md) | 已打通执行链（实机未验） |
+| 卡尺查找 | 直线查找 | [caliper-find](references/categories/caliper-find.md) | 已实机验证（2026-12-07） |
+| 匹配 | 轮廓匹配 | [match](references/categories/match.md) | 已实机验证（2026-12-07；匹配算法用 HALCON 标准 shape model） |
 | 测量 | 线-线 | [measurement](references/categories/measurement.md) | 未开始 |
 | 颜色 | 颜色抽取 | [color](references/categories/color.md) | 未开始 |
 | 分割组合 | 图像分割 | [split-combine](references/categories/split-combine.md) | 未开始 |

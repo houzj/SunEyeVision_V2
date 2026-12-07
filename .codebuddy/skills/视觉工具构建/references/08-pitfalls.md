@@ -18,6 +18,13 @@
 | A6 | 拖出节点时报创建失败 | `customInstanceFullName` 写错，或构造函数签名不是 `(object, string)` | `ActivatorWrap.CreateInstance` 传的是 `new object[2]{param, Name}`；核对类型全名与 ctor | `ToolBoxItemData.cs:286` |
 | A7 | 端口取不到值/发布抛错 | 端口名或子项名与 `<工具>.xml` 不一致（大小写、层级） | `Inputs["…"].Children["…"]` 与声明逐层对照 | 03-params-io §4/§5 |
 | A8 | 参数页画的 ROI 对执行不生效 | 参数页把 ROI 写成 `RoiType` 二进制（归一化），执行侧没有框架读取入口 | **口径**：工具侧 `TryGetBinaryParam("RoiType")` 后按 `RoiBox`/`RoiLineCaliper` 解析并乘图像宽高（`ImageBinarizationModule.cs:190`、`ContourMatchModule.cs:293`、`LineFindModule.cs`）；优先级：输入端口（继承）> 参数页绘制 > 整幅图 | 二值化/轮廓匹配/直线查找 |
+| A8.1 | 画了 ROI / 屏蔽区，执行结果完全没变 | ROI 只当结果发布（`PublishRoiOutput`），匹配/检测仍跑整幅图 | 查 `ExecuteModule` 里 ROI 解析后是否**传给算法**（取域/掩膜/裁剪三选一）；原厂是整幅图+掩膜（ROI−屏蔽）+ROI 形状首条（`IMVSContourMatchModu.dll ProcessAlg:0x1800239b0`） | 轮廓匹配 2026-12-07 |
+| A8.2 | 屏蔽区在多边形路径上抛异常/显示正常但不生效 | 只写空头 `[0][0]`；或只解析 `InputBlindPolygonString` 端口、未读参数页 `ExternRoiType` | 真实屏蔽区在 `ExternRoiType`，用 `SevRoiCodec.ParseBlindAreas`（归一化顶点×图像宽高）；未绘制时空头长度 2，`<6` 直接跳过 | 轮廓匹配 2026-12-07 |
+| A13 | 匹配框看着比目标大、角度也不对 | 用**轴向包围盒**（`maxX-minX`）当宽高，再叠命中位姿角去旋转＝旋转算了两遍 | 原厂框＝最小外接矩形：用匹配轮廓点做凸包+旋转卡壳，中心取框中心，宽取长边 | 轮廓匹配 2026-12-07 |
+| A14 | 矩形框转向反了（画出来的倾斜比数值大或镜像） | 把 HALCON 的 `find_shape_model`/`smallest_rectangle2` 角度直接交给 WPF `RotateTransform` | 角度按 VM 手册口径（较长边到水平轴、顺时针为正）用图像坐标 `atan2(dy,dx)` 自己算；HALCON 角度只用于点集变换 | 轮廓匹配 2026-12-07 |
+| A15 | 工具箱里工具显示英文名（如 `CircleFind`） | 语言包缺该工具的 `name` 键；`ToolItemInfo.xml` 的 `name` 被直接当显示名兜底 | 三个语言文件各查一次：`Select-String -Path host\SunEyeVision\Lang\*.xaml -Pattern 'x:Key="<工具>"'`，必须三语都有 | 全工具盘点 2026-12-07 |
+| A16 | 节点没图标；双击参数页弹「模块XML缺失」 | `host/SunEyeVision/ModulePathGenerate.txt` 没有该工具行 → `SevModule.ModuleDir` 为空 | `Select-String -Path host\SunEyeVision\ModulePathGenerate.txt -Pattern '^<工具> # '`；应为 `<工具> # Module(sp)\x64\<分类>\<工具> # NORMAL` | 同上 |
+| A17 | toolTip 显示成别的工具说明 / 显示 `IMVSPixelCountModu_Tip` 原文 | `toolTip` 指向原厂键（原厂令牌进产品文案，且键可能不存在） | 每个 `ToolItemInfo.xml` 的 `toolTip` 必须是 `<name>_Tip`，并在三语里存在 | 同上 |
 | A9 | 参数页某分组空白/整页失败 | `AlgorithmTab.xml` 的 `LinkName` 在 `Modules/Group.xml` 里没有同名分组 | `grep -c "Name=\"<分组>\"" modules/Group.xml`；缺则不复制该 LinkName 或补 Group.xml | 二值化实施发现 |
 | A10 | 整个分类在工具箱里不出现（工具本身声明齐全） | 分类根目录缺 `ToolGroup.xml`（`ToolBoxData.LoadData` 只认带该文件的目录，`Global` 除外） | `ls modules/<分类>/ToolGroup.xml`；同时补 `<分类>ImageEnable.png` / `<分类>ImageHover.png` | 二值化验收发现 |
 | A11 | 节点没有图标、状态条红色；双击参数页弹「模块XML缺失」 | 工具没登记到 `ModulePathGenerate.txt` → `SevModule.ModuleDir` 为空（回退扫描写死 `Module(sp)\x64`，扫不到 `Modules\`） | `grep -n "^<工具> # " host/SunEyeVision.Host/ModulePathGenerate.txt`；应为 `<工具> # Modules\\<分类>\\<工具> # NORMAL` | 二值化验收发现 |
@@ -40,6 +47,7 @@
 | B11 | 构建报 `MSB3027/MSB3021` 文件锁 | 构建与测试并发争用同一 `Release/` 载荷 | 串行执行；不要一边 test 一边 build | rule-024 §4 |
 | B12 | 大批用例同时红（`Payload SHA mismatch`） | 源码已改但载荷未重建 | 先 `-t:Rebuild`，再只重跑受影响套件 | rule-024 §5 |
 | B13 | 新建工程首次构建报 `NETSDK1004`（找不到 `project.assets.json`） | 新工程尚未还原就用 `--no-restore` | 首次构建去掉 `--no-restore`；之后可加回 | 二值化实施发现 |
+| B14 | 改了工具代码，实机行为一点没变 | 只跑了工具专项构建（产物在 `artifacts/obj/...`），或全量构建被增量跳过，`Module(sp)\x64\<分类>\<工具>\*.dll` 还是旧的 | 构建后必须核对时间戳：`Get-Item 'artifacts\Release\SunEyeVision\Module(sp)\x64\<分类>\<工具>\<工具>Cs.dll' \| Select LastWriteTime`，早于源码修改时间就是没铺载荷 | 轮廓匹配 2026-12-07 |
 
 ## C 执行与结果
 
@@ -50,6 +58,8 @@
 | C3 | 连续执行行为不对/未验证 | 参数页有按钮，但连续执行语义与单次未统一 | 任务板 P0 缺口项；未验证前不要宣称可用 | 同上 §4 |
 | C4 | 保存重开模型丢失 | 模型未写入模型参数（每次执行重建） | 查 `ExecuteModule` 是否每次 `CreateModel`；模型参数是否入库 | 交接 20261203 §4 |
 | C5 | 删一个流程的节点，另一个流程受影响 | 节点编号用跨流程全局池分配 | 查编号分配是否把其它流程节点并入 `FirstFree` | 任务板 P1-2 |
+| C6 | 先执行→再连线→再执行，第 1 轮还是旧图/旧依赖 | `SevModule.PreModules` 懒加载只载一次（`SevModule.cs:521-546` 的 `nextAndPreModules_IsLoaded`），连线后不重载 → 拓扑快照过期 | 连线/断线命令里回落该标志并重载；排查时看执行日志的模块先后顺序是否与连线一致 | 执行串行化 2026-12-07 |
+| C7 | 执行顺序与连线不一致 | 曾用"整层成批 + 同层按 ID"推进，与原厂"就绪即跑"不同 | 原厂 `CWorkFlow::ScheduleHelper`（ModuleFrame `0x180100090`）：后继剩余前驱计数减到 0 立即执行，同线程同步递归（串行） | 执行串行化 2026-12-07 |
 
 ## D 算法与资源
 

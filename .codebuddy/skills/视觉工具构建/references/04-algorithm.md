@@ -68,3 +68,27 @@ public static HObject ToHImage(ImageData image)
 - [ ] 参数语义能指到原厂 `Algorithm.xml` 参数名
 - [ ] 未实现分支仍抛异常，没有静默返回
 - [ ] 没有引入原厂原生 dll 作为依赖（`PatCreateCSharp.dll`、`IMVS*Modu.dll` 一律不得发布）
+
+## 7 角度与几何口径（2026-12-07 轮廓匹配实机验证后固化）
+
+| 项 | 口径 | 依据 |
+|---|---|---|
+| 匹配框 | 「将匹配对象框选起来的最小矩形框」：凸包 + 旋转卡壳，中心取框中心（**≠ 匹配点**），宽取长边 | VM 手册·模块结果·匹配框 |
+| 匹配框角度 | 较长边旋转至水平轴，**顺时针为正、逆时针为负** | VM 手册·角度 |
+| 检测区域角度 | 相对水平方向，顺时针为正 | VM 手册·检测区域角度 |
+| HALCON 角度 | **只用于点集变换**（`vector_angle_to_rigid` + `affine_trans_contour_xld`）；**不交给渲染层** | 实测：透传会出现框转向/大小不符 |
+| 图像坐标约定 | y 向下，`atan2(dy,dx)` 即屏幕顺时针角，与 WPF `RotateTransform` 同号 | 渲染侧 `RectShape.cs` |
+| 反例 | 用轴向包围盒（`maxX-minX`、`maxY-minY`）当宽高再叠位姿角旋转＝旋转两遍，框偏大且转不对 | 轮廓匹配返工 |
+
+## 8 区域（检测区域 / 屏蔽区）口径
+
+| 项 | 原厂 | 我方等价做法 |
+|---|---|---|
+| 输入图 | 整幅图，**不裁切** | 整幅图 |
+| 检测区域 | `SetROI(IMvdShape*)`，**只取形状列表第一条** | 解析 `RoiType`（矩形/多边形），只用第一条 |
+| 屏蔽区 | 合进掩膜图像，随 `SetMaskImage(mask, enable)` 交给算法 | `SevRoiCodec.ParseBlindAreas` 读 `ExternRoiType`，从区域里 `Difference` 去掉 |
+| 全屏且无屏蔽 | 不传掩膜 | **不调用** `ReduceDomain`，直接用原图 |
+| 等价手段 | 算法自带 mask/ROI 通道 | HALCON 无掩膜通道 → `ReduceDomain(区域 − 屏蔽)` |
+| 未绘制屏蔽区 | 参数是空头 `[0][0]` | 长度 `<6` 直接跳过（`ContourMatchParam.EnsureEmptyExternRoi` 写这个头） |
+
+**判定**：区域没传到算法（只在结果里发布）＝ 未实现；区域传了但没挖屏蔽区 ＝ 部分实现，必须在差异清单登记。

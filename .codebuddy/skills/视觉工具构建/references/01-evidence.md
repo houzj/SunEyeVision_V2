@@ -90,3 +90,34 @@ $a.AlgorithmParamList.ParamItem | ForEach-Object { '{0} = {1}' -f $_.Name, $_.De
 $m.ParamRoot.Categorys.Category | Where-Object { $_.Name -in 'Input','Output' } |
   ForEach-Object { $_.Name; $_.Items.Filters.Filter | ForEach-Object { '  ' + $_.Name } }
 ```
+
+## 7 原生模块取证入口（执行顺序 / 区域用法，2026-12-07 固化）
+
+声明 XML 只说明「有哪些参数和端口」，**说明不了运行时怎么用**（是否裁图、掩膜从哪来、ROI 取几条）。
+这一层必须从模块原生 dll 取，成本很低：
+
+1. `open_binary` 打开 `<分类>\IMVS<X>Modu\IMVS<X>Modu.dll`（别打开 `*Control.dll`/`*Cs.dll`）。
+2. `inspect_native_exports`：找 `Process` / `ProcessAlg` / `SetInputImage` / `SetMaskImage` / `SetROI` /
+   `GetResult` / `LimitJudge` / `ProcessOutput`。
+3. `procedure_pseudo_code(<ProcessAlg 地址>)`：一次看清设置顺序。
+
+已证实的通用骨架（轮廓匹配 `0x1800239b0` 实测）：
+
+```
+CreateToolInstance → SetMultiThread
+→ SetInputImage(整幅图)
+→ SetMaskImage(掩膜图, 使能标志)
+→ if (形状列表非空) SetROI(形状列表[0])      // 只取第一条
+→ GetResult → (Process 里) LimitJudge → ProcessOutput
+```
+
+可据此判定的典型问题：
+
+| 问题 | 结论来源 |
+|---|---|
+| ROI 是否真的限制检测 | `SetROI` 有没有被调用、参数是不是形状对象 |
+| 屏蔽区怎么生效 | 没有独立屏蔽 API → 只能合进 `SetMaskImage` 的掩膜图 |
+| 是否裁图 | `SetInputImage` 传的是原图还是裁剪后的图 |
+| 多条 ROI 是否都生效 | 传的是列表还是 `列表[0]` |
+
+记证据时写：dll SHA-256 + 函数地址（`0x1800239b0`）+ 导出名；REA 会话关闭即丢，必须当轮落文档。

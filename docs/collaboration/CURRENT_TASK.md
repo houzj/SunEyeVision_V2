@@ -170,6 +170,22 @@ SevModuleSet.AddOrGetLocalVariableModule → CreateModuleToolReCore → GlobalVa
 待查：含变量表时 `AddOrGetLocalVariableModule` 为何走「客户端建工具实例」路径、服务端 13000 是否应由方案装载建立；
 修复前不按现象在客户端 catch 吞掉（会把真实缺口藏起来）。
 
+### #36 进一步定位（本轮）
+
+| 检查 | 结果 |
+|---|---|
+| 方案里 13000 是否在 | 在（`ModuleBase` 有 `Index=13000 Type=5 GlobalVariableModule`） |
+| 服务端是否装载 13000 | 是（临时日志：`全局模块节点数=1`、`还原全局模块 id=13000`、`引擎表命中=True`） |
+| 是否日志双写副作用 | 否（已把 `<root>` 改到独立 `Gateway.log` 后仍复现） |
+| 崩溃写入的对象 | 不是 13000：`SevModule.Init` 写的是 `UserData["GUID"]`，对象是**新分配的局部变量模块 ID** |
+| 该 ID 的来源 | `SevModuleSet.AddOrGetLocalVariableModule` → `ProcessManager.AddContainerRelateModule` → `NativeMethods.IMVS_AddContainerRelateModule` |
+| 该 seam 行为 | 只调 `backend.NextModuleId()` 分配 ID 并回默认名，**没有在服务端登记模块**（注释即此意图） |
+| 结果 | 客户端立刻用该 ID 构造 `GlobalVariableModuleTool` 并写 GUID → 服务端 `ModuleParamTableExists(id)=false` → 拒绝 → 客户端进程退出 |
+
+尝试过「在该 seam 用 `backend.TryCreateModule` 建出模块」：仍复现 —— 因为模式 2 下该 seam 在**客户端进程**执行，建出的是客户端引擎表节点，服务端仍没有该 ID；而 UI 参数写入走远端。
+
+正确修法（待补证据）：把 `IMVS_AddContainerRelateModule` 改为**服务端执行**（新增/复用远端命令并返回服务端分配的 ID），或让「本地关联模块」的 UI 参数写本地表、不进远端。两条都需要原厂证据（该接口在模式 2 的落点与 LocalVariableModule 的生命周期），未取证前不实施。已回退未证实的 `TryCreateModule` 改动。
+
 ## 2026-12-08 通信整链收发（#32，提交见下）
 
 设备建出后点「发送」被「请连接通信设备！」挡住，定位到三处托管侧缺口并逐项补齐：

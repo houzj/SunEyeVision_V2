@@ -28,6 +28,23 @@ public class MultiImageFusionModule : SevModule
 	{
 	}
 
+	/// <summary>
+	/// 创建默认 ROI 参数：参数页「形状」读 <c>RoiType</c> 二进制，参数不存在时 ROISelecter 读失败
+	/// 并置 GetParamErro，界面上就是黄框（ROISelecter.cs:1393-1414 → ItemCheckConverter.cs:17）。
+	/// 本模块 FullScreenEnable=True、ROISelection=UroBox（IMVSMultiImageFusionModuAlgorithmTab.xml），
+	/// 默认写全屏头 [1][0]，与已验证工具同口径。
+	/// 仅当参数不存在时写，重开方案不覆盖用户已画的 ROI。
+	/// </summary>
+	protected override void OnModuleCreated()
+	{
+		CModuleParamBase param = new CModuleParamBase(ID);
+		RoiManager roi = new RoiManager(param, "RoiType", "Full UroBox");
+		if (roi.TryReadRoiBinary() == null)
+		{
+			roi.SetDefaultRoi();
+		}
+	}
+
 	public override void ExecuteModule()
 	{
 		int count = ReadImageCount();

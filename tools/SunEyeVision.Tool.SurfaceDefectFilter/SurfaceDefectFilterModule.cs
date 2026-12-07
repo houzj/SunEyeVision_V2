@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Windows.Media;
 using SunEyeVision.Core;
 using SunEyeVision.Data;
@@ -24,6 +25,49 @@ public class SurfaceDefectFilterModule : SevModule
 	public SurfaceDefectFilterModule(object param)
 		: base(param, "IMVSSurfaceDefectFilterModu")
 	{
+	}
+
+	/// <summary>
+	/// 创建默认 ROI 参数：参数页「形状」读 <c>RoiType</c>、屏蔽区读 <c>ExternRoiType</c> 的二进制，
+	/// 参数不存在时 ROISelecter 读失败并置 GetParamErro，界面上就是黄框
+	/// （ROISelecter.cs:1393-1414 → ItemCheckConverter.cs:17）。
+	/// 本模块 FullScreenEnable=True（IMVSSurfaceDefectFilterModuAlgorithmTab.xml），默认写全屏头 [1][0]，
+	/// 与已验证工具（CircleFind/ImageBinarization/PixelCountVA/ContourMatch）同口径。
+	/// 仅当参数不存在时写，重开方案不覆盖用户已画的 ROI 与屏蔽区。
+	/// </summary>
+	protected override void OnModuleCreated()
+	{
+		CModuleParamBase param = new CModuleParamBase(ID);
+		RoiManager roi = new RoiManager(param, "RoiType", "Full Box Polygon");
+		if (roi.TryReadRoiBinary() == null)
+		{
+			roi.SetDefaultRoi();
+		}
+		RoiManager blind = new RoiManager(param, "ExternRoiType", "Polygon");
+		if (blind.TryReadRoiBinary() == null)
+		{
+			// [0][0]：ROIType.Avoid + 条目数 0，表示「未绘制屏蔽区」。
+			WriteBinaryParam(param, "ExternRoiType", new byte[2]);
+		}
+	}
+
+	/// <summary>经 SDK seam 写二进制参数（双进程下转发服务端引擎参数表），写入失败直接抛，不静默吞掉。</summary>
+	private static void WriteBinaryParam(CModuleParamBase param, string name, byte[] data)
+	{
+		IntPtr buffer = Marshal.AllocHGlobal(data.Length);
+		try
+		{
+			Marshal.Copy(data, 0, buffer, data.Length);
+			int code = param.SetBinaryData(name, buffer, (uint)data.Length);
+			if (code != 0)
+			{
+				throw new SevCoreException(code);
+			}
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(buffer);
+		}
 	}
 
 	public override void ExecuteModule()

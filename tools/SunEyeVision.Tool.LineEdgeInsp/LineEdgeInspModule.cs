@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using SunEyeVision.Core;
 using SunEyeVision.Data;
 using SunEyeVision.PlatformSDKCS;
+using PlatformRoiBox = SunEyeVision.PlatformSDKCS.RoiBox;
 
 namespace SunEyeVision.Tool.LineEdgeInsp;
 
@@ -27,6 +29,59 @@ public class LineEdgeInspModule : SevModule
 	{
 	}
 
+	/// <summary>
+	/// 创建默认 ROI 参数：参数页「形状」读 <c>RoiType</c>、屏蔽区读 <c>ExternRoiType</c> 的二进制，
+	/// 参数不存在时 ROISelecter 读失败并置 GetParamErro，界面上就是黄框
+	/// （ROISelecter.cs:1393-1414 → ItemCheckConverter.cs:17）。
+	/// 本模块 FullScreenEnable=False（IMVSLineEdgeInspModuAlgorithmTab.xml），不能写全屏头 [1][0]；
+	/// 按包内 IMVSLineEdgeInspModuAlgorithm.xml 的 RoiType 默认值 "0 Box 0.5 0.5 1.0 1.0 0.0"
+	/// 写一条 Box 条目（bRoiType=2、bVersion=0 + 5 个归一化 float）。
+	/// 仅当参数不存在时写，重开方案不覆盖用户已画的 ROI。
+	/// </summary>
+	protected override void OnModuleCreated()
+	{
+		CModuleParamBase param = new CModuleParamBase(ID);
+		RoiManager roi = new RoiManager(param, "RoiType", "Box");
+		if (roi.TryReadRoiBinary() == null)
+		{
+			WriteBinaryParam(param, "RoiType", SevRoiCodec.BuildEntry(new PlatformRoiBox
+			{
+				bRoiType = (byte)RoiType.ROI_TYPE_BOX,
+				bVersion = 0,
+				fCenterX = 0.5f,
+				fCenterY = 0.5f,
+				fWidth = 1f,
+				fHeight = 1f,
+				fAngle = 0f,
+			}));
+		}
+		RoiManager blind = new RoiManager(param, "ExternRoiType", "Polygon");
+		if (blind.TryReadRoiBinary() == null)
+		{
+			// [0][0]：ROIType.Avoid + 条目数 0，表示「未绘制屏蔽区」（与已验证工具同口径）。
+			WriteBinaryParam(param, "ExternRoiType", new byte[2]);
+		}
+	}
+
+	/// <summary>经 SDK seam 写二进制参数（双进程下转发服务端引擎参数表），写入失败直接抛，不静默吞掉。</summary>
+	private static void WriteBinaryParam(CModuleParamBase param, string name, byte[] data)
+	{
+		IntPtr buffer = Marshal.AllocHGlobal(data.Length);
+		try
+		{
+			Marshal.Copy(data, 0, buffer, data.Length);
+			int code = param.SetBinaryData(name, buffer, (uint)data.Length);
+			if (code != 0)
+			{
+				throw new SevCoreException(code);
+			}
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(buffer);
+		}
+	}
+
 	public override void ExecuteModule()
 	{
 		EnsureUnsupportedInputsAbsent();
@@ -47,6 +102,15 @@ public class LineEdgeInspModule : SevModule
 		else
 		{
 			roi = ReadRoi();
+			if (roi == null)
+			{
+				roi = ReadParamRoi(image.Width, image.Height);
+			}
+			if (roi == null)
+			{
+				throw new InvalidOperationException(
+					"直线边缘缺陷检测未取到检测区域：未启用标准输入，也没有继承 ROI（roi* 输入）或参数页 ROI（RoiType）");
+			}
 		}
 
 		LineEdgeInspOptions options = new LineEdgeInspOptions
@@ -173,6 +237,40 @@ public class LineEdgeInspModule : SevModule
 		double angle = IsConnected("roiangle") ? ReadInputDouble("roiangle") : 0d;
 		return new RoiBox(ReadInputDouble("roicenterx"), ReadInputDouble("roicentery"),
 			ReadInputDouble("roiwidth"), ReadInputDouble("roiheight"), angle);
+	}
+
+	/// <summary>
+	/// 读参数页绘制的 ROI（二进制参数 <c>RoiType</c>）。
+	/// 原厂同一份声明类：<c>ModuRoiManager = new LineEdgeInspRoiManager(this, "RoiType", "Box LineCaliper")</c>
+	/// （IMVSLineEdgeInspModuCs.decompiled.cs:493），允许 Box 与 LineCaliper 两种；
+	/// Box 归一化存储（中心/宽高 ÷ 图像宽高），由 <c>RoiManager.SetDrawRoi(RectBox, imgWidth, imgHeight)</c> 写入。
+	/// 本工具算法入口只接受矩形区域，LineCaliper 形状显式拒绝，不猜换算。
+	/// </summary>
+	private RoiBox? ReadParamRoi(int imageWidth, int imageHeight)
+	{
+		if (imageWidth <= 0 || imageHeight <= 0)
+		{
+			throw new InvalidOperationException($"直线边缘缺陷检测图像尺寸无效：{imageWidth}x{imageHeight}");
+		}
+		if (!TryGetBinaryParam("RoiType", out byte[] data) || data == null || data.Length == 0)
+		{
+			return null;
+		}
+		foreach (byte[] entry in SevRoiCodec.ParseEntries(data))
+		{
+			if (entry[0] == (byte)RoiType.ROI_TYPE_BOX)
+			{
+				PlatformRoiBox box = SevRoiCodec.ToStructure<PlatformRoiBox>(entry);
+				return new RoiBox(box.fCenterX * imageWidth, box.fCenterY * imageHeight,
+					box.fWidth * imageWidth, box.fHeight * imageHeight, box.fAngle);
+			}
+			if (entry[0] == (byte)RoiType.ROI_TYPE_LINECALIPER)
+			{
+				throw new NotSupportedException(
+					"直线边缘缺陷检测参数页 ROI 选「直线卡尺」尚未迁移（RoiType=LineCaliper），当前只支持矩形 ROI");
+			}
+		}
+		return null;
 	}
 
 	private static double[] Floats(List<DefectRun> runs, Func<DefectRun, double> selector)

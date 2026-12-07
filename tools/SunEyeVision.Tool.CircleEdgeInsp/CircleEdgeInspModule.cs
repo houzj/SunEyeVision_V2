@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using SunEyeVision.Core;
 using SunEyeVision.Data;
 using SunEyeVision.PlatformSDKCS;
@@ -27,6 +28,59 @@ public class CircleEdgeInspModule : SevModule
 	{
 	}
 
+	/// <summary>
+	/// 创建默认 ROI 参数：参数页「形状」读 <c>RoiType</c>、屏蔽区读 <c>ExternRoiType</c> 的二进制，
+	/// 参数不存在时 ROISelecter 读失败并置 GetParamErro，界面上就是黄框
+	/// （ROISelecter.cs:1393-1414 → ItemCheckConverter.cs:17）。
+	/// 本模块 FullScreenEnable=False（IMVSCircleEdgeInspModuAlgorithmTab.xml），不能写全屏头 [1][0]；
+	/// 按包内 IMVSCircleEdgeInspModuAlgorithm.xml 的 RoiType 默认值 "0 SectorRing 0.5 0.5 0.1 0.3 0.0 0.0"
+	/// 写一条扇环条目（bRoiType=3、bVersion=0 + 圆心/内外半径/起止角 6 个归一化 float）。
+	/// 仅当参数不存在时写，重开方案不覆盖用户已画的 ROI。
+	/// </summary>
+	protected override void OnModuleCreated()
+	{
+		CModuleParamBase param = new CModuleParamBase(ID);
+		RoiManager roi = new RoiManager(param, "RoiType", "SectorRing Sector");
+		if (roi.TryReadRoiBinary() == null)
+		{
+			WriteBinaryParam(param, "RoiType", SevRoiCodec.BuildEntry(new RoiAnnulus
+			{
+				bRoiType = (byte)RoiType.ROI_TYPE_ANNULUS,
+				bVersion = 0,
+				stCenterPoint = new RoiPoint { fX = 0.5f, fY = 0.5f },
+				fInnerRadius = 0.1f,
+				fOuterRadius = 0.3f,
+				fStartAngle = 0f,
+				fEndAngle = 0f,
+			}));
+		}
+		RoiManager blind = new RoiManager(param, "ExternRoiType", "Polygon");
+		if (blind.TryReadRoiBinary() == null)
+		{
+			// [0][0]：ROIType.Avoid + 条目数 0，表示「未绘制屏蔽区」（与已验证工具同口径）。
+			WriteBinaryParam(param, "ExternRoiType", new byte[2]);
+		}
+	}
+
+	/// <summary>经 SDK seam 写二进制参数（双进程下转发服务端引擎参数表），写入失败直接抛，不静默吞掉。</summary>
+	private static void WriteBinaryParam(CModuleParamBase param, string name, byte[] data)
+	{
+		IntPtr buffer = Marshal.AllocHGlobal(data.Length);
+		try
+		{
+			Marshal.Copy(data, 0, buffer, data.Length);
+			int code = param.SetBinaryData(name, buffer, (uint)data.Length);
+			if (code != 0)
+			{
+				throw new SevCoreException(code);
+			}
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(buffer);
+		}
+	}
+
 	public override void ExecuteModule()
 	{
 		EnsureUnsupportedInputsAbsent();
@@ -51,6 +105,15 @@ public class CircleEdgeInspModule : SevModule
 				? ReadAnnulus("roiAnnulusCenterX", "roiAnnulusCenterY", "roiAnnulusInnerRadius",
 					"roiAnnulusOuterRadius", "roiAnnulusStartAngle", "roiAnnulusAngleExtend")
 				: (AnnulusBox?)null;
+			if (roiAnnulus == null)
+			{
+				roiAnnulus = ReadParamAnnulus(image.Width, image.Height);
+			}
+			if (roiAnnulus == null)
+			{
+				throw new InvalidOperationException(
+					"圆弧边缘缺陷检测未取到检测区域：未启用标准输入，也没有继承 ROI（roiAnnulus* 输入）或参数页 ROI（RoiType）");
+			}
 		}
 
 		CircleEdgeInspOptions options = new CircleEdgeInspOptions
@@ -182,6 +245,41 @@ public class CircleEdgeInspModule : SevModule
 		return new AnnulusBox(ReadInputDouble(centerXName), ReadInputDouble(centerYName),
 			ReadInputDouble(innerName), ReadInputDouble(outerName),
 			ReadInputDouble(startName), ReadInputDouble(extentName));
+	}
+
+	/// <summary>
+	/// 读参数页绘制的 ROI（二进制参数 <c>RoiType</c>）。
+	/// 原厂同一份声明类：<c>ModuRoiManager = new CircleEdgeInspRoiManager(this, "RoiType", "SectorRing Sector SectorCaliper")</c>
+	/// （IMVSCircleEdgeInspModuCs.decompiled.cs:493）；扇形环归一化存储（中心 ÷ 宽高、半径 ÷ 图像宽，
+	/// 见 <c>RoiManager.SetDrawRoi(Annulus, imgWidth, imgHeight)</c>），起始角为起始弧度角、终止角为起始+张角。
+	/// 本工具算法入口只接受扇形环，SectorCaliper 等形状显式拒绝，不猜换算。
+	/// </summary>
+	private AnnulusBox? ReadParamAnnulus(int imageWidth, int imageHeight)
+	{
+		if (imageWidth <= 0 || imageHeight <= 0)
+		{
+			throw new InvalidOperationException($"圆弧边缘缺陷检测图像尺寸无效：{imageWidth}x{imageHeight}");
+		}
+		if (!TryGetBinaryParam("RoiType", out byte[] data) || data == null || data.Length == 0)
+		{
+			return null;
+		}
+		foreach (byte[] entry in SevRoiCodec.ParseEntries(data))
+		{
+			if (entry[0] == (byte)RoiType.ROI_TYPE_ANNULUS)
+			{
+				RoiAnnulus annulus = SevRoiCodec.ToStructure<RoiAnnulus>(entry);
+				return new AnnulusBox(annulus.stCenterPoint.fX * imageWidth, annulus.stCenterPoint.fY * imageHeight,
+					annulus.fInnerRadius * imageWidth, annulus.fOuterRadius * imageWidth,
+					annulus.fStartAngle, annulus.fEndAngle - annulus.fStartAngle);
+			}
+			if (entry[0] == (byte)RoiType.ROI_TYPE_SECTORCALIPER)
+			{
+				throw new NotSupportedException(
+					"圆弧边缘缺陷检测参数页 ROI 选「扇形卡尺」尚未迁移（RoiType=SectorCaliper），当前只支持扇形环");
+			}
+		}
+		return null;
 	}
 
 	private static object[] Select(List<DefectRun> runs, Func<DefectRun, double> selector)

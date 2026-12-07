@@ -29,14 +29,38 @@ public class ImageResizeModule : SevModule
 	}
 
 	/// <summary>
-	/// 建节点时写入默认 ROI：原厂 ROI 选择器只允许 Box/UroBox（IMVSImageResizeModuAlgorithmTab.xml
-	/// &lt;ROISelection&gt;Box&lt;/ROISelection&gt;），这里按归一化全幅矩形写入，避免参数页读到「参数不存在」。
+	/// 创建默认 ROI 参数：参数页「形状」读 <c>RoiType</c> 二进制，参数不存在时 ROISelecter 读失败
+	/// 并置 GetParamErro，界面上就是黄框（ROISelecter.cs:1393-1414 → ItemCheckConverter.cs:17）。
+	/// 本模块 FullScreenEnable=True、ROISelection=Box（IMVSImageResizeModuAlgorithmTab.xml），
+	/// 按归一化全幅矩形写一条 Box 条目（与已验证工具的默认 ROI 语义一致）。
+	/// 仅当参数不存在时写，重开方案不覆盖用户已画的 ROI。
 	/// </summary>
 	protected override void OnModuleCreated()
 	{
-		if (!TryGetBinaryParam("RoiType", out byte[] data) || data == null || data.Length == 0)
+		CModuleParamBase param = new CModuleParamBase(ID);
+		RoiManager roi = new RoiManager(param, "RoiType", "Full Box");
+		if (roi.TryReadRoiBinary() == null)
 		{
-			SetBinaryParamValue("RoiType", BuildFullFrameRoiBytes());
+			WriteBinaryParam(param, "RoiType", BuildFullFrameRoiBytes());
+		}
+	}
+
+	/// <summary>经 SDK seam 写二进制参数（双进程下转发服务端引擎参数表），写入失败直接抛，不静默吞掉。</summary>
+	private static void WriteBinaryParam(CModuleParamBase param, string name, byte[] data)
+	{
+		IntPtr buffer = Marshal.AllocHGlobal(data.Length);
+		try
+		{
+			Marshal.Copy(data, 0, buffer, data.Length);
+			int code = param.SetBinaryData(name, buffer, (uint)data.Length);
+			if (code != 0)
+			{
+				throw new SevCoreException(code);
+			}
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(buffer);
 		}
 	}
 

@@ -139,6 +139,24 @@ GS-1：窗口打不开的三层原因、脚本执行被绕过、编译产物被�
 - 接收事件触发：原件由 `GW-PlatformSDK` 原生 `CServerManager` 接收线程按 `RECV_EVENT_INPUT_TEXT_RULE`/`RECV_EVENT_INPUT_BYTES_RULE` 匹配后回调；仓内 `Legacy` 只有 `GateWayServer.Project` 的 SDK 壳（9 个文件 2935 行），不含服务端解析实现，需原生取证后再做。
 - 待确认：新建接收事件列表序号显示 `-999`（仓内与反编译源码均无该字面量），需原厂实机同操作对照，暂不按缺陷处理。
 
+## 2026-12-08 通信整链收发（#32，提交见下）
+
+设备建出后点「发送」被「请连接通信设备！」挡住，定位到三处托管侧缺口并逐项补齐：
+
+| 缺口 | 证据 | 修复 |
+|---|---|---|
+| 建模块没有默认参数 | 原件服务端建模块时设备模块自带 `AlgorithmTab.xml` 默认值，界面随后 `GetModuleParam` 回填（`CommunicationDeviceMgr.AddCommunicateDevice`） | `AddModule` 解析 `SunEyeVision.GateWay\Module\<模块>\<模块>AlgorithmTab.xml`，把带 `DefaultValue` 的项注入该模块参数（实测注入 6 项） |
+| `GetModuleParam` 不按名回值 | 调用方预置一条 `strParamName` 再调用，读 `stModuleParam[0]`（`GatewaySdkManager.GW_GetModuleParam`）；托管原实现把「全部参数」回填，`ConnectState` 永远取不到 | 改为按请求名逐项回值；`ConnectState` 由运行时按传输状态给出（`true/false`） |
+| 没有连接事件与接收推送 | 原件 `EVENT_CONNECT/DISCONNECT` 载荷是模块号（`Instance_EventStatusCallBack` 用 `PtrToStructure(typeof(int))`）；接收数据经 `delegateResultCallBack` 推给界面 | 传输 `ConnectionChanged`/`DataReceived` 分别触发连接事件与结果回调；改参数（IP/端口）后重连 |
+
+另修：`Config\SunEyeVision.BaseLog.config` 缺根记录器，网关按类型名取的 logger 全部被丢弃（原件网关配置 `Applications\GateWay\Apps.BaseLog.config:28-31` 有 `<root>`）→ 补 root 指向滚动文件，网关日志恢复落地。
+
+实机验证（Release，两进程，`e2e5-recv.png`）：
+- 建 TCP客户端设备（默认 127.0.0.1:7920）→ 日志 `模块 TcpClientModule(id=2) 已建立连接`，回环服务端记录 `client connected`；
+- 点「发送」→ 回环服务端记录 `recv=TestData`，界面「接收数据」显示 `#1 [2026-12-08 01:56:01.061] echo:TestData`。
+
+**未完成（明确缺口）**：保存方案后重开，通信设备列表为空 —— 设备只存在网关运行时内存里，尚未写入方案文件；原件由网关服务器随方案保存/装载设备（`GW_PF_LoadSolutionFromCache/SaveSolutionToCache`），需先取证方案存储格式再实现。
+
 ## 当前有效批次（2026-12-07 两进程接入收口，本对话执行）
 
 架构决策 `d0a0452d8`：走完整两进程（路线 C，单进程直调退役）。当前按「按类批量接 + 自动回归」推进，不再逐个现象修。

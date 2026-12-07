@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
+using System.Xml.Linq;
 using SunEyeVision.GateWay.CommonLib;
 
 namespace SunEyeVision.GateWay.Server;
@@ -169,6 +171,8 @@ internal sealed class SevGatewayRuntime
 			_modules[entry.Id] = entry;
 			moduleId = (uint)entry.Id;
 			LogHelper.objLog.Info($"[网关托管] 新增模块 id={entry.Id} name={name} display={displayName}");
+			SeedDefaultParams(entry);
+			TryOpenTransportCore(entry);
 			return Ok;
 		}
 	}
@@ -349,8 +353,33 @@ internal sealed class SevGatewayRuntime
 			}
 			GatewaySdkDefine.PARAM_VALUE_INFO_LIST list = ReadParamList(paramList);
 			ApplyParamList(entry, list, addressId);
+			if (ContainsTransportParam(list))
+			{
+				// 连接参数变化后按新参数重建连接：原件设备模块在参数写入后重连（ReConnectState 语义）。
+				CloseTransport(entry.Id);
+				TryOpenTransportCore(entry);
+			}
 			return Ok;
 		}
+	}
+
+	/// <summary>判断本次写入是否影响连接参数（各设备包 AlgorithmTab 声明的传输参数名）。</summary>
+	private static bool ContainsTransportParam(GatewaySdkDefine.PARAM_VALUE_INFO_LIST list)
+	{
+		if (list.stModuleParam == null)
+		{
+			return false;
+		}
+		int count = Math.Min(list.nParamNum, list.stModuleParam.Length);
+		for (int i = 0; i < count; i++)
+		{
+			string name = FixedString(list.stModuleParam[i].strParamName);
+			if (name == "TargetIP" || name == "TargetPort" || name == "HostIP" || name == "HostPort")
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 
 	internal int GetModuleParam(uint moduleId, IntPtr paramList, int addressId)
@@ -439,25 +468,48 @@ internal sealed class SevGatewayRuntime
 		}
 	}
 
-	private static void FillParamList(SevGatewayModuleEntry entry, ref GatewaySdkDefine.PARAM_VALUE_INFO_LIST list, int addressId)
+	/// <summary>
+	/// 按调用方预置的参数名逐项回填值（原厂 GetModuleParam 语义：调用方先填名称，服务端按名回值）。
+	/// 证据：<c>GatewaySdkManager.GW_GetModuleParam</c> 只预置一条 <c>strParamName</c> 就调用原生接口，
+	/// 读回 <c>stModuleParam[0].strParamValue</c>；若按「全部参数」回填，调用方取到的是别的参数值。
+	/// <para>
+	/// <c>ConnectState</c> 由运行时按传输连接状态给出（原件由设备模块 GetParam 提供），
+	/// 界面以它判定「设备已连接」后才允许发送。
+	/// </para>
+	/// </summary>
+	private void FillParamList(SevGatewayModuleEntry entry, ref GatewaySdkDefine.PARAM_VALUE_INFO_LIST list, int addressId)
 	{
 		EnsureParamArray(ref list);
-		int index = 0;
-		foreach (KeyValuePair<string, string> pair in entry.Params)
+		int requested = list.nParamNum;
+		if (requested <= 0)
 		{
-			if (index >= list.stModuleParam.Length)
-			{
-				break;
-			}
-			if (!ParamKeyMatches(pair.Key, addressId))
+			return;
+		}
+		for (int i = 0; i < requested && i < list.stModuleParam.Length; i++)
+		{
+			string name = FixedString(list.stModuleParam[i].strParamName);
+			if (string.IsNullOrEmpty(name))
 			{
 				continue;
 			}
-			list.stModuleParam[index].strParamName = FixedBytes(pair.Key.Substring(pair.Key.IndexOf('#') + 1), 128);
-			list.stModuleParam[index].strParamValue = FixedBytes(pair.Value, 512);
-			index++;
+			list.stModuleParam[i].strParamValue = FixedBytes(ResolveParamValue(entry, addressId, name), 512);
 		}
-		list.nParamNum = index;
+	}
+
+	/// <summary>取参数值：模块已存参数优先；<c>ConnectState</c> 由传输状态计算；其余按空串回（原件未知参数不报错）。</summary>
+	private string ResolveParamValue(SevGatewayModuleEntry entry, int addressId, string name)
+	{
+		if (string.Equals(name, "ConnectState", StringComparison.Ordinal))
+		{
+			return IsModuleConnected(entry) ? "true" : "false";
+		}
+		return TryGetParam(entry, addressId, name, out string value) ? value : string.Empty;
+	}
+
+	/// <summary>设备连接状态：有传输实例且已打开（TCP 客户端已连上、服务端已监听、UDP 已绑定）。</summary>
+	private bool IsModuleConnected(SevGatewayModuleEntry entry)
+	{
+		return _transports.TryGetValue(entry.Id, out SevGatewayTransport transport) && transport.IsOpen;
 	}
 
 	private static string ParamKey(int addressId, string name)
@@ -881,6 +933,125 @@ internal sealed class SevGatewayRuntime
 	/// 按模块名取传输实现。模块目录名即模块名（<c>GateWay/Module/&lt;模块&gt;</c>），
 	/// 参数名来自各模块 <c>AlgorithmTab.xml</c>（HostIP/HostPort、TargetIP/TargetPort）。
 	/// </summary>
+	/// <summary>
+	/// 结果回调：原件设备模块收到数据后回调 <c>Instance_DeviceResultCallBack</c>，
+	/// 载荷是模块号、地址号（设备级数据为 0）与原始字节（证据：<c>GatewaySdkManager.cs:222-231</c>）。
+	/// 界面「接收数据」列表即由此推送。
+	/// </summary>
+	private void FireResultCallback(int moduleId, int addressId, byte[] data, int length)
+	{
+		delegateResultCallBack callback = _resultCallback;
+		if (callback == null || data == null || length <= 0)
+		{
+			return;
+		}
+		IntPtr buffer = global::System.Runtime.InteropServices.Marshal.AllocHGlobal(length);
+		try
+		{
+			global::System.Runtime.InteropServices.Marshal.Copy(data, 0, buffer, length);
+			callback(moduleId, addressId, buffer, length, _resultUserData);
+		}
+		catch (Exception ex)
+		{
+			LogHelper.objLog.Error($"[网关托管] 结果回调异常 id={moduleId}: {ex.Message}");
+		}
+		finally
+		{
+			global::System.Runtime.InteropServices.Marshal.FreeHGlobal(buffer);
+		}
+	}
+
+	/// <summary>仅这三个模块的传输已托管实现（其余设备驱动的协议层属 #31）。</summary>
+	private static bool IsTransportModule(string name)
+	{
+		return name == "TcpClientModule" || name == "TcpServerModule" || name == "UdpModule";
+	}
+
+	/// <summary>
+	/// 按设备包声明注入默认参数。原件服务端建模块时设备模块自带 <c>AlgorithmTab.xml</c> 的默认值，
+	/// 界面随后 <c>GetModuleParam</c> 读回的就是这些值（证据：<c>CommunicationDeviceMgr.AddCommunicateDevice</c>
+	/// 在 <c>GW_AddModule</c> 之后立刻按 <c>GetModuleParam</c> 回填界面）；托管实现必须同样在
+	/// AddModule 时注入默认值，否则既连不上（缺 Host/Target）也读不到界面显示的默认端口。
+	/// 只取带 <c>DefaultValue</c> 子节点的项，分组/静态文本（如 <c>Tab_Com Param</c>）自然跳过。
+	/// </summary>
+	private void SeedDefaultParams(SevGatewayModuleEntry entry)
+	{
+		string path = Path.Combine(AppContext.BaseDirectory, "SunEyeVision.GateWay", "Module", entry.Name,
+			entry.Name + "AlgorithmTab.xml");
+		if (!File.Exists(path))
+		{
+			LogHelper.objLog.Error($"[网关托管] 模块 {entry.Name} 缺少声明包：{path}");
+			return;
+		}
+		XDocument document = XDocument.Load(path);
+		int count = 0;
+		foreach (XElement element in document.Descendants())
+		{
+			string name = (string)element.Attribute("Name");
+			XElement defaultValue = element.Element("DefaultValue");
+			if (string.IsNullOrEmpty(name) || defaultValue == null)
+			{
+				continue;
+			}
+			entry.Params[ParamKey(-1, name)] = defaultValue.Value;
+			count++;
+		}
+		LogHelper.objLog.Info($"[网关托管] 模块 {entry.Name}(id={entry.Id}) 注入默认参数 {count} 项");
+	}
+
+	/// <summary>
+	/// 建模块/改参数后按声明参数建立连接。失败只记日志、保持「未连接」，
+	/// 由界面读取 <c>ConnectState</c> 得到 false（原件同样以设备模块的连接状态为准）。
+	/// </summary>
+	private void TryOpenTransportCore(SevGatewayModuleEntry entry)
+	{
+		if (!IsTransportModule(entry.Name))
+		{
+			return;
+		}
+		try
+		{
+			SevGatewayTransport transport = GetTransport(entry, "GW_PF_AddModule");
+			transport.Open();
+			LogHelper.objLog.Info($"[网关托管] 模块 {entry.Name}(id={entry.Id}) 已建立连接");
+		}
+		catch (Exception ex)
+		{
+			LogHelper.objLog.Error($"[网关托管] 模块 {entry.Name}(id={entry.Id}) 连接失败：{ex.Message}");
+		}
+	}
+
+	/// <summary>
+	/// 连接状态事件：原件 <c>EVENT_CONNECT</c>/<c>EVENT_DISCONNECT</c> 的回调载荷是模块编号
+	/// （证据：<c>GatewaySdkManager.Instance_EventStatusCallBack</c> 用 <c>PtrToStructure(typeof(int))</c>
+	/// 取 <c>nModuleId</c>，nDataLen=4）。界面据此置 <c>IsConnected</c>，未连接时禁止发送。
+	/// </summary>
+	private void FireConnectionEvent(int moduleId, bool connected)
+	{
+		delegateEventCallBack callback = _eventCallback;
+		if (callback == null)
+		{
+			return;
+		}
+		IntPtr data = global::System.Runtime.InteropServices.Marshal.AllocHGlobal(sizeof(int));
+		try
+		{
+			global::System.Runtime.InteropServices.Marshal.WriteInt32(data, moduleId);
+			GatewaySdkDefine.eEVENT_TYPE type = connected
+				? GatewaySdkDefine.eEVENT_TYPE.EVENT_CONNECT
+				: GatewaySdkDefine.eEVENT_TYPE.EVENT_DISCONNECT;
+			callback(type, data, _eventUserData, sizeof(int));
+		}
+		catch (Exception ex)
+		{
+			LogHelper.objLog.Error($"[网关托管] 连接事件回调异常 id={moduleId}: {ex.Message}");
+		}
+		finally
+		{
+			global::System.Runtime.InteropServices.Marshal.FreeHGlobal(data);
+		}
+	}
+
 	private SevGatewayTransport GetTransport(SevGatewayModuleEntry entry, string operation)
 	{
 		if (_transports.TryGetValue(entry.Id, out SevGatewayTransport exist))
@@ -907,6 +1078,9 @@ internal sealed class SevGatewayRuntime
 				$"网关托管迁移未完成：模块 {entry.Name} 的传输类型。设备驱动迁移属 T31。")
 		};
 		_transports[entry.Id] = created;
+		int moduleId = entry.Id;
+		created.ConnectionChanged += connected => FireConnectionEvent(moduleId, connected);
+		created.DataReceived += (data, length) => FireResultCallback(moduleId, 0, data, length);
 		LogHelper.objLog.Info($"[网关托管] 已为模块 {entry.Name}(id={entry.Id}) 创建传输 {created.GetType().Name}");
 		return created;
 	}

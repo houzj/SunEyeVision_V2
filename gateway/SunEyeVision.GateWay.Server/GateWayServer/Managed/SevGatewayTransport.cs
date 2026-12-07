@@ -80,6 +80,9 @@ internal abstract class SevGatewayTransport : IDisposable
 	}
 
 	/// <summary>把收到的字节追加进队列。</summary>
+	/// <summary>收到一段数据（供结果回调推送用；数据同时进接收队列供 ReadData 取）。</summary>
+	internal event Action<byte[], int> DataReceived;
+
 	internal void Enqueue(byte[] data, int length)
 	{
 		if (data == null || length <= 0)
@@ -93,6 +96,9 @@ internal abstract class SevGatewayTransport : IDisposable
 				_received.Enqueue(data[i]);
 			}
 		}
+		// 原件设备模块收到数据后既入数据队列（GW_PF_ReadData），也经结果回调推给界面
+		// （证据：GatewaySdkManager.Instance_DeviceResultCallBack → DeviceReceiveDataEevnt → 界面接收列表）。
+		DataReceived?.Invoke(data, length);
 	}
 
 	protected void SetOpen(bool value)

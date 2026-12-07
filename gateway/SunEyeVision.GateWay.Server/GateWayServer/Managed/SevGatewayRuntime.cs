@@ -1,0 +1,845 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using SunEyeVision.GateWay.CommonLib;
+
+namespace SunEyeVision.GateWay.Server;
+
+/// <summary>
+/// 通信网关的托管运行时。
+/// <para>
+/// 原件 <c>GW-PlatformSDK.dll</c> 是 <c>CServerManager</c>：<c>SM_Init</c> 依次执行
+/// <c>InitReadSendBuffer → InitReq → InitProxySub → StartSub</c>（证据：
+/// <c>GW-PlatformSDK.dll!FUN_18002faf0@0x18002faf0</c>，调用方 <c>GW_PF_Init@0x180002ce0</c>），
+/// 之后每个 <c>GW_PF_*</c> 都是「按命令码组包 → 发服务 → 解包」的客户端封装
+/// （证据：<c>FUN_180033710@0x180033710</c>，AddModule 组包后以命令码 <c>0x3e9</c>=1001 发送）。
+/// </para>
+/// <para>
+/// 本类把这条「客户端 + 服务端」整体换成进程内托管实现：调用方（含已迁移的
+/// <c>GatewaySdkManager</c> 与 UI）完全不变，<see cref="NativeMethods"/> 由 DllImport 改为转发到这里。
+/// </para>
+/// <para>
+/// 状态：模型层（模块 / 地址 / 参数 / 事件）已托管；数据面（读写、传输、设备驱动）未迁移，
+/// 由 <see cref="ThrowNotMigrated"/> 显式抛出，绝不返回伪造成功。
+/// </para>
+/// </summary>
+internal sealed class SevGatewayRuntime
+{
+	/// <summary>原厂通用失败码 <c>0xE0000001</c>（证据：<c>FUN_180033710</c> 在入参为 NULL 时返回 <c>-0x1fffffff</c>）。</summary>
+	internal const int InvalidParam = -0x1fffffff;
+
+	/// <summary>成功码。</summary>
+	internal const int Ok = 0;
+
+	private static readonly object _sync = new object();
+
+	private static readonly SevGatewayRuntime _instance = new SevGatewayRuntime();
+
+	private readonly Dictionary<int, SevGatewayModuleEntry> _modules = new Dictionary<int, SevGatewayModuleEntry>();
+
+	private readonly Dictionary<int, SevGatewayRecvEventEntry> _recvEvents = new Dictionary<int, SevGatewayRecvEventEntry>();
+
+	private readonly Dictionary<int, SevGatewaySendEventEntry> _sendEvents = new Dictionary<int, SevGatewaySendEventEntry>();
+
+	/// <summary>事件普通参数，键为 <c>{eventId}#{paramName}</c>。</summary>
+	private readonly Dictionary<string, string> _normalParams = new Dictionary<string, string>();
+
+	private bool _isInitialized;
+
+	private bool _isServer;
+
+	private string _serverIp;
+
+	private int _serverPort;
+
+	private int _nextModuleId = 1;
+
+	private int _nextRecvEventId = 1;
+
+	private int _nextSendEventId = 1;
+
+	private int _nextAddressId = 1;
+
+	private delegateResultCallBack _resultCallback;
+
+	private IntPtr _resultUserData;
+
+	private delegateEventCallBack _eventCallback;
+
+	private IntPtr _eventUserData;
+
+	private delegateRecvEventCallBack _recvEventCallback;
+
+	private IntPtr _recvEventUserData;
+
+	/// <summary>会话内事件号（原厂 <c>GW_PF_AddHeart</c> 之外的事件分配同源，托管实现每个会话从 1 起）。</summary>
+	private SevGatewayRuntime()
+	{
+	}
+
+	internal static SevGatewayRuntime Instance => _instance;
+
+	internal bool IsInitialized
+	{
+		get
+		{
+			lock (_sync)
+			{
+				return _isInitialized;
+			}
+		}
+	}
+
+	#region 生命周期
+
+	/// <summary>
+	/// 对应原件 <c>SM_Init</c>：初始化收发缓冲、请求通道与代理订阅。
+	/// 托管实现不需要服务子进程，只记录会话参数；重复调用保持幂等。
+	/// </summary>
+	internal int Init(bool isServer, string ip, int port)
+	{
+		lock (_sync)
+		{
+			_isServer = isServer;
+			_serverIp = ip;
+			_serverPort = port;
+			_isInitialized = true;
+			LogHelper.objLog.Info($"[网关托管] 初始化完成 isServer={isServer} ip={ip} port={port}");
+			return Ok;
+		}
+	}
+
+	internal int DeInit()
+	{
+		lock (_sync)
+		{
+			_modules.Clear();
+			_recvEvents.Clear();
+			_sendEvents.Clear();
+			_normalParams.Clear();
+			_isInitialized = false;
+			LogHelper.objLog.Info("[网关托管] 已注销");
+			return Ok;
+		}
+	}
+
+	/// <summary>未初始化时按原件语义返回通用失败码，并记录明确日志（不做静默成功）。</summary>
+	private int RequireInit(string operation)
+	{
+		if (_isInitialized)
+		{
+			return Ok;
+		}
+		LogHelper.objLog.Error($"[网关托管] 未初始化：{operation}");
+		return InvalidParam;
+	}
+
+	#endregion
+
+	#region 模块
+
+	internal int AddModule(string name, string displayName, ref uint moduleId)
+	{
+		if (name == null || displayName == null)
+		{
+			LogHelper.objLog.Error("[网关托管] AddModule 入参为 NULL");
+			return InvalidParam;
+		}
+		lock (_sync)
+		{
+			int code = RequireInit("GW_PF_AddModule");
+			if (code != Ok)
+			{
+				return code;
+			}
+			// 模块编号在原厂由服务端分配；托管实现按会话单调递增，保证本进程内唯一。
+			SevGatewayModuleEntry entry = new SevGatewayModuleEntry
+			{
+				Id = _nextModuleId++,
+				Name = name,
+				DisplayName = displayName,
+				DeviceType = GatewaySdkDefine.MODULE_DEVICE_TYPE.DEVICE_TYPE_INVALID,
+				Guid = Guid.NewGuid().ToString("D")
+			};
+			_modules[entry.Id] = entry;
+			moduleId = (uint)entry.Id;
+			LogHelper.objLog.Info($"[网关托管] 新增模块 id={entry.Id} name={name} display={displayName}");
+			return Ok;
+		}
+	}
+
+	internal int UpdateModule(uint moduleId, string displayName)
+	{
+		if (displayName == null)
+		{
+			return InvalidParam;
+		}
+		lock (_sync)
+		{
+			if (!TryGetModule(moduleId, "GW_PF_UpdateModule", out SevGatewayModuleEntry entry))
+			{
+				return InvalidParam;
+			}
+			entry.DisplayName = displayName;
+			return Ok;
+		}
+	}
+
+	internal int DeleteModule(uint moduleId)
+	{
+		lock (_sync)
+		{
+			if (!_modules.Remove((int)moduleId))
+			{
+				LogHelper.objLog.Error($"[网关托管] DeleteModule 模块不存在 id={moduleId}");
+				return InvalidParam;
+			}
+			return Ok;
+		}
+	}
+
+	internal int GetModuleInfo(uint moduleId, ref GatewaySdkDefine.MODULE_INFO info)
+	{
+		lock (_sync)
+		{
+			if (!TryGetModule(moduleId, "GW_PF_GetModuleInfo", out SevGatewayModuleEntry entry))
+			{
+				return InvalidParam;
+			}
+			GatewaySdkDefine.MODULE_INFO result = default;
+			result.nModuleId = entry.Id;
+			result.eModuleType = entry.DeviceType;
+			result.byModuleName = FixedBytes(entry.Name, 64);
+			result.byDisplayName = FixedBytes(entry.DisplayName, 256);
+			result.byGuid = FixedBytes(entry.Guid, 40);
+			result.eLightIOType = entry.LightIoType;
+			result.nIoNum = entry.IoNum;
+			result.byReserve = new byte[248];
+			info = result;
+			return Ok;
+		}
+	}
+
+	/// <summary>
+	/// 对应原件 <c>GW_PF_GetAllModules(IntPtr, int, ref int)</c>：
+	/// 数组元素类型为 <see cref="GatewaySdkDefine.GW_PF_MODULE_INFO"/>（Pack=1），
+	/// 按 <paramref name="arraySize"/> 截断写出，真实总数经 <paramref name="realNum"/> 返回。
+	/// </summary>
+	internal int GetAllModules(IntPtr buffer, int arraySize, ref int realNum)
+	{
+		lock (_sync)
+		{
+			int count = _modules.Count;
+			if (buffer != IntPtr.Zero && arraySize > 0)
+			{
+				int elementSize = global::System.Runtime.InteropServices.Marshal.SizeOf(typeof(GatewaySdkDefine.GW_PF_MODULE_INFO));
+				int index = 0;
+				foreach (SevGatewayModuleEntry entry in _modules.Values)
+				{
+					if (index >= arraySize)
+					{
+						break;
+					}
+					GatewaySdkDefine.GW_PF_MODULE_INFO item = default;
+					item.nModuleID = entry.Id;
+					item.eDeviceType = entry.DeviceType;
+					item.pModuleName = FixedBytes(entry.Name, 64);
+					item.pModuleDisplayName = FixedBytes(entry.DisplayName, 256);
+					item.pGuid = FixedBytes(entry.Guid, 40);
+					item.byReserve = new byte[256];
+					global::System.Runtime.InteropServices.Marshal.StructureToPtr(item, buffer + index * elementSize, false);
+					index++;
+				}
+			}
+			realNum = count;
+			return Ok;
+		}
+	}
+
+	#endregion
+
+	#region 地址
+
+	internal int AddModuleAddress(uint moduleId, string addressName, ref int addressId)
+	{
+		if (addressName == null)
+		{
+			return InvalidParam;
+		}
+		lock (_sync)
+		{
+			if (!TryGetModule(moduleId, "GW_PF_AddModuleAddress", out SevGatewayModuleEntry entry))
+			{
+				return InvalidParam;
+			}
+			SevGatewayAddressEntry address = new SevGatewayAddressEntry
+			{
+				Id = _nextAddressId++,
+				Name = addressName
+			};
+			entry.Addresses[address.Id] = address;
+			addressId = address.Id;
+			return Ok;
+		}
+	}
+
+	internal int DeleteModuleAddress(uint moduleId, uint addressId)
+	{
+		lock (_sync)
+		{
+			if (!TryGetModule(moduleId, "GW_PF_DeleteModuleAddress", out SevGatewayModuleEntry entry)
+				|| !entry.Addresses.Remove((int)addressId))
+			{
+				return InvalidParam;
+			}
+			return Ok;
+		}
+	}
+
+	internal int GetModuleAllAddressInfo(int moduleId, IntPtr buffer, int arraySize, ref int realNum)
+	{
+		// 原厂地址信息结构体未在托管侧声明（GW_PF 结构只覆盖模块与参数），
+		// 其字段布局与元素大小还未取证，不得凭名字猜一个布局写进调用方缓冲区。
+		ThrowNotMigrated("GW_PF_GetModuleAllAddressInfo");
+		return InvalidParam;
+	}
+
+	#endregion
+
+	#region 参数
+
+	internal int SetModuleParam(uint moduleId, IntPtr paramList, int addressId)
+	{
+		lock (_sync)
+		{
+			if (!TryGetModule(moduleId, "GW_PF_SetModuleParam", out SevGatewayModuleEntry entry))
+			{
+				return InvalidParam;
+			}
+			GatewaySdkDefine.PARAM_VALUE_INFO_LIST list = ReadParamList(paramList);
+			ApplyParamList(entry, list, addressId);
+			return Ok;
+		}
+	}
+
+	internal int GetModuleParam(uint moduleId, IntPtr paramList, int addressId)
+	{
+		lock (_sync)
+		{
+			if (!TryGetModule(moduleId, "GW_PF_GetModuleParam", out SevGatewayModuleEntry entry))
+			{
+				return InvalidParam;
+			}
+			GatewaySdkDefine.PARAM_VALUE_INFO_LIST list = ReadParamList(paramList);
+			FillParamList(entry, ref list, addressId);
+			WriteParamList(paramList, list);
+			return Ok;
+		}
+	}
+
+	/// <summary>原厂 <c>GW_PF_GetAllParam</c> 与 <c>GetModuleParam</c> 同形：一次取全量参数。</summary>
+	internal int GetAllParam(uint moduleId, IntPtr paramList, int addressId)
+	{
+		return GetModuleParam(moduleId, paramList, addressId);
+	}
+
+	private static GatewaySdkDefine.PARAM_VALUE_INFO_LIST ReadParamList(IntPtr paramList)
+	{
+		if (paramList == IntPtr.Zero)
+		{
+			return default;
+		}
+		return (GatewaySdkDefine.PARAM_VALUE_INFO_LIST)global::System.Runtime.InteropServices.Marshal
+			.PtrToStructure(paramList, typeof(GatewaySdkDefine.PARAM_VALUE_INFO_LIST));
+	}
+
+	private static void WriteParamList(IntPtr paramList, GatewaySdkDefine.PARAM_VALUE_INFO_LIST list)
+	{
+		if (paramList == IntPtr.Zero)
+		{
+			return;
+		}
+		EnsureParamArray(ref list);
+		global::System.Runtime.InteropServices.Marshal.StructureToPtr(list, paramList, false);
+	}
+
+	private static void EnsureParamArray(ref GatewaySdkDefine.PARAM_VALUE_INFO_LIST list)
+	{
+		if (list.stModuleParam == null)
+		{
+			list.stModuleParam = new GatewaySdkDefine.GW_PF_PARAM_VALUE_INFO[128];
+		}
+		if (list.nReserved == null)
+		{
+			list.nReserved = new byte[128];
+		}
+		for (int i = 0; i < list.stModuleParam.Length; i++)
+		{
+			if (list.stModuleParam[i].strParamName == null)
+			{
+				list.stModuleParam[i].strParamName = new byte[128];
+			}
+			if (list.stModuleParam[i].strParamValue == null)
+			{
+				list.stModuleParam[i].strParamValue = new byte[512];
+			}
+			if (list.stModuleParam[i].nReserved == null)
+			{
+				list.stModuleParam[i].nReserved = new byte[128];
+			}
+		}
+	}
+
+	private static void ApplyParamList(SevGatewayModuleEntry entry, GatewaySdkDefine.PARAM_VALUE_INFO_LIST list, int addressId)
+	{
+		if (list.stModuleParam == null)
+		{
+			return;
+		}
+		int count = Math.Min(list.nParamNum, list.stModuleParam.Length);
+		for (int i = 0; i < count; i++)
+		{
+			string name = FixedString(list.stModuleParam[i].strParamName);
+			if (string.IsNullOrEmpty(name))
+			{
+				continue;
+			}
+			entry.Params[ParamKey(addressId, name)] = FixedString(list.stModuleParam[i].strParamValue);
+		}
+	}
+
+	private static void FillParamList(SevGatewayModuleEntry entry, ref GatewaySdkDefine.PARAM_VALUE_INFO_LIST list, int addressId)
+	{
+		EnsureParamArray(ref list);
+		int index = 0;
+		foreach (KeyValuePair<string, string> pair in entry.Params)
+		{
+			if (index >= list.stModuleParam.Length)
+			{
+				break;
+			}
+			if (!ParamKeyMatches(pair.Key, addressId))
+			{
+				continue;
+			}
+			list.stModuleParam[index].strParamName = FixedBytes(pair.Key.Substring(pair.Key.IndexOf('#') + 1), 128);
+			list.stModuleParam[index].strParamValue = FixedBytes(pair.Value, 512);
+			index++;
+		}
+		list.nParamNum = index;
+	}
+
+	private static string ParamKey(int addressId, string name)
+	{
+		return addressId + "#" + name;
+	}
+
+	private static bool ParamKeyMatches(string key, int addressId)
+	{
+		int sep = key.IndexOf('#');
+		if (sep <= 0)
+		{
+			return false;
+		}
+		return int.TryParse(key.Substring(0, sep), out int id) && id == addressId;
+	}
+
+	#endregion
+
+	#region 普通参数与事件
+
+	internal int SetNormalParam(uint eventId, IntPtr paramList)
+	{
+		lock (_sync)
+		{
+			GatewaySdkDefine.PARAM_VALUE_INFO_LIST list = ReadParamList(paramList);
+			if (list.stModuleParam != null)
+			{
+				int count = Math.Min(list.nParamNum, list.stModuleParam.Length);
+				for (int i = 0; i < count; i++)
+				{
+					string name = FixedString(list.stModuleParam[i].strParamName);
+					if (!string.IsNullOrEmpty(name))
+					{
+						_normalParams[eventId + "#" + name] = FixedString(list.stModuleParam[i].strParamValue);
+					}
+				}
+			}
+			return Ok;
+		}
+	}
+
+	internal int GetNormalParam(int eventId, IntPtr paramList)
+	{
+		lock (_sync)
+		{
+			GatewaySdkDefine.PARAM_VALUE_INFO_LIST list = ReadParamList(paramList);
+			EnsureParamArray(ref list);
+			int index = 0;
+			foreach (KeyValuePair<string, string> pair in _normalParams)
+			{
+				if (index >= list.stModuleParam.Length)
+				{
+					break;
+				}
+				if (!TrySplitEventKey(pair.Key, out int id, out string name) || id != eventId)
+				{
+					continue;
+				}
+				list.stModuleParam[index].strParamName = FixedBytes(name, 128);
+				list.stModuleParam[index].strParamValue = FixedBytes(pair.Value, 512);
+				index++;
+			}
+			list.nParamNum = index;
+			WriteParamList(paramList, list);
+			return Ok;
+		}
+	}
+
+	private static bool TrySplitEventKey(string key, out int eventId, out string name)
+	{
+		eventId = 0;
+		name = null;
+		int sep = key.IndexOf('#');
+		if (sep <= 0)
+		{
+			return false;
+		}
+		name = key.Substring(sep + 1);
+		return int.TryParse(key.Substring(0, sep), out eventId);
+	}
+
+	internal int AddRecvEvent(string eventName, ref uint eventId)
+	{
+		if (eventName == null)
+		{
+			return InvalidParam;
+		}
+		lock (_sync)
+		{
+			int code = RequireInit("GW_PF_AddRecvEvent");
+			if (code != Ok)
+			{
+				return code;
+			}
+			int id = _nextRecvEventId++;
+			_recvEvents[id] = new SevGatewayRecvEventEntry { Id = id, Name = eventName };
+			eventId = (uint)id;
+			return Ok;
+		}
+	}
+
+	internal int DeleteRecvEvent(uint eventId)
+	{
+		lock (_sync)
+		{
+			if (!_recvEvents.Remove((int)eventId))
+			{
+				return InvalidParam;
+			}
+			return Ok;
+		}
+	}
+
+	internal int AddSendEvent(string eventName, ref uint eventId)
+	{
+		if (eventName == null)
+		{
+			return InvalidParam;
+		}
+		lock (_sync)
+		{
+			int code = RequireInit("GW_PF_AddSendEvent");
+			if (code != Ok)
+			{
+				return code;
+			}
+			int id = _nextSendEventId++;
+			_sendEvents[id] = new SevGatewaySendEventEntry { Id = id, Name = eventName };
+			eventId = (uint)id;
+			return Ok;
+		}
+	}
+
+	internal int DeleteSendEvent(uint eventId)
+	{
+		lock (_sync)
+		{
+			if (!_sendEvents.Remove((int)eventId))
+			{
+				return InvalidParam;
+			}
+			return Ok;
+		}
+	}
+
+	#endregion
+
+	#region 事件规则与回调
+
+	internal int SetRecvEventInputRule(uint eventId, Array rules, int arraySize)
+	{
+		return StoreRecvRules(eventId, rules, arraySize, (entry, value) => entry.InputRules = value, "GW_PF_SetRecvEventInputRule");
+	}
+
+	internal int GetRecvEventInputRule(uint eventId, IntPtr buffer, int arraySize, ref int realNum)
+	{
+		return ReadRecvRules(eventId, buffer, arraySize, ref realNum, entry => entry.InputRules, "GW_PF_GetRecvEventInputRule");
+	}
+
+	internal int SetRecvEventOutputRule(uint eventId, Array rules, int arraySize)
+	{
+		return StoreRecvRules(eventId, rules, arraySize, (entry, value) => entry.OutputRules = value, "GW_PF_SetRecvEventOutputRule");
+	}
+
+	internal int GetRecvEventOutputRule(uint eventId, IntPtr buffer, int arraySize, ref int realNum)
+	{
+		return ReadRecvRules(eventId, buffer, arraySize, ref realNum, entry => entry.OutputRules, "GW_PF_GetRecvEventOutputRule");
+	}
+
+	internal int SetRecvEventInputBytesParam(uint eventId, Array rules, int arraySize)
+	{
+		return StoreRecvRules(eventId, rules, arraySize, (entry, value) => entry.InputBytes = value, "GW_PF_SetRecvEventInputBytesParam");
+	}
+
+	internal int GetRecvEventInputBytesParam(uint eventId, IntPtr buffer, int arraySize, ref int realNum)
+	{
+		return ReadRecvRules(eventId, buffer, arraySize, ref realNum, entry => entry.InputBytes, "GW_PF_GetRecvEventInputBytesParam");
+	}
+
+	internal int SetSendEventInputRule(uint eventId, Array rules, int arraySize)
+	{
+		lock (_sync)
+		{
+			if (!_sendEvents.TryGetValue((int)eventId, out SevGatewaySendEventEntry entry))
+			{
+				LogHelper.objLog.Error($"[网关托管] GW_PF_SetSendEventInputRule 事件不存在 id={eventId}");
+				return InvalidParam;
+			}
+			entry.InputRules = Slice(rules, arraySize);
+			return Ok;
+		}
+	}
+
+	internal int GetSendEventInputRule(uint eventId, IntPtr buffer, int arraySize, ref int realNum)
+	{
+		lock (_sync)
+		{
+			if (!_sendEvents.TryGetValue((int)eventId, out SevGatewaySendEventEntry entry))
+			{
+				LogHelper.objLog.Error($"[网关托管] GW_PF_GetSendEventInputRule 事件不存在 id={eventId}");
+				return InvalidParam;
+			}
+			return NativeMethods.CopyArrayToBuffer(entry.InputRules, buffer, arraySize, ref realNum, 0);
+		}
+	}
+
+	internal int SetSendEventOutputRule(uint eventId, Array rules, int arraySize)
+	{
+		lock (_sync)
+		{
+			if (!_sendEvents.TryGetValue((int)eventId, out SevGatewaySendEventEntry entry))
+			{
+				LogHelper.objLog.Error($"[网关托管] GW_PF_SetSendEventOutputRule 事件不存在 id={eventId}");
+				return InvalidParam;
+			}
+			entry.OutputRules = Slice(rules, arraySize);
+			return Ok;
+		}
+	}
+
+	internal int GetSendEventOutputRule(uint eventId, IntPtr buffer, int arraySize, ref int realNum)
+	{
+		lock (_sync)
+		{
+			if (!_sendEvents.TryGetValue((int)eventId, out SevGatewaySendEventEntry entry))
+			{
+				LogHelper.objLog.Error($"[网关托管] GW_PF_GetSendEventOutputRule 事件不存在 id={eventId}");
+				return InvalidParam;
+			}
+			return NativeMethods.CopyArrayToBuffer(entry.OutputRules, buffer, arraySize, ref realNum, 0);
+		}
+	}
+
+	private int StoreRecvRules(uint eventId, Array rules, int arraySize,
+		Action<SevGatewayRecvEventEntry, Array> assign, string operation)
+	{
+		lock (_sync)
+		{
+			if (!_recvEvents.TryGetValue((int)eventId, out SevGatewayRecvEventEntry entry))
+			{
+				LogHelper.objLog.Error($"[网关托管] {operation} 事件不存在 id={eventId}");
+				return InvalidParam;
+			}
+			assign(entry, Slice(rules, arraySize));
+			return Ok;
+		}
+	}
+
+	private int ReadRecvRules(uint eventId, IntPtr buffer, int arraySize, ref int realNum,
+		Func<SevGatewayRecvEventEntry, Array> read, string operation)
+	{
+		lock (_sync)
+		{
+			if (!_recvEvents.TryGetValue((int)eventId, out SevGatewayRecvEventEntry entry))
+			{
+				LogHelper.objLog.Error($"[网关托管] {operation} 事件不存在 id={eventId}");
+				return InvalidParam;
+			}
+			return NativeMethods.CopyArrayToBuffer(read(entry), buffer, arraySize, ref realNum, 0);
+		}
+	}
+
+	/// <summary>按调用方声明条数截断并复制，避免把宿主数组引用直接暴露给运行期。</summary>
+	private static Array Slice(Array source, int arraySize)
+	{
+		if (source == null)
+		{
+			return null;
+		}
+		int count = arraySize > 0 ? Math.Min(arraySize, source.Length) : source.Length;
+		Array copy = Array.CreateInstance(source.GetType().GetElementType(), count);
+		Array.Copy(source, copy, count);
+		return copy;
+	}
+
+	internal int SetResultCallback(delegateResultCallBack callback, IntPtr userData)
+	{
+		lock (_sync)
+		{
+			_resultCallback = callback;
+			_resultUserData = userData;
+			LogHelper.objLog.Info("[网关托管] 结果回调已登记（执行结果回传属 T4，尚未触发）");
+			return Ok;
+		}
+	}
+
+	internal int SetEventCallback(delegateEventCallBack callback, IntPtr userData)
+	{
+		_eventCallback = callback;
+		_eventUserData = userData;
+		LogHelper.objLog.Info("[网关托管] 连接事件回调已登记（连接状态事件属 T4，尚未触发）");
+		return Ok;
+	}
+
+	internal int SetRecvEventCallback(delegateRecvEventCallBack callback, IntPtr userData)
+	{
+		_recvEventCallback = callback;
+		_recvEventUserData = userData;
+		LogHelper.objLog.Info("[网关托管] 接收事件回调已登记（接收解析属 T4，尚未触发）");
+		return Ok;
+	}
+
+	#endregion
+
+	#region 内部工具
+
+	private bool TryGetModule(uint moduleId, string operation, out SevGatewayModuleEntry entry)
+	{
+		if (_modules.TryGetValue((int)moduleId, out entry))
+		{
+			return true;
+		}
+		LogHelper.objLog.Error($"[网关托管] {operation} 模块不存在 id={moduleId}");
+		return false;
+	}
+
+	internal static byte[] FixedBytes(string text, int size)
+	{
+		byte[] buffer = new byte[size];
+		if (string.IsNullOrEmpty(text))
+		{
+			return buffer;
+		}
+		byte[] raw = Encoding.UTF8.GetBytes(text);
+		int copy = Math.Min(raw.Length, size - 1);
+		Array.Copy(raw, buffer, copy);
+		return buffer;
+	}
+
+	internal static string FixedString(byte[] buffer)
+	{
+		if (buffer == null)
+		{
+			return string.Empty;
+		}
+		int end = Array.IndexOf(buffer, (byte)0);
+		if (end < 0)
+		{
+			end = buffer.Length;
+		}
+		return Encoding.UTF8.GetString(buffer, 0, end);
+	}
+
+	/// <summary>
+	/// 未迁移能力统一入口：抛 <see cref="NotSupportedException"/> 并带函数名，
+	/// 由调用方（<c>GatewaySdkManager</c>）记录错误，禁止返回伪成功。
+	/// </summary>
+	internal static void ThrowNotMigrated(string api)
+	{
+		throw new NotSupportedException(
+			$"网关托管迁移未完成：{api}。原件实现在 GW-PlatformSDK.dll / GateWayProxy.dll，"
+			+ "托管数据面与传输层尚未落地，见任务板 T3/T4/T5（#26/#27/#28）。");
+	}
+
+	#endregion
+}
+
+/// <summary>托管模块条目。</summary>
+internal sealed class SevGatewayModuleEntry
+{
+	internal int Id;
+
+	internal string Name;
+
+	internal string DisplayName;
+
+	internal GatewaySdkDefine.MODULE_DEVICE_TYPE DeviceType;
+
+	internal string Guid;
+
+	internal int LightIoType;
+
+	internal int IoNum;
+
+	internal readonly Dictionary<int, SevGatewayAddressEntry> Addresses = new Dictionary<int, SevGatewayAddressEntry>();
+
+	/// <summary>参数键为 <c>{addressId}#{paramName}</c>，与原件 <c>nDeviceId#nAddressId#ParamName</c> 口径一致。</summary>
+	internal readonly Dictionary<string, string> Params = new Dictionary<string, string>();
+}
+
+/// <summary>托管地址条目。</summary>
+internal sealed class SevGatewayAddressEntry
+{
+	internal int Id;
+
+	internal string Name;
+}
+
+/// <summary>托管接收事件条目。</summary>
+internal sealed class SevGatewayRecvEventEntry
+{
+	internal int Id;
+
+	internal string Name;
+
+	internal Array InputRules;
+
+	internal Array OutputRules;
+
+	internal Array InputBytes;
+
+	internal string InputBytesParam;
+}
+
+/// <summary>托管发送事件条目。</summary>
+internal sealed class SevGatewaySendEventEntry
+{
+	internal int Id;
+
+	internal string Name;
+
+	internal Array InputRules;
+
+	internal Array OutputRules;
+}

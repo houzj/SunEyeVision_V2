@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>KernelHeight</Name>
+		<DefaultValue>3</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>FilterType</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>GaussKernelSize</Name>
+		<DefaultValue>3</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>EdegHighThreshold</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>EdegLowThreshold</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>KernelWidth</Name>
+		<DefaultValue>3</DefaultValue>
+	</ParamItem>
+	</AlgorithmParamList>

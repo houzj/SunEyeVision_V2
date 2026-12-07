@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：仿射变换（原厂 ImageProcessing/IMVSAffineTransformModu）。
+    程序集只依赖 Core / Contracts / Data 与 HALCON 托管程序集，不引用 WPF / 宿主。
+    构建后把程序集铺到 Modules/ImageProcessing/IMVSAffineTransformModu/，与声明包同目录。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。 -->
+    <AssemblyName>IMVSAffineTransformModuCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.AffineTransform</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\ImageProcessing\IMVSAffineTransformModu\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

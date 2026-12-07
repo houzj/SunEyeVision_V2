@@ -1,0 +1,68 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSBoxOverlapCalculationModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSBoxOverlapCalculationModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="InputBOX1" Style="ROIBOX">
+          <Filters>
+            <Combination Name="ROICenterPoint1" Style="POINT">
+              <Filters>
+                <Filter Name="roicenterx1" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="roicentery1" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="roiwidth1" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="roiheight1" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="roiangle1" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputBOX2" Style="ROIBOX">
+          <Filters>
+            <Combination Name="ROICenterPoint2" Style="POINT">
+              <Filters>
+                <Filter Name="roicenterx2" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="roicentery2" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="roiwidth2" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="roiheight2" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="roiangle2" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="OverlapRate" ValueType="float" IsForce="true"></Filter>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

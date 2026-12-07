@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>EnhanceType</Name>
+		<DefaultValue>4</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>BrightGain</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>BrightOffset</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>ContrastFactor</Name>
+		<DefaultValue>100</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>SharpenStrength</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>GammaVal</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>SharpenKernelSize</Name>
+		<DefaultValue>3</DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

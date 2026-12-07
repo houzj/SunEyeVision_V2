@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>MirrorOrientation</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>RotateAngle</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

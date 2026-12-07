@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_ROI Area" CanTriggerRun = "TRUE">
+          <Items>
+            <GroupLinkItem Name="OutputMaskImageGroup">
+              <LinkName>OutputMaskImageGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="InputMaskImageGroup">
+              <LinkName>InputMaskImageGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="RoiSelectGroup">
+              <LinkName>RoiSelectGroup</LinkName>
+            </GroupLinkItem>
+            <ROISelecter Name="RoiType">
+              <Description>Shape</Description>
+              <DisplayName>Shape</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <FullScreenEnable>True</FullScreenEnable>
+              <SelectType>Single</SelectType>
+              <ROISelection>Box SectorRing Polygon Sector</ROISelection>
+            </ROISelecter>
+            <GroupLinkItem Name="InheritWayGroup">
+              <LinkName>InheritWayGroup2</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="ExternROITypeGroup">
+              <LinkName>ExternROITypeGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="AssistGroup">
+              <LinkName>AssistGroup</LinkName>
+            </GroupLinkItem>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Run Params" CanTriggerRun = "TRUE">
+          <Items>
+            <Enumeration Name="NormlizeType">
+              <Description>Image normalization type: histogram equalization\ histogram normalization\ mean value standard deviation normalization.</Description>
+              <DisplayName>Normalization Type</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0401</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>MeanVal</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>StdVal</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>RangClipPercent</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>RangGrayValue</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>2</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>MeanVal</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>StdVal</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>RangClipPercent</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>RangGrayValue</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>3</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>MeanVal</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>StdVal</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>RangClipPercent</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>RangGrayValue</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <EnumEntrys>
+                <EnumEntry Name="HistEqual">
+                  <Description>Histogram Equalization</Description>
+                  <DisplayName>Histogram Equalization</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="HistMatch">
+                  <Description>Histogram Normalization</Description>
+                  <DisplayName>Histogram Normalization</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="MeanStd">
+                  <Description>Standard Deviation Normalization</Description>
+                  <DisplayName>Standard Deviation Normalization</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Float Name="MeanVal">
+              <Description>Target Mean Value</Description>
+              <DisplayName>LumMean</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0402</AlgorithmIndex>
+              <CurValue>128</CurValue>
+              <DefaultValue>128</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0.1</IncValue>
+            </Float>
+            <Float Name="StdVal">
+              <Description>Target Standard Deviation</Description>
+              <DisplayName>LumStd</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0403</AlgorithmIndex>
+              <CurValue>20</CurValue>
+              <DefaultValue>20</DefaultValue>
+              <MinValue>0.0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0.1</IncValue>
+            </Float>
+            <FloatSum Name="RangClipPercent">
+              <Description>Histogram Left and Right Proportion</Description>
+              <DisplayName>直方图比例</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0001</AlgorithmIndex>
+              <DefaultValue>0.1</DefaultValue>
+              <MinValue>0.0</MinValue>
+              <MaxValue>1</MaxValue>
+              <IncValue>0.01</IncValue>
+              <Sum>1</Sum>
+              <Floats>
+                <Float Name="LeftClipPercent">
+                  <Description>Histogram Left Proportion</Description>
+                  <DisplayName>RunParam_Left Ratio</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0404</AlgorithmIndex>
+                  <CurValue>0.1</CurValue>
+                  <DefaultValue>0.1</DefaultValue>
+                  <MinValue>0.0</MinValue>
+                  <MaxValue>1</MaxValue>
+                  <IncValue>0.01</IncValue>
+                  <Triggers>
+                    <Trigger>
+                      <Property>CurValue</Property>
+                      <Setters>
+                        <Setter>
+                          <OperationName>SumItemChangeOperation</OperationName>
+                        </Setter>
+                      </Setters>
+                    </Trigger>
+                  </Triggers>
+                </Float>
+                <Float Name="RightClipPercent">
+                  <Description>Histogram Right Proportion</Description>
+                  <DisplayName>RunParam_Right Ratio</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0405</AlgorithmIndex>
+                  <CurValue>0.1</CurValue>
+                  <DefaultValue>0.1</DefaultValue>
+                  <MinValue>0.0</MinValue>
+                  <MaxValue>1</MaxValue>
+                  <IncValue>0.01</IncValue>
+                  <Triggers>
+                    <Trigger>
+                      <Property>CurValue</Property>
+                      <Setters>
+                        <Setter>
+                          <OperationName>SumItemChangeOperation</OperationName>
+                        </Setter>
+                      </Setters>
+                    </Trigger>
+                  </Triggers>
+                </Float>
+              </Floats>
+            </FloatSum>
+            <FloatBettween Name="RangGrayValue">
+              <Description>Histogram Gray Value Range</Description>
+              <DisplayName>RunParam_Gray Value Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0001</AlgorithmIndex>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>0.0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0.1</IncValue>
+              <Floats>
+                <Float Name="DstLeftPos">
+                  <Description>Histogram Left Gray Value</Description>
+                  <DisplayName>RunParam_Left Gray Value</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0406</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0.0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+                <Float Name="DstRightPos">
+                  <Description>Histogram Right Gray Value</Description>
+                  <DisplayName>RunParam_Right Gray Value</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0407</AlgorithmIndex>
+                  <CurValue>255</CurValue>
+                  <DefaultValue>255</DefaultValue>
+                  <MinValue>0.0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="CheckZone">
+              <Description>ROI</Description>
+              <DisplayName>ROI</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureInitPoint">
+              <Description>Fixtured Point</Description>
+              <DisplayName>Fixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Fixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <!--<Value>False</Value>-->
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Fixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureRunPoint">
+              <Description>Unfixtured Point</Description>
+              <DisplayName>Unfixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Unfixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <!--<Value>False</Value>-->
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Unfixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="BlindZone">
+              <Description>ExternROI</Description>
+              <DisplayName>ExternROI</DisplayName>
+              <PanVisible>True</PanVisible>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ExternROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="CheckZoneAnnular">
+              <Description>Annular</Description>
+              <DisplayName>Annular</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Annular</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

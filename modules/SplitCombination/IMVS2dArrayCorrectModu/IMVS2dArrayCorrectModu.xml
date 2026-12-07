@@ -1,0 +1,83 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVS2dArrayCorrectModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVS2dArrayCorrectModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="InputBox" Style="ROIBOX">
+          <Filters>
+            <Combination Name="ROI CenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="roicenterx" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="roicentery" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="roiwidth" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="roiheight" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="roiangle" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <!-- <Filter Name="MatchNum" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW"></Filter> -->
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="FixBoxNum" ValueType="int" IsForce="true"></Filter>
+        <Combination Name="FixRect" Style="ROIBOX" IsArray="true">
+          <Filters>
+            <Combination Name="FixRectCenter" Style="POINT">
+              <Filters>
+                <Filter Name="FixRectCenterX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="FixRectCenterY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="FixRectBoxWidth" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="FixRectBoxHeight" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="FixRectAngle" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="MinRowNum" ValueType="int" IsForce="true"></Filter>
+        <Combination Name="MinRowRect" Style="ROIBOX" IsArray="true">
+          <Filters>
+            <Combination Name="MinRowRectCenter" Style="POINT">
+              <Filters>
+                <Filter Name="MinRowRectCenterX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="MinRowRectCenterY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="MinRowRectBoxWidth" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="MinRowRectBoxHeight" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="MinRowRectAngle" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

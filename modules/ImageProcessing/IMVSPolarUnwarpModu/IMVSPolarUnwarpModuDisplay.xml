@@ -1,0 +1,57 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Display" okcolor="#7cfc00" ngcolor="#ff0000">
+      <Items>
+        <Object Name="InImage" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="InImage" Value="{0}" />
+            <Feature Name="Height" Mapping="InImageHeight" Value="0" />
+            <Feature Name="Width" Mapping="InImageWidth" Value="0" />
+            <Feature Name="PixelFormat" Value="0" Mapping="InImagePixelFormat" />
+          </Features>
+        </Object>
+        <Object Name="OutImage" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true" ROIDisable="true">
+          <Features>
+            <Feature Name="Image" Mapping="OutImage" Value="{0}" />
+            <Feature Name="Height" Mapping="OutImageHeight" Value="0" />
+            <Feature Name="Width" Mapping="OutImageWidth" Value="0" />
+            <Feature Name="PixelFormat" Value="0" Mapping="OutImagePixelFormat" />
+          </Features>
+        </Object>
+        <Object Name="Fixtured Point" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="OutputFixtureInitPointX" Value="0" />
+            <Feature Name="CenterY" Mapping="OutputFixtureInitPointY" Value="0" />
+            <Feature Name="Tips" Value="Fixture BasePoint:({0},{1}) " Mapping="OutputFixtureInitPointX,OutputFixtureInitPointY" />
+            <Feature Name="Status" Mapping="NULL" Value="1" />
+          </Features>
+        </Object>
+        <Object Name="Unfixtured Point" Type="point" okcolor="#ff0000" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="OutputFixtureRunPointX" Value="0" />
+            <Feature Name="CenterY" Mapping="OutputFixtureRunPointY" Value="0" />
+            <Feature Name="Tips" Value="Fixture RunPoint:({0},{1}) " Mapping="OutputFixtureRunPointX,OutputFixtureRunPointY" />
+            <Feature Name="Status" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="DetectRegion" Type="circle" okcolor="#0000ff" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="false" imagefilter="InImage">
+          <Features>
+            <Feature Name="CenterX" Mapping="DetectAnnulusCenterX" Value="0" />
+            <Feature Name="CenterY" Mapping="DetectAnnulusCenterY" Value="0" />
+            <Feature Name="MajorRadius" Mapping="DetectAnnulusOuterRadius" Value="0" />
+            <Feature Name="MinorRadius" Mapping="DetectAnnulusInnerRadius" Value="0" />
+            <Feature Name="Tips" Value="Detect Region Center Point({0},{1}) Radius={2}" Mapping="DetectAnnulusCenterX,DetectAnnulusCenterY,DetectAnnulusOuterRadius" />
+            <Feature Name="Status" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Data Record" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="Module Status:{0} " Mapping="ModuStatus" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+      </Items>
+    </Category>
+  </Categorys>
+</ParamRoot>

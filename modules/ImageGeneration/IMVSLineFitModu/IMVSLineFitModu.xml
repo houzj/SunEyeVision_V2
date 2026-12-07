@@ -1,0 +1,84 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSLineFitModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSLineFitModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="InputImage" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage" ValueType="image" IsPrefer="true"></Filter>
+            <Filter Name="InImageWidth" ValueType="int" IsPrefer="true"></Filter>
+            <Filter Name="InImageHeight" ValueType="int" IsPrefer="true"></Filter>
+            <Filter Name="InImagePixelFormat" ValueType="int" IsPrefer="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Fit Point" Style="POINT">
+          <Filters>
+            <Filter Name="PointX" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="PointY" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true"></Filter>
+        <Combination Name="OutputLine" Style="LINE">
+          <Filters>
+            <Combination Name="LineStartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="LineStartPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="LineStartPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="LineEndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="LineEndPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="LineEndPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="LineAngle" ValueType="float" IsForce="true"></Filter>
+        <Combination Name="OutputFittingPoint" Style="POINT" IsArray="true">
+          <Filters>
+            <Filter Name="FitPointX" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="FitPointY" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="LineFitScore" ValueType="float" IsForce="true"></Filter>
+        <Filter Name="LineFitStatus" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="FitPointNum" ValueType="int" IsForce="false"></Filter>
+        <Filter Name="FitDist" ValueType="float" IsForce="false" IsArray="true"></Filter>
+        <Filter Name="FitUsedPoint" ValueType="int" IsForce="false" IsArray="true"></Filter>
+        <Filter Name="FitUsedPointNum" ValueType="int" IsForce="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

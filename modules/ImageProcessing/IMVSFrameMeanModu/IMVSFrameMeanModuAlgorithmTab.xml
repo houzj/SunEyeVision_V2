@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <!--<Category Name="Tab_ROI Area">
+          <Items>
+            <RadioSelecter Name="RoiSelect">
+              <Description>ROI Creation</Description>
+              <DisplayName>ROI Creation</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>O</AccessMode>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry>
+                  <DisplayName>RunParam_Draw</DisplayName>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry>
+                  <DisplayName>RunParam_Inherit</DisplayName>
+                  <Value>0x1</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RoiType</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Assist0</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROIWidth</TargetName>
+                      <OperationName>SetValueNullOperaion</OperationName>
+                      <OperationParams>CurValue</OperationParams>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROIHeight</TargetName>
+                      <OperationName>SetValueNullOperaion</OperationName>
+                      <OperationParams>CurValue</OperationParams>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROICenterX</TargetName>
+                      <OperationName>SetValueNullOperaion</OperationName>
+                      <OperationParams>CurValue</OperationParams>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROICenterY</TargetName>
+                      <OperationName>SetValueNullOperaion</OperationName>
+                      <OperationParams>CurValue</OperationParams>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROIAngle</TargetName>
+                      <OperationName>SetValueNullOperaion</OperationName>
+                      <OperationParams>CurValue</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>InheritWay</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </RadioSelecter>
+            <ROISelecter Name="RoiType">
+              <Description>Shape</Description>
+              <DisplayName>Shape</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <FullScreenEnable>True</FullScreenEnable>
+              <CustomVisible>False</CustomVisible>
+              <CurValue>0 Box 0.5 0.5 1.0 1.0 0.0 SectorRing 0.5 0.5 0.1 0.3 0.0 0.0</CurValue>
+              <DefaultValue>0 Box 0.5 0.5 1.0 1.0 0.0 SectorRing 0.5 0.5 0.1 0.3 0.0 0.0</DefaultValue>
+              <Initers>
+                <Setter>
+                  <OperationName>ExcuteMethodOperation</OperationName>
+                  <OperationParams>SetROIEnable</OperationParams>
+                </Setter>
+              </Initers>
+            </ROISelecter>
+            <GroupLinkItem Name="InheritWayGroup">
+              <LinkName>InheritWayGroup</LinkName>
+            </GroupLinkItem>
+          </Items>
+        </Category>-->
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Run Params">
+          <Items>
+            <CommandSelecter_Frame Name="ProcStep">
+              <Description>Calculating steps for frame average: statistics\ calculating\ cancel statistics.</Description>
+              <DisplayName></DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0401</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <Command_EnumEntry Name="Accumulate">
+                  <Description>Record CurrentImage </Description>
+                  <DisplayName>Record CurrentImage </DisplayName>
+                  <DisplayTitle>统计当前图像</DisplayTitle>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                  <CommandSetter>
+                    <OperationName>ExcuteMethodOperation</OperationName>
+                    <OperationParams>StartRunOnce</OperationParams>
+                  </CommandSetter>
+                </Command_EnumEntry>
+                <Command_EnumEntry Name="Calculate">
+                  <Description>NoRecord CurrentImage</Description>
+                  <DisplayName>NoRecord CurrentImage</DisplayName>
+                  <DisplayTitle>不统计当前图像</DisplayTitle>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                  <CommandSetter>
+                    <OperationName>ExcuteMethodOperation</OperationName>
+                    <OperationParams>StartRunOnce</OperationParams>
+                  </CommandSetter>
+                </Command_EnumEntry>
+                <Command_EnumEntry Name="Abort">
+                  <Description>Clear Statistics Image</Description>
+                  <DisplayName>Clear Statistics Image</DisplayName>
+                  <DisplayTitle>清空统计图像</DisplayTitle>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                  <CommandSetter>
+                    <OperationName>ExcuteMethodOperation</OperationName>
+                    <OperationParams>ClearFrameResult</OperationParams>
+                  </CommandSetter>
+                </Command_EnumEntry>
+              </EnumEntrys>
+            </CommandSelecter_Frame>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="CheckZone">
+              <Description>ROI</Description>
+              <DisplayName>ROI</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

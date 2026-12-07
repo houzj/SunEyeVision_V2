@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <Category Name="Tab_Image Input">
+			<Items>
+				<EnumerationG Name="ImageSource">
+					<Description>Image R</Description>
+					<DisplayName>Image R</DisplayName>
+					<Visibility>Beginner</Visibility>
+					<AccessMode>O</AccessMode>
+					<Triggers>
+						<Trigger>
+							<Property>CurValue</Property>
+							<Setters>
+								<Setter>
+									<OperationName>SetCombinationSourceOperation</OperationName>
+									<OperationParams>InputImage</OperationParams>
+								</Setter>
+							</Setters>
+						</Trigger>
+					</Triggers>
+					<Initers>
+						<Setter>
+							<TargetName>EnumEntrys</TargetName>
+							<OperationName>GetFrontParamItemsOperation</OperationName>
+							<OperationParams>IMAGE</OperationParams>
+						</Setter>
+						<Setter>
+							<TargetName>CurValue</TargetName>
+							<OperationName>GetSelectedCombinationOperation</OperationName>
+							<OperationParams>InputImage</OperationParams>
+						</Setter>
+					</Initers>
+				</EnumerationG>
+				<EnumerationG Name="ImageSource1">
+					<Description>Image G</Description>
+					<DisplayName>Image G</DisplayName>
+					<Visibility>Beginner</Visibility>
+					<AccessMode>O</AccessMode>
+					<Triggers>
+						<Trigger>
+							<Property>CurValue</Property>
+							<Setters>
+								<Setter>
+									<OperationName>SetCombinationSourceOperation</OperationName>
+									<OperationParams>InputImage1</OperationParams>
+								</Setter>
+							</Setters>
+						</Trigger>
+					</Triggers>
+					<Initers>
+						<Setter>
+							<TargetName>EnumEntrys</TargetName>
+							<OperationName>GetFrontParamItemsOperation</OperationName>
+							<OperationParams>IMAGE</OperationParams>
+						</Setter>
+						<Setter>
+							<TargetName>CurValue</TargetName>
+							<OperationName>GetSelectedCombinationOperation</OperationName>
+							<OperationParams>InputImage1</OperationParams>
+						</Setter>
+					</Initers>
+				</EnumerationG>
+				<EnumerationG Name="ImageSource2">
+					<Description>Image B</Description>
+					<DisplayName>Image B</DisplayName>
+					<Visibility>Beginner</Visibility>
+					<AccessMode>O</AccessMode>
+					<Triggers>
+						<Trigger>
+							<Property>CurValue</Property>
+							<Setters>
+								<Setter>
+									<OperationName>SetCombinationSourceOperation</OperationName>
+									<OperationParams>InputImage2</OperationParams>
+								</Setter>
+							</Setters>
+						</Trigger>
+					</Triggers>
+					<Initers>
+						<Setter>
+							<TargetName>EnumEntrys</TargetName>
+							<OperationName>GetFrontParamItemsOperation</OperationName>
+							<OperationParams>IMAGE</OperationParams>
+						</Setter>
+						<Setter>
+							<TargetName>CurValue</TargetName>
+							<OperationName>GetSelectedCombinationOperation</OperationName>
+							<OperationParams>InputImage2</OperationParams>
+						</Setter>
+					</Initers>
+				</EnumerationG>
+			</Items>
+        </Category>
+        <Category Name="Tab_Color Order"  CanTriggerRun = "TRUE">
+          <Items>
+            <Enumeration Name="ImageFormat">
+              <Description>RunParam_Input RGB format</Description>
+              <DisplayName>RunParam_Input RGB format</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x01</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>200</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="RGB P3">
+                  <Description>RGB P3</Description>
+                  <DisplayName>RGB P3</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>200</Value>
+                </EnumEntry>
+                <EnumEntry Name="RGB C3">
+                  <Description>RGB C3</Description>
+                  <DisplayName>RGB C3</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>201</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+	<Tab Name="ResultShow">
+      <Categorys>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

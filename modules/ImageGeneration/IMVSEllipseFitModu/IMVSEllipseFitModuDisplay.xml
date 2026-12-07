@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Display" okcolor="#7cfc00" ngcolor="#ff0000">
+      <Items>
+		<Object Name="Center Point" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+		  <Features>
+			<Feature Name="CenterX" Mapping="OutputEllipseCenterX" Value="0" />
+			<Feature Name="CenterY" Mapping="OutputEllipseCenterY" Value="0" />
+			<Feature Name="Tips" Value="CircleCenter:({0},{1}) " Mapping="OutputEllipseCenterX,OutputEllipseCenterY" />
+			<Feature Name="Status" Value="0" Mapping="ModuStatus" />
+		  </Features>
+		</Object>
+        <Object Name="Fit Ellipse" Type="ellipse" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+		  <Features>
+			<Feature Name="CenterX" Mapping="OutputEllipseCenterX" Value="0" />
+			<Feature Name="CenterY" Mapping="OutputEllipseCenterY" Value="0" />
+			<Feature Name="MajorRadius" Mapping="OutputEllipseMajorRadius" Value="0" />
+			<Feature Name="MinorRadius" Mapping="OutputEllipseMinorRadius" Value="0" />
+			<Feature Name="Angle" Mapping="OutputEllipseAngle" Value="0" />
+			<Feature Name="Tips" Value="EllipseSite:Center({0},{1}) MajorRadius={2} MinorRadius={3}" Mapping="OutputEllipseCenterX,OutputEllipseCenterY,OutputEllipseMajorRadius,OutputEllipseMinorRadius" />
+			<Feature Name="Status" Value="0" Mapping="ModuStatus" />
+		  </Features>
+		</Object>
+        <Object Name="Fit Point" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="FitPointX" Value="0" ArrayMatch="true" />
+            <Feature Name="CenterY" Mapping="FitPointY" Value="0" ArrayMatch="true" />
+            <Feature Name="Tips" Value="FittingPoint:({0},{1}) " Mapping="FitPointX,FitPointY" ArrayMatch="true" />
+            <Feature Name="Status" Value="1" Mapping="FitUsedPoint" ArrayMatch="true" />
+            <Feature Name="Num" Value="1" Mapping="FitPointNum" />
+          </Features>
+        </Object>
+        <Object Name="Data Record" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="ModuleStatus:{0}EllipseCenterX:{1}EllipseCenterY:{2}MajorRadius:{3}MinorRadius:{4}Angle:{5}FittingStatus:{6}FittingErr:{7}" Mapping="ModuStatus,OutputEllipseCenterX,OutputEllipseCenterY,OutputEllipseMajorRadius,OutputEllipseMinorRadius,OutputEllipseAngle,FitStatus,FitScore" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Result List" Type="datalist" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Colume" Value="OutputEllipseCenterX,OutputEllipseCenterY,OutputEllipseMajorRadius,OutputEllipseMinorRadius,OutputEllipseAngle,FitStatus,FitScore,FitUsedPointNum" Mapping="NULL" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+      </Items>
+    </Category>
+  </Categorys>
+</ParamRoot>

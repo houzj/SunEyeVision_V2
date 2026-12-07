@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ToolBoxItemData>
+  <name>IMVSImageResizeModu</name>
+  <priority>11</priority>
+  <toolTip>IMVSImageResizeModu</toolTip>
+  <!-- <customInstanceFullName>VM.Core.VmModule</customInstanceFullName> -->
+  <helpUrl>GUID-B1F70312-3DE0-4944-9754-2168267AD601</helpUrl>
+</ToolBoxItemData>

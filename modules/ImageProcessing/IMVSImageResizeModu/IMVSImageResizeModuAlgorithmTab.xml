@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_ROI Area" CanTriggerRun = "TRUE">
+          <Items>
+            <GroupLinkItem Name="RoiSelectGroup">
+              <LinkName>RoiSelectGroup</LinkName>
+            </GroupLinkItem>
+            <!--             <ROISelecter Name="RoiType">
+              <Description>Shape</Description>
+              <DisplayName>Shape</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <FullScreenEnable>False</FullScreenEnable>
+              <CustomVisible>False</CustomVisible>
+              <CurValue>0 Box 0.5 0.5 1.0 1.0 0.0</CurValue>
+              <DefaultValue>0 Box 0.5 0.5 1.0 1.0 0.0</DefaultValue>
+              <Initers>
+                <Setter>
+                  <OperationName>ExcuteMethodOperation</OperationName>
+                  <OperationParams>SetROIEnable</OperationParams>
+                </Setter>
+              </Initers>
+            </ROISelecter> -->
+            <ROISelecter Name="RoiType">
+              <Description>Shape</Description>
+              <DisplayName>Shape</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <FullScreenEnable>True</FullScreenEnable>
+              <SelectType>Single</SelectType>
+              <ROISelection>Box</ROISelection>
+			  <ROISelection>UroBox</ROISelection>
+            </ROISelecter>
+            <GroupLinkItem Name="InheritWayGroup">
+              <LinkName>InheritWayGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="AssistGroup">
+              <LinkName>AssistGroup</LinkName>
+            </GroupLinkItem>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Run Params" CanTriggerRun = "TRUE">
+          <Items>
+            <!-- <Integer Name="LowThreshold" NameSpace="Standard"> -->
+            <!-- <Description>Low Threshold</Description> -->
+            <!-- <DisplayName>Low Threshold</DisplayName> -->
+            <!-- <Visibility>Beginner</Visibility> -->
+            <!-- <AccessMode>RW</AccessMode> -->
+            <!-- <AlgorithmIndex>0x0502</AlgorithmIndex> -->
+            <!-- <CurValue>0x0</CurValue> -->
+            <!-- <DefaultValue>0x0</DefaultValue> -->
+            <!-- <MinValue>0x0</MinValue> -->
+            <!-- <MaxValue>0xFF</MaxValue> -->
+            <!-- <IncValue>0x1</IncValue> -->
+            <!-- </Integer> -->
+            <Integer Name="WidthValue">
+              <Description>OutImageWidth</Description>
+              <DisplayName>OutImageWidth</DisplayName>
+              <AccessMode>Rw</AccessMode>
+              <AlgorithmIndex>0x0007</AlgorithmIndex>
+              <CurValue>0x64</CurValue>
+              <DefaultValue>0x320</DefaultValue>
+              <MinValue>0x8</MinValue>
+              <MaxValue>0xFDE8</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="HeightValue">
+              <Description>OutImageHeight</Description>
+              <DisplayName>OutImageHeight</DisplayName>
+              <AccessMode>Rw</AccessMode>
+              <AlgorithmIndex>0x0007</AlgorithmIndex>
+              <CurValue>0x64</CurValue>
+              <DefaultValue>0x320</DefaultValue>
+              <MinValue>0x8</MinValue>
+              <MaxValue>0xFDE8</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Enumeration Name="InterType">
+              <Description>Inter_Mode</Description>
+              <DisplayName>Inter_Mode</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0</AlgorithmIndex>
+              <CurValue>0x2</CurValue>
+              <DefaultValue>0x2</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="Neareast">
+                  <Description>NN</Description>
+                  <DisplayName>NN</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Bilinear">
+                  <Description>Bilinear</Description>
+                  <DisplayName>Bilinear</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="Cubic">
+                  <Description>Cubic</Description>
+                  <DisplayName>RunParam_Cubic</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x4</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Expand>
+              <CurValue>False</CurValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>AntiAliasing</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Expand>
+            <Boolean Name="AntiAliasing">
+              <Description>AntiAliasing</Description>
+              <DisplayName>RunParam_AntiAliasing</DisplayName>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="CheckZone">
+              <Description>ROI</Description>
+              <DisplayName>ROI</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureInitPoint">
+              <Description>Fixtured Point</Description>
+              <DisplayName>Fixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Fixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <!--<Value>False</Value>-->
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Fixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureRunPoint">
+              <Description>Unfixtured Point</Description>
+              <DisplayName>Unfixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Unfixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <!--<Value>False</Value>-->
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Unfixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

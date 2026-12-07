@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+<!-- 	<ParamItem>
+		<Name>RoiType</Name>
+		<DefaultValue>0 SectorRing2 1 0.5 0.5 0.1 0.3 0.0 0.0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>FixtureInfo</Name>
+		<DefaultValue></DefaultValue>
+	</ParamItem> -->
+	<ParamItem>
+		<Name>Interpolation</Name>
+		<DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>AngleDirType</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>RadiusDirType</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	</AlgorithmParamList>

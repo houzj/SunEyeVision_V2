@@ -1,0 +1,186 @@
+using System;
+using System.Globalization;
+using System.Runtime.InteropServices;
+using SunEyeVision.Core;
+using SunEyeVision.Data;
+using SunEyeVision.PlatformSDKCS;
+
+namespace SunEyeVision.Tool.AffineTransform;
+
+/// <summary>
+/// 仿射变换模块（原厂 ImageProcessing/IMVSAffineTransformModu）。
+///
+/// 端口与参数声明沿用原厂包（IMVSAffineTransformModu.xml / ...Algorithm.xml / ...AlgorithmTab.xml / ...Display.xml）。
+/// 执行链：输入图像 + 输入 ROI → 剪裁缩放 / 镜像 / 平移 → 输出图像 + 检测区域。
+/// 参数键与原生 IMVSAffineTransformModu.dll 内字符串同名：TransformationType / Scale / Aspect /
+/// Interpolation / ExtensionType / ExtensionValue / MirrorOrientation / MoveXValue / MoveYValue /
+/// LockOutputImageSize / WidthValue / HeightValue。
+/// ModuStatus / ModuRunTime 由执行引擎统一上报（SevExecutionEngine.ReportModuleState），模块不重复发布。
+/// 位置修正（FIXTURE 输入）本轮未迁移，连接即报错，不退化成无修正结果。
+/// </summary>
+public class AffineTransformModule : SevModule
+{
+	private const uint Mono8PixelFormat = 17301505u;
+
+	// 原厂模块契约：构造只接收 proInfo 单参（CreateModuleToolRe 用 new object[1]{proInfo} 反射创建）。
+	public AffineTransformModule(object param)
+		: base(param, "IMVSAffineTransformModu")
+	{
+	}
+
+	public override void ExecuteModule()
+	{
+		if (IsConnected("FixtureInitPointX") || IsConnected("FixtureRunPointX"))
+		{
+			throw new NotSupportedException("仿射变换位置修正（夹具）尚未迁移（Fixture* 输入）");
+		}
+
+		ImageData image = Inputs["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		if (image?.ImageBuffer == null)
+		{
+			throw new InvalidOperationException("仿射变换未取到输入图像（InputImage.InImage）");
+		}
+
+		AffineOptions options = ReadOptions();
+		RoiRect roi = ReadRoi(image);
+
+		ImageData output = AffineTransformAlgorithm.Run(image, roi, options, out RoiRect outputRoi);
+
+		PublishImage("OutputImage", "OutImage", output);
+		PublishDetectRoi(outputRoi);
+	}
+
+	private AffineOptions ReadOptions()
+	{
+		return new AffineOptions
+		{
+			TransformationType = ReadInt("TransformationType"),
+			Scale = ReadDouble("Scale"),
+			Aspect = ReadDouble("Aspect"),
+			Interpolation = ReadInt("Interpolation"),
+			ExtensionType = ReadInt("ExtensionType"),
+			ExtensionValue = ReadInt("ExtensionValue"),
+			MirrorOrientation = ReadInt("MirrorOrientation"),
+			MoveX = ReadInt("MoveXValue"),
+			MoveY = ReadInt("MoveYValue"),
+			LockOutputImageSize = ReadBool("LockOutputImageSize"),
+			Width = ReadInt("WidthValue"),
+			Height = ReadInt("HeightValue")
+		};
+	}
+
+	/// <summary>
+	/// ROI 优先级：输入端口（继承）→ 参数页绘制 → 整幅图。
+	/// 端口值与原厂结果端口同口径（像素）；绘制值来自 RoiType 二进制（归一化 RoiBox）。
+	/// </summary>
+	private RoiRect ReadRoi(ImageData image)
+	{
+		if (IsConnected("roicenterx") || IsConnected("roiwidth") || IsConnected("roiheight"))
+		{
+			return new RoiRect(
+				ReadInputDouble("roicenterx"),
+				ReadInputDouble("roicentery"),
+				ReadInputDouble("roiwidth"),
+				ReadInputDouble("roiheight"),
+				ReadInputDouble("roiangle"));
+		}
+		if (TryGetBinaryParam("RoiType", out byte[] data) && data != null && data.Length >= Marshal.SizeOf(typeof(RoiBox)))
+		{
+			RoiBox raw = ToStructure<RoiBox>(data);
+			if (raw.bRoiType != 1 && raw.bRoiType != 2)
+			{
+				throw new NotSupportedException($"仿射变换 ROI 类型 {raw.bRoiType} 尚未迁移（仅矩形 ROI）");
+			}
+			if (raw.bRoiType == 2 && raw.fWidth > 0 && raw.fHeight > 0)
+			{
+				return new RoiRect(
+					raw.fCenterX * image.Width,
+					raw.fCenterY * image.Height,
+					raw.fWidth * image.Width,
+					raw.fHeight * image.Height,
+					raw.fAngle);
+			}
+		}
+		return new RoiRect(image.Width / 2.0, image.Height / 2.0, image.Width, image.Height, 0);
+	}
+
+	private void PublishImage(string portName, string childName, ImageData image)
+	{
+		SevIO port = Outputs[portName];
+		if (port == null)
+		{
+			throw new InvalidOperationException($"仿射变换缺少输出端口 {portName}");
+		}
+		PublishOutputValue(port.Children[childName], new object[] { image });
+		PublishOutputValue(port.Children[childName + "Width"], new object[] { image.Width });
+		PublishOutputValue(port.Children[childName + "Height"], new object[] { image.Height });
+		PublishOutputValue(port.Children[childName + "PixelFormat"], new object[] { Mono8PixelFormat });
+	}
+
+	private void PublishDetectRoi(RoiRect roi)
+	{
+		SevIO port = Outputs["ROI"];
+		if (port == null)
+		{
+			throw new InvalidOperationException("仿射变换缺少输出端口 ROI");
+		}
+		PublishOutputValue(port.Children["DetectCenterX"], new object[] { (float)roi.CenterX });
+		PublishOutputValue(port.Children["DetectCenterY"], new object[] { (float)roi.CenterY });
+		PublishOutputValue(port.Children["DetectWidth"], new object[] { (float)roi.Width });
+		PublishOutputValue(port.Children["DetectHeight"], new object[] { (float)roi.Height });
+		PublishOutputValue(port.Children["DetectAngle"], new object[] { (float)roi.AngleDeg });
+	}
+
+	private bool IsConnected(string portName)
+	{
+		return Inputs[portName]?.RelateIO != null;
+	}
+
+	private double ReadInputDouble(string portName)
+	{
+		object value = Inputs[portName]?.GetValue(ExecuteCount, 0);
+		if (value == null)
+		{
+			throw new InvalidOperationException($"仿射变换 ROI 输入 {portName} 已连接但本次执行无值");
+		}
+		return Convert.ToDouble(value, CultureInfo.InvariantCulture);
+	}
+
+	private static T ToStructure<T>(byte[] data) where T : struct
+	{
+		GCHandle handle = GCHandle.Alloc(data, GCHandleType.Pinned);
+		try
+		{
+			return Marshal.PtrToStructure<T>(handle.AddrOfPinnedObject());
+		}
+		finally
+		{
+			handle.Free();
+		}
+	}
+
+	private double ReadDouble(string key)
+	{
+		string text = Params[key];
+		if (string.IsNullOrWhiteSpace(text))
+		{
+			throw new InvalidOperationException($"仿射变换缺少参数 {key}（检查 IMVSAffineTransformModuAlgorithm.xml 声明）");
+		}
+		return double.Parse(text, CultureInfo.InvariantCulture);
+	}
+
+	private int ReadInt(string key)
+	{
+		return (int)Math.Round(ReadDouble(key));
+	}
+
+	private bool ReadBool(string key)
+	{
+		string text = Params[key];
+		if (string.IsNullOrWhiteSpace(text))
+		{
+			throw new InvalidOperationException($"仿射变换缺少参数 {key}（检查 IMVSAffineTransformModuAlgorithm.xml 声明）");
+		}
+		return bool.Parse(text);
+	}
+}

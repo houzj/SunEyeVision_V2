@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>InterType</Name>
+		<DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>WidthValue</Name>
+		<DefaultValue>800</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>HeightValue</Name>
+		<DefaultValue>800</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>AntiAliasing</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

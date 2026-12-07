@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>ExtensionValue</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+<!-- 	<ParamItem>
+		<Name>RoiType</Name>
+		<DefaultValue>0 Box 0.5 0.5 1.0 1.0 0.0</DefaultValue>
+	</ParamItem> -->
+	<ParamItem>
+		<Name>ExtensionType</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>Scale</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>Interpolation</Name>
+		<DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>Aspect</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>TransformationType</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+<!-- 	<ParamItem>
+		<Name>RotateAngle</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem> -->
+	<ParamItem>
+		<Name>MirrorOrientation</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>MoveXValue</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>MoveYValue</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>	
+	<ParamItem>
+		<Name>LockOutputImageSize</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>WidthValue</Name>
+		<DefaultValue>100</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>HeightValue</Name>
+		<DefaultValue>100</DefaultValue>
+	</ParamItem>
+	</AlgorithmParamList>

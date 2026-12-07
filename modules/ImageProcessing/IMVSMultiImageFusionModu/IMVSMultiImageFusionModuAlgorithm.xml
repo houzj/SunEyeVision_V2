@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>ResultType</Name>
+		<DefaultValue>3</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>KernelSize</Name>
+		<DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>EnhanceEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>Brightness</Name>
+		<DefaultValue>128</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>ContrastCoef</Name>
+		<DefaultValue>100</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>DirEnhanceType</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>DirEnhanceLevel</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>HalationRemoveLevel</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

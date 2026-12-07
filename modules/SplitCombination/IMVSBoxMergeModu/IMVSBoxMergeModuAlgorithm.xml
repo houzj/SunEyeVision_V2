@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>MergeMethod</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>OverlapThresh</Name>
+		<DefaultValue>50</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>DxThresh</Name>
+		<DefaultValue>50</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>DyThresh</Name>
+		<DefaultValue>50</DefaultValue>
+	</ParamItem>
+	<!--缺陷优先级排序类型-->
+	<ParamItem>
+		<Name>PrioritySortType</Name>
+		<DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<!--box融合类型-->
+	<ParamItem>
+		<Name>BoxMergeType</Name>
+		<DefaultValue>3</DefaultValue>
+	</ParamItem>
+	<!--缺陷字典分隔符-->
+	<ParamItem>
+		<Name>SplitChar</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

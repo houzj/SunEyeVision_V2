@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>NormlizeType</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>MeanVal</Name>
+		<DefaultValue>128</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>StdVal</Name>
+		<DefaultValue>20</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>LeftClipPercent</Name>
+		<DefaultValue>0.1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>RightClipPercent</Name>
+		<DefaultValue>0.1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>DstLeftPos</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>DstRightPos</Name>
+		<DefaultValue>255</DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

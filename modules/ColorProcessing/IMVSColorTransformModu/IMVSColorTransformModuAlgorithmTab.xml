@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_Space Convert" CanTriggerRun = "TRUE">
+          <Items>
+            <Enumeration Name="ColorTransformType">
+              <Description>Color Space Conversion Types</Description>
+              <DisplayName>RunParam_Transfer Type</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0101</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ExpertParam</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ShowChannel</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <EnumEntrys>
+                <EnumEntry Name="RGB2GRAY">
+                  <Description>RGB to Grayscale</Description>
+                  <DisplayName>RGB to Grayscale</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="RGB2HSV">
+                  <Description>RGB to HSV</Description>
+                  <DisplayName>RGB to HSV</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="RGB2HSI">
+                  <Description>RGB to HSI</Description>
+                  <DisplayName>RGB to HSI</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+                <EnumEntry Name="RGB2YUV">
+                  <Description>RGB to YUV</Description>
+                  <DisplayName>RGB to YUV</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x4</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Enumeration Name="ShowChannel">
+              <Description>Displayed Channel</Description>
+              <DisplayName>Displayed Channel</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="FirstChannel">
+                  <Description>1st Channel</Description>
+                  <DisplayName>1st Channel</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="SecondChannel">
+                  <Description>2nd Channel</Description>
+                  <DisplayName>2nd Channel</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="ThirdChannel">
+                  <Description>3rd Channel</Description>
+                  <DisplayName>3rd Channel</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Expand Name="ExpertParam">
+              <CurValue>True</CurValue>
+              <CustomVisible>False</CustomVisible>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RGB2GrayType</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Expand>
+            <Enumeration Name="RGB2GrayType">
+              <Description>RGB2Gray Type</Description>
+              <DisplayName>RunParam_Transfer Ratio</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0201</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <CustomVisible>False</CustomVisible>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>5</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Rratio</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Gratio</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Bratio</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+				<MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>9</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RRatioNs</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GRatioNs</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>BRatioNs</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+              <EnumEntrys>
+                <EnumEntry Name="GeneralRatio">
+                  <Description>General Transfer Ratio</Description>
+                  <DisplayName>General Transfer Ratio</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="AverageRatio">
+                  <Description>Average Transfer Ratio</Description>
+                  <DisplayName>Average Transfer Ratio</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="ChannelMin">
+                  <Description>Channel Min Value</Description>
+                  <DisplayName>Channel Min Value</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+                <EnumEntry Name="ChannelMax">
+                  <Description>Channel Max Value</Description>
+                  <DisplayName>Channel Max Value</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x4</Value>
+                </EnumEntry>
+                <EnumEntry Name="UserRatio">
+                  <Description>User-defined Transfer Ratio</Description>
+                  <DisplayName>User-defined Transfer Ratio</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x5</Value>
+                </EnumEntry>
+                <EnumEntry Name="RChannel">
+                  <Description>Channel R</Description>
+                  <DisplayName>Channel R</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x6</Value>
+                </EnumEntry>
+                <EnumEntry Name="BChannel">
+                  <Description>Channel B</Description>
+                  <DisplayName>Channel B</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x7</Value>
+                </EnumEntry>
+                <EnumEntry Name="GChannel">
+                  <Description>Channel G</Description>
+                  <DisplayName>Channel G</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x8</Value>
+                </EnumEntry>
+				<EnumEntry Name="SetRatioNs">
+                  <Description>Set RationNs</Description>
+                  <DisplayName>Set RationNs</DisplayName>
+                  <Value>0x9</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="Rratio">
+              <Description>Self-set conversion ratio of R channel</Description>
+              <DisplayName>RunParam_R Transfer Ratio</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0202</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <CustomVisible>False</CustomVisible>
+              <DefaultValue>0x1</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0x64</MaxValue>
+              <IncValue>0x1</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Integer>
+            <Integer Name="Gratio">
+              <Description>Self-set conversion ratio of G channel</Description>
+              <DisplayName>RunParam_G Transfer Ratio</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0203</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <CustomVisible>False</CustomVisible>
+              <DefaultValue>0x1</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0x64</MaxValue>
+              <IncValue>0x1</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Integer>
+            <Integer Name="Bratio">
+              <Description>Self-set conversion ratio of B channel</Description>
+              <DisplayName>RunParam_B Transfer Ratio</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0204</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <CustomVisible>False</CustomVisible>
+              <DefaultValue>0x1</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0x64</MaxValue>
+              <IncValue>0x1</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Integer>
+			<Float Name="RRatioNs">
+              <Description>Self-set conversion ratio of R channel</Description>
+              <DisplayName>RunParam_R Transfer Ratio</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x80205</AlgorithmIndex>
+              <CurValue>0.33</CurValue>
+			  <DefaultValue>0.33</DefaultValue>
+			  <MinValue>-1000</MinValue>
+			  <MaxValue>1000</MaxValue>
+			  <IncValue>0.01</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Float>
+            <Float Name="GRatioNs">
+              <Description>Self-set conversion ratio of G channel</Description>
+              <DisplayName>RunParam_G Transfer Ratio</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x80206</AlgorithmIndex>
+			  <CurValue>0.33</CurValue>
+			  <DefaultValue>0.33</DefaultValue>
+			  <MinValue>-1000</MinValue>
+			  <MaxValue>1000</MaxValue>
+			  <IncValue>0.01</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Float>
+            <Float Name="BRatioNs">
+              <Description>Self-set conversion ratio of B channel</Description>
+              <DisplayName>RunParam_B Transfer Ratio</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x80207</AlgorithmIndex>
+			  <CurValue>0.33</CurValue>
+			  <DefaultValue>0.33</DefaultValue>
+			  <MinValue>-1000</MinValue>
+			  <MaxValue>1000</MaxValue>
+			  <IncValue>0.01</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Float>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ToolBoxItemData>
+  <name>IMVSBoxMergeModu</name>
+  <priority>3</priority>
+  <toolTip>IMVSBoxMergeModu_Tip</toolTip>
+  <!-- <customInstanceFullName>VM.Core.VmModule</customInstanceFullName> -->
+  <helpUrl>GUID-67BAB956-79EC-4B8E-83DA-36C31957686F</helpUrl>
+</ToolBoxItemData>

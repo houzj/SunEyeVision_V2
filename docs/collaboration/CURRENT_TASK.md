@@ -498,3 +498,25 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
 **结论（回答用户）**：不是「表里找不到这些点」，而是**表此前不存在**；现在有了 283 项全集，
 但 240 项缺命令号、35 项未实现。后续每修一个落本地入口，都必须先在此表定位原厂命令号——
 这也解释了为什么 1033（订阅表）与 DynamicInData（IO）连撞两坑：它们都在这 240 项待取证里。
+
+## 工具线 B 进展（2026-12-07，本工作区 `feature/parallel-dev`）
+
+| 项 | 结论 | 验证 |
+|---|---|---|
+| 边缘位置趋势分析 `IMVSEdgePosTrendAnalyModu` | 按原厂声明包 + 帮助 `GUID-D4EF98A4` 迁移：卡尺取边、距离基准为扫描起点边、全点集/目标点集统计与最小最大点 | 提交 `e884ef5a7`；calipertest `edgetrend.*` 11 项 PASS |
+| 边缘对位置趋势分析 `IMVSEdgePairPosTrendAnalyModu` | 按原厂声明包 + 帮助 `GUID-DE66F05A` 迁移：8 档边缘类型（最宽/最窄/最强/最弱/第一个/最后一个/最接近/最不接近）、边缘 0/1 双极性、理想边缘宽度、中心点使能、双口径距离筛选 | 提交 `087cb14b2`；calipertest `edgepairtrend.*` 17 项 PASS |
+| 剖面方向与振幅口径修正 | `phi` 改为 `-atan2(dirY, dirX)`，使 `positive` 等于扫描方向上的「从黑到白」（与 `LineEdgePairInspAlgorithm.cs:330` 的 `-(角+90°)` 同口径）；振幅按绝对值比较/输出，极性直接用振幅符号 | 单边缘工具指定极性 1/2 用例新增并通过（`edgetrend.polarity.*`） |
+| 集成验证 | `dotnet build host/SunEyeVision/SunEyeVision.csproj -c Release` 0 错误；Release 包 `Module(sp)/x64/DefectDetection/{IMVSEdgePosTrendAnalyModu,IMVSEdgePairPosTrendAnalyModu}/` 同时含四份声明 xml 与 `*Cs.dll` | 构建产物核对 |
+| 全量自测 | `artifacts/calipertest` 89 项全部 PASS（合成图，不启动宿主、不替代真机与原厂对照） | 运行输出 `ALL PASS` |
+
+未做/受阻（原因：所需参数页控件未迁移，属共享层）：
+- DefectDetection 剩余 5 包：`EdgeFlawInsp`（`Panel_EdgepatMatch`）、`EdgePairFlawInsp`（`CircleSelector`+`Panel_EdgePairpatMatch`）、
+  `InspectModu`（`InspectData`）、`MarkInspModu`（`MarkInspData`+`FloatSum`）、`MarkInspModuVA`（`MarkInspDataVA`）；
+  两个组合包 `EdgeInspGroupModu`/`EdgePairInspGroupModu`（`AddList_EdgeInspGroup`+`SubModuleInfo`）。
+- ColorProcessing `ColorExtractModu`/`ColorSegmentModu`：`ColorExtractList`/`ColorSegmentList`。
+- ImageProcessing `ImageCorrectManualModu`（图像矫正）：曲张量/缩放量的畸变公式在共享 `MVDAlgorithm.dll` 内，
+  导出壳 `MVDImageCorrectManualCpp.dll` 仅调 `MVD_Algorithm_Process`，静/动态取证均取不到公式；未取证不实现。
+- `ImageFixtureModu`（图像修正）：参数全部是按钮选择器绑定（按信息/按点/按坐标），依赖绑定值如何进入模块执行的平台口径，待平台线确认后再做。
+
+未验证：两个趋势工具的参数页实机渲染与执行结果（本线只构建不启动产品）；模块路径清单 `ModulePathGenerate.txt`
+已含两包（63/64 行），但工具工程仍未登记 `SunEyeVision.slnx`（共享文件，本阶段不碰）。

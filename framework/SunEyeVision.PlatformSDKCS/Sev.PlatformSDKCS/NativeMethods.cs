@@ -506,17 +506,18 @@ internal static class NativeMethods
 	public static int IMVS_ExecuteOnce4GlobalScript(IntPtr handle)
 	{
 		// UI 全局 Run 主链（SevSolution.Run → GlobalScriptStartRunOnce → 本入口）。
-		// 模式 2（RemoteBusiness=1）：引擎在服务端进程，执行投 1003 到对端
-		//（原厂 SM_ExecuteOnce 无字段 = 执行方案内全部流程，SevPlatformHost.ExecuteAllProcedures
-		// 已含远端分支与本地体）。本产品的全局脚本 RunOnce 本地体同样覆盖全部流程，
-		// 与 1003 服务端语义一致；执行完成由服务端 2003 工作状态宏回推（OnPlatformOutput 已接）。
-		SevPlatformClient remote = SevPlatformHost.RemoteClient;
-		if (SevPlatformHost.RemoteBusinessMode && remote != null)
-		{
-			return SevPlatformHost.ExecuteAllProcedures();
-		}
+		// 原厂语义：先确保脚本引擎已启动（IMVS_StartGlobalScript），再执行脚本一次；
+		// 用户脚本的 Process（模板里调 DefaultExecuteProcess）正是由这次 RunOnce 调用的，
+		// 流程执行在 Process 内部发起。
+		// 此前模式 2 直接投 1003「执行全部流程」，跳过了脚本引擎——用户脚本的 Process 永远不执行
+		//（实测：Hello 脚本只有 Init 有输出）。两进程下脚本引擎仍在客户端宿主内，
+		// 其内部平台调用走远端通道，因此这里改成和单进程同一条链。
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		if (!backend.TryStartGlobalScript(handle))
 		{
 			return SevPlatformHost.Retryable;
 		}

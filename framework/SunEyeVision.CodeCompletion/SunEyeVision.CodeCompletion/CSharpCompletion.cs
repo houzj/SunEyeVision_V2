@@ -20,8 +20,6 @@ namespace SunEyeVision.CodeCompletion;
 
 public class CSharpCompletion
 {
-	private delegate void AsyncTask();
-
 	private IProjectContent projectContent;
 
 	/// <summary>
@@ -39,7 +37,7 @@ public class CSharpCompletion
 		//IL_0027: Expected Obj, but got Unknown
 		CSharpCompletion cSharpCompletion = this;
 		projectContent = (IProjectContent)new CSharpProjectContent();
-		AsyncTask asyncTask = () =>
+		System.Threading.Tasks.Task.Run(() =>
 		{
 			if (assemblies == null)
 			{
@@ -64,8 +62,7 @@ public class CSharpCompletion
 				unresolvedAssemblies[i] = ((AssemblyLoader)val).LoadAssemblyFile(assemblies[i].Location);
 			});
 			cSharpCompletion.projectContent = cSharpCompletion.projectContent.AddAssemblyReferences((IEnumerable<IAssemblyReference>)(object)unresolvedAssemblies);
-		};
-		asyncTask.BeginInvoke(null, null);
+		});
 	}
 
 	public CSharpCompletion(ICSharpScriptProvider scriptProvider, IReadOnlyList<Assembly> assemblies = null)

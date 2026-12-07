@@ -27,8 +27,6 @@ namespace SunEyeVision.GlobalScriptUI;
 
 public class ShellCodeEditor : CodeTextEditor
 {
-	private delegate void AsyncTask();
-
 	private bool _branchSet;
 
 	private string curAssemblyPath = "";
@@ -219,14 +217,14 @@ public class ShellCodeEditor : CodeTextEditor
 
 	private void AddAssemblyTask(List<string> assemblyName)
 	{
-		AsyncTask asyncTask = () =>
+		// .NET Core 起 Delegate.BeginInvoke 不再支持（PlatformNotSupportedException），改用 Task.Run。
+		System.Threading.Tasks.Task.Run(() =>
 		{
 			Parallel.For(0, assemblyName.Count, (int i) =>
 			{
 				Completion.AddAssembly(assemblyName[i]);
 			});
-		};
-		asyncTask.BeginInvoke(null, null);
+		});
 	}
 
 	public List<Assembly> GetAssemblies()
@@ -247,13 +245,18 @@ public class ShellCodeEditor : CodeTextEditor
 			typeof(Enumerable).Assembly,
 			typeof(System.Windows.Forms.MessageBox).Assembly
 		};
-		LoadAssembly(CurrentPathHelper.Instance.GetCurrentPath() + "\\\\GlobalScript\\VM.GlobalScript.Methods.dll");
-		LoadAssembly(CurrentPathHelper.Instance.GetCurrentPath() + "\\\\GlobalScript\\iMVS-6000PlatformSDKCS.dll");
-		LoadAssembly(CurrentPathHelper.Instance.GetCurrentPath() + "\\\\GlobalScript\\Newtonsoft.Json.dll");
-		LoadAssembly(CurAssemblyPath + "VM.Core.dll", "VM.Core");
+		// 原厂把脚本可引用程序集放在安装目录的 GlobalScript\ 子目录，文件名为厂商程序集名
+		// （VM.GlobalScript.Methods.dll / iMVS-6000PlatformSDKCS.dll / VM.Core.dll / VMControls.*.dll）。
+		// 本产品按命名中立规则统一为 SunEyeVision.* 并平铺在程序目录，故按中性程序集名从程序目录加载，
+		// 脚本能引用的类型集合不变。
+		string productDir = CurrentPathHelper.Instance.GetCurrentPath();
+		LoadAssembly(Path.Combine(productDir, "SunEyeVision.GlobalScript.dll"), "SunEyeVision.GlobalScript");
+		LoadAssembly(Path.Combine(productDir, "SunEyeVision.PlatformSDKCS.dll"), "SunEyeVision.PlatformSDKCS");
+		LoadAssembly(Path.Combine(productDir, "Newtonsoft.Json.dll"), "Newtonsoft.Json");
+		LoadAssembly(Path.Combine(productDir, "SunEyeVision.Core.dll"), "SunEyeVision.Core");
 		objListAssembly.Add(typeof(SevInterfaceManager).Assembly);
-		LoadAssembly(CurAssemblyPath + "VMControls.BaseInterface.dll", "VMControls.BaseInterface");
-		LoadAssembly(CurAssemblyPath + "VMControls.Interface.dll", "VMControls.Interface");
+		LoadAssembly(Path.Combine(productDir, "SunEyeVision.Controls.BaseInterface.dll"), "SunEyeVision.Controls.BaseInterface");
+		LoadAssembly(Path.Combine(productDir, "SunEyeVision.Controls.Interface.dll"), "SunEyeVision.Controls.Interface");
 		if (objListAssmblyName == null)
 		{
 			objListAssmblyName = new List<string>();

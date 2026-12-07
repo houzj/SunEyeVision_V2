@@ -136,7 +136,7 @@ public partial class MainWindow : BaseWindow, IComponentConnector
 				if (CSevObjectBase.GetIsSDKMode())
 				{
 					Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
-					Assembly assembly = assemblies.FirstOrDefault((Assembly x) => x.FullName.Contains("VM.GlobalScript.Support"));
+					Assembly assembly = assemblies.FirstOrDefault((Assembly x) => x.FullName.Contains("SunEyeVision.GlobalScript"));
 					if (assembly != null)
 					{
 						string location = assembly.Location;
@@ -719,6 +719,7 @@ public partial class MainWindow : BaseWindow, IComponentConnector
 			tbResultInfo.Clear();
 		});
 		string result = null;
+		EnsureScriptWorkDirectory();
 		if (File.Exists(fileName))
 		{
 			File.Delete(fileName);
@@ -1047,6 +1048,9 @@ public partial class MainWindow : BaseWindow, IComponentConnector
 				Name = "System.Drawing.dll",
 				refrencesType = RefrencesType.System
 			});
+			// 默认引用清单：原厂列的是厂商程序集（VM.GlobalScript.Methods / VM.Core / VMControls.* /
+			// iMVS-6000PlatformSDKCS / 工具 Cs），本产品按命名中立统一为 SunEyeVision.* 并平铺在程序目录，
+			// 这里改成实际部署的中性程序集名（工具 Cs 在各自 Module(sp) 目录下，不作为脚本编译引用）。
 			_objShellRun.RefrencesList.Add(new ShellRefrences
 			{
 				Name = "System.Windows.Forms.dll",
@@ -1054,12 +1058,12 @@ public partial class MainWindow : BaseWindow, IComponentConnector
 			});
 			_objShellRun.RefrencesList.Add(new ShellRefrences
 			{
-				Name = "VM.GlobalScript.Methods.dll",
+				Name = "SunEyeVision.GlobalScript.dll",
 				refrencesType = RefrencesType.GlobalScript
 			});
 			_objShellRun.RefrencesList.Add(new ShellRefrences
 			{
-				Name = "iMVS-6000PlatformSDKCS.dll",
+				Name = "SunEyeVision.PlatformSDKCS.dll",
 				refrencesType = RefrencesType.GlobalScript
 			});
 			_objShellRun.RefrencesList.Add(new ShellRefrences
@@ -1069,38 +1073,28 @@ public partial class MainWindow : BaseWindow, IComponentConnector
 			});
 			_objShellRun.RefrencesList.Add(new ShellRefrences
 			{
-				Name = "VM.Core.dll",
-				refrencesType = RefrencesType.VM
+				Name = "SunEyeVision.Core.dll",
+				refrencesType = RefrencesType.Core
 			});
 			_objShellRun.RefrencesList.Add(new ShellRefrences
 			{
 				Name = "SunEyeVision.PlatformSDKCS.dll",
-				refrencesType = RefrencesType.VmPlatfrom
+				refrencesType = RefrencesType.Platform
 			});
 			_objShellRun.RefrencesList.Add(new ShellRefrences
 			{
-				Name = "VMControls.BaseInterface.dll",
-				refrencesType = RefrencesType.VM
+				Name = "SunEyeVision.Controls.BaseInterface.dll",
+				refrencesType = RefrencesType.Core
 			});
 			_objShellRun.RefrencesList.Add(new ShellRefrences
 			{
-				Name = "VMControls.Interface.dll",
-				refrencesType = RefrencesType.VM
+				Name = "SunEyeVision.Controls.Interface.dll",
+				refrencesType = RefrencesType.Core
 			});
 			_objShellRun.RefrencesList.Add(new ShellRefrences
 			{
-				Name = "VMControls.RenderInterface.dll",
-				refrencesType = RefrencesType.VM
-			});
-			_objShellRun.RefrencesList.Add(new ShellRefrences
-			{
-				Name = "ImageSourceModuleCs.dll",
-				refrencesType = RefrencesType.VM
-			});
-			_objShellRun.RefrencesList.Add(new ShellRefrences
-			{
-				Name = "IMVSFastFeatureMatchModuCs.dll",
-				refrencesType = RefrencesType.VM
+				Name = "SunEyeVision.Controls.RenderInterface.dll",
+				refrencesType = RefrencesType.Core
 			});
 		}
 		RefrenceEditUI refrenceEditUI = new RefrenceEditUI(_objShellRun.RefrencesList, ScriptType.GlobalScript);
@@ -1118,6 +1112,7 @@ public partial class MainWindow : BaseWindow, IComponentConnector
 
 	private void BtnSave_Click(object sender, RoutedEventArgs e)
 	{
+		EnsureScriptWorkDirectory();
 		if (File.Exists(fileName))
 		{
 			File.Delete(fileName);
@@ -1180,4 +1175,18 @@ public partial class MainWindow : BaseWindow, IComponentConnector
 		}
 	}
 
+
+	/// <summary>
+	/// 保证脚本工作目录存在。
+	/// 原厂部署自带 <c>GlobalScript\</c> 目录（当前脚本源码与编译产物都在这里），
+	/// 本产品部署不带该目录，按需创建，路径口径与原厂一致。
+	/// </summary>
+	private void EnsureScriptWorkDirectory()
+	{
+		string directory = Path.GetDirectoryName(fileName);
+		if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+		{
+			Directory.CreateDirectory(directory);
+		}
+	}
 }

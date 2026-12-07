@@ -56,7 +56,9 @@
 |---|---|---|
 | 地址枚举 | `GW_PF_GetModuleAllAddressInfo` 按原厂两段式协议实现：缓冲区不足返回非 0 并回填所需条数，调用方扩容后二次取（依据 `GatewaySdkManager.GetAllAddressInfo` 先以 `nArraySize=0` 试读）；元素用已声明的 `ADDRESS_INFO`（4+256+256=516 字节） | 探数量 `code≠0 real=2` → 取内容 `code=0 real=2` → `addr[0]/addr[1]` 中文名读回正确 |
 | `GetProxyInitPort` | 不在模块 XML 声明内（`CommManagerModuleAlgorithm.xml` 只有 `LoadSolution`/`SolEndChar` 等业务参数），原件由原生模块运行时给值；托管实现下网关与宿主同进程、无独立服务端口 → 在声明文件补该参数，默认 `0` 表示同进程 | 部署后的 `Module(sp)/x64/Global/CommManagerModule/CommManagerModuleAlgorithm.xml` 已含该参数；`host` 构建 0 错 |
-| 窗口实机 | 未启动 UI（按“只构建不自行启动程序”约定），窗口能否打开待实机确认 | 未验证 |
+| 窗口实机 | **已打开**：1130×680「通信管理」，左侧导航/参数区/设备列表/控制器区全部渲染；点「+」弹出 420×500 设备对话框 | 截图 gw31/gw32/gw33 |
+| 语言键 | 网关界面文案键未并入产品语言文件 → 已从原厂 `gateway-zh-cn.xaml` 并入 108 键（`Lang/zh-cn.xaml`）+ 122 键（`resources/zh-cn.xaml`）。**但界面仍显示键名**，另立任务 #34：`Ui.log` 显示字典构造抛「调用线程必须是 STA」，属既有本地化加载缺陷 | 文件已含键，显示未生效 |
+| 设备接口列表 | 「协议类型」下拉为空：`AddComunicateDevice.GetAllDveice()` 枚举 `{exe}\Module\` 或 `{exe}\GateWay\Module\`，我方发布目录两者都没有 → 属任务 #31（设备驱动）缺口 | 空下拉可复现 |
 
 ## 2026-12-07 全局变量线（本对话，提交 `458a36d3e`）
 

@@ -716,3 +716,111 @@ MidX/Angle/Dist 判据的越界与边界、物理坐标系与非法枚举拒绝�
 
 反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/managed/p2p/IMVSP2PMeasureModuCs.dll`
 与 `p2pcs.il.txt`（53 个方法的伪 IL）、`artifacts/decomp/native/p2p/functions/`（`MVDP2PMeasureCpp.dll` 全量函数）。
+
+## 剩余任务按易到难排期（2026-12-08）
+
+本轮**只更新任务计划**，不改工具代码、不提交。排期基线为 `feature/parallel-dev` 提交 `3058a3c66`
+（几何创建 `0791ee525`、直方图 `55f3aaa6a`、点对点测量 `3058a3c66` 均已交付）。
+下一张实施卡为 `#66 IMVSP2CMeasureModu`。
+
+排序按四个可复核成本维度，低→高：①参数/端口数量（原厂 `*Algorithm.xml` 与主 xml）；
+②是否含 image/ROI/mask/fixture/数组/点集；③原厂证据成熟度（原生逐行反编译 > 托管元数据 > 仅 XML/清单）；
+④共享层依赖（是否要改 `framework/**`、公共控件、`ModulePathGenerate.txt`、`SunEyeVision.slnx`）。
+凡缺公式、缺平台口径、缺训练模型链或缺 Group 命令码的包，直接进「阻塞登记」，不按表面参数数当简单包。
+
+### 五档实施顺序
+
+| 档 | 卡号 | 包 / 顺序 | 规模与证据成熟度 | 下一动作 |
+|---|---|---|---|---|
+| 1 首批 P2P 同族测量 | `#66`–`#70` | `IMVSP2CMeasureModu` → `IMVSP2LMeasureModu` → `IMVSL2LMeasureModu` → `IMVSC2CMeasureModu` → `IMVSL2CMeasureModu` | 14–50 参、4–5 入/10–18 出；无图像/掩膜/HALCON；4 段原生函数同构，直接复用 `SunEyeVision.Tool.P2PMeasure` | 先 REA 取四段伪代码 + 托管 `*Cs.dll` 参数值域；同族第二张起依赖前一张 |
+| 2 纯标量逻辑/计算 | `#71`–`#83` | `FormatModule` → `DataSortModule` → `DataClassificationModule` → `DataFilterModule` → `DataRecordModule` → `DataSetModule` → `TriggerModule` → `TimeStatisticModule` → `StringCompareModule` → `AndModule` → `CalculatorModule` → `IMVSSinglePointAlignModu` → `CoordinateTransform` | ≤2 参数、≤5 端口；托管元数据较全；重点风险是 `1033`（订阅表）与 `DynamicInData`（IO）两次踩坑（`CURRENT_TASK.md:500`） | 凡依赖动态 IO/订阅表的包，开工前必须补 `文件:行号`；取证不到就留卡不实施 |
+| 3 几何/坐标计算 | `#84`–`#90` | `IMVSFixtureModu` → `IMVSRotateCalculateModu` → `IMVSScaleTransformModu` → `IMVSParallelCalculateModu` → `IMVSVerticalLineFindModu` → `IMVSLineFindGroupModu` → `IMVSImageCorrectCalibModu` | 点/线/单参数为主，无图像算法；`ImageCorrectCalib` 另需标定文件格式与模型公式证据 | 公式取不到时按标准定义实现并标「待原生核对」，不得声称逐位一致 |
+| 4 图像 + ROI/掩膜 | `#91`–`#98` | `IMVSColorRecognitionModu` → `IMVSIntensityMeasureModu` → `IMVSEllipseFindModu` → `IMVSCaliperEdgeModu` → `IMVSEdgeWidthFindModu` → `IMVSLineAlignModu` → `IMVSImageCombineProcessModu` → `IMVSImgStitchCalibModu` | 需 chunk 还原与 `SevRoiCodec`；复用 `HistTool`/`ColorExtract` 与已落地卡尺 ROI/掩膜口径 | 原厂声明包逐份哈希；ROI/掩膜分支必须有证据或显式 `NotSupportedException` |
+| 5 大参数量/组容器/采集/模型 | `#99`–`#160` | 阻塞登记 `#99`–`#105`；Location `#106`–`#127`；Calibration `#128`–`#137`；Global 采集 `#138`–`#142`；Collection `#143`–`#146`；Communication `#147`–`#151`；Logic 大包 `#152`–`#160` | 参数量大、训练/共享依赖多；按原厂目录逐包建卡，已交付包不重复建卡 | 每包先判定是否需共享层能力；需要则只出交接单，不自行改 `framework/**`、公共控件、`SunEyeVision.slnx`、`ModulePathGenerate.txt` |
+
+第 5 档 Location 口径：`docs/07-工具逆向/native/b-line-packages.tsv` 与本机原厂目录均以 Location 分类列出 29 个包；
+其中 `IMVSFixtureModu`、`IMVSLineFindGroupModu`、`IMVSParallelCalculateModu`、`IMVSVerticalLineFindModu` 已在第 3 档，
+`IMVSEllipseFindModu`、`IMVSCaliperEdgeModu` 已在第 4 档，`IMVSStringLocationModu` 目录为空并列入排除；
+另有 `CircleFind`/`ContourMatch`/`LineFind`/`MedianLineFind` 已有交付工程，不重复建卡，剩余 18 包按包建卡。
+同理，`ImageSource`、`BoxMerge`、`BoxOverlapCalculation`、`Array2dCorrect`、`MultiLabelFilter`、
+`ColorMeasure`、`ColorImageGeneration` 已有 `tools/SunEyeVision.Tool.*` 工程，不再列入第 5 档。
+
+### 阻塞登记（不占实施卡）
+
+| 包 | 卡号 | 已查范围 | 缺口 / 解除条件 |
+|---|---|---|---|
+| `IMVSColorSegmentModu` | `#58`（in_progress，阻塞） | 帮助/声明包/控件序列化已取证，见 `CURRENT_TASK.md:589-604` | 类别灰度分配、交集像素归属、伪彩色板、孔洞/杂斑顺序四项均无原厂依据；补齐 `文件:行号` 或配置原文后转实施卡 |
+| `IMVSImageCorrectManualModu` | 原 `#25` 已删除族级卡，转本表 | 帮助 `GUID-C98C44BE` 与导出壳 `MVDImageCorrectManualCpp.dll` 已查，壳只调 `MVD_Algorithm_Process` | 曲张量/缩放量畸变公式在共享 `MVD_Algorithm.dll`，未取证不实现；取得公式证据后再建卡 |
+| `IMVSImageFixtureModu` | 原 `#25` 已删除族级卡，转本表 | `SelectWay` + 12 个 `ButtonSelecter` 声明已读 | 按钮绑定值如何进入模块执行的平台口径未确认（`CURRENT_TASK.md:519`）；取得上游数据流证据后再建卡 |
+| `IMVSInspectModu` / `IMVSMarkInspModu` / `IMVSMarkInspModuVA` | `#7`、`#101`–`#103` | 参数页数据类已迁；训练窗与帮助已查 | 缺陷分割/OCR 训练模型格式与推理依赖无证据（`CURRENT_TASK.md:512-519、559-561`）；补证后转实施卡 |
+| `IMVSEdgeFlawInspModu` / `IMVSEdgePairFlawInspModu` | `#9`、`#99`–`#100` | 帮助 `GUID-57AF3E61-48C9-46D4-B1AD-7514A85D11E3` 与自有 `*Control.dll` 已查 | 边缘模型存储格式、训练窗数据流、二次卡尺参数未取证；补证后转实施卡 |
+| `IMVSEdgeInspGroupModu` / `IMVSEdgePairInspGroupModu` | `#10`、`#104`–`#105` | 两个组容器包已识别；`AddList_EdgeInspGroup` + `SubModuleInfo` 依赖已记 | AGENTS.md 规定 Group 新增迁移暂停，且命令码字节级证据未取；用户批准并补证后再建卡 |
+
+### 排除登记（不建实施卡）
+
+| 包 | 排除理由 |
+|---|---|
+| `GlobalTriggerModule` / `LightControl` | 不可见且零端口，非工具箱可执行单元 |
+| `CommDeviceModule` / `DataQueueModule` / `ProcedureComm` / `SolutionModule` | 系统级零端口或通信设备侧，与设备网关批次合并，不在工具线 B 重复实现 |
+| `IMVSStringLocationModu` | 原厂目录为空，无声明包 |
+| DeepLearning / RegisterLearning / OCR 纯 DLL | 无 XML 声明，不能按五件套交付 |
+| `IMVSPixelCountModu` | 与已迁 VA 版同 GUID，视为别名，不重复实现 |
+
+### 基线校准记录（2026-12-08）
+
+| 旧卡 | 处理 | 依据 / 验证结果 |
+|---|---|---|
+| `#6 B-IP-5` | 结清 | 子卡 `#26`/`#27`/`#28` 均 completed；未做的图像拼接转 `#98 IMVSImgStitchCalibModu` |
+| `#18 B-IG-1` | 结清 | 子卡 `#29`/`#30`/`#31` 均 completed + 提交 `0791ee525`；`geometrycreate.*` 25 项通过 |
+| `#43`、`#52` | 结清 | 被 `#44`–`#48`、`#53`–`#55` 覆盖；ROI/掩膜用例已落地，未取证分支保持 `NotSupportedException` |
+| `#7` | 改为标记检测训练模型链阻塞登记 | 表面缺陷过滤子项已由 `#35`–`#38` + `SurfaceDefectFilter` 交付；剩余三项进阻塞表 |
+| `#9`、`#10` | 改为阻塞登记 | 边缘模型训练链、Group 暂停口径均无证据 |
+| `#11`–`#17`、`#20`–`#25` | 删除族级母卡 | 按 rule-025 拆成逐包卡；`ImageCorrectManual`/`ImageFixture` 阻塞项转阻塞表 |
+| `#58` | 保持 in_progress（阻塞） | 四项证据缺口未解除 |
+| 新建 `#66`–`#160` | 逐包实施卡；`#111`/`#112`/`#118`/`#121` 因已有交付工程删除 | 每卡含目标、涉及面、产出物、验收、依赖与状态；同档第二张起依赖前一张 |
+
+本轮未运行构建（无代码改动），未提交、未推送；任务列表与本文档为唯一变更。
+
+## 点圆测量工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Measurement/IMVSP2CMeasureModu` 按原厂声明包 + 托管参数类反编译 + 原生模块反编译迁移：工具工程
+`tools/SunEyeVision.Tool.P2CMeasure/`（`AssemblyName=IMVSP2CMeasureModuCs`），声明包复制到
+`modules/Measurement/IMVSP2CMeasureModu/`（9 份文件与原厂逐份 SHA256 一致）。
+本工具是 P2P 同族链路，输入为「点 + 圆环（圆心/半径）」，输出中心/最近/最远距离与连线角度。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 5 份 xml + `ToolItemInfo.xml` + 3 张 png 与原厂同目录逐份哈希一致 | `IMVSP2CMeasureModu.xml` `BDBD3100366E`、`…Algorithm.xml` `55F86CB620E0`、`…AlgorithmTab.xml` `242EFC471644`、`…Cs.xml` `FB0A06C99D49`、`…Display.xml` `B5034A3979DE`、`ToolItemInfo.xml` `181A5E58A1A9` |
+| 参数对象构造 | 4 个 `InputItem`：IMAGE{InImage,…}、POINT{PointX,PointY}、ANNULUS{CircleCenterX,CircleCenterY,CircleInnerRadius,CircleRadius,CircleStartAngle,CircleAngleExtend}、CalibMatrix；14 个 `ParamItem`，值域角度 [180,-180]、三类距离 [99999,0]、开关与枚举不设值域 | `IMVSP2CMeasureModuCs.dll`（SHA256 `D105A7E05EF1B07A…`）`P2CMeasureParam::.ctor(u4)` 反编译：`artifacts/decomp/managed/p2c/cs/IMVSP2CMeasureModuCs.decompiled.cs:320-341` |
+| 输入必填 | 依次读 `CircleRadius`、`CircleCenterX`、`CircleCenterY`、`PointX`、`PointY`，任一缺失（`-0x1ffffce5`）或非法（`-0x1ffffce4`）直接返回错误 | `IMVSP2CMeasureModu.dll`（SHA256 `01c4d51767e3ddf0…`）`0x18000a620` GetProcessInput |
+| 圆环约束 | 内半径、起始角绝对值须 < 0.0001；角度跨度须为 0 或 360，否则返回 `-0x1ffffcf2`（点圆测量只接受整圆） | 同上 `0x18000a620`：`fInnerRadius != 0`、`fStartAngle != 0`、`fAngleExtend != 0` 三条分支 |
+| 标定输入 | 未连接 `CalibMatrix` 时不启用标定（`this[0xcc]=0`）；连接且非空时读 9 个 float、置 `this[0xcc]=1` 并创建标定参数对象 | `0x18000a260` GetProcessCalibMatrixInput |
+| 算法执行 | 以圆心/半径 `CreateCircleInstance`，把圆与点写入 BasicParam，再调实例 Run；创建失败时模块状态置 0，不计算 | `0x18000ae70` ProcessAlg |
+| 角度归一化 | Run 取 `MVD_Algorithm_Process(handle,0x194,…)` 的 4 个输出（角度/中心/最近/最远）；`OutputAngleRange≠Linear` 时 `fmod(angle,180)`，`<-90` 加 180、`>=90` 减 180；Linear 直接输出 | `MVDP2CMeasureCpp.dll`（SHA256 `b71aca26e06d3843…`）`FUN_180001c10`；`OutputAngleRange` 由 `IMVSP2CMeasureModu.dll` `0x18000c3e0` SetParam 写入 BasicParam 布尔 |
+| 角度正负 | 点在圆心上方为正、下方为负；帮助页示意图左图 -60°、右图 120° | 帮助页 `Applications/Help/CH/GUID-DDF022A5-05E4-417E-92FB-ED344DEA5779.html` 与 `GUID-41885515-5CE5-4FB0-B367-96E96BC7A784-high.png` |
+| 判据顺序与容差 | Angle→DistCenter→DistClosest→DistFarthest，每项「使能 && (值 < Low-1.1920929e-07 \|\| High+1.1920929e-07 < 值)」即 NG，结果按位与并入状态 | `0x18000b100` LimitJudge |
+| 输出字段与顺序 | `ModuStatus` 先写 → `InputPointX/Y` → `InputCircleCenterPointX/Y` → `InputCircleRadius` → `InputCircleAnnulusCenterPointX/Y` → `InputCircleAnnulusRadius` → `InputCircleAnnulusInnerRadius=0` → `InputCircleAnnulusStartAngle=0` → `InputCircleAnnulusAngleExtend=360` → `P2CAngle` → `P2C1DistCenter` → `P2C1Distclosest` → `P2C1Distfarthest` | `0x18000b260` ProcessOutput；`MeasureCalibMatrix` 只在 `this[0xcc]≠0` 时写 9 个 float，并对点/圆心做 CalibTrans |
+| 结果 getter 映射 | 角度=+8、中心距离=+0xc、最近距离=+0x10、最远距离=+0x14 | `MVDP2CMeasureCpp.dll` `FUN_180001b20/b30/b40/b50` |
+| 算法壳位置 | 原厂算法壳 `MVDP2CMeasureCpp.dll` 19KB，内部实现类 `MVDInternal::P2CMeasureImpl::CP2CMeasureToolImpl`，真正计算调 52MB `MVD_Algorithm.dll` 算法号 `0x194` | `CreateP2CMeasureToolInstance` @`0x180001000`、虚表 @`0x180003668` |
+
+验证：工具工程 Release 0 错误（仅 1 条框架遗留 `SYSLIB0037` 警告）；宿主 `SunEyeVision.slnx` Release
+0 错误（36 条警告均为框架层既有）；产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Measurement/IMVSP2CMeasureModu/`
+含 9 份声明/图标文件（哈希与源包一致）与 `IMVSP2CMeasureModuCs.dll`（SHA256 `0EBC147FE1829767…`）；
+`artifacts/calipertest` 216 项 ALL PASS，新增 `p2cmeasure.*` 26 项（中心/最近/最远距离、上下与斜向角度、
+分段/线性两种角度范围及归一化边界、4 组判据越界与边界、物理坐标系与非法枚举拒绝）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页「按点/按坐标」「按圆/按参数」切换、结果点/圆/圆环/文本绘制、
+  `ModuStatus` 状态条未实机走查；
+- 中心/最近/最远距离与角度算式**未取得 `MVD_Algorithm.dll` 算法 `0x194` 逐行证据**：按帮助页定义实现
+  `hypot`、`|d-R|`、`d+R` 与 `atan2(centerY-pointY, centerX-pointX)`，角度分段归一化已按原生 `fmod(180)` 复刻，
+  **不声称与原生逐位一致**，待内核反编译后核对；
+- **物理坐标系未迁移**：`ChooseCoordinate=SpecCor` 或已连接 `CalibMatrix` 时模块直接抛 `NotSupportedException`；
+  原生在矩阵存在时会输出 `MeasureCalibMatrix` 并变换点/圆心，本工具该端口在当前实现下恒为空；
+- 隐藏输出组合 `MeasureCircle`（`Visible=false`）的端口是否由平台创建未做实机验证，缺失时模块按报错优先抛出；
+- `ModuStatus` 由模块按判据写入，但执行引擎在模块返回后仍会按「无异常即 OK」重写该端口（平台级缺口，非本工具特有）。
+
+反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/managed/p2c/IMVSP2CMeasureModuCs.dll`
+与 `cs/IMVSP2CMeasureModuCs.decompiled.cs`；原生伪代码通过 REA MCP 读取 `IMVSP2CMeasureModu.dll`
+（`0x18000a260`、`0x18000a620`、`0x18000ae70`、`0x18000b100`、`0x18000b260`、`0x18000bbc0`、`0x18000c3e0`）
+与 `MVDP2CMeasureCpp.dll`（`FUN_180001c10` 及结果 getter）。

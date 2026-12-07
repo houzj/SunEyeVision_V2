@@ -1,0 +1,879 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_Point Input" CanTriggerRun = "TRUE">
+          <Items>
+            <RadioSelecter Name="InputWay">
+              <Description>Input Mode</Description>
+              <DisplayName>Input Mode</DisplayName>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry>
+                  <DisplayName>RunParam_By Point</DisplayName>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry>
+                  <DisplayName>RunParam_By Coordinate</DisplayName>
+                  <Value>0x1</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>OriginPoint</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>OriginPoint</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>OriginPointX</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>OriginPointY</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>OriginPointX</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>OriginPointY</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </RadioSelecter>
+            <ButtonSelecter Name="OriginPoint">
+              <Description>Point</Description>
+              <DisplayName>Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontCombinationTreeOperation</OperationName>
+                <OperationParams>POINT</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>Input Point</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedCombinationOperation</OperationName>
+                  <OperationParams>Input Point</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="OriginPointX">
+              <Description>PointX</Description>
+              <DisplayName>PointX</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>PointX</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>PointX</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="OriginPointY">
+              <Description>pointy</Description>
+              <DisplayName>pointy</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>PointY</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>PointY</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+          </Items>
+        </Category>
+        <Category Name="Tab_Circle Input" CanTriggerRun = "TRUE">
+          <Items>
+            <RadioSelecter Name="InputWay2">
+              <Description>Input Mode</Description>
+              <DisplayName>Input Mode</DisplayName>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry>
+                  <DisplayName>RunParam_By Circle</DisplayName>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry>
+                  <DisplayName>RunParam_By Parameter</DisplayName>
+                  <Value>0x1</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Circle</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Circle</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>CenterPointX</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>CenterPointY</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Radius</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>InnerRadius</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>StartAngle</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>AngleExtend</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>CenterPointX</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>CenterPointY</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Radius</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>InnerRadius</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>StartAngle</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>AngleExtend</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </RadioSelecter>
+            <ButtonSelecter Name="Circle">
+              <Description>Circle</Description>
+              <DisplayName>Circle</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontCombinationTreeOperation</OperationName>
+                <OperationParams>ROIANNULUS</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>InputCircleAnnulus</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedCombinationOperation</OperationName>
+                  <OperationParams>InputCircleAnnulus</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="CenterPointX">
+              <Description>Circle Center X</Description>
+              <DisplayName>Circle Center X</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>CircleCenterX</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>CircleCenterX</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="CenterPointY">
+              <Description>Circle Center Y</Description>
+              <DisplayName>Circle Center Y</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>CircleCenterY</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>CircleCenterY</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="Radius">
+              <Description>radius</Description>
+              <DisplayName>radius</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>CircleRadius</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>CircleRadius</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="InnerRadius">
+              <Description>InnerRadius</Description>
+              <DisplayName>InnerRadius</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>CircleInnerRadius</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>CircleInnerRadius</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="StartAngle">
+              <Description>StartAngle</Description>
+              <DisplayName>StartAngle</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>CircleStartAngle</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>CircleStartAngle</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="AngleExtend">
+              <Description>AngleRange</Description>
+              <DisplayName>AngleRange</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>CircleAngleExtend</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>CircleAngleExtend</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Run Params" CanTriggerRun = "TRUE">
+          <Items>
+		  <Enumeration Name="ChooseCoordinate">
+              <Description>ChooseCoordinate</Description>
+              <DisplayName>ChooseCoordinate</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0102</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="ImageCor">
+                  <Description>ImageCor</Description>
+                  <DisplayName>ImageCor</DisplayName>
+                  <IsImplemented>0x0</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="SpecCor">
+                  <Description>SpecCor</Description>
+                  <DisplayName>SpecCor</DisplayName>
+                  <IsImplemented>0x0</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+			  <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>OriginPoint</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x2</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>OriginPoint</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Enumeration>
+		  <ButtonSelecter Name="OriginPoint">
+				<Description>CorCalibMatrix</Description>
+				<DisplayName>CorCalibMatrix</DisplayName>
+				<Visibility>Beginner</Visibility>
+				<AccessMode>O</AccessMode>
+				<CustomVisible>True</CustomVisible>
+				<DropOpenSetter>
+					<TargetName>EnumEntrys</TargetName>
+					<OperationName>GetFrontFilterTreeOperation</OperationName>
+					<OperationParams>float</OperationParams>
+				</DropOpenSetter>
+				<Triggers>
+					<Trigger>
+						<Property>CurValue</Property>
+						<Setters>
+							<Setter>
+								<OperationName>SetFilterSourceOperation</OperationName>
+								<OperationParams>CalibMatrix</OperationParams>
+							</Setter>
+						</Setters>
+					</Trigger>
+				</Triggers>
+				<Initers>
+					<Setter>
+						<TargetName>CurValue</TargetName>
+						<OperationName>GetSelectedFilterOperation</OperationName>
+						<OperationParams>CalibMatrix</OperationParams>
+					</Setter>
+				</Initers>
+			</ButtonSelecter>
+			<Enumeration Name="OutputAngleRange">
+              <Description>RunParam_OutputAngleRange</Description>
+              <DisplayName>RunParam_OutputAngleRange</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000F</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <CustomVisible>true</CustomVisible>
+              <EnumEntrys>
+                <EnumEntry Name="RangeSegment">
+                  <Description>RunParam_RangeSegment</Description>
+                  <DisplayName>RunParam_RangeSegment</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+				<EnumEntry Name="RangeLinear">
+                  <Description>RunParam_RangeLinear</Description>
+                  <DisplayName>RunParam_RangeLinear</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+		  </Items>
+        </Category>
+      </Categorys>
+    </Tab>    
+	<Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Check Result" SubscribeVisible="False" CanTriggerRun = "TRUE">
+          <Items>
+            <Boolean Name="AngleLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Angle Check</Description>
+              <DisplayName>Angle Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangAngleLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangAngleLimit">
+              <Description>AngleRange</Description>
+              <DisplayName>AngleRange</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>-180</MinValue>
+              <MaxValue>180</MaxValue>
+              <IncValue>0.1</IncValue>
+              <Floats>
+                <Float Name="AngleLimitLow">
+                  <Description>Angle Lowe Limit</Description>
+                  <DisplayName>Angle Lowe Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>-180</CurValue>
+                  <DefaultValue>-180</DefaultValue>
+                  <MinValue>-180</MinValue>
+                  <MaxValue>180</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+                <Float Name="AngleLimitHigh">
+                  <Description>Angle Upper Limit</Description>
+                  <DisplayName>Angle Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>180</CurValue>
+                  <DefaultValue>180</DefaultValue>
+                  <MinValue>-180</MinValue>
+                  <MaxValue>180</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+            <Boolean Name="DistCenterLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Center Distance Check</Description>
+              <DisplayName>Center Distance Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangDistCenterLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangDistCenterLimit">
+              <Description>Center Distance Range</Description>
+              <DisplayName>Center Distance Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>99999</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>99999</MaxValue>
+              <IncValue>0.1</IncValue>
+              <Floats>
+                <Float Name="DistCenterLimitLow">
+                  <Description>Center Distance Lower Limit</Description>
+                  <DisplayName>Center Distance Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+                <Float Name="DistCenterLimitHigh">
+                  <Description>Center Distance Upper Limit</Description>
+                  <DisplayName>Center Distance Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>99999</CurValue>
+                  <DefaultValue>99999</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+            <Expand>
+              <CurValue>False</CurValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>DistClosestLimitEnable</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>DistFarthestLimitEnable</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Expand>
+            <Boolean Name="DistClosestLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Closest Distance Check</Description>
+              <DisplayName>Closest Distance Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangDistClosestLimit</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangDistClosestLimit">
+              <Description>Closest Distance Range</Description>
+              <DisplayName>Closest Distance Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>99999</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>99999</MaxValue>
+              <IncValue>0.1</IncValue>
+              <CustomVisible>False</CustomVisible>
+              <Floats>
+                <Float Name="DistClosestLimitLow">
+                  <Description>Closest Distance Lower Limit</Description>
+                  <DisplayName>Closest Distance Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+                <Float Name="DistClosestLimitHigh">
+                  <Description>Closest Distance Upper Limit</Description>
+                  <DisplayName>Closest Distance Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>99999</CurValue>
+                  <DefaultValue>99999</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+            <Boolean Name="DistFarthestLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Furthest Distance Check</Description>
+              <DisplayName>Furthest Distance Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangDistFarthestLimit</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangDistFarthestLimit">
+              <Description>Furthest Distance Range</Description>
+              <DisplayName>Furthest Distance Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>99999</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>99999</MaxValue>
+              <IncValue>0.1</IncValue>
+              <CustomVisible>False</CustomVisible>
+              <Floats>
+                <Float Name="DistFarthestLimitLow">
+                  <Description>Furthest Distance Lower Limit</Description>
+                  <DisplayName>Furthest Distance Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+                <Float Name="DistFarthestLimitHigh">
+                  <Description>Furthest Distance Upper Limit</Description>
+                  <DisplayName>Furthest Distance Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>99999</CurValue>
+                  <DefaultValue>99999</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+          </Items>
+        </Category>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="LineInput">
+              <Description>Line Result</Description>
+              <DisplayName>Line Result</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Line Result</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="PointInput">
+              <Description>Input Circle</Description>
+              <DisplayName>Input Circle</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Input Circle</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="LineResult">
+              <Description>Input Circle Center</Description>
+              <DisplayName>Input Circle Center</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Input Circle Center</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="LineResult">
+              <Description>Input Point</Description>
+              <DisplayName>Input Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Input Point</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="ResutlText">
+              <Description>Text</Description>
+              <DisplayName>RunParam_Text</DisplayName>
+              <AccessMode>O</AccessMode>
+              <PanVisible>False</PanVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Show Text</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

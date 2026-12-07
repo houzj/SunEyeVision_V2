@@ -886,6 +886,21 @@ public class UserGlobalScriptManger
 			bool compileOK = false;
 			globalScriptDataContext.GlobalScriptComplieResult = UserGlobalScriptSupport.GetScriptInstance().CompileCode(scriptContent, out compileOK);
 			globalScriptDataContext.IsComplieOK = compileOK;
+			if (!compileOK)
+			{
+				// 脚本引擎的 log4net 配置（Apps.BaseLog.config）未随产品部署，LogHelper 输出无处落地，
+				// 编译失败先写程序目录下的诊断文件，便于定位引用清单/语法问题。
+				try
+				{
+					File.AppendAllText(AppBaseDirectory + "GlobalScriptCompileError.log",
+						DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + "\r\n" +
+						(globalScriptDataContext.GlobalScriptComplieResult ?? string.Empty) + "\r\n");
+				}
+				catch (IOException ex)
+				{
+					LogHelper.Error("写编译诊断文件失败:" + ex.Message);
+				}
+			}
 			if (globalScriptDataContext.IsComplieOK)
 			{
 				updateBackFile(globalScriptDataContext.GlobalScriptPassword, scriptContent);

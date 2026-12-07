@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using Microsoft.CSharp;
 using SunEyeVision.GlobalScript.Methods;
@@ -22,7 +23,12 @@ public class RemoteLoader : MarshalByRefObject
 
 	private const string OUT_ASSEMBLY_NAME = "GlobalUserScript.dll";
 
-	private const string OUT_ASSEMBLY_PDB_NAME = "GlobalUserScript.pdb";
+	/// <summary>
+	/// 本次编译输出的程序集路径。.NET Core 不能卸载已加载的程序集，固定文件名会让第二次编译
+	/// 覆盖失败（实测：The process cannot access the file 'GlobalUserScript.dll'），
+	/// 故每次编译输出到带序号的独立文件，旧文件随进程退出回收。
+	/// </summary>
+	private string _outputAssemblyPath;
 
 	// CodeDom 的编译能力在 .NET 10 不可用（实测 PlatformNotSupportedException），
 	// 编译后端改用 Roslyn；输入（源码 + 引用清单）与输出（程序集 + 错误列表）契约不变。
@@ -202,14 +208,6 @@ public class RemoteLoader : MarshalByRefObject
 		try
 		{
 			GC.Collect();
-			if (File.Exists(ApplicationPath + "GlobalUserScript.dll"))
-			{
-				File.Delete(ApplicationPath + "GlobalUserScript.dll");
-			}
-			if (File.Exists(ApplicationPath + "GlobalUserScript.pdb"))
-			{
-				File.Delete(ApplicationPath + "GlobalUserScript.pdb");
-			}
 			// 引用解析：原厂清单给的是程序集路径或文件名；文件存在按路径，否则按文件名在当前运行里找。
 			List<Microsoft.CodeAnalysis.MetadataReference> metadata =
 				new List<Microsoft.CodeAnalysis.MetadataReference>();
@@ -227,7 +225,12 @@ public class RemoteLoader : MarshalByRefObject
 				{
 					metadata.Add(Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(resolved));
 				}
+				else
+				{
+					LogHelper.Error($"[脚本编译] 引用未解析：{value}");
+				}
 			}
+			LogHelper.Info($"[脚本编译] 清单引用 {metadata.Count} 个：{string.Join(",", references.OfType<string>().Select(Path.GetFileName))}");
 			// 补当前运行已加载的 BCL 与平台程序集，保证脚本能 using System / 平台类型。
 			foreach (Assembly loaded in AppDomain.CurrentDomain.GetAssemblies())
 			{
@@ -240,7 +243,11 @@ public class RemoteLoader : MarshalByRefObject
 					metadata.Add(Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(loaded.Location));
 				}
 			}
-			string outputAssembly = ApplicationPath + "GlobalUserScript.dll";
+			string outputAssembly = Path.Combine(
+				ApplicationPath,
+				"GlobalUserScript_" + DateTime.Now.ToString("yyyyMMddHHmmssfff") + "_" +
+				Environment.CurrentManagedThreadId + ".dll");
+			_outputAssemblyPath = outputAssembly;
 			Microsoft.CodeAnalysis.Emit.EmitResult emit;
 			using (FileStream peStream = new FileStream(outputAssembly, FileMode.Create, FileAccess.Write))
 			{
@@ -337,11 +344,19 @@ public class RemoteLoader : MarshalByRefObject
 
 	public bool CreateShellInstance(ref ArrayList ResultInfo)
 	{
-		if (!CreateInstanceFromByte(ApplicationPath + "GlobalUserScript.dll", "UserGlobalScript", null))
+		if (!CreateInstanceFromByte(ResolveOutputAssemblyPath(), "UserGlobalScript", null))
 		{
 			return false;
 		}
 		return CheckClass(out ResultInfo);
+	}
+
+	/// <summary>本次编译产物路径；未编译过时退回固定文件名（旧产物/兼容调用）。</summary>
+	private string ResolveOutputAssemblyPath()
+	{
+		return string.IsNullOrEmpty(_outputAssemblyPath)
+			? ApplicationPath + OUT_ASSEMBLY_NAME
+			: _outputAssemblyPath;
 	}
 
 	public bool CreateShellInstance(string source, ArrayList references, bool compileDebug, out ArrayList ResultInfo, ref DateTime lastDateTime, bool isCompile)
@@ -378,11 +393,12 @@ public class RemoteLoader : MarshalByRefObject
 
 	public bool GetIsReLoadAssembly(ref DateTime ldatetime)
 	{
-		if (!File.Exists(ApplicationPath + "GlobalUserScript.dll"))
+		string outputAssembly = ResolveOutputAssemblyPath();
+		if (!File.Exists(outputAssembly))
 		{
 			return false;
 		}
-		FileInfo fileInfo = new FileInfo(ApplicationPath + "GlobalUserScript.dll");
+		FileInfo fileInfo = new FileInfo(outputAssembly);
 		DateTime lastWriteTime = fileInfo.LastWriteTime;
 		if (lastWriteTime.Subtract(ldatetime).TotalSeconds > 5.0)
 		{

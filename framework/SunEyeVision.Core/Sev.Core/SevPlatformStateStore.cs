@@ -143,6 +143,21 @@ internal static class SevPlatformStateStore
 	}
 
 	/// <summary>
+	/// 按对象 ID 清掉「按 ID 存的状态」（组 IO、流程 IO、组 IO 上报模式）。
+	/// 删除节点后必须清：模块/组/流程共用一个 ID 池，删除后 ID 会立即复用，
+	/// 新对象否则会读到被删对象的 IO 声明与上报模式。
+	/// </summary>
+	internal static void ClearObjectState(uint objectId)
+	{
+		lock (SyncRoot)
+		{
+			GroupIos.Remove(objectId);
+			ProcedureIos.Remove(objectId);
+			GroupIoReportModes.Remove(objectId);
+		}
+	}
+
+	/// <summary>
 	/// 写组 IO 上报模式：按「参数名 → 模式」逐项存（原厂结构
 	/// <c>IMVS_GROUP_IO_REPORT_MODE_INFO_LIST</c> 本来就是每参数一项，不是每组建模一个数值）。
 	/// 传入的整组模式会替换该组既有记录，避免删项后残留旧模式。

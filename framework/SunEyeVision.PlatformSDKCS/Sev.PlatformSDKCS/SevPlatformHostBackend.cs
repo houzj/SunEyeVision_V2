@@ -307,6 +307,13 @@ public interface ISevPlatformHostBackend
 		out uint moduleId, out string moduleName, out uint moduleType, out uint processId);
 
 	/// <summary>
+	/// 清理某模块「按 ID 存的数据」观察者（结果缓存、结果订阅），不删对象图。
+	/// 两进程下服务端删节点由 1004 完成，客户端必须按同一口径清本地缓存，
+	/// 否则同 ID 复用的新模块会读到已删模块的历史结果。
+	/// </summary>
+	void ClearModuleObservedData(uint moduleId);
+
+	/// <summary>
 	/// 写组 IO 上报模式（原厂 <c>IMVS_SetGroupIOReportMode</c>）。
 	/// 原厂结构是每参数一项（参数名 + 模式），整组替换该组既有记录。
 	/// </summary>

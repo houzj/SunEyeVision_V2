@@ -1974,6 +1974,9 @@ internal static class SevPlatformHost
 				{
 					return remoteCode != 0 ? remoteCode : Retryable;
 				}
+				// 客户端本地仍持有该 ID 的结果缓存与订阅；模块 ID 会复用，不清会让新建的同 ID 模块
+				// 读到已删模块的历史结果（历史查询按 ID 走本地缓存）。
+				SevPlatformHostBackend.Engine.ClearModuleObservedData(moduleId);
 				return Ok;
 			}
 			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
@@ -5837,15 +5840,20 @@ internal static class SevPlatformHost
 			watch.Stop();
 			// 先释放执行闸，再上报状态：上报走回调链，万一回调抛异常也不能把闸锁死。
 			ExecutionGate.Release();
-			// 原厂契约：一次执行结束必须推一次 nWorkStatus=0；这是 ProcessManager.SyncExecuteOnce
-			// 唯一释放等待（mProcessRunFlag）的通道，无论成功/失败/异常都不能漏。
-			// 必须先推工作状态再推结果：客户端 OnWorkStatusCallBack 在 nWorkStatus=0 时推进
-			// ExecuteCount 并触发渲染，之后的模块结果回调才能用同号匹配到并出图；
-			// 反过来先推结果会命中「不应该进这个分支.args.ExecuteCount=1, ExecuteCount=0」。
-			ReportIdle(processId, isNormal, executeCount, (float)watch.Elapsed.TotalMilliseconds);
 			// 原厂服务端在方案运行结束时把模块结果列回传给客户端（0x811 → infoType 23）。
 			// 两进程下客户端不执行算法，这是它拿到端口值与图像共享内存名的唯一通道。
+			//
+			// 顺序必须是「结果先、状态后」，依据原厂客户端代码：
+			// ModuleResultView.OnPreduceResultCallBackArrived 收到 nWorkStatus=0 时立即
+			// UpdateRender → TryGetImage("SelectedImage") 取本轮图像并交换形状仓库
+			// （decompiled/WpfControls/VMControls.WPF/ModuleResultView.xaml.cs:650-696）。
+			// 它没有「等结果到齐再补一次」的分支，说明原厂服务端在推 nWorkStatus=0 之前
+			// 本轮结果已经落到客户端仓库；反过来先推状态，客户端交换到的是上一轮数据，
+			// 表现为「新图 + 上一轮框/轮廓」（实测：轮=13 于 .837 渲染、轮 13 数据 .848 才到）。
 			BroadcastExecutionResult(processId, executeCount, isNormal);
+			// 原厂契约：一次执行结束必须推一次 nWorkStatus=0；这是 ProcessManager.SyncExecuteOnce
+			// 唯一释放等待（mProcessRunFlag）的通道，无论成功/失败/异常都不能漏。
+			ReportIdle(processId, isNormal, executeCount, (float)watch.Elapsed.TotalMilliseconds);
 		}
 	}
 

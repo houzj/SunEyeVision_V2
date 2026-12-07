@@ -1603,14 +1603,31 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		// 重建的同 ID 模块会看到已删模块的历史结果。
 		foreach (uint deletedId in ids)
 		{
-			SevModuleResultCache.Clear(deletedId);
+			ClearModuleObservedData(deletedId);
 		}
+		LogHelper.Info($"删除引擎节点：id={moduleId}，含子树共 {ids.Count} 个，清理订阅 {ResultSubscriptions.Count} 条基线");
+	}
+
+	/// <summary>
+	/// 清理某模块「按 ID 存的数据」观察者，不碰对象图本身。
+	/// 原厂 <c>CTopoDataMgr::DeleteModule</c> 删除后遍历监听者表逐个通知
+	/// （<c>ModuleFrame/03024_18010ad10:130-150</c>），结果缓存是其中一个监听者
+	/// （<c>CModuleRstCache::ClearModuleHistoryResult</c>，<c>02269_1800ce670:51-53</c>）。
+	///
+	/// 两进程下服务端删节点由 1004 完成，客户端只删投影、不清缓存，就会让「同 ID 复用」的新模块
+	/// 读到已删模块的历史结果（历史查询在原厂与本方都由客户端按 ID 查缓存）。
+	/// </summary>
+	public void ClearModuleObservedData(uint moduleId)
+	{
+		SevModuleResultCache.Clear(moduleId);
+		// 组 IO / 流程 IO / 组 IO 上报模式同样按 ID 存，ID 复用后不清理会让新对象继承旧声明。
+		SevPlatformStateStore.ClearObjectState(moduleId);
 		lock (ResultSubscriptions)
 		{
 			List<string> stale = new List<string>();
 			foreach (KeyValuePair<string, SevResultSubscribe> pair in ResultSubscriptions)
 			{
-				if (ids.Contains(pair.Value.SubModuleId) || ids.Contains(pair.Value.PubModuleId))
+				if (pair.Value.SubModuleId == moduleId || pair.Value.PubModuleId == moduleId)
 				{
 					stale.Add(pair.Key);
 				}
@@ -1620,7 +1637,6 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 				ResultSubscriptions.Remove(key);
 			}
 		}
-		LogHelper.Info($"删除引擎节点：id={moduleId}，含子树共 {ids.Count} 个，清理订阅 {ResultSubscriptions.Count} 条基线");
 	}
 
 	/// <summary>收集引擎侧子树 ID（含自身），用于删除后的订阅清理。</summary>
@@ -2954,8 +2970,6 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		{
 			return;
 		}
-		uint lastProcedureId = 0;
-		uint lastExecuteCount = 0;
 		foreach (SevPlatformModuleResultPayload module in payload.Modules)
 		{
 			List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data> items =
@@ -2994,32 +3008,15 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 				&& target != null)
 			{
 				target.IsRunOK = module.Status == 1u;
-				lastProcedureId = ResolveProcedureId(target);
-				lastExecuteCount = module.ExecuteCount;
 			}
 		}
-		// 原厂两进程下服务端每轮结束向客户端推送流程工作状态（nWorkStatus=0），
-		// 客户端据此驱动渲染交换链（UpdateRender）更新背景图与形状。服务端尚未推送该信号，
-		// 在结果分发完成后于客户端按同轮执行号合成（EnqueueProcedureWorkStatus）。
-		if (lastProcedureId != 0 && lastExecuteCount != 0)
-		{
-			SevSolution.EnqueueProcedureWorkStatus(lastProcedureId, lastExecuteCount);
-		}
+		// 「一轮结束」的工作状态由服务端在 ExecuteProcedure 的 finally 里推一次 2003
+		// （SevPlatformHost.ExecuteProcedure：先 ReportIdle 推状态、再广播结果），客户端不在结果分发后另行合成；
+		// 合成会与推送各触发一次 UpdateRender，第二次交换拿到空仓库并把刚画好的形状清掉
+		// （实测：同一执行号两次「图像设置完成」，第二次形状条数=0）。
 	}
 
 	/// <summary>模块 → 所属流程（沿 Parent 链向上找 SevProcedure）。</summary>
-	private static uint ResolveProcedureId(SevModule module)
-	{
-		for (object parent = module?.Parent; parent != null; parent = (parent as SevModule)?.Parent)
-		{
-			if (parent is SevProcedure procedure)
-			{
-				return procedure.ID;
-			}
-		}
-		return 0;
-	}
-
 	private static ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data ToResultItemData(
 		SevPlatformResultItemPayload item)
 	{

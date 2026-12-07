@@ -6,16 +6,19 @@ using SunEyeVision.PlatformSDKCS;
 namespace SunEyeVision.ModuleFrame;
 
 /// <summary>
-/// 结果大对象（图像）的命名共享内存写方。
+/// 结果大对象（图像/点集）的命名共享内存写方。
 ///
 /// 原厂对应：服务端 <c>ModuleFrame.dll</c> 的 <c>CShmFileMapping::CreateMapFile</c> /
 /// <c>WriteMapView</c>，把大块数据写成命名共享内存，结果项只携带名字与长度。
 /// 客户端按名读取见 <c>MemoryHelper.SevReadFromMemory</c> 与 <c>MemoryHelper.SevGetMemDataPtr</c>。
 ///
-/// 缓冲数量按原厂配置 <c>ModuleProxyConfiguration.ini: BufferNodeNum = 2</c> 轮转：
-/// 同一模块同一输出图固定两个槽位（执行号取模），历史结果条目只记槽名与执行号，
-/// 不随历史条数复制图像字节。客户端按执行号校验拿到的是不是自己那一轮。
-/// 注意原厂同一语义下「历史条目不带独立图像」：槽被后一轮覆盖后，旧条目读到的执行号不匹配。
+/// 单进程下原厂按 <c>ModuleProxyConfiguration.ini: BufferNodeNum = 2</c> 轮转两个槽位即可：
+/// 客户端 chunk 首次访问时由 <c>IMVS_MODULE_CHUNK_VALUE_EX_Data.FillData</c>
+/// （ImvsSdkDefine.cs:1003-1032）把字节拷进自身 <c>pData</c> 缓存，此后槽被覆盖也无关。
+/// 两进程下客户端渲染交换可能落后执行若干轮，2 槽在覆盖后才被首读，读到的像素属于
+/// 别的轮次（图像标签对、内容错轮）。因此本实现的缓冲名携带<b>完整执行号</b>，
+/// 每轮独立映射互不覆盖；保留份数按原厂 <c>IMVS_PF_SetImageBufferNodeNum</c> 语义
+/// 可按模块设置，默认加深到 12（覆盖常见连跑图数），超出份数释放最旧映射。
 ///
 /// 头部 128 字节布局（客户端读取协议，取证见
 /// docs/collaboration/acceptance/结果缓存子系统原厂取证-20261203.html §11.2）：
@@ -31,10 +34,13 @@ internal static class SevResultSharedMemory
 	/// <summary>头部长度，与原厂 <c>WriteExecuteCountInSharedMemory</c> 的 0x80 一致。</summary>
 	internal const int HeaderLength = 128;
 
-	/// <summary>每个输出图默认保留的缓冲槽数（原厂 BufferNodeNum 配置默认 2）。</summary>
-	internal const int BufferNodeCount = 2;
+	/// <summary>
+	/// 每个输出图默认保留的缓冲份数。原厂单进程默认 2（BufferNodeNum）即可；
+	/// 两进程渲染滞后按轮数加深，超出的映射在写入后立即释放。
+	/// </summary>
+	internal const int BufferNodeCount = 12;
 
-	/// <summary>按模块覆盖的缓冲槽数（原厂 <c>IMVS_PF_SetImageBufferNodeNum</c>）。</summary>
+	/// <summary>按模块覆盖的缓冲份数（原厂 <c>IMVS_PF_SetImageBufferNodeNum</c>）。</summary>
 	private static readonly Dictionary<uint, int> ModuleNodeCounts = new Dictionary<uint, int>();
 
 	private const long PageReadWrite = 0x04L;
@@ -47,19 +53,21 @@ internal static class SevResultSharedMemory
 		internal IntPtr MapHandle;
 		internal IntPtr View;
 		internal long Length;
+		internal uint ModuleId;
+		internal uint ExecuteCount;
 	}
 
 	private static readonly object SyncRoot = new object();
 
 	private static readonly Dictionary<string, Block> Blocks = new Dictionary<string, Block>(StringComparer.Ordinal);
 
-	/// <summary>生成图像缓冲的共享内存名（模块 + 结果项 + chunk 序号 + 槽位）。</summary>
-	internal static string BuildName(uint moduleId, int itemIndex, int chunkIndex, int slot)
+	/// <summary>生成图像缓冲的共享内存名（模块 + 结果项 + chunk 序号 + 完整执行号：每轮独立，互不覆盖）。</summary>
+	internal static string BuildName(uint moduleId, int itemIndex, int chunkIndex, int executeCount)
 	{
-		return string.Format("SevResultImg_{0}_{1}_{2}_{3}", moduleId, itemIndex, chunkIndex, slot);
+		return string.Format("SevResultImg_{0}_{1}_{2}_{3}", moduleId, itemIndex, chunkIndex, executeCount);
 	}
 
-	/// <summary>设置某模块的缓冲槽数（原厂 <c>IMVS_PF_SetImageBufferNodeNum</c>；0 由调用方拒绝）。</summary>
+	/// <summary>设置某模块的缓冲份数（原厂 <c>IMVS_PF_SetImageBufferNodeNum</c>；0 由调用方拒绝）。</summary>
 	internal static void SetBufferNodeCount(uint moduleId, int count)
 	{
 		lock (SyncRoot)
@@ -68,15 +76,10 @@ internal static class SevResultSharedMemory
 		}
 	}
 
-	/// <summary>按执行号取槽位；槽数取该模块的设置值，未设置时用默认值（原厂 BufferNodeNum）。</summary>
-	internal static int SlotOf(uint moduleId, uint executeCount)
+	/// <summary>取某模块的保留份数；未设置时用默认值。</summary>
+	private static int NodeCountOf(uint moduleId)
 	{
-		int count;
-		lock (SyncRoot)
-		{
-			count = ModuleNodeCounts.TryGetValue(moduleId, out int value) && value > 0 ? value : BufferNodeCount;
-		}
-		return (int)(executeCount % (uint)count);
+		return ModuleNodeCounts.TryGetValue(moduleId, out int value) && value > 0 ? value : BufferNodeCount;
 	}
 
 	/// <summary>
@@ -129,12 +132,55 @@ internal static class SevResultSharedMemory
 				Name = name,
 				MapHandle = mapHandle,
 				View = view,
-				Length = total
+				Length = total,
+				ModuleId = ResolveModuleId(name),
+				ExecuteCount = executeCount
 			};
+			TrimModuleLocked(ResolveModuleId(name));
 
 			dataPtr = new IntPtr(view.ToInt64() + HeaderLength);
 			dataLength = data.Length;
 			return true;
+		}
+	}
+
+	/// <summary>从缓冲名解析模块 ID（命名格式 SevResultImg_{moduleId}_...）。</summary>
+	private static uint ResolveModuleId(string name)
+	{
+		// SevResultImg_ 前缀 13 字符，其后到下一个 '_' 是模块 ID。
+		const string Prefix = "SevResultImg_";
+		if (name != null && name.StartsWith(Prefix, StringComparison.Ordinal))
+		{
+			int end = name.IndexOf('_', Prefix.Length);
+			if (end > Prefix.Length
+				&& uint.TryParse(name.Substring(Prefix.Length, end - Prefix.Length), out uint moduleId))
+			{
+				return moduleId;
+			}
+		}
+		return 0u;
+	}
+
+	/// <summary>按原厂 SetImageBufferNodeNum 语义保留每模块最近 N 份，释放更旧的映射。</summary>
+	private static void TrimModuleLocked(uint moduleId)
+	{
+		int keep = NodeCountOf(moduleId);
+		List<Block> moduleBlocks = new List<Block>();
+		foreach (Block block in Blocks.Values)
+		{
+			if (block.ModuleId == moduleId)
+			{
+				moduleBlocks.Add(block);
+			}
+		}
+		if (moduleBlocks.Count <= keep)
+		{
+			return;
+		}
+		moduleBlocks.Sort((a, b) => b.ExecuteCount.CompareTo(a.ExecuteCount));
+		for (int i = keep; i < moduleBlocks.Count; i++)
+		{
+			ReleaseLocked(moduleBlocks[i].Name);
 		}
 	}
 

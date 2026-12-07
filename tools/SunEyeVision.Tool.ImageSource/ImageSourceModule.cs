@@ -36,6 +36,45 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 	private int currentIndex = -1;
 
 	/// <summary>
+	/// 勾选执行列表（原厂 <c>this+0x24870</c>）的下标（原厂 <c>this+0x24878</c>）。
+	/// 原厂两种执行模式各有一份列表与索引：模式 1 用全部图像列表 <c>0x248c0</c>/<c>0x248c8</c>，
+	/// 模式 2 用勾选执行列表 <c>0x24870</c>/<c>0x24878</c>（native/ImageSourceModule/functions/0x180023190.c:118-138）。
+	/// 两者互不影响，切换模式不重置对方。
+	/// </summary>
+	private int selectedIndex = -1;
+
+	/// <summary>当前是否为勾选执行模式（原厂 <c>this+0x25ad0 == 2</c>，参数 <c>ExecuteType</c>）。</summary>
+	private bool IsSelectExecuteMode
+	{
+		get
+		{
+			TryGetParam("ExecuteType", out string executeType);
+			return int.TryParse(executeType, out int value) && value == 2;
+		}
+	}
+
+	/// <summary>当前模式下参与取图的列表（模式 1 = 全部图像，模式 2 = 勾选执行列表）。</summary>
+	private System.Collections.Generic.List<string> ActiveImagePaths =>
+		IsSelectExecuteMode ? selectedImages : imagePaths;
+
+	/// <summary>当前模式下的取图下标。</summary>
+	private int ActiveImageIndex
+	{
+		get => IsSelectExecuteMode ? selectedIndex : currentIndex;
+		set
+		{
+			if (IsSelectExecuteMode)
+			{
+				selectedIndex = value;
+			}
+			else
+			{
+				currentIndex = value;
+			}
+		}
+	}
+
+	/// <summary>
 	/// 本次执行前是否收到过 <c>NextImage</c>。原厂 NextImage 已经让下标前进，
 	/// 并用模块内标志 0x25a66 抑制执行时的自动前进（0x1800145f0:335-367、0x18000d820:1116）。
 	/// </summary>
@@ -111,6 +150,11 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 		case "CancelExecutePic":
 			if (!string.IsNullOrEmpty(value) && selectedImages.Remove(value))
 			{
+				// 原厂删勾选后当前索引越界即置 -1（DelAllExecutePic 同一口径 0x1800145f0.c:849-861）。
+				if (selectedIndex < 0 || selectedIndex >= selectedImages.Count)
+				{
+					selectedIndex = -1;
+				}
 				PublishSelectedImages();
 			}
 			break;
@@ -142,18 +186,19 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 	/// </summary>
 	private void AdvanceImageIndex()
 	{
-		RestoreSelectedImagesFromParams();
-		if (imagePaths.Count == 0)
+		System.Collections.Generic.List<string> list = ActiveImagePaths;
+		if (list.Count == 0)
 		{
-			currentIndex = -1;
+			ActiveImageIndex = -1;
 			return;
 		}
-		if (currentIndex < 0 || currentIndex >= imagePaths.Count)
+		// 原厂公式：index += 1；若 count <= index 则置 0（含 index=-1 → 0 的情形）。
+		int index = ActiveImageIndex + 1;
+		if (index < 0 || index >= list.Count)
 		{
-			TryGetParam("CurrentImagePath", out string current);
-			SyncImageIndex(current);
+			index = 0;
 		}
-		currentIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % imagePaths.Count;
+		ActiveImageIndex = index;
 	}
 
 	/// <summary>
@@ -162,34 +207,40 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 	/// </summary>
 	private void RetreatImageIndex()
 	{
-		RestoreSelectedImagesFromParams();
-		if (imagePaths.Count == 0)
+		System.Collections.Generic.List<string> list = ActiveImagePaths;
+		if (list.Count == 0)
 		{
-			currentIndex = -1;
+			ActiveImageIndex = -1;
 			return;
 		}
-		if (currentIndex < 0 || currentIndex >= imagePaths.Count)
+		// 原厂公式：index -= 1；小于 0 则置为 count-1。
+		int index = ActiveImageIndex - 1;
+		if (index < 0)
 		{
-			TryGetParam("CurrentImagePath", out string current);
-			SyncImageIndex(current);
+			index = list.Count - 1;
 		}
-		currentIndex--;
-		if (currentIndex < 0)
-		{
-			currentIndex = imagePaths.Count - 1;
-		}
+		ActiveImageIndex = index;
 	}
 
-	/// <summary>按路径反查列表下标；找不到置 -1（原厂 0x18000b550 的同一语义）。</summary>
+	/// <summary>
+	/// 按路径反查**当前模式列表**中的下标（原厂 <c>FUN_18000b550</c>：只扫传入的那一份列表并写该列表索引）。
+	/// 找不到置 -1（同函数返回 0 的语义）。
+	/// </summary>
 	private void SyncImageIndex(string path)
 	{
-		if (string.IsNullOrEmpty(path))
+		bool selectMode = IsSelectExecuteMode;
+		System.Collections.Generic.List<string> list = selectMode ? selectedImages : imagePaths;
+		int index = string.IsNullOrEmpty(path)
+			? -1
+			: list.FindIndex(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
+		if (selectMode)
 		{
-			currentIndex = -1;
-			return;
+			selectedIndex = index;
 		}
-		RestoreSelectedImagesFromParams();
-		currentIndex = imagePaths.FindIndex(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
+		else
+		{
+			currentIndex = index;
+		}
 	}
 
 	/// <summary>把目录下的图像文件按扩展名加入列表（对应原件 AddRpDir 的目录导入）。</summary>
@@ -220,19 +271,25 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 	/// 原厂由服务端保存图像列表、执行时按列表取图；本产品的列表是模块内存态，
 	/// 重开方案后必须按参数恢复，否则只剩 CurrentImagePath 一条路径可用。
 	/// </summary>
+	/// <summary>
+	/// 从方案保存的 <c>GetAllExecutePic</c> 恢复勾选执行列表。
+	/// 原厂勾选列表 <c>this+0x24870</c> 只由 <c>SelectExecutePic</c>/<c>CancelExecutePic</c> 维护
+	/// （native/ImageSourceModule/functions/0x1800145f0.c:787 / :847），不从「全部图像」按数量补齐；
+	/// 此前按 ImageNumber 把全部图像塞进勾选列表，会让服务端勾选集合与界面显示的勾选项数量不一致，
+	/// 点击缩略图时「写前一张」按界面的勾选列表算、执行按服务端的勾选列表取，落点必然错位。
+	/// </summary>
 	private void RestoreSelectedImagesFromParams()
 	{
 		if (selectedImages.Count > 0)
 		{
 			return;
 		}
-		if (!int.TryParse(Params["ImageNumber"], out int count) || count <= 0)
+		if (!TryGetParam("GetAllExecutePic", out string stored) || string.IsNullOrWhiteSpace(stored))
 		{
 			return;
 		}
-		for (int i = 0; i < count; i++)
+		foreach (string path in stored.Split('|'))
 		{
-			string path = Params["ImagePath" + i];
 			if (!string.IsNullOrWhiteSpace(path) && !selectedImages.Contains(path))
 			{
 				selectedImages.Add(path);
@@ -303,29 +360,49 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 		// 表现为「轮廓是执行图的结果、背景图还是点击那张」两处错位。
 		// AutoPlay 连跑时参数是上轮回写值，与当前下标一致，这里不改变推进节奏；
 		// AutoPlay 下点击写「前一张」，对齐后由下面的 Advance 补偿到目标图（0x18000d820:1116-1130）。
+		// 原厂按 ExecuteType 选列表：模式 1 用全部图像列表（0x248c0/索引 0x248c8），
+		// 模式 2 用勾选执行列表（0x24870/索引 0x24878）；两套列表与索引各自独立
+		// （native/ImageSourceModule/functions/0x180023190.c:118-138、0x1800145f0.c:316-388）。
+		RestoreSelectedImagesFromParams();
+		bool selectMode = IsSelectExecuteMode;
+		int executeType = selectMode ? 2 : 1;
+		System.Collections.Generic.List<string> activeList = selectMode ? selectedImages : imagePaths;
 		TryGetParam("CurrentImagePath", out string storedPath);
-		if (imagePaths.Count > 0)
+		if (activeList.Count > 0 && !string.IsNullOrWhiteSpace(storedPath))
 		{
+			// 点击缩略图/界面写路径后按路径对齐下标（ImageListPanelBase.cs:1314-1336 写目标路径再 Run）；
+			// AutoPlay 下界面写「前一张」，对齐后由下面的 Advance 补到目标图。路径为空时不动下标。
 			SyncImageIndex(storedPath);
 		}
 		if (autoPlay && !nextImageRequested)
 		{
+			// 原厂：AutoPlay 命中时先推进当前模式的索引再取图（0x18000d820:1116 起两模式各一段）。
+			AdvanceImageIndex();
+		}
+		else if (activeList.Count > 0
+			&& ((selectMode ? selectedIndex : currentIndex) < 0
+				|| (selectMode ? selectedIndex : currentIndex) >= activeList.Count))
+		{
+			// 原厂非自动前进分支：当前索引取不到列表项时同样前进一格补到 0
+			// （0x18000d820:1120-1136：FUN_18000b430 取项为空 → FUN_18000b4c0 前进）。
 			AdvanceImageIndex();
 		}
 		nextImageRequested = false;
-		bool hasIndex = currentIndex >= 0 && currentIndex < imagePaths.Count;
-		string path = hasIndex
-			? imagePaths[currentIndex]
-			: (TryGetParam("CurrentImagePath", out string paramPath) ? paramPath : string.Empty);
-		if (hasIndex)
+		int activeIndex = selectMode ? selectedIndex : currentIndex;
+		// 原厂取图路径来自当前模式列表的 list[index]（0x18000d820:1267-1300 / :1320-1350）；
+		// 列表为空时退回上一次使用的路径（0x25988 缓存，:1194-1204）。
+		string path = activeIndex >= 0 && activeIndex < activeList.Count
+			? activeList[activeIndex]
+			: storedPath;
+		if (activeIndex >= 0 && activeIndex < activeList.Count)
 		{
 			// 下标是当前图真源，投影回参数供界面选择框与保存使用；运行态写回不标脏方案。
 			SetRuntimeParamValue("CurrentImagePath", path);
 		}
-		LogHelper.Info($"图像源执行: SourceType={sourceType}, CurrentImagePath='{path}', 下标={currentIndex}/{imagePaths.Count}, AutoPlay={(autoPlay ? "True" : "False")}, 勾选数={selectedImages.Count}, 执行次数={ExecuteCount}");
+		LogHelper.Info($"图像源执行: SourceType={sourceType}, CurrentImagePath='{path}', 下标={activeIndex}/{activeList.Count}, ExecuteType={executeType}, AutoPlay={(autoPlay ? "True" : "False")}, 勾选数={selectedImages.Count}, 执行次数={ExecuteCount}");
 		if (string.IsNullOrWhiteSpace(path))
 		{
-			throw new InvalidOperationException("未设置本地图像路径（参数 CurrentImagePath 为空）");
+			throw new InvalidOperationException("未设置本地图像路径（参数 CurrentImagePath 为空且图像列表为空）");
 		}
 
 		// 像素格式：1=MONO8 2=RGB24（原厂 PixelFormatEnum），默认值来自 ImageSourceAlgorithm.xml。
@@ -353,6 +430,15 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 		// 图像在前会让图像带着上一轮的 Tag 入库，表现为背景图滞后一轮。
 		PublishOutputValue(Outputs["CurImagePath"], new object[] { path });
 		PublishOutputValue(Outputs["CurImageName"], new object[] { Path.GetFileName(path) });
+		// 【错位判据·临时】取证后删除：本轮发布的像素指纹（宽高 + 前 8 字节），
+		// 与下游工具取用时的同一指纹对比，可判定「下游拿到的是不是本轮图像」。
+		if (image.ImageBuffer != null && image.ImageBuffer.Length >= 8)
+		{
+			LogHelper.Info($"[像素] 发布 轮={ExecuteCount} 图={Path.GetFileName(path)} 尺寸={image.Width}x{image.Height} "
+				+ $"头={image.ImageBuffer[0]:X2}{image.ImageBuffer[1]:X2}{image.ImageBuffer[2]:X2}{image.ImageBuffer[3]:X2}"
+				+ $"{image.ImageBuffer[4]:X2}{image.ImageBuffer[5]:X2}{image.ImageBuffer[6]:X2}{image.ImageBuffer[7]:X2} "
+				+ $"实例={System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(image)}");
+		}
 		PublishOutputValue(imageDataPort.Children["Image"], new object[] { image });
 		PublishOutputValue(imageDataPort.Children["Width"], new object[] { image.Width });
 		PublishOutputValue(imageDataPort.Children["Height"], new object[] { image.Height });

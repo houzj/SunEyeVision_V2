@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using SunEyeVision.Core;
+using SunEyeVision.Data;
 using SunEyeVision.PlatformSDKCS;
 
 namespace SunEyeVision.Tool.DivideImage;
@@ -46,17 +47,7 @@ public class DivideImageModule : SevModule
 		{
 			throw new NotSupportedException("划片拆分位置修正（夹具）尚未迁移（Fixture* 输入）");
 		}
-		if (!IsConnected("roicenterx") && !IsConnected("roiwidth") && !IsConnected("roiheight"))
-		{
-			throw new InvalidOperationException("划片拆分未取到检测区域（InputROI 未连接）");
-		}
-
-		Box roi = new Box(
-			ReadInputDouble("roicenterx"),
-			ReadInputDouble("roicentery"),
-			ReadInputDouble("roiwidth"),
-			ReadInputDouble("roiheight"),
-			ReadInputDouble("roiangle"));
+		Box roi = ResolveRoi();
 
 		int numX = ReadInt("NumX");
 		int numY = ReadInt("NumY");
@@ -67,6 +58,61 @@ public class DivideImageModule : SevModule
 
 		PublishDetectRoi(roi);
 		PublishSlices(slices);
+	}
+
+	/// <summary>
+	/// 检测区域取值顺序：已连接的 ROI 输入端口（像素值）→ 参数页所画形状（<c>RoiType</c> 二进制，归一化值按输入图像尺寸换算）。
+	/// 参数页声明 <c>ROISelection=Box</c>（IMVSDivideImageModuAlgorithmTab.xml），支持旋转角度。
+	/// 端口声明 InputImage.InImage 为必连（IMVSDivideImageModu.xml），无图像时无法换算归一化 ROI，直接报错不猜测。
+	/// </summary>
+	private Box ResolveRoi()
+	{
+		if (IsConnected("roiwidth") || IsConnected("roicenterx"))
+		{
+			return new Box(
+				ReadInputDouble("roicenterx"),
+				ReadInputDouble("roicentery"),
+				ReadInputDouble("roiwidth"),
+				ReadInputDouble("roiheight"),
+				ReadInputDouble("roiangle"));
+		}
+		ImageData image = Inputs["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		if (image == null || image.Width <= 0 || image.Height <= 0)
+		{
+			throw new InvalidOperationException("划片拆分未取到输入图像（InputImage.InImage），无法把参数页 ROI 的归一化坐标换算为像素");
+		}
+		if (!TryGetBinaryParam("RoiType", out byte[] data) || data == null || data.Length == 0)
+		{
+			throw new InvalidOperationException("划片拆分未取到检测区域（InputROI 未连接且参数页无 RoiType 二进制）");
+		}
+		bool sawUnsupported = false;
+		foreach (byte[] entry in SevRoiCodec.ParseEntries(data))
+		{
+			if (entry[0] == (byte)RoiType.ROI_TYPE_IMAGE)
+			{
+				return new Box(image.Width / 2.0, image.Height / 2.0, image.Width, image.Height, 0);
+			}
+			if (entry[0] != (byte)RoiType.ROI_TYPE_BOX)
+			{
+				sawUnsupported = true;
+				continue;
+			}
+			RoiBox raw = SevRoiCodec.ToStructure<RoiBox>(entry);
+			if (raw.fWidth > 0 && raw.fHeight > 0)
+			{
+				return new Box(
+					raw.fCenterX * image.Width,
+					raw.fCenterY * image.Height,
+					raw.fWidth * image.Width,
+					raw.fHeight * image.Height,
+					raw.fAngle);
+			}
+		}
+		if (sawUnsupported)
+		{
+			throw new NotSupportedException("划片拆分 ROI 类型不受执行侧支持（仅矩形或全屏）");
+		}
+		throw new InvalidOperationException("划片拆分参数页 ROI 条目为空或尺寸非法");
 	}
 
 	private void PublishSlices(List<Box> slices)

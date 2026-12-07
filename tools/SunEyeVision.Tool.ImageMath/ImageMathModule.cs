@@ -11,7 +11,7 @@ namespace SunEyeVision.Tool.ImageMath;
 ///
 /// 端口与参数声明沿用原厂包（IMVSImageMathModu.xml / ...Algorithm.xml / ...AlgorithmTab.xml / ...Display.xml）。
 /// 执行链：图像1（+ 图像2）→ 按 ArithmeticType 逐像素运算 → 输出图像 + 检测区域。
-/// 原厂帮助明确「仅支持全图运算，无法指定 ROI」，故本模块不读 ROI 输入，检测区域固定为整幅图。
+/// 原厂帮助明确「仅支持全图运算，无法指定 ROI」，故 ROI 只回填检测区域输出、不参与运算。
 /// 参数键与原生 dll 字符串一致：ArithmeticType / ImageK1 / ImageK2 / ImageC。
 /// ModuStatus / ModuRunTime 由执行引擎统一上报（SevExecutionEngine.ReportModuleState），模块不重复发布。
 /// </summary>
@@ -71,21 +71,67 @@ public class ImageMathModule : SevModule
 		PublishOutputValue(port.Children["OutImageHeight"], new object[] { output.Height });
 		PublishOutputValue(port.Children["OutImagePixelFormat"], new object[] { Mono8PixelFormat });
 
-		PublishDetectRoi(output.Width, output.Height);
+		ResolveRoi(output.Width, output.Height, out double roiCenterX, out double roiCenterY, out double roiWidth, out double roiHeight, out double roiAngle);
+		PublishDetectRoi(roiCenterX, roiCenterY, roiWidth, roiHeight, roiAngle);
 	}
 
-	private void PublishDetectRoi(int width, int height)
+	/// <summary>
+	/// 读参数页形状（<c>RoiType</c> 二进制条目流）：ROI 只用于回填检测区域输出，
+	/// 不参与运算——原厂帮助「使用限制/运算范围」明确“该模块仅支持对图像进行全图运算，即无法指定 ROI”。
+	/// 参数页仍声明 <c>ROISelection=UroBox</c>（IMVSImageMathModuAlgorithmTab.xml），故按用户所画区域回填。
+	/// </summary>
+	private void ResolveRoi(int width, int height, out double centerX, out double centerY, out double roiWidth, out double roiHeight, out double angle)
+	{
+		centerX = width / 2.0;
+		centerY = height / 2.0;
+		roiWidth = width;
+		roiHeight = height;
+		angle = 0;
+		if (!TryGetBinaryParam("RoiType", out byte[] data) || data == null || data.Length == 0)
+		{
+			return;
+		}
+		bool sawUnsupported = false;
+		foreach (byte[] entry in SevRoiCodec.ParseEntries(data))
+		{
+			if (entry[0] == (byte)RoiType.ROI_TYPE_IMAGE)
+			{
+				return;
+			}
+			if (entry[0] != (byte)RoiType.ROI_TYPE_BOX)
+			{
+				sawUnsupported = true;
+				continue;
+			}
+			RoiBox raw = SevRoiCodec.ToStructure<RoiBox>(entry);
+			if (raw.fWidth > 0 && raw.fHeight > 0)
+			{
+				centerX = raw.fCenterX * width;
+				centerY = raw.fCenterY * height;
+				roiWidth = raw.fWidth * width;
+				roiHeight = raw.fHeight * height;
+				angle = raw.fAngle;
+				return;
+			}
+		}
+		if (sawUnsupported)
+		{
+			throw new NotSupportedException("图像运算 ROI 类型不受执行侧支持（仅矩形或全屏）");
+		}
+	}
+
+	private void PublishDetectRoi(double centerX, double centerY, double roiWidth, double roiHeight, double angle)
 	{
 		SevIO port = Outputs["ROI"];
 		if (port == null)
 		{
 			throw new InvalidOperationException("图像运算缺少输出端口 ROI");
 		}
-		PublishOutputValue(port.Children["DetectCenterX"], new object[] { (float)(width / 2.0) });
-		PublishOutputValue(port.Children["DetectCenterY"], new object[] { (float)(height / 2.0) });
-		PublishOutputValue(port.Children["DetectWidth"], new object[] { (float)width });
-		PublishOutputValue(port.Children["DetectHeight"], new object[] { (float)height });
-		PublishOutputValue(port.Children["DetectAngle"], new object[] { 0f });
+		PublishOutputValue(port.Children["DetectCenterX"], new object[] { (float)centerX });
+		PublishOutputValue(port.Children["DetectCenterY"], new object[] { (float)centerY });
+		PublishOutputValue(port.Children["DetectWidth"], new object[] { (float)roiWidth });
+		PublishOutputValue(port.Children["DetectHeight"], new object[] { (float)roiHeight });
+		PublishOutputValue(port.Children["DetectAngle"], new object[] { (float)angle });
 	}
 
 	private double ReadDouble(string key)

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows.Media;
@@ -15,7 +16,8 @@ namespace SunEyeVision.Tool.ImageNormalize;
 /// 执行链：输入图像 → 直方图均衡化 / 直方图归一化 / 均值标准差归一化 → 输出图像 + 输出掩膜 + 检测区域。
 /// 参数键与原生模块一致：NormlizeType / MeanVal / StdVal / LeftClipPercent / RightClipPercent /
 /// DstLeftPos / DstRightPos（IMVSImageNormlizeModuAlgorithm.xml）。
-/// 未迁移输入（输入掩膜、屏蔽多边形、位置修正）连接即报错，不静默忽略。
+/// 屏蔽区（ExternRoiType）按「检测区域 − 屏蔽区」从输出掩膜扣除，并发布 BlindPolygon* 结果端口。
+/// 未迁移输入（输入掩膜、位置修正）连接即报错，不静默忽略。
 /// ModuStatus / ModuRunTime 由执行引擎统一上报（SevExecutionEngine.ReportModuleState），模块不重复发布。
 /// </summary>
 public class ImageNormalizeModule : SevModule
@@ -101,13 +103,16 @@ public class ImageNormalizeModule : SevModule
 		};
 
 		RoiInfo roi = ReadRoi(image);
+		List<(float[] Xs, float[] Ys)> blindAreas = ReadBlindAreas(image.Width, image.Height);
 
 		ImageData output = ImageNormalizeAlgorithm.Run(image, options);
 		ImageData mask = RoiMask.Build(image.Width, image.Height, roi);
+		ExcludeBlindAreas(mask, blindAreas);
 
 		PublishImage("OutputImage", "OutImage", output);
 		PublishImage("OutputMask", "OutMask", mask);
 		PublishDetectRoi(roi);
+		PublishBlindAreas(blindAreas);
 	}
 
 	private void EnsureUnsupportedInputsAbsent()
@@ -115,11 +120,6 @@ public class ImageNormalizeModule : SevModule
 		if (IsConnected("InMask"))
 		{
 			throw new NotSupportedException("图像归一化输入掩膜（InputMask）尚未迁移");
-		}
-		string blind = Inputs["InputBlindPolygonString"]?.GetValue(ExecuteCount, 0) as string;
-		if (!string.IsNullOrWhiteSpace(blind))
-		{
-			throw new NotSupportedException("图像归一化屏蔽多边形尚未迁移（InputBlindPolygonString）");
 		}
 		if (IsConnected("FixtureInitPointX") || IsConnected("FixtureRunPointX"))
 		{
@@ -222,6 +222,136 @@ public class ImageNormalizeModule : SevModule
 		PublishOutputValue(annulus.Children["DetectAnnulusOuterRadius"], new object[] { (float)roi.AnnulusOuterRadius });
 		PublishOutputValue(annulus.Children["DetectAnnulusStartAngle"], new object[] { (float)roi.AnnulusStartAngle });
 		PublishOutputValue(annulus.Children["DetectAnnulusAngleExtend"], new object[] { (float)roi.AnnulusAngleExtend });
+	}
+
+	/// <summary>
+	/// 读屏蔽区多边形（<c>ExternRoiType</c>）：ROISelecter 写回归一化坐标
+	/// （ROISelecter.cs:2585-2610 → <c>GetNormalizeParseBytes</c>），按图像尺寸换算为像素。
+	/// 未绘制屏蔽区时参数为 2 字节空头（[0][0]），解析结果为零条多边形。
+	/// </summary>
+	private List<(float[] Xs, float[] Ys)> ReadBlindAreas(int width, int height)
+	{
+		List<(float[] Xs, float[] Ys)> areas = new();
+		if (!TryGetBinaryParam("ExternRoiType", out byte[] data) || data == null || data.Length == 0)
+		{
+			return areas;
+		}
+		foreach (RoiPolygon polygon in SevRoiCodec.ParseBlindAreas(data))
+		{
+			int count = (int)polygon.nVertexNum;
+			if (count < 3)
+			{
+				continue;
+			}
+			float[] xs = new float[count];
+			float[] ys = new float[count];
+			for (int i = 0; i < count; i++)
+			{
+				xs[i] = polygon.stVertexPoints[i].fX * width;
+				ys[i] = polygon.stVertexPoints[i].fY * height;
+			}
+			areas.Add((xs, ys));
+		}
+		return areas;
+	}
+
+	/// <summary>
+	/// 输出掩膜扣除屏蔽区：原厂帮助（图像归一化·模块结果）说明输出掩膜“根据检测区域和屏蔽区域计算”，
+	/// 屏蔽区为“需屏蔽的 ROI 区域（不进行检测）”。
+	/// </summary>
+	private static void ExcludeBlindAreas(ImageData mask, List<(float[] Xs, float[] Ys)> areas)
+	{
+		if (areas.Count == 0)
+		{
+			return;
+		}
+		byte[] buffer = mask.ImageBuffer;
+		for (int y = 0; y < mask.Height; y++)
+		{
+			int row = y * mask.Width;
+			for (int x = 0; x < mask.Width; x++)
+			{
+				if (buffer[row + x] != 0 && IsInAnyPolygon(x + 0.5, y + 0.5, areas))
+				{
+					buffer[row + x] = 0;
+				}
+			}
+		}
+	}
+
+	private static bool IsInAnyPolygon(double x, double y, List<(float[] Xs, float[] Ys)> areas)
+	{
+		foreach ((float[] xs, float[] ys) in areas)
+		{
+			if (IsInPolygon(x, y, xs, ys))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/// <summary>奇偶射线法（与 HALCON select_region_point 的闭合多边形口径一致）。</summary>
+	private static bool IsInPolygon(double x, double y, float[] xs, float[] ys)
+	{
+		bool inside = false;
+		for (int i = 0, j = xs.Length - 1; i < xs.Length; j = i++)
+		{
+			if ((ys[i] > y) != (ys[j] > y) &&
+				x < (xs[j] - xs[i]) * (y - ys[i]) / (ys[j] - ys[i]) + xs[i])
+			{
+				inside = !inside;
+			}
+		}
+		return inside;
+	}
+
+	/// <summary>发布屏蔽区结果端口（多边形点数 / 顶点 X-Y / 字符串）。</summary>
+	private void PublishBlindAreas(List<(float[] Xs, float[] Ys)> areas)
+	{
+		SevIO polygonPort = Outputs["BlindPolygon"];
+		SevIO stringPort = Outputs["BlindPolygonString"];
+		if (polygonPort == null || stringPort == null)
+		{
+			throw new InvalidOperationException("图像归一化缺少屏蔽区输出端口（BlindPolygon / BlindPolygonString）");
+		}
+		int total = 0;
+		foreach ((float[] xs, _) in areas)
+		{
+			total += xs.Length;
+		}
+		float[] allXs = new float[total];
+		float[] allYs = new float[total];
+		object[] pointNums = new object[areas.Count];
+		object[] xsByPolygon = new object[areas.Count];
+		object[] ysByPolygon = new object[areas.Count];
+		object[] strings = new object[areas.Count];
+		int offset = 0;
+		for (int i = 0; i < areas.Count; i++)
+		{
+			(float[] xs, float[] ys) = areas[i];
+			Array.Copy(xs, 0, allXs, offset, xs.Length);
+			Array.Copy(ys, 0, allYs, offset, ys.Length);
+			offset += xs.Length;
+			pointNums[i] = xs.Length;
+			xsByPolygon[i] = allXs;
+			ysByPolygon[i] = allYs;
+			strings[i] = FormatPolygonString(xs, ys);
+		}
+		PublishOutputValue(polygonPort.Children["BlindPolygonPointNum"], pointNums);
+		PublishOutputValue(polygonPort.Children["BlindPolygonPointsX"], xsByPolygon);
+		PublishOutputValue(polygonPort.Children["BlindPolygonPointsY"], ysByPolygon);
+		PublishOutputValue(stringPort, strings);
+	}
+
+	private static string FormatPolygonString(float[] xs, float[] ys)
+	{
+		string[] pairs = new string[xs.Length];
+		for (int i = 0; i < xs.Length; i++)
+		{
+			pairs[i] = xs[i].ToString("0.###", CultureInfo.InvariantCulture) + "," + ys[i].ToString("0.###", CultureInfo.InvariantCulture);
+		}
+		return string.Join(";", pairs);
 	}
 
 	private bool IsConnected(string portName)

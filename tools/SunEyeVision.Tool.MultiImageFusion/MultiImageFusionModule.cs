@@ -146,7 +146,10 @@ public class MultiImageFusionModule : SevModule
 		PublishOutputValue(port.Children[childName + "PixelFormat"], new object[] { Mono8PixelFormat });
 	}
 
-	/// <summary>输入 ROI 为矩形（ROIBOX）；未连接时整幅图（与检测区域输出一致）。</summary>
+	/// <summary>
+	/// 检测区域取值顺序：已连接的 ROI 输入端口 → 参数页所画形状（<c>RoiType</c> 二进制）→ 整幅图。
+	/// 参数页声明 <c>ROISelection=UroBox</c>（IMVSMultiImageFusionModuAlgorithmTab.xml），UroBox 不支持旋转，故角度取 0。
+	/// </summary>
 	private void ResolveRoi(int width, int height, out double centerX, out double centerY, out double roiWidth, out double roiHeight, out double angle)
 	{
 		if (IsConnected("roiwidth"))
@@ -163,6 +166,36 @@ public class MultiImageFusionModule : SevModule
 		roiWidth = width;
 		roiHeight = height;
 		angle = 0;
+		if (!TryGetBinaryParam("RoiType", out byte[] data) || data == null || data.Length == 0)
+		{
+			return;
+		}
+		bool sawUnsupported = false;
+		foreach (byte[] entry in SevRoiCodec.ParseEntries(data))
+		{
+			if (entry[0] == (byte)RoiType.ROI_TYPE_IMAGE)
+			{
+				return;
+			}
+			if (entry[0] != (byte)RoiType.ROI_TYPE_BOX)
+			{
+				sawUnsupported = true;
+				continue;
+			}
+			RoiBox raw = SevRoiCodec.ToStructure<RoiBox>(entry);
+			if (raw.fWidth > 0 && raw.fHeight > 0)
+			{
+				centerX = raw.fCenterX * width;
+				centerY = raw.fCenterY * height;
+				roiWidth = raw.fWidth * width;
+				roiHeight = raw.fHeight * height;
+				return;
+			}
+		}
+		if (sawUnsupported)
+		{
+			throw new NotSupportedException("多图融合 ROI 类型不受执行侧支持（仅矩形或全屏）");
+		}
 	}
 
 	private void PublishDetectRoi(double centerX, double centerY, double roiWidth, double roiHeight, double angle)

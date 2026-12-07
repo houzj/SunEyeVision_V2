@@ -15,52 +15,23 @@ public enum FeatureMatchPatternMode
 /// <summary>
 /// 建模参数快照：训练窗在调用引擎前从运行页（模块参数）取一次，只在本次建模内有效。
 ///
-/// 为什么要快照而不是让算法直接读模块参数：缩放范围在 HALCON 里是<b>建模时</b>给定的搜索范围
-/// （CreateScaledShapeModel / CreateAnisoShapeModel 的 scaleMin/scaleMax），运行期不能再改；
-/// 训练窗训练的那一刻，运行页上的值就是模型属性，必须随模型一起定下来。
-/// 训练后若运行页又改了范围，执行期按本快照校验并明确报错，不自动重训。
+/// 轮廓匹配用标准 HALCON <c>create_shape_model</c>，不做缩放搜索；
+/// 建模期可调的只有极向（metric）与高级项（角度步长／优化档／最小对比度）。
 /// </summary>
 public sealed class FeatureMatchTrainOptions
 {
-	/// <summary>缩放范围模式：0 = 统一缩放，1 = XY 分离缩放（对应原厂 RangeScaleType）。</summary>
-	public int RangeScaleType { get; set; }
-
-	/// <summary>统一缩放下限。</summary>
-	public double ScaleStart { get; set; } = 1.0;
-
-	/// <summary>统一缩放上限。</summary>
-	public double ScaleEnd { get; set; } = 1.0;
-
-	/// <summary>行方向（X）缩放下限。</summary>
-	public double ScaleXStart { get; set; } = 1.0;
-
-	/// <summary>行方向（X）缩放上限。</summary>
-	public double ScaleXEnd { get; set; } = 1.0;
-
-	/// <summary>列方向（Y）缩放下限。</summary>
-	public double ScaleYStart { get; set; } = 1.0;
-
-	/// <summary>列方向（Y）缩放上限。</summary>
-	public double ScaleYEnd { get; set; } = 1.0;
-
 	/// <summary>极向（原厂 Polarity）→ HALCON metric：0 忽略全局 / 1 考虑 / 2 忽略局部 / 3 忽略颜色。</summary>
 	public int Polarity { get; set; } = 1;
 
 	/// <summary>
 	/// 角度步长（度）。null = HALCON <c>angleStep</c> 的 <c>"auto"</c>。
-	/// 对应 <c>CreateAnisoShapeModel</c> 第 5 形参（<c>libs/halcon/net/halcondotnetxl.xml:38337-38355</c>）。
+	/// 对应 <c>CreateShapeModel</c> 第 5 形参（<c>libs/halcon/net/halcondotnetxl.xml:38372-38384</c>）。
 	/// </summary>
 	public double? AngleStepDegrees { get; set; }
 
-	/// <summary>行方向（X）缩放步长，比例（0.01 = 1%）。null = HALCON <c>scaleRStep</c> 的 <c>"auto"</c>。</summary>
-	public double? ScaleXStep { get; set; }
-
-	/// <summary>列方向（Y）缩放步长，比例（0.01 = 1%）。null = HALCON <c>scaleCStep</c> 的 <c>"auto"</c>。</summary>
-	public double? ScaleYStep { get; set; }
-
 	/// <summary>
 	/// 模板优化档：0 auto / 1 none / 2 point_reduction_low / 3 point_reduction_medium / 4 point_reduction_high。
-	/// 对应 <c>CreateAnisoShapeModel</c> 的 <c>optimization</c>。
+	/// 对应 <c>CreateShapeModel</c> 的 <c>optimization</c>。
 	/// </summary>
 	public int Optimization { get; set; }
 

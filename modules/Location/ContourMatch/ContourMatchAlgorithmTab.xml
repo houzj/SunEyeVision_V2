@@ -187,156 +187,7 @@
                 </Integer>
               </Integers>
             </IntegerBettween>
-            <RadioSelecterEx2 Name="RangeScaleType">
-              <Description>RangeScaleType</Description>
-              <DisplayName>RangeScaleType</DisplayName>
-              <AccessMode>RW</AccessMode>
-              <CurValue>0</CurValue>
-              <DefaultValue>0</DefaultValue>
-              <EnumEntrys>
-                <EnumEntry Name="ScaleRange">
-                  <DisplayName>Scale Range</DisplayName>
-                  <Value>0x0</Value>
-                </EnumEntry>
-                <EnumEntry Name="ScaleRangeXY">
-                  <DisplayName>RangParam_Scale RangeXY</DisplayName>
-                  <Value>0x1</Value>
-                </EnumEntry>
-              </EnumEntrys>
-              <Triggers>
-                <Trigger>
-                  <Property>CurValue</Property>
-                  <Value>0</Value>
-                  <Setters>
-                    <Setter>
-                      <TargetName>RangScale</TargetName>
-                      <OperationName>VisibleOperation</OperationName>
-                    </Setter>
-                  </Setters>
-                </Trigger>
-                <Trigger>
-                  <Property>CurValue</Property>
-                  <Value>1</Value>
-                  <Setters>
-                    <Setter>
-                      <TargetName>RangScaleX</TargetName>
-                      <OperationName>VisibleOperation</OperationName>
-                    </Setter>
-                    <Setter>
-                      <TargetName>RangScaleY</TargetName>
-                      <OperationName>VisibleOperation</OperationName>
-                    </Setter>
-                  </Setters>
-                </Trigger>
-              </Triggers>
-            </RadioSelecterEx2>
-            <FloatBettween Name="RangScale">
-              <CustomVisible>False</CustomVisible>
-              <Description>Scale Range</Description>
-              <DisplayName>Scale Range</DisplayName>
-              <AccessMode>RW</AccessMode>
-              <AlgorithmIndex>0x0000</AlgorithmIndex>
-              <DefaultValue>1</DefaultValue>
-              <MinValue>0.1</MinValue>
-              <MaxValue>10</MaxValue>
-              <IncValue>0.01</IncValue>
-              <Floats>
-                <Float Name="ScaleStart">
-                  <Description>Scale Start</Description>
-                  <DisplayName>Scale Start</DisplayName>
-                  <AccessMode>RW</AccessMode>
-                  <AlgorithmIndex>0x0307</AlgorithmIndex>
-                  <CurValue>1</CurValue>
-                  <DefaultValue>1</DefaultValue>
-                  <MinValue>0.1</MinValue>
-                  <MaxValue>10</MaxValue>
-                  <IncValue>0.01</IncValue>
-                </Float>
-                <Float Name="ScaleEnd">
-                  <Description>Scale End</Description>
-                  <DisplayName>Scale End</DisplayName>
-                  <AccessMode>RW</AccessMode>
-                  <AlgorithmIndex>0x0308</AlgorithmIndex>
-                  <CurValue>1</CurValue>
-                  <DefaultValue>1</DefaultValue>
-                  <MinValue>0.1</MinValue>
-                  <MaxValue>10</MaxValue>
-                  <IncValue>0.01</IncValue>
-                </Float>
-              </Floats>
-            </FloatBettween>
-            <FloatBettween Name="RangScaleX">
-              <CustomVisible>False</CustomVisible>
-              <Description>X Scale Range</Description>
-              <DisplayName>X Scale Range</DisplayName>
-              <AccessMode>RW</AccessMode>
-              <CustomVisible>False</CustomVisible>
-              <AlgorithmIndex>0x0000</AlgorithmIndex>
-              <DefaultValue>1</DefaultValue>
-              <MinValue>0.1</MinValue>
-              <MaxValue>10</MaxValue>
-              <IncValue>0.01</IncValue>
-              <Floats>
-                <Float Name="ScaleXStart">
-                  <Description>X Scale Start</Description>
-                  <DisplayName>X Scale Start</DisplayName>
-                  <AccessMode>RW</AccessMode>
-                  <AlgorithmIndex>0x0307</AlgorithmIndex>
-                  <CurValue>1</CurValue>
-                  <DefaultValue>1</DefaultValue>
-                  <MinValue>0.1</MinValue>
-                  <MaxValue>10</MaxValue>
-                  <IncValue>0.01</IncValue>
-                </Float>
-                <Float Name="ScaleXEnd">
-                  <Description>X Scale End</Description>
-                  <DisplayName>X Scale End</DisplayName>
-                  <AccessMode>RW</AccessMode>
-                  <AlgorithmIndex>0x0308</AlgorithmIndex>
-                  <CurValue>1</CurValue>
-                  <DefaultValue>1</DefaultValue>
-                  <MinValue>0.1</MinValue>
-                  <MaxValue>10</MaxValue>
-                  <IncValue>0.01</IncValue>
-                </Float>
-              </Floats>
-            </FloatBettween>
-            <FloatBettween Name="RangScaleY">
-              <CustomVisible>False</CustomVisible>
-              <Description>Y Scale Range</Description>
-              <DisplayName>Y Scale Range</DisplayName>
-              <AccessMode>RW</AccessMode>
-              <CustomVisible>False</CustomVisible>
-              <AlgorithmIndex>0x0000</AlgorithmIndex>
-              <DefaultValue>1</DefaultValue>
-              <MinValue>0.1</MinValue>
-              <MaxValue>10</MaxValue>
-              <IncValue>0.01</IncValue>
-              <Floats>
-                <Float Name="ScaleYStart">
-                  <Description>Y Scale Start</Description>
-                  <DisplayName>Y Scale Start</DisplayName>
-                  <AccessMode>RW</AccessMode>
-                  <AlgorithmIndex>0x0307</AlgorithmIndex>
-                  <CurValue>1</CurValue>
-                  <DefaultValue>1</DefaultValue>
-                  <MinValue>0.1</MinValue>
-                  <MaxValue>10</MaxValue>
-                  <IncValue>0.01</IncValue>
-                </Float>
-                <Float Name="ScaleYEnd">
-                  <Description>Y Scale End</Description>
-                  <DisplayName>Y Scale End</DisplayName>
-                  <AccessMode>RW</AccessMode>
-                  <AlgorithmIndex>0x0308</AlgorithmIndex>
-                  <CurValue>1</CurValue>
-                  <DefaultValue>1</DefaultValue>
-                  <MinValue>0.1</MinValue>
-                  <MaxValue>10</MaxValue>
-                  <IncValue>0.01</IncValue>
-                </Float>
-              </Floats>
-            </FloatBettween>
+
 			
 			
 			<Expand>
@@ -371,19 +222,23 @@
                       <OperationName>HiddenOperation</OperationName>
                     </Setter>
                     <Setter>
-                      <TargetName>ScaleXStep</TargetName>
-                      <OperationName>HiddenOperation</OperationName>
-                    </Setter>
-                    <Setter>
-                      <TargetName>ScaleYStep</TargetName>
-                      <OperationName>HiddenOperation</OperationName>
-                    </Setter>
-                    <Setter>
                       <TargetName>Optimization</TargetName>
                       <OperationName>HiddenOperation</OperationName>
                     </Setter>
                     <Setter>
                       <TargetName>MinContrast</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Polarity</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>FindLevels</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Greediness</TargetName>
                       <OperationName>HiddenOperation</OperationName>
                     </Setter>
                   </Setters>
@@ -401,28 +256,8 @@
               <MaxValue>10</MaxValue>
               <IncValue>0.5</IncValue>
             </Float>
-            <Float Name="ScaleXStep">
-              <Description>行方向缩放步长，单位 %（1 表示 1%），0 表示按 HALCON auto 自动选择</Description>
-              <DisplayName>ScaleXStep</DisplayName>
-              <AccessMode>RW</AccessMode>
-              <AlgorithmIndex>0x0321</AlgorithmIndex>
-              <CurValue>0</CurValue>
-              <DefaultValue>0</DefaultValue>
-              <MinValue>0</MinValue>
-              <MaxValue>10</MaxValue>
-              <IncValue>0.1</IncValue>
-            </Float>
-            <Float Name="ScaleYStep">
-              <Description>列方向缩放步长，单位 %（1 表示 1%），0 表示按 HALCON auto 自动选择</Description>
-              <DisplayName>ScaleYStep</DisplayName>
-              <AccessMode>RW</AccessMode>
-              <AlgorithmIndex>0x0322</AlgorithmIndex>
-              <CurValue>0</CurValue>
-              <DefaultValue>0</DefaultValue>
-              <MinValue>0</MinValue>
-              <MaxValue>10</MaxValue>
-              <IncValue>0.1</IncValue>
-            </Float>
+
+
             <Enumeration Name="Optimization">
               <Description>模板优化档（HALCON optimization）</Description>
               <DisplayName>Optimization</DisplayName>
@@ -744,225 +579,7 @@
                 </Float>
               </Floats>
             </FloatBettween>
-            <Boolean Name="ScaleLimitEnable">
-              <AlgorithmIndex>0</AlgorithmIndex>
-              <CurValue>False</CurValue>
-              <DefaultValue>False</DefaultValue>
-              <Description>Scale Check</Description>
-              <DisplayName>Scale Check</DisplayName>
-              <AccessMode>RW</AccessMode>
-              <Triggers>
-                <Trigger>
-                  <Property>CurValue</Property>
-                  <Value>False</Value>
-                  <Setters>
-                    <Setter>
-                      <TargetName>RangeScaleLimit</TargetName>
-                      <OperationName>HiddenOperation</OperationName>
-                    </Setter>
-                  </Setters>
-                </Trigger>
-              </Triggers>
-            </Boolean>
-            <FloatBettween Name="RangeScaleLimit">
-              <Description>Scale Range</Description>
-              <DisplayName>Scale Range</DisplayName>
-              <AccessMode>RW</AccessMode>
-              <AlgorithmIndex>0x000</AlgorithmIndex>
-              <DefaultValue>0.1</DefaultValue>
-              <MinValue>0.0</MinValue>
-              <MaxValue>10</MaxValue>
-              <IncValue>0.01</IncValue>
-              <Floats>
-                <Float Name="ScaleLimitLow">
-                  <Description>Scale Lower Limit</Description>
-                  <DisplayName>Scale Lower Limit</DisplayName>
-                  <AccessMode>RW</AccessMode>
-                  <AlgorithmIndex>0x0</AlgorithmIndex>
-                  <CurValue>0.1</CurValue>
-                  <DefaultValue>0.1</DefaultValue>
-                  <MinValue>0.0</MinValue>
-                  <MaxValue>10.0</MaxValue>
-                  <IncValue>0.01</IncValue>
-                </Float>
-                <Float Name="ScaleLimitHigh">
-                  <Description>Scale Upper Limit</Description>
-                  <DisplayName>Scale Upper Limit</DisplayName>
-                  <AccessMode>RW</AccessMode>
-                  <AlgorithmIndex>0x0</AlgorithmIndex>
-                  <CurValue>10.0</CurValue>
-                  <DefaultValue>10.0</DefaultValue>
-                  <MinValue>0.0</MinValue>
-                  <MaxValue>10.0</MaxValue>
-                  <IncValue>0.01</IncValue>
-                </Float>
-              </Floats>
-            </FloatBettween>
-            <Expand>
-              <CurValue>False</CurValue>
-              <Triggers>
-                <Trigger>
-                  <Property>CurValue</Property>
-                  <Value>False</Value>
-                  <Setters>
-                    <Setter>
-                      <TargetName>ScoreLimitEnable</TargetName>
-                      <OperationName>HiddenOperation</OperationName>
-                    </Setter>
-                    <Setter>
-                      <TargetName>MatchPointXLimitEnable</TargetName>
-                      <OperationName>HiddenOperation</OperationName>
-                    </Setter>
-                    <Setter>
-                      <TargetName>MatchPointYLimitEnable</TargetName>
-                      <OperationName>HiddenOperation</OperationName>
-                    </Setter>
-                    <Setter>
-                      <TargetName>BoxPointXLimitEnable</TargetName>
-                      <OperationName>HiddenOperation</OperationName>
-                    </Setter>
-                    <Setter>
-                      <TargetName>BoxPointYLimitEnable</TargetName>
-                      <OperationName>HiddenOperation</OperationName>
-                    </Setter>
-                    <Setter>
-                      <TargetName>ScaleXLimitEnable</TargetName>
-                      <OperationName>HiddenOperation</OperationName>
-                    </Setter>
-                    <Setter>
-                      <TargetName>ScaleYLimitEnable</TargetName>
-                      <OperationName>HiddenOperation</OperationName>
-                    </Setter>
-                  </Setters>
-                </Trigger>
-              </Triggers>
-            </Expand>
-            <Boolean Name="ScaleXLimitEnable">
-              <AlgorithmIndex>0</AlgorithmIndex>
-              <CurValue>False</CurValue>
-              <DefaultValue>False</DefaultValue>
-              <Description>X Scale Check</Description>
-              <DisplayName>X Scale Check</DisplayName>
-              <AccessMode>RW</AccessMode>
-              <Triggers>
-                <MultiTrigger>
-                  <Conditions>
-                    <Condition>
-                      <Property>CurValue</Property>
-                      <Value>True</Value>
-                    </Condition>
-                    <Condition>
-                      <Property>CustomVisible</Property>
-                      <Value>True</Value>
-                    </Condition>
-                  </Conditions>
-                  <Setters>
-                    <Setter>
-                      <TargetName>RangeScaleXLimit</TargetName>
-                      <OperationName>VisibleOperation</OperationName>
-                    </Setter>
-                  </Setters>
-                </MultiTrigger>
-              </Triggers>
-            </Boolean>
-            <FloatBettween Name="RangeScaleXLimit">
-              <Description>X Scale Range</Description>
-              <DisplayName>X Scale Range</DisplayName>
-              <CustomVisible>False</CustomVisible>
-              <AccessMode>RW</AccessMode>
-              <AlgorithmIndex>0x000</AlgorithmIndex>
-              <DefaultValue>0.1</DefaultValue>
-              <MinValue>0.0</MinValue>
-              <MaxValue>10</MaxValue>
-              <IncValue>0.01</IncValue>
-              <Floats>
-                <Float Name="ScaleXLimitLow">
-                  <Description>X Scale Lower Limit</Description>
-                  <DisplayName>X Scale Lower Limit</DisplayName>
-                  <AccessMode>RW</AccessMode>
-                  <AlgorithmIndex>0x0</AlgorithmIndex>
-                  <CurValue>0.1</CurValue>
-                  <DefaultValue>0.1</DefaultValue>
-                  <MinValue>0.0</MinValue>
-                  <MaxValue>10.0</MaxValue>
-                  <IncValue>0.01</IncValue>
-                </Float>
-                <Float Name="ScaleXLimitHigh">
-                  <Description>X Scale Upper Limit</Description>
-                  <DisplayName>X Scale Upper Limit</DisplayName>
-                  <AccessMode>RW</AccessMode>
-                  <AlgorithmIndex>0x0</AlgorithmIndex>
-                  <CurValue>10.0</CurValue>
-                  <DefaultValue>10.0</DefaultValue>
-                  <MinValue>0</MinValue>
-                  <MaxValue>10.0</MaxValue>
-                  <IncValue>0.01</IncValue>
-                </Float>
-              </Floats>
-            </FloatBettween>
-            <Boolean Name="ScaleYLimitEnable">
-              <AlgorithmIndex>0</AlgorithmIndex>
-              <CurValue>False</CurValue>
-              <DefaultValue>False</DefaultValue>
-              <Description>Y Scale Check</Description>
-              <DisplayName>Y Scale Check</DisplayName>
-              <AccessMode>RW</AccessMode>
-              <Triggers>
-                <MultiTrigger>
-                  <Conditions>
-                    <Condition>
-                      <Property>CurValue</Property>
-                      <Value>True</Value>
-                    </Condition>
-                    <Condition>
-                      <Property>CustomVisible</Property>
-                      <Value>True</Value>
-                    </Condition>
-                  </Conditions>
-                  <Setters>
-                    <Setter>
-                      <TargetName>RangeScaleYLimit</TargetName>
-                      <OperationName>VisibleOperation</OperationName>
-                    </Setter>
-                  </Setters>
-                </MultiTrigger>
-              </Triggers>
-            </Boolean>
-            <FloatBettween Name="RangeScaleYLimit">
-              <Description>Y Scale Range</Description>
-              <DisplayName>Y Scale Range</DisplayName>
-              <CustomVisible>False</CustomVisible>
-              <AccessMode>RW</AccessMode>
-              <AlgorithmIndex>0x000</AlgorithmIndex>
-              <DefaultValue>0.1</DefaultValue>
-              <MinValue>0</MinValue>
-              <MaxValue>10</MaxValue>
-              <IncValue>0.01</IncValue>
-              <Floats>
-                <Float Name="ScaleYLimitLow">
-                  <Description>Y Scale Lower Limit</Description>
-                  <DisplayName>Y Scale Lower Limit</DisplayName>
-                  <AccessMode>RW</AccessMode>
-                  <AlgorithmIndex>0x0</AlgorithmIndex>
-                  <CurValue>0.1</CurValue>
-                  <DefaultValue>0.1</DefaultValue>
-                  <MinValue>0.0</MinValue>
-                  <MaxValue>10.0</MaxValue>
-                  <IncValue>0.01</IncValue>
-                </Float>
-                <Float Name="ScaleYLimitHigh">
-                  <Description>Y Scale Upper Limit</Description>
-                  <DisplayName>Y Scale Upper Limit</DisplayName>
-                  <AccessMode>RW</AccessMode>
-                  <AlgorithmIndex>0x0</AlgorithmIndex>
-                  <CurValue>10.0</CurValue>
-                  <DefaultValue>10.0</DefaultValue>
-                  <MinValue>0.0</MinValue>
-                  <MaxValue>10.0</MaxValue>
-                  <IncValue>0.01</IncValue>
-                </Float>
-              </Floats>
-            </FloatBettween>
+
             <Boolean Name="ScoreLimitEnable">
               <AlgorithmIndex>0</AlgorithmIndex>
               <CurValue>False</CurValue>

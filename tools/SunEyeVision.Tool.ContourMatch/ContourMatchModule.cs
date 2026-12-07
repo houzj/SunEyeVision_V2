@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using HalconDotNet;
 using SunEyeVision.Core;
 using SunEyeVision.Data;
+using SunEyeVision.Log;
 using SunEyeVision.PlatformSDKCS;
 
 namespace SunEyeVision.Tool.ContourMatch;
@@ -47,6 +48,11 @@ public class ContourMatchModule : SevModule
 
 	private int _selectedModelIndex = -1;
 
+	/// <summary>由界面条目重建的形状模型缓存（槽位 → 模型字节）：连续运行每轮复用，不重复建模。</summary>
+	private readonly Dictionary<int, byte[]> _rebuiltModels = new Dictionary<int, byte[]>();
+
+	/// <summary>匹配轮廓点的进程内缓冲：每轮复用前先释放旧块，模块释放时再释放一次。</summary>
+	private IntPtr _outlineBuffer = IntPtr.Zero;
 	// 原厂模块契约：构造只接收 proInfo 单参（CreateModuleToolRe 用 new object[1]{proInfo} 反射创建）。
 	// 模块名由基类写入（CreatModuleByInfo 另外再赋 StrModuleName），不要用可选参数，否则反射找不到构造。
 	public ContourMatchModule(object param)
@@ -56,6 +62,17 @@ public class ContourMatchModule : SevModule
 
 	/// <summary>原件带模型（IMVSContourMatchModuTool.IsContainsModel = true），模型因此参与撤销重做。</summary>
 	public override bool IsContainsModel => true;
+
+	/// <summary>释放模块时回收匹配轮廓点的进程内缓冲。</summary>
+	public override void Dispose()
+	{
+		if (_outlineBuffer != IntPtr.Zero)
+		{
+			Marshal.FreeHGlobal(_outlineBuffer);
+			_outlineBuffer = IntPtr.Zero;
+		}
+		base.Dispose();
+	}
 
 	/// <summary>
 	/// 模块创建完成后建立参数对象：原厂 <c>ContourMatchParam</c> 构造时即建立 ROI 管理器，
@@ -160,25 +177,25 @@ public class ContourMatchModule : SevModule
 
 		try
 		{
-			List<SelectedModel> models = CollectSelectedModels();
 			bool matchAll = ParseBool("UseMatchAllMode", false);
 			int polarity = ParseInt("Polarity", 1);
 			ContourMatchSearch search = BuildSearch(matchAll);
+			List<SelectedModel> models = CollectSelectedModels(polarity);
 			if (matchAll)
 			{
 				foreach (SelectedModel model in models)
 				{
-					ValidateTrainedRange(model, search, polarity);
+					ValidateTrainedPolarity(model, polarity);
 				}
 				if (models.Count > 1)
 				{
-					EnsureSameTrainedRange(models);
+					EnsureSameTrainedPolarity(models);
 				}
 			}
 			else
 			{
 				// 关闭「全部模板参与」时只有第一个勾选模板参与匹配，其余模板不参与，也不做校验。
-				ValidateTrainedRange(models[0], search, polarity);
+				ValidateTrainedPolarity(models[0], polarity);
 			}
 
 			HObject halconImage = ContourMatchAlgorithm.ToHImage(image);
@@ -225,8 +242,8 @@ public class ContourMatchModule : SevModule
 
 		SevIO matchRect = Outputs["MatchRect"];
 		SevIO matchRectCenter = matchRect.Children["MatchRectCenter"];
-		PublishOutputValue(matchRectCenter.Children["MatchBoxCenterX"], results.ConvertAll(p => (object)p.CenterX).ToArray());
-		PublishOutputValue(matchRectCenter.Children["MatchBoxCenterY"], results.ConvertAll(p => (object)p.CenterY).ToArray());
+		PublishOutputValue(matchRectCenter.Children["MatchBoxCenterX"], results.ConvertAll(p => (object)p.BoxCenterX).ToArray());
+		PublishOutputValue(matchRectCenter.Children["MatchBoxCenterY"], results.ConvertAll(p => (object)p.BoxCenterY).ToArray());
 		PublishOutputValue(matchRect.Children["MatchBoxWidth"], results.ConvertAll(p => (object)p.Width).ToArray());
 		PublishOutputValue(matchRect.Children["MatchBoxHeight"], results.ConvertAll(p => (object)p.Height).ToArray());
 		PublishOutputValue(matchRect.Children["MatchBoxAngle"], results.ConvertAll(p => (object)p.AngleDeg).ToArray());
@@ -241,6 +258,57 @@ public class ContourMatchModule : SevModule
 		PublishOutputValue(Outputs["MatchModelIndex"], results.ConvertAll(p => (object)p.ModelIndex).ToArray());
 		PublishOutputValue(Outputs["MatchModelName"], results.ConvertAll(p => (object)p.ModelName).ToArray());
 		PublishOutputValue(Outputs["MatchScore"], results.ConvertAll(p => (object)p.Score).ToArray());
+		PublishMatchOutline(results);
+		if (results.Count > 0)
+		{
+			LogHelper.Debug(
+				$"轮廓匹配结果:第1条 中心=({results[0].CenterX:F3},{results[0].CenterY:F3})"
+				+ $" 宽={results[0].Width:F3} 高={results[0].Height:F3} 角={results[0].AngleDeg:F6} 分={results[0].Score:F6}"
+				+ $" 轮廓点={results[0].Outline.Count}");
+		}
+	}
+
+	/// <summary>
+	/// 发布匹配轮廓点：原厂结果为 <c>MatchOutline</c>（pointset，元素为
+	/// <c>IMVS_PATMATCH_POINT_INFO</c>：x、y、分数、序号）+ <c>MatchOutlineNum</c>（点数）。
+	/// 点集是逐条结果轮廓的拼接（原厂单点集承载全部命中轮廓）。
+	/// </summary>
+	private void PublishMatchOutline(List<ContourMatchResult> results)
+	{
+		List<ContourOutlinePoint> points = new List<ContourOutlinePoint>();
+		foreach (ContourMatchResult result in results)
+		{
+			points.AddRange(result.Outline);
+		}
+		PublishOutputValue(Outputs["MatchOutlineNum"], new object[] { points.Count });
+		if (points.Count == 0)
+		{
+			PublishOutputValue(Outputs["MatchOutline"], Array.Empty<object>());
+			return;
+		}
+		const int PointSize = 16;
+		byte[] bytes = new byte[points.Count * PointSize];
+		for (int i = 0; i < points.Count; i++)
+		{
+			Buffer.BlockCopy(BitConverter.GetBytes(points[i].X), 0, bytes, i * PointSize, 4);
+			Buffer.BlockCopy(BitConverter.GetBytes(points[i].Y), 0, bytes, i * PointSize + 4, 4);
+			Buffer.BlockCopy(BitConverter.GetBytes(points[i].Score), 0, bytes, i * PointSize + 8, 4);
+			Buffer.BlockCopy(BitConverter.GetBytes(points[i].Index), 0, bytes, i * PointSize + 12, 4);
+		}
+		// 释放上一轮的点集缓冲，避免连续运行累积内存。
+		if (_outlineBuffer != IntPtr.Zero)
+		{
+			Marshal.FreeHGlobal(_outlineBuffer);
+			_outlineBuffer = IntPtr.Zero;
+		}
+		_outlineBuffer = Marshal.AllocHGlobal(bytes.Length);
+		Marshal.Copy(bytes, 0, _outlineBuffer, bytes.Length);
+		ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data chunk = new ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data();
+		// 工具在服务端进程内：先按公开入口绑定指针（内部会置 IsMemory=true），
+		// 再置回 false 让 GetData 直接按指针复制；跨进程由结果通道搬进命名共享内存。
+		chunk.SetSharedMemoryReference(null, _outlineBuffer, bytes.Length);
+		chunk.IsMemory = false;
+		PublishOutputValue(Outputs["MatchOutline"], new object[] { chunk });
 	}
 
 	/// <summary>
@@ -568,7 +636,7 @@ public class ContourMatchModule : SevModule
 	}
 
 	/// <summary>勾选且带模型数据的模板清单；一个都没有时直接报错（不再现场建模）。</summary>
-	private List<SelectedModel> CollectSelectedModels()
+	private List<SelectedModel> CollectSelectedModels(int polarity)
 	{
 		List<SelectedModel> models = new List<SelectedModel>();
 		int count = ModelCount();
@@ -578,11 +646,26 @@ public class ContourMatchModule : SevModule
 			{
 				continue;
 			}
-			if (!TryGetBinaryParam(ModelDataKey + index, out byte[] data) || data == null || data.Length == 0)
+			string trained;
+			byte[] data = TryGetBinaryParam(ModelDataKey + index, out byte[] stored) && stored != null && stored.Length > 0
+				? stored
+				: null;
+			if (data == null)
+			{
+				// 原厂方案把模板存成界面条目（模板图 + BasicData），执行期由此重建标准形状模型；
+				// 极向是建模期参数，训练记录就按当前极向合成，后续替代一致性校验。
+				data = ContourTemplateModelRebuilder.BuildOrGet(this, _rebuiltModels, index, polarity);
+				trained = polarity.ToString(CultureInfo.InvariantCulture);
+				LogHelper.Info($"轮廓匹配模板「{ReadModelName(index)}」没有 CandidateData，已由界面条目重建形状模型（{data.Length} 字节）");
+			}
+			else
+			{
+				TryGetParam(ModelTrainedKey + index, out trained);
+			}
+			if (data == null || data.Length == 0)
 			{
 				throw new InvalidOperationException($"模板「{ReadModelName(index)}」没有模型数据，请重新训练");
 			}
-			TryGetParam(ModelTrainedKey + index, out string trained);
 			models.Add(new SelectedModel(index, ReadModelName(index), data, trained));
 		}
 		if (models.Count == 0)
@@ -593,12 +676,14 @@ public class ContourMatchModule : SevModule
 	}
 
 	/// <summary>只匹配第一个勾选的模板（原厂 UseMatchAllMode=False 只喂第一个有效模板，证据见验收文档 10.2）。</summary>
-	private static List<ContourMatchResult> MatchFirstModel(HObject image, SelectedModel model, ContourMatchSearch search)
+	private List<ContourMatchResult> MatchFirstModel(HObject image, SelectedModel model, ContourMatchSearch search)
 	{
 		HTuple modelId = ContourMatchAlgorithm.DeserializeModel(model.Data);
 		try
 		{
 			List<ContourMatchResult> results = ContourMatchAlgorithm.Find(image, modelId, search);
+			// 模型轮廓以模型原点 (0,0) 为中心：仿射到命中位姿后转点显示（HALCON find_shape_model 标准用法）。
+			ContourMatchAlgorithm.AttachOutline(results, modelId);
 			foreach (ContourMatchResult item in results)
 			{
 				item.ModelIndex = model.Slot;
@@ -613,7 +698,7 @@ public class ContourMatchModule : SevModule
 	}
 
 	/// <summary>全部勾选模板参与匹配：一次调用，跨模板重叠由 MultiModelMaxOverlap 控制。</summary>
-	private static List<ContourMatchResult> MatchAllModels(HObject image, List<SelectedModel> models, ContourMatchSearch search)
+	private List<ContourMatchResult> MatchAllModels(HObject image, List<SelectedModel> models, ContourMatchSearch search)
 	{
 		HTuple[] modelIds = new HTuple[models.Count];
 		try
@@ -623,6 +708,12 @@ public class ContourMatchModule : SevModule
 				modelIds[i] = ContourMatchAlgorithm.DeserializeModel(models[i].Data);
 			}
 			List<ContourMatchResult> results = ContourMatchAlgorithm.FindMany(image, modelIds, search);
+			// 多模板命中的每个结果用各自模板的模型轮廓算点集与框（与单模板同一条路径）。
+			foreach (ContourMatchResult item in results)
+			{
+				ContourMatchAlgorithm.AttachOutline(
+					new List<ContourMatchResult> { item }, modelIds[item.ModelIndex]);
+			}
 			foreach (ContourMatchResult item in results)
 			{
 				SelectedModel model = models[item.ModelIndex];
@@ -691,25 +782,11 @@ public class ContourMatchModule : SevModule
 			TimeOutMs = ParseInt("TimeOut", 0),
 			MaxOverlap = ToOverlap(ParseInt(overlapKey, 50), overlapKey)
 		};
-		if (ParseInt("RangeScaleType", 0) == 0)
-		{
-			search.ScaleRMin = ParseDouble("ScaleStart", 1);
-			search.ScaleRMax = ParseDouble("ScaleEnd", 1);
-			search.ScaleCMin = search.ScaleRMin;
-			search.ScaleCMax = search.ScaleRMax;
-		}
-		else
-		{
-			search.ScaleRMin = ParseDouble("ScaleXStart", 1);
-			search.ScaleRMax = ParseDouble("ScaleXEnd", 1);
-			search.ScaleCMin = ParseDouble("ScaleYStart", 1);
-			search.ScaleCMax = ParseDouble("ScaleYEnd", 1);
-		}
 		ValidateSearch(search);
 		return search;
 	}
 
-	/// <summary>查找参数校验：角度、缩放、分数、个数、贪心度、层数都在 HALCON 接受的范围内。</summary>
+	/// <summary>查找参数校验：角度、分数、个数、贪心度、层数都在 HALCON 接受的范围内。</summary>
 	private static void ValidateSearch(ContourMatchSearch search)
 	{
 		if (search.AngleStartDeg < -180 || search.AngleEndDeg > 180 || search.AngleEndDeg <= search.AngleStartDeg)
@@ -717,8 +794,6 @@ public class ContourMatchModule : SevModule
 			throw new InvalidOperationException(
 				$"角度范围无效：{search.AngleStartDeg}–{search.AngleEndDeg}（要求 -180 ≤ 起点 < 终点 ≤ 180）");
 		}
-		ValidateScaleRange("行方向（Y）", search.ScaleRMin, search.ScaleRMax);
-		ValidateScaleRange("列方向（X）", search.ScaleCMin, search.ScaleCMax);
 		if (search.MinScore < 0 || search.MinScore > 1)
 		{
 			throw new InvalidOperationException($"最小分数必须在 0–1 之间（当前 {search.MinScore}）");
@@ -734,14 +809,6 @@ public class ContourMatchModule : SevModule
 		if (search.Greediness < 0 || search.Greediness > 1)
 		{
 			throw new InvalidOperationException($"贪心度必须在 0–1 之间（当前 {search.Greediness}）");
-		}
-	}
-
-	private static void ValidateScaleRange(string direction, double min, double max)
-	{
-		if (min <= 0 || max <= 0 || min > max)
-		{
-			throw new InvalidOperationException($"{direction}缩放范围无效：{min}–{max}（要求 0 < 下限 ≤ 上限）");
 		}
 	}
 
@@ -771,76 +838,38 @@ public class ContourMatchModule : SevModule
 	}
 
 	/// <summary>
-	/// 记录本次建模用的搜索范围：训练窗调用引擎时用的就是运行页当前值，
-	/// 因此这里按同一份参数取值，执行期用它判断运行页是否越界。
+	/// 记录本次建模用的极向。极向是 HALCON 形状模型的建模期参数（metric），
+	/// 执行期用它判断运行页是否与建模时一致。
 	/// </summary>
 	private string BuildTrainedSignature()
 	{
-		double rMin;
-		double rMax;
-		double cMin;
-		double cMax;
-		if (ParseInt("RangeScaleType", 0) == 0)
-		{
-			rMin = ParseDouble("ScaleStart", 1);
-			rMax = ParseDouble("ScaleEnd", 1);
-			cMin = rMin;
-			cMax = rMax;
-		}
-		else
-		{
-			rMin = ParseDouble("ScaleXStart", 1);
-			rMax = ParseDouble("ScaleXEnd", 1);
-			cMin = ParseDouble("ScaleYStart", 1);
-			cMax = ParseDouble("ScaleYEnd", 1);
-		}
-		return string.Format(CultureInfo.InvariantCulture, "{0:F6},{1:F6},{2:F6},{3:F6},{4}",
-			rMin, rMax, cMin, cMax, ParseInt("Polarity", 1));
+		return ParseInt("Polarity", 1).ToString(CultureInfo.InvariantCulture);
 	}
 
 	/// <summary>
-	/// 校验运行页范围是否落在建模范围内：HALCON 的缩放搜索不能超出建模时给定的范围，
-	/// 越界必须让用户知道（改回范围或重新训练），不能丢给 HALCON 报 #1306。
+	/// 校验运行页极向与建模时一致：极向在 HALCON 里是建模期参数（metric），
+	/// 改了就与已训练的模型不符，必须让用户重新训练，不能静默沿用旧模型。
 	/// </summary>
-	private static void ValidateTrainedRange(SelectedModel model, ContourMatchSearch search, int polarity)
+	private static void ValidateTrainedPolarity(SelectedModel model, int polarity)
 	{
 		if (string.IsNullOrWhiteSpace(model.Trained))
 		{
 			throw new InvalidOperationException($"模板「{model.Name}」没有训练参数记录（旧版本模型），请重新训练");
 		}
-		string[] parts = model.Trained.Split(',');
-		if (parts.Length != 5)
+		string first = model.Trained.Split(',')[0];
+		if (!int.TryParse(first, NumberStyles.Integer, CultureInfo.InvariantCulture, out int trainedPolarity))
 		{
 			throw new InvalidOperationException($"模板「{model.Name}」的训练参数记录格式无效：\"{model.Trained}\"");
 		}
-		double[] values = new double[5];
-		for (int i = 0; i < 5; i++)
-		{
-			values[i] = double.Parse(parts[i], NumberStyles.Float, CultureInfo.InvariantCulture);
-		}
-		if (Math.Abs(values[4] - polarity) > 0.5)
+		if (trainedPolarity != polarity)
 		{
 			throw new InvalidOperationException(
 				$"模板「{model.Name}」训练时的极向与当前设置不同；极向是建模期参数，请把极向改回或重新训练模板");
 		}
-		CheckWithinTrainedRange(model.Name, "行方向（Y）", search.ScaleRMin, search.ScaleRMax, values[0], values[1]);
-		CheckWithinTrainedRange(model.Name, "列方向（X）", search.ScaleCMin, search.ScaleCMax, values[2], values[3]);
 	}
 
-	private static void CheckWithinTrainedRange(string modelName, string direction, double min, double max,
-		double trainedMin, double trainedMax)
-	{
-		const double Tolerance = 1e-6;
-		if (min < trainedMin - Tolerance || max > trainedMax + Tolerance)
-		{
-			throw new InvalidOperationException(
-				$"模板「{modelName}」按{direction}缩放 {trainedMin:F2}–{trainedMax:F2} 训练，当前搜索范围 {min:F2}–{max:F2} 超出建模范围；" +
-				"HALCON 只能在训练范围内搜索，请把范围改回或重新训练模板");
-		}
-	}
-
-	/// <summary>多模板一次匹配要求各模板的训练范围一致（HALCON 多模型调用只接受一组缩放范围）。</summary>
-	private static void EnsureSameTrainedRange(List<SelectedModel> models)
+	/// <summary>多模板一次匹配要求各模板的建模极向一致（同一次查找共用一组 metric）。</summary>
+	private static void EnsureSameTrainedPolarity(List<SelectedModel> models)
 	{
 		string first = models[0].Trained;
 		foreach (SelectedModel model in models)
@@ -848,7 +877,7 @@ public class ContourMatchModule : SevModule
 			if (!string.Equals(model.Trained, first, StringComparison.Ordinal))
 			{
 				throw new InvalidOperationException(
-					$"多模板匹配要求各模板按相同缩放范围训练：模板「{models[0].Name}」与「{model.Name}」的训练参数不同，请分别重新训练");
+					$"多模板匹配要求各模板按相同极向训练：模板「{models[0].Name}」与「{model.Name}」的训练参数不同，请分别重新训练");
 			}
 		}
 	}

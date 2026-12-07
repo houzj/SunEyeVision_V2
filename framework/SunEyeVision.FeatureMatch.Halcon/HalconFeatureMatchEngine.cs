@@ -84,9 +84,8 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 	}
 
 	/// <summary>
-	/// 轮廓匹配模板（原厂 CreateDipolePyramid → HALCON 各向异性形状模型）：
-	/// 用各向异性族统一「统一缩放」与「XY 分离缩放」两种模式，匹配端固定用 FindAnisoShapeModel，
-	/// 建模与查找因此始终成对，不会出现「按普通模型建、按缩放模型找」这类 HALCON 直接报错的组合。
+	/// 轮廓匹配模板（原厂 CreateDipolePyramid → HALCON 标准形状模型 <c>create_shape_model</c>）：
+	/// 金字塔层数与对比度默认 <c>"auto"</c>（训练窗手动项给出具体值时按给定值），不做缩放搜索。
 	///
 	/// 角度范围固定 -180°..180°：训练窗没有角度项，运行页的角度可随时改；
 	/// HALCON 要求查找范围落在建模范围内，固定全角后改角度就不必重训。
@@ -113,27 +112,6 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 			}
 		}
 
-		double rMin;
-		double rMax;
-		double cMin;
-		double cMax;
-		if (options.RangeScaleType == 0)
-		{
-			rMin = options.ScaleStart;
-			rMax = options.ScaleEnd;
-			cMin = options.ScaleStart;
-			cMax = options.ScaleEnd;
-		}
-		else
-		{
-			rMin = options.ScaleXStart;
-			rMax = options.ScaleXEnd;
-			cMin = options.ScaleYStart;
-			cMax = options.ScaleYEnd;
-		}
-		ValidateScaleRange(rMin, rMax, "行方向（X）");
-		ValidateScaleRange(cMin, cMax, "列方向（Y）");
-
 		string metric = ToMetric(options.Polarity);
 
 		// 运行页高级参数：未开（null）时按 HALCON 的 "auto"，行为与不暴露时一致。
@@ -141,8 +119,6 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 		{
 			throw new InvalidOperationException($"建模失败：角度步长必须大于 0（当前 {options.AngleStepDegrees.Value} 度）");
 		}
-		ValidateScaleStep(options.ScaleXStep, "行方向（X）缩放步长");
-		ValidateScaleStep(options.ScaleYStep, "列方向（Y）缩放步长");
 		if (options.MinContrast.HasValue && (options.MinContrast.Value < 1 || options.MinContrast.Value > 255))
 		{
 			throw new InvalidOperationException($"建模失败：最小对比度必须在 1–255（当前 {options.MinContrast.Value}）");
@@ -151,14 +127,11 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 		HTuple angleStep = options.AngleStepDegrees.HasValue
 			? new HTuple(options.AngleStepDegrees.Value * Math.PI / 180.0)
 			: new HTuple("auto");
-		HTuple scaleRStep = options.ScaleXStep.HasValue ? new HTuple(options.ScaleXStep.Value) : new HTuple("auto");
-		HTuple scaleCStep = options.ScaleYStep.HasValue ? new HTuple(options.ScaleYStep.Value) : new HTuple("auto");
 		HTuple optimization = new HTuple(ToOptimization(options.Optimization));
 		HTuple minContrast = options.MinContrast.HasValue ? new HTuple(options.MinContrast.Value) : new HTuple("auto");
 
-		HOperatorSet.CreateAnisoShapeModel(template, numLevels, -Math.PI, 2 * Math.PI, angleStep,
-			rMin, rMax, scaleRStep, cMin, cMax, scaleCStep, optimization, metric, contrast, minContrast,
-			out HTuple modelId);
+		HOperatorSet.CreateShapeModel(template, numLevels, -Math.PI, 2 * Math.PI, angleStep,
+			optimization, metric, contrast, minContrast, out HTuple modelId);
 		return modelId;
 	}
 
@@ -182,15 +155,6 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 		}
 	}
 
-	/// <summary>缩放步长校验：给了就必须大于 0（null 表示 auto）。</summary>
-	private static void ValidateScaleStep(double? step, string direction)
-	{
-		if (step.HasValue && step.Value <= 0)
-		{
-			throw new InvalidOperationException($"建模失败：{direction}必须大于 0（当前 {step.Value}）");
-		}
-	}
-
 	/// <summary>极向（原厂 Polarity）→ HALCON metric；四个取值一一对应，不接受未定义值。</summary>
 	private static string ToMetric(int polarity)
 	{
@@ -206,19 +170,6 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 				return "ignore_color_polarity";
 			default:
 				throw new InvalidOperationException($"极向取值 {polarity} 不是支持的取值（0 忽略全局 / 1 考虑 / 2 忽略局部 / 3 忽略颜色）");
-		}
-	}
-
-	/// <summary>缩放范围校验：HALCON 要求 0 &lt; min ≤ max，且原厂控件只给到 0.1–10。</summary>
-	private static void ValidateScaleRange(double min, double max, string direction)
-	{
-		if (min <= 0 || max <= 0)
-		{
-			throw new InvalidOperationException($"建模失败：{direction}缩放范围必须大于 0（当前 {min}–{max}）");
-		}
-		if (min > max)
-		{
-			throw new InvalidOperationException($"建模失败：{direction}缩放下限不能大于上限（当前 {min}–{max}）");
 		}
 	}
 
@@ -441,7 +392,7 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 
 	/// <summary>
 	/// 模型域的重心：HALCON 形状模型以建模时的域重心作参考点。
-	/// <c>GetShapeModelContours</c> 返回的轮廓坐标相对该点，<c>FindAnisoShapeModel</c> 返回的
+	/// <c>GetShapeModelContours</c> 返回的轮廓坐标相对该点，<c>FindShapeModel</c> 返回的
 	/// row/column 也是该点在搜索图中的位置；<c>GetShapeModelOrigin</c> 默认只回报 (0,0)
 	/// （它是相对默认参考点的偏移量），不能拿来当图像坐标。
 	/// 实测：矩形域时重心等于外接框中心，多 ROI 合并出的不规则域时等于面积重心，

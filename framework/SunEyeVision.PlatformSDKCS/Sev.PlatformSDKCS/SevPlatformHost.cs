@@ -1069,6 +1069,34 @@ internal static class SevPlatformHost
 				? "OK"
 				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
 		}
+		if (command == SevPlatformClient.CommandCopyModuleParam
+			|| command == SevPlatformClient.CommandCopyModuleAlgParam)
+		{
+			// 1040 复制模块全部参数 / 1045 只复制算法参数（原厂 SM_CopyModuleParam / SM_CopyModuleAlgParam）。
+			// 本方载荷「源ID \t 目标ID」；参数表在服务端，复制由服务端执行。
+			string[] copyFields = SevPlatformFrameCodec.SplitFields(payload, '\t');
+			if (copyFields.Length < 2
+				|| !uint.TryParse(copyFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint copySourceId)
+				|| !uint.TryParse(copyFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint copyDestId))
+			{
+				return SevPlatformFrameCodec.ComposeError(ParamInvalid);
+			}
+			bool algorithmOnly = command == SevPlatformClient.CommandCopyModuleAlgParam;
+			return SevPlatformHostBackend.Engine.TryCopyModuleParams(copySourceId, copyDestId, algorithmOnly)
+				? "OK"
+				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
+		}
+		if (command == SevPlatformClient.CommandGetProcRunParam)
+		{
+			// 1056 读流程运行参数（停止 NG 动作，原厂 SM_GetProcRunParam）。载荷 = 流程 ID；应答 OK-<动作>。
+			if (!uint.TryParse(payload, NumberStyles.Integer, CultureInfo.InvariantCulture, out uint runParamProcessId))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			return SevPlatformHostBackend.Engine.TryGetProcStopOnNg(runParamProcessId, out uint stopOnNgAction)
+				? "OK" + stopOnNgAction.ToString(CultureInfo.InvariantCulture)
+				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
+		}
 		if (command == SevPlatformClient.CommandGetMultiObjectLoadState)
 		{
 			// 1142 批量读模块加载/使能状态（原厂 SM_GetMultiObjectLoadState，权威表字节扫描；
@@ -3354,6 +3382,76 @@ internal static class SevPlatformHost
 		LogLocalFallback("ResetModuleParams");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryResetModuleParams(moduleId) ? Ok : ParamNotExist;
+	}
+
+	/// <summary>
+	/// 复制模块参数（原厂 <c>IMVS_CopyModuleParam</c> 1040 / <c>IMVS_CopyModuleAlgParam</c> 1045）。
+	/// 模式 2 时参数表在服务端，复制必须由服务端执行；客户端本地复制只是投影副本。
+	/// </summary>
+	internal static int CopyModuleParams(uint sourceId, uint destId, bool algorithmOnly)
+	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			try
+			{
+				if (remote.CopyModuleParam(sourceId, destId, algorithmOnly, out int remoteCode))
+				{
+					return Ok;
+				}
+				return remoteCode != 0 ? remoteCode : ParamNotExist;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端复制模块参数失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		LogLocalFallback("CopyModuleParams");
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		return backend.TryCopyModuleParams(sourceId, destId, algorithmOnly) ? Ok : ParamNotExist;
+	}
+
+	/// <summary>
+	/// 读流程运行参数（停止 NG 动作，原厂 <c>IMVS_GetProcRunParam</c> 1056）。
+	/// 模式 2 时流程参数在服务端，经 1056 读远端。
+	/// </summary>
+	internal static int GetProcRunParam(uint processId, ref uint stopAction)
+	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			try
+			{
+				if (!remote.TryGetProcRunParam(processId, out uint remoteStopAction, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : ParamNotExist;
+				}
+				stopAction = remoteStopAction;
+				return Ok;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端读流程运行参数失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		LogLocalFallback("GetProcRunParam");
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (!backend.TryGetProcStopOnNg(processId, out uint stopOnNg))
+		{
+			return ParamNotExist;
+		}
+		stopAction = stopOnNg;
+		return Ok;
 	}
 
 	/// <summary>

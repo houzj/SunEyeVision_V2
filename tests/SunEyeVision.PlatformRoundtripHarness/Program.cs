@@ -447,6 +447,7 @@ internal static class Program
 		Check("1031 IMVS_StopExecute(远端)", ServerSDKAPI.IMVS_StopExecute(handle, 500u));
 
 		// 1035 流程列表 / 1036 连线 / 1037 界面参数（全链路对照 P0 域 2/3，我方协议号）。
+		uint serverProcessId = 0u;
 		ImvsSdkDefine.IMVS_PROCESS_INFO_LIST processList = new ImvsSdkDefine.IMVS_PROCESS_INFO_LIST();
 		IntPtr processBuffer = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_PROCESS_INFO_LIST)));
 		try
@@ -459,6 +460,12 @@ internal static class Program
 				ImvsSdkDefine.IMVS_PROCESS_INFO_LIST filled =
 					Marshal.PtrToStructure<ImvsSdkDefine.IMVS_PROCESS_INFO_LIST>(processBuffer);
 				Log($"  processList nNum={filled.nNum}");
+				if (filled.nNum > 0 && filled.astProcessInfo != null && filled.astProcessInfo.Length > 0)
+				{
+					// 服务端认定的流程 ID 才是远端命令的有效键，缓存下来给 1056 一类流程命令用。
+					serverProcessId = filled.astProcessInfo[0].nProcID;
+					Log($"  服务端流程 ID={serverProcessId}（客户端建流程时返回 {processId}）");
+				}
 			}
 		}
 		finally
@@ -510,6 +517,57 @@ internal static class Program
 		{
 			Log("FAIL 1049 重置后 HighThreshold 未回到声明默认值");
 			_failures++;
+		}
+
+		// 1040/1045 复制模块参数（远端）：新建一个二值化作为目标，验证「全部参数」与「只复制算法参数」的差别。
+		ImvsSdkDefine.IMVS_SYNC_ADD_ONE_MODULE_INFO copyInput = DefaultAddInput(processId, 1u, "ImageBinarization");
+		ImvsSdkDefine.IMVS_MODULE_INFO copyInfo = DefaultModuleInfo();
+		code = ServerSDKAPI.IMVS_AddOneModule(handle, ref copyInput, ref copyInfo);
+		Check("1020 IMVS_AddOneModule(复制目标)", code);
+		if (code == 0)
+		{
+			uint copyDestId = copyInfo.nNodeID;
+			Check("1016 源模块 HighThreshold=42",
+				ServerSDKAPI.IMVS_SetParamValue(handle, binModuleId, "HighThreshold", "42"));
+			Check("1040 IMVS_CopyModuleParam(远端)",
+				ServerSDKAPI.IMVS_CopyModuleParam(handle, binModuleId, copyDestId));
+			string copiedAll = string.Empty;
+			code = ServerSDKAPI.IMVS_GetParamValue(handle, copyDestId, "HighThreshold", ref copiedAll);
+			Log($"  1040 复制后目标 HighThreshold={(code == 0 ? copiedAll : "(读取失败)")}（源 42）");
+			if (code != 0 || copiedAll != "42")
+			{
+				Log("FAIL 1040 复制后目标模块参数与源不一致");
+				_failures++;
+			}
+
+			// 1045 只复制算法参数：源改成 99 并挂一条界面参数，目标应只拿到 99，不拿到界面参数。
+			Check("1016 源模块 HighThreshold=99",
+				ServerSDKAPI.IMVS_SetParamValue(handle, binModuleId, "HighThreshold", "99"));
+			ServerSDKAPI.IMVS_SetUIParamValue(handle, binModuleId, "ProbeUI",
+				Marshal.StringToHGlobalAnsi("x"), 1, 3000u);
+			Check("1045 IMVS_CopyModuleAlgParam(远端)",
+				ServerSDKAPI.IMVS_CopyModuleAlgParam(handle, binModuleId, copyDestId));
+			string copiedAlg = string.Empty;
+			code = ServerSDKAPI.IMVS_GetParamValue(handle, copyDestId, "HighThreshold", ref copiedAlg);
+			int uiCopied = ServerSDKAPI.IMVS_CheckUIParamExist(handle, copyDestId, "ProbeUI");
+			Log($"  1045 复制后目标 HighThreshold={(code == 0 ? copiedAlg : "(读取失败)")}（源 99）、目标有源界面参数={uiCopied == 0}");
+			if (code != 0 || copiedAlg != "99" || uiCopied == 0)
+			{
+				Log("FAIL 1045 只复制算法参数时目标值不对或界面参数被误复制");
+				_failures++;
+			}
+
+			Check("1004 IMVS_CloseOneModule(复制目标)", ServerSDKAPI.IMVS_CloseOneModule(handle, copyDestId));
+		}
+
+		// 1056 读流程运行参数（停止 NG 动作，远端）：键取服务端认定的流程 ID。
+		uint stopOnNgAction = 0u;
+		uint runParamProcessId = serverProcessId != 0u ? serverProcessId : processId;
+		code = ServerSDKAPI.IMVS_GetProcRunParam(handle, runParamProcessId, ref stopOnNgAction);
+		Check("1056 IMVS_GetProcRunParam(远端)", code);
+		if (code == 0)
+		{
+			Log($"  1056 流程 {runParamProcessId} 停止NG动作={stopOnNgAction}");
 		}
 
 		// 1078/1080 方案修改标记（原厂 SM_GetSolModifyInfo 0x436 / SM_SetSolModifyFlag 0x438）：

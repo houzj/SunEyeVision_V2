@@ -782,10 +782,8 @@ internal static class NativeMethods
 	public static int IMVS_CopyModuleParam(IntPtr handle, uint nSrcModuleId, uint nDstModuleId)
 	{
 				// 全部参数：运行参数 + 二进制参数 + 界面参数。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		return backend.TryCopyModuleParams(nSrcModuleId, nDstModuleId, algorithmOnly: false)
-		    ? SevPlatformHost.Ok
-		    : SevPlatformHost.ParamNotExist;
+		// 模式 2 时参数表在服务端，经 1040 远端复制（见 SevPlatformHost.CopyModuleParams）。
+		return SevPlatformHost.CopyModuleParams(nSrcModuleId, nDstModuleId, algorithmOnly: false);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -919,10 +917,8 @@ internal static class NativeMethods
 	public static int IMVS_CopyModuleAlgParam(IntPtr handle, uint nSrcModuID, uint nDstModuID)
 	{
 				// 只复制算法参数（运行参数），不动二进制与界面参数。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		return backend.TryCopyModuleParams(nSrcModuID, nDstModuID, algorithmOnly: true)
-		    ? SevPlatformHost.Ok
-		    : SevPlatformHost.ParamNotExist;
+		// 模式 2 时参数表在服务端，经 1045 远端复制（见 SevPlatformHost.CopyModuleParams）。
+		return SevPlatformHost.CopyModuleParams(nSrcModuID, nDstModuID, algorithmOnly: true);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1218,13 +1214,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetProcRunParam(IntPtr handle, uint nProcessID, ref uint pnStopNGAction)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		if (!backend.TryGetProcStopOnNg(nProcessID, out uint stopAction))
-		{
-			return SevPlatformHost.ParamNotExist;
-		}
-		pnStopNGAction = stopAction;
-		return SevPlatformHost.Ok;
+		// 模式 2 时流程参数在服务端，经 1056 读远端（见 SevPlatformHost.GetProcRunParam）。
+		return SevPlatformHost.GetProcRunParam(nProcessID, ref pnStopNGAction);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

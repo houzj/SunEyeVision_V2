@@ -253,6 +253,23 @@ internal sealed class SevPlatformClient : IDisposable
 	/// </summary>
 	internal const uint CommandSetDefaultParamList = 1049u;
 
+	/// <summary>
+	/// 复制模块全部参数（运行 + 二进制 + 界面）：<b>原厂 1040</b>（SM_CopyModuleParam）。
+	/// 载荷 <c>源ID \t 目标ID</c>；应答 <c>OK</c>。参数表在服务端，复制必须由服务端执行。
+	/// </summary>
+	internal const uint CommandCopyModuleParam = 1040u;
+
+	/// <summary>
+	/// 只复制模块算法参数：<b>原厂 1045</b>（SM_CopyModuleAlgParam）。载荷与应答同 1040。
+	/// </summary>
+	internal const uint CommandCopyModuleAlgParam = 1045u;
+
+	/// <summary>
+	/// 读流程运行参数（停止 NG 动作）：<b>原厂 1056</b>（SM_GetProcRunParam）。
+	/// 载荷 = 流程 ID；应答 <c>OK-&lt;动作&gt;</c>。
+	/// </summary>
+	internal const uint CommandGetProcRunParam = 1056u;
+
 	/// <summary>界面参数按对象取全部：<b>原厂 1061</b>（SM_GetUIParamValueByObject）。</summary>
 	internal const uint CommandGetUiParamValueByObject = 1061u;
 
@@ -1190,6 +1207,45 @@ internal sealed class SevPlatformClient : IDisposable
 			return false;
 		}
 		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// 复制模块参数（原厂 <c>SM_CopyModuleParam</c> 1040 / <c>SM_CopyModuleAlgParam</c> 1045）。
+	/// 载荷 <c>源ID \t 目标ID</c>；应答 <c>OK</c>。
+	/// </summary>
+	internal bool CopyModuleParam(uint sourceId, uint destId, bool algorithmOnly, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(algorithmOnly ? CommandCopyModuleAlgParam : CommandCopyModuleParam,
+			string.Concat(sourceId.ToString(CultureInfo.InvariantCulture), "\t",
+				destId.ToString(CultureInfo.InvariantCulture)));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// 读流程运行参数（停止 NG 动作，原厂 <c>SM_GetProcRunParam</c> 1056）。
+	/// 载荷 = 流程 ID；应答 <c>OK-&lt;动作&gt;</c>。
+	/// </summary>
+	internal bool TryGetProcRunParam(uint processId, out uint stopAction, out int errorCode)
+	{
+		errorCode = 0;
+		stopAction = 0;
+		string body = Request(CommandGetProcRunParam, processId.ToString(CultureInfo.InvariantCulture));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		if (body == null || !body.StartsWith("OK", StringComparison.Ordinal))
+		{
+			return false;
+		}
+		// 值应答是 "OK<值>"（与 1016 读值同口径），不带 '-' 分隔，所以从第 2 位起取。
+		string tail = body.Length > 2 ? body.Substring(2) : string.Empty;
+		return uint.TryParse(tail, NumberStyles.Integer, CultureInfo.InvariantCulture, out stopAction);
 	}
 
 	/// <summary>

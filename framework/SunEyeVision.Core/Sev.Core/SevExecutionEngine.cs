@@ -524,8 +524,20 @@ internal static class SevExecutionEngine
 				item.nParamType = 6;
 				item.pByteValue = ToByteArray(values);
 				break;
+			case "pointset":
+				// 原厂结果通道有 pointset：IMVS_MODULE_RESULT_INFO_EX.pChunkValue（VmIO.SetValueFromServer
+				// case 5）。点集与图像一样走命名共享内存，客户端按名还原（UseRealData=2）。
+				item.nParamType = 5;
+				item.pChunkValue = ToPointsetChunks(values, moduleId, executeCount, itemIndex)
+					?? Array.Empty<ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data>();
+				if (item.pChunkValue.Length == 0)
+				{
+					item.nValueStatus = 0;
+					item.nValueNum = 0;
+				}
+				break;
 			default:
-				// pointset 等复合类型：查询通道无原厂等价承载，保持空值，不伪造格式。
+				// double 等无原厂承载的类型：保持空值，不伪造格式。
 				item.nValueStatus = 0;
 				item.nValueNum = 0;
 				item.nParamType = ToParamType(typeName);
@@ -591,6 +603,39 @@ internal static class SevExecutionEngine
 			}
 			string name = SevResultSharedMemory.BuildName(moduleId, itemIndex, i, slot);
 			if (SevResultSharedMemory.TryWrite(name, image.ImageBuffer, executeCount, out IntPtr ptr, out int length))
+			{
+				chunk.SetSharedMemoryReference(name, ptr, length);
+				any = true;
+			}
+		}
+		return any ? chunks : null;
+	}
+
+	/// <summary>
+	/// 点集端口值 → 原厂 chunk 项（<c>pChunkValue</c>，nParamType=5）。
+	/// 与图像同一套命名共享内存：服务端写入字节并携带名与映射指针，
+	/// 客户端按名还原后由显示层按点结构解包（<c>MultiPointShape</c> 读 <c>MatchOutline</c>）。
+	/// 工具发布的 chunk 允许是进程内指针（IsMemory=false），这里统一搬进共享内存再回传。
+	/// </summary>
+	private static ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[] ToPointsetChunks(
+		Array values, uint moduleId, uint executeCount, int itemIndex)
+	{
+		ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[] chunks =
+			new ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[values.Length];
+		bool any = false;
+		int slot = SevResultSharedMemory.SlotOf(moduleId, executeCount);
+		for (int i = 0; i < values.Length; i++)
+		{
+			ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data chunk =
+				new ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data();
+			chunks[i] = chunk;
+			byte[] data = (values.GetValue(i) as ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data)?.GetData();
+			if (data == null || data.Length == 0)
+			{
+				continue;
+			}
+			string name = SevResultSharedMemory.BuildName(moduleId, itemIndex, i, slot);
+			if (SevResultSharedMemory.TryWrite(name, data, executeCount, out IntPtr ptr, out int length))
 			{
 				chunk.SetSharedMemoryReference(name, ptr, length);
 				any = true;

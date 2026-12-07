@@ -4844,14 +4844,36 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		}
 	}
 
-	/// <summary>
-	/// 模块结果回调
-	/// </summary>
+	/// <summary>模块结果回调</summary>
 	internal static void MModuleManager_OnModuleResultCallBack(ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data result)
 	{
 		OnModuleResultCallbackEvent?.Invoke(result);
 		MModuleManager_OnModuleResultCallBack(ref result, isCallBack: true);
 		FunctionCameraManager.Execute("GetFrameMeanCount");
+	}
+
+	/// <summary>
+	/// 客户端合成「流程一轮结束」工作状态并入回调队列。
+	/// 原厂两进程下服务端每轮结束向客户端推送工作状态（nWorkStatus=0），客户端
+	/// <c>ModuleResultView.OnPreduceResultCallBackArrived</c> 据此交换渲染仓库、更新背景图；
+	/// 本方服务端尚未推送该信号，先在结果分发后于客户端合成同一信号。
+	/// 入队而非直接调用：排在同轮 IO 值更新之后，渲染交换时图像已在显示仓库。
+	/// </summary>
+	internal static void EnqueueProcedureWorkStatus(uint procedureId, uint executeCount)
+	{
+		if (!instance.AllModules.TryGetValue(procedureId, out var procedure) || procedure is not SevProcedure sevProcedure)
+		{
+			return;
+		}
+		instance.EnqueueForCallBack(new Tuple<SevModule, ValueEventArgs>(sevProcedure, new ValueEventArgs
+		{
+			Value = new ImvsSdkDefine.IMVS_MODULE_WORK_STAUS
+			{
+				nWorkStatus = 0u,
+				nExecuteCount = executeCount
+			},
+			ExecuteCount = executeCount
+		}));
 	}
 
 	/// <summary>

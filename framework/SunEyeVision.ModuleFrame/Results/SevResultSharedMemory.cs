@@ -81,7 +81,9 @@ internal static class SevResultSharedMemory
 
 	/// <summary>
 	/// 写入一块结果数据并返回共享内存映射地址。
-	/// 同名块已存在时先释放旧映射再重建（长度可能随图像尺寸变化）。
+	/// 同名块已存在且容量足够时按原厂 <c>WriteMapView</c> 语义复用映射直接覆盖写——
+	/// 先释放再重建会在重写窗口里让客户端按名打开失败（表现为该轮结果偶发丢失）；
+	/// 只有容量不够时才释放重建（长度可能随图像尺寸变化）。
 	/// </summary>
 	internal static bool TryWrite(string name, byte[] data, uint executeCount, out IntPtr dataPtr, out int dataLength)
 	{
@@ -94,6 +96,14 @@ internal static class SevResultSharedMemory
 
 		lock (SyncRoot)
 		{
+			if (Blocks.TryGetValue(name, out Block existing) && existing.Length >= HeaderLength + (long)data.Length)
+			{
+				WriteToView(existing.View, data, executeCount);
+				dataPtr = new IntPtr(existing.View.ToInt64() + HeaderLength);
+				dataLength = data.Length;
+				return true;
+			}
+
 			ReleaseLocked(name);
 
 			long total = HeaderLength + (long)data.Length;
@@ -112,13 +122,7 @@ internal static class SevResultSharedMemory
 				return false;
 			}
 
-			byte[] header = new byte[HeaderLength];
-			BitConverter.GetBytes((long)data.Length).CopyTo(header, 0);
-			header[8] = 0;
-			BitConverter.GetBytes((short)HeaderLength).CopyTo(header, 14);
-			BitConverter.GetBytes(executeCount).CopyTo(header, 80);
-			Marshal.Copy(header, 0, view, HeaderLength);
-			Marshal.Copy(data, 0, new IntPtr(view.ToInt64() + HeaderLength), data.Length);
+			WriteToView(view, data, executeCount);
 
 			Blocks[name] = new Block
 			{
@@ -132,6 +136,18 @@ internal static class SevResultSharedMemory
 			dataLength = data.Length;
 			return true;
 		}
+	}
+
+	/// <summary>按客户端读取协议写头部（长度/状态/偏移/执行号）与数据体。</summary>
+	private static void WriteToView(IntPtr view, byte[] data, uint executeCount)
+	{
+		byte[] header = new byte[HeaderLength];
+		BitConverter.GetBytes((long)data.Length).CopyTo(header, 0);
+		header[8] = 0;
+		BitConverter.GetBytes((short)HeaderLength).CopyTo(header, 14);
+		BitConverter.GetBytes(executeCount).CopyTo(header, 80);
+		Marshal.Copy(header, 0, view, HeaderLength);
+		Marshal.Copy(data, 0, new IntPtr(view.ToInt64() + HeaderLength), data.Length);
 	}
 
 	/// <summary>释放一块共享内存；不存在时忽略。</summary>

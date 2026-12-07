@@ -47,8 +47,14 @@ function Get-FirstHeading {
     $utf8 = New-Object System.Text.UTF8Encoding($false)
     try {
         $lines = [System.IO.File]::ReadAllLines($Path, $utf8)
+        $isHtml = ([System.IO.Path]::GetExtension($Path)).ToLowerInvariant() -in @('.html', '.htm')
         foreach ($line in $lines) {
-            if ($line -match '^\s{0,3}#\s+(.+)$') { return ($line -replace '^\s*#+\s*', '').Trim() }
+            if ($isHtml) {
+                if ($line -match '<h1[^>]*>(.+?)</h1>') {
+                    return (($Matches[1] -replace '<[^>]+>', '') -replace '\s+', ' ').Trim()
+                }
+            }
+            elseif ($line -match '^\s{0,3}#\s+(.+)$') { return ($line -replace '^\s*#+\s*', '').Trim() }
         }
     }
     catch {
@@ -70,7 +76,8 @@ $items = New-Object System.Collections.ArrayList
 foreach ($scanRoot in $ScanRoots) {
     $rootPath = Join-Path $DocsRoot $scanRoot
     if (-not (Test-Path $rootPath)) { continue }
-    $files = Get-ChildItem -Path $rootPath -Recurse -File -Filter *.md
+    # 现行文档层 09 与历史层 01-06 均已改为 HTML（rule-006 2026-11 起），两种格式都要扫，否则主题数为 0。
+    $files = Get-ChildItem -Path $rootPath -Recurse -File | Where-Object { $_.Extension.ToLowerInvariant() -in @('.md', '.html', '.htm') }
     foreach ($f in $files) {
         $rel = $f.FullName.Substring($DocsRoot.Length + 1).Replace('\', '/')
         if ($rel -match '/archive/') { continue }

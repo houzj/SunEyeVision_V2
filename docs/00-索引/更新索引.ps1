@@ -69,7 +69,14 @@ if (Test-Path $evidenceRoot) {
     $evidenceNames = @(Get-ChildItem -Path $evidenceRoot -Directory | Select-Object -ExpandProperty Name)
 }
 
-$allFiles = @(Get-ChildItem -Path $DocsRoot -Recurse -File | Where-Object { $_.FullName -notlike ($IndexDir + '\*') })
+# 仅收录文档类文件：07-工具逆向/decompiled 下的 .c/.cs 是取证源码，不是文档，收录会把索引淹没。
+$DocExtensions = @('.md', '.html', '.htm', '.txt', '.json', '.jsonl', '.tsv', '.csv', '.pptx', '.docx', '.xlsx', '.zip', '.pdf', '.png', '.jpg', '.jpeg', '.svg')
+
+$allFiles = @(Get-ChildItem -Path $DocsRoot -Recurse -File | Where-Object {
+    $_.FullName -notlike ($IndexDir + '\*') -and
+    $DocExtensions -contains $_.Extension.ToLowerInvariant() -and
+    $_.FullName -notmatch '\\decompiled\\'
+})
 
 $rows = New-Object System.Collections.ArrayList
 $evidenceStat = @{}

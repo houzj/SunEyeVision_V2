@@ -297,17 +297,22 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 		// 由这里的前进一步补到目标图（ImageListPanelBase.cs:1321-1345、:1694-1716）。
 		bool autoPlay = TryGetParam("AutoPlay", out string autoPlayValue)
 			&& string.Equals(autoPlayValue, "True", StringComparison.OrdinalIgnoreCase);
+		// 原厂语义（ImageListPanelBase.cs:1321-1363）：点击缩略图先把目标路径写进参数再触发 Run，
+		// 服务端执行的就是参数里这张图。两进程下参数经命令通道同步到服务端（同一连接先于 Run 到达），
+		// 因此执行开头必须先把下标对齐到参数路径，否则点击写入会被旧下标顶掉——
+		// 表现为「轮廓是执行图的结果、背景图还是点击那张」两处错位。
+		// AutoPlay 连跑时参数是上轮回写值，与当前下标一致，这里不改变推进节奏；
+		// AutoPlay 下点击写「前一张」，对齐后由下面的 Advance 补偿到目标图（0x18000d820:1116-1130）。
+		TryGetParam("CurrentImagePath", out string storedPath);
+		if (imagePaths.Count > 0)
+		{
+			SyncImageIndex(storedPath);
+		}
 		if (autoPlay && !nextImageRequested)
 		{
 			AdvanceImageIndex();
 		}
 		nextImageRequested = false;
-
-		if (imagePaths.Count > 0 && (currentIndex < 0 || currentIndex >= imagePaths.Count))
-		{
-			TryGetParam("CurrentImagePath", out string storedPath);
-			SyncImageIndex(storedPath);
-		}
 		bool hasIndex = currentIndex >= 0 && currentIndex < imagePaths.Count;
 		string path = hasIndex
 			? imagePaths[currentIndex]
@@ -343,6 +348,11 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 		{
 			throw new InvalidOperationException("模块缺少 ImageData / ImageDataMono8 输出端口");
 		}
+		// 路径先于图像发布：客户端按结果项顺序处理，先更新 CurImagePath（缩略图选中项切到本轮），
+		// 再写图像——显示仓库给图像打的 Tag 才是本轮选中名，交换渲染时 Tag 匹配得上；
+		// 图像在前会让图像带着上一轮的 Tag 入库，表现为背景图滞后一轮。
+		PublishOutputValue(Outputs["CurImagePath"], new object[] { path });
+		PublishOutputValue(Outputs["CurImageName"], new object[] { Path.GetFileName(path) });
 		PublishOutputValue(imageDataPort.Children["Image"], new object[] { image });
 		PublishOutputValue(imageDataPort.Children["Width"], new object[] { image.Width });
 		PublishOutputValue(imageDataPort.Children["Height"], new object[] { image.Height });
@@ -354,8 +364,6 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 
 		// 原厂 ImageSourceResult 的其余 6 项字段。本地图像模式每次执行算一帧，
 		// 没有相机链路，丢帧/丢包/取图失败计数与 SN 都是本地模式的真实值（0），不是占位。
-		PublishOutputValue(Outputs["CurImagePath"], new object[] { path });
-		PublishOutputValue(Outputs["CurImageName"], new object[] { Path.GetFileName(path) });
 		PublishOutputValue(Outputs["FrameNum"], new object[] { 1 });
 		PublishOutputValue(Outputs["LostFrameCount"], new object[] { 0 });
 		PublishOutputValue(Outputs["LostPacketCount"], new object[] { 0 });

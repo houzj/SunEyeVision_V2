@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
@@ -22,6 +23,13 @@ namespace SunEyeVision.PlatformRoundtripHarness;
 internal static class Program
 {
 	private static int _failures;
+
+	/// <summary>当前冒烟分组（矩阵按平台接缝分组统计）。</summary>
+	private static string _currentGroup = "未分组";
+
+	/// <summary>分组统计：通过/失败条数。</summary>
+	private static readonly Dictionary<string, (int Pass, int Fail)> _groupStats =
+		new Dictionary<string, (int, int)>(StringComparer.Ordinal);
 
 	/// <summary>本进程角色（Main 解析），Log 按角色追加写 harness-&lt;role&gt;.log。</summary>
 	private static string _roleName = "client";
@@ -166,6 +174,7 @@ internal static class Program
 		}
 
 		// 1010 模块数量上限。
+		Group("对象图与模块创建");
 		Check("1010 IMVS_SetMaxModuleNum(100)", ServerSDKAPI.IMVS_SetMaxModuleNum(handle, 100));
 
 		// 1020 在根下建流程（parentNodeType=1、parentNodeID=10999，同原厂 SyncAddOneModule 口径）。
@@ -259,6 +268,7 @@ internal static class Program
 		// 应答与本进程直取同一份订阅/连线表。
 		IntPtr firstLayerConnect = IntPtr.Zero;
 		code = ServerSDKAPI.IMVS_GetFirstLayerModuleConnect(handle, processId, 1u, ref firstLayerConnect);
+		Group("远端连线与订阅查询");
 		Check("1064 IMVS_GetFirstLayerModuleConnect(远端)", code);
 		if (firstLayerConnect != IntPtr.Zero)
 		{
@@ -285,6 +295,7 @@ internal static class Program
 		ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO_LIST bindWrite = default;
 		bindWrite.nNum = 1;
 		bindWrite.astBindModuVarList = new[] { DefaultModuleBindInfo(binModuleId, "Exposure") };
+		Group("参数绑定族");
 		Check("1116 IMVS_SetModuleParamBinding(远端)", ServerSDKAPI.IMVS_SetModuleParamBinding(handle, bindWrite));
 
 		ImvsSdkDefine.IMVS_GET_BIND_MODULE_PARAM_INFO_LIST bindList = default;
@@ -315,12 +326,60 @@ internal static class Program
 		};
 		Check("1117 IMVS_DelModuleParamBinding(远端)", ServerSDKAPI.IMVS_DelModuleParamBinding(handle, bindDelete));
 
+		// 1047/1048 绑定/解绑全局变量：与 1116/1117 同一张服务端绑定表，只是分类为「全局变量」。
+		ImvsSdkDefine.IMVS_SUBSCRIBE_MODU_PARAM_INFO globalBindValue =
+			DefaultModuleBindInfo(binModuleId, "Exposure").stBindValue;
+		ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO_LIST globalBindWrite = default;
+		globalBindWrite.nNum = 1;
+		globalBindWrite.astBindGlobalVarList = new[]
+		{
+			new ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO
+			{
+				nModuleId = binModuleId,
+				eGlobalVarType = ImvsSdkDefine.IMVS_ENUM_MODULE_RESULT_TYPE.IMVS_MODURES_TYPE_STRING,
+				strParamName = Fill("Exposure", 128),
+				stBindValue = globalBindValue
+			}
+		};
+		Check("1047 IMVS_BindGlobalVarParam(远端)", ServerSDKAPI.IMVS_BindGlobalVarParam(handle, globalBindWrite));
+
 		ImvsSdkDefine.IMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST globalBindList = default;
 		code = ServerSDKAPI.IMVS_GetBindGlobalVarParam(handle, binModuleId, 0, 128, ref globalBindList);
 		Check("1050 IMVS_GetBindGlobalVarParam(远端)", code);
 		if (code == 0)
 		{
 			Log($"  global binding total={globalBindList.nTotalNum} page={globalBindList.nNum}");
+			if (globalBindList.nTotalNum != 1)
+			{
+				Log("FAIL 1050 未读回 1047 刚写入的全局变量绑定");
+				_failures++;
+			}
+		}
+
+		ImvsSdkDefine.IMVS_UNBIND_GLOBALVAR_PARAM_INFO_LIST globalUnbind = default;
+		globalUnbind.nNum = 1;
+		globalUnbind.astBindGlobalVarList = new[]
+		{
+			new ImvsSdkDefine.IMVS_UNBIND_GLOBALVAR_PARAM_INFO
+			{
+				nModuleId = binModuleId,
+				eGlobalVarType = ImvsSdkDefine.IMVS_ENUM_MODULE_RESULT_TYPE.IMVS_MODURES_TYPE_STRING,
+				strParamName = Fill("Exposure", 128),
+				stBindValue = globalBindValue
+			}
+		};
+		Check("1048 IMVS_UnBindGlobalVarParam(远端)", ServerSDKAPI.IMVS_UnBindGlobalVarParam(handle, globalUnbind));
+
+		ImvsSdkDefine.IMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST globalBindAfter = default;
+		code = ServerSDKAPI.IMVS_GetBindGlobalVarParam(handle, binModuleId, 0, 128, ref globalBindAfter);
+		if (code == 0 && globalBindAfter.nTotalNum != 0)
+		{
+			Log($"FAIL 1048 解绑后仍剩 {globalBindAfter.nTotalNum} 条全局变量绑定");
+			_failures++;
+		}
+		else
+		{
+			Log($"OK   1048 解绑后全局变量绑定已清空（0x{code:X8}）");
 		}
 
 		// 1038 启用 + 1039 查状态。
@@ -335,6 +394,7 @@ internal static class Program
 
 		// 1009/1033 连续运行间隔（原厂 SM_SetContinousRunInterval 0x3f1 / _V30 0x409）：
 		// 模式 2 下循环在服务端，间隔必须落到服务端，否则连跑按默认 100ms 走。
+		Group("连跑与执行控制");
 		Check("1009 IMVS_SetContinousRunInterval(远端)", ServerSDKAPI.IMVS_SetContinousRunInterval(handle, 250u));
 		Check("1033 IMVS_SetContinousRunInterval_V30(远端)",
 			ServerSDKAPI.IMVS_SetContinousRunInterval_V30(handle, processId, 250u));
@@ -350,7 +410,8 @@ internal static class Program
 		try
 		{
 			code = ServerSDKAPI.IMVS_GetAllProcessList(handle, processBuffer);
-			Check("1035 GetAllProcessList", code);
+			Group("流程与参数读写");
+		Check("1035 GetAllProcessList", code);
 			if (code == 0)
 			{
 				ImvsSdkDefine.IMVS_PROCESS_INFO_LIST filled =
@@ -385,6 +446,7 @@ internal static class Program
 		// 服务端参数写入会置脏，客户端经 1078 必须读到 1；写 0 后再读回 0。
 		uint modifyFlag = 0u;
 		code = ServerSDKAPI.IMVS_GetSolModifyInfo(handle, ref modifyFlag);
+		Group("方案保存与脏标记");
 		Check("1078 IMVS_GetSolModifyInfo(远端)", code);
 		if (code == 0 && modifyFlag == 0)
 		{
@@ -561,6 +623,7 @@ internal static class Program
 		Check("1084 IMVS_CloseSolution", ServerSDKAPI.IMVS_CloseSolution(handle));
 
 		Log($"client roundtrip done，failures={_failures}");
+		DumpGroupStats();
 		return Finish(handle);
 	}
 
@@ -573,11 +636,31 @@ internal static class Program
 
 	private static void Check(string step, int code)
 	{
-		Log($"{(code == 0 ? "OK  " : "FAIL")} {step} -> 0x{code:X8}");
+		Log($"{(code == 0 ? "OK  " : "FAIL")} [{_currentGroup}] {step} -> 0x{code:X8}");
+		_groupStats.TryGetValue(_currentGroup, out (int Pass, int Fail) stat);
+		_groupStats[_currentGroup] = code == 0 ? (stat.Pass + 1, stat.Fail) : (stat.Pass, stat.Fail + 1);
 		if (code != 0)
 		{
 			_failures++;
 		}
+	}
+
+	/// <summary>切换冒烟分组（矩阵输出按平台接缝归类，失败能直接对应到命令族）。</summary>
+	private static void Group(string name)
+	{
+		_currentGroup = name;
+		Log($"==== 分组：{name} ====");
+	}
+
+	/// <summary>打印分组汇总（每组通过/失败，供矩阵一次性判断接缝是否接上）。</summary>
+	private static void DumpGroupStats()
+	{
+		Log("==== 冒烟矩阵分组汇总 ====");
+		foreach (KeyValuePair<string, (int Pass, int Fail)> pair in _groupStats)
+		{
+			Log($"{pair.Key}: 通过={pair.Value.Pass} 失败={pair.Value.Fail}");
+		}
+		Log($"总计: 失败={_failures}");
 	}
 
 	private static ImvsSdkDefine.IMVS_SYNC_ADD_ONE_MODULE_INFO DefaultAddInput(uint parentNodeId, uint parentNodeType, string name)

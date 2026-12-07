@@ -195,6 +195,8 @@ public class Object : ObjectBase, ISevFullPath
 		}
 		if (ExecuteCount != executeCount || !ExecuteCount.HasValue || valueStoreSumNum == 0)
 		{
+			SunEyeVision.Log.LogHelper.Debug(
+				$"显示值重置:{NameA}({TypeA}) 对象执行号={ExecuteCount?.ToString() ?? "null"} 本次={executeCount?.ToString() ?? "null"} 已收={valueStoreSumNum} 触发Feature={sevFeature.Name}");
 			ExecuteCount = executeCount;
 			int num = 0;
 			foreach (Feature feature in Features)

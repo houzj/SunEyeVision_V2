@@ -2954,6 +2954,8 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		{
 			return;
 		}
+		uint lastProcedureId = 0;
+		uint lastExecuteCount = 0;
 		foreach (SevPlatformModuleResultPayload module in payload.Modules)
 		{
 			List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data> items =
@@ -2992,8 +2994,30 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 				&& target != null)
 			{
 				target.IsRunOK = module.Status == 1u;
+				lastProcedureId = ResolveProcedureId(target);
+				lastExecuteCount = module.ExecuteCount;
 			}
 		}
+		// 原厂两进程下服务端每轮结束向客户端推送流程工作状态（nWorkStatus=0），
+		// 客户端据此驱动渲染交换链（UpdateRender）更新背景图与形状。服务端尚未推送该信号，
+		// 在结果分发完成后于客户端按同轮执行号合成（EnqueueProcedureWorkStatus）。
+		if (lastProcedureId != 0 && lastExecuteCount != 0)
+		{
+			SevSolution.EnqueueProcedureWorkStatus(lastProcedureId, lastExecuteCount);
+		}
+	}
+
+	/// <summary>模块 → 所属流程（沿 Parent 链向上找 SevProcedure）。</summary>
+	private static uint ResolveProcedureId(SevModule module)
+	{
+		for (object parent = module?.Parent; parent != null; parent = (parent as SevModule)?.Parent)
+		{
+			if (parent is SevProcedure procedure)
+			{
+				return procedure.ID;
+			}
+		}
+		return 0;
 	}
 
 	private static ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data ToResultItemData(

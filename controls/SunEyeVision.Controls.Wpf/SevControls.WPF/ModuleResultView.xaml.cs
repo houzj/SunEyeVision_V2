@@ -618,6 +618,13 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 						{
 							m_CurrentInfo.RenderDataCenter.ClearDisplayStore();
 						}
+						else if (ResultViewAddition != null)
+						{
+							// 图像经 ResultViewAddition 渲染时不经过 imageView.OnSetImageEnd，
+							// 形状不会自动重建（表现为运行后只有图没有框/轮廓，切换节点才出现）；
+							// 显式按本轮结果重建形状叠加。
+							UpdateShapesWithCallBackData(isSelfExecute: true);
+						}
 						RefreshDataListResult(datalist, needClear: true);
 						RefreshResultTree();
 					}
@@ -713,31 +720,31 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 					m_CurrentInfo.RenderDataCenter.Exchange(OwnerProcessID, executeCount);
 					if (!isclose && m_CurrentInfo != null)
 					{
-						bool hasRendered = false;
-						if (m_CurrentInfo.RenderDataCenter.TryGetImage("SelectedImage", out var image) && image != m_CurrentInfo.ImageDataSource)
+					bool hasRendered = false;
+					if (m_CurrentInfo.RenderDataCenter.TryGetImage("SelectedImage", out var image) && image != m_CurrentInfo.ImageDataSource)
+					{
+						isRendering = true;
+						Dispatcher.Invoke(() =>
 						{
-							isRendering = true;
-							Dispatcher.Invoke(() =>
+							if (moduleDecorator != m_CurrentInfo)
 							{
-								if (moduleDecorator != m_CurrentInfo)
+								isRendering = false;
+							}
+							else
+							{
+								if (ResultViewAddition == null)
 								{
-									isRendering = false;
+									m_CurrentInfo.ImageDataSource = image;
 								}
 								else
 								{
-									if (ResultViewAddition == null)
-									{
-										m_CurrentInfo.ImageDataSource = image;
-									}
-									else
-									{
-										ResultViewAddition.OnModuleCallBackArrived(0, image);
-									}
-									hasRendered = true;
+									ResultViewAddition.OnModuleCallBackArrived(0, image);
 								}
-							}, DispatcherPriority.Background);
-						}
-						if (!hasRendered && m_CurrentInfo.SelectedImage?.DisplayObject is SunEyeVision.XmlParser.Object obj)
+								hasRendered = true;
+							}
+						}, DispatcherPriority.Background);
+					}
+					if (!hasRendered && m_CurrentInfo.SelectedImage?.DisplayObject is SunEyeVision.XmlParser.Object obj)
 						{
 							image = obj.GetValue(uint.MaxValue) as ImageData;
 							// 取不到本轮图像时不能把 ImageDataSource 置空（会立刻白屏），

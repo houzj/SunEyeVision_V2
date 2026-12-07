@@ -14,9 +14,13 @@
     <Project Path="framework/SunEyeVision.Util/SunEyeVision.Util.csproj" />
     <Project Path="framework/SunEyeVision.Framework.Container/SunEyeVision.Framework.Container.csproj" />
     <Project Path="framework/SunEyeVision.Frontend.Base/SunEyeVision.Frontend.Base.csproj" />
+    <Project Path="framework/SunEyeVision.Frontend.Interface/SunEyeVision.Frontend.Interface.csproj" />
+    <Project Path="framework/SunEyeVision.Frontend.Data/SunEyeVision.Frontend.Data.csproj" />
+    <Project Path="framework/SunEyeVision.Frontend.Resources/SunEyeVision.Frontend.Resources.csproj" />
     <Project Path="framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
     <Project Path="framework/SunEyeVision.ExternalCall/SunEyeVision.ExternalCall.csproj" />
     <Project Path="framework/SunEyeVision.BaseData/SunEyeVision.BaseData.csproj" />
+    <Project Path="framework/SunEyeVision.CommonData/SunEyeVision.CommonData.csproj" />
     <Project Path="framework/SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
     <Project Path="framework/SunEyeVision.AppInterface/SunEyeVision.AppInterface.csproj" />
     <Project Path="framework/SunEyeVision.UIHelper/SunEyeVision.UIHelper.csproj" />
@@ -26,6 +30,11 @@
     <Project Path="framework/SunEyeVision.VersionControl/SunEyeVision.VersionControl.csproj" />
     <Project Path="framework/SunEyeVision.CodeCompletion/SunEyeVision.CodeCompletion.csproj" />
     <Project Path="framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
+    <Project Path="framework/SunEyeVision.ModuleFrame/SunEyeVision.ModuleFrame.csproj" />
+    <Project Path="framework/SunEyeVision.GlobalScript/SunEyeVision.GlobalScript.csproj" />
+    <Project Path="framework/SunEyeVision.FeatureMatch.Halcon/SunEyeVision.FeatureMatch.Halcon.csproj" />
+    <Project Path="framework/SunEyeVision.UnRedo/SunEyeVision.UnRedo.csproj" />
+    <Project Path="framework/SunEyeVision.DesignerModifyDataSource/SunEyeVision.DesignerModifyDataSource.csproj" />
     <Project Path="framework/SunEyeVision.VisionSdk/SunEyeVision.VisionSdk.csproj" />
     <Project Path="framework/SunEyeVision.AppData/SunEyeVision.AppData.csproj" />
     <Project Path="framework/SunEyeVision.UIVersionControlManager/SunEyeVision.UIVersionControlManager.csproj" />
@@ -39,6 +48,12 @@
     <Project Path="controls/SunEyeVision.ColorTheme/SunEyeVision.ColorTheme.csproj" />
     <Project Path="controls/SunEyeVision.Style/SunEyeVision.Style.csproj" />
     <Project Path="controls/SunEyeVision.FeatureMatchUI/SunEyeVision.FeatureMatchUI.csproj" />
+    <Project Path="controls/SunEyeVision.CalibGuide/SunEyeVision.CalibGuide.csproj" />
+    <Project Path="controls/SunEyeVision.DynamicObjectConfigControl/SunEyeVision.DynamicObjectConfigControl.csproj" />
+    <Project Path="controls/SunEyeVision.ModuleParamTool/SunEyeVision.ModuleParamTool.csproj" />
+    <Project Path="controls/SunEyeVision.WpfCustomPlot/SunEyeVision.WpfCustomPlot.csproj" />
+    <Project Path="controls/SunEyeVision.Frontend.Controls/SunEyeVision.Frontend.Controls.csproj" />
+    <!-- controls/SunEyeVision.FrontendUI.Wpf 暂未挂入：依赖相机 SDK（MvCamCtrl/MyCamera）与旧类型，本身编译不过。 -->
     <Project Path="controls/SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
     <Project Path="controls/SunEyeVision.PcUi.App/SunEyeVision.PcUi.App.csproj" />
     <Project Path="controls/SunEyeVision.BaseControls/SunEyeVision.BaseControls.csproj" />
@@ -56,13 +71,16 @@
     <Project Path="controls/SunEyeVision.WpfDesign/SunEyeVision.WpfDesign.csproj" />
     <Project Path="controls/SunEyeVision.WpfDesign.Designer/SunEyeVision.WpfDesign.Designer.csproj" />
     <Project Path="controls/SunEyeVision.PropertyGrid/SunEyeVision.PropertyGrid.csproj" />
+  </Folder>
+
+  <Folder Name="/Tools/">
     <Project Path="tools/SunEyeVision.Tool.ImageSource/SunEyeVision.Tool.ImageSource.csproj" />
     <Project Path="tools/SunEyeVision.Tool.ContourMatch/SunEyeVision.Tool.ContourMatch.csproj" />
     <Project Path="tools/SunEyeVision.Tool.ImageBinarization/SunEyeVision.Tool.ImageBinarization.csproj" />
     <Project Path="tools/SunEyeVision.Tool.LineFind/SunEyeVision.Tool.LineFind.csproj" />
     <Project Path="tools/SunEyeVision.Tool.CircleFind/SunEyeVision.Tool.CircleFind.csproj" />
-    <Project Path="tools/SunEyeVision.Tool.PixelCountVA/SunEyeVision.Tool.PixelCountVA.csproj" />
     <Project Path="tools/SunEyeVision.Tool.MedianLineFind/SunEyeVision.Tool.MedianLineFind.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.PixelCountVA/SunEyeVision.Tool.PixelCountVA.csproj" />
     <Project Path="tools/SunEyeVision.Tool.GlobalVariableModule/SunEyeVision.Tool.GlobalVariableModule.csproj" />
   </Folder>
 
@@ -94,7 +112,10 @@
     <Project Path="algorithms/Skeleton/SunEyeVision.Algorithm.Skeleton.csproj" />
   </Folder>
 
+  <!-- modules/ 是原厂形态的模块声明与图标（XML/资源），不含 csproj，故此处不挂工程。 -->
   <Folder Name="/Modules/" />
 
-  <Folder Name="/Tests/" />
+  <Folder Name="/Tests/">
+    <Project Path="tests/SunEyeVision.PlatformRoundtripHarness/SunEyeVision.PlatformRoundtripHarness.csproj" />
+  </Folder>
 </Solution>

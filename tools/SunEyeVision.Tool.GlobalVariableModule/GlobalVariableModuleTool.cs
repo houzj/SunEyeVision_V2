@@ -221,8 +221,14 @@ public class GlobalVariableModuleTool : SevModule, IVarModule
 			byte[] textPayload = TryGetBinaryParam(key, out byte[] scriptValue) ? scriptValue : null;
 			string text = StringUtil.UTF8GetString(textPayload ?? Array.Empty<byte>()).TrimEnd('\0');
 			int scriptResult = varStore.SetValueFromText(key.Substring(ScriptValuePrefix.Length), text);
+			if (scriptResult != 0)
+			{
+				// 变量不存在/类型不符时写入被拒：引擎参数表里的这条取值通道必须回滚，
+				// 否则后续 GetGlobalVariable 会读到从未生效的幻影值（实测：写 var1 失败但读回 123）。
+				RemoveParam(key);
+				ThrowIfVarOperationFailed(scriptResult);
+			}
 			PublishVarTable();
-			ThrowIfVarOperationFailed(scriptResult);
 			return;
 		}
 		if (key != AddVarParam && key != ModifyVarParam)

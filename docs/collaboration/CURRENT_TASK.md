@@ -38,6 +38,18 @@
 
 **遗留待补证**：模块编号原厂由服务端分配，托管暂按会话内单调递增，需从原厂 add-module 回包（命令码 `0x3e9`）确认编号规则。
 
+### 第 3 批：托管传输层与数据面（提交 `e7c65516b`）
+
+| 项 | 结论 | 验证 |
+|---|---|---|
+| 传输实现 | 新增 `Managed/SevGatewayTransport.cs`：TCP 客户端、TCP 服务端、UDP；收数据入队列，`GW_PF_ReadData` 从队列取（对应原件 `GetBinaryDataForDataqueue`） | — |
+| 参数口径 | 按模块名选传输，参数名取原厂 `Module/*/AlgorithmTab.xml`（TcpClient `TargetIP`/`TargetPort`；TcpServer `HostIP`/`HostPort`；Udp `HostIP`/`HostPort`+`TargetIP`/`TargetPort`）；缺参数抛明确异常并点名 | — |
+| EndCode | `EndCodeEnable` 为真时发送尾部追加 `EndCode`（默认 false/空，取自 `TcpClientModuleAlgorithmTab.xml:49-80`） | — |
+| **Windows UDP 缺陷** | 发送过 ICMP 端口不可达后 `Receive` 抛 10054 使接收线程退出，先发后收必收不到 → `SIO_UDP_CONNRESET` 关闭该行为 + 循环内跳过 `ConnectionReset` | UDP A→B 读到 `ping-udp`（修复前恒为 0） |
+| 数据面 | `GW_PF_WriteString`/`WriteBytes`/`ReadData` 转真实现；`WriteInt`/`WriteFloat`/`WriteBySendEvent` 仍显式未迁移 | TCP 客户端写 `ping-tcp`，服务端读到 8 字节 |
+| `GP_*` 27 个导出 | 判定**不需要实现**：托管下模块与运行时同进程，已迁移的 `SevCommManagerModule` 走 `ServerSDKManager.SetBinaryData`（模块参数通道）而非 `GP_*` | 保留 `NotSupportedException`，避免被当成可用 |
+| 串口传输 | 原厂 `SerialModule` XML 未声明 COM 名/波特率/数据位等，仅 `ReadIntervalTimeout`/`ReadTime`/`EndCodeEnable`/`ReConnectState`/`Upload` → 缺证据，单列任务 #33 | 未做 |
+
 ## 2026-12-07 全局变量线（本对话，提交 `458a36d3e`）
 
 按用户定的优先级（全局变量 → 全局脚本 → 通信 → 相机）推进第一条，双进程实机验证：

@@ -3,6 +3,33 @@
 > 统一基线：`204b6692e`（main / refactor/layer-restructure / feature/parallel-dev 与远端全部一致）
 > 原则：**原厂是唯一基准**；平台能力已收口，工具线只消费平台，不自造接缝。
 
+## 2026-12-07 通信网关整块托管化（本对话，第 1 批）
+
+用户决定：通信功能走「整块逆向成托管」，不再引入原厂原生 DLL。本轮完成取证与托管模型层。
+
+**取证（REA / Ghidra 12.1.4，均已把单函数反编译超时调到 1800s）**
+
+| 对象 | 结论 |
+|---|---|
+| `GW-PlatformSDK.dll`（sha256 cc64cbf9…，506,880 字节） | 55 个导出：51 个 `GW_PF_*` + 4 个 C++ 修饰的 `*SrciptPath`；`.text` 352,768 字节，1829 个函数 |
+| `GateWayProxy.dll`（sha256 8a14f162…，360,960 字节） | 27 个导出（`GP_Init` / `GP_GetAllModules` / `GP_ReadData` / `GP_Write*` / 事件 / 方案缓存） |
+| 我方原声明 | 53 个：51 `GW_PF_*` + 仅 `GP_Init`/`GP_DeInit`；缺 4 个脚本路径与 25 个 `GP_*` |
+| `GW_PF_Init` 语义 | 即 `CServerManager::SM_Init`：`InitReadSendBuffer → InitReq → InitProxySub → StartSub`，成功置内部 `+0x79=1`（`FUN_18002faf0@0x18002faf0`） |
+| `GW_PF_AddModule` 语义 | 组包 → 以命令码 `0x3e9`(1001) 发服务 → 解析回包取模块 ID；入参 NULL 返回 `-0x1fffffff`（`FUN_180033710@0x180033710`） |
+| 架构结论 | 原生两库是「客户端 + 代理」两端，真正业务在服务侧；因此可整体换成进程内托管实现，调用方不变 |
+
+**本批实施**
+
+| 文件 | 变更 |
+|---|---|
+| `gateway/SunEyeVision.GateWay.Server/GateWayServer/Runtime/SevGatewayRuntime.cs`（新增） | 托管运行时：会话/模块/地址/参数/普通参数/事件增删与规则存储/回调登记；参数键沿用原件 `地址#参数名` 口径 |
+| `GatewaySdkManager` 调用面 | 签名不变（`IntPtr` + `Pack=1` 结构体），116 处调用点零改动 |
+| `gateway/.../NativeMethods.cs` | 由 53 个 `DllImport` 改为托管转发；未迁移能力（数据面读写、串口/网口枚举、`GP_*`、方案装载、心跳、脚本路径、外部规则、事件号）统一 `NotSupportedException` + 函数名，**不返回伪成功** |
+
+**验证**：`SunEyeVision.GateWay.Server` 构建 0 错 0 警；`host/SunEyeVision` 构建 0 错（29 警告为存量）；`grep DllImport gateway/SunEyeVision.GateWay.Server` 已无原生声明。
+
+**未验证（下一步）**：`AddModule → GetAllModules` 的运行时往返尚未跑（仓内无网关测试工程，界面路径又被 `GetSerialList` 未迁移挡住），属任务 #25 的验收缺口。
+
 ## 2026-12-07 全局变量线（本对话，提交 `458a36d3e`）
 
 按用户定的优先级（全局变量 → 全局脚本 → 通信 → 相机）推进第一条，双进程实机验证：

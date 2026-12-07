@@ -1,0 +1,242 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSP2LMeasureModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSP2LMeasureModuCs.IMVSP2LMeasureModuTool">
+            \addtogroup 点线测量
+            @{
+            <summary>
+            @~chinese 点线测量工具 @~english P2L Measurement Tool
+            </summary>
+        </member>
+        <member name="M:IMVSP2LMeasureModuCs.IMVSP2LMeasureModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSP2LMeasureModuCs.IMVSP2LMeasureModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.IMVSP2LMeasureModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.IMVSP2LMeasureModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSP2LMeasureModuCs.IMVSP2LMeasureModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSP2LMeasureModuCs.P2LMeasureParam">
+            \addtogroup 点线测量
+            @{
+            <summary>
+            @~chinese 点线测量参数 @~english P2L Measurement Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSP2LMeasureModuCs.P2LMeasureParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSP2LMeasureModuCs.P2LMeasureParam.InputPoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSP2LMeasureModuCs.P2LMeasureParam.InputLine”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSP2LMeasureModuCs.P2LMeasureParam.CalibMatrix”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.ChooseCoordinate">
+            <summary>
+            @~chinese 坐标系选择 @~english Choose Coordinate
+            </summary>
+        </member>
+        <member name="T:IMVSP2LMeasureModuCs.P2LMeasureParam.ChooseCoordinateEnum">
+            <summary>
+            @~chinese 坐标系选择 @~english Choose Coordinate
+            </summary>
+        </member>
+        <member name="F:IMVSP2LMeasureModuCs.P2LMeasureParam.ChooseCoordinateEnum.ImageCor">
+            <summary>
+            @~chinese 图像坐标系 @~english Image Coordinate
+            </summary>
+        </member>
+        <member name="F:IMVSP2LMeasureModuCs.P2LMeasureParam.ChooseCoordinateEnum.SpecCor">
+            <summary>
+            @~chinese 特定坐标系 @~english Special Coordinate
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.OutputAngleRange">
+            <summary>
+            @~chinese 输出角度范围 @~english Output Angle Range
+            </summary>
+        </member>
+        <member name="T:IMVSP2LMeasureModuCs.P2LMeasureParam.OutputAngleRangeEnum">
+            <summary>
+            @~chinese 输出角度范围 @~english Output Angle Range
+            </summary>
+        </member>
+        <member name="F:IMVSP2LMeasureModuCs.P2LMeasureParam.OutputAngleRangeEnum.RangeSegment">
+            <summary>
+            @~chinese -90°-90° @~english -90°-90°
+            </summary>
+        </member>
+        <member name="F:IMVSP2LMeasureModuCs.P2LMeasureParam.OutputAngleRangeEnum.RangeLinear">
+            <summary>
+            @~chinese -180°-180° @~english 180°-180°
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.AngleLimitEnable">
+            <summary>
+            @~chinese 角度判断 @~english Angle Check
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.AngleLimitLow">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.AngleLimitHigh">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.DistPerpendLimitEnable">
+            <summary>
+            @~chinese 垂直距离判断 @~english Vertical Distance Check
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.DistPerpendLimitLow">
+            <summary>
+            @~chinese 垂直距离范围，范围：[0,99999] @~english Vertical Distance Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.DistPerpendLimitHigh">
+            <summary>
+            @~chinese 垂直距离范围，范围：[0,99999] @~english Vertical Distance Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.ProjXLimitEnable">
+            <summary>
+            @~chinese 垂点X判断 @~english Foot Point X Check
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.ProjXLimitLow">
+            <summary>
+            @~chinese 垂点X范围，范围：[-99999,99999] @~english Foot Point X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.ProjXLimitHigh">
+            <summary>
+            @~chinese 垂点X范围，范围：[-99999,99999] @~english Foot Point X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.ProjYLimitEnable">
+            <summary>
+            @~chinese 垂点Y判断 @~english Foot Point Y Check
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.ProjYLimitLow">
+            <summary>
+            @~chinese 垂点Y范围，范围：[-99999,99999] @~english Foot Point Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.ProjYLimitHigh">
+            <summary>
+            @~chinese 垂点Y范围，范围：[-99999,99999] @~english Foot Point Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.DistMinLimitEnable">
+            <summary>
+            @~chinese 最近距离判断 @~english Closest Distance Check
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.DistMinLimitLow">
+            <summary>
+            @~chinese 最近距离范围，范围：[0,99999] @~english Closest Distance Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.DistMinLimitHigh">
+            <summary>
+            @~chinese 最近距离范围，范围：[0,99999] @~english Closest Distance Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.DistMaxLimitEnable">
+            <summary>
+            @~chinese 最远距离判断 @~english Furthest Distance Check
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.DistMaxLimitLow">
+            <summary>
+            @~chinese 最远距离范围，范围：[0,99999] @~english Furthest Distance Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureParam.DistMaxLimitHigh">
+            <summary>
+            @~chinese 最远距离范围，范围：[0,99999] @~english Furthest Distance Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="M:IMVSP2LMeasureModuCs.P2LMeasureParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSP2LMeasureModuCs.P2LMeasureResult">
+            \addtogroup 点线测量
+            @{
+            <summary>
+            @~chinese 点线测量结果 @~english P2L Measurement Result
+            </summary>
+        </member>
+        <member name="M:IMVSP2LMeasureModuCs.P2LMeasureResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureResult.MeasurePoint">
+            <summary>
+            @~chinese 测量点 @~english MeasurePoint
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureResult.MeasureLine">
+            <summary>
+            @~chinese 测量直线 @~english MeasureLine
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureResult.InputLineAngle">
+            <summary>
+            @~chinese 测量直线角度 @~english InputLineAngle
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureResult.FootPoint">
+            <summary>
+            @~chinese 垂足点 @~english Foot Point
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureResult.P2LAngle">
+            <summary>
+            @~chinese 垂线角度 @~english Angle
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureResult.P2LDistPerpend">
+            <summary>
+            @~chinese 垂直距离 @~english Vertical Distance
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureResult.P2LDistMin">
+            <summary>
+            @~chinese 最近距离 @~english Closest Distance
+            </summary>
+        </member>
+        <member name="P:IMVSP2LMeasureModuCs.P2LMeasureResult.P2LDistMax">
+            <summary>
+            @~chinese 最远距离 @~english Furthest Distance
+            </summary>
+        </member>
+    </members>
+</doc>

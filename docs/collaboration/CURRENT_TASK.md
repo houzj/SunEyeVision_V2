@@ -824,3 +824,46 @@ MidX/Angle/Dist 判据的越界与边界、物理坐标系与非法枚举拒绝�
 与 `cs/IMVSP2CMeasureModuCs.decompiled.cs`；原生伪代码通过 REA MCP 读取 `IMVSP2CMeasureModu.dll`
 （`0x18000a260`、`0x18000a620`、`0x18000ae70`、`0x18000b100`、`0x18000b260`、`0x18000bbc0`、`0x18000c3e0`）
 与 `MVDP2CMeasureCpp.dll`（`FUN_180001c10` 及结果 getter）。
+
+## 点线测量工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Measurement/IMVSP2LMeasureModu` 按同族链路迁移：工具工程 `tools/SunEyeVision.Tool.P2LMeasure/`
+（`AssemblyName=IMVSP2LMeasureModuCs`），声明包复制到 `modules/Measurement/IMVSP2LMeasureModu/`
+（9 份文件与原厂逐份 SHA256 一致）。输入为「点 + 直线（起点/终点）」，输出垂足、垂线角度、
+垂直距离与最近/最远距离。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 5 份 xml + `ToolItemInfo.xml` + 3 张 png 与原厂同目录逐份哈希一致 | `IMVSP2LMeasureModu.xml` `F705B1853587`、`…Algorithm.xml` `887E61A84E95`、`…AlgorithmTab.xml` `57E3986CF25C`、`…Cs.xml` `F7D16282D981`、`…Display.xml` `B3752C990423`、`ToolItemInfo.xml` `AFA0112DD193` |
+| 参数对象构造 | 4 个 `InputItem`：IMAGE{InImage,…}、POINT{PointX,PointY}、LINE{LinePointStartX,LinePointStartY,LinePointEndX,LinePointEndY}、CalibMatrix；22 个 `ParamItem`，值域角度 [180,-180]、垂足 X/Y [-99999,99999]、三类距离 [99999,0]，开关与枚举不设值域 | `IMVSP2LMeasureModuCs.dll`（SHA256 `8D3908FDAF325FDC…`）`P2LMeasureParam::.ctor(u4)` 反编译：`artifacts/decomp/p2l/cs/IMVSP2LMeasureModuCs.decompiled.cs:507-531` |
+| 输入必填 | 依次读 `PointX`、`PointY`、`LinePointStartX`、`LinePointStartY`、`LinePointEndX`、`LinePointEndY`，任一缺失（`-0x1ffffce5`）或非法（`-0x1ffffce4`）直接返回错误；成功时把点、线起点/终点与在位标志写入输入结构（点 +0x3c、线 +0x40） | `IMVSP2LMeasureModu.dll`（SHA256 `5A956D5105B4D9CC…`）`0x18000a380` GetProcessInput |
+| 标定输入 | 未连接 `CalibMatrix` 时不启用标定（`this[0xe4]=0`）；连接且非空时读 9 个 float 到 `this+0xc0` 并置 `this[0xe4]=1` | `0x180009e70` GetProcessCalibMatrixInput |
+| 算法执行 | 用起点/终点 `CreateLineSegmentInstance`，写入线段与点后调算法实例 Run；输出结构 +4 写返回码、+8 写耗时(ms)、+0 写成功标志 | `0x18000a9c0` ProcessAlg |
+| 算法壳与内核 | 算法壳 `MVDP2LMeasureCpp.dll` 19KB，实现类 `MVDInternal::P2LMeasureImpl::CP2LMeasureToolImpl`，真正计算调 52MB `MVD_Algorithm.dll` 算法号 `0x195` | `CreateP2LMeasureToolInstance` @`0x180001000`；`FUN_180001c30` 调 `MVD_Algorithm_Process(handle,0x195,in,out)` |
+| 结果取值顺序 | 输出结构依次为垂足(x,y)、垂线角度、垂直距离、最近距离、最远距离；结果对象字段 +8/+0x10/+0x14/+0x18/+0x1c | `FUN_180001c30` 写结果；`FUN_180001b40/b50/b60/b70` 原样返回；`P2LMeasureCpp.h` 的 GetProjectPoint/GetAngle/GetVerticalDist/GetCloestDist/GetFarthestDist 顺序一致 |
+| 角度范围 | `GetNormalizeAngleType()==0` 时 `fmod(angle,180)`，`<-90` 加 180、`>=90` 减 180；枚举 0=`-90..90`、1=`-180..180`；`OutputAngleRange==1` 映射为 1，否则 0 | `FUN_180001c30`；`MVD_AlgoParamDefine.h:245-249`；`IMVSP2LMeasureModu.dll` `0x18000c1f0` SetParam |
+| 角度正负 | 垂线角度取点与垂足连线相对水平线的夹角，连线在水平线上方为正、下方为负 | 帮助页 `Applications/Help/CH/GUID-B45E20E4-EB8B-4040-93B4-43F83E12A386.html` |
+| 判据顺序与容差 | ProjX→ProjY→Angle→DistPerpend→DistMin→DistMax，每项「使能 && (值 < Low-1.1920929e-07 \|\| High+1.1920929e-07 < 值)」即 NG，结果按位与并入状态 | `0x18000ac60` LimitJudge（使能/上下限偏移 0x44/0x48/0x4c、0x50/0x54/0x58、0x14/0x18/0x1c、0x20/0x24/0x28、0x2c/0x30/0x34、0x38/0x3c/0x40） |
+| 输出字段与顺序 | `ModuStatus` 先写 → `InputLineStartPointX/Y` → `InputLineEndPointX/Y` → `InputLineAngle`（线段基本参数角度） → `InputPointX/Y` → `PointProjx/PointProjy` → `P2LAngle` → `P2LDistPerpend` → `P2LDistMin` → `P2LDistMax` | `0x18000ae50` ProcessOutput；`MeasureCalibMatrix` 只在 `this[0xe4]≠0` 时写 9 个 float，并对线起点/终点与点做 CalibTrans |
+
+验证：工具工程 Release 0 错误（仅 1 条框架遗留 `SYSLIB0037` 警告）；宿主 `SunEyeVision.slnx` Release
+0 错误（37 条警告均为框架层既有）；产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Measurement/IMVSP2LMeasureModu/`
+含 9 份声明/图标文件（哈希与源包一致）与 `IMVSP2LMeasureModuCs.dll`（SHA256 `7815ECF836DA958B…`，
+与构建输出逐字节一致）；`artifacts/calipertest` 248 项 ALL PASS，新增 `p2lmeasure.*` 31 项
+（垂足/垂直距离/最近/最远距离、上下与斜向角度、直线角度、分段/线性两种角度范围及归一化边界、
+6 组判据越界与边界、退化直线、物理坐标系与非法枚举拒绝）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页「按点/按坐标」「按线/按点/按坐标」切换、测量线/点/垂足/文本/
+  数据表绘制、`ModuStatus` 状态条未实机走查；
+- 垂足、最近/最远距离与角度算式**未取得 `MVD_Algorithm.dll` 算法 `0x195` 逐行证据**（52MB 镜像导入两次超时）：
+  按「垂足=点到无限长直线的投影、最近=点到线段最近点（垂足在线段内取垂距，否则取较近端点）、最远=到较远端点的距离」
+  实现，角度按 `atan2(footY-pointY, footX-pointX)` + `fmod(180)` 复刻，**不声称与原生逐位一致**；
+- 输入直线起点与终点重合时模块抛 `InvalidOperationException`（垂足与到线距离无定义），原生该分支未取证；
+- **物理坐标系未迁移**：`ChooseCoordinate=SpecCor` 或已连接 `CalibMatrix` 时模块直接抛 `NotSupportedException`，
+  `MeasureCalibMatrix` 在当前实现下恒为空；
+- `ModuStatus` 由模块按判据写入，但执行引擎在模块返回后仍会按「无异常即 OK」重写该端口（平台级缺口，非本工具特有）。
+
+反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/p2l/main/`（`IMVSP2LMeasureModu.dll`
+全量 395 份伪代码）、`artifacts/decomp/p2l/cpp/all/`（`MVDP2LMeasureCpp.dll` 88 份）、
+`artifacts/decomp/p2l/cs/IMVSP2LMeasureModuCs.decompiled.cs`。

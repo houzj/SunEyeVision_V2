@@ -61,14 +61,12 @@ public class NativeMethods
 
 	public static int GW_PF_LoadSolution(string pFilePath)
 	{
-		SevGatewayRuntime.ThrowNotMigrated("GW_PF_LoadSolution");
-		return SevGatewayRuntime.InvalidParam;
+		return SevGatewayRuntime.Instance.LoadSolution(pFilePath);
 	}
 
 	public static int GW_PF_SaveSolution(string pFilePath)
 	{
-		SevGatewayRuntime.ThrowNotMigrated("GW_PF_SaveSolution");
-		return SevGatewayRuntime.InvalidParam;
+		return SevGatewayRuntime.Instance.SaveSolution(pFilePath);
 	}
 
 	#endregion

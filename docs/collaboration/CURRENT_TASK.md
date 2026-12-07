@@ -155,7 +155,15 @@ GS-1：窗口打不开的三层原因、脚本执行被绕过、编译产物被�
 - 建 TCP客户端设备（默认 127.0.0.1:7920）→ 日志 `模块 TcpClientModule(id=2) 已建立连接`，回环服务端记录 `client connected`；
 - 点「发送」→ 回环服务端记录 `recv=TestData`，界面「接收数据」显示 `#1 [2026-12-08 01:56:01.061] echo:TestData`。
 
-**未完成（明确缺口）**：保存方案后重开，通信设备列表为空 —— 设备只存在网关运行时内存里，尚未写入方案文件；原件由网关服务器随方案保存/装载设备（`GW_PF_LoadSolutionFromCache/SaveSolutionToCache`），需先取证方案存储格式再实现。
+**未完成（明确缺口）**：保存方案后重开，通信设备列表为空。已修正判断：原厂方案文件本身不含通信设备（实测 `vm-full`/`vm-comm*.sol` 无 `CommManager`/`Gateway` 段），设备由网关自己的配置文件承载（界面过滤器 `*.gw`，走 `GW_PF_SaveSolution/LoadSolution`）。
+
+### 通信配置保存/装载（同批）
+
+实现 `GW_PF_SaveSolution` / `GW_PF_LoadSolution`：模块（含 Id/名称/类型/Guid）、地址、参数（`地址号#参数名`）、收/发事件写入 `GatewaySolution` XML；装载时清空会话状态、按保存的 Id 还原并重建连接。
+
+临时验证程序结果：`[save]` 写文件成功 → `DeInit` → `Init` → `[load] 0` → `GetAllModules code=0 real=7`，模块 id 1/3/4/5/6/7/8 全部还原（含 SerialModule）。
+
+**未验证**：界面侧「关闭通信窗口 → 提示保存 → 另存为 .gw → 重开 → 打开配置」整条 UI 回归未做（`TitleMenueItemData.GWClose → SaveAs` 路径已具备，需人工或后续实机确认）。
 
 ### 串口传输（#33，同批）
 

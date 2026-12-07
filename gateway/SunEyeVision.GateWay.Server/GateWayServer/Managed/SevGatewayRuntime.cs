@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Xml.Linq;
 using SunEyeVision.GateWay.CommonLib;
@@ -959,6 +960,144 @@ internal sealed class SevGatewayRuntime
 		{
 			global::System.Runtime.InteropServices.Marshal.FreeHGlobal(buffer);
 		}
+	}
+
+	internal int SaveSolution(string filePath)
+	{
+		if (string.IsNullOrEmpty(filePath))
+		{
+			return InvalidParam;
+		}
+		lock (_sync)
+		{
+			// 原件通信配置与方案分开保存（界面过滤器 *.gw，调用 GW_PF_SaveSolution；
+			// 实测原厂 .sol 内不含 CommManager/Gateway 设备段）。托管实现同口径：
+			// 模块/地址/参数/事件写成网关自己的配置文件，不含兼容旧格式的迁移层。
+			XElement modules = new XElement("Modules");
+			foreach (SevGatewayModuleEntry module in _modules.Values)
+			{
+				XElement paramsNode = new XElement("Params");
+				foreach (KeyValuePair<string, string> pair in module.Params)
+				{
+					paramsNode.Add(new XElement("Param", new XAttribute("Key", pair.Key), new XAttribute("Value", pair.Value)));
+				}
+				XElement addressesNode = new XElement("Addresses");
+				foreach (SevGatewayAddressEntry address in module.Addresses.Values)
+				{
+					addressesNode.Add(new XElement("Address", new XAttribute("Id", address.Id), new XAttribute("Name", address.Name)));
+				}
+				modules.Add(new XElement("Module",
+					new XAttribute("Id", module.Id),
+					new XAttribute("Name", module.Name),
+					new XAttribute("DisplayName", module.DisplayName),
+					new XAttribute("DeviceType", (int)module.DeviceType),
+					new XAttribute("Guid", module.Guid ?? string.Empty),
+					paramsNode,
+					addressesNode));
+			}
+			XElement recvEvents = new XElement("RecvEvents");
+			foreach (SevGatewayRecvEventEntry entry in _recvEvents.Values)
+			{
+				recvEvents.Add(new XElement("Event", new XAttribute("Id", entry.Id), new XAttribute("Name", entry.Name)));
+			}
+			XElement sendEvents = new XElement("SendEvents");
+			foreach (SevGatewaySendEventEntry entry in _sendEvents.Values)
+			{
+				sendEvents.Add(new XElement("Event", new XAttribute("Id", entry.Id), new XAttribute("Name", entry.Name)));
+			}
+			XElement root = new XElement("GatewaySolution",
+				new XAttribute("Version", 1),
+				modules,
+				recvEvents,
+				sendEvents);
+			root.Save(filePath);
+			LogHelper.objLog.Info($"[网关托管] 通信配置已保存 {filePath}（模块 {_modules.Count} 个）");
+			return Ok;
+		}
+	}
+
+	internal int LoadSolution(string filePath)
+	{
+		if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
+		{
+			LogHelper.objLog.Error($"[网关托管] 通信配置不存在：{filePath}");
+			return InvalidParam;
+		}
+		XDocument document;
+		try
+		{
+			document = XDocument.Load(filePath);
+		}
+		catch (Exception ex)
+		{
+			LogHelper.objLog.Error($"[网关托管] 通信配置解析失败 {filePath}: {ex.Message}");
+			return InvalidParam;
+		}
+		lock (_sync)
+		{
+			ResetState();
+			foreach (XElement node in document.Root.Elements("Modules").Elements("Module"))
+			{
+				SevGatewayModuleEntry entry = new SevGatewayModuleEntry
+				{
+					Id = (int)node.Attribute("Id"),
+					Name = (string)node.Attribute("Name"),
+					DisplayName = (string)node.Attribute("DisplayName"),
+					DeviceType = (GatewaySdkDefine.MODULE_DEVICE_TYPE)(int)node.Attribute("DeviceType"),
+					Guid = (string)node.Attribute("Guid")
+				};
+				foreach (XElement p in node.Elements("Params").Elements("Param"))
+				{
+					entry.Params[(string)p.Attribute("Key")] = (string)p.Attribute("Value");
+				}
+				foreach (XElement a in node.Elements("Addresses").Elements("Address"))
+				{
+					int id = (int)a.Attribute("Id");
+					entry.Addresses[id] = new SevGatewayAddressEntry { Id = id, Name = (string)a.Attribute("Name") };
+				}
+				_modules[entry.Id] = entry;
+				_nextModuleId = Math.Max(_nextModuleId, entry.Id + 1);
+				foreach (int addressId in entry.Addresses.Keys)
+				{
+					_nextAddressId = Math.Max(_nextAddressId, addressId + 1);
+				}
+			}
+			foreach (XElement node in document.Root.Elements("RecvEvents").Elements("Event"))
+			{
+				int id = (int)node.Attribute("Id");
+				_recvEvents[id] = new SevGatewayRecvEventEntry { Id = id, Name = (string)node.Attribute("Name") };
+				_nextRecvEventId = Math.Max(_nextRecvEventId, id + 1);
+			}
+			foreach (XElement node in document.Root.Elements("SendEvents").Elements("Event"))
+			{
+				int id = (int)node.Attribute("Id");
+				_sendEvents[id] = new SevGatewaySendEventEntry { Id = id, Name = (string)node.Attribute("Name") };
+				_nextSendEventId = Math.Max(_nextSendEventId, id + 1);
+			}
+			// 装载后按保存的参数重建连接，与原厂「打开配置即连接」一致。
+			foreach (SevGatewayModuleEntry entry in _modules.Values)
+			{
+				TryOpenTransportCore(entry);
+			}
+			LogHelper.objLog.Info($"[网关托管] 通信配置已装载 {filePath}（模块 {_modules.Count} 个）");
+			return Ok;
+		}
+	}
+
+	/// <summary>清空会话内模块/事件/传输（装载新配置前调用）。</summary>
+	private void ResetState()
+	{
+		foreach (int id in new List<int>(_transports.Keys))
+		{
+			CloseTransport(id);
+		}
+		_modules.Clear();
+		_recvEvents.Clear();
+		_sendEvents.Clear();
+		_nextModuleId = 1;
+		_nextAddressId = 1;
+		_nextRecvEventId = 1;
+		_nextSendEventId = 1;
 	}
 
 	/// <summary>仅这三个模块的传输已托管实现（其余设备驱动的协议层属 #31）。</summary>

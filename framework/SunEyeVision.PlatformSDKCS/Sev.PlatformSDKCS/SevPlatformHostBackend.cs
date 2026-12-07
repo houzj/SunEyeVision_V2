@@ -306,11 +306,14 @@ public interface ISevPlatformHostBackend
 	bool TryImportModuleDataEx(uint parentId, string displayName, byte[] payload,
 		out uint moduleId, out string moduleName, out uint moduleType, out uint processId);
 
-	/// <summary>写组 IO 上报模式（原厂 <c>IMVS_SetGroupIOReportMode</c>）。</summary>
-	bool TrySetGroupIoReportMode(uint groupId, uint mode);
+	/// <summary>
+	/// 写组 IO 上报模式（原厂 <c>IMVS_SetGroupIOReportMode</c>）。
+	/// 原厂结构是每参数一项（参数名 + 模式），整组替换该组既有记录。
+	/// </summary>
+	bool SetGroupIoReportModes(uint groupId, IReadOnlyList<KeyValuePair<string, uint>> modes);
 
-	/// <summary>读组 IO 上报模式（原厂 <c>IMVS_GetGroupIOReportMode</c>）。</summary>
-	bool TryGetGroupIoReportMode(uint groupId, out uint mode);
+	/// <summary>读组 IO 上报模式（原厂 <c>IMVS_GetGroupIOReportMode</c>，按参数名逐项；无记录返回 null）。</summary>
+	IReadOnlyList<KeyValuePair<string, uint>> GetGroupIoReportModes(uint groupId);
 
 	/// <summary>
 	/// 取流程最近一次执行的失败模块列表（原厂 <c>IMVS_GetModuErrorInfoList</c>）。

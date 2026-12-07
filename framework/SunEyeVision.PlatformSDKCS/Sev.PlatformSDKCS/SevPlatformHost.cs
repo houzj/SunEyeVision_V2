@@ -1097,6 +1097,36 @@ internal static class SevPlatformHost
 				? "OK" + stopOnNgAction.ToString(CultureInfo.InvariantCulture)
 				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
 		}
+		if (command == SevPlatformClient.CommandSetGroupIoReportMode)
+		{
+			// 1167 写组 IO 上报模式（原厂 SM_SetGroupIOReportMode，结构本来就按参数逐项）。
+			// 本方载荷「组ID \t 条目数 \t base64(参数名) \t 模式 …」。
+			string[] modeFields = SevPlatformFrameCodec.SplitFields(payload, '\t');
+			if (modeFields.Length < 2
+				|| !uint.TryParse(modeFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint ioGroupId)
+				|| !int.TryParse(modeFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int modeCount)
+				|| modeCount < 0
+				|| modeFields.Length < 2 + modeCount * 2)
+			{
+				return SevPlatformFrameCodec.ComposeError(ParamInvalid);
+			}
+			List<KeyValuePair<string, uint>> reportModes = new List<KeyValuePair<string, uint>>(modeCount);
+			for (int i = 0; i < modeCount; i++)
+			{
+				if (!uint.TryParse(modeFields[3 + i * 2], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint modeValue))
+				{
+					return SevPlatformFrameCodec.ComposeError(ParamInvalid);
+				}
+				string encodedName = modeFields[2 + i * 2];
+				string name = encodedName.Length == 0
+					? string.Empty
+					: Encoding.UTF8.GetString(Convert.FromBase64String(encodedName));
+				reportModes.Add(new KeyValuePair<string, uint>(name, modeValue));
+			}
+			return SevPlatformHostBackend.Engine.SetGroupIoReportModes(ioGroupId, reportModes)
+				? "OK"
+				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
+		}
 		if (command == SevPlatformClient.CommandGetMultiObjectLoadState)
 		{
 			// 1142 批量读模块加载/使能状态（原厂 SM_GetMultiObjectLoadState，权威表字节扫描；
@@ -3382,6 +3412,68 @@ internal static class SevPlatformHost
 		LogLocalFallback("ResetModuleParams");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryResetModuleParams(moduleId) ? Ok : ParamNotExist;
+	}
+
+	/// <summary>
+	/// 组 IO 上报模式的客户端镜像：原厂 Set 走 1167 落服务端，Get 的原生命令号未取得，
+	/// 跨进程读取按镜像回答（与 1036 连跑间隔同一做法），保证配置界面设完能读回自己设的值。
+	/// </summary>
+	private static readonly Dictionary<uint, List<KeyValuePair<string, uint>>> GroupIoReportModeMirror =
+		new Dictionary<uint, List<KeyValuePair<string, uint>>>();
+
+	/// <summary>写组 IO 上报模式（原厂 <c>IMVS_SetGroupIOReportMode</c> 1167）：按参数名逐项，整组替换。</summary>
+	internal static int SetGroupIoReportModes(uint groupId, IReadOnlyList<KeyValuePair<string, uint>> modes)
+	{
+		if (groupId == 0u || modes == null)
+		{
+			return ParamNotExist;
+		}
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			try
+			{
+				if (!remote.SetGroupIoReportModes(groupId, modes, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : Retryable;
+				}
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端写组 IO 上报模式失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		else
+		{
+			LogLocalFallback("SetGroupIoReportModes");
+			if (!SevPlatformHostBackend.Engine.SetGroupIoReportModes(groupId, modes))
+			{
+				return ParamNotExist;
+			}
+		}
+		lock (SyncRoot)
+		{
+			GroupIoReportModeMirror[groupId] = new List<KeyValuePair<string, uint>>(modes);
+		}
+		return Ok;
+	}
+
+	/// <summary>读组 IO 上报模式：先取客户端镜像，没有时问后端（服务端自身/单进程）。</summary>
+	internal static IReadOnlyList<KeyValuePair<string, uint>> GetGroupIoReportModes(uint groupId)
+	{
+		lock (SyncRoot)
+		{
+			if (GroupIoReportModeMirror.TryGetValue(groupId, out List<KeyValuePair<string, uint>> mirrored))
+			{
+				return mirrored;
+			}
+		}
+		return SevPlatformHostBackend.Engine.GetGroupIoReportModes(groupId);
 	}
 
 	/// <summary>

@@ -570,6 +570,67 @@ internal static class Program
 			Log($"  1056 流程 {runParamProcessId} 停止NG动作={stopOnNgAction}");
 		}
 
+		// 1167 写组 IO 上报模式（远端）：原厂结构按参数逐项，读回走客户端镜像。
+		ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO_LIST modeList =
+			new ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO_LIST
+			{
+				nGroupId = binModuleId,
+				nIONum = 2,
+				stGroupIOMode = new ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO[1024],
+				nReserved = new uint[4]
+			};
+		modeList.stGroupIOMode[0] = new ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO
+		{
+			nMode = 1u,
+			strParamName = Fill("OutA", 128)
+		};
+		modeList.stGroupIOMode[1] = new ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO
+		{
+			nMode = 0u,
+			strParamName = Fill("OutB", 128)
+		};
+		IntPtr modePtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO_LIST)));
+		try
+		{
+			Marshal.StructureToPtr(modeList, modePtr, false);
+			Check("1167 IMVS_SetGroupIOReportMode(远端)", ServerSDKAPI.IMVS_SetGroupIOReportMode(handle, modePtr));
+
+			ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO_LIST readModes =
+				new ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO_LIST
+				{
+					nGroupId = binModuleId,
+					stGroupIOMode = new ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO[1024],
+					nReserved = new uint[4]
+				};
+			Marshal.StructureToPtr(readModes, modePtr, false);
+			int modeReadCode = ServerSDKAPI.IMVS_GetGroupIOReportMode(handle, modePtr);
+			if (modeReadCode == 0)
+			{
+				ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO_LIST filledModes =
+					Marshal.PtrToStructure<ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO_LIST>(modePtr);
+				string firstName = ReadFixed(filledModes.stGroupIOMode[0].strParamName);
+				string secondName = ReadFixed(filledModes.stGroupIOMode[1].strParamName);
+				Log($"  1167 读回 nIONum={filledModes.nIONum} [{firstName}={filledModes.stGroupIOMode[0].nMode}, "
+					+ $"{secondName}={filledModes.stGroupIOMode[1].nMode}]（写入 OutA=1, OutB=0）");
+				if (filledModes.nIONum != 2
+					|| firstName != "OutA" || filledModes.stGroupIOMode[0].nMode != 1u
+					|| secondName != "OutB" || filledModes.stGroupIOMode[1].nMode != 0u)
+				{
+					Log("FAIL 1167 逐参数上报模式读回与写入不一致");
+					_failures++;
+				}
+			}
+			else
+			{
+				Log($"FAIL 1167 读回失败 0x{modeReadCode:X8}");
+				_failures++;
+			}
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(modePtr);
+		}
+
 		// 1078/1080 方案修改标记（原厂 SM_GetSolModifyInfo 0x436 / SM_SetSolModifyFlag 0x438）：
 		// 服务端参数写入会置脏，客户端经 1078 必须读到 1；写 0 后再读回 0。
 		uint modifyFlag = 0u;

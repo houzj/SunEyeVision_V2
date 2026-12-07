@@ -1108,20 +1108,20 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	}
 
 	/// <summary>写组 IO 上报模式（原厂 IMVS_SetGroupIOReportMode）。</summary>
-	public bool TrySetGroupIoReportMode(uint groupId, uint mode)
+	public bool SetGroupIoReportModes(uint groupId, IReadOnlyList<KeyValuePair<string, uint>> modes)
 	{
 		if (groupId == 0u)
 		{
 			return false;
 		}
-		SevPlatformStateStore.SetGroupIoReportMode(groupId, mode);
+		SevPlatformStateStore.SetGroupIoReportModes(groupId, modes);
 		return true;
 	}
 
-	/// <summary>读组 IO 上报模式（原厂 IMVS_GetGroupIOReportMode）。</summary>
-	public bool TryGetGroupIoReportMode(uint groupId, out uint mode)
+	/// <summary>读组 IO 上报模式（原厂 IMVS_GetGroupIOReportMode，按参数名逐项）。</summary>
+	public IReadOnlyList<KeyValuePair<string, uint>> GetGroupIoReportModes(uint groupId)
 	{
-		return SevPlatformStateStore.TryGetGroupIoReportMode(groupId, out mode);
+		return SevPlatformStateStore.TryGetGroupIoReportModes(groupId);
 	}
 
 	/// <summary>流程最近一次执行的失败模块列表（原厂 IMVS_GetModuErrorInfoList）。</summary>

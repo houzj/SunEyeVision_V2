@@ -270,6 +270,14 @@ internal sealed class SevPlatformClient : IDisposable
 	/// </summary>
 	internal const uint CommandGetProcRunParam = 1056u;
 
+	/// <summary>
+	/// 写组 IO 上报模式：<b>原厂 1167</b>（SM_SetGroupIOReportMode）。
+	/// 原厂结构是每参数一项（参数名 + 模式）；本方载荷
+	/// <c>组ID \t 条目数 \t base64(参数名) \t 模式 …</c>，应答 <c>OK</c>。
+	/// Get 侧原生命令号未取得，跨进程读取走宿主镜像。
+	/// </summary>
+	internal const uint CommandSetGroupIoReportMode = 1167u;
+
 	/// <summary>界面参数按对象取全部：<b>原厂 1061</b>（SM_GetUIParamValueByObject）。</summary>
 	internal const uint CommandGetUiParamValueByObject = 1061u;
 
@@ -1219,6 +1227,38 @@ internal sealed class SevPlatformClient : IDisposable
 		string body = Request(algorithmOnly ? CommandCopyModuleAlgParam : CommandCopyModuleParam,
 			string.Concat(sourceId.ToString(CultureInfo.InvariantCulture), "\t",
 				destId.ToString(CultureInfo.InvariantCulture)));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// 写组 IO 上报模式（原厂 <c>SM_SetGroupIOReportMode</c> 1167）。
+	/// 载荷 <c>组ID \t 条目数 \t base64(参数名) \t 模式 …</c>；应答 <c>OK</c>。
+	/// 参数名用 base64 是为了不依赖名字里的分隔符假设。
+	/// </summary>
+	internal bool SetGroupIoReportModes(uint groupId, IReadOnlyList<KeyValuePair<string, uint>> modes, out int errorCode)
+	{
+		errorCode = 0;
+		if (modes == null)
+		{
+			errorCode = SevPlatformHost.ParamNotExist;
+			return false;
+		}
+		StringBuilder payload = new StringBuilder();
+		payload.Append(groupId.ToString(CultureInfo.InvariantCulture))
+			.Append('\t')
+			.Append(modes.Count.ToString(CultureInfo.InvariantCulture));
+		foreach (KeyValuePair<string, uint> pair in modes)
+		{
+			payload.Append('\t')
+				.Append(Convert.ToBase64String(Encoding.UTF8.GetBytes(pair.Key ?? string.Empty)))
+				.Append('\t')
+				.Append(pair.Value.ToString(CultureInfo.InvariantCulture));
+		}
+		string body = Request(CommandSetGroupIoReportMode, payload.ToString());
 		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
 		{
 			return false;

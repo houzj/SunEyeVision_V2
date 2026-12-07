@@ -2495,37 +2495,59 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetGroupIOReportMode(IntPtr handle, IntPtr pstGroupIOInfoList)
 	{
-				// 上报模式按组存：模式值本身由调用方定义，这里原样保存并通过 Get 读回。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		// 结构是 IMVS_GROUP_IO_REPORT_MODE_INFO_LIST：nGroupId + nIONum + [nMode, strParamName]×n。
+		// 原实现按 IMVS_GROUP_IO_INFO_LIST 解析，字段错位导致模式恒为 0、逐参数模式整份丢失。
 		if (pstGroupIOInfoList == IntPtr.Zero)
 		{
-		    return SevPlatformHost.ParamNotExist;
+			return SevPlatformHost.ParamNotExist;
 		}
-		ImvsSdkDefine.IMVS_GROUP_IO_INFO_LIST list =
-		    (ImvsSdkDefine.IMVS_GROUP_IO_INFO_LIST)Marshal.PtrToStructure(
-		        pstGroupIOInfoList, typeof(ImvsSdkDefine.IMVS_GROUP_IO_INFO_LIST));
-		return backend.TrySetGroupIoReportMode(list.nGroupId, list.nOutputNum)
-		    ? SevPlatformHost.Ok
-		    : SevPlatformHost.ParamNotExist;
+		ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO_LIST list =
+			(ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO_LIST)Marshal.PtrToStructure(
+				pstGroupIOInfoList, typeof(ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO_LIST));
+		int count = Math.Min((int)list.nIONum, list.stGroupIOMode?.Length ?? 0);
+		List<KeyValuePair<string, uint>> modes = new List<KeyValuePair<string, uint>>(count);
+		for (int i = 0; i < count; i++)
+		{
+			ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO item = list.stGroupIOMode[i];
+			string paramName = item.strParamName == null
+				? string.Empty
+				: Encoding.UTF8.GetString(item.strParamName).TrimEnd('\0');
+			modes.Add(new KeyValuePair<string, uint>(paramName, item.nMode));
+		}
+		// 模式表在服务端：远端模式经 1167 落服务端，本地回退只服务单进程形态。
+		return SevPlatformHost.SetGroupIoReportModes(list.nGroupId, modes);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetGroupIOReportMode(IntPtr handle, IntPtr pstGroupIOInfoList)
 	{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		// 原厂该入口是原生 DllImport，Get 的命令号未取得；跨进程读取走宿主维护的镜像（与 1036 连跑间隔同口径）。
 		if (pstGroupIOInfoList == IntPtr.Zero)
 		{
-		    return SevPlatformHost.ParamNotExist;
+			return SevPlatformHost.ParamNotExist;
 		}
-		ImvsSdkDefine.IMVS_GROUP_IO_INFO_LIST list =
-		    (ImvsSdkDefine.IMVS_GROUP_IO_INFO_LIST)Marshal.PtrToStructure(
-		        pstGroupIOInfoList, typeof(ImvsSdkDefine.IMVS_GROUP_IO_INFO_LIST));
-		if (!backend.TryGetGroupIoReportMode(list.nGroupId, out uint mode))
+		ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO_LIST list =
+			(ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO_LIST)Marshal.PtrToStructure(
+				pstGroupIOInfoList, typeof(ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO_LIST));
+		IReadOnlyList<KeyValuePair<string, uint>> modes = SevPlatformHost.GetGroupIoReportModes(list.nGroupId);
+		if (modes == null)
 		{
-		    return SevPlatformHost.ParamNotExist;
+			return SevPlatformHost.ParamNotExist;
 		}
-		// 回写模式值：复用 nOutputNum 字段承载（该结构没有独立的模式字段）。
-		list.nOutputNum = mode;
+		int capacity = list.stGroupIOMode?.Length ?? 0;
+		ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO[] items =
+			new ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO[capacity];
+		int write = Math.Min(modes.Count, capacity);
+		for (int i = 0; i < write; i++)
+		{
+			items[i] = new ImvsSdkDefine.IMVS_GROUP_IO_REPORT_MODE_INFO
+			{
+				nMode = modes[i].Value,
+				strParamName = SevPlatformHost.FixedUtf8(modes[i].Key, 128)
+			};
+		}
+		list.nIONum = (uint)write;
+		list.stGroupIOMode = items;
 		Marshal.StructureToPtr(list, pstGroupIOInfoList, false);
 		return SevPlatformHost.Ok;
 	}

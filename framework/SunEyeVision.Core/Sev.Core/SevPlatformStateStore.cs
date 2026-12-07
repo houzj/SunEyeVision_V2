@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace SunEyeVision.Core;
@@ -27,7 +28,8 @@ internal static class SevPlatformStateStore
 
 	private static readonly Dictionary<uint, IoDeclaration> ProcedureIos = new Dictionary<uint, IoDeclaration>();
 
-	private static readonly Dictionary<uint, uint> GroupIoReportModes = new Dictionary<uint, uint>();
+	private static readonly Dictionary<uint, Dictionary<string, uint>> GroupIoReportModes =
+		new Dictionary<uint, Dictionary<string, uint>>();
 
 	/// <summary>文件后缀校验开关（原厂 <c>IMVS_PF_SetFileSuffixVerify</c>）。</summary>
 	private static bool FileSuffixVerify;
@@ -140,19 +142,38 @@ internal static class SevPlatformStateStore
 		}
 	}
 
-	internal static void SetGroupIoReportMode(uint groupId, uint mode)
+	/// <summary>
+	/// 写组 IO 上报模式：按「参数名 → 模式」逐项存（原厂结构
+	/// <c>IMVS_GROUP_IO_REPORT_MODE_INFO_LIST</c> 本来就是每参数一项，不是每组建模一个数值）。
+	/// 传入的整组模式会替换该组既有记录，避免删项后残留旧模式。
+	/// </summary>
+	internal static void SetGroupIoReportModes(uint groupId, IReadOnlyList<KeyValuePair<string, uint>> modes)
 	{
+		if (modes == null)
+		{
+			throw new ArgumentNullException(nameof(modes));
+		}
 		lock (SyncRoot)
 		{
-			GroupIoReportModes[groupId] = mode;
+			Dictionary<string, uint> entries = new Dictionary<string, uint>(StringComparer.Ordinal);
+			foreach (KeyValuePair<string, uint> pair in modes)
+			{
+				entries[pair.Key] = pair.Value;
+			}
+			GroupIoReportModes[groupId] = entries;
 		}
 	}
 
-	internal static bool TryGetGroupIoReportMode(uint groupId, out uint mode)
+	/// <summary>读组 IO 上报模式（按参数名逐项；该组没有记录时返回 null）。</summary>
+	internal static IReadOnlyList<KeyValuePair<string, uint>> TryGetGroupIoReportModes(uint groupId)
 	{
 		lock (SyncRoot)
 		{
-			return GroupIoReportModes.TryGetValue(groupId, out mode);
+			if (!GroupIoReportModes.TryGetValue(groupId, out Dictionary<string, uint> entries))
+			{
+				return null;
+			}
+			return new List<KeyValuePair<string, uint>>(entries);
 		}
 	}
 

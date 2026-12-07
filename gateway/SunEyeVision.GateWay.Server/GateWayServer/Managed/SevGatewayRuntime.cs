@@ -964,7 +964,33 @@ internal sealed class SevGatewayRuntime
 	/// <summary>仅这三个模块的传输已托管实现（其余设备驱动的协议层属 #31）。</summary>
 	private static bool IsTransportModule(string name)
 	{
-		return name == "TcpClientModule" || name == "TcpServerModule" || name == "UdpModule";
+		return name == "TcpClientModule" || name == "TcpServerModule" || name == "UdpModule" || name == "SerialModule";
+	}
+
+	/// <summary>
+	/// 串口传输的参数口径来自原厂 <c>SerialModule/SerialModuleAlgorithmTab.xml</c>：
+	/// <c>ComPort</c> / <c>Baudrate</c> / <c>DataBits</c> / <c>StopBits</c> / <c>Parity</c> /
+	/// <c>ReadIntervalTimeout</c>。ComPort 未给出时取本机枚举的第一个串口（与界面下拉同源）。
+	/// </summary>
+	private static SevSerialTransport CreateSerialTransport(SevGatewayModuleEntry entry, string operation)
+	{
+		string portName;
+		if (!TryGetParam(entry, -1, "ComPort", out portName) || string.IsNullOrEmpty(portName))
+		{
+			string[] ports = EnumerateSerialPorts();
+			portName = ports.Length > 0 ? ports[0] : null;
+			if (portName == null)
+			{
+				throw new NotSupportedException($"{operation}：模块 {entry.Name} 未指定 ComPort，且本机没有可用串口。");
+			}
+		}
+		return new SevSerialTransport(
+			portName,
+			RequireIntParam(entry, "Baudrate", operation, 9600),
+			RequireIntParam(entry, "DataBits", operation, 8),
+			RequireIntParam(entry, "StopBits", operation, 0),
+			RequireIntParam(entry, "Parity", operation, 0),
+			RequireIntParam(entry, "ReadIntervalTimeout", operation, 100));
 	}
 
 	/// <summary>
@@ -988,12 +1014,20 @@ internal sealed class SevGatewayRuntime
 		foreach (XElement element in document.Descendants())
 		{
 			string name = (string)element.Attribute("Name");
-			XElement defaultValue = element.Element("DefaultValue");
-			if (string.IsNullOrEmpty(name) || defaultValue == null)
+			if (string.IsNullOrEmpty(name))
 			{
 				continue;
 			}
-			entry.Params[ParamKey(-1, name)] = defaultValue.Value;
+			// CurValue 是界面显示/生效值（枚举项存的是项 Value，如 Baudrate=9600、StopBits=0），
+			// DefaultValue 对枚举是选中项序号，两者混用会取错；优先 CurValue，回退 DefaultValue。
+			XElement current = element.Element("CurValue");
+			XElement fallback = element.Element("DefaultValue");
+			if (current == null && fallback == null)
+			{
+				continue;
+			}
+			string value = current != null ? current.Value : fallback.Value;
+			entry.Params[ParamKey(-1, name)] = value;
 			count++;
 		}
 		LogHelper.objLog.Info($"[网关托管] 模块 {entry.Name}(id={entry.Id}) 注入默认参数 {count} 项");
@@ -1072,8 +1106,7 @@ internal sealed class SevGatewayRuntime
 				RequireIntParam(entry, "HostPort", operation),
 				RequireParam(entry, "TargetIP", operation),
 				RequireIntParam(entry, "TargetPort", operation)),
-			"SerialModule" => throw new NotSupportedException(
-				"网关托管迁移未完成：串口传输（SerialModule）。参数 ReadIntervalTimeout/ReadTime/EndCodeEnable 已取证，串口会话实现属 T26 第二批。"),
+			"SerialModule" => CreateSerialTransport(entry, operation),
 			_ => throw new NotSupportedException(
 				$"网关托管迁移未完成：模块 {entry.Name} 的传输类型。设备驱动迁移属 T31。")
 		};

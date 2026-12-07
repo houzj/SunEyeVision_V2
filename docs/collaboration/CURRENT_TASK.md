@@ -157,6 +157,23 @@ GS-1：窗口打不开的三层原因、脚本执行被绕过、编译产物被�
 
 **未完成（明确缺口）**：保存方案后重开，通信设备列表为空 —— 设备只存在网关运行时内存里，尚未写入方案文件；原件由网关服务器随方案保存/装载设备（`GW_PF_LoadSolutionFromCache/SaveSolutionToCache`），需先取证方案存储格式再实现。
 
+### 串口传输（#33，同批）
+
+先前判「原厂 SerialModule 未声明 COM/波特率」是错的：参数就在 `SerialModule/SerialModuleAlgorithmTab.xml` 里，只是以枚举/控件形式声明。
+
+| 参数 | 控件 | 取值口径 |
+|---|---|---|
+| `ComPort` | `EnumEntryCOM` | 串口名（无 CurValue 时取本机枚举第一个） |
+| `Baudrate` | `Enumeration` | 枚举项 `Value`（CurValue 实测 9600） |
+| `DataBits` | `Enumeration` | `Value` 5..8（默认 8） |
+| `StopBits` | `Enumeration` | `Value` 0=1、1=1.5、2=2 |
+| `Parity` | `Enumeration` | `Value` 0=NOPARITY、1=ODDPARITY、2=EVENPARITY、3=MARKPARITY、4=SPACEPARITY |
+| `ReadIntervalTimeout` | `Integer` | 毫秒，用作 `SerialPort.ReadTimeout` |
+
+实现：新增 `SevSerialTransport`（`System.IO.Ports` 9.0.0），工厂按 `SerialModule` 选取；默认参数注入改为优先 `CurValue`（枚举的 `DefaultValue` 是选中项序号，混用会取错）。
+
+验证：Gateway.Server 构建 0 错 0 警，`System.IO.Ports.dll` 已随宿主部署；**真实串口收发未验收**（本机仅有注册表占位 COM1、无串口设备/回环对），明确记为未验证项。
+
 ## 当前有效批次（2026-12-07 两进程接入收口，本对话执行）
 
 架构决策 `d0a0452d8`：走完整两进程（路线 C，单进程直调退役）。当前按「按类批量接 + 自动回归」推进，不再逐个现象修。

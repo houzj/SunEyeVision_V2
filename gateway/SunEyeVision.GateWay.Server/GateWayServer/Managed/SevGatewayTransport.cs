@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO.Ports;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
@@ -449,5 +450,142 @@ internal sealed class SevUdpTransport : SevGatewayTransport
 			throw new InvalidOperationException($"UDP 未绑定 {_hostIp}:{_hostPort}");
 		}
 		_client.Send(data, data.Length, _target);
+	}
+}
+
+/// <summary>
+/// 串口传输：替换原件 <c>MvSerial.dll</c>。
+/// 参数名与取值口径来自原厂设备包
+/// <c>GateWay/Module/SerialModule/SerialModuleAlgorithmTab.xml</c>：
+/// <c>ComPort</c>（EnumEntryCOM）、<c>Baudrate</c>（枚举值即波特率）、<c>DataBits</c>（Value=5..8）、
+/// <c>StopBits</c>（Value 0=1、1=1.5、2=2）、<c>Parity</c>（Value 0=NOPARITY、1=ODDPARITY、
+/// 2=EVENPARITY、3=MARKPARITY、4=SPACEPARITY）、<c>ReadIntervalTimeout</c>（毫秒）。
+/// </summary>
+internal sealed class SevSerialTransport : SevGatewayTransport
+{
+	private readonly string _portName;
+
+	private readonly int _baudRate;
+
+	private readonly int _dataBits;
+
+	private readonly int _stopBitsValue;
+
+	private readonly int _parityValue;
+
+	private readonly int _readTimeout;
+
+	private SerialPort _port;
+
+	internal SevSerialTransport(string portName, int baudRate, int dataBits, int stopBitsValue, int parityValue, int readTimeout)
+	{
+		_portName = portName;
+		_baudRate = baudRate;
+		_dataBits = dataBits;
+		_stopBitsValue = stopBitsValue;
+		_parityValue = parityValue;
+		_readTimeout = readTimeout <= 0 ? 100 : readTimeout;
+	}
+
+	private static StopBits ToStopBits(int value)
+	{
+		return value switch
+		{
+			1 => StopBits.OnePointFive,
+			2 => StopBits.Two,
+			_ => StopBits.One
+		};
+	}
+
+	private static Parity ToParity(int value)
+	{
+		return value switch
+		{
+			1 => Parity.Odd,
+			2 => Parity.Even,
+			3 => Parity.Mark,
+			4 => Parity.Space,
+			_ => Parity.None
+		};
+	}
+
+	internal override void Open()
+	{
+		Close();
+		SerialPort port = new SerialPort(_portName, _baudRate, ToParity(_parityValue), _dataBits, ToStopBits(_stopBitsValue))
+		{
+			ReadTimeout = _readTimeout,
+			WriteTimeout = _readTimeout
+		};
+		port.Open();
+		_port = port;
+		SetOpen(true);
+		Thread thread = new Thread(() => ReadLoop(port))
+		{
+			IsBackground = true,
+			Name = "SevGateway-SerialRead"
+		};
+		thread.Start();
+		LogHelper.objLog.Info($"[网关传输] 串口已打开 {_portName} {_baudRate},{_dataBits},{_stopBitsValue},{_parityValue}");
+	}
+
+	private void ReadLoop(SerialPort port)
+	{
+		byte[] buffer = new byte[4096];
+		try
+		{
+			while (IsOpen)
+			{
+				int read;
+				try
+				{
+					read = port.Read(buffer, 0, buffer.Length);
+				}
+				catch (TimeoutException)
+				{
+					continue;
+				}
+				if (read <= 0)
+				{
+					continue;
+				}
+				Enqueue(buffer, read);
+			}
+		}
+		catch (Exception ex)
+		{
+			if (IsOpen)
+			{
+				LogHelper.objLog.Error("[网关传输] 串口读线程异常：" + ex.Message);
+			}
+		}
+		SetOpen(false);
+	}
+
+	internal override void Close()
+	{
+		lock (Sync)
+		{
+			SetOpen(false);
+			try
+			{
+				_port?.Close();
+			}
+			catch (Exception ex)
+			{
+				LogHelper.objLog.Error("[网关传输] 串口关闭异常：" + ex.Message);
+			}
+			_port?.Dispose();
+			_port = null;
+		}
+	}
+
+	protected override void SendCore(byte[] data)
+	{
+		if (_port == null || !_port.IsOpen)
+		{
+			throw new InvalidOperationException($"串口未打开 {_portName}");
+		}
+		_port.Write(data, 0, data.Length);
 	}
 }

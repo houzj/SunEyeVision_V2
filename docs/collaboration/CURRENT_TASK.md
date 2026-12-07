@@ -3,6 +3,63 @@
 > 统一基线：`204b6692e`（main / refactor/layer-restructure / feature/parallel-dev 与远端全部一致）
 > 原则：**原厂是唯一基准**；平台能力已收口，工具线只消费平台，不自造接缝。
 
+## 2026-12-07 通信网关整块托管化（本对话，第 1 批）
+
+用户决定：通信功能走「整块逆向成托管」，不再引入原厂原生 DLL。本轮完成取证与托管模型层。
+
+**取证（REA / Ghidra 12.1.4，均已把单函数反编译超时调到 1800s）**
+
+| 对象 | 结论 |
+|---|---|
+| `GW-PlatformSDK.dll`（sha256 cc64cbf9…，506,880 字节） | 55 个导出：51 个 `GW_PF_*` + 4 个 C++ 修饰的 `*SrciptPath`；`.text` 352,768 字节，1829 个函数 |
+| `GateWayProxy.dll`（sha256 8a14f162…，360,960 字节） | 27 个导出（`GP_Init` / `GP_GetAllModules` / `GP_ReadData` / `GP_Write*` / 事件 / 方案缓存） |
+| 我方原声明 | 53 个：51 `GW_PF_*` + 仅 `GP_Init`/`GP_DeInit`；缺 4 个脚本路径与 25 个 `GP_*` |
+| `GW_PF_Init` 语义 | 即 `CServerManager::SM_Init`：`InitReadSendBuffer → InitReq → InitProxySub → StartSub`，成功置内部 `+0x79=1`（`FUN_18002faf0@0x18002faf0`） |
+| `GW_PF_AddModule` 语义 | 组包 → 以命令码 `0x3e9`(1001) 发服务 → 解析回包取模块 ID；入参 NULL 返回 `-0x1fffffff`（`FUN_180033710@0x180033710`） |
+| 架构结论 | 原生两库是「客户端 + 代理」两端，真正业务在服务侧；因此可整体换成进程内托管实现，调用方不变 |
+
+**本批实施**
+
+| 文件 | 变更 |
+|---|---|
+| `gateway/SunEyeVision.GateWay.Server/GateWayServer/Runtime/SevGatewayRuntime.cs`（新增） | 托管运行时：会话/模块/地址/参数/普通参数/事件增删与规则存储/回调登记；参数键沿用原件 `地址#参数名` 口径 |
+| `GatewaySdkManager` 调用面 | 签名不变（`IntPtr` + `Pack=1` 结构体），116 处调用点零改动 |
+| `gateway/.../NativeMethods.cs` | 由 53 个 `DllImport` 改为托管转发；未迁移能力（数据面读写、串口/网口枚举、`GP_*`、方案装载、心跳、脚本路径、外部规则、事件号）统一 `NotSupportedException` + 函数名，**不返回伪成功** |
+
+**验证**：`SunEyeVision.GateWay.Server` 构建 0 错 0 警；`host/SunEyeVision` 构建 0 错（29 警告为存量）；`grep DllImport gateway/SunEyeVision.GateWay.Server` 已无原生声明。
+
+**验证（第 2 批补齐）**：临时验证程序（系统临时目录 `%TEMP%\sev-gw-verify`，不入库，经 ProjectReference 直接调用已构建程序集）实机结果 ——
+`Init=0` → `AddModule×2`（id=1/2）→ `GetAllModules` real=2、元素 624 字节、名称/显示名正确 →
+`SetModuleParam`/`GetModuleParam`（`IP=192.168.1.10`、`Port=6000` 读回一致）→ `GetModuleInfo`（GUID 生成）→
+`DeleteModule` 后 real=1 → `WriteString` 显式 `NotSupportedException` → `GetSerialList` 返回 `COM1`（len=4）→ `DeInit=0`。
+`GW_PF_GetSerialList` 已转真实现：`HKLM\HARDWARE\DEVICEMAP\SERIALCOMM` 枚举，UTF-8 + `\t` 分隔 + `pDataLen`（格式依据 `EnumEntryCOM.cs:222-235`）。
+
+**传输参数名取证（下一批用）**：`GateWay/Module/<模块>/<模块>AlgorithmTab.xml` —— TcpServerModule `HostIP`+`HostPort`（默认 127.0.0.1:7930）、TcpClientModule `TargetIP`+`TargetPort`、UdpModule `HostIP`/`HostPort`+`TargetIP`/`TargetPort`、SerialModule 另有 `ReadIntervalTimeout`/`ReadTime`/`EndCodeEnable`/`ReConnectState`/`Upload`。
+
+**遗留待补证**：模块编号原厂由服务端分配，托管暂按会话内单调递增，需从原厂 add-module 回包（命令码 `0x3e9`）确认编号规则。
+
+### 第 3 批：托管传输层与数据面（提交 `e7c65516b`）
+
+| 项 | 结论 | 验证 |
+|---|---|---|
+| 传输实现 | 新增 `Managed/SevGatewayTransport.cs`：TCP 客户端、TCP 服务端、UDP；收数据入队列，`GW_PF_ReadData` 从队列取（对应原件 `GetBinaryDataForDataqueue`） | — |
+| 参数口径 | 按模块名选传输，参数名取原厂 `Module/*/AlgorithmTab.xml`（TcpClient `TargetIP`/`TargetPort`；TcpServer `HostIP`/`HostPort`；Udp `HostIP`/`HostPort`+`TargetIP`/`TargetPort`）；缺参数抛明确异常并点名 | — |
+| EndCode | `EndCodeEnable` 为真时发送尾部追加 `EndCode`（默认 false/空，取自 `TcpClientModuleAlgorithmTab.xml:49-80`） | — |
+| **Windows UDP 缺陷** | 发送过 ICMP 端口不可达后 `Receive` 抛 10054 使接收线程退出，先发后收必收不到 → `SIO_UDP_CONNRESET` 关闭该行为 + 循环内跳过 `ConnectionReset` | UDP A→B 读到 `ping-udp`（修复前恒为 0） |
+| 数据面 | `GW_PF_WriteString`/`WriteBytes`/`ReadData` 转真实现；`WriteInt`/`WriteFloat`/`WriteBySendEvent` 仍显式未迁移 | TCP 客户端写 `ping-tcp`，服务端读到 8 字节 |
+| `GP_*` 27 个导出 | 判定**不需要实现**：托管下模块与运行时同进程，已迁移的 `SevCommManagerModule` 走 `ServerSDKManager.SetBinaryData`（模块参数通道）而非 `GP_*` | 保留 `NotSupportedException`，避免被当成可用 |
+| 串口传输 | 原厂 `SerialModule` XML 未声明 COM 名/波特率/数据位等，仅 `ReadIntervalTimeout`/`ReadTime`/`EndCodeEnable`/`ReConnectState`/`Upload` → 缺证据，单列任务 #33 | 未做 |
+
+### 第 4 批：地址枚举与 `GetProxyInitPort`（提交 `5cd4f3cb4`）
+
+| 项 | 结论 | 验证 |
+|---|---|---|
+| 地址枚举 | `GW_PF_GetModuleAllAddressInfo` 按原厂两段式协议实现：缓冲区不足返回非 0 并回填所需条数，调用方扩容后二次取（依据 `GatewaySdkManager.GetAllAddressInfo` 先以 `nArraySize=0` 试读）；元素用已声明的 `ADDRESS_INFO`（4+256+256=516 字节） | 探数量 `code≠0 real=2` → 取内容 `code=0 real=2` → `addr[0]/addr[1]` 中文名读回正确 |
+| `GetProxyInitPort` | 不在模块 XML 声明内（`CommManagerModuleAlgorithm.xml` 只有 `LoadSolution`/`SolEndChar` 等业务参数），原件由原生模块运行时给值；托管实现下网关与宿主同进程、无独立服务端口 → 在声明文件补该参数，默认 `0` 表示同进程 | 部署后的 `Module(sp)/x64/Global/CommManagerModule/CommManagerModuleAlgorithm.xml` 已含该参数；`host` 构建 0 错 |
+| 窗口实机 | **已打开**：1130×680「通信管理」，左侧导航/参数区/设备列表/控制器区全部渲染；点「+」弹出 420×500 设备对话框 | 截图 gw31/gw32/gw33 |
+| 语言键 | 网关界面文案键未并入产品语言文件 → 已从原厂 `gateway-zh-cn.xaml` 并入 108 键（`Lang/zh-cn.xaml`）+ 122 键（`resources/zh-cn.xaml`）。**但界面仍显示键名**，另立任务 #34：`Ui.log` 显示字典构造抛「调用线程必须是 STA」，属既有本地化加载缺陷 | 文件已含键，显示未生效 |
+| 设备接口列表 | 「协议类型」下拉为空：`AddComunicateDevice.GetAllDveice()` 枚举 `{exe}\Module\` 或 `{exe}\GateWay\Module\`，我方发布目录两者都没有 → 属任务 #31（设备驱动）缺口 | 空下拉可复现 |
+
 ## 2026-12-07 全局变量线（本对话，提交 `458a36d3e`）
 
 按用户定的优先级（全局变量 → 全局脚本 → 通信 → 相机）推进第一条，双进程实机验证：
@@ -35,6 +92,103 @@ GS-1：窗口打不开的三层原因、脚本执行被绕过、编译产物被�
 未验证（下一步）：
 - 变量存在时的脚本写入成功路径：需要同时含工具模块与变量表的方案。现有样本 `linefind-fresh` 有模块无变量、`gvdual2.Sev` 有变量无模块（后者被执行前的「等待添加模块」挡住），需造一个两者兼备的方案或先修变量对话框的默认行与变量表不一致问题。
 - 方案内嵌的 VM 时代脚本（`using VM.GlobalScript`）在命名中立化后必然编译失败，点运行会提示「预编译失败」并不执行方案（与原厂一致：脚本是运行链一部分）；旧方案需按新程序集名改写脚本。
+
+## 2026-12-07 通信线 CM-1 第一批（本对话，提交 `0266c3315` / `a65f2883c`）
+
+按优先级进入 P3 通信，先把入口打通到「模块正确建在服务端」：
+
+| 项 | 结论 | 验证 |
+|---|---|---|
+| 全局模块固定 ID | 原来按 13000 起顺序分配，通信会撞变量号。证据：原厂 `PlatformSdkFunction.cs:25-31` 的 `uGlobalCommModuleID=11000`、`uGlobalScriptModuleID=13000`；`LightSet` 按 14000 取控制器。改为按模块名固定：通信 11000 / 变量 13000 / 控制器 14000（相机 12000 千位推定，待补证），未登记名从 15000 起 | 服务端「对象图登记模块 id=11000 name=CommManagerModule type=3」 |
+| 通信包路径 | `ModulePathGenerate.txt` 里通信/相机写 `Modules\Global\...`，部署实际 `Module(sp)\x64\Global\...` → 取不到包声明，被当流程建（id=10001 type=1） | 修正后按全局模块 type=3 建，端口/默认参数可读 |
+| 不再加载不存在的 Cs DLL | `CommSet` 与 CalibGuide 的 `Assembly.LoadFile(CommManagerModuleCs.dll)` 必抛 FileNotFound（实现已迁进 XmlParser，包内只有声明 XML）→ 改 `EnsureGlobalModule` | 入口不再报装配加载失败 |
+
+阻塞（需原厂原生取证）：
+- 通信对话框初始化读 `GetProxyInitPort` 报 E0000001。该参数由原厂**原生** `CommManagerModule.dll` 在 GetParam 时算出（托管 `CommManagerModuleCs` 里没有），我们的迁移实现未提供，服务端参数表无此项。按「原厂证据先行」不能编造端口值，需先反编译原生 GetParam 分支补证；本轮只补了失败日志定位（客户端写拒/服务端读失败均记录模块与参数名）。
+
+## 2026-12-08 通信线 设备参数页（本对话，提交见下）
+
+`#35` 收官：设备管理对话框「通信参数」区从空白到可渲染中文参数控件。三层原因逐项取证修复：
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 网关类型表配置缺失 | 网关 `ActivatorWrap` 静态构造按「程序集目录\Librarys.Config」装载类型；原件该文件在 `Applications\GateWay\Librarys.Config`（与 GateWay.Util.dll 同目录），本产品网关程序集在输出根却没有该文件 → `TypeInitializationException` → `AlgorithmTabRoot` 解析出 0 个页签 | 临时探针：缺文件时 `TypeInitializationException: 加载动态库配置文件异常`；补文件后 `tabs=1 visible=1 tab=通信配置 cats=1` |
+| 清单换行符 | 原件 `GetLibs` 先剔 `\n` 再按 `\r` 切分；我们生成的清单是 LF，整体被拼成一行 → 装载全部跳过（无异常、无日志，最隐蔽） | 输出根 `Librarys.Config` 改 CRLF；同时把切分改为通用换行（CRLF 结果与原件一致） |
+| 网关日志配置路径 | 网关 `LogHelper` 按「程序集目录\SunEyeVision.BaseLog.config」配置，本产品日志统一在 `Config\`，缺文件时 `objLog` 取值抛 FileNotFound，把 catch 分支里的真实异常吞掉 | 改为 `Config\SunEyeVision.BaseLog.config`，且宿主已配置同一仓库时不再重复 Configure |
+| .NET 10 根标签 StaticResource | `ParamListView`/`ParamUserControl` 沿用原件把 `Style`/`ItemContainerStyle`/`ItemsSource`/`ContentTemplate` 以 StaticResource 写在根标签；.NET 10 在 `FrameworkElement.Resources` 建立前解析 → 「无法找到名为 ListViewStyle1 / userTempConverter 的资源」 | 与主界面 `controls/SunEyeVision.XmlUi` 已验证的适配同口径：Style/ItemContainerStyle 改 DynamicResource，ItemsSource/ContentTemplate 在代码里绑定同一实例 |
+| 设备参数名未本地化 | 设备包 AlgorithmTab 的 `DisplayName` 是语言键（`RunParam_Target IP` 等），主语言文件只并入了源码里 `GetLang()` 引用的键，数据里引用的键没并入 | 从原厂 `gateway-zh-cn.xaml` 并入设备包 XML 实际引用的键（Lang +48/33、resources +73/49），实机标签显示「目标IP/目标端口/数据上传/自动重连/接收结束符」 |
+
+实机验证（Release，`p7-dev.png`/`p8-dev.png`）：设备管理对话框显示 协议类型 TCP客户端、设备名称 TCP客户端，通信参数区渲染 目标IP（4 段输入框 127.0.0.1）、目标端口（7920）、数据上传、自动重连、接收结束符，无「程序异常」弹窗。守卫 `4_check_coverage` PASS、`5_check_consumers` 0、`6_check_gateway_native` PASS；全量 Release 构建 0 错误 4 警告。
+
+### 数据面 #27 进展（同批）
+
+| 导出 | 原厂证据 | 托管实现 |
+|---|---|---|
+| `GW_PF_WriteInt` | `0x18003ce0` → `FUN_1800385a0`：组包后经 `FUN_180018cd0`（含 command=2007）交给 `FUN_180032b90(...,0x7d7,...)` 发给网关服务端 | 已实现：数值文本走同一条 WritePayload 发送链（无独立服务端，intCount 校验属设备协议层） |
+| `GW_PF_WriteFloat` | 同上，按 type 区分 Int/Float | 已实现 |
+| `GW_PF_WriteBySendEvent` | `0x18003be0` → `FUN_180038130`：`FUN_180017cf0` 组包后 `FUN_180032b90(...,0x7d5,...)`；载荷含 SendEventId + 值数组，依赖发送事件的模块/地址绑定与规则 | **未实现**（保持显式拒绝）：待发送事件绑定/规则（`GetSendEventInputRule`）一并迁移 |
+
+实测（临时验证程序，不入库）：TCP 回环下 `WriteInt("42")` → 服务端读到 `42`（2 字节）；`WriteFloat("3.5")` → 读到 `3.5`（3 字节）。
+
+创建链验证（`p9-list.png`）：设备管理对话框点「创建」后关闭，通信管理左栏「通信设备列表」出现 `1 TCP客户端`，右侧「通信参数」同步显示 目标IP/目标端口/数据上传/自动重连/接收结束符，下方「接收数据/发送数据」页签就位。即设备能建出、参数能显示，收发真实数据仍属 #31 协议实现与 #32 整链验收。
+
+事件链验证（`ev1-recv.png` / `ev1-created.png`）：左侧「接收事件」页签可打开，空态显示「接收事件列表 / 内容为空」；点「+」弹出 420×500「事件管理」（处理方式=文本、事件类型=协议解析、说明「按照配置的规则解析收到的数据」）；点「创建」后列表出现事件条目，右侧渲染 绑定设备 / 基本配置（分隔符 `;`、字符长度比较）/ 输出列表（可加行）。即**事件登记与参数页链路可用**。
+
+事件链未完成项（有证据、按依赖排后）：
+- `GW_PF_WriteBySendEvent`（原件 `0x18003be0` → `FUN_180038130`，命令 `0x7d5`=2005，载荷 SendEventId + 值数组 `GW_PF_SEND_EVENT_VALUE_LIST`）：仓内无托管调用者，且服务端需按 `SEND_EVENT_INPUT_RULE` 把值映射到模块参数，缺规则应用证据，保持显式拒绝。
+- 接收事件触发：原件由 `GW-PlatformSDK` 原生 `CServerManager` 接收线程按 `RECV_EVENT_INPUT_TEXT_RULE`/`RECV_EVENT_INPUT_BYTES_RULE` 匹配后回调；仓内 `Legacy` 只有 `GateWayServer.Project` 的 SDK 壳（9 个文件 2935 行），不含服务端解析实现，需原生取证后再做。
+- 待确认：新建接收事件列表序号显示 `-999`（仓内与反编译源码均无该字面量），需原厂实机同操作对照，暂不按缺陷处理。
+
+## 2026-12-08 通信整链收发（#32，提交见下）
+
+设备建出后点「发送」被「请连接通信设备！」挡住，定位到三处托管侧缺口并逐项补齐：
+
+| 缺口 | 证据 | 修复 |
+|---|---|---|
+| 建模块没有默认参数 | 原件服务端建模块时设备模块自带 `AlgorithmTab.xml` 默认值，界面随后 `GetModuleParam` 回填（`CommunicationDeviceMgr.AddCommunicateDevice`） | `AddModule` 解析 `SunEyeVision.GateWay\Module\<模块>\<模块>AlgorithmTab.xml`，把带 `DefaultValue` 的项注入该模块参数（实测注入 6 项） |
+| `GetModuleParam` 不按名回值 | 调用方预置一条 `strParamName` 再调用，读 `stModuleParam[0]`（`GatewaySdkManager.GW_GetModuleParam`）；托管原实现把「全部参数」回填，`ConnectState` 永远取不到 | 改为按请求名逐项回值；`ConnectState` 由运行时按传输状态给出（`true/false`） |
+| 没有连接事件与接收推送 | 原件 `EVENT_CONNECT/DISCONNECT` 载荷是模块号（`Instance_EventStatusCallBack` 用 `PtrToStructure(typeof(int))`）；接收数据经 `delegateResultCallBack` 推给界面 | 传输 `ConnectionChanged`/`DataReceived` 分别触发连接事件与结果回调；改参数（IP/端口）后重连 |
+
+另修：`Config\SunEyeVision.BaseLog.config` 缺根记录器，网关按类型名取的 logger 全部被丢弃（原件网关配置 `Applications\GateWay\Apps.BaseLog.config:28-31` 有 `<root>`）→ 补 root 指向滚动文件，网关日志恢复落地。
+
+实机验证（Release，两进程，`e2e5-recv.png`）：
+- 建 TCP客户端设备（默认 127.0.0.1:7920）→ 日志 `模块 TcpClientModule(id=2) 已建立连接`，回环服务端记录 `client connected`；
+- 点「发送」→ 回环服务端记录 `recv=TestData`，界面「接收数据」显示 `#1 [2026-12-08 01:56:01.061] echo:TestData`。
+
+**未完成（明确缺口）**：保存方案后重开，通信设备列表为空。已修正判断：原厂方案文件本身不含通信设备（实测 `vm-full`/`vm-comm*.sol` 无 `CommManager`/`Gateway` 段），设备由网关自己的配置文件承载（界面过滤器 `*.gw`，走 `GW_PF_SaveSolution/LoadSolution`）。
+
+### 通信配置保存/装载（同批）
+
+实现 `GW_PF_SaveSolution` / `GW_PF_LoadSolution`：模块（含 Id/名称/类型/Guid）、地址、参数（`地址号#参数名`）、收/发事件写入 `GatewaySolution` XML；装载时清空会话状态、按保存的 Id 还原并重建连接。
+
+临时验证程序结果：`[save]` 写文件成功 → `DeInit` → `Init` → `[load] 0` → `GetAllModules code=0 real=7`，模块 id 1/3/4/5/6/7/8 全部还原（含 SerialModule）。
+
+**未验证**：界面侧「关闭通信窗口 → 提示保存 → 另存为 .gw → 重开 → 打开配置」整条 UI 回归未做（`TitleMenueItemData.GWClose → SaveAs` 路径已具备，需人工或后续实机确认）。
+
+### 事件规则往返（#27 验收项，同批）
+
+临时验证程序：`AddSendEvent` → `SetSendEventInputRule` 写入 2 条（参数A/参数B）→
+`GetSendEventInputRule` 返回 `code=0 real=2`，两条规则名读回一致。
+结合界面上已观察到的 `echo:TestData` 接收推送，#27 的可验收项（规则往返、接收数据可观察、
+Int/Float 写入）均已达成；仅 `WriteBySendEvent` 因无托管调用者且缺 `SEND_EVENT_INPUT_RULE`
+应用证据，保持显式拒绝。
+
+### 串口传输（#33，同批）
+
+先前判「原厂 SerialModule 未声明 COM/波特率」是错的：参数就在 `SerialModule/SerialModuleAlgorithmTab.xml` 里，只是以枚举/控件形式声明。
+
+| 参数 | 控件 | 取值口径 |
+|---|---|---|
+| `ComPort` | `EnumEntryCOM` | 串口名（无 CurValue 时取本机枚举第一个） |
+| `Baudrate` | `Enumeration` | 枚举项 `Value`（CurValue 实测 9600） |
+| `DataBits` | `Enumeration` | `Value` 5..8（默认 8） |
+| `StopBits` | `Enumeration` | `Value` 0=1、1=1.5、2=2 |
+| `Parity` | `Enumeration` | `Value` 0=NOPARITY、1=ODDPARITY、2=EVENPARITY、3=MARKPARITY、4=SPACEPARITY |
+| `ReadIntervalTimeout` | `Integer` | 毫秒，用作 `SerialPort.ReadTimeout` |
+
+实现：新增 `SevSerialTransport`（`System.IO.Ports` 9.0.0），工厂按 `SerialModule` 选取；默认参数注入改为优先 `CurValue`（枚举的 `DefaultValue` 是选中项序号，混用会取错）。
+
+验证：Gateway.Server 构建 0 错 0 警，`System.IO.Ports.dll` 已随宿主部署；**真实串口收发未验收**（本机仅有注册表占位 COM1、无串口设备/回环对），明确记为未验证项。
 
 ## 当前有效批次（2026-12-07 两进程接入收口，本对话执行）
 

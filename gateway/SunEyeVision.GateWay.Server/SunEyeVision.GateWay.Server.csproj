@@ -17,5 +17,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../SunEyeVision.GateWay.CommonLib/SunEyeVision.GateWay.CommonLib.csproj" />
+    <!-- 串口传输（原件 MvSerial.dll 的托管替代）：System.IO.Ports 提供 SerialPort。 -->
+    <PackageReference Include="System.IO.Ports" Version="9.0.0" />
   </ItemGroup>
 </Project>

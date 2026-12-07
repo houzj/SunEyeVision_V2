@@ -675,8 +675,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// 原厂 <c>IMVS_AddOneModule</c> 的服务端侧动作：分配 id 并把对象登记到对应父节点下。
 	/// 客户端不分配 id，一律用这里返回的值。
 	/// </summary>
-	public bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, string displayName, out uint moduleId, out string createdDisplayName)
-	{
+	public bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, string displayName, out uint moduleId, out string createdDisplayName)	{
 		moduleId = 0u;
 		createdDisplayName = string.IsNullOrEmpty(displayName) ? moduleName : displayName;
 		if (string.IsNullOrEmpty(moduleName))
@@ -710,7 +709,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		}
 		bool isGroup = string.Equals(moduleName, "IMVSGroup", StringComparison.Ordinal);
 		// 方案根下声明了 ModuleType 的模块就是全局模块（GlobalVariableModule / GlobalCameraModule /
-		// CommManagerModule 都挂在方案根，不进流程）：ID 走 13000 起的全局段。
+		// CommManagerModule 都挂在方案根，不进流程），ID 是原厂固定值，见 PreferredGlobalModuleId。
 		bool isGlobalModule = isRootContainer && !isGroup && declaredType != 0u;
 		if (isGlobalModule)
 		{
@@ -731,7 +730,9 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		string finalDisplayName = !isGlobalModule && UseDefaultDisplayName(moduleName, createdDisplayName)
 			? NextEngineModuleName(world, parentId, createdDisplayName)
 			: createdDisplayName;
-		uint id = isGroup ? world.NextGroupId() : (isGlobalModule ? world.NextGlobalModuleId() : world.NextModuleId());
+		uint id = isGroup
+			? world.NextGroupId()
+			: (isGlobalModule ? world.EnsureGlobalModuleId(PreferredGlobalModuleId(moduleName)) : world.NextModuleId());
 		SevEngineModule engineModule = world.Add(id, finalDisplayName, moduleName, isGlobalModule ? 0u : parentId, moduleType);
 		FillEnginePorts(engineModule, moduleName);
 		// 原厂服务端在建模块时按包内声明把参数初值写进参数表：
@@ -765,6 +766,34 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		moduleId = id;
 		createdDisplayName = finalDisplayName;
 		return true;
+	}
+
+	/// <summary>
+	/// 原厂全局模块的固定 ID（不按创建顺序分配，同机方案里每个全局模块只占一个固定号）。
+	///
+	/// 证据：
+	/// 1. 原厂脚本方法 <c>VM.GlobalScript.Project/Methods/VM.GlobalScript.Methods/PlatformSdkFunction.cs:25-31</c>
+	///    声明 <c>uGlobalCommModuleID = 11000u</c>（通信）、<c>uGlobalScriptModuleID = 13000u</c>（全局变量）；
+	/// 2. <c>TitleMenueItemData.LightSet</c> 按 <c>ID == 14000</c> 取控制器模块（迁移自原厂菜单实现）；
+	/// 3. vm-full.sol 的 ModuleBase 实测 <c>Index="13000" Type="5" GlobalVariableModule</c>。
+	/// 相机 12000 是按同一千位步长推出的（原厂相机包不在现有样本里，待补证）。
+	/// 未登记的全局模块返回 0，由 <see cref="SevEngineWorld.EnsureGlobalModuleId"/> 从 15000 起按空洞分配。
+	/// </summary>
+	private static uint PreferredGlobalModuleId(string moduleName)
+	{
+		switch (moduleName)
+		{
+			case "CommManagerModule":
+				return 11000u;
+			case "GlobalCameraModule":
+				return 12000u;
+			case "GlobalVariableModule":
+				return SevSolution.GlobalVariableModuleId;
+			case "LightControllerModule":
+				return 14000u;
+			default:
+				return 0u;
+		}
 	}
 
 	/// <summary>

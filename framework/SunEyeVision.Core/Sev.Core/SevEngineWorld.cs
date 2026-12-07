@@ -174,8 +174,6 @@ internal sealed class SevEngineWorld
 
 	private uint _nextGroupId = 21000u;
 
-	private uint _nextGlobalModuleId = 13000u;
-
 	internal static SevEngineWorld Instance { get; } = new SevEngineWorld();
 
 	internal IReadOnlyDictionary<uint, SevEngineModule> Modules => _modules;
@@ -232,18 +230,24 @@ internal sealed class SevEngineWorld
 	}
 
 	/// <summary>
-	/// 分配全局模块 ID：原厂方案级全局模块单独一段（vm-full.sol ModuleBase 实测：
-	/// Index=13000 Type=5 GlobalVariableModule；流程 10000+、普通模块 0+、组 21000+ 各自独立）。
+	/// 取全局模块 ID：原厂每个全局模块有固定 ID（不按创建顺序分配），调用方按模块名给出期望值。
+	/// 证据：原厂 <c>VM.GlobalScript.Methods/PlatformSdkFunction.cs:25-31</c> 声明
+	/// <c>uGlobalScriptModuleID = 13000</c>（全局变量）、<c>uGlobalCommModuleID = 11000</c>（通信）；
+	/// <c>TitleMenueItemData.LightSet</c> 按 14000 取控制器模块；vm-full.sol 的 ModuleBase 实测
+	/// <c>Index=13000 Type=5 GlobalVariableModule</c>。期望值已被占用或未登记时，从 15000 起按空洞补。
 	/// </summary>
-	internal uint NextGlobalModuleId()
+	internal uint EnsureGlobalModuleId(uint preferredId)
 	{
 		lock (_sync)
 		{
-			for (uint id = 13000u; id <= 13999u; id++)
+			if (preferredId != 0u && !_modules.ContainsKey(preferredId))
+			{
+				return preferredId;
+			}
+			for (uint id = 15000u; id <= 15999u; id++)
 			{
 				if (!_modules.ContainsKey(id))
 				{
-					_nextGlobalModuleId = id;
 					return id;
 				}
 			}

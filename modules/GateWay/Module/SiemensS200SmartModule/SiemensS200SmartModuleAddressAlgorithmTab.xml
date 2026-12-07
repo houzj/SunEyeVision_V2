@@ -1,0 +1,171 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<AlgorithmTabRoot>
+  <IsFullScreen>True</IsFullScreen>
+  <Tabs>
+    <Tab Name="通信配置">
+      <Categorys>        
+		<CategoryNoHead Name="Tab_Com Param">
+          <Items>
+		  <String Name="AssociateAddressRule">
+		      <AccessMode>O</AccessMode>
+			  <CustomVisible>False</CustomVisible>
+		      <CurValue>SoftElementType;DB</CurValue>
+		  </String>
+		  <Enumeration Name="SoftElementType">
+              <Description>RunParam_SoftElementType</Description>
+              <DisplayName>RunParam_SoftElementType</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+			  <EnumEntrys>
+                <EnumEntry Name="DM">
+                  <Description>DB</Description>
+                  <DisplayName>DB</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="M">
+                  <Description>M</Description>
+                  <DisplayName>M</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+               </EnumEntrys>
+			   <Triggers>
+			  <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>2</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>OffsetNum</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+					<Setter>
+                      <TargetName>AssociatedAddress</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              </Enumeration>
+			  
+			 <Enumeration Name="IntDataType">
+              <Description>RunParam_IntDataType</Description>
+              <DisplayName>RunParam_IntDataType</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+			  <EnumEntrys>
+                <EnumEntry Name="16bit">
+                  <Description>16bit</Description>
+                  <DisplayName>16bit</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="32bit">
+                  <Description>32bit</Description>
+                  <DisplayName>32bit</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+				<EnumEntry Name="BOOL">
+                  <Description>BOOL</Description>
+                  <DisplayName>BOOL</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+				<EnumEntry Name="8bit">
+                  <Description>8bit</Description>
+                  <DisplayName>8bit</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x4</Value>
+                </EnumEntry>
+               </EnumEntrys>
+			   
+              </Enumeration>
+
+			  <Integer Name="DB">
+              <MinValue>0</MinValue>
+              <MaxValue>65535</MaxValue>
+              <IncValue>1</IncValue>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <Description>DB/M</Description>
+              <DisplayName>DB/M</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+             </Integer>
+			 <Integer Name="OffsetNum">
+              <MinValue>0</MinValue>
+              <MaxValue>65535</MaxValue>
+              <IncValue>1</IncValue>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <Description>OffsetNum</Description>
+              <DisplayName>OffsetNum</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+             </Integer>
+			 <Integer Name="DataLen">
+              <MinValue>0</MinValue>
+              <MaxValue>256</MaxValue>
+              <IncValue>1</IncValue>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <Description>Lang_ByteLength</Description>
+              <DisplayName>Lang_ByteLength</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+             </Integer>
+			 
+		     
+			 <Integer Name="OverTime">
+              <MinValue>0</MinValue>
+              <MaxValue>65535</MaxValue>
+              <IncValue>1</IncValue>
+              <CurValue>200</CurValue>
+              <DefaultValue>200</DefaultValue>
+              <Description>RunParam_Timeout</Description>
+              <DisplayName>RunParam_Timeout</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+             </Integer>	
+			 <EnumEntryAdr Name="AssociatedAddress">
+				<Description>RunParam_AssociateAddress</Description>
+				<DisplayName>RunParam_AssociateAddress</DisplayName>
+				<Visibility>Beginner</Visibility>
+				<AccessMode>RW</AccessMode>
+				<AlgorithmIndex>0</AlgorithmIndex>
+				<CurValue>0</CurValue>
+				<DefaultValue>0</DefaultValue>
+				<CustomVisible>True</CustomVisible>
+				<SupportChangeEnable>True</SupportChangeEnable>
+			 </EnumEntryAdr>				 
+			 <Boolean Name="PollEnable">
+                <AlgorithmIndex>0</AlgorithmIndex>
+                <CurValue>False</CurValue>
+				<DefaultValue>False</DefaultValue>
+				<Description>RunParam_Polling</Description>
+				<DisplayName>RunParam_Polling</DisplayName>
+				<Visibility>Beginner</Visibility>
+				<AccessMode>RW</AccessMode>
+			 </Boolean>
+			 <Boolean Name="Upload">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>True</CurValue>
+              <DefaultValue>True</DefaultValue>
+              <Description>UploadTip</Description>
+              <DisplayName>Upload</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+          </Items>
+        </CategoryNoHead>
+      </Categorys>
+    </Tab>
+  </Tabs>
+</AlgorithmTabRoot>

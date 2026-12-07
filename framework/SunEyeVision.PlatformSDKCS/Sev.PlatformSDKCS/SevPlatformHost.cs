@@ -473,8 +473,14 @@ internal static class SevPlatformHost
 					? "OK"
 					: SevPlatformFrameCodec.ComposeError(ParamNotExist);
 			}
-			return paramBackend.TryGetParamValue(paramModuleId, paramFields[0], out string paramValue)
-				&& paramValue != null
+			bool paramFound = paramBackend.TryGetParamValue(paramModuleId, paramFields[0], out string paramValue)
+				&& paramValue != null;
+			if (!paramFound)
+			{
+				// 失败只在异常路径记一次：带模块与参数名，否则界面只显示错误码无法定位。
+				LogHelper.Error($"读参数失败：模块={paramModuleId} 参数={paramFields[0]}（服务端参数表无此项）");
+			}
+			return paramFound
 				? "OK" + paramValue
 				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
 		}
@@ -3622,6 +3628,8 @@ internal static class SevPlatformHost
 				{
 					return Ok;
 				}
+				// 失败只在异常路径记一次：带模块/参数名与错误码，否则界面只显示错误码无法定位。
+				LogHelper.Error($"参数写入被服务端拒绝：模块={moduleId} 参数={name} 值={value} 码=0x{remoteCode:X8}");
 				return remoteCode != 0 ? remoteCode : Retryable;
 			}
 			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)

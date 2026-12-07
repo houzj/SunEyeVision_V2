@@ -1,180 +1,375 @@
 using System;
 using System.Runtime.InteropServices;
+using SunEyeVision.GateWay.CommonLib;
 
 namespace SunEyeVision.GateWay.Server;
 
 /// <summary>
-/// 原厂网关原生库声明（<c>GW-PlatformSDK.dll</c> 51 个 <c>GW_PF_*</c>、
-/// <c>GatewayProxy.dll</c> 2 个 <c>GP_*</c>）。
+/// 网关能力入口。
 /// <para>
-/// 状态：<b>未逆向、未启用</b>。当前产品启动链（<c>host/</c>）没有任何地方构造或启动网关服务，
-/// 本工程只被编译引用。这 53 个声明是本仓最后一处原厂原生依赖，按“不使用原厂 DLL”的目标
-/// 需要整体逆向成托管实现；在那之前保持原样，DLL 缺失时调用会直接抛
-/// <see cref="DllNotFoundException"/>，不会被误当成可用。
+/// 原件这里是对两个原生库的 P/Invoke：<c>GW-PlatformSDK.dll</c>（55 个导出，其中 51 个
+/// <c>GW_PF_*</c>）与 <c>GatewayProxy.dll</c>（27 个 <c>GP_*</c>）。本产品改为整块托管实现，
+/// 因此本类不再声明 <see cref="DllImportAttribute"/>，全部转发到 <see cref="SevGatewayRuntime"/>。
+/// </para>
+/// <para>
+/// 已托管：初始化 / 模块 / 地址 / 参数 / 普通参数 / 事件增删与规则存储 / 回调登记。
+/// 未托管：数据面（读写、收发事件）、传输层（串口/网卡枚举）、代理层 <c>GP_*</c>、
+/// 设备驱动，统一走 <see cref="SevGatewayRuntime.ThrowNotMigrated"/>，不返回伪成功。
+/// </para>
+/// <para>
+/// 方法签名与原件一致（含 <see cref="IntPtr"/> 缓冲区与 <c>Pack=1</c> 结构体），
+/// 迁移期间调用方（<c>GatewaySdkManager</c>/UI）无需改动。
 /// </para>
 /// </summary>
 public class NativeMethods
 {
-	private const string sdkPath_x64 = "GW-PlatformSDK.dll";
+	#region 代理进程侧（原 GatewayProxy.dll）
 
-	private const string proxyPath_x64 = "GatewayProxy.dll";
+	/// <summary>原件 <c>GatewayProxy.dll!GP_Init</c>：模块进程侧代理，绑定代理端口与发布端口。</summary>
+	public static int GP_Init(byte i, int nPort, int nPubPort)
+	{
+		SevGatewayRuntime.ThrowNotMigrated("GateWayProxy.GP_Init");
+		return SevGatewayRuntime.InvalidParam;
+	}
 
-	[DllImport("GatewayProxy.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GP_Init(byte i, int nPort, int nPubPort);
+	/// <summary>原件 <c>GatewayProxy.dll!GP_DeInit</c>。</summary>
+	public static int GP_DeInit()
+	{
+		SevGatewayRuntime.ThrowNotMigrated("GateWayProxy.GP_DeInit");
+		return SevGatewayRuntime.InvalidParam;
+	}
 
-	[DllImport("GatewayProxy.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GP_DeInit();
+	#endregion
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_Init(bool isSev, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.GateWay.Server.UTF8Marshaler")] string pIp, int nPort);
+	#region 会话
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_DeInit();
+	public static int GW_PF_Init(bool isSev, string pIp, int nPort)
+	{
+		return SevGatewayRuntime.Instance.Init(isSev, pIp, nPort);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_LoadSolution([MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.GateWay.Server.UTF8Marshaler")] string pFilePath);
+	public static int GW_PF_DeInit()
+	{
+		return SevGatewayRuntime.Instance.DeInit();
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_SaveSolution([MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.GateWay.Server.UTF8Marshaler")] string pFilePath);
+	public static int GW_PF_CloseSolution()
+	{
+		SevGatewayRuntime.ThrowNotMigrated("GW_PF_CloseSolution");
+		return SevGatewayRuntime.InvalidParam;
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_AddModule([MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.GateWay.Server.UTF8Marshaler")] string strName, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.GateWay.Server.UTF8Marshaler")] string strDisplayName, ref uint nModuleID);
+	public static int GW_PF_LoadSolution(string pFilePath)
+	{
+		return SevGatewayRuntime.Instance.LoadSolution(pFilePath);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_UpdateModule(uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.GateWay.Server.UTF8Marshaler")] string strDisplayName);
+	public static int GW_PF_SaveSolution(string pFilePath)
+	{
+		return SevGatewayRuntime.Instance.SaveSolution(pFilePath);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_DeleteModule(uint nModuleID);
+	#endregion
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_GetModuleInfo(uint nModuleID, ref GatewaySdkDefine.MODULE_INFO stModuleInfo);
+	#region 模块
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_AddModuleAddress(uint nModuleId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.GateWay.Server.UTF8Marshaler")] string pModuleAddressName, ref int nAddressId);
+	public static int GW_PF_AddModule(string strName, string strDisplayName, ref uint nModuleID)
+	{
+		return SevGatewayRuntime.Instance.AddModule(strName, strDisplayName, ref nModuleID);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_DeleteModuleAddress(uint nModuleId, uint nAddressId);
+	public static int GW_PF_UpdateModule(uint nModuleID, string strDisplayName)
+	{
+		return SevGatewayRuntime.Instance.UpdateModule(nModuleID, strDisplayName);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_GetModuleAllAddressInfo(int nModuleId, IntPtr pArrayAsddressInfo, int nArraySize, ref int pRealNum);
+	public static int GW_PF_DeleteModule(uint nModuleID)
+	{
+		return SevGatewayRuntime.Instance.DeleteModule(nModuleID);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_SetModuleParam(uint nModuleId, IntPtr pstModuleParamList, int nAddressId = -1);
+	public static int GW_PF_GetModuleInfo(uint nModuleID, ref GatewaySdkDefine.MODULE_INFO stModuleInfo)
+	{
+		return SevGatewayRuntime.Instance.GetModuleInfo(nModuleID, ref stModuleInfo);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_GetModuleParam(uint nModuleId, IntPtr pstModuleParamList, int nAddressId = -1);
+	public static int GW_PF_GetAllModules(IntPtr pArrayModuleInfo, int nArraySize, ref int pRealNum)
+	{
+		return SevGatewayRuntime.Instance.GetAllModules(pArrayModuleInfo, nArraySize, ref pRealNum);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_GetAllParam(uint nModuleId, IntPtr pstModuleParamList, int nAddressId = -1);
+	#endregion
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_WriteString(uint nModuleId, int nAddressId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.GateWay.Server.UTF8Marshaler")] string pStringContent);
+	#region 地址
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_WriteInt(uint nModuleId, uint nAddressId, int nIntNum, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.GateWay.Server.UTF8Marshaler")] string pIntContent);
+	public static int GW_PF_AddModuleAddress(uint nModuleId, string pModuleAddressName, ref int nAddressId)
+	{
+		return SevGatewayRuntime.Instance.AddModuleAddress(nModuleId, pModuleAddressName, ref nAddressId);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_WriteFloat(uint nModuleId, uint nAddressId, int nIntNum, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.GateWay.Server.UTF8Marshaler")] string pFloatContent);
+	public static int GW_PF_DeleteModuleAddress(uint nModuleId, uint nAddressId)
+	{
+		return SevGatewayRuntime.Instance.DeleteModuleAddress(nModuleId, nAddressId);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_WriteBytes(uint nModuleId, int nAddressId, uint nDataLength, IntPtr pData);
+	public static int GW_PF_GetModuleAllAddressInfo(int nModuleId, IntPtr pArrayAsddressInfo, int nArraySize, ref int pRealNum)
+	{
+		return SevGatewayRuntime.Instance.GetModuleAllAddressInfo(nModuleId, pArrayAsddressInfo, nArraySize, ref pRealNum);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_ReadData(uint nModuleId, uint nAddressId, uint nDataSize, ref int nDataLength, IntPtr pData);
+	#endregion
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_GetAllModules(IntPtr pArrayModuleInfo, int nArraySize, ref int pRealNum);
+	#region 参数
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_GetSerialList(IntPtr pBuffer, int nBufferSize, ref int pDataLen);
+	public static int GW_PF_SetModuleParam(uint nModuleId, IntPtr pstModuleParamList, int nAddressId = -1)
+	{
+		return SevGatewayRuntime.Instance.SetModuleParam(nModuleId, pstModuleParamList, nAddressId);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_GetGeneralLightList(bool bSync, IntPtr pBuffer, int nBufferSize, ref int pDataLen);
+	public static int GW_PF_GetModuleParam(uint nModuleId, IntPtr pstModuleParamList, int nAddressId = -1)
+	{
+		return SevGatewayRuntime.Instance.GetModuleParam(nModuleId, pstModuleParamList, nAddressId);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_SetNormalParam(uint nRecvEventId, IntPtr pParamList);
+	public static int GW_PF_GetAllParam(uint nModuleId, IntPtr pstModuleParamList, int nAddressId = -1)
+	{
+		return SevGatewayRuntime.Instance.GetAllParam(nModuleId, pstModuleParamList, nAddressId);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_GetNormalParam(int nEventId, IntPtr pstEventParamList);
+	#endregion
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_AddRecvEvent([MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.GateWay.Server.UTF8Marshaler")] string strRecvEventName, ref uint nRecvEventId);
+	#region 数据面（未迁移）
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_DeleteRecvEvent(uint nRecvEventId);
+	public static int GW_PF_WriteString(uint nModuleId, int nAddressId, string pStringContent)
+	{
+		return SevGatewayRuntime.Instance.WriteString(nModuleId, nAddressId, pStringContent);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_SetRecvEventInputRule(uint nRecvEventId, GatewaySdkDefine.RECV_EVENT_INPUT_TEXT_RULE[] pInputParam, int nArraySize);
+	public static int GW_PF_WriteInt(uint nModuleId, uint nAddressId, int nIntNum, string pIntContent)
+	{
+		return SevGatewayRuntime.Instance.WriteInt(nModuleId, nAddressId, nIntNum, pIntContent);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_GetRecvEventInputRule(uint nRecvEventId, IntPtr pArrayInputParam, int nArraySize, ref int pRealNum);
+	public static int GW_PF_WriteFloat(uint nModuleId, uint nAddressId, int nIntNum, string pFloatContent)
+	{
+		return SevGatewayRuntime.Instance.WriteFloat(nModuleId, nAddressId, nIntNum, pFloatContent);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_SetRecvEventOutputRule(uint nRecvEventId, GatewaySdkDefine.RECV_EVENT_OUTPUT_TEXT_RULE[] pArrayOutputParam, int nArraySize);
+	public static int GW_PF_WriteBytes(uint nModuleId, int nAddressId, uint nDataLength, IntPtr pData)
+	{
+		return SevGatewayRuntime.Instance.WriteBytes(nModuleId, nAddressId, nDataLength, pData);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_GetRecvEventOutputRule(uint nRecvEventId, IntPtr pArrayOutputRule, int nArraySize, ref int pRealNum);
+	public static int GW_PF_WriteBySendEvent(uint nSendEventId, IntPtr pArraySendEventValue, int nArraySize)
+	{
+		SevGatewayRuntime.ThrowNotMigrated("GW_PF_WriteBySendEvent");
+		return SevGatewayRuntime.InvalidParam;
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_GetRecvEventOutputExternalRule(uint nRecvEventId, IntPtr pArrayOutputRule, int nArraySize, ref int pRealNum);
+	public static int GW_PF_ReadData(uint nModuleId, uint nAddressId, uint nDataSize, ref int nDataLength, IntPtr pData)
+	{
+		return SevGatewayRuntime.Instance.ReadData(nModuleId, nAddressId, nDataSize, ref nDataLength, pData);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_SetRecvEventInputBytesParam(uint nRecvEventId, GatewaySdkDefine.RECV_EVENT_INPUT_BYTES_RULE[] pArrayInputBytesParam, int nArraySize);
+	#endregion
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_GetRecvEventInputBytesParam(uint nRecvEventId, IntPtr pArrayInputBytesParam, int nArraySize, ref int pRealNum);
+	#region 环境枚举（未迁移）
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_AddSendEvent([MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.GateWay.Server.UTF8Marshaler")] string pSentEventName, ref uint nSendEventID);
+	public static int GW_PF_GetSerialList(IntPtr pBuffer, int nBufferSize, ref int pDataLen)
+	{
+		return SevGatewayRuntime.Instance.GetSerialList(pBuffer, nBufferSize, ref pDataLen);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_DeleteSendEvent(uint nSendEventID);
+	public static int GW_PF_GetGeneralLightList(bool bSync, IntPtr pBuffer, int nBufferSize, ref int pDataLen)
+	{
+		SevGatewayRuntime.ThrowNotMigrated("GW_PF_GetGeneralLightList");
+		return SevGatewayRuntime.InvalidParam;
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_GetSendEventSrciptPath(uint nSendEventID, ref byte bSeparator);
+	public static int GW_PF_SetSvcSerialMode(string szSerialMode)
+	{
+		SevGatewayRuntime.ThrowNotMigrated("GW_PF_SetSvcSerialMode");
+		return SevGatewayRuntime.InvalidParam;
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_SetSendEventInputRule(uint nSendEventID, GatewaySdkDefine.SEND_EVENT_INPUT_RULE[] pArrayInputParam, int nArraySize);
+	public static int GW_PF_GetSvcSerialMode(IntPtr pBuffer, int nBufferSize, ref int nDataLen)
+	{
+		SevGatewayRuntime.ThrowNotMigrated("GW_PF_GetSvcSerialMode");
+		return SevGatewayRuntime.InvalidParam;
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_SetSendEventOutputRule(uint nSendEventID, GatewaySdkDefine.SEND_EVENT_OUTPUT_TEXT_RULE[] pArrayOutputParam, int nArraySize);
+	#endregion
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_GetSendEventOutputRule(uint nSendEventID, IntPtr pArrayOutputParam, int nArraySize, ref int pRealNum);
+	#region 普通参数与数量事件
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_GetSendEventInputRule(uint nSendEventID, IntPtr pArrayInputParam, int nArraySize, ref int pRealNum);
+	public static int GW_PF_SetNormalParam(uint nRecvEventId, IntPtr pParamList)
+	{
+		return SevGatewayRuntime.Instance.SetNormalParam(nRecvEventId, pParamList);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_GetEventId(int nEventTyp, ref GatewaySdkDefine.EVENT_ID pstEventIdList);
+	public static int GW_PF_GetNormalParam(int nEventId, IntPtr pstEventParamList)
+	{
+		return SevGatewayRuntime.Instance.GetNormalParam(nEventId, pstEventParamList);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_WriteBySendEvent(uint nSendEventId, IntPtr pArraySendEventValue, int nArraySize);
+	public static int GW_PF_GetEventId(int nEventTyp, ref GatewaySdkDefine.EVENT_ID pstEventIdList)
+	{
+		SevGatewayRuntime.ThrowNotMigrated("GW_PF_GetEventId");
+		return SevGatewayRuntime.InvalidParam;
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_SetLogLevel(uint nLogLevel);
+	public static int GW_PF_AddHeart(ref int nHeartId)
+	{
+		SevGatewayRuntime.ThrowNotMigrated("GW_PF_AddHeart");
+		return SevGatewayRuntime.InvalidParam;
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_SetResultCallback(delegateResultCallBack fResultCallback, IntPtr pUserData);
+	public static int GW_PF_DeleteHeart(int nHeartId)
+	{
+		SevGatewayRuntime.ThrowNotMigrated("GW_PF_DeleteHeart");
+		return SevGatewayRuntime.InvalidParam;
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_SetEventCalBack(delegateEventCallBack pEventCallback, IntPtr pUserData);
+	#endregion
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_SetRecvEventCalBack(delegateRecvEventCallBack pRecvEventCallback, IntPtr pUserData);
+	#region 接收事件
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_CloseSolution();
+	public static int GW_PF_AddRecvEvent(string strRecvEventName, ref uint nRecvEventId)
+	{
+		return SevGatewayRuntime.Instance.AddRecvEvent(strRecvEventName, ref nRecvEventId);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_AddHeart(ref int nHeartId);
+	public static int GW_PF_DeleteRecvEvent(uint nRecvEventId)
+	{
+		return SevGatewayRuntime.Instance.DeleteRecvEvent(nRecvEventId);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_DeleteHeart(int nHeartId);
+	public static int GW_PF_SetRecvEventInputRule(uint nRecvEventId, GatewaySdkDefine.RECV_EVENT_INPUT_TEXT_RULE[] pInputParam, int nArraySize)
+	{
+		return SevGatewayRuntime.Instance.SetRecvEventInputRule(nRecvEventId, pInputParam, nArraySize);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_SetSvcSerialMode([MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.GateWay.Server.UTF8Marshaler")] string szSerialMode);
+	public static int GW_PF_GetRecvEventInputRule(uint nRecvEventId, IntPtr pArrayInputParam, int nArraySize, ref int pRealNum)
+	{
+		return SevGatewayRuntime.Instance.GetRecvEventInputRule(nRecvEventId, pArrayInputParam, nArraySize, ref pRealNum);
+	}
 
-	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_GetSvcSerialMode(IntPtr pBuffer, int nBufferSize, ref int nDataLen);
+	public static int GW_PF_SetRecvEventOutputRule(uint nRecvEventId, GatewaySdkDefine.RECV_EVENT_OUTPUT_TEXT_RULE[] pArrayOutputParam, int nArraySize)
+	{
+		return SevGatewayRuntime.Instance.SetRecvEventOutputRule(nRecvEventId, pArrayOutputParam, nArraySize);
+	}
+
+	public static int GW_PF_GetRecvEventOutputRule(uint nRecvEventId, IntPtr pArrayOutputRule, int nArraySize, ref int pRealNum)
+	{
+		return SevGatewayRuntime.Instance.GetRecvEventOutputRule(nRecvEventId, pArrayOutputRule, nArraySize, ref pRealNum);
+	}
+
+	public static int GW_PF_GetRecvEventOutputExternalRule(uint nRecvEventId, IntPtr pArrayOutputRule, int nArraySize, ref int pRealNum)
+	{
+		SevGatewayRuntime.ThrowNotMigrated("GW_PF_GetRecvEventOutputExternalRule");
+		return SevGatewayRuntime.InvalidParam;
+	}
+
+	public static int GW_PF_SetRecvEventInputBytesParam(uint nRecvEventId, GatewaySdkDefine.RECV_EVENT_INPUT_BYTES_RULE[] pArrayInputBytesParam, int nArraySize)
+	{
+		return SevGatewayRuntime.Instance.SetRecvEventInputBytesParam(nRecvEventId, pArrayInputBytesParam, nArraySize);
+	}
+
+	public static int GW_PF_GetRecvEventInputBytesParam(uint nRecvEventId, IntPtr pArrayInputBytesParam, int nArraySize, ref int pRealNum)
+	{
+		return SevGatewayRuntime.Instance.GetRecvEventInputBytesParam(nRecvEventId, pArrayInputBytesParam, nArraySize, ref pRealNum);
+	}
+
+	#endregion
+
+	#region 发送事件
+
+	public static int GW_PF_AddSendEvent(string pSentEventName, ref uint nSendEventID)
+	{
+		return SevGatewayRuntime.Instance.AddSendEvent(pSentEventName, ref nSendEventID);
+	}
+
+	public static int GW_PF_DeleteSendEvent(uint nSendEventID)
+	{
+		return SevGatewayRuntime.Instance.DeleteSendEvent(nSendEventID);
+	}
+
+	public static int GW_PF_GetSendEventSrciptPath(uint nSendEventID, ref byte bSeparator)
+	{
+		SevGatewayRuntime.ThrowNotMigrated("GW_PF_GetSendEventSrciptPath");
+		return SevGatewayRuntime.InvalidParam;
+	}
+
+	public static int GW_PF_SetSendEventInputRule(uint nSendEventID, GatewaySdkDefine.SEND_EVENT_INPUT_RULE[] pArrayInputParam, int nArraySize)
+	{
+		return SevGatewayRuntime.Instance.SetSendEventInputRule(nSendEventID, pArrayInputParam, nArraySize);
+	}
+
+	public static int GW_PF_SetSendEventOutputRule(uint nSendEventID, GatewaySdkDefine.SEND_EVENT_OUTPUT_TEXT_RULE[] pArrayOutputParam, int nArraySize)
+	{
+		return SevGatewayRuntime.Instance.SetSendEventOutputRule(nSendEventID, pArrayOutputParam, nArraySize);
+	}
+
+	public static int GW_PF_GetSendEventOutputRule(uint nSendEventID, IntPtr pArrayOutputParam, int nArraySize, ref int pRealNum)
+	{
+		return SevGatewayRuntime.Instance.GetSendEventOutputRule(nSendEventID, pArrayOutputParam, nArraySize, ref pRealNum);
+	}
+
+	public static int GW_PF_GetSendEventInputRule(uint nSendEventID, IntPtr pArrayInputParam, int nArraySize, ref int pRealNum)
+	{
+		return SevGatewayRuntime.Instance.GetSendEventInputRule(nSendEventID, pArrayInputParam, nArraySize, ref pRealNum);
+	}
+
+	#endregion
+
+	#region 回调与日志
+
+	public static int GW_PF_SetResultCallback(delegateResultCallBack fResultCallback, IntPtr pUserData)
+	{
+		return SevGatewayRuntime.Instance.SetResultCallback(fResultCallback, pUserData);
+	}
+
+	public static int GW_PF_SetEventCalBack(delegateEventCallBack pEventCallback, IntPtr pUserData)
+	{
+		return SevGatewayRuntime.Instance.SetEventCallback(pEventCallback, pUserData);
+	}
+
+	public static int GW_PF_SetRecvEventCalBack(delegateRecvEventCallBack pRecvEventCallback, IntPtr pUserData)
+	{
+		return SevGatewayRuntime.Instance.SetRecvEventCallback(pRecvEventCallback, pUserData);
+	}
+
+	public static int GW_PF_SetLogLevel(uint nLogLevel)
+	{
+		LogHelper.objLog.Info($"[网关托管] 设置日志级别 {nLogLevel}（网关内部日志未迁移，仅记录）");
+		return SevGatewayRuntime.Ok;
+	}
+
+	#endregion
+
+	#region 结构数组写入工具
+
+	/// <summary>
+	/// 把托管结构数组按元素大小写入调用方分配的非托管缓冲区，返回真实条数。
+	/// 元素类型取自数组本身，避免对每个规则结构各写一份复制代码。
+	/// </summary>
+	internal static int CopyArrayToBuffer(Array source, IntPtr buffer, int arraySize, ref int realNum, int offset)
+	{
+		int total = source?.Length ?? 0;
+		realNum = total;
+		if (source == null || buffer == IntPtr.Zero || arraySize <= 0)
+		{
+			return SevGatewayRuntime.Ok;
+		}
+		Type elementType = source.GetType().GetElementType();
+		int elementSize = Marshal.SizeOf(elementType);
+		int count = Math.Min(total, arraySize);
+		for (int i = 0; i < count; i++)
+		{
+			Marshal.StructureToPtr(source.GetValue(i), buffer + offset + i * elementSize, false);
+		}
+		return SevGatewayRuntime.Ok;
+	}
+
+	#endregion
 }

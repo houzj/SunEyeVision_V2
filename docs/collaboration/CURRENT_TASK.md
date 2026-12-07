@@ -3,6 +3,19 @@
 > 统一基线：`204b6692e`（main / refactor/layer-restructure / feature/parallel-dev 与远端全部一致）
 > 原则：**原厂是唯一基准**；平台能力已收口，工具线只消费平台，不自造接缝。
 
+## 2026-12-07 全局变量线（本对话，提交 `458a36d3e`）
+
+按用户定的优先级（全局变量 → 全局脚本 → 通信 → 相机）推进第一条，双进程实机验证：
+
+| 项 | 结论 | 验证 |
+|---|---|---|
+| GV-1 全局模块建在服务端 | `EnsureGlobalVariableModule` 模式 2 走原厂 1020（父容器 1/10999），服务端按包声明 `ModuleType` 分流程/全局模块，全局 ID 段 13000 起，同类复用 | 服务端日志「对象图登记模块 id=13000 name=GlobalVariableModule type=5」；客户端投影同 ID |
+| GV-2 变量表落 V440VarData | 变量表只写 13000 块自定义段（原厂 vm-full.sol 该块参数区无 VarCount/GlobalValueList）；`GlobalVariableModuleTool` 实现 Export/ImportCustomData；装载时先还原引擎参数再建对象，按已有表还原不被空表覆盖 | 保存帧含 `V440VarData`（2 个 VarItem、`<Value>0</Value>`），无 VarCount/GlobalValueList；重开同一方案还原 var0/var1 |
+| GV-3 添加变量命名 | 远端路径下依次得到 var4/var5/var6 | 实机 3026 写参回服务端 OK，界面行数递增 |
+| 加载栈溢出 | `SevSolutionFileStore.AllNodes(SolutionFile)` 自递归（应为 `file.Procedures`），打开方案服务端 0xc00000fd 必崩 | 修复后加载不再崩，客户端无 E000000D |
+
+未做：GS-1 全局脚本双进程验证、CM-1 通信、CA-1 相机（任务列表 P2–P4 保留）。
+
 ## 当前有效批次（2026-12-07 两进程接入收口，本对话执行）
 
 架构决策 `d0a0452d8`：走完整两进程（路线 C，单进程直调退役）。当前按「按类批量接 + 自动回归」推进，不再逐个现象修。

@@ -1069,7 +1069,12 @@ public class VariableManager
 			varItem.GroupInfo = StringUtil.UTF8GetString(iMVS_VARIABLE.chsGroupInfo);
 			varItem.Guid = StringUtil.UTF8GetString(iMVS_VARIABLE.chszGuid);
 			varList.Add(varItem);
-			if (vARIABLEs[i].stVarValue.nValueNum == 0)
+			// 变量表来自参数表（模式 2 下跨进程），数组指针在本进程无效；
+			// 指针为空时只用 chszValue 文本，避免解引用野指针（AccessViolation）。
+			if (vARIABLEs[i].stVarValue.nValueNum == 0
+				|| (vARIABLEs[i].stVarValue.pIntValue == IntPtr.Zero
+					&& vARIABLEs[i].stVarValue.pFloatValue == IntPtr.Zero
+					&& vARIABLEs[i].stVarValue.pByteValue == IntPtr.Zero))
 			{
 				continue;
 			}

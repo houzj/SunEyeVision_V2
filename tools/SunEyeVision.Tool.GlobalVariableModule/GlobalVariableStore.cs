@@ -191,7 +191,18 @@ internal sealed class GlobalVariableStore : IDisposable
 		{
 			for (int i = 0; i < entries.Count; i++)
 			{
-				Marshal.StructureToPtr(BuildVariable(entries[i]), staging, false);
+				VariableManager.IMVS_VARIABLE variable = BuildVariable(entries[i]);
+				// GlobalValueList 是跨进程参数（模式 2 下客户端从服务端读同一份字节）。
+				// 进程内指针在另一进程里无效，客户端解引用会直接 AccessViolation；
+				// 因此写参数表前把指针与数组计数清零，数组/组合值统一由 chszValue 文本与
+				// GlobalValueList-str（XML，含 LinkInfo）携带。
+				variable.stVarValue = new VariableManager.IMVS_VARIABLE_VALUE
+				{
+					nReserved = new int[4]
+				};
+				variable.nLinkCount = 0;
+				variable.pLinkModuleList = IntPtr.Zero;
+				Marshal.StructureToPtr(variable, staging, false);
 				Marshal.Copy(staging, buffer, i * VariableSize, VariableSize);
 			}
 		}

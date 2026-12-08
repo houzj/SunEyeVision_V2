@@ -40,7 +40,13 @@ public class GlobalVarExtern
 			RemarkInfo = StringUtil.UTF8GetString(value.chszRemark),
 			VarGroupInfo = StringUtil.UTF8GetString(value.chsGroupInfo)
 		};
-		if (value.stVarValue.nValueNum != 0)
+		// 变量表来自参数表（模式 2 下跨进程），结构里的数组指针在本进程无效；
+		// 只有指针非空才解引用，否则用 chszValue 文本展示（数组/组合值由文本与 XML 承载）。
+		bool hasValuePointer = value.stVarValue.pIntValue != IntPtr.Zero
+			|| value.stVarValue.pFloatValue != IntPtr.Zero
+			|| value.stVarValue.pByteValue != IntPtr.Zero
+			|| value.stVarValue.pIoValue != IntPtr.Zero;
+		if (value.stVarValue.nValueNum != 0 && hasValuePointer)
 		{
 			if (globalVariableItem.Type == "int")
 			{

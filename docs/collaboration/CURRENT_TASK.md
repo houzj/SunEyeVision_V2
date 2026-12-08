@@ -194,6 +194,29 @@ SevModuleSet.AddOrGetLocalVariableModule → CreateModuleToolReCore → GlobalVa
 
 已回退该改动，保留 `GatewayLogFileAppender` 日志修复。下一步：用 VS 附加或 Procdump 抓客户端未处理异常，再按栈定位。
 
+### #36 根因与修复（已解决，提交见下）
+
+Windows 事件日志（`.NET Runtime`）抓到真实崩溃：
+
+```
+System.AccessViolationException
+  at System.Runtime.InteropServices.Marshal.Copy(IntPtr, Byte[], Int32, Int32)
+  at SunEyeVision.Controls.Wpf.GlobalUI.GlobalVarExtern.StructToGlobalVarItem(IMVS_VARIABLE)
+  at SunEyeVision.Controls.Wpf.GlobalUI.GlobalVariableDialog.GetData(IMVS_VARIABLE[])
+```
+
+根因：`GlobalValueList` 是**跨进程参数**，但 `GlobalVariableStore.BuildVariableBuffer` 把结构内 `stVarValue` 的
+进程内指针（`pIntValue/pFloatValue/pByteValue/pIoValue`）连同数组计数一起写进了字节流；
+模式 2 下客户端读到的是服务端进程的地址，解引用即 AccessViolation（空变量表时 nValueNum=0 不进分支，故只有含变量表才崩）。
+
+修复三处：
+- `GlobalVariableStore.BuildVariableBuffer`：写参数表前把 `stVarValue` 指针/计数与 `pLinkModuleList/nLinkCount` 清零，
+  数组与组合值统一由 `chszValue` 文本与 `GlobalValueList-str`（XML，含 LinkInfo）携带（跨进程序列化不带进程内指针）；
+- `GlobalVarExtern.StructToGlobalVarItem`：解引用前判指针非空，为空则用文本值展示；
+- `VariableManager.GetAllVar(List<VarItem>)`：同一判空，避免第二条读取路径复现。
+
+实机验证（gv43-var.png）：打开 `gv-mod-var.sol` → 点「全局变量」→ 对话框正常打开（1090×683），表格列出 `0 var0 int 0`，客户端不再退出。
+
 ## 2026-12-08 通信整链收发（#32，提交见下）
 
 设备建出后点「发送」被「请连接通信设备！」挡住，定位到三处托管侧缺口并逐项补齐：

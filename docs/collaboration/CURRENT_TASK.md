@@ -53,7 +53,7 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 | T08 | `ImageAcquisitionModule` | Collection | #143 | 有 | **等相机线**（采集设备枚举）；注册表第 21 行（形态 `IMAGE`） | 采集设备枚举取证 |
 | T09 | `ImageBufferModule` | Collection | #144 | 无 | 已交付 2026-12-08；注册表第 22 行；语义取证 `Process` 0x18000de30（`BufferCount` 0..15 缺省 15、`RefreshFlag` 缺省 1、环状缓冲） | 已交付；待人工验收：参数页 `CacheEnable`/`BufferCount` 动态源绑定、15 路输出实机显示 |
 | T10 | `LightModule` | Collection | #145 | 有 | 注册表第 24 行；光源控制器协议无证据 | 协议取证 + 控件迁移 |
-| T11 | `SaveImage` | Collection | #146 | 有 | 注册表第 25 行；原件带 `Normal.otf`/`Regular.otf` 字体资源 | 存储命名/格式/并发写取证 |
+| T11 | `SaveImage` | Collection | #146 | 有 | 注册表第 25 行；原件带 `Normal.otf`/`Regular.otf` 字体资源 | 声明包已核对（8/8 逐字节一致，未含执行体）；执行体待补证 G1（OK/NG 来源）/G2（时间后缀格式）/G4（配额清理），见「输出图像工具迁移」节 |
 
 ### B 区：A 线在办（`T12`–`T35`）
 
@@ -1744,6 +1744,48 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 - `StitchImagePixelFormat` 恒按原厂 `0x1080001` 发布，Rgb24 输入时与原图格式不一致（原厂同样恒该常量，未做语义澄清）；
 - 模型拼接的标定板接口（`MVBSTITCH_CALIBBOARD_CFG`/`SDKImageStitchModelData`）与 `MinBoudingRect`、`MergeType` 语义属 D 区待补证项，
   补证后需在同一模块内补实现，不得另立平行链路。
+
+## 输出图像工具迁移（2026-12-08，本工作区 `feature/parallel-dev`，总表 `T11`）
+
+`Collection/SaveImage` 本批量到**声明包与取证结论**，执行体（`SaveImageCs.dll`）尚未实现，**不计交付**。
+声明包已复制到 `modules/Collection/SaveImage/`（8 份，逐份 SHA256 与原厂一致），目录内暂无 dll，
+宿主 `LoadModuleDLL` 仍回落普通 `SevModule`，行为与本批前一致。
+
+原厂证据：托管壳 `SaveImageCs.dll`（SHA256 `9466DB7E…`，导出/类型见下）、参数页 `SaveImageControl.dll`（`8A2B1611…`）、
+原生模块 `SaveImage.dll`（SHA256 `42C78862176666239f97067d4a352caf7833de6a822a1ede65e13581d4b25f2f`，导出仅 `CreateModule` 0x1800325d0 / `DestroyModule` 0x180032660）、
+反编译产物 `artifacts/decomp/saveimage/{cs,control}`（`.gitignore` 屏蔽，不入库）、原生导出 `artifacts/decomp/saveimage/{native,tree,save}`（Ghidra 12.1.4 headless，121/233 函数）。
+
+| 项 | 结论 | 证据 |
+|---|---|---|
+| 声明包 | 8 份逐字节一致：`SaveImage.xml 6093584F`、`SaveImageAlgorithm.xml 4938DEC0`、`SaveImageAlgorithmTab.xml 77B8D10A`、`SaveImageDisplay.xml 29629A14`、`SaveImageImageEnable.png 557FD20A`、`SaveImage_NormalLogo.png 79F91FB2`、`SaveImage_StateLogo.png 9202C28B`、`ToolItemInfo.xml 0728D4CB`；未复制 `SaveImage.dll`/`SaveImageCs.dll`/`SaveImageControl.dll`/`SaveImageCs.xml`/`Normal.otf`/`Regular.otf` | 与 `C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\Collection\SaveImage` 逐份比对 |
+| 端口 | 入：`InputImage`（IMAGE 组合 InImage/InImageWidth/InImageHeight/InImagePixelFormat）、`InImageSaveTriggerName`(int)、`InOriginImageName`(string)、`InRenderImageName`(string)、`InDebugInfo`(DEBUG 组合)、`TextContent`/`TextPositionX`/`TextPositionY`；出：`ModuRunTime`、`ModuStatus`、`OriginImageSavePath`、`OriginImageName`、`RenderImageSavePath`、`RenderImageName`、`BigFile`、`OutputImage`（IMAGE 组合） | `modules/Collection/SaveImage/SaveImage.xml:29-72` |
+| 参数默认值 | 41 项；`RenderImgEnable=True`/`OriginImgEnable=False`、`RenderImgPath=…\Render`（含 `RenderOKPath`/`RenderNGPath`）、`OriginImgPath=…\Origin`（含 `OriginOKPath`/`OriginNGPath`）、`ImageSaveCondition=0`、`ImageSaveType=0`、`ImageType=0`、`ImageCompressionRation=95`、`GenerateDir=False`、`ImageMemoryDay=30`、`DiskFreespace=512`/`DiskUnit=0`、`SynchronousStorage=False`/`StorageInterval=5`、`RenderImgCache=10`/`OriginImgCache=10`、`SaveImageEnable=False`、`OutputEnable=True`、FTP 组 `ServerIP/ServerPort/UserName/Password/FTPPath/FTPEnable/ConnectEnable` | `SaveImageAlgorithm.xml` 全文 |
+| 枚举与命名模式 | `ImageSaveCondition` ALL/OK/NG/NONE=0/1/2/3；`ImageSaveType` OverWrite/NoSave=0/1；`ImageType` BMP/JPEG/PNG=0/1/2；`DiskUnit` MByte/GByte=0/1；`OriginImgSuffix`/`RenderImgSuffix` 为前缀文本（`StringImgName_Selecter`），`…SuffixFormat` 为 Index/Time/None=0/1/2 | `SaveImageAlgorithmTab.xml:197-229`、`:591-620`、`:683-704`、`:718-740`、`:753-790` |
+| 托管壳语义 | `SaveImageTool : VmModule` 无执行体、无 `DllImport`（`IsDynamicModu/IsContainsModel/IsImportProcess=true`）；模型存取走 `GetInputData`/`GetDisplayData`/`GetShieldData` 与 `Set*Data`；`ImportProcess` 解析 `UpdateConfig`（`Map;模块ID:名称,…`）重建动态输入；`Init` 解析 `InfoConfig`（模块 ID 空格分隔）挂 `[Display]` 监听 | `artifacts/decomp/saveimage/cs/SaveImageCs/SaveImageTool.cs`（362 行）、`SaveImageParam.cs`（858 行） |
+| 订阅参数协议 | `InputListInfo`：`Add;名:名,类型;` / `Remove;…`；`SetSaveStatus`：`<目标模块ID>-<对象名>:0/1`；`DisplayInfo`：`Add;<ID>-<对象名>:<类型>;`（附 `okcolor/ngcolor/linewidth/StrokeThickness/IsFill/Mapping/Value/IsMultiMappingFlag` 差异）或 `Remove;<ID>[ -对象名:类型];`；`InfoConfig` 存已订阅模块 ID（空格分隔）；可见性存 `UserData[<对象名>IsDisplay]`，缺省视为可见 | `SaveImageHelper.cs:116-247`、`:341-509`、`:530-579` |
+| 可见元素白名单 | `circle;point;line;rect;text;outlinepoint;micropoint;coordinate;group;polygon;annularsector;path;LineAngle;ellipse`（14 类，与 `RenderImage` 分派一致） | `SaveImageHelper.cs:20`、原生 `RenderImage`@0x18003c2d0 |
+| 原生装配链 | `CreateModule` 0x1800325d0 → 构造 0x180032670（`SaveImageModule::vftable`）→ `Init` 0x180036290：读 `Module(sp)/x64/Collection/SaveImage/SaveImage{Algorithm,AlgorithmTab}.xml`、取默认参数表、`SIL_UTIL_GetUniqueTimestamp`、`SIL_GetSaveBigFile`、`SIL_RegisterResultCallback(…, 0x180042e30, this)`、起 `render-image-process` 线程（`InitProcess` 0x18003c1b0） | 反编译 `180036290_FUN_180036290.c:140-160`、`:199`、`:459`、`:483` |
+| 输入取值 | `GetInputImage` 0x180037860：`VM_M_GetImage("InImage")` + `InImageWidth`/`InImageHeight`/`InImagePixelFormat`；像素格式 `0x1080001` 直用，`0x2180014`/`0x2180021` 走 P3→C3 转换（0x180042ad0）；宽高 <1 报错 | `180037860_FUN_180037860.c:64-203` |
+| 命名与目录 | `Prepare` 0x180039da0：`GenerateDir=True` 时子目录 = `YYYYMM\YYYYMMDD`（`%Y%m` + 分隔符 + `%Y%m%d`，`strftime` 见 0x18003c070:36-50）；origin/render 各自 dir→name→path，`SIL_IO_CreateDirectory` 建目录，路径长度 >0x103 字节返回 `0xe0000209`；`PrepareImageSuffix` 0x18003b0d0：模式 0=序号（前缀 + 分隔 + 按目录键自增计数）、模式 1=`SIL_UTIL_GetUniqueTimestamp(type 0..3)`、其它=空后缀 | `180039da0_…c:236-460`、`18003b0d0_…c:57-197` |
+| 参数回写 | `GetSaveImageParam` 0x1800393d0 读 `InRenderImageName`/`InOriginImageName`/`InImageSaveTriggerName`；`SetProcessOutput` 0x180039740 写 `ModuStatus`、`SetModuleRuntimeInfo`、`OriginImageSavePath`/`OriginImageName`、`RenderImageSavePath`/`RenderImageName`、`BigFile`，`OutputEnable` 时写 `OutImage` 及宽高/像素格式 | `1800393d0_…c:33-146`、`180039740_…c:37-212` |
+| 模块数据聚合 | `SaveModuleData` 0x180034eb0 生成 `InputListInfo`、`DisplayInfo`（`DisplayInfo{i}` 拼接）、`SetSaveStatus`（`SetSaveStatus{i}`）、`DynamicInData`/`DynamicOutData`；条目上限 0x80，超限返回 `0xe0000012` | `180034eb0_…c:191-409` |
+| 运行期参数分派 | `Process` 0x1800358d0 逐项匹配 `InputListInfo`（拼 `InputListInfo{i}`）、`DisplayInfo`、`SetSaveStatus`、`DynamicInData`/`DynamicOutData` 后转 `SetProcessOutput` 链 | `1800358d0_…c:203-436` |
+| 写盘归属（关键） | `SaveImage.dll` **不含编码器**：平台调用只有 `SIL_PostTask`/`SIL_IO_CreateDirectory`/`SIL_IO_GetDiskFreeSize`/`SIL_IO_SetFtpInfo`/`SIL_AllocImageData`/`SIL_SetParam` 等，实际落盘与 JPEG/PNG 编码在平台运行时；本方对应能力已存在 `framework/SunEyeVision.Data/Apps.Data.Common/ImageSaveOpenCvHelper.cs`（`SaveRawImage`/`SaveRoiImage`/`CheckData`/`ImagePathCheck`/`GetImageEncoding`/`DrawShape` 覆盖 14 类图形） | `save/*.c` 平台 API 统计；`ImageSaveOpenCvHelper.cs:55-200`、`:867-908` |
+| 参数页控件 | 复用已有 `OpenFolderDialogEx`/`StringImgName_Selecter`/`PasswordString`/`IPString`/`Boolean_SaveImage`/`ColorConfigEx`/`Float`/`Enumeration`/`ButtonSelecter`/`GroupLinkItem`/`AddList`/`SubData`/`ButtonSelecter_Edit_DisplayObject`；待迁 7 个：`AddList_SaveImage`、`ButtonSelecter_DisplayObject`、`ButtonSelecter_SaveImageDisplayObject`、`FrontDisplayItem`、`GetFrontDisplayModuleOperation`、`GetModuleDisplayList_FrontDisplayOperation`、`SetFrontDisplayOperation` | `artifacts/decomp/saveimage/control/Apps.XmlParser.ParamTab/*.cs` |
+| 模板复用 | `SaveImageControl` 自带 `datatemplate/paramusercontroldatatemplate.xaml` 为**空字典**；`AddList_SaveImage.DisplayType="AddList"`、`ButtonSelecter_DisplayObject.DisplayType="ButtonSelecter_sub"`，两键本方模板字典已存在 → **无需新增模板键** | 反编译 xaml 全文；`controls/SunEyeVision.XmlUi/styles/paramusercontroldatatemplate.xaml:255`、`:2993` |
+
+未实现（缺证据，按纪律不猜）：
+
+- **G1 OK/NG 判定来源**：`ImageSaveCondition` 的 OK/NG 分支依赖的运行状态来源未取证（`InImageSaveTriggerName` 语义与 `0x430` 用途未定），条件存图暂无法实现；
+- **G2 时间后缀格式**：`SIL_UTIL_GetUniqueTimestamp(type 0..3)` 的 4 种格式串在 SIL 运行时内，本 DLL 无格式常量，`SuffixFormat=Time` 缺证据；
+- **G3 BigFile 通道键**：`Init`/`SetProcessOutput` 用到的参数表键 `0x1803bcfa0`/`0x1803bcfc0` 未与 XML 参数名对上；
+- **G4 配额与缓存清理**：`ImageMemoryDay`/`DiskFreespace`/`DiskUnit`/`OriginImgCache`/`RenderImgCache` 的计算与清理时机在 0x18003dc60（1057 行 `SetParam` 校验）未逐段取证；
+- **G5 FTP 上传链**：`SIL_IO_SetFtpInfo` 之外的传输入口与失败语义未取证；
+- **G6 订阅列表项模板**：原厂与本方 xaml 均无 `FrontDisplayItem` 的 `DataTemplate`，勾选行的渲染来源未取证。
+
+下一步（按依赖顺序）：补 G1/G2 → 实现 `tools/SunEyeVision.Tool.SaveImage/`（`AssemblyName=SaveImageCs`，构造单参、类 `SaveImageModule`，写盘调 `ImageSaveOpenCvHelper`）+ 补 `Librarys.Config` → 迁 7 个参数页类型（模板键复用，`FrontDisplayItem` 待 G6 结论）→ 构建 XmlParser/XmlUi/宿主 0 错误 → `artifacts/calipertest` 增 `TestSaveImage()` → 部署核对 → 账本回填并提交。
+
+本批验证：声明包 8 份 SHA256 与原厂逐份一致；未改任何代码，未构建，未启动产品。
 
 ## 工具线 A 派工（2026-12-08）
 

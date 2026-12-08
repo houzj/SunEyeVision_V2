@@ -475,6 +475,9 @@ public static class SevSolutionFileStore
 				continue;
 			}
 			RestoreEngineModule(node, 0u, "GlobalVariableModule");
+			// 服务端补建模块对象（客户端由 LoadGlobleModules 建投影，方法内部按是否存在远端连接区分）。
+			solution.AttachGlobalModuleObjectForServer(node.Id, "GlobalVariableModule",
+				node.ModuleType == 0u ? 5u : node.ModuleType);
 		}
 
 		// 图像源：原厂方案只存附件与文件名列表，装载时物化并投影成 ImageNumber / ImagePath{i}。

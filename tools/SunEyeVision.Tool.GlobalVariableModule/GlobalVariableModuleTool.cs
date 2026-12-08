@@ -194,7 +194,7 @@ public class GlobalVariableModuleTool : SevModule, IVarModule
 		default:
 			if (key.StartsWith(ScriptValuePrefix, StringComparison.Ordinal))
 			{
-				result = varStore.SetValueFromText(key.Substring(ScriptValuePrefix.Length), value);
+				result = varStore.SetValueFromText(ScriptVarName(key.Substring(ScriptValuePrefix.Length)), value);
 				break;
 			}
 			return;
@@ -220,7 +220,7 @@ public class GlobalVariableModuleTool : SevModule, IVarModule
 			// 载荷是补零的 UTF-8 文本；与原厂字符串通道同一语义。
 			byte[] textPayload = TryGetBinaryParam(key, out byte[] scriptValue) ? scriptValue : null;
 			string text = StringUtil.UTF8GetString(textPayload ?? Array.Empty<byte>()).TrimEnd('\0');
-			int scriptResult = varStore.SetValueFromText(key.Substring(ScriptValuePrefix.Length), text);
+			int scriptResult = varStore.SetValueFromText(ScriptVarName(key.Substring(ScriptValuePrefix.Length)), text);
 			if (scriptResult != 0)
 			{
 				// 变量不存在/类型不符时写入被拒：引擎参数表里的这条取值通道必须回滚，
@@ -291,7 +291,7 @@ public class GlobalVariableModuleTool : SevModule, IVarModule
 		PublishVarTable(rebuildOutputs: true, markModified: false);
 	}
 
-	/// <summary>已经物化过 <c>GlobalScipt-&lt;变量名&gt;</c> 参数的变量名，用于删除后清理同名参数。</summary>
+	/// <summary>已经物化过的脚本取值通道完整参数名（含带 <c>%</c> 与短名两种写法），用于删除后清理。</summary>
 	private readonly HashSet<string> publishedScriptValues = new HashSet<string>(StringComparer.Ordinal);
 
 	/// <summary>
@@ -359,41 +359,95 @@ public class GlobalVariableModuleTool : SevModule, IVarModule
 	/// 原厂由模块在 <c>GetParam</c> 里按需取值（<c>0x18001c5a0.c</c> 的 <c>GlobalScipt-</c> 分支），
 	/// 本产品后端是参数表而非原生计算，因此在变量表变化时写入同名参数，
 	/// 保证 <c>SetGlobalVar/GetGlobalVar</c>（≤256 字节走字符串、超出走二进制）两条通道都能取到。
+	///
+	/// 名字写法：落库变量名恒为 <c>%&lt;名&gt;%</c>（<c>VariableManager.AddVar</c> 经 <c>RepairVarName</c> →
+	/// <c>AppLocalizationService.UnDoTranslate</c> 补百分号），而脚本传的是不带 <c>%</c> 的名字。
+	/// 原厂 <c>GetParam</c> 会在剥掉前缀后把不带 <c>%</c> 的名字补成 <c>%&lt;名&gt;%</c> 再查表
+	/// （<c>0x18001c5a0.c:1229-1250</c> 的 <c>LAB_18001eb09</c>），所以两种写法都能取到值；
+	/// 参数表实现没有现场归一化，必须在物化时把两种通道都写上。
 	/// </summary>
 	private void PublishScriptValues(bool markModified)
 	{
 		IReadOnlyDictionary<string, string> values = varStore.GetValueTexts();
+		HashSet<string> channels = new HashSet<string>(StringComparer.Ordinal);
 		foreach (KeyValuePair<string, string> pair in values)
 		{
-			string key = ScriptValuePrefix + pair.Key;
-			if (markModified)
+			string stored = ScriptValuePrefix + pair.Key;
+			channels.Add(stored);
+			WriteScriptChannel(stored, pair.Value, markModified);
+			string shortName = ScriptShortVarName(pair.Key);
+			if (!string.IsNullOrEmpty(shortName))
 			{
-				SetParamValue(key, pair.Value);
-				SetBinaryParamValue(key, Encoding.UTF8.GetBytes(pair.Value));
-			}
-			else
-			{
-				SetRuntimeParamValue(key, pair.Value);
-				SetRuntimeBinaryParamValue(key, Encoding.UTF8.GetBytes(pair.Value));
+				string alias = ScriptValuePrefix + shortName;
+				channels.Add(alias);
+				WriteScriptChannel(alias, pair.Value, markModified);
 			}
 		}
 		List<string> stale = new List<string>();
 		foreach (string name in publishedScriptValues)
 		{
-			if (!values.ContainsKey(name))
+			if (!channels.Contains(name))
 			{
 				stale.Add(name);
 			}
 		}
 		foreach (string name in stale)
 		{
-			RemoveParam(ScriptValuePrefix + name);
+			RemoveParam(name);
 			publishedScriptValues.Remove(name);
 		}
-		foreach (string name in values.Keys)
+		foreach (string name in channels)
 		{
 			publishedScriptValues.Add(name);
 		}
+	}
+
+	/// <summary>写一条脚本取值通道（字符串与二进制同写：≤256 字节读字符串，超出读二进制）。</summary>
+	private void WriteScriptChannel(string channel, string value, bool markModified)
+	{
+		byte[] bytes = Encoding.UTF8.GetBytes(value ?? string.Empty);
+		if (markModified)
+		{
+			SetParamValue(channel, value);
+			SetBinaryParamValue(channel, bytes);
+		}
+		else
+		{
+			SetRuntimeParamValue(channel, value);
+			SetRuntimeBinaryParamValue(channel, bytes);
+		}
+	}
+
+	/// <summary>
+	/// 脚本通道名归一化：原厂 <c>GetParam</c> 剥掉 <c>GlobalScipt-</c> 后，名字不带 <c>%</c> 就补成
+	/// <c>%&lt;名&gt;%</c> 再查变量表（<c>0x18001c5a0.c:1203-1250</c>），与
+	/// <c>AppLocalizationService.UnDoTranslate</c>（<c>"%" + info + "%"</c>）同一口径。
+	/// </summary>
+	private static string ScriptVarName(string raw)
+	{
+		if (string.IsNullOrEmpty(raw))
+		{
+			return raw;
+		}
+		if (raw.Length > 1 && raw[0] == '%' && raw[raw.Length - 1] == '%')
+		{
+			return raw;
+		}
+		return "%" + raw + "%";
+	}
+
+	/// <summary>从落库名 <c>%&lt;名&gt;%</c> 取脚本侧使用的短名；不带百分号包裹时返回 null。</summary>
+	private static string ScriptShortVarName(string storedName)
+	{
+		if (string.IsNullOrEmpty(storedName) || storedName.Length <= 2)
+		{
+			return null;
+		}
+		if (storedName[0] != '%' || storedName[storedName.Length - 1] != '%')
+		{
+			return null;
+		}
+		return storedName.Substring(1, storedName.Length - 2);
 	}
 
 	private static void ThrowIfVarOperationFailed(int result)

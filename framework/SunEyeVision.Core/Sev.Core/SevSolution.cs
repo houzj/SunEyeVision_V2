@@ -1696,6 +1696,55 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	}
 
 	/// <summary>
+	/// 服务端装载补建全局模块对象。模式 2 下客户端由 LoadGlobleModules 建投影，
+	/// 服务端此前只有引擎表节点；缺模块对象时变量/通信模块的业务二进制参数
+	/// （如 <c>GlobalScipt-&lt;名&gt;</c>）既无人发布也无人处理，脚本读写全局变量会返回「参数不存在」。
+	/// 仅在服务端进程（无远端连接）补建，避免客户端出现第二份投影。
+	/// </summary>
+	internal void AttachGlobalModuleObjectForServer(uint id, string moduleName, uint moduleType)
+	{
+		if (id == 0u || string.IsNullOrEmpty(moduleName) || ServerSDKAPI.HasRemoteClient)
+		{
+			return;
+		}
+		if (Modules.Any(module => module != null && module.ID == id))
+		{
+			return;
+		}
+		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
+		{
+			nNodeID = id,
+			strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 64),
+			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 256),
+			nModuleType = moduleType,
+			strModuleGUID = new byte[256],
+			nReserved = new uint[4]
+		};
+		SevModule created = SevModuleSet.CreatModuleByInfo(info);
+		if (created == null)
+		{
+			SunEyeVision.Log.LogHelper.Error($"[方案装载] 服务端补建全局模块失败 id={id} name={moduleName}");
+			return;
+		}
+		if (!created.IsGlobalModu)
+		{
+			// 包缺失时 CreateModuleToolReCore 会退化成普通 SevModule，模块不会从方案变量表
+			// 建立 GlobalScipt-<名> 取值通道；这里直接暴露，避免脚本读值静默失败。
+			SunEyeVision.Log.LogHelper.Error(
+				$"[方案装载] 服务端补建全局模块类型不符 id={id} name={moduleName} 实际类型={created.GetType().FullName}");
+			return;
+		}
+		created.PreAddModuleTo(this);
+		Modules.Add(created);
+		// 装载后变量表是否真的物化成 GlobalScipt-<名> 通道，决定脚本（PlatformSdkFunction.cs:336
+		// 读 13000 的 GlobalScipt-<名>）能否取到值，故与模块对象一并记录。
+		IDictionary<string, byte[]> binary = SevEngineWorld.Instance.BinaryParams(id);
+		int scriptChannels = binary.Keys.Count(key => key.StartsWith("GlobalScipt-", StringComparison.Ordinal));
+		SunEyeVision.Log.LogHelper.Info(
+			$"[方案装载] 服务端补建全局模块对象 id={id} type={created.GetType().Name} 二进制参数={binary.Count} 取值通道={scriptChannels}");
+	}
+
+	/// <summary>
 	/// 模式 2 下建全局模块：服务端负责建模块与端口（原厂 1020 <c>IMVS_AddOneModule</c>），
 	/// 客户端按应答的 <c>IMVS_MODULE_INFO</c> 建同 ID 投影节点。客户端引擎不持有该模块，
 	/// 参数/界面参数读写经平台命令回服务端（1016 / 1060 / 3027）。

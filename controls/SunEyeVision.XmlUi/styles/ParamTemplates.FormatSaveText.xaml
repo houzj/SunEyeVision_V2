@@ -35,6 +35,17 @@
     </Grid>
   </DataTemplate>
 
+  <DataTemplate x:Key="FormatPortItem">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="90" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding NameA}" />
+      <ContentControl Grid.Column="1" Height="26" Margin="0,0,6,0" ContentTemplate="{StaticResource ButtonSelecter_sub}" Content="{Binding FilterSelecter}" />
+    </Grid>
+  </DataTemplate>
+
   <DataTemplate x:Key="FormatConfig">
     <StackPanel>
       <Grid Margin="5,4,0,0">
@@ -63,6 +74,8 @@
           </i:Interaction.Triggers>
         </TextBox>
       </Grid>
+      <TextBlock Margin="5,8,0,2" Text="输入端口订阅（规则里引用 varN 后在此选择数据源）" />
+      <ItemsControl ItemsSource="{Binding InputPorts}" ItemTemplate="{StaticResource FormatPortItem}" />
       <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding FormatRows}" ItemTemplate="{StaticResource FormatRowItem}" />
       <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding AddRowCommand}" />
     </StackPanel>

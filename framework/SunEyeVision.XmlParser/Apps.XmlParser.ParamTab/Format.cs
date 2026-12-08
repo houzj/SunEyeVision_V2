@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -43,6 +44,8 @@ public class Format : NameValueItem
 	private string _arrayDelimiter = "()";
 
 	private ObservableCollection<FormatRowItem> _formatRows;
+
+	private ObservableCollection<FormatPortItem> _inputPorts;
 
 	private DelegateCommand _addRowCommand;
 
@@ -108,6 +111,27 @@ public class Format : NameValueItem
 	}
 
 	public ICommand AddRowCommand => _addRowCommand ?? (_addRowCommand = new DelegateCommand(AddRow));
+
+	/// <summary>varN 输入端口及其订阅源选择（原厂 Format 订阅下拉）。</summary>
+	public ObservableCollection<FormatPortItem> InputPorts
+	{
+		get
+		{
+			if (_inputPorts == null)
+			{
+				_inputPorts = new ObservableCollection<FormatPortItem>();
+			}
+			return _inputPorts;
+		}
+		set
+		{
+			if (_inputPorts != value)
+			{
+				_inputPorts = value;
+				OnPropertyChanged("InputPorts");
+			}
+		}
+	}
 
 	public override void InniterBusiness()
 	{
@@ -188,6 +212,34 @@ public class Format : NameValueItem
 			}
 			module.Inputs[name]?.RemoveSelf();
 			_createdInputs.Remove(name);
+		}
+		RefreshInputPorts(module, wanted);
+	}
+
+	/// <summary>
+	/// 把 varN 端口同步成可订阅行（原厂订阅下拉入口）：行选择器写回端口 RelateIO，
+	/// 使「插入订阅」不再必须到画布端口上完成。
+	/// </summary>
+	private void RefreshInputPorts(SevModule module, Dictionary<string, string> wanted)
+	{
+		foreach (FormatPortItem stale in InputPorts.Where(p => !wanted.ContainsKey(p.NameA)).ToList())
+		{
+			InputPorts.Remove(stale);
+		}
+		foreach (string name in wanted.Keys)
+		{
+			if (InputPorts.Any(p => p.NameA == name))
+			{
+				continue;
+			}
+			SevIO port = module.Inputs[name];
+			if (port == null)
+			{
+				continue;
+			}
+			FormatPortItem item = new FormatPortItem { IoDataSource = port };
+			item.SetParentNode(this);
+			InputPorts.Add(item);
 		}
 	}
 
@@ -333,6 +385,12 @@ public class Format : NameValueItem
 			row.SetParentNode(this);
 			row.Formula = JoinTokens(rowData.Formats);
 			FormatRows.Add(row);
+		}
+		// 打开参数页时同步 varN 订阅行（原厂订阅下拉随参数页初始化出现）。
+		SevModule module = GetSevModule();
+		if (module != null)
+		{
+			SyncInputs(module, data);
 		}
 	}
 

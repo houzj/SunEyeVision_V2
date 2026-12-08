@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+  
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>DataFilterModule</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>DataFilterModule</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+	
+	<Category Name="Input">
+      <Items>
+	  </Items>
+    </Category>
+	
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true" IsArray="false"></Filter>
+		<Filter Name="DataNum" ValueType="int" IsForce="true" IsArray="false"></Filter>
+      </Items>
+    </Category>	  
+	
+    <Category Name="TransmitInfo" />
+	
+  </Categorys>
+</ParamRoot>

@@ -4170,4 +4170,90 @@
       <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding BridgeObjA.AddCommand}" />
     </StackPanel>
   </DataTemplate>
+  <!-- 数据筛选（原厂 DataFilterModuleControl）：数据输入页 + 筛选设置页 -->
+  <DataTemplate x:Key="DataFilterInputItem">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="110" />
+        <ColumnDefinition Width="80" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBox Grid.Column="0" Height="26" Margin="0,0,6,0" Text="{Binding NameA, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="LostFocus">
+            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </TextBox>
+      <ComboBox Grid.Column="1" Height="26" Margin="0,0,6,0" ItemsSource="{Binding SelectValueBasicTypes}" SelectedItem="{Binding ValueTypeA, Mode=TwoWay}" />
+      <ContentControl Grid.Column="2" Height="26" Margin="0,0,6,0" ContentTemplate="{StaticResource ButtonSelecter_sub}" Content="{Binding FilterSelecter}" />
+      <Button Grid.Column="3" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
+    </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="DataFilterParam">
+    <StackPanel>
+      <ItemsControl ItemsSource="{Binding ItemsA}" ItemTemplate="{StaticResource DataFilterInputItem}" />
+      <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding AddCommand}" />
+    </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="DataFilterGroupItem">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="120" />
+        <ColumnDefinition Width="60" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBox Grid.Column="0" Height="26" Margin="0,0,6,0" Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="LostFocus">
+            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </TextBox>
+      <TextBox Grid.Column="1" Height="26" Margin="0,0,6,0" Text="{Binding GroupId, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="LostFocus">
+            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </TextBox>
+      <Button Grid.Column="3" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
+    </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="DataFilterConditionItem">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="180" />
+        <ColumnDefinition Width="70" />
+        <ColumnDefinition Width="70" />
+        <ColumnDefinition Width="70" />
+        <ColumnDefinition Width="50" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBox Grid.Column="0" Height="26" Margin="0,0,6,0" Text="{Binding Content, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="LostFocus">
+            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </TextBox>
+      <ComboBox Grid.Column="1" Height="26" Margin="0,0,6,0" ItemsSource="{Binding SelectValueBasicTypes}" SelectedItem="{Binding ValueType, Mode=TwoWay}" />
+      <TextBox Grid.Column="2" Height="26" Margin="0,0,6,0" Text="{Binding Low, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+      <TextBox Grid.Column="3" Height="26" Margin="0,0,6,0" Text="{Binding High, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+      <TextBox Grid.Column="4" Height="26" Margin="0,0,6,0" Text="{Binding GroupId, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+      <Button Grid.Column="5" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
+    </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="DataFilterConfig">
+    <StackPanel>
+      <TextBlock Margin="5,4,0,2" Text="条件组（组间为“或”）" />
+      <ItemsControl ItemsSource="{Binding Groups}" ItemTemplate="{StaticResource DataFilterGroupItem}" />
+      <Button Margin="30,4,0,6" HorizontalAlignment="Left" Width="80" Content="添加组" Command="{Binding AddGroupCommand}" />
+      <TextBlock Margin="5,4,0,2" Text="判断条件（组内为“且”，内容=订阅参数，区间闭区间）" />
+      <ItemsControl ItemsSource="{Binding Conditions}" ItemTemplate="{StaticResource DataFilterConditionItem}" />
+      <Button Margin="30,4,0,2" HorizontalAlignment="Left" Width="80" Content="添加条件" Command="{Binding AddConditionCommand}" />
+    </StackPanel>
+  </DataTemplate>
 </ResourceDictionary>

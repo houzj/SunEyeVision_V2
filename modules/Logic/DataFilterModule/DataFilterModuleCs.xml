@@ -1,0 +1,162 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>DataFilterModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:DataFilterModuleCs.DataFilterModuleTool">
+            \addtogroup 数据筛选
+            @{
+            <summary>
+            @~chinese 数据筛选工具 @~english Data Filter Tool
+            </summary>
+        </member>
+        <member name="M:DataFilterModuleCs.DataFilterModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:DataFilterModuleCs.DataFilterModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:DataFilterModuleCs.DataFilterModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:DataFilterModuleCs.DataFilterModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+            <remarks><b>备注</b></remarks>
+            <remarks> 禁止使用参数基类方法 </remarks>
+        </member>
+        <member name="M:DataFilterModuleCs.DataFilterModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="P:DataFilterModuleCs.DataFilterModuleTool.BettweenSubData">
+            @cond
+        </member>
+        <member name="T:DataFilterModuleCs.DataFilterParam">
+            \addtogroup 数据筛选
+            @{
+            <summary>
+            @~chinese 数据筛选参数 @~english Data Filter Param
+            </summary>
+        </member>
+        <member name="M:DataFilterModuleCs.DataFilterParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:DataFilterModuleCs.DataFilterResult">
+            \addtogroup 数据筛选
+            @{
+            <summary>
+            @~chinese 数据筛选结果 @~english Data Filter Result
+            </summary>
+        </member>
+        <member name="M:DataFilterModuleCs.DataFilterResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="M:DataFilterModuleCs.DataFilterResult.#ctor(System.UInt32,VM.Core.VmModule)">
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:DataFilterModuleCs.DataFilterResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:DataFilterModuleCs.DataFilterResult.DataNum">
+            <summary>
+            @~chinese 数据个数 @~english Data Num
+            </summary>
+        </member>
+        <member name="F:DataFilterModuleCs.DataFilterResult.dynamicOutput">
+            @cond
+        </member>
+        <member name="F:DataFilterModuleCs.DataFilterResult.m_nModuleId">
+            <summary>
+            模块ID
+            </summary>
+        </member>
+        <member name="M:DataFilterModuleCs.DataFilterResult.GetOutputInt(System.String)">
+            @endcond
+            <summary>
+            获取整型输出
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataFilterModuleCs.DataFilterResult.GetOutputFloat(System.String)">
+            <summary>
+            获取浮点型输出
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataFilterModuleCs.DataFilterResult.GetOutputPointArray(System.String)">
+            <summary>
+            获取点输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataFilterModuleCs.DataFilterResult.GetOutputLineArray(System.String)">
+            <summary>
+            获取直线输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataFilterModuleCs.DataFilterResult.GetOutputBoxArray(System.String)">
+            <summary>
+            获取带角度矩形输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataFilterModuleCs.DataFilterResult.GetOutputRectArray(System.String)">
+            <summary>
+            获取无角度矩形(浮点型)输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataFilterModuleCs.DataFilterResult.GetOutputFixtureArray(System.String)">
+            <summary>
+            获取位置修正输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataFilterModuleCs.DataFilterResult.GetOutputAnnulusArray(System.String)">
+            <summary>
+            获取圆环输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataFilterModuleCs.DataFilterResult.GetOutputPolygonArray(System.String)">
+            <summary>
+            获取多边形输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataFilterModuleCs.DataFilterResult.GetOutputEllipseArray(System.String)">
+            <summary>
+            获取椭圆输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+    </members>
+</doc>

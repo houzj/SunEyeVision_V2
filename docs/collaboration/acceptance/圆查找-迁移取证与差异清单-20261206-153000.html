@@ -659,5 +659,21 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <tr><td>回归测试</td><td>新增 <code>tests/SunEyeVision.Tool.GlobalVariableModule.Tests</code>（挂入 <code>SunEyeVision.slnx</code>，工具工程加 <code>InternalsVisibleTo</code>）</td><td>5 项：字符串标量/数组尾部解析、截断尾部按参数错误返回、int/float、byte</td></tr>
 </table>
 <p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；新增 <code>GlobalVariableModule.Tests</code> 5/5、<code>ShellModule.Tests</code> 59/59、<code>PyShellModule.Tests</code> 74/74 通过。</p>
-<p><b>未验证</b>：实机保存/修改变量（界面不再断连、服务端不再崩溃、值往返一致）；组合变量子值（VAR_VALUE + 子值结构）在服务端的语义仍是“按个数拷字节”，本次只保证不再解引用指针，子值解析未实现。</p></body>
+<p><b>未验证</b>：实机保存/修改变量（界面不再断连、服务端不再崩溃、值往返一致）；组合变量子值（VAR_VALUE + 子值结构）在服务端的语义仍是“按个数拷字节”，本次只保证不再解引用指针，子值解析未实现。</p><h2>45 接收事件规则匹配补齐单元验证（2026-12-09）</h2>
+<p>背景：<code>SevRecvEventProcessor</code> 已按原厂 <code>CRecvEventMgr</code> 口径实现，但一直没有测试，任务卡仍标「待实现」。本轮补测试并把能力边界写清。</p>
+<table>
+<tr><th>项</th><th>证据（<code>SevRecvEventProcessor</code> 头注释与实现）</th><th>结论</th></tr>
+<tr><td>文本规则</td><td><code>FUN_18002b200@0x18002b200</code>：末尾不是分隔符时先补一个再切分；解析模式只取值、组装模式逐条比较且全部命中才通过</td><td>已实现</td></tr>
+<tr><td>字节规则</td><td><code>CRecvEventMgr::HandleInputByBytes@0x18002bda0</code>：起止下标 + 字节序 + 比较；与=全部命中、或=任一命中；越界规则不参与匹配</td><td>已实现</td></tr>
+<tr><td>输出</td><td><code>FUN_18002c260</code>（解析模式直出）/ <code>FUN_18002c3a0</code>（组装模式按数据源取值：常量 / 引用输入）</td><td>已实现</td></tr>
+<tr><td>沿比较</td><td><code>RuleDataInt/Float</code> 槽 4/5/6（<code>FUN_18002cee0/18002cf30/18002cf80</code>）；首次采样只记历史</td><td>整型/浮点已实现，字符串/字节显式拒绝</td></tr>
+<tr><td>脚本型事件</td><td><code>FUN_18002f260</code> 调内嵌 Python <code>handleMessage</code></td><td>显式拒绝（未迁移）</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>测试工程</td><td><code>tests/SunEyeVision.GateWay.RecvEvent.Tests</code>（新增，挂入 <code>SunEyeVision.slnx</code>）</td><td>网关服务端工程加 <code>InternalsVisibleTo</code></td></tr>
+<tr><td>用例</td><td><code>SevRecvEventProcessorTests</code>（8 项）</td><td>文本解析模式取值（int/float/string）、文本组装模式按输出规则引用输入、比较不通过、字段数不足、字节「与」全命中、字节「或」任一命中、脚本型拒绝、比较长度不一致拒绝</td></tr>
+</table>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（39 个既有警告）；<code>RecvEvent.Tests</code> 8/8 通过。</p>
+<p><b>未做</b>：脚本型接收事件（内嵌 Python）与字符串/字节字段的上穿/下穿/变化比较仍显式拒绝；回调上报（<code>ReportRecvEventResult</code>）与回发设备的整链未做单元验证，需实机或在网关运行时层补桩。</p></body>
 </html>

@@ -186,6 +186,7 @@
     <Project Path="gateway/SunEyeVision.GateWay.Data/SunEyeVision.GateWay.Data.csproj" />
     <Project Path="gateway/SunEyeVision.GateWay.CommonLib/SunEyeVision.GateWay.CommonLib.csproj" />
     <Project Path="gateway/SunEyeVision.GateWay.Server/SunEyeVision.GateWay.Server.csproj" />
+    <Project Path="tests/SunEyeVision.GateWay.RecvEvent.Tests/SunEyeVision.GateWay.RecvEvent.Tests.csproj" />
     <Project Path="gateway/SunEyeVision.CostomDialog/SunEyeVision.CostomDialog.csproj" />
     <Project Path="gateway/SunEyeVision.GateWay.Control/SunEyeVision.GateWay.Control.csproj" />
     <Project Path="gateway/SunEyeVision.GateWay.Xml/SunEyeVision.GateWay.Xml.csproj" />

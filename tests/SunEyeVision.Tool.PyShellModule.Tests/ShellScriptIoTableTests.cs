@@ -54,6 +54,7 @@ public class ShellScriptIoTableTests
 	[InlineData("in0:ROIBOX:")]
 	[InlineData("in0:ANNULUS:")]
 	[InlineData("in0:POLYGON:")]
+	[InlineData("in0:ROIPOLYGON:")]
 	[InlineData("in0:POINT:")]
 	[InlineData("in0:LINE:")]
 	[InlineData("in0:FIXTURE:")]

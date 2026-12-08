@@ -471,8 +471,8 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		}
 		SyncPorts(module, InputVars, module.Inputs, _createdInputPorts, isInput: true);
 		SyncPorts(module, OutputVars, module.Outputs, _createdOutputPorts, isInput: false);
-		WriteBinaryParam(module, InputParamKey, Serialize(InputVars));
-		WriteBinaryParam(module, OutputParamKey, Serialize(OutputVars));
+		WriteBinaryParam(module, InputParamKey, Serialize(module.Inputs, InputVars));
+		WriteBinaryParam(module, OutputParamKey, Serialize(module.Outputs, OutputVars));
 		((IUserBytesData)module.Params)[ScriptContentKey] = Encoding.UTF8.GetBytes(ShellContentA ?? string.Empty);
 		module.Params[ScriptRefrenceKey] = BuildRefrenceParam();
 		UpdateDisplayIndex();
@@ -814,8 +814,13 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		}
 	}
 
-	/// <summary>变量行 → 参数文本（行格式与执行侧一致）。</summary>
-	private static string Serialize(IEnumerable<ShellScriptVarItem> rows)
+	/// <summary>
+	/// 变量行 → 参数文本（行格式与执行侧一致）。
+	/// 叶子列取端口 <c>GetAllLeafIO()</c> 的名字，与原厂 ButtonSelecter_PyShell.SetIOParams
+	/// （<c>string.Join("\r", inoutIo.GetAllLeafIO().Select(p =&gt; p.Name))</c>）逐字对应：
+	/// 组合类型（IMAGE / ROIPOLYGON / ROIBOX 等）靠这一列把字段顺序传给脚本侧。
+	/// </summary>
+	private static string Serialize(SevIOCollection ports, IEnumerable<ShellScriptVarItem> rows)
 	{
 		StringBuilder builder = new StringBuilder();
 		foreach (ShellScriptVarItem row in rows)
@@ -827,7 +832,13 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 			builder.Append(row.NameA);
 			builder.Append(':');
 			builder.Append(row.ValueTypeA);
-			builder.Append(":\n");
+			builder.Append(':');
+			SevIO port = ports[row.NameA];
+			if (port != null)
+			{
+				builder.Append(string.Join("\r", port.GetAllLeafIO().Select(leaf => leaf.Name)));
+			}
+			builder.Append('\n');
 		}
 		return builder.ToString();
 	}
@@ -869,7 +880,14 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		return zero >= 0 ? text.Substring(0, zero) : text;
 	}
 
-	/// <summary>按变量行同步动态端口：新增建端口、改类型改端口类型、删行移除端口。</summary>
+	/// <summary>
+	/// 按变量行同步动态端口：新增建端口、改类型改端口类型、删行移除端口。
+	///
+	/// 组合类型（IMAGE / ROIPOLYGON / ROIBOX / POINT 等）必须按 <c>Module(sp)/x64/Combination.xml</c>
+	/// 的样式递归建子端口，否则 <c>GetAllLeafIO()</c> 只返回端口自身，参数行叶子列和执行侧字段桥都取不到字段。
+	/// 原厂走 <c>DynamicIOContainer.AddIoByType</c>→<c>AddIOFromCombination</c> 同一套组合定义，
+	/// 叶子端口（int/float/string/byte/double/pointset）不建子端口。
+	/// </summary>
 	private void SyncPorts(SevModule module, ObservableCollection<ShellScriptVarItem> rows, SevIOCollection ports, HashSet<string> created, bool isInput)
 	{
 		HashSet<string> wanted = new HashSet<string>(
@@ -886,19 +904,13 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 			{
 				if (existing.TypeName != row.PortTypeName)
 				{
-					existing.TypeName = row.PortTypeName;
+					RebuildPort(module, existing, row.PortTypeName);
 				}
 				created.Add(row.NameA);
 				continue;
 			}
-			DynamicSevIO io = new DynamicSevIO
-			{
-				Name = row.NameA,
-				Root = module,
-				Parent = module,
-				TypeName = row.PortTypeName,
-				IsResultShow = !isInput
-			};
+			DynamicSevIO io = CreatePort(module, null, row.NameA, row.PortTypeName);
+			io.IsResultShow = !isInput;
 			ports.Add(io);
 			created.Add(row.NameA);
 		}
@@ -907,6 +919,85 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 			ports[name]?.RemoveSelf();
 			created.Remove(name);
 		}
+	}
+
+	/// <summary>建一个动态端口；组合类型按其样式定义递归建子端口。</summary>
+	private static DynamicSevIO CreatePort(SevModule module, DynamicSevIO parent, string name, string typeName)
+	{
+		DynamicSevIO io = new DynamicSevIO
+		{
+			Root = module,
+			Parent = parent ?? (object)module,
+			Name = name,
+			TypeName = typeName
+		};
+		Combination combination = FindCombination(typeName);
+		if (combination != null)
+		{
+			AppendChildren(module, io, combination);
+		}
+		return io;
+	}
+
+	/// <summary>改类型：先移除旧子端口再重建，避免旧组合叶子残留。</summary>
+	private static void RebuildPort(SevModule module, SevIO port, string typeName)
+	{
+		foreach (SevIO child in port.Childs.ToList())
+		{
+			child.RemoveSelf();
+		}
+		port.TypeName = typeName;
+		Combination combination = FindCombination(typeName);
+		if (combination != null && port is DynamicSevIO dynamicPort)
+		{
+			AppendChildren(module, dynamicPort, combination);
+		}
+	}
+
+	private static void AppendChildren(SevModule module, DynamicSevIO parent, Combination combination)
+	{
+		if (combination.Filters == null)
+		{
+			return;
+		}
+		foreach (object node in combination.Filters)
+		{
+			if (node is Combination nested)
+			{
+				DynamicSevIO child = CreatePort(module, parent, nested.Name, nested.Style);
+				parent.Childs.Add(child);
+				continue;
+			}
+			if (node is Filter filter)
+			{
+				DynamicSevIO leaf = CreatePort(module, parent, filter.Name, filter.ValueTypeA);
+				parent.Childs.Add(leaf);
+			}
+		}
+	}
+
+	/// <summary>按样式取组合定义；叶子类型（int/float/string/byte/double/pointset）不查组合。</summary>
+	private static Combination FindCombination(string typeName)
+	{
+		if (string.IsNullOrEmpty(typeName) || IsLeafValueType(typeName))
+		{
+			return null;
+		}
+		if (!Enum.TryParse<CombinationIOTypeEnum>(typeName, out _)
+			&& !Enum.TryParse<CombinationIOTypeEnumEx>(typeName, out _))
+		{
+			return null;
+		}
+		CombinRoot root = CombinRoot.GetInstance();
+		return root.Items?.OfType<Combination>().FirstOrDefault(item => item.Style == typeName);
+	}
+
+	private static bool IsLeafValueType(string typeName)
+	{
+		string token = string.Equals(typeName, "pointset", StringComparison.OrdinalIgnoreCase)
+			? "pointset"
+			: typeName.ToUpperInvariant();
+		return Enum.TryParse<LeafIOTypeEnum>(token, out _);
 	}
 
 	private void UpdateDisplayIndex()

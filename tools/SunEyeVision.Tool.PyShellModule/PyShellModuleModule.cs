@@ -25,6 +25,12 @@ public class PyShellModuleModule : SevModule
 {
 	private const string LogicalCategory = "Python 脚本";
 
+	/// <summary>
+	/// 点集输出缓冲：原厂 SetPointSetValue 把 PointSet.buffer 交给 chunk 承载，chunk 的 GetData
+	/// 直接读指针，因此指针要活到结果上报完成；这里保留到下一轮执行开始时释放（与工具侧点集输出同构）。
+	/// </summary>
+	private readonly List<IntPtr> _pointSetBuffers = new List<IntPtr>();
+
 	public PyShellModuleModule(object param)
 		: base(param, "PyShellModule")
 	{
@@ -32,6 +38,7 @@ public class PyShellModuleModule : SevModule
 
 	public override void ExecuteModule()
 	{
+		ReleasePointSetBuffers();
 		List<ShellScriptIoRow> inputs = ShellScriptIoTable.Parse(ReadBinaryParamOrNull(ShellScriptIoTable.InputParamKey));
 		List<ShellScriptIoRow> outputs = ShellScriptIoTable.Parse(ReadBinaryParamOrNull(ShellScriptIoTable.OutputParamKey));
 		outputs.RemoveAll(row => ShellScriptIoTable.IsReservedOutput(row.Name));
@@ -163,6 +170,10 @@ public class PyShellModuleModule : SevModule
 		{
 			return ScriptCompositeTypes.ReadImage(Inputs[name], ExecuteCount);
 		}
+		if (string.Equals(row.ValueType, "pointset", StringComparison.Ordinal))
+		{
+			return ScriptCompositeTypes.ReadPointSet(Inputs[name], ExecuteCount);
+		}
 		if (ScriptCompositeTypes.IsSupported(row.ValueType))
 		{
 			return ScriptCompositeTypes.Read(Inputs[name], row.ValueType, ExecuteCount);
@@ -179,7 +190,13 @@ public class PyShellModuleModule : SevModule
 		}
 		if (string.Equals(row.ValueType, "IMAGE", StringComparison.Ordinal))
 		{
-			throw new NotSupportedException($"脚本暂不支持输出图像变量：{name}（原厂 SetImageDataValue 的造图口径未取证）");
+			ScriptCompositeTypes.WriteImage(Outputs[name], fields, PublishOutputValue);
+			return;
+		}
+		if (string.Equals(row.ValueType, "pointset", StringComparison.Ordinal))
+		{
+			_pointSetBuffers.Add(ScriptCompositeTypes.WritePointSet(Outputs[name], fields, PublishOutputValue));
+			return;
 		}
 		if (ScriptCompositeTypes.IsSupported(row.ValueType))
 		{
@@ -187,6 +204,19 @@ public class PyShellModuleModule : SevModule
 			return;
 		}
 		throw new NotSupportedException($"脚本组合类型变量尚未接通：{name}（类型 {row.ValueType}）");
+	}
+
+	/// <summary>释放上一轮点集输出缓冲（chunk 指针的生命周期到此结束）。</summary>
+	private void ReleasePointSetBuffers()
+	{
+		foreach (IntPtr pointer in _pointSetBuffers)
+		{
+			if (pointer != IntPtr.Zero)
+			{
+				System.Runtime.InteropServices.Marshal.FreeHGlobal(pointer);
+			}
+		}
+		_pointSetBuffers.Clear();
 	}
 
 	private static ShellScriptIoRow FindRow(List<ShellScriptIoRow> rows, string name)

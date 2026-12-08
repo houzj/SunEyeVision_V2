@@ -57,11 +57,20 @@ public class ScriptCompositeTypesTests
 	}
 
 	[Theory]
-	[InlineData("POLYGON")]
-	[InlineData("ROIPOLYGON")]
-	[InlineData("pointset")]
+	[InlineData("POLYGON", "pointnumber,pointx,pointy")]
+	[InlineData("ROIPOLYGON", "pointnumber,pointx,pointy")]
+	[InlineData("pointset", "buffer,dataLen")]
+	public void GetLeafNames_PolygonAndPointSet_MatchOriginalFieldTable(string valueType, string expected)
+	{
+		// 原厂 组合数据类型字段定义.py:67-70（PointSet=buffer/dataLen）、90-94（RoiPolygon=point_num/point_x/point_y）；
+		// 叶子名与 libShTool.pyd 全局变量口径一致（%pointnumber / %pointx% / %pointy%）。
+		Assert.Equal(expected, string.Join(",", ScriptCompositeTypes.GetLeafNames(valueType)));
+	}
+
+	[Theory]
 	[InlineData("int")]
-	public void IsSupported_ReturnsFalse_ForNotYetBridgedTypes(string valueType)
+	[InlineData("float")]
+	public void IsSupported_ReturnsFalse_ForScalarTypes(string valueType)
 	{
 		Assert.False(ScriptCompositeTypes.IsSupported(valueType));
 		Assert.Empty(ScriptCompositeTypes.GetLeafNames(valueType));
@@ -77,6 +86,9 @@ public class ScriptCompositeTypesTests
 	[InlineData("RECT")]
 	[InlineData("ELLIPSE")]
 	[InlineData("FIXTURE")]
+	[InlineData("POLYGON")]
+	[InlineData("ROIPOLYGON")]
+	[InlineData("pointset")]
 	public void IsSupported_ReturnsTrue_ForBridgedTypes(string valueType)
 	{
 		Assert.True(ScriptCompositeTypes.IsSupported(valueType));

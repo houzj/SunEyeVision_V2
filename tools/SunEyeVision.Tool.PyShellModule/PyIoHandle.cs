@@ -192,6 +192,12 @@ internal static class PyValue
 		{
 			return null;
 		}
+		// 图像/点集的像素缓冲是 Python bytes（原厂 ImageData.buffer / PointSet.buffer），先于序列判断。
+		string pythonType = member.GetPythonType().Name;
+		if (pythonType == "bytes" || pythonType == "bytearray")
+		{
+			return member.As<byte[]>();
+		}
 		if (PyString.IsStringType(member))
 		{
 			return member.As<string>();
@@ -204,7 +210,19 @@ internal static class PyValue
 		{
 			return member.As<long>();
 		}
-		throw new NotSupportedException("脚本组合类型字段 " + field + " 的值类型暂不支持：" + member.GetPythonType().ToString());
+		// 多边形顶点数组（point_x / point_y）与数组型叶子：按元素逐项转换。
+		if (PySequence.IsSequenceType(member))
+		{
+			int length = (int)member.Length();
+			object[] items = new object[length];
+			for (int i = 0; i < length; i++)
+			{
+				using PyObject item = member.GetItem(i);
+				items[i] = FromPython(item, field);
+			}
+			return items;
+		}
+		throw new NotSupportedException("脚本组合类型字段 " + field + " 的值类型暂不支持：" + pythonType);
 	}
 }
 

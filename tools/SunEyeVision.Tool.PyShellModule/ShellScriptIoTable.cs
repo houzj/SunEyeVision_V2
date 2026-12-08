@@ -44,11 +44,14 @@ internal static class ShellScriptIoTable
 	/// <summary>框架级输出端口，不属于用户自定义脚本变量（原厂 CustomVisible=false）。</summary>
 	private static readonly string[] ReservedOutputNames = new string[3] { "ModuRunTime", "ModuStatus", "ResultShow" };
 
-	/// <summary>原厂 Python 脚本变量类型白名单（PyShell 的 ShellDynamicIO.IoSelectValueTypes）。</summary>
-	private static readonly string[] SupportedTypes = new string[14]
+	/// <summary>
+	/// 原厂 Python 脚本变量类型白名单（PyShell 的 ShellDynamicIO.IoSelectValueTypes，
+	/// 另加原厂参数行实际落库的端口类型名 ROIPOLYGON：ioHelper.py 的 dict_type 同时含 POLYGON 与 ROIPOLYGON）。
+	/// </summary>
+	private static readonly string[] SupportedTypes = new string[15]
 	{
 		"int", "float", "string", "byte", "IMAGE", "ROIBOX", "ANNULUS", "POLYGON", "POINT", "LINE",
-		"FIXTURE", "RECT", "ELLIPSE", "pointset"
+		"FIXTURE", "RECT", "ELLIPSE", "pointset", "ROIPOLYGON"
 	};
 
 	internal static bool IsSupportedType(string valueType)

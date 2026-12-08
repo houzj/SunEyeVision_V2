@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
 using SunEyeVision.GateWay.CommonLib;
@@ -22,14 +23,82 @@ internal abstract class SevGatewayDeviceDriver
 
 	private static readonly SevGatewayDeviceDriver ModbusDriver = new SevModbusDeviceDriver();
 
-	/// <summary>按设备类型选驱动。</summary>
+	private static readonly SevGatewayDeviceDriver S7Driver = new SevS7DeviceDriver();
+
+	private static readonly SevGatewayDeviceDriver OmronDriver = new SevOmronDeviceDriver();
+
+	private static readonly SevGatewayDeviceDriver MitsuDriver = new SevMitsuDeviceDriver();
+
+	private static readonly SevGatewayDeviceDriver KeyenceDriver = new SevKeyenceDeviceDriver();
+
+	private static readonly SevGatewayDeviceDriver LightIoDriver = new SevLightIoDeviceDriver();
+
+	/// <summary>
+	/// 灯控 / IO 设备名（厂家私有协议）。帧定义是否具备由 <see cref="SevLightIoDeviceDriver"/> 自行判定，
+	/// 缺帧字段时显式拒绝，不在此处拦截。
+	/// </summary>
+	private static readonly HashSet<string> LightIoDeviceNames = new HashSet<string>(StringComparer.Ordinal)
+	{
+		"GENERNAL_LIGHT",
+		"GPIO",
+		"DPS2",
+		"VC2000",
+		"VC3000(Light)",
+		"VC3000(IO)",
+		"VC3000H",
+		"VC4000",
+		"VC5000",
+		"VB2200",
+		"VB2230",
+		"VT2000",
+		"VT3000",
+		"MV-AP1024-2T",
+		"MV-LECML-PROTO",
+		"MV-LEVD-125-4-SY",
+		"MV-LEVD-200-6-SY"
+	};
+
+	/// <summary>
+	/// 按设备选驱动。分派依据是设备名（<c>DeviceItemInfo.xml</c> 的模块名），
+	/// 因为 <c>MODULE_DEVICE_TYPE</c> 只有 PLC/EIP/灯控等粗粒度值，无法区分具体协议；
+	/// Modbus 仍同时接受 <c>DEVICE_TYPE_MODBUS</c>，保持既有行为。
+	/// </summary>
 	internal static SevGatewayDeviceDriver Create(SevGatewayModuleEntry entry)
 	{
-		if (entry != null && entry.DeviceType == GatewaySdkDefine.MODULE_DEVICE_TYPE.DEVICE_TYPE_MODBUS)
+		if (entry == null)
+		{
+			return PipeDriver;
+		}
+		string name = entry.Name ?? string.Empty;
+		if (entry.DeviceType == GatewaySdkDefine.MODULE_DEVICE_TYPE.DEVICE_TYPE_MODBUS || name == "ModbusModule")
 		{
 			return ModbusDriver;
 		}
-		return PipeDriver;
+		switch (name)
+		{
+			case "SiemensS7S1200Module":
+			case "SiemensS200SmartModule":
+				return S7Driver;
+
+			case "OmronFinsTcpModule":
+			case "OmronFinsUdpModule":
+			case "OmronHostLinkSerialModule":
+			case "OmronCIPModule":
+				return OmronDriver;
+
+			case "MitsuModule":
+			case "MitsuFxModule":
+			case "MewTocolModule":
+			case "PClinkModule":
+				return MitsuDriver;
+
+			case "KeyenceModule":
+			case "InovanceH2UModule":
+				return KeyenceDriver;
+
+			default:
+				return LightIoDeviceNames.Contains(name) ? LightIoDriver : PipeDriver;
+		}
 	}
 
 	/// <summary>

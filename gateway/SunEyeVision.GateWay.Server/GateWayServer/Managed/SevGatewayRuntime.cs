@@ -1613,11 +1613,45 @@ internal sealed class SevGatewayRuntime
 	/// <summary>
 	/// 协议设备（PLC/Modbus/灯控等）：通信方式由设备参数 <c>Communicationmode</c> 决定，
 	/// 不再用固定模块名对应一种传输。原始设备清单见 <c>GateWay/Module/DeviceItemInfo.xml</c>（33 项）。
-	/// 当前只接入 Modbus；其余协议设备在对应批次加入，未加入前保持透传并记日志，不伪造协议应答。
+	/// 已接入协议驱动的设备名列在此处，才能建立传输；未列入的仍按裸通道处理。
 	/// </summary>
 	private static readonly HashSet<string> ProtocolDeviceNames = new HashSet<string>(StringComparer.Ordinal)
 	{
-		"ModbusModule"
+		"ModbusModule",
+		// S7（TPKT/COTP/S7comm）
+		"SiemensS7S1200Module",
+		"SiemensS200SmartModule",
+		// 欧姆龙（FINS TCP/UDP、HostLink 串口、CIP）
+		"OmronFinsTcpModule",
+		"OmronFinsUdpModule",
+		"OmronHostLinkSerialModule",
+		"OmronCIPModule",
+		// 三菱 MC/FX、松下 MewTocol、PLC Link
+		"MitsuModule",
+		"MitsuFxModule",
+		"MewTocolModule",
+		"PClinkModule",
+		// 基恩士、汇川
+		"KeyenceModule",
+		"InovanceH2UModule",
+		// 灯控 / IO（厂家私有协议；帧定义缺证据者由驱动显式拒绝）
+		"GENERNAL_LIGHT",
+		"GPIO",
+		"DPS2",
+		"VC2000",
+		"VC3000(Light)",
+		"VC3000(IO)",
+		"VC3000H",
+		"VC4000",
+		"VC5000",
+		"VB2200",
+		"VB2230",
+		"VT2000",
+		"VT3000",
+		"MV-AP1024-2T",
+		"MV-LECML-PROTO",
+		"MV-LEVD-125-4-SY",
+		"MV-LEVD-200-6-SY"
 	};
 
 	/// <summary>
@@ -1639,7 +1673,24 @@ internal sealed class SevGatewayRuntime
 			return GatewaySdkDefine.MODULE_DEVICE_TYPE.DEVICE_TYPE_SERIAL;
 		case "ModbusModule":
 			return GatewaySdkDefine.MODULE_DEVICE_TYPE.DEVICE_TYPE_MODBUS;
+		// PLC 族：枚举 PLC 是粗粒度值，具体协议由设备名在驱动分派里区分。
+		case "SiemensS7S1200Module":
+		case "SiemensS200SmartModule":
+		case "OmronFinsTcpModule":
+		case "OmronFinsUdpModule":
+		case "OmronHostLinkSerialModule":
+		case "MitsuModule":
+		case "MitsuFxModule":
+		case "MewTocolModule":
+		case "PClinkModule":
+		case "KeyenceModule":
+		case "InovanceH2UModule":
+			return GatewaySdkDefine.MODULE_DEVICE_TYPE.DEVICE_TYPE_PLC;
+		case "OmronCIPModule":
+			return GatewaySdkDefine.MODULE_DEVICE_TYPE.DEVICE_TYPE_EIP;
 		default:
+			// 灯控细分枚举（LIGHT_4C/6C/VB/VC/VT 等 101-112）与设备名的对应关系无逐项证据，
+			// 保持 INVALID，不按名字猜；协议分派走设备名，不受此影响。
 			return GatewaySdkDefine.MODULE_DEVICE_TYPE.DEVICE_TYPE_INVALID;
 		}
 	}

@@ -174,6 +174,8 @@ end;
 function ApplicationRunningState: Integer;
 var
   Locator, Services, Processes: Variant;
+  Index: Integer;
+  ExePath, TargetPath: String;
 begin
   if CheckForMutexes('Global\SunEyeVision.Running') then
   begin
@@ -183,8 +185,21 @@ begin
   try
     Locator := CreateOleObject('WbemScripting.SWbemLocator');
     Services := Locator.ConnectServer('', 'root\CIMV2');
-    Processes := Services.ExecQuery('SELECT ProcessId FROM Win32_Process WHERE Name = ''SunEyeVision.exe''');
-    if Processes.Count > 0 then Result := 1 else Result := 0;
+    { 只拦「本次安装目录里的实例」：按可执行文件路径比对。
+      已退出但句柄未释放的僵尸进程在 WMI 里仍可见且 ExecutablePath 为空，
+      按进程名一刀切会误判，导致无法卸载。 }
+    TargetPath := ExpandConstant('{app}\SunEyeVision.exe');
+    Processes := Services.ExecQuery('SELECT ProcessId, ExecutablePath FROM Win32_Process WHERE Name = ''SunEyeVision.exe''');
+    Result := 0;
+    for Index := 0 to Processes.Count - 1 do
+    begin
+      ExePath := Processes.Item(Index).ExecutablePath;
+      if (ExePath <> '') and (CompareText(ExePath, TargetPath) = 0) then
+      begin
+        Result := 1;
+        Exit;
+      end;
+    end;
   except
     Log('Cannot verify SunEyeVision process state: ' + GetExceptionMessage);
     Result := 2;

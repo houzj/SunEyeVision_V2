@@ -309,7 +309,8 @@ public class L2CMeasureModule : SevModule
 	private void PublishResult(L2CMeasureLine line, L2CMeasureCircle circle, L2CMeasureOutcome outcome, double runTime)
 	{
 		PublishOutputValue(RequireOutput("ModuRunTime"), new object[] { (float)runTime });
-		PublishOutputValue(RequireOutput("ModuStatus"), new object[] { outcome.Status });
+		// 原厂状态 1=通过、0=NG（下文 if (Status == 0) 分支即 NG）；ModuStatus 端口由引擎统一发布。
+		ReportedResultOk = outcome.Status == 1;
 		if (outcome.Status == 0)
 		{
 			return;

@@ -42,7 +42,8 @@ public class IfBranchModuleModule : SevModule
 		string branchMatch = IfBranchRuleLogic.FormatBranchMatch(matched);
 
 		PublishOutputValue(Outputs["BranchMatch"], new object[] { branchMatch });
-		PublishOutputValue(Outputs["ModuStatus"], new object[] { matched.Count > 0 ? 1 : 0 });
+		// 原厂：命中列表非空 ModuStatus=1，否则 0（同分支模块口径）；引擎统一发布该端口。
+		ReportedResultOk = matched.Count > 0;
 		watch.Stop();
 		PublishOutputValue(Outputs["ModuRunTime"], new object[] { (float)watch.Elapsed.TotalMilliseconds });
 	}

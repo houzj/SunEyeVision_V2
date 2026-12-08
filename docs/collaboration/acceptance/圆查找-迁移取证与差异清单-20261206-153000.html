@@ -240,5 +240,21 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <tr><td>轮廓匹配</td><td><code>ContourMatchModule.EvaluateMatchStatuses</code> / <code>IsCountWithinLimit</code> / <code>IsValueWithinLimit</code></td><td>逐条 9 项判定发布 <code>MatchStatus</code>；模块结果 = 个数限值 与 全部条目，写入 <code>ReportedResultOk</code></td></tr>
 </table>
 <p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；回归 <code>ShellModule.Tests</code> 21/21、<code>PyShellModule.Tests</code> 52/52、<code>ImageBinarization.Tests</code> 6/6 通过。</p>
-<p><b>未做</b>：其它有条件 NG 的工具（<code>VerticalLineFind</code>、<code>BranchModule_STD</code>、<code>AndModule</code>、<code>C2CMeasure</code> 等）仍自行写 <code>ModuStatus</code>，会被执行器统一上报覆盖；改用 <code>ReportedResultOk</code> 需逐工具核对状态码口径，已单独建卡，不在本轮混改。</p></body>
+<p><b>未做</b>：其它有条件 NG 的工具（<code>VerticalLineFind</code>、<code>BranchModule_STD</code>、<code>AndModule</code>、<code>C2CMeasure</code> 等）仍自行写 <code>ModuStatus</code>，会被执行器统一上报覆盖；改用 <code>ReportedResultOk</code> 需逐工具核对状态码口径，已单独建卡，不在本轮混改。</p><h2>20 工具自报模块结果状态接入（2026-12-09）</h2>
+<p>问题：工具在 <code>ExecuteModule()</code> 内写 <code>Outputs["ModuStatus"]</code>，随后被 <code>SevExecutionEngine.ReportModuleState</code> 统一覆盖，导致「执行正常但结果 NG」的判定全部失效；同时各工具值域不统一（多数 1=成功，<code>ImageBinarization</code>/<code>ShellModule</code>/<code>PyShellModule</code> 恒发 0）。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>二值化模块值域</td><td><code>IMVSBinaryModu.dll</code>（sha256 <code>c03bcb19ef456206e3abf4d2a8d5279be37c12eb5662e191f0965029cdabeb48</code>）<code>CIMVSImageBinaryModu::ProcessOutput @0x18001f100</code>：<code>FUN_18001dc90(param_3, 1, this + 0x15d90, "ModuStatus", 1)</code> 后 <code>if (*(int *)(this + 0x15d90) == 1)</code> 才发布结果</td><td><b>1 = 成功</b>；本侧恒发 0 属值域错写（此前靠引擎覆盖未暴露），已删除自写</td></tr>
+<tr><td>Python 脚本模块</td><td><code>PyShellModuleCpp.dll</code>（sha256 <code>b2d0b493a232bd9bb612f60edc3c92019fae57cf65bcb1f73cd2561abe661aa2</code>）<code>FUN_180002010 @0x180002010</code> 仅为结果类构造：<code>ReflectManager(..., "int", "ModuStatus")</code> 后把 <code>+0x11c</code> 置 0</td><td>0 是<b>构造默认值</b>，成功路径写入值未证 → 两个脚本模块本轮不改</td></tr>
+</table>
+<p><b>已接入</b>（改设 <code>SevModule.ReportedResultOk</code>，删除自写 <code>ModuStatus</code>，端口由引擎统一发布）：</p>
+<table>
+<tr><th>组</th><th>工具</th><th>判定来源</th></tr>
+<tr><td>逻辑</td><td><code>AndModule</code>（有任一读取成功）、<code>IfModule</code>（条件汇总）、<code>TimeStatisticModule</code>（有效行存在）、<code>StringCompareModule</code>（首个命中且索引非空）、<code>BranchModule_STD</code> / <code>BranchStringCpmL</code> / <code>IfBranchModule</code>（命中列表非空）</td><td>各文件头取证注释 / 手册 13.14.2</td></tr>
+<tr><td>几何</td><td><code>CircleFind</code>、<code>LineFind</code>（<code>GetStatus() != 0</code>）、<code>VerticalLineFind</code>（状态 1 才写结果）</td><td><code>IMVSLineFindModu.dll:0x18001ebe0</code>、<code>MVDLineFindCpp.h</code>、<code>ProcessOutput 0x18000bb00</code></td></tr>
+<tr><td>测量/计算</td><td><code>C2CMeasure</code>（6 组判据全过）、<code>L2CMeasure</code>、<code>L2LMeasure</code>、<code>P2CMeasure</code>、<code>P2LMeasure</code>、<code>P2PMeasure</code>、<code>Fixture</code>、<code>RotateCalculate</code>、<code>HistTool</code>、<code>ParallelCalculate</code>、<code>ColorExtract</code></td><td>各工具 <code>Status/Passed</code> 语义注释与 <code>if (Status != 1)</code> 分支</td></tr>
+<tr><td>图像</td><td><code>ImageBinarization</code>（删除恒发 0）</td><td><code>ProcessOutput @0x18001f100</code></td></tr>
+</table>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误；回归 14 个测试工程共 145 项全部通过（And 28 / If 8 / IfBranch 9 / Branch 10 / BranchString 8 / TimeStatistic 9 / StringCompare 12 / Format 10 / DataSet 8 / DataFilter 8 / DataRecord 9 / DataSort 16 / Trigger 6 / ImageBinarization 6）。</p>
+<p><b>未做</b>：<code>ShellModule</code> / <code>PyShellModule</code> 仍恒发 0，成功值域未证；待补 <code>PyShellModuleCpp</code> 的 Process 写入点后再改。实机 NG 状态条颜色未验证。</p></body>
 </html>

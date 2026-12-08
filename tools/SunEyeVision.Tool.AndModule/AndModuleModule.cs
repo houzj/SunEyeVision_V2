@@ -50,7 +50,9 @@ public class AndModuleModule : SevModule
 
 		PublishOutputValue(Outputs["IAndResult"], new object[] { result });
 		PublishOutputValue(Outputs["StrAndResult"], new object[] { AndLogic.ToText(result) });
-		PublishOutputValue(Outputs["ModuStatus"], new object[] { status });
+		// 原厂 ModuStatus = 有任一读取成功 ? 1 : 0（AndModule.dll FUN_180007890）；交给执行引擎统一发布，
+		// 这里只自报结果状态，避免工具自写被引擎覆盖。
+		ReportedResultOk = status == 1;
 		watch.Stop();
 		PublishOutputValue(Outputs["ModuRunTime"], new object[] { (float)watch.Elapsed.TotalMilliseconds });
 	}

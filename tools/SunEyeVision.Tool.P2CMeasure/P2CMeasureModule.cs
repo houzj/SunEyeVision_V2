@@ -108,7 +108,8 @@ public class P2CMeasureModule : SevModule
 	private void PublishResult(P2CMeasurePoint point, P2CMeasureCircle circle, P2CMeasureOutcome outcome, double runTime)
 	{
 		PublishOutputValue(RequireOutput("ModuRunTime"), new object[] { (float)runTime });
-		PublishOutputValue(RequireOutput("ModuStatus"), new object[] { outcome.Status });
+		// 原厂状态 1=通过、0=NG；ModuStatus 端口由引擎统一发布，这里只自报结果状态。
+		ReportedResultOk = outcome.Status == 1;
 
 		SevIO measurePoint = RequireOutput("MeasurePoint");
 		PublishOutputValue(measurePoint.Children["InputPointX"], new object[] { (float)point.X });

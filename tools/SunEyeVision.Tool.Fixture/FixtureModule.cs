@@ -116,7 +116,8 @@ public class FixtureModule : SevModule
 	private void PublishResult(FixtureOutcome outcome, double runTime)
 	{
 		PublishOutputValue(RequireOutput("ModuRunTime"), new object[] { (float)runTime });
-		PublishOutputValue(RequireOutput("ModuStatus"), new object[] { outcome.Status });
+		// 原厂状态 1=通过（下文 if (Status != 1) 分支即 NG）；ModuStatus 端口由引擎统一发布。
+		ReportedResultOk = outcome.Status == 1;
 		if (outcome.Status != 1)
 		{
 			return;

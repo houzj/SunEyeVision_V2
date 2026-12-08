@@ -25,7 +25,7 @@ namespace SunEyeVision.Tool.C2CMeasure;
 /// 位置修正输入原厂只在绘制方式（FindProcess）使用，订阅链 `0x18000baa0` 不读取，本工具同样不消费。
 /// 输出顺序照原厂 `0x18000cb00`：ModuStatus → 圆 1 → 圆环 1 → 圆 2 → 圆环 2 →
 /// 交点 1 → 交点 2 → 角度 → 距离 → C2CType；圆环输出固定回填内径 0、起始角 0、角度范围 360。
-/// ModuStatus 由本模块按判据写入（原厂 `0x18000c8f0`），不交给执行引擎覆盖。
+/// ModuStatus 由本模块按判据自报（原厂 `0x18000c8f0` 的 1/0 语义），端口值由执行引擎统一发布。
 /// </summary>
 public class C2CMeasureModule : SevModule
 {
@@ -280,7 +280,8 @@ public class C2CMeasureModule : SevModule
 	private void PublishResult(C2CMeasureCircle circle1, C2CMeasureCircle circle2, C2CMeasureOutcome outcome, double runTime)
 	{
 		PublishOutputValue(RequireOutput("ModuRunTime"), new object[] { (float)runTime });
-		PublishOutputValue(RequireOutput("ModuStatus"), new object[] { outcome.Status });
+		// 原厂 6 组判据全过为 1、任一越界为 0（0x18000c8f0）；ModuStatus 端口由引擎统一发布，这里只自报结果状态。
+		ReportedResultOk = outcome.Status == 1;
 
 		SevIO measureCircle1 = RequireOutput("MeasureCircle1");
 		SevIO circle1Center = measureCircle1.Children["MeasureCircle1CenterPoint"] ?? throw new InvalidOperationException(

@@ -62,7 +62,8 @@ public class P2PMeasureModule : SevModule
 	private void PublishResult(P2PMeasureOutcome outcome, double runTime)
 	{
 		PublishOutputValue(RequireOutput("ModuRunTime"), new object[] { (float)runTime });
-		PublishOutputValue(RequireOutput("ModuStatus"), new object[] { outcome.Status });
+		// 原厂状态 1=通过、0=NG；ModuStatus 端口由引擎统一发布，这里只自报结果状态。
+		ReportedResultOk = outcome.Status == 1;
 
 		SevIO point1Port = RequireOutput("MeasurePoint1");
 		PublishOutputValue(point1Port.Children["InputPoint1X"], new object[] { (float)outcome.Point1X });

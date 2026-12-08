@@ -53,7 +53,8 @@ public class IfModuleModule : SevModule
 		int result = ok ? 1 : 0;
 		PublishOutputValue(Outputs["StrResult"], new object[] { ok ? IfConditionLogic.OkText : IfConditionLogic.NgText });
 		PublishOutputValue(Outputs["NIfResult"], new object[] { result });
-		PublishOutputValue(Outputs["ModuStatus"], new object[] { result });
+		// 手册 13.14.2：ModuStatus 与 NIfResult 同取条件汇总结果（1=OK / 0=NG）；引擎统一发布该端口。
+		ReportedResultOk = result == 1;
 		PublishOutputValue(Outputs["IfItemResult"], new object[] { itemTexts });
 		PublishOutputValue(Outputs["IfItemStatus"], new object[] { itemStatus });
 		watch.Stop();

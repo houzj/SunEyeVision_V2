@@ -320,7 +320,8 @@ public class ColorExtractModule : SevModule
 	private void PublishResult(ColorExtractOutcome outcome, double runTime)
 	{
 		PublishOutputValue(RequireOutput("ModuRunTime"), new object[] { (float)runTime });
-		PublishOutputValue(RequireOutput("ModuStatus"), new object[] { outcome.Passed ? 1 : 0 });
+		// 原厂 1=通过、0=NG；ModuStatus 端口由引擎统一发布，这里只自报结果状态。
+		ReportedResultOk = outcome.Passed;
 		PublishOutputValue(RequireOutput("TotalArea"), new object[] { (float)outcome.TotalArea });
 
 		SevIO imagePort = Outputs["OutputImage"];

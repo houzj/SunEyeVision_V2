@@ -509,8 +509,8 @@ public class CircleFindModule : SevModule
 	{
 		PublishOutputValue(Outputs["ModuRunTime"], new object[] { runTime });
 		// 原厂 ModuStatus 由原生模块按算法结果状态写入（同 LineFind 口径：0=失败、1=通过，
-		// IMVSLineFindModu.dll:0x18001ebe0 的 GetStatus() != 0；圆查找原生模块同类结构）。
-		PublishOutputValue(Outputs["ModuStatus"], new object[] { outcome.Passed ? 1 : 0 });
+		// IMVSLineFindModu.dll:0x18001ebe0 的 GetStatus() != 0；圆查找原生模块同类结构）。引擎统一发布该端口。
+		ReportedResultOk = outcome.Passed;
 
 		SevIO circle = Outputs["OutputCircle"];
 		PublishOutputValue(circle.Children["Radius"], new object[] { outcome.CircleRadius });

@@ -62,7 +62,8 @@ public class TimeStatisticModuleModule : SevModule
 			elapsedList.Add(elapsed);
 		}
 
-		PublishOutputValue(Outputs["ModuStatus"], new object[] { status });
+		// 原厂「有效行存在时 ModuStatus=1」（TimeStatisticModule.dll 0x180012bc0）；引擎统一发布该端口，这里只自报状态。
+		ReportedResultOk = status == 1;
 		if (status == 1)
 		{
 			for (int i = 0; i < rows.Count; i++)

@@ -49,7 +49,8 @@ public class BranchModule_STDModule : SevModule
 			// 按结果端口的原厂默认值发布空路线 + NG，避免沿用上一轮结果。
 			PublishOutputValue(Outputs["BranchMatch"], new object[] { string.Empty });
 			PublishOutputValue(Outputs["outputint"], new object[] { input });
-			PublishOutputValue(Outputs["ModuStatus"], new object[] { 0 });
+			// 原厂此分支命中列表为空 → ModuStatus=0（BranchRouteLogic 取证）；引擎统一发布该端口，这里只自报。
+			ReportedResultOk = false;
 			watch.Stop();
 			PublishOutputValue(Outputs["ModuRunTime"], new object[] { (float)watch.Elapsed.TotalMilliseconds });
 			return;
@@ -65,7 +66,8 @@ public class BranchModule_STDModule : SevModule
 		});
 		// outputint 原厂回写读到的条件输入值（传输标志，手册 13.14.3「模块结果」）。
 		PublishOutputValue(Outputs["outputint"], new object[] { input });
-		PublishOutputValue(Outputs["ModuStatus"], new object[] { matched.Count > 0 ? 1 : 0 });
+		// 原厂：命中列表非空 ModuStatus=1，否则 0（BranchRouteLogic 取证）；引擎统一发布该端口，这里只自报。
+		ReportedResultOk = matched.Count > 0;
 		watch.Stop();
 		PublishOutputValue(Outputs["ModuRunTime"], new object[] { (float)watch.Elapsed.TotalMilliseconds });
 	}

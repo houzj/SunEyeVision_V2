@@ -307,7 +307,8 @@ public class LineFindModule : SevModule
 		// 原厂 ModuStatus 由原生模块按算法结果状态写入：CIMVSLineFindModu::ProcessAlg
 		// 末尾 `*(uint*)local_e8 = (result->GetStatus() != 0)`（IMVSLineFindModu.dll:0x18001ebe0），
 		// 算法接口 GetStatus 文档为「0:查找失败；1:查找成功」（MVDLineFindCpp.h:ILineFindResult::GetStatus）。
-		PublishOutputValue(Outputs["ModuStatus"], new object[] { outcome.Passed ? 1 : 0 });
+		// ModuStatus 端口由引擎统一发布，这里只自报结果状态。
+		ReportedResultOk = outcome.Passed;
 
 		SevIO line = Outputs["OutputLine"];
 		PublishOutputValue(line.Children["LineStartPoint"].Children["LineStartPointX"], new object[] { outcome.StartX });

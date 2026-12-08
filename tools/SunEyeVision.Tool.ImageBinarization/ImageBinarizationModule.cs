@@ -84,7 +84,8 @@ public class ImageBinarizationModule : SevModule
 		PublishFixture();
 
 		watch.Stop();
-		PublishOutputValue(Outputs["ModuStatus"], new object[] { 0 });
+		// 原厂 CIMVSImageBinaryModu::ProcessOutput @0x18001f100 以 this+0x15d90 == 1 才算成功并发布结果；
+		// 本工具不再自写 ModuStatus（此前误写 0），由执行引擎按执行状态统一发布 1/0。
 		PublishOutputValue(Outputs["ModuRunTime"], new object[] { (float)watch.Elapsed.TotalMilliseconds });
 	}
 

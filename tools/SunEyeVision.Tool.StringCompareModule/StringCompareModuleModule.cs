@@ -52,7 +52,8 @@ public class StringCompareModuleModule : SevModule
 
 		PublishOutputValue(Outputs["StringMatch"], new object[] { compared });
 		PublishOutputValue(Outputs["Index"], new object[] { index });
-		PublishOutputValue(Outputs["ModuStatus"], new object[] { status });
+		// 原厂「首个命中且真实索引非空 → ModuStatus=1；未命中 → 0」（StringCompareModule.dll FUN_18000b830）；引擎统一发布。
+		ReportedResultOk = status == 1;
 		watch.Stop();
 		PublishOutputValue(Outputs["ModuRunTime"], new object[] { (float)watch.Elapsed.TotalMilliseconds });
 	}

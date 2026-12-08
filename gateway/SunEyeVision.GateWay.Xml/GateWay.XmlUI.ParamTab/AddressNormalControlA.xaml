@@ -40,6 +40,8 @@
     </Grid>
     <Grid Name="gridView" Row="1" Margin="0,5,0,5">
       <local:AddressGridControlA x:Name="curAddressGridControla" DataContext="{Binding AddressDevice}" />
+      <!-- OPC UA 专用：左侧地址空间浏览树 + 右侧地址/值列表；其它协议仍用上面的列表控件，由后台按设备模块名切换。 -->
+      <local:OpcUaAddressPanel x:Name="opcUaAddressPanel" DataContext="{Binding AddressDevice}" Visibility="Collapsed" />
     </Grid>
     <Grid Row="2">
       <Grid.ColumnDefinitions>

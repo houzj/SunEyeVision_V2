@@ -104,7 +104,10 @@ SetupIconFile={#AppIcon}
 ChangesAssociations=yes
 
 [Files]
-Source: "{#ReleaseDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; 多进程部署：主程序（含双进程服务端 SunEyeVision.Server.exe）装在 {app}；
+; 日志服务必须与主程序目录同级（宿主按 ..\SunEyeVision.LogService 定位伴随进程），装到 {app}\..\SunEyeVision.LogService。
+Source: "{#ReleaseDir}\SunEyeVision\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#ReleaseDir}\SunEyeVision.LogService\*"; DestDir: "{app}\..\SunEyeVision.LogService"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Registry]
 ; 文件关联（仅当前用户 HKCU，无需管理员）：使 .Sev 在资源管理器中显示应用图标，且双击可打开。

@@ -108,8 +108,12 @@ try {
     # ---- 2 隔离就绪 ----
     $buildId = (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + $head.Substring(0, 8)
     $stage = Join-Path $artifacts "staging/$buildId"
-    $app = Join-Path $stage 'app'
-    New-Item -ItemType Directory -Force $app | Out-Null
+    # 载荷根 = 安装目录的父级：主程序在 SunEyeVision\，日志服务在兄弟目录 SunEyeVision.LogService\
+    # （宿主 Program.cs:88 按 BaseDirectory\..\SunEyeVision.LogService 定位伴随进程）。
+    $payloadRoot = Join-Path $stage 'payload'
+    $app = Join-Path $payloadRoot 'SunEyeVision'
+    $logServiceDir = Join-Path $payloadRoot 'SunEyeVision.LogService'
+    New-Item -ItemType Directory -Force $app, $logServiceDir | Out-Null
     Start-Transcript "$stage/pack.log" | Out-Null
 
     Get-Process | Where-Object { $_.Path -like "$buildOutput*" } | Stop-Process -Force -ErrorAction SilentlyContinue
@@ -122,9 +126,26 @@ try {
     Invoke-ReleaseNative dotnet (@('restore', $slnx, '--locked-mode') + $buildArgs)
     Invoke-ReleaseNative dotnet (@('build', $slnx, '-c', 'Release', '--no-restore', '-m:1', '-v:minimal') + $buildArgs)
 
-    # ---- 4 自包含发布载荷 ----
+    # ---- 4 自包含发布载荷（多进程）----
     Invoke-ReleaseNative dotnet (@('publish', $entryProject, '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
         '--no-restore', "-p:PublishDir=$app/", '-p:PublishSingleFile=false') + $buildArgs)
+
+    # 日志服务：与主程序同生共死，宿主按 ..\SunEyeVision.LogService 定位，必须自包含单独发布
+    $logServiceProject = Join-Path $root 'host/SunEyeVision.LogService/SunEyeVision.LogService.csproj'
+    Invoke-ReleaseNative dotnet (@('publish', $logServiceProject, '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
+        '--no-restore', "-p:PublishDir=$logServiceDir/", '-p:PublishSingleFile=false') + $buildArgs)
+    # 日志服务配置（LogConfig.ini）是输出目录里的内容文件，publish 不一定带，从构建输出补齐
+    $logServiceBuild = Join-Path $root 'artifacts/Release/SunEyeVision.LogService'
+    if (Test-Path $logServiceBuild) {
+        foreach ($cfg in Get-ChildItem $logServiceBuild -File -Include '*.ini') {
+            Copy-Item -LiteralPath $cfg.FullName -Destination $logServiceDir -Force
+        }
+    }
+
+    # 双进程服务端与控制台同目录部署（host csproj OutDir 平铺），publish 不含它，从构建输出合并
+    foreach ($serverFile in Get-ChildItem $buildOutput -File | Where-Object { $_.Name -like 'SunEyeVision.Server.*' }) {
+        Copy-Item -LiteralPath $serverFile.FullName -Destination $app -Force
+    }
 
     foreach ($dir in $dataDirs) {
         $from = Join-Path $buildOutput $dir
@@ -138,12 +159,15 @@ try {
     Get-ChildItem $app -Recurse -File | Where-Object { $_.Extension -in '.pdb', '.log' } | Remove-Item -Force
 
     # ---- 5 载荷校验 ----
-    foreach ($required in @($entryExeName, 'SunEyeVision.runtimeconfig.json', 'halcondotnetxl.dll', 'halcon.dll',
-            'ModulePathGenerate.txt', 'Module(sp)', 'Resources', 'Config')) {
+    foreach ($required in @($entryExeName, 'SunEyeVision.Server.exe', 'SunEyeVision.runtimeconfig.json',
+            'halcondotnetxl.dll', 'halcon.dll', 'ModulePathGenerate.txt', 'Module(sp)', 'Resources', 'Config')) {
         if (!(Test-Path -LiteralPath (Join-Path $app $required))) { throw "载荷缺失：$required" }
     }
+    if (!(Test-Path -LiteralPath (Join-Path $logServiceDir 'SunEyeVision.LogService.exe'))) { throw '载荷缺失：SunEyeVision.LogService\SunEyeVision.LogService.exe' }
     $exeVersion = (Get-Item (Join-Path $app $entryExeName)).VersionInfo.FileVersion
     if ($exeVersion -ne $releaseVersion) { throw "载荷文件版本不一致：exe=$exeVersion 期望=$releaseVersion" }
+    $logServiceVersion = (Get-Item (Join-Path $logServiceDir 'SunEyeVision.LogService.exe')).VersionInfo.FileVersion
+    if ($logServiceVersion -ne $releaseVersion) { throw "日志服务版本不一致：$logServiceVersion 期望=$releaseVersion" }
     if (Test-Path -LiteralPath (Join-Path $app 'plugins')) { throw '旧 SDK 插件目录不得进入载荷' }
     foreach ($file in Get-ChildItem $app -Recurse -File) {
         if ($file.Name -match '\.Tests\.(dll|exe)$') { throw "测试程序集混入载荷：$($file.Name)" }
@@ -154,9 +178,9 @@ try {
     $moduleCount = @(Get-ChildItem $moduleRoot -Recurse -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'ToolItemInfo.xml') }).Count
     if ($moduleCount -eq 0) { throw '载荷缺少模块声明（Module(sp) 下没有 ToolItemInfo.xml）' }
 
-    # ---- 6 清单与哈希 ----
-    $entries = @(Get-ChildItem $app -Recurse -File | Sort-Object FullName | ForEach-Object {
-            $rel = $_.FullName.Substring($app.Length + 1).Replace('\', '/')
+    # ---- 6 清单与哈希（覆盖载荷根下全部进程目录）----
+    $entries = @(Get-ChildItem $payloadRoot -Recurse -File | Sort-Object FullName | ForEach-Object {
+            $rel = $_.FullName.Substring($payloadRoot.Length + 1).Replace('\', '/')
             "$rel|$((Get-FileHash $_.FullName -Algorithm SHA256).Hash)|$($_.Length)"
         })
     $payloadSha = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash(
@@ -171,7 +195,7 @@ try {
         AppDisplayName = $branding.DisplayName
         AppId          = $branding.AppId
         DefaultDir     = $branding.DefaultDir
-        ReleaseDir     = $app
+        ReleaseDir     = $payloadRoot
         OutputDir      = "$stage/output"
         OutputBaseName = $setupName
         AppIcon        = (Join-Path $root 'host/SunEyeVision/app.ico')
@@ -215,6 +239,8 @@ try {
         installerAppId       = $branding.AppId
         associationId        = $branding.AssociationId
         displayName          = $branding.DisplayName
+        processes            = @('SunEyeVision/SunEyeVision.exe', 'SunEyeVision/SunEyeVision.Server.exe',
+            'SunEyeVision.LogService/SunEyeVision.LogService.exe')
         hardcodedVersionHits = $hardcoded
     }
     [IO.File]::WriteAllText("$stage/output/release-manifest-$artifactVersion.json",

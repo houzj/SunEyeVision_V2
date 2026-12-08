@@ -246,8 +246,7 @@ public class PyShellModuleModule : SevModule
 
 	private void WriteGlobal(int moduleId, string name, object value)
 	{
-		throw new NotSupportedException(
-			$"脚本写变量尚未接通：{name}（模块 {moduleId}）；原厂 SetGlobalSimpleVar 的按类型写入语义未取证。");
+		PyGlobalVariableBridge.Write(moduleId, name, value);
 	}
 
 	private IReadOnlyDictionary<string, object> ReadGlobalFields(int moduleId, string name)

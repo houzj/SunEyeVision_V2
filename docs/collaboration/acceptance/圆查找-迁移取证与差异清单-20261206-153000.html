@@ -449,5 +449,24 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <tr><td>PyShell 读取</td><td><code>tools/SunEyeVision.Tool.PyShellModule/PyGlobalVariableBridge.cs</code>（新增）+ <code>PyShellModuleModule.ReadGlobal</code></td><td>int/float/string 转脚本值；<code>int[]</code>/<code>float[]</code>/<code>string[]</code>/<code>byte</code> 与组合类型显式报错，不返回字符串冒充</td></tr>
 </table>
 <p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；<code>PyShellModule.Tests</code> 66/66（新增 int/float/string 转换、四类不支持类型报错、非数字 int 报错、非法模块 ID 报错）、<code>ShellModule.Tests</code> 42/42、<code>ImageBinarization.Tests</code> 6/6 通过。</p>
-<p><b>未验证</b>：实机脚本节点（变量类型串是否随变量表落库、<code>GlobalValueList</code> 在服务端可读）；<b>未做</b>：变量写入（原厂 <code>SetGlobalSimpleVar</code> 的按类型写入未取证）、byte/数组值、组合类型子值。</p></body>
+<p><b>未验证</b>：实机脚本节点（变量类型串是否随变量表落库、<code>GlobalValueList</code> 在服务端可读）；<b>未做</b>：变量写入（原厂 <code>SetGlobalSimpleVar</code> 的按类型写入未取证）、byte/数组值、组合类型子值。</p><h2>32 PyShell 简单变量写入（2026-12-09 取证与实施）</h2>
+<p>问题：PyShell 写全局/局部变量此前一律抛 <code>NotSupportedException</code>。本轮取证 <code>libShTool.pyd</code> 的 <code>SetGlobalSimpleVar</code>，确认写入契约后接通标量三类。</p>
+<table>
+<tr><th>项</th><th>证据（<code>libShTool.pyd</code>，sha256 <code>52a6409b…</code>）</th><th>结论</th></tr>
+<tr><td>函数入口</td><td><code>FUN_180009ab0</code>（<code>0x180009ab0-0x18000a1f5</code>，1862 字节）；<code>PyArg_ParseTuple</code> 格式串 <code>0x18001bfc4</code> 字节 <code>69 69 73 4F 00</code> = <code>"iisO"</code></td><td>参数：模块 ID、变量模块 ID、变量名、值</td></tr>
+<tr><td>第 4 参必须是列表</td><td><code>lVar8 = PyList_Size()</code>；先检查类型标志 <code>0x2000000</code>（PyList），不满足 <code>printf("python arg parse fail 4")</code> 后直接返回</td><td>标量由脚本侧包成单元素列表</td></tr>
+<tr><td>元素分类</td><td>逐元素：<code>PyFloat_Type</code> → <code>PyFloat_AsDouble</code> 入 float 向量；<code>PyLong</code> → <code>PyLong_AsLong</code> 入 int 向量；<code>PyUnicode</code> → <code>PyUnicode_AsUTF8</code> 入 string 向量；<code>PyBytes</code> → <code>PyBytes_AsString</code> 入字节串后 <code>break</code></td><td>按<b>值的 Python 类型</b>分类，不看声明类型</td></tr>
+<tr><td>载荷结构</td><td><code>local_3c8</code> 长 <code>0x310</code>：首字段 <code>9</code>、偏移 4 起 256 字节名称、<code>local_c4</code> = 元素数、四类向量指针</td><td>平台侧按此结构写变量</td></tr>
+<tr><td>落地调用</td><td><code>Shell_SetObjectValueForModuleParams(moduleId, varModuleId, 0, name, &amp;struct)</code>；失败只 <code>HSlog_LogPrint(4, ...)</code></td><td>不返回错误码给脚本</td></tr>
+<tr><td>返回值</td><td>函数末尾 <code>Py_BuildValue("i", 0)</code></td><td><b>恒返回 0</b>（即使写入失败）</td></tr>
+<tr><td>脚本侧包装</td><td><code>ioHelper.py:180-190</code>：<code>checkVarType</code>/<code>CheckVarValid</code> 失败只 <code>PrintMsg</code> 不中断；标量先 <code>tmp = [self.var]</code> 再传；<code>libShTool.py:57-67</code> <code>_write_global</code> 按 list/int/float/str 分派，其他抛 <code>TypeError</code></td><td>校验在脚本侧，失败不阻塞脚本</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>写入桥</td><td><code>tools/SunEyeVision.Tool.PyShellModule/PyGlobalVariableBridge.cs</code> <code>Write</code> / <code>ToText</code></td><td>按声明类型校验值类型 → 转文本 → 写 <code>GlobalScipt-&lt;名&gt;</code> 通道；类型不符、数组、变量不存在、写入失败均记 <code>LogHelper.Error</code> 后跳过（对齐原厂「只提示、不中断」）</td></tr>
+<tr><td>模块接线</td><td><code>PyShellModuleModule.WriteGlobal</code></td><td>由抛异常改为转调桥</td></tr>
+</table>
+<p><b>与原件差异（已登记）</b>：原厂写的是类型化结构（int/float/string/bytes 四类向量）经 <code>Shell_SetObjectValueForModuleParams</code>；本侧底层写 <code>GlobalScipt-&lt;名&gt;</code> 文本，由变量模块按声明类型解析回写（<code>SevGlobalVariableModule.cs:915-938</code>）。int/float/string 标量语义等价；<code>byte</code> 与数组无对应文本表示，显式跳过并记日志，不伪造。</p>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；<code>PyShellModule.Tests</code> 74/74（新增 <code>ToText</code> 的 long/int、double/float、string 接受项与五类不符/不支持返回 null）、<code>ShellModule.Tests</code> 42/42、<code>ImageBinarization.Tests</code> 6/6 通过。</p>
+<p><b>未验证</b>：实机脚本写回变量表（写入是否经变量模块落值、脚本后续读回是否一致）。<b>未做</b>：<code>byte</code>、数组、组合类型（<code>SetGlobalPointSet/ImageData/RoiBox</code> 等子值）写入。</p></body>
 </html>

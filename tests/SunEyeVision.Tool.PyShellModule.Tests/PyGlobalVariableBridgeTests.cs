@@ -56,6 +56,38 @@ public class PyGlobalVariableBridgeTests
 	}
 
 	[Fact]
+	public void ToText_Int_AcceptsLongAndInt()
+	{
+		Assert.Equal("12", PyGlobalVariableBridge.ToText(12L, "int"));
+		Assert.Equal("12", PyGlobalVariableBridge.ToText(12, "int"));
+	}
+
+	[Fact]
+	public void ToText_Float_AcceptsDoubleAndFloat()
+	{
+		Assert.Equal("1.5", PyGlobalVariableBridge.ToText(1.5d, "float"));
+		Assert.Equal("1.5", PyGlobalVariableBridge.ToText(1.5f, "float"));
+	}
+
+	[Fact]
+	public void ToText_String_AcceptsString()
+	{
+		Assert.Equal("abc", PyGlobalVariableBridge.ToText("abc", "string"));
+	}
+
+	[Theory]
+	[InlineData("int", "12")]
+	[InlineData("float", 12L)]
+	[InlineData("string", 12L)]
+	[InlineData("int[]", 12L)]
+	[InlineData("byte", 12L)]
+	public void ToText_TypeMismatchOrUnsupported_ReturnsNull(string typeName, object value)
+	{
+		// 原厂 ioHelper.py:180-190 类型不符只提示、不写；本侧对应「返回 null → 跳过写入」。
+		Assert.Null(PyGlobalVariableBridge.ToText(value, typeName));
+	}
+
+	[Fact]
 	public void Read_InvalidModuleId_Throws()
 	{
 		Assert.Throws<InvalidOperationException>(

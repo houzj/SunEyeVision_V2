@@ -57,4 +57,76 @@ internal static class PyGlobalVariableBridge
 					+ "本侧已实现 int/float/string 标量；数组与 byte 缺原厂值表示证据，不按猜测转换。");
 		}
 	}
+
+	/// <summary>
+	/// 写简单变量（标量）。
+	///
+	/// 原厂契约（<c>libShTool.pyd</c> <c>FUN_180009ab0</c> = SetGlobalSimpleVar）：
+	/// 脚本侧 <c>_write_global</c> 把标量包成单元素列表后传入，pyd 按元素 Python 类型分类
+	/// （long→int、float→float、str→string、bytes→bytes），再调 <c>Shell_SetObjectValueForModuleParams</c>；
+	/// 平台调用失败只写日志（<c>HSlog_LogPrint</c> 级别 4），**返回 0**，脚本继续执行
+	/// （<c>ioHelper.py:180-190</c> 的类型校验失败也只 <c>PrintMsg</c>，不中断）。
+	/// 本侧对齐该可见性口径：类型不符、数组或写入失败记警告后跳过，不抛异常中断脚本。
+	/// </summary>
+	internal static void Write(int moduleId, string name, object value)
+	{
+		if (moduleId <= 0)
+		{
+			Warn($"写入变量 {name} 的模块 ID 非法：{moduleId}，已跳过");
+			return;
+		}
+		uint varModuleId = (uint)moduleId;
+		if (!SevScriptVariableChannel.TryReadTypeName(varModuleId, name, out string typeName))
+		{
+			Warn($"变量不存在或没有类型信息：{name}（模块 {moduleId}），已跳过写入");
+			return;
+		}
+		if (value is System.Collections.IList or object[])
+		{
+			Warn($"变量 {name} 收到数组值（类型 {typeName}）：数组写入缺原厂值表示证据，已跳过");
+			return;
+		}
+		string text = ToText(value, typeName);
+		if (text == null)
+		{
+			Warn($"变量 {name} 的值类型与声明类型 {typeName} 不符，已跳过写入");
+			return;
+		}
+		int code = SevScriptVariableChannel.WriteValue(varModuleId, name, text);
+		if (code != 0)
+		{
+			Warn($"写入变量失败：{name}（模块 {moduleId}，错误码 {code}）");
+		}
+	}
+
+	/// <summary>把脚本值按声明类型转成变量表文本；类型不符返回 null。</summary>
+	internal static string ToText(object value, string typeName)
+	{
+		switch (typeName)
+		{
+			case "int":
+				return value switch
+				{
+					int i => i.ToString(CultureInfo.InvariantCulture),
+					long l => l.ToString(CultureInfo.InvariantCulture),
+					_ => null
+				};
+			case "float":
+				return value switch
+				{
+					float f => f.ToString("R", CultureInfo.InvariantCulture),
+					double d => d.ToString("R", CultureInfo.InvariantCulture),
+					_ => null
+				};
+			case "string":
+				return value as string;
+			default:
+				return null;
+		}
+	}
+
+	private static void Warn(string message)
+	{
+		SunEyeVision.Log.LogHelper.Error(message);
+	}
 }

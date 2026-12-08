@@ -333,9 +333,11 @@ internal sealed class SevOpcUaTransport : SevGatewayTransport
 			}
 			valueType = MapDataTypeToValueType(response.Results[0].Value);
 			int valueRank = response.Results[1].Value is int rank ? rank : -1;
-			if (valueRank >= 1)
+			// UA 的 ValueRank：-1=标量，0=OneOrMoreDimensions（数组），1+=固定维数。
+			// 因此只有 -1 才是标量；0 与 >=1 都按数组处理。
+			if (valueRank != -1)
 			{
-				// 数组节点：优先用 ArrayDimensions 的元素数；服务器没给维度时用 -1 表示
+				// 优先用 ArrayDimensions 的元素数；服务器未给维度（常见）时用 -1 表示
 				// 「是数组、长度未知」，界面据此显示 Double[] 并按实际输入元素个数写入。
 				uint[] dimensions = response.Results[2].Value as uint[];
 				arrayLength = dimensions != null && dimensions.Length == 1 && dimensions[0] > 0

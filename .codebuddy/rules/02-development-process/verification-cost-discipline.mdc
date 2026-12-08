@@ -138,6 +138,6 @@ dotnet test tests/SunEyeVision.Tool.<工具>.Tests/SunEyeVision.Tool.<工具>.Te
 ## 与既有规则的关系
 
 - 强化 `AGENTS.md`「仅新变更、新失败或未解决风险需要补测时才重复检查」
-- 与 rule-021（双 AI 协作边界）的「构建与验收」一致：涉及插件/发布规则的**全量 Release**
+- 与 rule-021（写入边界）的「构建与验收」一致：涉及插件/发布规则的**全量 Release**
   是全量准入门槛之一（发布前），不是每次单点改动都全量
 - 共享程序集改动后若测试报载荷过期（§5），用 `-t:Rebuild` 修一次载荷，不是每改一次都 Rebuild

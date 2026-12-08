@@ -1,86 +1,48 @@
 ﻿---
 id: rule-021
-title: 双 AI 协作写入边界（Codex × CodeBuddy）
-description: 同一工作目录单写者、禁区文件转交 Codex、任务卡读写与代执行授权
+title: 写入边界（Codex 协作已终止，全部解禁）
+description: 2026-12-08 起不再区分 AI 归属与禁区文件；修改任何路径只受取证、构建验收与提交纪律约束
 category: development-process
 priority: critical
 alwaysApply: true
 enabled: true
-version: "1.1"
-updatedAt: 2026-09-18
+version: "2.0"
+updatedAt: 2026-12-08
 ---
 
-# rule-021: 双 AI 协作写入边界（Codex × CodeBuddy）
+# rule-021: 写入边界（Codex 协作已终止，全部解禁）
 
-## 目的
+## 结论（2026-12-08 用户决定）
 
-本项目与 Codex **共用同一工作目录**（依据 `docs/collaboration/Codex-CodeBuddy-协作方案.md`
-与根目录 `AGENTS.md`）。CodeBuddy 只承担**常规、边界明确的增量实现**；
-架构、跨模块执行链与发布问题归 Codex。
+- 项目**不再在 Codex 开发**，原「Codex × CodeBuddy 双 AI 协作」方案作废。
+- 原禁区文件**全部解禁**：`Directory.Build.props`、`Directory.Build.targets`、
+  `SunEyeVision.slnx`、`Plugin.SDK/**`、共享主题、插件加载、工作流执行链、
+  `installer/**` 等均可直接修改，无需转交、无需交接单、无需「代执行」授权。
+- 取消「同一工作目录只允许一个写者」约束：当前对话是唯一开发入口，直接改主仓。
+- `docs/collaboration/CURRENT_TASK.md` 的「授权目录」不再限制范围；需要留痕时更新即可。
 
-## 触发条件
+## 仍然有效的约束（与协作模式无关）
 
-- 任何**修改代码 / 配置 / 文档**的任务开始前
-- 任务来自 Codex 交接单，或涉及下方"禁区文件"路径
-- 需要执行 Git 提交或推送时
+### 1. 改动前
 
-## 硬性约束
+- 涉及原厂对标的改动按 rule-023 先取证，写不出证据行就停手补证。
+- 按 rule-004 先有整体设计与影响面，再成片实施；不边查边改、不点对点打补丁。
+- 多步骤任务按 rule-025 建会话任务列表并实时回填状态。
 
-### 1. 任务开始：必读 + 认领
+### 2. 改动后构建与验收
 
-- 先读 `AGENTS.md` 与 `docs/collaboration/CURRENT_TASK.md`（确认**当前执行者**与**授权目录**）
-- `CURRENT_TASK.md` 的授权目录**之外一律不动**；不确认就不改
+- 必须编译受影响项目；涉及工具插件、发布规则或解决方案结构时做**全量 Release 构建**，
+  并运行 Release 程序验证。
+- 涉及 UI 时分别验证**设计时**与**运行时**；设计器或人工验收未做须单独记录，不能记作通过。
+- 不擅自反复重启程序；需要启动验证时按用户当次指示执行。
 
-### 2. 同一时间只有一个写者
+### 3. 提交与推送
 
-- 同一工作目录**同一时间只允许一个 AI 改代码**，另一方只能分析或评审
-- 判断另一方正在改（或任务卡执行者不是自己）时：**停止**，不并发写入
+- 不为每个小改动提交；按主题拆分，message 用中文 Conventional Commits，
+  且必须经 UTF-8 文件 `git commit -F`（禁止命令行直传中文）。
+- 提交与推送分开判断：需要远程备份、共享或交接时再 push。
 
-### 3. 禁区文件：停止并转交 Codex（不自行修改）
+## 历史（仅作演进记录）
 
-| 领域 | 路径 |
-|---|---|
-| 工作流执行 / 连续运行 / 取消 / 并发 / 快照 / 子程序 | `src/UI/Services/Workflow/WorkflowExecutionManager.cs` |
-| Plugin.SDK（契约 / Runtime / Wpf） | `src/Plugin.SDK/**` |
-| 共享主题 | `src/Plugin.SDK/Themes/**`、`src/Plugin.SDK/UI/Themes/**`、`src/UI/Themes/**` |
-| 插件加载 | `src/Plugin.Infrastructure/Managers/Plugin/**` |
-| 发布规则 | `Directory.Build.targets`、`Directory.Build.props`、`SunEyeVision.slnx`（`installer/**` 见下方例外说明） |
-
-> **发布/版本线的归属例外（2026-09-18）**：以下路径归属以 `CURRENT_TASK.md` 的
-> "CodeBuddy 并行授权目录"为准（当前为 CodeBuddy），不再默认转交 Codex：
-> `installer/**`、`version.json`、`CHANGELOG.md`、`src/UI/Icons/**`、
-> `.codebuddy/rules/**`、`.codebuddy/skills/**`。
-> 约束见 rule-022《版本号单一真源》与 Skill《版本发布》。
-> **`Directory.Build.props`、`Directory.Build.targets`、`SunEyeVision.slnx` 仍为禁区。**
-
-需要改动上述任一文件时：**停止 → 按 `docs/collaboration/HANDOFF_TEMPLATE.md` 出交接单 →
-写入 `CURRENT_TASK.md`** → 交 Codex。
-
-### 4. 构建与验收
-
-- 完成后**必须编译受影响项目**
-- 涉及工具插件或发布规则时，必须**全量 Release 构建**并运行 Release 程序验证
-- 涉及 UI 时分别验证**设计时**与**运行时**，并记录人工验收结果
-
-### 5. 交接前更新 `CURRENT_TASK.md`
-
-必须写清：已改文件、构建结果、人工验收项、风险、下一步。
-
-### 6. 提交纪律
-
-- **不为每个小改动提交**；按主题拆分，message 用中文 Conventional Commits，
-  且必须经 UTF-8 文件 `git commit -F`（禁止命令行直传中文）
-- 跨 AI 交接前才创建说明明确的临时提交
-
-### 7. 代执行例外（仅在任务卡明确写明时）
-
-当 `CURRENT_TASK.md` 写明"**代执行（不改码）**"时，允许按人工/Codex 已改好的文件执行
-构建、启动、提交与推送，**但不得改动其内容**；提交后须在 `CURRENT_TASK.md`
-记录改动来源（人工 / Codex）。
-
-## 参考
-
-- `docs/collaboration/Codex-CodeBuddy-协作方案.md`（分工表、Git 流程、CodeBuddy 项目规则）
-- `docs/collaboration/HANDOFF_TEMPLATE.md`（交接单模板）
-- `AGENTS.md`（架构边界、构建与验收）
-- rule-018：Skill 优先级（project > user > plugin）；本规则为 project 级，冲突时优先
+2026-09-18 起执行过「双 AI 单写者 + 禁区转交 Codex + 代执行授权」，条文见 Git 历史
+（本文件 v1.1）。该协作模式已于 2026-12-08 终止；相关交接单与协作方案文档仅作历史留存。

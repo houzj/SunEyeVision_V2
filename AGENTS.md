@@ -46,7 +46,7 @@
 
 ## 协作与写入
 
-- 同一工作目录同一时间只允许一个 AI 修改代码；另一个 AI 仅可分析或评审。
+- **2026-12-08 用户决定：不再在 Codex 开发，双 AI 写者与禁区文件约束全部解禁。** 当前对话是唯一开发入口，可直接修改主仓任意路径，包括原禁区 `Directory.Build.props`、`Directory.Build.targets`、`SunEyeVision.slnx`、`Plugin.SDK/**`、共享主题、插件加载、工作流执行链与 `installer/**`；不需要转交、交接单或「代执行」授权。原交接单、协作方案与 `CURRENT_TASK.md` 的授权目录仅作历史留存，不再限制改动范围。约束口径见 rule-021（v2.0）。
 - 开始任务先读取 `docs/collaboration/CURRENT_TASK.md` 的**顶部摘要与当前有效批次**（历史批次已按月切到同目录 `history/CURRENT_TASK_ARCHIVE_<年-月>.md`，只追加不改写）；交接前更新该文件。
 - 查「某件事现在是怎么定的」先看 `docs/00-索引/主题台账.html`（主题 → 现行文档 → 历史版本数 → 整合状态），现行结论统一在 `docs/09-现行文档/`；查具体文件路径用 `docs/00-索引/文档索引.html`。`01-06` 是按日期的历史层，只作演进证据，不再当现行结论使用。
 - 需要逆向或实机证据时遵守 [取证约定](docs/collaboration/EVIDENCE_AGREEMENT.md)，先复用已有材料，按缺口取证；该约定不恢复旧多角色协作。

@@ -29,7 +29,7 @@ provider:
 │   ├── parameter-system-constraints.mdc      # rule-012 参数系统
 │   ├── solution-plain-language.mdc           # rule-019 方案与回复说人话
 │   ├── plan-task-classify.mdc                # rule-020 计划任务归类
-│   ├── ai-collaboration-boundaries.mdc       # rule-021 双 AI 协作写入边界
+│   ├── ai-collaboration-boundaries.mdc       # rule-021 写入边界（Codex 协作已终止，全部解禁）
 │   ├── verification-cost-discipline.mdc      # rule-024 验证成本纪律
 │   ├── task-list-progress.mdc                # rule-025 对话任务列表
 │   └── reply-language.mdc                    # rule-027 思考与回复语言
@@ -62,7 +62,7 @@ provider:
 | 018 | Skill 优先级 | project > user > plugin；use_skill 前必须扫描 project 级 |
 | 019 | 说人话 | 方案与回复用通俗表达，禁止术语堆砌 |
 | 020 | 计划任务归类 | 按语义归类提交，不依赖 hook 机械匹配 |
-| 021 | 双 AI 协作边界 | 同一目录单写者；禁区（执行链/SDK/主题/插件加载/发布）停止并转交 Codex；任务卡必读必更；代执行需明示 |
+| 021 | 写入边界 | 2026-12-08 起 Codex 协作终止、**全部解禁**：任意路径可直接改（含 build props/targets、slnx、SDK、主题、发布规则）；只保留取证先行、构建验收与提交纪律 |
 | 022 | 版本号单一真源 | 版本只写 `version.json`；禁止硬编码版本号；发布必须走 `Pack-Release.ps1`；方案格式版本与产品版本解耦；界面读 `AppVersionInfo` |
 | 026 | 命名中立 | 目录/文件/命名空间/类型/成员/资源键/配置项/进程服务名禁止出现 `VisionMaster`、`Hik`、`VM`/`Vm`/`vm`；统一 `Sev` 或 `SunEyeVision`；迁移前先改名；仅原厂数据契约与证据注释例外 |
 | 024 | 验证成本纪律 | 改动中只跑 `--filter "Tool=X"` 定向；共享层改动同样只跑定向，**不构成全量理由**；全量仅在用户要求/发布前/契约或序列化边界/合并集成时跑；构建与测试不并发；大批失败先排除载荷过期假象 |

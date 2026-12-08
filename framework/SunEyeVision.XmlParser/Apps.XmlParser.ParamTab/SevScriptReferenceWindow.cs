@@ -17,8 +17,7 @@ namespace SunEyeVision.XmlParser.ParamTab;
 ///
 /// 原厂行为：对话框持有引用行副本，可增删；点「确定」后才回写参数 <c>ScriptRefrence</c>，
 /// 取消不改动参数。新增时校验托管程序集并按所在目录判定类型（System / ShellScript / ShellScriptCustom / Core / Platform），
-/// 外部 DLL 拷进产品引用库目录后只按文件名引用。
-/// 本实现沿用同一交互；但打开时<b>不</b>自动补原厂默认清单（<c>Script.Methods.dll</c> 在本产品不存在）。
+/// 外部 DLL 拷进产品引用库目录后只按文件名引用；清单为空时按控件给的默认项补（原厂 ShellRun.xaml.cs:548-577）。
 /// </summary>
 internal sealed class SevScriptReferenceWindow : Window
 {
@@ -26,7 +25,9 @@ internal sealed class SevScriptReferenceWindow : Window
 
 	private readonly StackPanel _list = new StackPanel();
 
-	private SevScriptReferenceWindow(IEnumerable<ScriptReferenceRow> rows)
+	private SevScriptReferenceWindow(
+		IEnumerable<ScriptReferenceRow> rows,
+		IReadOnlyList<(string Name, int TypeValue)> defaults)
 	{
 		Title = "编辑引用程序集";
 		Width = 520;
@@ -36,13 +37,26 @@ internal sealed class SevScriptReferenceWindow : Window
 		WindowStartupLocation = WindowStartupLocation.CenterOwner;
 		ShowInTaskbar = false;
 
+		List<ScriptReferenceRow> seed = new List<ScriptReferenceRow>();
 		foreach (ScriptReferenceRow row in rows ?? Array.Empty<ScriptReferenceRow>())
 		{
-			_rows.Add(new ScriptReferenceRow
+			seed.Add(new ScriptReferenceRow
 			{
 				NameA = row.NameA,
 				TypeIndexA = row.TypeIndexA
 			});
+		}
+		if (seed.Count == 0 && defaults != null)
+		{
+			// 原厂 ShellRun.xaml.cs:548-577：清单为空时补默认项（C# 脚本含脚本 API 程序集）。
+			foreach ((string name, int typeValue) in defaults)
+			{
+				seed.Add(new ScriptReferenceRow { NameA = name, TypeIndexA = ScriptReferenceRow.IndexOfValue(typeValue) });
+			}
+		}
+		foreach (ScriptReferenceRow row in seed)
+		{
+			_rows.Add(row);
 		}
 
 		Grid root = new Grid { Margin = new Thickness(12) };
@@ -92,10 +106,13 @@ internal sealed class SevScriptReferenceWindow : Window
 	/// <summary>确定后的引用行（取消时为 null）。</summary>
 	public IReadOnlyList<ScriptReferenceRow> Result { get; private set; }
 
-	/// <summary>打开对话框；用户取消返回 null。</summary>
-	public static IReadOnlyList<ScriptReferenceRow> Edit(Window owner, IEnumerable<ScriptReferenceRow> rows)
+	/// <summary>打开对话框；用户取消返回 null。<paramref name="defaults"/> 仅在清单为空时用于补默认项。</summary>
+	public static IReadOnlyList<ScriptReferenceRow> Edit(
+		Window owner,
+		IEnumerable<ScriptReferenceRow> rows,
+		IReadOnlyList<(string Name, int TypeValue)> defaults)
 	{
-		SevScriptReferenceWindow window = new SevScriptReferenceWindow(rows)
+		SevScriptReferenceWindow window = new SevScriptReferenceWindow(rows, defaults)
 		{
 			Owner = owner
 		};

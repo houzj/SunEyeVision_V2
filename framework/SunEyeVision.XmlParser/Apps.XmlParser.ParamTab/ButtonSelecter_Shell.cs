@@ -19,7 +19,23 @@ public class ButtonSelecter_Shell : ShellScriptParamItemBase
 		"ANNULUS", "POLYGON", "POINT", "LINE", "FIXTURE", "RECT", "ELLIPSE", "pointset"
 	};
 
+	/// <summary>
+	/// 引用默认清单（原厂 ShellRun.xaml.cs:548-577）：mscorlib / System / System.Core /
+	/// System.Windows.Forms（类型 0 系统程序集）+ Script.Methods.dll（类型 3 模块脚本）。
+	/// 最后一项换成本产品的脚本 API 程序集（命名中立，原厂名在本产品不存在）。
+	/// </summary>
+	private static readonly (string Name, int TypeValue)[] ShellDefaultReferences = new[]
+	{
+		("mscorlib.dll", 0),
+		("System.dll", 0),
+		("System.Core.dll", 0),
+		("System.Windows.Forms.dll", 0),
+		("SunEyeVision.Tool.ShellModule.dll", 3)
+	};
+
 	public override IList<string> ValueTypes => ShellValueTypes;
+
+	protected override IReadOnlyList<(string Name, int TypeValue)> DefaultReferences => ShellDefaultReferences;
 
 	protected override string ScriptLanguageName => "C# ";
 

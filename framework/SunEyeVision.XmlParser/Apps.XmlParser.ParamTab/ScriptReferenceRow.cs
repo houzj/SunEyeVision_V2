@@ -134,7 +134,7 @@ public sealed class ScriptReferenceRow : BaseNode, INotifyPropertyChanged
 		return row;
 	}
 
-	private static int IndexOfValue(int value)
+	internal static int IndexOfValue(int value)
 	{
 		for (int i = 0; i < TypeTable.Length; i++)
 		{

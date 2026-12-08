@@ -483,6 +483,14 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	}
 
 	/// <summary>
+	/// 引用清单为空时对话框补的默认项（名称 + 原厂 RefrencesType 值）。
+	/// 原厂 C# 脚本控件补 mscorlib/System/System.Core/System.Windows.Forms + Script.Methods.dll
+	/// （ShellRun.xaml.cs:548-577）；Python 脚本控件没有引用对话框，故基类默认空。
+	/// </summary>
+	protected virtual IReadOnlyList<(string Name, int TypeValue)> DefaultReferences =>
+		Array.Empty<(string, int)>();
+
+	/// <summary>
 	/// 打开引用程序集对话框（原厂 btnEditRefrences + RefrenceEditUI）：确定后整表替换并回写参数，
 	/// 取消时保持原表不变，不改动参数。
 	/// </summary>
@@ -491,7 +499,7 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		Window owner = Application.Current == null
 			? null
 			: Application.Current.Windows.Cast<Window>().FirstOrDefault(w => w.IsActive);
-		IReadOnlyList<ScriptReferenceRow> result = SevScriptReferenceWindow.Edit(owner, RefrenceItems);
+		IReadOnlyList<ScriptReferenceRow> result = SevScriptReferenceWindow.Edit(owner, RefrenceItems, DefaultReferences);
 		if (result == null)
 		{
 			return;

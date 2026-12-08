@@ -563,5 +563,16 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>与原件差异（已登记）</b>：①落点目录换成程序目录下 <code>data\ScriptRefs</code>——原厂模块目录在本产品没有对应布局，且安装目录写权限口径未定；选 <code>data</code> 是为了与原厂「产品目录承载、参数只存名」的语义一致。②不自动补原厂默认清单（<code>Script.Methods.dll</code> 在本产品不存在）。③系统目录（.NET Framework 路径）不再作为类型判定依据——.NET 10 无该目录，类型由用户在行内选择。</p>
 <p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告，改动文件无新增警告）；<code>ShellModule.Tests</code> 45/45、<code>PyShellModule.Tests</code> 74/74 通过。</p>
-<p><b>未验证</b>：实机新增引用（选文件、拷贝到 <code>data\ScriptRefs</code>、脚本调用该程序集类型、重启后仍可编译）；安装目录不可写时的提示是否出现。</p></body>
+<p><b>未验证</b>：实机新增引用（选文件、拷贝到 <code>data\ScriptRefs</code>、脚本调用该程序集类型、重启后仍可编译）；安装目录不可写时的提示是否出现。</p><h2>39 脚本引用默认清单与桌面框架解析（2026-12-09 实施）</h2>
+<p>问题：引用对话框此前不补默认项，用户第一次打开是空表——与原厂「空清单补 5 条」不一致；而且默认清单里的 <code>System.Windows.Forms.dll</code> 在核心库目录找不到。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>本侧实现</th></tr>
+<tr><td>默认清单</td><td><code>ShellRun.xaml.cs:548-577</code>：<code>Refrences</code> 为空时补 <code>mscorlib.dll</code>、<code>System.dll</code>、<code>System.Core.dll</code>、<code>System.Windows.Forms.dll</code>（类型 0）与 <code>Script.Methods.dll</code>（类型 3）</td><td><code>ButtonSelecter_Shell.DefaultReferences</code>：前 4 项原样，最后一项换成本产品脚本 API 程序集 <code>SunEyeVision.Tool.ShellModule.dll</code>（类型 3）</td></tr>
+<tr><td>只在清单为空时补</td><td>同处：只有 <code>string.IsNullOrEmpty(Refrences)</code> 才建默认表</td><td><code>SevScriptReferenceWindow</code> 构造时仅在行数为 0 且控件给了默认项时补；已有清单原样加载</td></tr>
+<tr><td>Python 脚本无此清单</td><td>PyShellModuleControl 全目录检索无 <code>RefrenceEditUI</code>/默认清单，只有 <code>ShellCodeEditor.cs:350</code> 加载 <code>Script.Methods.dll</code></td><td>基类 <code>DefaultReferences</code> 默认空，只有 <code>ButtonSelecter_Shell</code> 覆盖</td></tr>
+<tr><td>桌面框架目录</td><td><code>System.Windows.Forms.dll</code> 只随 <code>Microsoft.WindowsDesktop.App</code> 发布，不在 <code>Microsoft.NETCore.App</code> 目录</td><td><code>ShellScriptHost.FindReferencePath</code> 增加同版本 <code>Microsoft.WindowsDesktop.App\&lt;ver&gt;</code> 候选目录（按 <code>typeof(object)</code> 所在运行库目录推断）</td></tr>
+</table>
+<p><b>与原件差异（已登记）</b>：①默认清单最后一项是本产品脚本 API 程序集名，不是 <code>Script.Methods.dll</code>（命名中立，原厂名在本产品不存在）；②Python 脚本参数页也显示「编辑引用程序集」按钮（两脚本共用同一模板），而原厂 PyShell 没有该入口——属多给的入口，不产生错误值。</p>
+<p><b>验证</b>：新增用例 <code>Compile_DefaultReferenceList_AllResolve</code>（默认 5 项全部可解析、无「引用程序集未找到」诊断）通过；<code>ShellModule.Tests</code> 46/46、<code>PyShellModule.Tests</code> 74/74；全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误。</p>
+<p><b>未验证</b>：实机打开引用对话框看到默认 5 条、确定后参数落库为 <code>名称\n类型\r</code>、执行时无未解析告警。</p></body>
 </html>

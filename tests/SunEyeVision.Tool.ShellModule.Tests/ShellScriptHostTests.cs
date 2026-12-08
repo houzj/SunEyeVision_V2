@@ -475,6 +475,34 @@ public partial class UserScript : ScriptMethods, IProcessMethods
 		Assert.True(string.IsNullOrEmpty(diagnostics), diagnostics);
 	}
 
+	/// <summary>
+	/// 原厂 C# 脚本的默认引用清单必须全部可解析（ShellRun.xaml.cs:548-577），
+	/// 否则用户一打开引用对话框、点确定，之后每次执行都会报「引用程序集未找到」。
+	/// </summary>
+	[Fact]
+	public void Compile_DefaultReferenceList_AllResolve()
+	{
+		const string Script = "public partial class UserScript { public bool Process() { return true; } }";
+		string[] defaults =
+		{
+			"mscorlib.dll",
+			"System.dll",
+			"System.Core.dll",
+			"System.Windows.Forms.dll",
+			typeof(ShellScriptHost).Assembly.GetName().Name + ".dll"
+		};
+
+		Type type = ShellScriptHost.Compile(
+			Script,
+			new List<ShellScriptIoRow>(),
+			new List<ShellScriptIoRow>(),
+			defaults,
+			out string diagnostics);
+
+		Assert.NotNull(type);
+		Assert.True(string.IsNullOrEmpty(diagnostics), diagnostics);
+	}
+
 	[Fact]
 	public void Compile_UnsupportedVariableType_ThrowsWithName()
 	{

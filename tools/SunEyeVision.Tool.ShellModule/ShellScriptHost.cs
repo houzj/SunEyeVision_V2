@@ -298,6 +298,22 @@ internal static class ShellScriptHost
 			Path.GetDirectoryName(typeof(ShellScriptHost).Assembly.Location),
 			Path.GetDirectoryName(typeof(object).Assembly.Location)
 		};
+		// 桌面框架（System.Windows.Forms 等）与核心库同级不同框架目录：原厂脚本默认清单含
+		// System.Windows.Forms.dll（ShellRun.xaml.cs:570），按运行库版本找同版本桌面框架目录。
+		string coreDirectory = Path.GetDirectoryName(typeof(object).Assembly.Location);
+		if (!string.IsNullOrEmpty(coreDirectory))
+		{
+			string sharedDirectory = Path.GetDirectoryName(coreDirectory);
+			string version = Path.GetFileName(coreDirectory);
+			if (!string.IsNullOrEmpty(sharedDirectory) && !string.IsNullOrEmpty(version))
+			{
+				string desktopDirectory = Path.Combine(sharedDirectory, "Microsoft.WindowsDesktop.App", version);
+				if (System.IO.Directory.Exists(desktopDirectory))
+				{
+					directories.Add(desktopDirectory);
+				}
+			}
+		}
 		foreach (string directory in directories)
 		{
 			if (string.IsNullOrEmpty(directory))

@@ -1,0 +1,99 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>DataRecordModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:DataRecordModuleCs.DataRecordModuleTool">
+            \addtogroup 数据记录
+            @{
+            <summary>
+            @~chinese 数据记录工具 @~english Data Record Tool
+            </summary>
+        </member>
+        <member name="M:DataRecordModuleCs.DataRecordModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:DataRecordModuleCs.DataRecordModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:DataRecordModuleCs.DataRecordModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:DataRecordModuleCs.DataRecordModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+            <remarks><b>备注</b></remarks>
+            <remarks> 禁止使用参数基类方法 </remarks>
+        </member>
+        <member name="M:DataRecordModuleCs.DataRecordModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:DataRecordModuleCs.DataRecordParam">
+            \addtogroup 数据记录
+            @{
+            <summary>
+            @~chinese 数据记录参数 @~english Data Record Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:DataRecordModuleCs.DataRecordParam.ClearSignal”忽略有格式错误的 XML 注释 -->
+        <member name="M:DataRecordModuleCs.DataRecordParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:DataRecordModuleCs.DataRecordResult">
+            \addtogroup 数据记录
+            @{
+            <summary>
+            @~chinese 数据记录结果 @~english Data Record Result
+            </summary>
+        </member>
+        <member name="M:DataRecordModuleCs.DataRecordResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="M:DataRecordModuleCs.DataRecordResult.#ctor(System.UInt32,VM.Core.VmModule)">
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:DataRecordModuleCs.DataRecordResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="F:DataRecordModuleCs.DataRecordResult.dynamicOutput">
+            @cond
+        </member>
+        <member name="F:DataRecordModuleCs.DataRecordResult.m_nModuleId">
+            <summary>
+            模块ID
+            </summary>
+        </member>
+        <member name="M:DataRecordModuleCs.DataRecordResult.GetOutputInt(System.String)">
+            @endcond
+            <summary>
+            获取整型结果
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataRecordModuleCs.DataRecordResult.GetOutputFloat(System.String)">
+            <summary>
+            获取浮点型结果
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+    </members>
+</doc>

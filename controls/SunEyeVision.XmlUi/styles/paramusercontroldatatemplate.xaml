@@ -4143,4 +4143,31 @@
       <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding BridgeObjA.AddCommand}" />
     </StackPanel>
   </DataTemplate>
+  <!-- 数据记录（原厂 DataRecordModuleControl/datatemplate）：每行 = 名称 + 类型(int/float) + 订阅源 -->
+  <DataTemplate x:Key="DataRecordItem">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="110" />
+        <ColumnDefinition Width="80" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBox Grid.Column="0" Height="26" Margin="0,0,6,0" Text="{Binding NameA, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="LostFocus">
+            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </TextBox>
+      <ComboBox Grid.Column="1" Height="26" Margin="0,0,6,0" ItemsSource="{Binding SelectValueBasicTypes}" SelectedItem="{Binding ValueTypeA, Mode=TwoWay}" />
+      <ContentControl Grid.Column="2" Height="26" Margin="0,0,6,0" ContentTemplate="{StaticResource ButtonSelecter_sub}" Content="{Binding FilterSelecter}" />
+      <Button Grid.Column="3" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
+    </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="ButtonSelecter_IOVar_Record">
+    <StackPanel>
+      <ItemsControl ItemsSource="{Binding BridgeObjA.ItemsA}" ItemTemplate="{StaticResource DataRecordItem}" />
+      <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding BridgeObjA.AddCommand}" />
+    </StackPanel>
+  </DataTemplate>
 </ResourceDictionary>

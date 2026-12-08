@@ -146,6 +146,7 @@ BranchStringCpmL # Module(sp)\x64\Logic\BranchStringCpmL # IFBRANCH
 DataClassificationModule # Module(sp)\x64\Logic\DataClassificationModule # NORMAL
 DataFilterModule # Module(sp)\x64\Logic\DataFilterModule # NORMAL
 DataSetModule # Module(sp)\x64\Logic\DataSetModule # NORMAL
+DataRecordModule # Module(sp)\x64\Logic\DataRecordModule # NORMAL
 DataStatisticsModule # Module(sp)\x64\Logic\DataStatisticsModule # NORMAL
 FormatModule # Module(sp)\x64\Logic\FormatModule # NORMAL
 GraphicsSetModule # Module(sp)\x64\Logic\GraphicsSetModule # IMAGE

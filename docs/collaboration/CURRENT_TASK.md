@@ -1198,3 +1198,71 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 `artifacts/l2cprobe/probe.cpp` + `artifacts/l2cprobe/out/probe.exe`（直接链接原厂 `MVDL2CMeasureCpp.lib`/`MVDShapeCpp.lib`，
 运行时仅用原厂 `Runtime\x64` 下 DLL；24 个用例覆盖正反向、相切、无交点、边界错误码）。
 
+## 任务计划重排（2026-12-08，按控件基础缺口）
+
+第 2 档原定 `#71 FormatModule` 开工即被共享层挡住：原厂 `FormatModuleControl.dll` 的
+`Apps.XmlParser.ParamTab.Format` 控件（`DisplayType "FormatConfig"`）在本方参数页框架里**没有对应参数类型**，
+只有一份孤立模板 `controls/SunEyeVision.Frontend.Controls/utilitystyles/appxmlui/paramusercontroldatatable.xaml:1711`
+（`x:Key="Format"`，无解析类）。节点创建走 `framework/SunEyeVision.Xml/Sev.Xml/BaseNode.cs:132,319,412,493`
+的 `ActivatorWrap.CreateInstance`（按 XML 标签 + `defaultNameSpace` 反射），`<Format Name="StringInput">`
+无对应类型即无法实例化，本工作区改不动（共享层 + 公共控件），故：
+`#71` 置 `blocked by #161`；`#161`（Format 参数控件族，共享层交付）新建，交共享控件负责人。
+
+据此重扫第 2–4 档的**专属控件缺口**（清单留档 `artifacts/known-controls.txt`，gitignore 不入库）：
+
+| 档 | 扫到的控件缺口 | 处理 |
+|---|---|---|
+| 2 纯标量逻辑/计算 | 11 包中 10 包缺专属控件：`DataSortConfig`/`DataSortParam`、`DataClassification*`、`DataFilter*`、`ButtonSelecter_IOVar`、`ButtonSelecter_IOVar_Record`、`ButtonSelecter_StringComp`、`ButtonSelecter_LogicItem`、`EnumerationLogicType`、`TimeConfig`、`ButtonSelecter_CalculatorPro`，加 `Format` | 第 2 档整体推后，等 `#161` 同族控件；不按参数少当简单包 |
+| 3 几何/坐标计算 | 仅 `#84 IMVSFixtureModu` 缺 `Command_FixtureModule`；`#85`/`#86`/`#87`/`#88`/`#89`/`#90` 声明包与控件齐备 | 第 3 档提前，`#84` 因控件缺口暂缓，先做 `#85` |
+| 4 图像 + ROI/掩膜 | `ColorRecognitionData`、`ImageCombineProcessData`、`ImageSourceList`/`ImgStitchInteger`/`Pannel_ImgStitch` 缺 | 留在第 4 档，逐包再判 |
+
+顺序变化：原第 3 档第 2 张 `#85 IMVSRotateCalculateModu` 提前为本轮首卡；`#84` 保持 `pending`
+并在描述中记录控件缺口。任务卡的 `blockedBy` 链仍按原编号保留（`#85 blocked by #84`），
+实际情况是「`#84` 等共享控件、`#85` 不依赖 `#84`」，以本节为准。
+
+## 旋转计算工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Calculation/IMVSRotateCalculateModu` 按「输入类型分派 + 逐点/直线两端旋转」迁移：工具工程
+`tools/SunEyeVision.Tool.RotateCalculate/`（`AssemblyName=IMVSRotateCalculateModuCs`），声明包复制到
+`modules/Calculation/IMVSRotateCalculateModu/`（9 份文件与原厂逐份 SHA256 一致）。无图像算法、无 ROI/掩膜，
+只做几何变换与端口回填。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 5 份 xml + `ToolItemInfo.xml` + 3 张 png 与原厂同目录逐份哈希一致 | `IMVSRotateCalculateModu.xml` `75036F759810163B`、`…Algorithm.xml` `69632AD7893A631B`、`…AlgorithmTab.xml` `8BE4B4DFFEADF411`、`…Cs.xml` `7BB190FC37AAABB9`、`…Display.xml` `1635CA8BA57A5B6A`、`ToolItemInfo.xml` `DDD8273B4F6CC2BE`；图标 `AA1CAB2BEB5DBFF2`/`60555172A6B13C73`/`7D058C430158029F` |
+| 端口结构 | 输入：`InputImage`(IMAGE，本链不消费)、`Input Point`(POINT，`PointX`/`PointY` 非强制)、`Input Line`(LINE，`LineStartPoint`/`LineEndPoint` 各含 `LinePointStartX/Y`、`LinePointEndX/Y`)、`RotateCenter`(POINT `RotatePointX/Y` 强制)、`Angle`(float 强制)；输出：`ModuRunTime`/`ModuStatus`、`InputOut Point`(POINT 数组，`Visible=false`)、`InputOut Line`(LINE，`Visible=false`)、`InOutRotateCenter`(POINT，`Visible=false`)、`OutPoint`(POINT 数组)、`OutLine`(LINE) | `IMVSRotateCalculateModu.xml:29-124` |
+| 执行链 | `GetProcessInput`(0x18001e770) → `ProcessAlg`(0x18001f120) → `ProcessOutput`(0x18001f470)，入口 `Process` 0x18001fc60 | `IMVSRotateCalculateModu.dll`（SHA256 `5BB7F4DFAA80318F…`，207872 B）导出表 |
+| 旋转公式 | `rad=(float)((double)(angle/180f)*PI)`；`c=cosf(rad)`、`s=sinf(rad)`；`outX=((px-cx)*c-(py-cy)*s)+cx`、`outY=(s*(px-cx)+(py-cy)*c)+cy` | `RotateAngleCalculate` 0x18001f040；常量按字节核对：`0x180028e78`=float 180（`00003443`）、`0x180028e40`=double PI（`182d4454fb210940`） |
+| 分支与状态 | `ProcessAlg` 按 `this+0x15d98`（InputType）分派：0=遍历 `IN+0x2c` 个点逐点旋转、1=只转直线起点与终点；任一次失败置状态 `this+0x15d94`=0，全部成功置 1；结果结构写点数 `OUT+0x1c`、返回码 `OUT+0x24`、耗时 ms `OUT+0x28` | `0x18001f120` |
+| 输入读取与拒绝 | 按点模式先读 `PointX[0]`/`PointY[0]` 并比较元素数，不等返回 `0xE000050E`；再按索引读全部；按线模式依次读 `LinePointStartX/Y`、`LinePointEndX/Y`；再读 `RotatePointX/Y`、`Angle`（索引 0）；`\|Angle\|>10000` 返回 `0xE0000001`；缺失/非法返回 `0xE0000000`/`0xE0000001` | `0x18001e770` |
+| 输出顺序 | `ModuStatus`（`BatchSetInt`）→ `InOutRotatePointX/Y` → 按点模式逐索引写 `InOutPointX/Y`、`OutPointX/Y` → 按线模式写 `InOutLinePointStartX/Y`、`InOutLinePointEndX/Y`、`OutLineStartPointX/Y`、`OutLineEndPointX/Y`；状态≠1 时除 `ModuStatus` 与运行时间外整组不写；耗时交 `VM_M_SetModuleRuntimeInfo(*(this+8), &OUT+0x28)` | `0x18001f470` |
+| 参数 | `Algorithm.xml` 只有 `InputType`（`DefaultValue=0`）；`SetParam` 也只解析 `InputType`（`sscanf_s "%d"`），其余交 `FUN_180011ee0`；`SetAllParamList` 最多转发 0x100 项到 vtable+0x18 | `IMVSRotateCalculateModuAlgorithm.xml:3-6`；`0x180020330`、`0x180020450` |
+| 实现口径 | 公式按 float 逐步复刻（`angle/180f`→double×π→转 float→`MathF.Cos/Sin`）；`InputType` 按 `0x`/十进制双形态解析；点数不等、空点集、缺直线、`\|angle\|>10000` 抛 `InvalidOperationException`，非法 `InputType` 抛 `NotSupportedException`，不钳位不降级 | `tools/SunEyeVision.Tool.RotateCalculate/RotateCalculateAlgorithm.cs:99-161`、`RotateCalculateModule.cs:33-58` |
+
+验证：工具工程 `dotnet build tools/SunEyeVision.Tool.RotateCalculate/SunEyeVision.Tool.RotateCalculate.csproj -c Release`
+0 错误（仅 1 条既有框架警告 `SYSLIB0037`，`framework/SunEyeVision.GlobalScript/Host/UserGlobalScriptManger.cs:1357`）；
+宿主 `dotnet build host/SunEyeVision/SunEyeVision.csproj -c Release` 0 错误（32 条警告均为既有）；
+产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Calculation/IMVSRotateCalculateModu/` 含 9 份声明/图标
+与 `IMVSRotateCalculateModuCs.dll`（SHA256 `924C6F11FA475A9A…`，与 `artifacts/obj/Release/SunEyeVision.Tool.RotateCalculate/`
+构建输出逐字节一致，部署 10 个文件）；`host/SunEyeVision/ModulePathGenerate.txt:6` 已含该模块，
+本轮无共享文件改动；`artifacts/calipertest` ALL PASS，新增 `rotatecalculate.*` 11 项
+（0°/±90°/180° 绕中心、中心回填、多点保序、直线两端、角度越界、空点集、缺直线、非法 InputType、空输入）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：节点创建、参数页 `InputType` 切换时的端口显隐（原厂 `AlgorithmTab.xml`
+  用 `ButtonSelecter` 或枚举切换 `Input Point`/`Input Line` 可见性）、执行状态条与结果端口显示未实机走查；
+- **`ModuRunTime` 存在平台级覆盖缺口**：原厂由 `ProcessAlg` 自行计时并交 `SetModuleRuntimeInfo`，
+  本平台执行引擎在模块返回后仍按执行耗时写该端口（`framework/SunEyeVision.Core/Sev.Core/SevModule.cs:4137`
+  一类归一发布），本工具照既有工具口径自行发布，两侧数值口径可能不同；
+- 输出侧 `InputOut Point`/`InputOut Line`/`InOutRotateCenter` 在声明里 `Visible=false`（回填用中间量），
+  本工具按原厂 `ProcessOutput` 一并写入，参数页是否显示由声明决定，未做额外屏蔽；
+- 按点模式的**元素数上限/批量语义**未做额外限制：原厂读 `PointX[0]` 取元素数后逐个读，
+  越过实际元素数即失败；本工具按 `GetValueCount()` 同口径，异常路径已覆盖但不含平台侧数组截断行为；
+- `InputImage` 在本链未被消费（`GetProcessInput` 只读几何端口），本工具同口径不校验图像，
+  故本工具可在无图像输入的方案里执行，与原厂行为是否完全一致未实机对照。
+
+反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/rotate/native/0x18001*.c`
+（`RotateAngleCalculate`/`ProcessAlg`/`ProcessOutput`/`GetProcessInput`/`GetParam`/`SetParam`/`SetAllParamList` 伪代码，
+由 `artifacts/extract-pseudo.py` 从 REA 输出落盘）、`artifacts/decomp/rotate/IMVSRotateCalculateModuCs.decompiled.cs`。
+
+

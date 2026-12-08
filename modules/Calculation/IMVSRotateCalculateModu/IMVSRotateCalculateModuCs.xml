@@ -1,0 +1,98 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSRotateCalculateModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSRotateCalculateModuCs.IMVSRotateCalculateModuTool">
+            \addtogroup 旋转计算
+            @{
+            <summary>
+            @~chinese 旋转计算工具 @~english Rotate Calculate Tool
+            </summary>
+        </member>
+        <member name="M:IMVSRotateCalculateModuCs.IMVSRotateCalculateModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSRotateCalculateModuCs.IMVSRotateCalculateModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSRotateCalculateModuCs.IMVSRotateCalculateModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSRotateCalculateModuCs.IMVSRotateCalculateModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSRotateCalculateModuCs.IMVSRotateCalculateModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSRotateCalculateModuCs.RotateCalculateParam">
+            \addtogroup 旋转计算
+            @{
+            <summary>
+            @~chinese 旋转计算参数 @~english Rotate Calculate Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSRotateCalculateModuCs.RotateCalculateParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSRotateCalculateModuCs.RotateCalculateParam.InputPoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSRotateCalculateModuCs.RotateCalculateParam.InputLine”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSRotateCalculateModuCs.RotateCalculateParam.RotateCenter”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSRotateCalculateModuCs.RotateCalculateParam.Angle”忽略有格式错误的 XML 注释 -->
+        <member name="M:IMVSRotateCalculateModuCs.RotateCalculateParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSRotateCalculateModuCs.RotateCalculateResult">
+            \addtogroup 旋转计算
+            @{
+            <summary>
+            @~chinese 旋转计算结果 @~english Rotate Calculate Result
+            </summary>
+        </member>
+        <member name="M:IMVSRotateCalculateModuCs.RotateCalculateResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSRotateCalculateModuCs.RotateCalculateResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSRotateCalculateModuCs.RotateCalculateResult.InputOutPoint">
+            <summary>
+            @~chinese 输入输出点 @~english Out Point
+            </summary>
+        </member>
+        <member name="P:IMVSRotateCalculateModuCs.RotateCalculateResult.InputOutLine">
+            <summary>
+            @~chinese 输入输出线 @~english Out Line
+            </summary>
+        </member>
+        <member name="P:IMVSRotateCalculateModuCs.RotateCalculateResult.InOutRotateCenter">
+            <summary>
+            @~chinese 旋转中心 @~english Rotate Center
+            </summary>
+        </member>
+        <member name="P:IMVSRotateCalculateModuCs.RotateCalculateResult.OutPoint">
+            <summary>
+            @~chinese 输出点 @~english Output Point
+            </summary>
+        </member>
+        <member name="P:IMVSRotateCalculateModuCs.RotateCalculateResult.OutLine">
+            <summary>
+            @~chinese 输出线 @~english Output Line
+            </summary>
+        </member>
+    </members>
+</doc>

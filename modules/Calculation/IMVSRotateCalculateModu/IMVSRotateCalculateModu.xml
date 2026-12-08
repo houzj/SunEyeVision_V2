@@ -1,0 +1,128 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSRotateCalculateModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSRotateCalculateModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="InputImage" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="InImageWidth" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImageHeight" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImagePixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Input Point" Style="POINT">
+          <Filters>
+            <Filter Name="PointX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="PointY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Input Line" Style="LINE">
+          <Filters>
+            <Combination Name="LineStartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="LinePointStartX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="LinePointStartY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="LineEndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="LinePointEndX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="LinePointEndY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Combination Name="RotateCenter" Style="POINT">
+          <Filters>
+            <Filter Name="RotatePointX" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="RotatePointY" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="Angle" ValueType="float" IsForce="true"></Filter>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Combination Name="InputOut Point" Style="POINT" IsArray="true" Visible="false">
+          <Filters>
+            <Filter Name="InOutPointX" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="InOutPointY" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputOut Line" Style="LINE" Visible="false">
+          <Filters>
+            <Combination Name="InOutLineStartPoint" Style="POINT" Visible="false">
+              <Filters>
+                <Filter Name="InOutLinePointStartX" ValueType="float" IsForce="false" Visible="false"></Filter>
+                <Filter Name="InOutLinePointStartY" ValueType="float" IsForce="false" Visible="false"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="InOutLineEndPoint" Style="POINT" Visible="false">
+              <Filters>
+                <Filter Name="InOutLinePointEndX" ValueType="float" IsForce="false" Visible="false"></Filter>
+                <Filter Name="InOutLinePointEndY" ValueType="float" IsForce="false" Visible="false"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Combination Name="InOutRotateCenter" Style="POINT" Visible="false">
+          <Filters>
+            <Filter Name="InOutRotatePointX" ValueType="float" IsForce="true" Visible="false"></Filter>
+            <Filter Name="InOutRotatePointY" ValueType="float" IsForce="true" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="OutPoint" Style="POINT" IsArray="true">
+          <Filters>
+            <Filter Name="OutPointX" ValueType="float" IsForce="false" IsArray="true"></Filter>
+            <Filter Name="OutPointY" ValueType="float" IsForce="false" IsArray="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="OutLine" Style="LINE">
+          <Filters>
+            <Combination Name="OutLineStartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="OutLineStartPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="OutLineStartPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="OutLineEndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="OutLineEndPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="OutLineEndPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

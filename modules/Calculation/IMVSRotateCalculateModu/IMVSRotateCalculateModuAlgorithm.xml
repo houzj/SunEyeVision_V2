@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>InputType</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

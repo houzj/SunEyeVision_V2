@@ -209,6 +209,8 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 
 	private DelegateCommand _executeScriptCommand;
 
+	private DelegateCommand _confirmScriptCommand;
+
 	private DelegateCommand _addRefrenceCommand;
 
 	private DelegateCommand _importScriptCommand;
@@ -278,6 +280,8 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 			{
 				_compileResult = value ?? string.Empty;
 				OnPropertyChanged("CompileResultA");
+				// 面板绑定的是 EngineStateA（编译结果区），两者同源，必须一起通知。
+				OnPropertyChanged("EngineStateA");
 			}
 		}
 	}
@@ -343,18 +347,11 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		}
 	}
 
-	/// <summary>结果面板文本：编译结果为空时给出执行能力缺失原因。</summary>
-	public string EngineStateA
-	{
-		get
-		{
-			if (!string.IsNullOrWhiteSpace(CompileResultA))
-			{
-				return CompileResultA;
-			}
-			return ScriptLanguageName + "脚本执行能力未就绪（详见执行时报错）";
-		}
-	}
+	/// <summary>
+	/// 编译结果文本（原厂 ShellRun.xaml:142 的 CompileResult 文本框）：
+	/// 未编译时为空，编译/执行后由模块回写 <c>CompileResult</c> 参数。
+	/// </summary>
+	public string EngineStateA => CompileResultA ?? string.Empty;
 
 	public ICommand AddInputCommand => _addInputCommand ?? (_addInputCommand = new DelegateCommand(AddInputExecute));
 
@@ -365,6 +362,9 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 
 	/// <summary>底栏「执行」：原厂 IBottomCommand 的执行入口（RunCode → ProcessOutput）。</summary>
 	public ICommand ExecuteScriptCommand => _executeScriptCommand ?? (_executeScriptCommand = new DelegateCommand(SelfExcuteModule));
+
+	/// <summary>底栏「确认」：原厂 BottomCommand Confirm（OperationParams = SaveShellCode）。</summary>
+	public ICommand ConfirmScriptCommand => _confirmScriptCommand ?? (_confirmScriptCommand = new DelegateCommand(SaveShellCode));
 
 	/// <summary>引用列表「添加」。</summary>
 	public ICommand AddRefrenceCommand => _addRefrenceCommand ?? (_addRefrenceCommand = new DelegateCommand(AddRefrenceExecute));

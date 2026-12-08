@@ -500,5 +500,21 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>与原件差异（已登记）</b>：①未解析引用<b>不中断编译</b>，只把「引用程序集未找到：名称」写进 <code>CompileResult</code>；原厂 CodeDom 会直接编译失败。原因：本侧编译基线已包含进程可信平台程序集，缺项不影响 BCL 解析，若按原厂失败会让默认列表里的 <code>System.Windows.Forms.dll</code> 一类名称一旦解析失败就整体不可用；此处以可见提示代替静默丢弃。②默认引用列表<b>不自动写入</b>参数（原厂仅在打开引用对话框时补）——本产品脚本 API 程序集名与 <code>Script.Methods.dll</code> 不同，按原件默认值写库会产生指向不存在程序集的引用。③引用编辑仍为参数页「引用」页签（原厂为工具栏按钮 + <code>RefrenceEditUI</code> 对话框），转 B5 后续批次，未在本轮改 UI。</p>
 <p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；<code>ShellModule.Tests</code> 45/45（新增「未解析引用回写诊断」「已解析引用无诊断」「引用参数解析」3 项）、<code>PyShellModule.Tests</code> 74/74、<code>ImageBinarization.Tests</code> 6/6 通过。</p>
-<p><b>未验证</b>：实机脚本节点——参数页新增引用后脚本能否调用该程序集的类型、未解析引用提示是否显示在参数页。</p></body>
+<p><b>未验证</b>：实机脚本节点——参数页新增引用后脚本能否调用该程序集的类型、未解析引用提示是否显示在参数页。</p><h2>35 脚本参数页底栏「确认」与编译结果区（2026-12-09 取证与实施）</h2>
+<p>问题：原厂底栏有三个命令、右侧有独立「编译结果」文本框；本侧只有「预编译 / 执行」，编译结果仅以一行状态文本显示，且无「确认」保存入口。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>底栏三命令</td><td><code>modules/Logic/ShellModule/ShellModuleAlgorithmTab.xml:66-91</code>：<code>BottomCommand</code> Precompile（<code>CompileShellCode</code>）、<code>ExecuteOnceBottomCommand</code> Execute（<code>SelfExcuteModule</code>）、<code>BottomCommand</code> Confirm（<code>SaveShellCode</code>）</td><td>预编译 / 执行 / 确认</td></tr>
+<tr><td>确认语义</td><td>同上 <code>OperationParams</code> = <code>SaveShellCode</code>；本侧 <code>ShellScriptVarItem.SaveShellCode</code> 即写脚本与变量表</td><td>确认 = 保存而不执行</td></tr>
+<tr><td>编译结果区</td><td><code>ShellRun.xaml:141-149</code>：<code>ScrollViewer</code> 内只读 <code>TextBox</code>，<code>Text="{Binding CompileResultA}"</code>，右键菜单「清空」</td><td>独立只读多行文本框，未编译时为空</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>确认命令</td><td><code>ShellScriptVarItem.ConfirmScriptCommand</code> → <code>SaveShellCode</code></td><td>与预编译/执行并列</td></tr>
+<tr><td>编译结果区</td><td><code>controls/SunEyeVision.XmlUi/styles/ParamTemplates.Shell.xaml</code></td><td>顶部改为带边框的只读多行文本框（高 72，横纵滚动），绑定 <code>EngineStateA</code>；底栏顺序改为 预编译 / 执行 / 确认 / 导入 / 导出 / 加密 / 解密 / 解锁编辑</td></tr>
+<tr><td>状态文本</td><td><code>ShellScriptVarItem.EngineStateA</code></td><td>改为直接返回 <code>CompileResultA</code>（原厂未编译时为空）；<code>CompileResultA</code> 变更同时通知 <code>EngineStateA</code>，否则文本框不刷新</td></tr>
+</table>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（31 个既有警告）；<code>ShellModule.Tests</code> 45/45、<code>PyShellModule.Tests</code> 74/74 通过。</p>
+<p><b>未验证</b>：参数页实机外观（文本框高度、底栏排布、确认按钮行为），需真实方案走查。</p>
+<p><b>未做（仍登记在 B5）</b>：引用页签改「编辑引用程序集」按钮 + 模态对话框；左右分栏（左三页签 / 右编辑器）；显示参数页签挂载。</p></body>
 </html>

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Text;
 using System.Threading;
@@ -146,6 +147,104 @@ internal sealed class SevOpcUaTransport : SevGatewayTransport
 			throw new InvalidOperationException($"节点 {nodeIdText} 读取无返回结果。");
 		}
 		return response.Results[0];
+	}
+
+	/// <summary>
+	/// 浏览指定节点的子节点（Forward + HierarchicalReferences + IncludeSubtypes），
+	/// 自动用 BrowseNext 取完所有分页。返回每项 <c>nodeId\t browseName \t nodeClass</c>，
+	/// 供界面拼地址空间树；失败抛出，由调用方转成错误码。
+	/// </summary>
+	internal string[] BrowseChildren(string nodeIdText, out string error)
+	{
+		error = null;
+		Session session = _session;
+		if (session == null || !IsOpen)
+		{
+			error = "OPC UA 会话未建立";
+			return null;
+		}
+		if (string.IsNullOrEmpty(nodeIdText))
+		{
+			error = "NodeId 为空";
+			return null;
+		}
+		NodeId nodeId = NodeId.Parse(nodeIdText);
+		BrowseDescriptionCollection nodesToBrowse = new BrowseDescriptionCollection
+		{
+			new BrowseDescription
+			{
+				NodeId = nodeId,
+				BrowseDirection = BrowseDirection.Forward,
+				ReferenceTypeId = ReferenceTypeIds.HierarchicalReferences,
+				IncludeSubtypes = true,
+				NodeClassMask = 0,
+				ResultMask = (uint)BrowseResultMask.All
+			}
+		};
+		int effective = RequestTimeoutMs;
+		List<string> items = new List<string>();
+		try
+		{
+			BrowseResponse response = session.BrowseAsync(null, null, 0, nodesToBrowse, CancellationToken.None)
+				.WaitAsync(TimeSpan.FromMilliseconds(effective))
+				.GetAwaiter()
+				.GetResult();
+			if (response?.Results == null || response.Results.Count == 0)
+			{
+				error = $"浏览 {nodeIdText} 无返回结果";
+				return null;
+			}
+			BrowseResult result = response.Results[0];
+			if (StatusCode.IsBad(result.StatusCode))
+			{
+				error = $"浏览 {nodeIdText} 失败，状态码 {result.StatusCode}";
+				return null;
+			}
+			AppendReferences(result.References, items);
+
+			// 分页：OPC UA 用 ContinuationPoint 续取，取完后必须 release（release=true 且不带数据）。
+			byte[] continuation = result.ContinuationPoint;
+			int guard = 0;
+			while (continuation != null && continuation.Length > 0 && guard++ < 64)
+			{
+				ByteStringCollection points = new ByteStringCollection { continuation };
+				BrowseNextResponse next = session.BrowseNextAsync(null, false, points, CancellationToken.None)
+					.WaitAsync(TimeSpan.FromMilliseconds(effective))
+					.GetAwaiter()
+					.GetResult();
+				if (next?.Results == null || next.Results.Count == 0)
+				{
+					break;
+				}
+				BrowseResult nextResult = next.Results[0];
+				if (StatusCode.IsBad(nextResult.StatusCode))
+				{
+					break;
+				}
+				AppendReferences(nextResult.References, items);
+				continuation = nextResult.ContinuationPoint;
+			}
+			return items.ToArray();
+		}
+		catch (Exception ex)
+		{
+			error = ex.Message;
+			return null;
+		}
+	}
+
+	private static void AppendReferences(ReferenceDescriptionCollection references, List<string> items)
+	{
+		if (references == null)
+		{
+			return;
+		}
+		foreach (ReferenceDescription reference in references)
+		{
+			string browseName = reference.BrowseName != null ? reference.BrowseName.ToString() : string.Empty;
+			// NodeId 用 ExpandedNodeId.ToString()：带命名空间索引，可直接回填到地址参数。
+			items.Add($"{reference.NodeId}\t{browseName}\t{reference.NodeClass}");
+		}
 	}
 
 	private ApplicationConfiguration BuildConfiguration()

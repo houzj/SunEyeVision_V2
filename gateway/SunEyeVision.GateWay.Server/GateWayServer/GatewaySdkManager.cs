@@ -539,6 +539,15 @@ public class GatewaySdkManager
 		return num;
 	}
 
+	/// <summary>
+	/// 浏览 OPC UA 节点的子节点（新增能力，非原厂对标；原厂网关无此命令）。
+	/// 每项 <c>nodeId\tbrowseName\tnodeClass</c>，供地址空间树使用。
+	/// </summary>
+	public int GW_BrowseNodes(uint nModuleId, string strNodeId, ref string[] children, ref string error)
+	{
+		return SevGatewayRuntime.Instance.BrowseAddressNodes(nModuleId, strNodeId, out children, out error);
+	}
+
 	public int GW_ReadData(uint nModuleId, uint nAddressId, int nSize, ref byte[] dataByte)
 	{
 		IntPtr intPtr = IntPtr.Zero;

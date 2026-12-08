@@ -1062,6 +1062,34 @@ internal sealed class SevGatewayRuntime
 		}
 	}
 
+	/// <summary>
+	/// 浏览 OPC UA 节点的子节点（新增能力，非原厂对标）。
+	/// 每项格式 <c>nodeId\tbrowseName\tnodeClass</c>，供界面构建地址空间树。
+	/// 取传输在锁内、网络浏览在锁外：<c>ReadData</c> 全程持锁，此处避免长耗时操作冻结其它网关 API。
+	/// </summary>
+	internal int BrowseAddressNodes(uint moduleId, string nodeIdText, out string[] items, out string error)
+	{
+		items = null;
+		error = null;
+		SevGatewayTransport transport;
+		lock (_sync)
+		{
+			if (!TryGetModule(moduleId, "GW_PF_BrowseNodes", out SevGatewayModuleEntry entry))
+			{
+				error = $"模块 {moduleId} 不存在";
+				return InvalidParam;
+			}
+			transport = GetTransport(entry, "GW_PF_BrowseNodes");
+			if (!(transport is SevOpcUaTransport))
+			{
+				error = $"模块 {entry.Name} 不是 OPC UA 会话，不支持浏览";
+				return InvalidParam;
+			}
+		}
+		items = ((SevOpcUaTransport)transport).BrowseChildren(nodeIdText, out error);
+		return items == null ? InvalidParam : Ok;
+	}
+
 	private int WritePayload(uint moduleId, int addressId, byte[] payload, string operation)
 	{
 		lock (_sync)

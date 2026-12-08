@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <ToolBoxItemData>
-  <name>MedianLineFind</name>
+  <name>IMVSMedianLineFindModu</name>
   <priority>19</priority>
   <toolTip>MedianLineFind</toolTip>
   <helpUrl>GUID-C638DC95-E3E9-433B-A5BC-A8E2C463C9E8</helpUrl>

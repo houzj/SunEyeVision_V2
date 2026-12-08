@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Globalization;
 using SunEyeVision.Core;
@@ -14,7 +14,7 @@ public class MedianLineFindModule : SevModule
 {
 	// 原厂模块契约：构造只接收 proInfo 单参（CreateModuleToolRe 用 new object[1]{proInfo} 反射创建）。
 	public MedianLineFindModule(object param)
-		: base(param, "MedianLineFind")
+		: base(param, "IMVSMedianLineFindModu")
 	{
 	}
 

@@ -1,4 +1,4 @@
-CalculatorModule # Module(sp)\x64\Calculation\CalculatorModule # FUNCTION
+﻿CalculatorModule # Module(sp)\x64\Calculation\CalculatorModule # FUNCTION
 CoordinateTransform # Module(sp)\x64\Calculation\CoordinateTransform # NORMAL
 IMVSCalibTransformModu # Module(sp)\x64\Calculation\IMVSCalibTransformModu # NORMAL
 IMVSLineAlignModu # Module(sp)\x64\Calculation\IMVSLineAlignModu # NORMAL
@@ -191,11 +191,3 @@ IMVSBoxMergeModu # Module(sp)\x64\SplitCombination\IMVSBoxMergeModu # NORMAL
 IMVSBoxOverlapCalculationModu # Module(sp)\x64\SplitCombination\IMVSBoxOverlapCalculationModu # NORMAL
 IMVSDivideImageModu # Module(sp)\x64\SplitCombination\IMVSDivideImageModu # NORMAL
 IMVSMultiLabelFilterModu # Module(sp)\x64\SplitCombination\IMVSMultiLabelFilterModu # NORMAL
-ImageSource # Module(sp)\x64\Collection\ImageSource # IMAGE
-ContourMatch # Module(sp)\x64\Location\ContourMatch # NORMAL
-ImageBinarization # Module(sp)\x64\ImageProcessing\ImageBinarization # NORMAL
-LineFind # Module(sp)\x64\Location\LineFind # NORMAL
-CircleFind # Module(sp)\x64\Location\CircleFind # NORMAL
-MedianLineFind # Module(sp)\x64\Location\MedianLineFind # NORMAL
-PixelCountVA # Module(sp)\x64\Measurement\PixelCountVA # NORMAL
-ImageFixture # Module(sp)\x64\ImageProcessing\ImageFixture # NORMAL

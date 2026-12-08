@@ -1,17 +1,17 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <!--
   工具包：中线查找（原厂 Location/IMVSMedianLineFindModu）。
     无可调参数与 ROI；输入 = 图像 + 两条直线，输出 = 中线与角度。
-    构建后把程序集铺到 artifacts 的 Module(sp)\x64\Location\MedianLineFind\。
+    构建后把程序集铺到 artifacts 的 Module(sp)\x64\Location\IMVSMedianLineFindModu\。
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。 -->
-    <AssemblyName>MedianLineFindCs</AssemblyName>
+    <AssemblyName>IMVSMedianLineFindModuCs</AssemblyName>
     <RootNamespace>SunEyeVision.Tool.MedianLineFind</RootNamespace>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Location\MedianLineFind\</PackageDir>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Location\IMVSMedianLineFindModu\</PackageDir>
   </PropertyGroup>
 
   <ItemGroup>

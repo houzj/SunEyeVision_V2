@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -20,7 +20,7 @@ public class PixelCountModule : SevModule
 	// 原厂模块契约：构造只接收 proInfo 单参（CreateModuleToolRe 用 new object[1]{proInfo} 反射创建）。
 	// 模块名由基类写入，不要用可选参数，否则反射找不到构造。
 	public PixelCountModule(object param)
-		: base(param, "PixelCountVA")
+		: base(param, "IMVSPixelCountModuVA")
 	{
 	}
 

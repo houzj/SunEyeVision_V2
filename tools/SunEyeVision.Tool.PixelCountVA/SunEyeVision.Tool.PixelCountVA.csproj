@@ -1,21 +1,21 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <!--
   工具包：像素统计（原厂 Measurement/IMVSPixelCountModuVA；同名无 VA 的 IMVSPixelCountModu
     在原厂 ToolItemInfo 里 isVisible=false，不迁）。
     程序集只依赖 Core / Contracts / Data 与 HALCON 托管程序集，不引用 WPF / 宿主。
-    构建后把程序集铺到 artifacts 的 Module(sp)\x64\Measurement\PixelCountVA\，
-    由加载器按 <PixelCountVA>Cs.dll 定位。阈值范围编辑控件
+    构建后把程序集铺到 artifacts 的 Module(sp)\x64\Measurement\IMVSPixelCountModuVA\，
+    由加载器按 <IMVSPixelCountModuVA>Cs.dll 定位。阈值范围编辑控件
     （PixelModuRangeConfigList）在框架层 SunEyeVision.XmlParser，显示面板在 SunEyeVision.XmlUi。
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。
          加载器按 {模块名}Cs 定位程序集（SevModuleSet.cs:855-856），命名不符会退化成基类空壳。 -->
-    <AssemblyName>PixelCountVACs</AssemblyName>
+    <AssemblyName>IMVSPixelCountModuVACs</AssemblyName>
     <RootNamespace>SunEyeVision.Tool.PixelCountVA</RootNamespace>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Measurement\PixelCountVA\</PackageDir>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Measurement\IMVSPixelCountModuVA\</PackageDir>
   </PropertyGroup>
 
   <ItemGroup>

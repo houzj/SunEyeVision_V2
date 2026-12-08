@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <ToolBoxItemData>
-    <name>ContourMatch</name>
+    <name>IMVSContourMatchModu</name>
     <priority>0</priority>
     <toolTip>ContourMatch</toolTip>
     <helpUrl>GUID-3EEB6D91-78DA-40BF-AC7B-537FEBB00FFC</helpUrl>

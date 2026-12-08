@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <!--
   模块端口与元信息声明（原厂 Contract/ImageSourceModule/ImageSourceModule.xml）。
   原厂每个工具包目录内都有一份同名 XML，只有这一个来源：Base 是模块元信息，
@@ -14,7 +14,7 @@
           <CurValue></CurValue>
         </String>
         <String Name="ModuleName">
-          <CurValue>ImageSource</CurValue>
+          <CurValue>ImageSourceModule</CurValue>
         </String>
         <Bool Name="IsLoalModule">
           <CurValue>0</CurValue>
@@ -23,7 +23,7 @@
           <CurValue>1</CurValue>
         </Integer>
         <String Name="ModuleDisplayName">
-          <CurValue>ImageSource</CurValue>
+          <CurValue>ImageSourceModule</CurValue>
         </String>
         <String Name="ModuleHelp">
           <CurValue>Reserve</CurValue>

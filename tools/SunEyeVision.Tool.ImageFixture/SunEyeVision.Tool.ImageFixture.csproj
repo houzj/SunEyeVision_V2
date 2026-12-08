@@ -1,19 +1,19 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <!--
   工具包：图像修正（原厂 ImageProcessing/IMVSImageFixtureModu）。
     程序集只依赖 Core / Contracts / Data 与 HALCON 托管程序集，不引用 WPF / 宿主。
-    构建后把程序集铺到 Module(sp)/x64/ImageProcessing/ImageFixture/，与声明包同目录。
+    构建后把程序集铺到 Module(sp)/x64/ImageProcessing/IMVSImageFixtureModu/，与声明包同目录。
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。
          加载器 LoadModuleDLL 按 moduleName + "Cs.dll" 定位，命名不符会退化成基类空壳。 -->
-    <AssemblyName>ImageFixtureCs</AssemblyName>
+    <AssemblyName>IMVSImageFixtureModuCs</AssemblyName>
     <RootNamespace>SunEyeVision.Tool.ImageFixture</RootNamespace>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <!-- 跟随仓库统一输出规则 artifacts\$(Configuration)\：Debug/Release 各自独立，不互相污染 -->
-<PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\ImageProcessing\ImageFixture\</PackageDir>
+<PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\ImageProcessing\IMVSImageFixtureModu\</PackageDir>
   </PropertyGroup>
 
   <ItemGroup>

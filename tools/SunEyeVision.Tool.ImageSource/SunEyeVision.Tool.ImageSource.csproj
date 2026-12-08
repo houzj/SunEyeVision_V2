@@ -1,15 +1,15 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <!--
   工具包：图像源（原厂 Collection/ImageSourceModule）。
     程序集只依赖 Core（SevModule 基类）与算法契约，不引用 WPF / 宿主。
-    构建后把程序集与包内声明一起铺到 Modules/Collection/ImageSource/，
+    构建后把程序集与包内声明一起铺到 Modules/Collection/ImageSourceModule/，
     由框架的工具箱扫描与模块装载直接使用（原厂 Module(sp) 目录的等价物）。
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。
          加载器 LoadModuleDLL 按 moduleName + "Cs.dll" 定位，命名不符会退化成基类空壳。 -->
-    <AssemblyName>ImageSourceCs</AssemblyName>
+    <AssemblyName>ImageSourceModuleCs</AssemblyName>
     <RootNamespace>SunEyeVision.Tool.ImageSource</RootNamespace>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
@@ -19,7 +19,7 @@
     -->
     <UseWPF>true</UseWPF>
     <!-- 跟随仓库统一输出规则 artifacts\$(Configuration)\：Debug/Release 各自独立，不互相污染 -->
-<PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Collection\ImageSource\</PackageDir>
+<PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Collection\ImageSourceModule\</PackageDir>
   </PropertyGroup>
 
   <ItemGroup>

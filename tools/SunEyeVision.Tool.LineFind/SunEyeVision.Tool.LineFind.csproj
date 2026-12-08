@@ -1,19 +1,19 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <!--
   工具包：直线查找（原厂 Location/IMVSLineFindModu）。
     程序集只依赖 Core / Contracts / Data 与 HALCON 托管程序集，不引用 WPF / 宿主。
-    构建后把程序集铺到 artifacts 的 Module(sp)\x64\Location\LineFind\，由加载器按 <LineFind>Cs.dll 定位。
-    端口、参数、参数页与结果显示全部来自 modules/Location/LineFind/ 下的声明包。
+    构建后把程序集铺到 artifacts 的 Module(sp)\x64\Location\IMVSLineFindModu\，由加载器按 <IMVSLineFindModu>Cs.dll 定位。
+    端口、参数、参数页与结果显示全部来自 modules/Location/IMVSLineFindModu/ 下的声明包。
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。
          加载器 ToolBoxItemData.AddNewItem 按 {Info}Cs 定位程序集，命名不符会退化成基类空壳。 -->
-    <AssemblyName>LineFindCs</AssemblyName>
+    <AssemblyName>IMVSLineFindModuCs</AssemblyName>
     <RootNamespace>SunEyeVision.Tool.LineFind</RootNamespace>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Location\LineFind\</PackageDir>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Location\IMVSLineFindModu\</PackageDir>
   </PropertyGroup>
 
   <ItemGroup>

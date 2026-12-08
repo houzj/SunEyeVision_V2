@@ -1,20 +1,20 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <!--
   工具包：轮廓匹配（原厂 Location/IMVSContourMatchModu）。
     程序集只依赖 Core 与算法契约，不引用 WPF / 宿主。
-    构建后把程序集铺到 Modules/Location/ContourMatch/，由框架的工具箱扫描与模块装载直接使用。
+    构建后把程序集铺到 Modules/Location/IMVSContourMatchModu/，由框架的工具箱扫描与模块装载直接使用。
     端口与参数声明沿用原厂（包内 ContourMatch.xml / ContourMatchAlgorithm*.xml / ContourMatchDisplay.xml）。
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。
          加载器 LoadModuleDLL 按 moduleName + "Cs.dll" 定位，命名不符会退化成基类空壳。 -->
-    <AssemblyName>ContourMatchCs</AssemblyName>
+    <AssemblyName>IMVSContourMatchModuCs</AssemblyName>
     <RootNamespace>SunEyeVision.Tool.ContourMatch</RootNamespace>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <!-- 跟随仓库统一输出规则 artifacts\$(Configuration)\：Debug/Release 各自独立，不互相污染 -->
-<PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Location\ContourMatch\</PackageDir>
+<PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Location\IMVSContourMatchModu\</PackageDir>
   </PropertyGroup>
 
   <ItemGroup>

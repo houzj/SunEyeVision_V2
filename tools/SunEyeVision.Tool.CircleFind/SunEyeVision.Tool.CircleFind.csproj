@@ -1,19 +1,19 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <!--
   工具包：圆查找（原厂 Location/IMVSCircleFindModu）。
     程序集只依赖 Core / Contracts / Data 与 HALCON 托管程序集，不引用 WPF / 宿主。
-    构建后把程序集铺到 artifacts 的 Module(sp)\x64\Location\CircleFind\，由加载器按 <CircleFind>Cs.dll 定位。
-    端口、参数、参数页与结果显示全部来自 modules/Location/CircleFind/ 下的声明包。
+    构建后把程序集铺到 artifacts 的 Module(sp)\x64\Location\IMVSCircleFindModu\，由加载器按 <IMVSCircleFindModu>Cs.dll 定位。
+    端口、参数、参数页与结果显示全部来自 modules/Location/IMVSCircleFindModu/ 下的声明包。
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。
          加载器按 {模块名}Cs 定位程序集（IMVSGroup.cs:333-338），命名不符会退化成基类空壳。 -->
-    <AssemblyName>CircleFindCs</AssemblyName>
+    <AssemblyName>IMVSCircleFindModuCs</AssemblyName>
     <RootNamespace>SunEyeVision.Tool.CircleFind</RootNamespace>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Location\CircleFind\</PackageDir>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Location\IMVSCircleFindModu\</PackageDir>
   </PropertyGroup>
 
   <ItemGroup>

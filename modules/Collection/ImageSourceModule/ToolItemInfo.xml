@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <ToolBoxItemData>
-    <name>ImageSource</name>
+    <name>ImageSourceModule</name>
     <priority>0</priority>
     <displayType>IMAGE</displayType>
     <toolTip>ImageSource</toolTip>

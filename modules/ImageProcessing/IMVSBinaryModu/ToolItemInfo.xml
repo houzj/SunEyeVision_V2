@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <ToolBoxItemData>
-  <name>ImageBinarization</name>
+  <name>IMVSBinaryModu</name>
   <priority>0</priority>
   <toolTip>ImageBinarization</toolTip>
   <helpUrl>GUID-DBCA7DED-F21F-44EB-BA0A-1D61CB7CDE45</helpUrl>

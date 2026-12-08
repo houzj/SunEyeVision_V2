@@ -245,6 +245,21 @@ public static class SaveImageNaming
 	}
 
 	/// <summary>
+	/// 取第 <paramref name="index"/> 条文字的某轴坐标：该轴数组够长就取对应项，
+	/// 短于文本数则退回数组首项（无值取 0），再按图幅钳制。
+	/// 原厂把 X、Y 当两条独立数组各自补齐（0x180038df0:241-256），两轴互不耦合。
+	/// </summary>
+	public static float SelectTextPosition(IReadOnlyList<float> positions, int index, int contentCount, int imageSize)
+	{
+		if (positions != null && positions.Count >= contentCount && index < positions.Count)
+		{
+			return ClampTextPosition(positions[index], imageSize);
+		}
+		float first = positions != null && positions.Count > 0 ? positions[0] : 0f;
+		return ClampTextPosition(first, imageSize);
+	}
+
+	/// <summary>
 	/// 文字纵向缩放（原厂 GetProcessGraphic 0x180037d80:93-118）：
 	/// GraphRateType 0=1.0、1=图宽/500、2=FontSizeRate，结果下限 1.0；
 	/// 声明外取值报错（原厂按 0 处理，本方按报错优先拒绝非法配置）。

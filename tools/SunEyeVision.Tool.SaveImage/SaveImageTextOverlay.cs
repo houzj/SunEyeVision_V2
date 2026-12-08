@@ -26,6 +26,8 @@ namespace SunEyeVision.Tool.SaveImage;
 ///   0x180037d80:214      TextColor 取色（默认 #66ff00）
 ///   0x180037d80:222      "%.3f,%.3f,%d,%s,%d,%s" → text;x,y,flag,content,size,color
 ///   0x180037d80:238      位置数组短于文本数时 flag=1，所有文本共用位置[0]
+///   0x180038df0:170-190  X 读取失败即 break（记日志后停止取后续 X，不抛）；Y 同
+///   0x180038df0:241-256  X、Y 各自判断是否够长、各自用首元素补齐，两轴互不耦合
 /// </summary>
 internal static class SaveImageTextOverlay
 {
@@ -59,14 +61,13 @@ internal static class SaveImageTextOverlay
 
 		List<float> positionsX = ReadFloatArray(owner, "TextPositionX");
 		List<float> positionsY = ReadFloatArray(owner, "TextPositionY");
-		bool perIndex = positionsX.Count >= contents.Count && positionsY.Count >= contents.Count;
 		int fontSize = SaveImageNaming.ResolveTextFontSize(characterSize, graphRateType, imageWidth, fontSizeRate);
 
 		List<IText> texts = new List<IText>(contents.Count);
 		for (int i = 0; i < contents.Count; i++)
 		{
-			float x = SaveImageNaming.ClampTextPosition(perIndex ? positionsX[i] : FirstOrZero(positionsX), imageWidth);
-			float y = SaveImageNaming.ClampTextPosition(perIndex ? positionsY[i] : FirstOrZero(positionsY), imageHeight);
+			float x = SaveImageNaming.SelectTextPosition(positionsX, i, contents.Count, imageWidth);
+			float y = SaveImageNaming.SelectTextPosition(positionsY, i, contents.Count, imageHeight);
 			texts.Add(new SaveImageText
 			{
 				Content = contents[i],
@@ -78,11 +79,6 @@ internal static class SaveImageTextOverlay
 
 		shapes.Add(new SaveImageMultiText(texts));
 		return shapes;
-	}
-
-	private static float FirstOrZero(List<float> values)
-	{
-		return values.Count > 0 ? values[0] : 0f;
 	}
 
 	/// <summary>读取可选输入端口为字符串数组；未连接返回空列表（IsForce=false）。</summary>
@@ -109,7 +105,9 @@ internal static class SaveImageTextOverlay
 			object value = io.GetValue(owner.ExecuteCount, i);
 			if (value == null)
 			{
-				throw new InvalidOperationException($"输出图像文字输入 {portName} 第 {i} 个数据在本次执行无值");
+				// 原厂 GetString 取不到第 i 个即记日志 break（0x180038df0:85-99），
+				// 已有条目照常叠加，不能让整模块失败。
+				break;
 			}
 			values.Add(value as string ?? value.ToString());
 		}
@@ -140,7 +138,8 @@ internal static class SaveImageTextOverlay
 			object value = io.GetValue(owner.ExecuteCount, i);
 			if (value == null)
 			{
-				throw new InvalidOperationException($"输出图像文字位置输入 {portName} 第 {i} 个数据在本次执行无值");
+				// 同 ReadStringArray：原厂 GetFloat 失败记日志后 break（0x180038df0:170-190）。
+				break;
 			}
 			values.Add((float)Convert.ToDouble(value, CultureInfo.InvariantCulture));
 		}

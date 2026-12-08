@@ -47,17 +47,17 @@
 #endif
 
 #ifndef AppExeName
-  #define AppExeName "SunEyeVision.UI.exe"
+  #define AppExeName "SunEyeVision.exe"
 #endif
 
-; 安装包图标来源 = 应用程序自身的图标（与 src/UI/SunEyeVision.UI.csproj 的 ApplicationIcon 内容一致）
+; 安装包图标来源 = 应用程序自身的图标（与 host/SunEyeVision/SunEyeVision.csproj 的 ApplicationIcon 一致）
 #ifndef AppIcon
-  #define AppIcon "..\src\UI\Icons\suneyevision.ico"
+  #define AppIcon "..\host\SunEyeVision\app.ico"
 #endif
 
-; Release 载荷目录（= Directory.Build.props 的 Release OutputPath，与产品版本解耦）
+; Release 载荷目录（由打包脚本注入；默认值仅供本地双击编译）
 #ifndef ReleaseDir
-  #define ReleaseDir "..\Release\SunEyeVision_v1.0.0\SunEyeVision"
+  #define ReleaseDir "..\artifacts\Release\SunEyeVision"
 #endif
 
 #ifndef OutputDir
@@ -99,7 +99,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=admin
 WizardStyle=modern
 UninstallDisplayName={#AppDisplayName}
-UninstallDisplayIcon={app}\Icons\suneyevision.ico
+UninstallDisplayIcon={app}\{#AppExeName}
 SetupIconFile={#AppIcon}
 ChangesAssociations=yes
 
@@ -113,14 +113,14 @@ Source: "{#ReleaseDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 #if Channel != "local"
 Root: HKCU; Subkey: "Software\Classes\.Sev"; ValueType: string; ValueName: ""; ValueData: "{#AssociationId}"; Check: ShouldRegisterDefaultAssociation
 Root: HKLM; Subkey: "Software\SunEyeVision"; ValueType: string; ValueName: "InstallLocation"; ValueData: "{app}"; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Classes\Applications\SunEyeVision.UI.exe\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\Icons\solution.ico"",0"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\Applications\SunEyeVision.UI.exe\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\SunEyeVision.exe\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"",0"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\SunEyeVision.exe\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""; Flags: uninsdeletekey
 #else
 Root: HKLM; Subkey: "Software\SunEyeVision\Local"; ValueType: string; ValueName: "InstallLocation"; ValueData: "{app}"; Flags: uninsdeletevalue
 #endif
 Root: HKCU; Subkey: "Software\Classes\.Sev\OpenWithProgids"; ValueType: string; ValueName: "{#AssociationId}"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\{#AssociationId}"; ValueType: string; ValueName: ""; ValueData: "{#AppDisplayName} 解决方案文件"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\{#AssociationId}\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\Icons\solution.ico"",0"
+Root: HKCU; Subkey: "Software\Classes\{#AssociationId}\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"",0"
 Root: HKCU; Subkey: "Software\Classes\{#AssociationId}\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""
 Root: HKCU; Subkey: "Software\Classes\{#AssociationId}\shell\edit\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""
 
@@ -133,8 +133,8 @@ Type: files; Name: "{autodesktop}\SunEyeVision Preview.lnk"
 #endif
 
 [Icons]
-Name: "{autoprograms}\{#AppDisplayName}"; Filename: "{app}\{#AppExeName}"; IconFilename: "{app}\Icons\suneyevision.ico"; IconIndex: 0
-Name: "{autodesktop}\{#AppDisplayName}"; Filename: "{app}\{#AppExeName}"; IconFilename: "{app}\Icons\suneyevision.ico"; IconIndex: 0; Tasks: desktopicon
+Name: "{autoprograms}\{#AppDisplayName}"; Filename: "{app}\{#AppExeName}"; IconFilename: "{app}\{#AppExeName}"; IconIndex: 0
+Name: "{autodesktop}\{#AppDisplayName}"; Filename: "{app}\{#AppExeName}"; IconFilename: "{app}\{#AppExeName}"; IconIndex: 0; Tasks: desktopicon
 
 [Tasks]
 Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "附加图标："; Flags: unchecked
@@ -180,7 +180,7 @@ begin
   try
     Locator := CreateOleObject('WbemScripting.SWbemLocator');
     Services := Locator.ConnectServer('', 'root\CIMV2');
-    Processes := Services.ExecQuery('SELECT ProcessId FROM Win32_Process WHERE Name = ''SunEyeVision.UI.exe''');
+    Processes := Services.ExecQuery('SELECT ProcessId FROM Win32_Process WHERE Name = ''SunEyeVision.exe''');
     if Processes.Count > 0 then Result := 1 else Result := 0;
   except
     Log('Cannot verify SunEyeVision process state: ' + GetExceptionMessage);
@@ -250,7 +250,7 @@ begin
   if not RegQueryStringValue(HKCU, 'Software\Classes\.Sev', '', Existing) then
     RegQueryStringValue(HKCR, '.Sev', '', Existing);
   Result := (Existing = '') or (Pos('SunEyeVision.', Existing) = 1) or
-    (Existing = 'Applications\SunEyeVision.UI.exe');
+    (Existing = 'Applications\SunEyeVision.exe');
 end;
 
 function GetPreviousShortcutName(Param: String): String;

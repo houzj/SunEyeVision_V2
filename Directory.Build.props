@@ -27,6 +27,14 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 
     <!--
+    发布链的 RID 口径：声明 RuntimeIdentifiers（复数），而不是在命令行传 -r。
+    这样锁文件同时包含 net10.0 与 net10.0/win-x64 两个目标，
+    打包脚本的锁定还原（不带 RID）与自包含发布（带 win-x64）才能共用同一份锁，
+    否则会报 NU1004「项目的运行时标识符已更改」。
+    -->
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+
+    <!--
     接入的原厂程序集统一抑制的警告（各 ported 工程以 <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn> 显式声明）。
     只覆盖"Framework → .NET 10 平台差异"与"原厂历史写法"两类，不影响本产品自建工程：
       CA1416     平台兼容性（Windows 专用 API）

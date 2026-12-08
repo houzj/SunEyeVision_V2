@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param([Parameter(Mandatory)][string]$SetupPath, [Parameter(Mandatory)][string]$EvidencePath)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -13,7 +13,7 @@ function Run-InstallerProcess([string]$Executable, [string[]]$Arguments) {
 }
 try {
     Run-InstallerProcess $SetupPath @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',"/DIR=`"$target`"")
-    $exe = Join-Path $target 'SunEyeVision.UI.exe'
+    $exe = Join-Path $target 'SunEyeVision.exe'
     $evidence.install = Test-Path $exe
     if (!$evidence.install) { throw '安装后未找到主程序。' }
     $probePath = Join-Path $target 'probe.json'
@@ -27,7 +27,7 @@ try {
 } finally {
     if (Test-Path $uninstaller) {
         Run-InstallerProcess $uninstaller @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART')
-        $evidence.uninstall = !(Test-Path (Join-Path $target 'SunEyeVision.UI.exe'))
+        $evidence.uninstall = !(Test-Path (Join-Path $target 'SunEyeVision.exe'))
     }
     $evidence | ConvertTo-Json | Set-Content -LiteralPath $EvidencePath -Encoding utf8
 }

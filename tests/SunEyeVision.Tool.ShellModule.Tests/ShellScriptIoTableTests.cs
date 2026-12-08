@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 using SunEyeVision.Tool.ShellModule;
@@ -119,17 +119,14 @@ public class ShellScriptIoTableTests
 	}
 
 	[Fact]
-	public void Runtime_ReportsUnavailable_WithDependencies()
+	public void Runtime_IsAvailable_WhenRoslynPresent()
 	{
-		Assert.False(ShellScriptRuntime.IsAvailable);
+		// .NET 10 无 CodeDom 编译器，脚本模块改用 Roslyn；宿主 Release 载荷已提供 CodeAnalysis 程序集。
+		Assert.True(ShellScriptRuntime.IsAvailable);
+		Assert.True(ShellScriptHost.IsAvailable);
 
 		NotSupportedException exception = ShellScriptRuntime.CreateNotAvailable();
-
-		Assert.Contains("脚本执行能力未具备", exception.Message);
 		Assert.Contains("Roslyn", exception.Message);
-		Assert.Contains("CPython", exception.Message);
-		// 依赖两条都要说清楚，避免主线误以为只是「没接线」。
-		Assert.Contains("模块级 C# 脚本宿主", exception.Message);
-		Assert.Contains("Python 运行时", exception.Message);
+		Assert.Contains("Microsoft.CodeAnalysis", exception.Message);
 	}
 }

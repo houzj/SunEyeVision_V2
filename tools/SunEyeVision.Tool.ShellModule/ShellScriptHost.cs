@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
@@ -102,6 +102,7 @@ internal static class ShellScriptHost
 		builder.AppendLine("using System.Collections.Generic;");
 		builder.AppendLine("using System.Text;");
 		builder.AppendLine("using SunEyeVision.Tool.ShellModule;");
+		builder.AppendLine("using SunEyeVision.Data;");
 		builder.AppendLine();
 		builder.AppendLine(script);
 		builder.AppendLine();
@@ -140,6 +141,7 @@ internal static class ShellScriptHost
 			case "string": return "string";
 			case "string[]": return "string[]";
 			case "byte": return "byte[]";
+			case "image": return "SunEyeVision.Data.ImageData";
 			default:
 				throw new NotSupportedException(
 					$"脚本变量 {varName} 的类型 {valueType} 暂未接入模块脚本宿主（当前支持 int/int[]/float/float[]/string/string[]/byte）。");
@@ -157,10 +159,18 @@ internal static class ShellScriptHost
 				references.Add(MetadataReference.CreateFromFile(path));
 			}
 		}
-		string self = typeof(ShellScriptVariableBridge).Assembly.Location;
-		if (!string.IsNullOrEmpty(self) && !references.Any(r => string.Equals((r as PortableExecutableReference)?.FilePath, self, StringComparison.OrdinalIgnoreCase)))
+		foreach (Assembly assembly in new[] { typeof(ShellScriptVariableBridge).Assembly, typeof(SunEyeVision.Data.ImageData).Assembly })
 		{
-			references.Add(MetadataReference.CreateFromFile(self));
+			string location = assembly.Location;
+			if (string.IsNullOrEmpty(location))
+			{
+				continue;
+			}
+			if (references.Any(r => string.Equals((r as PortableExecutableReference)?.FilePath, location, StringComparison.OrdinalIgnoreCase)))
+			{
+				continue;
+			}
+			references.Add(MetadataReference.CreateFromFile(location));
 		}
 		return references;
 	}

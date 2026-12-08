@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using SunEyeVision.Tool.ShellModule;
 using Xunit;
@@ -45,12 +45,32 @@ public class ShellScriptHostTests
 	}
 
 	[Fact]
+	public void Execute_PassesImageThrough()
+	{
+		List<ShellScriptIoRow> inputs = new List<ShellScriptIoRow> { Row("inImage", "IMAGE") };
+		List<ShellScriptIoRow> outputs = new List<ShellScriptIoRow> { Row("outImage", "IMAGE") };
+		const string Script = "public partial class UserScript { public bool Process() { outImage = inImage; return true; } }";
+
+		Type type = ShellScriptHost.Compile(Script, inputs, outputs, out _);
+
+		SunEyeVision.Data.ImageData image = new SunEyeVision.Data.ImageData(2, 2, new byte[4], "Mono8");
+		Dictionary<string, object> written = new Dictionary<string, object>(StringComparer.Ordinal);
+		ShellScriptVariableBridge bridge = new ShellScriptVariableBridge(
+			name => image,
+			(name, value) => written[name] = value);
+
+		ShellScriptHost.Execute(type, bridge);
+
+		Assert.Same(image, written["outImage"]);
+	}
+
+	[Fact]
 	public void Compile_UnsupportedVariableType_ThrowsWithName()
 	{
-		List<ShellScriptIoRow> inputs = new List<ShellScriptIoRow> { Row("img", "IMAGE") };
+		List<ShellScriptIoRow> inputs = new List<ShellScriptIoRow> { Row("roi", "ROIBOX") };
 		NotSupportedException ex = Assert.Throws<NotSupportedException>(
 			() => ShellScriptHost.Compile("public partial class UserScript { public bool Process() { return true; } }",
 				inputs, new List<ShellScriptIoRow>(), out _));
-		Assert.Contains("img", ex.Message);
+		Assert.Contains("roi", ex.Message);
 	}
 }

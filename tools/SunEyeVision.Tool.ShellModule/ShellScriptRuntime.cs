@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace SunEyeVision.Tool.ShellModule;
 
@@ -23,7 +23,7 @@ internal static class ShellScriptRuntime
 	{
 		get
 		{
-			return false;
+			return ShellScriptHost.IsAvailable;
 		}
 	}
 

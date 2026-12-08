@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Xml.Linq;
 using SunEyeVision.GateWay.CommonLib;
@@ -66,6 +68,15 @@ internal sealed class SevGatewayRuntime
 
 	/// <summary>发送事件号起点，与接收事件同源规则（显示名 <c>NodeID - 2000</c>）。</summary>
 	private int _nextSendEventId = 2001;
+
+	/// <summary>
+	/// 心跳表。心跳参数与事件参数共用 <c>GW_PF_SetNormalParam</c> 的同一张表
+	/// （<c>HeartParams.SetHeartInfo</c> → <c>GW_SetEventParams</c> → <c>GW_PF_SetNormalParam</c>），
+	/// 因此号段必须与接收（1001+）/发送（2001+）隔离，否则参数键会互相覆盖。
+	/// </summary>
+	private readonly Dictionary<int, string> _hearts = new Dictionary<int, string>();
+
+	private int _nextHeartId = 3001;
 
 	private int _nextAddressId = 1;
 
@@ -133,6 +144,7 @@ internal sealed class SevGatewayRuntime
 			_modules.Clear();
 			_recvEvents.Clear();
 			_sendEvents.Clear();
+			_hearts.Clear();
 			_normalParams.Clear();
 			_isInitialized = false;
 			LogHelper.objLog.Info("[网关托管] 已注销");
@@ -636,17 +648,11 @@ internal sealed class SevGatewayRuntime
 	/// 按事件类型取事件号列表，对应原厂 <c>SM_GetEventId</c>。
 	/// 类型取值见原厂界面：2=接收事件、3=发送事件、4=心跳
 	/// （<c>EventDataItemMgr.cs:616-624</c>、<c>HeartParams.cs:543</c>）。
-	/// 心跳表未迁移，类型 4 仍显式拒绝。
 	/// </summary>
 	internal int GetEventId(int eventType, ref GatewaySdkDefine.EVENT_ID eventIdList)
 	{
 		lock (_sync)
 		{
-			if (eventType == 4)
-			{
-				ThrowNotMigrated("GW_PF_GetEventId(心跳)");
-				return InvalidParam;
-			}
 			ICollection<int> ids;
 			if (eventType == 2)
 			{
@@ -655,6 +661,10 @@ internal sealed class SevGatewayRuntime
 			else if (eventType == 3)
 			{
 				ids = _sendEvents.Keys;
+			}
+			else if (eventType == 4)
+			{
+				ids = _hearts.Keys;
 			}
 			else
 			{
@@ -722,6 +732,57 @@ internal sealed class SevGatewayRuntime
 			{
 				return InvalidParam;
 			}
+			RemoveEventParams((int)eventId);
+			return Ok;
+		}
+	}
+
+	/// <summary>删除事件时清理共用参数表里的该事件参数，避免号复用后读到上一个事件的残留值。</summary>
+	private void RemoveEventParams(int eventId)
+	{
+		List<string> stale = new List<string>();
+		foreach (string key in _normalParams.Keys)
+		{
+			if (TrySplitEventKey(key, out int id, out _) && id == eventId)
+			{
+				stale.Add(key);
+			}
+		}
+		foreach (string key in stale)
+		{
+			_normalParams.Remove(key);
+		}
+	}
+
+	/// <summary>
+	/// 新增心跳，对应原厂 <c>SM_AddHeart</c>。心跳号与接收/发送事件号段隔离
+	/// （心跳参数同样落在 <c>GW_PF_SetNormalParam</c> 共用的参数表里）。
+	/// </summary>
+	internal int AddHeart(ref int heartId)
+	{
+		lock (_sync)
+		{
+			int code = RequireInit("GW_PF_AddHeart");
+			if (code != Ok)
+			{
+				return code;
+			}
+			int id = _nextHeartId++;
+			_hearts[id] = "Heart";
+			heartId = id;
+			return Ok;
+		}
+	}
+
+	internal int DeleteHeart(int heartId)
+	{
+		lock (_sync)
+		{
+			if (!_hearts.Remove(heartId))
+			{
+				return InvalidParam;
+			}
+			RemoveEventParams(heartId);
 			return Ok;
 		}
 	}
@@ -754,6 +815,7 @@ internal sealed class SevGatewayRuntime
 			{
 				return InvalidParam;
 			}
+			RemoveEventParams((int)eventId);
 			return Ok;
 		}
 	}
@@ -1214,6 +1276,124 @@ internal sealed class SevGatewayRuntime
 		}
 	}
 
+	/// <summary>事件/心跳参数节点：来自 <c>GW_PF_SetNormalParam</c> 写入的共用参数表（键 <c>id#name</c>）。</summary>
+	private XElement BuildEventParamsNode(int eventId)
+	{
+		XElement node = new XElement("Params");
+		foreach (KeyValuePair<string, string> pair in _normalParams)
+		{
+			if (TrySplitEventKey(pair.Key, out int id, out string name) && id == eventId)
+			{
+				node.Add(new XElement("Param", new XAttribute("Key", name), new XAttribute("Value", pair.Value)));
+			}
+		}
+		return node;
+	}
+
+	/// <summary>
+	/// 规则数组按原结构体逐条序列化（base64 无损），装入时原样还原。
+	/// 原厂 <c>.gw</c> 由原生 <c>SM_SaveSolution</c> 二进制落盘（<c>CControlDelegate::SaveRecvEventData</c>），
+	/// 字段与结构体一一对应；托管侧用文本表达同等数据，与原厂文件互通尚未验证，不做跨实现混用。
+	/// </summary>
+	private static List<XElement> PackRules(Array rules)
+	{
+		List<XElement> nodes = new List<XElement>();
+		if (rules == null || rules.Length == 0)
+		{
+			return nodes;
+		}
+		Type elementType = rules.GetType().GetElementType();
+		int size = Marshal.SizeOf(elementType);
+		for (int i = 0; i < rules.Length; i++)
+		{
+			object item = rules.GetValue(i);
+			EnsureRuleArrays(item);
+			IntPtr pointer = Marshal.AllocHGlobal(size);
+			try
+			{
+				Marshal.StructureToPtr(item, pointer, false);
+				byte[] buffer = new byte[size];
+				Marshal.Copy(pointer, buffer, 0, size);
+				nodes.Add(new XElement("Rule", new XAttribute("Data", Convert.ToBase64String(buffer))));
+			}
+			finally
+			{
+				Marshal.FreeHGlobal(pointer);
+			}
+		}
+		return nodes;
+	}
+
+	private static Array UnpackRules(List<XElement> nodes, Type elementType)
+	{
+		if (nodes == null || nodes.Count == 0)
+		{
+			return null;
+		}
+		int size = Marshal.SizeOf(elementType);
+		Array rules = Array.CreateInstance(elementType, nodes.Count);
+		for (int i = 0; i < nodes.Count; i++)
+		{
+			string data = (string)nodes[i].Attribute("Data");
+			if (string.IsNullOrEmpty(data))
+			{
+				continue;
+			}
+			byte[] buffer = Convert.FromBase64String(data);
+			IntPtr pointer = Marshal.AllocHGlobal(size);
+			try
+			{
+				Marshal.Copy(buffer, 0, pointer, Math.Min(buffer.Length, size));
+				rules.SetValue(Marshal.PtrToStructure(pointer, elementType), i);
+			}
+			finally
+			{
+				Marshal.FreeHGlobal(pointer);
+			}
+		}
+		return rules;
+	}
+
+	/// <summary>
+	/// <c>StructureToPtr</c> 不允许定长字节数组字段为 null；规则由界面构造时比较参数可能整体为 default
+	/// （<c>ReceiveText.SetModifyConfigRule</c> 对「不比较」就是 <c>stCompareParam = default</c>），
+	/// 序列化前按 <see cref="MarshalAsAttribute.SizeConst"/> 补零数组。嵌套结构体需回写副本。
+	/// </summary>
+	private static void EnsureRuleArrays(object rule)
+	{
+		if (rule == null)
+		{
+			return;
+		}
+		foreach (FieldInfo field in rule.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+		{
+			if (field.FieldType == typeof(byte[]))
+			{
+				if (field.GetValue(rule) != null)
+				{
+					continue;
+				}
+				MarshalAsAttribute attribute = field.GetCustomAttribute<MarshalAsAttribute>();
+				if (attribute != null && attribute.SizeConst > 0)
+				{
+					field.SetValue(rule, new byte[attribute.SizeConst]);
+				}
+				continue;
+			}
+			if (field.FieldType.IsPrimitive || field.FieldType.IsEnum || !field.FieldType.IsValueType)
+			{
+				continue;
+			}
+			object nested = field.GetValue(rule);
+			if (nested == null)
+			{
+				continue;
+			}
+			EnsureRuleArrays(nested);
+			field.SetValue(rule, nested);
+		}
+	}
+
 	internal int SaveSolution(string filePath)
 	{
 		if (string.IsNullOrEmpty(filePath))
@@ -1250,18 +1430,37 @@ internal sealed class SevGatewayRuntime
 			XElement recvEvents = new XElement("RecvEvents");
 			foreach (SevGatewayRecvEventEntry entry in _recvEvents.Values)
 			{
-				recvEvents.Add(new XElement("Event", new XAttribute("Id", entry.Id), new XAttribute("Name", entry.Name)));
+				recvEvents.Add(new XElement("Event",
+					new XAttribute("Id", entry.Id),
+					new XAttribute("Name", entry.Name),
+					BuildEventParamsNode(entry.Id),
+					new XElement("InputRules", PackRules(entry.InputRules)),
+					new XElement("OutputRules", PackRules(entry.OutputRules)),
+					new XElement("InputBytes", PackRules(entry.InputBytes))));
 			}
 			XElement sendEvents = new XElement("SendEvents");
 			foreach (SevGatewaySendEventEntry entry in _sendEvents.Values)
 			{
-				sendEvents.Add(new XElement("Event", new XAttribute("Id", entry.Id), new XAttribute("Name", entry.Name)));
+				sendEvents.Add(new XElement("Event",
+					new XAttribute("Id", entry.Id),
+					new XAttribute("Name", entry.Name),
+					BuildEventParamsNode(entry.Id),
+					new XElement("InputRules", PackRules(entry.InputRules)),
+					new XElement("OutputRules", PackRules(entry.OutputRules))));
+			}
+			XElement hearts = new XElement("Hearts");
+			foreach (int heartId in _hearts.Keys)
+			{
+				hearts.Add(new XElement("Heart",
+					new XAttribute("Id", heartId),
+					BuildEventParamsNode(heartId)));
 			}
 			XElement root = new XElement("GatewaySolution",
-				new XAttribute("Version", 1),
+				new XAttribute("Version", 2),
 				modules,
 				recvEvents,
-				sendEvents);
+				sendEvents,
+				hearts);
 			root.Save(filePath);
 			LogHelper.objLog.Info($"[网关托管] 通信配置已保存 {filePath}（模块 {_modules.Count} 个）");
 			return Ok;
@@ -1317,14 +1516,41 @@ internal sealed class SevGatewayRuntime
 			foreach (XElement node in document.Root.Elements("RecvEvents").Elements("Event"))
 			{
 				int id = (int)node.Attribute("Id");
-				_recvEvents[id] = new SevGatewayRecvEventEntry { Id = id, Name = (string)node.Attribute("Name") };
+				_recvEvents[id] = new SevGatewayRecvEventEntry
+				{
+					Id = id,
+					Name = (string)node.Attribute("Name"),
+					InputRules = UnpackRules(node.Element("InputRules")?.Elements("Rule").ToList(),
+						typeof(GatewaySdkDefine.RECV_EVENT_INPUT_TEXT_RULE)),
+					OutputRules = UnpackRules(node.Element("OutputRules")?.Elements("Rule").ToList(),
+						typeof(GatewaySdkDefine.RECV_EVENT_OUTPUT_TEXT_RULE)),
+					InputBytes = UnpackRules(node.Element("InputBytes")?.Elements("Rule").ToList(),
+						typeof(GatewaySdkDefine.RECV_EVENT_INPUT_BYTES_RULE))
+				};
+				LoadEventParams(node, id);
 				_nextRecvEventId = Math.Max(_nextRecvEventId, id + 1);
 			}
 			foreach (XElement node in document.Root.Elements("SendEvents").Elements("Event"))
 			{
 				int id = (int)node.Attribute("Id");
-				_sendEvents[id] = new SevGatewaySendEventEntry { Id = id, Name = (string)node.Attribute("Name") };
+				_sendEvents[id] = new SevGatewaySendEventEntry
+				{
+					Id = id,
+					Name = (string)node.Attribute("Name"),
+					InputRules = UnpackRules(node.Element("InputRules")?.Elements("Rule").ToList(),
+						typeof(GatewaySdkDefine.SEND_EVENT_INPUT_RULE)),
+					OutputRules = UnpackRules(node.Element("OutputRules")?.Elements("Rule").ToList(),
+						typeof(GatewaySdkDefine.RECV_EVENT_OUTPUT_TEXT_RULE))
+				};
+				LoadEventParams(node, id);
 				_nextSendEventId = Math.Max(_nextSendEventId, id + 1);
+			}
+			foreach (XElement node in document.Root.Elements("Hearts").Elements("Heart"))
+			{
+				int id = (int)node.Attribute("Id");
+				_hearts[id] = "Heart";
+				LoadEventParams(node, id);
+				_nextHeartId = Math.Max(_nextHeartId, id + 1);
 			}
 			// 装载后只为保存过 ConnectState=true 的设备恢复连接（连接由开关参数决定，
 			// 不因「打开配置」就把全部设备同步连一遍，否则设备多时打开会被逐个超时拖慢）。
@@ -1334,6 +1560,25 @@ internal sealed class SevGatewayRuntime
 			}
 			LogHelper.objLog.Info($"[网关托管] 通信配置已装载 {filePath}（模块 {_modules.Count} 个）");
 			return Ok;
+		}
+	}
+
+	/// <summary>从节点读回该事件/心跳的参数，写入共用参数表（键 <c>id#name</c>）。</summary>
+	private void LoadEventParams(XElement node, int eventId)
+	{
+		XElement paramsNode = node.Element("Params");
+		if (paramsNode == null)
+		{
+			return;
+		}
+		foreach (XElement element in paramsNode.Elements("Param"))
+		{
+			string key = (string)element.Attribute("Key");
+			if (string.IsNullOrEmpty(key))
+			{
+				continue;
+			}
+			_normalParams[eventId + "#" + key] = (string)element.Attribute("Value") ?? string.Empty;
 		}
 	}
 
@@ -1347,10 +1592,13 @@ internal sealed class SevGatewayRuntime
 		_modules.Clear();
 		_recvEvents.Clear();
 		_sendEvents.Clear();
+		_hearts.Clear();
+		_normalParams.Clear();
 		_nextModuleId = 1;
 		_nextAddressId = 1;
 		_nextRecvEventId = 1001;
 		_nextSendEventId = 2001;
+		_nextHeartId = 3001;
 	}
 
 	/// <summary>仅这三个模块的传输已托管实现（其余设备驱动的协议层属 #31）。</summary>

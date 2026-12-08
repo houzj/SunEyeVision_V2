@@ -219,14 +219,12 @@ public class NativeMethods
 
 	public static int GW_PF_AddHeart(ref int nHeartId)
 	{
-		SevGatewayRuntime.ThrowNotMigrated("GW_PF_AddHeart");
-		return SevGatewayRuntime.InvalidParam;
+		return SevGatewayRuntime.Instance.AddHeart(ref nHeartId);
 	}
 
 	public static int GW_PF_DeleteHeart(int nHeartId)
 	{
-		SevGatewayRuntime.ThrowNotMigrated("GW_PF_DeleteHeart");
-		return SevGatewayRuntime.InvalidParam;
+		return SevGatewayRuntime.Instance.DeleteHeart(nHeartId);
 	}
 
 	#endregion

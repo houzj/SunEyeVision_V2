@@ -290,6 +290,126 @@ internal sealed class SevOpcUaTransport : SevGatewayTransport
 		}
 	}
 
+	/// <summary>
+	/// 读节点元数据：DataType（映射为地址的 ValueType）、ValueRank（是否数组）、AccessLevel（可读/可写）、
+	/// DisplayName 与 Description。用于调试列表的类型/权限列，以及新建地址时自动填类型。
+	/// 任一项读失败不影响其它项（各自按缺失处理），整体失败才返回错误码。
+	/// </summary>
+	internal int ReadNodeInfo(string nodeIdText, out int valueType, out int arrayLength,
+		out string accessLevelText, out string displayName, out string description, out string error)
+	{
+		valueType = 0;
+		arrayLength = 1;
+		accessLevelText = string.Empty;
+		displayName = string.Empty;
+		description = string.Empty;
+		error = null;
+		Session session = _session;
+		if (session == null || !IsOpen)
+		{
+			error = "OPC UA 会话未建立";
+			return -100;
+		}
+		try
+		{
+			NodeId nodeId = NodeId.Parse(nodeIdText);
+			ReadValueIdCollection nodes = new ReadValueIdCollection
+			{
+				new ReadValueId { NodeId = nodeId, AttributeId = Attributes.DataType },
+				new ReadValueId { NodeId = nodeId, AttributeId = Attributes.ValueRank },
+				new ReadValueId { NodeId = nodeId, AttributeId = Attributes.AccessLevel },
+				new ReadValueId { NodeId = nodeId, AttributeId = Attributes.DisplayName },
+				new ReadValueId { NodeId = nodeId, AttributeId = Attributes.Description }
+			};
+			ReadResponse response = session.ReadAsync(null, 0, TimestampsToReturn.Neither, nodes, CancellationToken.None)
+				.WaitAsync(TimeSpan.FromMilliseconds(RequestTimeoutMs))
+				.GetAwaiter()
+				.GetResult();
+			if (response?.Results == null || response.Results.Count < nodes.Count)
+			{
+				error = $"读 {nodeIdText} 元数据无返回";
+				return -101;
+			}
+			valueType = MapDataTypeToValueType(response.Results[0].Value);
+			if (response.Results[1].Value is int rank && rank >= 1)
+			{
+				arrayLength = 1; // 具体元素个数需 ArrayDimensions，缺失时保持 1，由界面填写。
+			}
+			if (response.Results[2].Value is byte accessLevel)
+			{
+				accessLevelText = DescribeAccessLevel(accessLevel);
+			}
+			displayName = ToLocalizedText(response.Results[3].Value);
+			description = ToLocalizedText(response.Results[4].Value);
+			return 0;
+		}
+		catch (Exception ex)
+		{
+			error = ex.Message;
+			return -102;
+		}
+	}
+
+	/// <summary>UA 标准数据类型节点（i=1..25）映射到地址 ValueType 编号。</summary>
+	private static int MapDataTypeToValueType(object dataType)
+	{
+		if (!(dataType is NodeId typeNode))
+		{
+			return SevOpcUaValueCodec.TypeByteString;
+		}
+		switch (Convert.ToInt64(typeNode.Identifier))
+		{
+			case 1: // Boolean
+				return SevOpcUaValueCodec.TypeBool;
+			case 2: // SByte
+			case 4: // Int16
+				return SevOpcUaValueCodec.TypeInt16;
+			case 3: // Byte
+			case 5: // UInt16
+				return SevOpcUaValueCodec.TypeUInt16;
+			case 6: // Int32
+				return SevOpcUaValueCodec.TypeInt32;
+			case 7: // UInt32
+				return SevOpcUaValueCodec.TypeUInt32;
+			case 10: // Float
+				return SevOpcUaValueCodec.TypeFloat;
+			case 8: // Int64
+			case 9: // UInt64
+			case 11: // Double
+				return SevOpcUaValueCodec.TypeDouble;
+			case 12: // String
+			case 13: // DateTime
+			case 14: // Guid
+				return SevOpcUaValueCodec.TypeString;
+			default: // ByteString / 结构体 / 枚举等
+				return SevOpcUaValueCodec.TypeByteString;
+		}
+	}
+
+	private static string DescribeAccessLevel(byte accessLevel)
+	{
+		bool readable = (accessLevel & 0x01) != 0;
+		bool writable = (accessLevel & 0x02) != 0;
+		if (readable && writable)
+		{
+			return "CurrentReadOrWrite";
+		}
+		if (writable)
+		{
+			return "CurrentWrite";
+		}
+		return readable ? "CurrentRead" : "None";
+	}
+
+	private static string ToLocalizedText(object value)
+	{
+		if (value is LocalizedText text)
+		{
+			return text.Text ?? string.Empty;
+		}
+		return value?.ToString() ?? string.Empty;
+	}
+
 	private static void AppendReferences(ReferenceDescriptionCollection references, List<string> items)
 	{
 		if (references == null)

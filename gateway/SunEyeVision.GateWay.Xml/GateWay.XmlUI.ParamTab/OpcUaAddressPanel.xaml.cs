@@ -109,7 +109,7 @@ public partial class OpcUaAddressPanel : UserControl
 		if (code != 0 || children == null)
 		{
 			statusText.Text = "浏览失败";
-			statusDetail.Text = string.IsNullOrEmpty(error) ? $"节点 {nodeId} 无返回" : error;
+			statusDetail.Text = DescribeBrowseError(error, nodeId);
 			// 保留占位，下次展开可重试。
 			parent.Items.Add(new TreeViewItem { Header = "…", IsEnabled = false });
 			return;
@@ -130,6 +130,37 @@ public partial class OpcUaAddressPanel : UserControl
 			string nodeClass = parts.Length > 2 ? parts[2] : string.Empty;
 			parent.Items.Add(CreateNode(browseName, childNodeId, nodeClass));
 		}
+	}
+
+	/// <summary>
+	/// 把底层状态码翻成可操作的提示：调试窗口最常见的失败是「设备没连」，原始码 BadConnectionClosed
+	/// 对用户没有指导意义。
+	/// </summary>
+	private static string DescribeBrowseError(string error, string nodeId)
+	{
+		if (string.IsNullOrEmpty(error))
+		{
+			return $"节点 {nodeId} 无返回";
+		}
+		if (error.IndexOf("BadConnectionClosed", StringComparison.OrdinalIgnoreCase) >= 0
+			|| error.IndexOf("会话未建立", StringComparison.Ordinal) >= 0
+			|| error.IndexOf("BadNotConnected", StringComparison.OrdinalIgnoreCase) >= 0)
+		{
+			return "设备未连接：请先打开设备的连接开关，再点「刷新」重试";
+		}
+		if (error.IndexOf("BadNodeIdUnknown", StringComparison.OrdinalIgnoreCase) >= 0)
+		{
+			return $"节点不存在：{nodeId}";
+		}
+		if (error.IndexOf("BadTimeout", StringComparison.OrdinalIgnoreCase) >= 0)
+		{
+			return "读取超时：检查网络或服务器负载后重试";
+		}
+		if (error.IndexOf("BadUserAccessDenied", StringComparison.OrdinalIgnoreCase) >= 0)
+		{
+			return "权限不足：服务器拒绝访问该节点";
+		}
+		return error;
 	}
 
 	/// <summary>

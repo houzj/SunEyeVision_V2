@@ -52,7 +52,8 @@ public partial class AddressNormalControlA : UserControl, IComponentConnector
 
 	/// <summary>
 	/// 打开 OPC UA 调试窗口：地址空间树 + 实时值列表 + 浏览耗时。
-	/// 独立窗口而不是替换地址区，避免把「调试视图」和「生产地址配置」混在一起。
+	/// 使用项目统一的 BaseWindow（与其它对话框同主题），不替换地址区。
+	/// 未连接时不在此拦截，由面板状态条给出可读原因（见 OpcUaAddressPanel）。
 	/// </summary>
 	private void OnOpenOpcUaDebugClick(object sender, RoutedEventArgs e)
 	{
@@ -60,14 +61,10 @@ public partial class AddressNormalControlA : UserControl, IComponentConnector
 		{
 			return;
 		}
-		Window window = new Window
+		OpcUaDebugWindow window = new OpcUaDebugWindow
 		{
-			Title = "OPC UA 调试（浏览与实时值，只读）",
-			Width = 960,
-			Height = 600,
-			Owner = Window.GetWindow(this),
-			WindowStartupLocation = WindowStartupLocation.CenterOwner,
-			Content = new OpcUaAddressPanel { DataContext = dataSet.AddressDevice }
+			DataContext = dataSet.AddressDevice,
+			Owner = Window.GetWindow(this)
 		};
 		window.ShowDialog();
 	}

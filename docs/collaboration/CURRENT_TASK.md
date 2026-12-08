@@ -1136,3 +1136,65 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 `artifacts/decomp/c2c/cpp/functions/`（`MVDC2CMeasureCpp.dll` 非外部函数 88 份，含 `0x180001da0`）、
 `artifacts/decomp/c2c/cpp/decompile-index.json`、`artifacts/decomp/c2c/main/decompile-index.json`、
 `artifacts/decomp/c2c/cs/IMVSC2CMeasureModuCs.decompiled.cs`（ilspycmd 反编译，1163 行）。
+
+## 线圆测量工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Measurement/IMVSL2CMeasureModu` 按同族链路迁移：工具工程 `tools/SunEyeVision.Tool.L2CMeasure/`
+（`AssemblyName=IMVSL2CMeasureModuCs`），声明包复制到 `modules/Measurement/IMVSL2CMeasureModu/`
+（9 份文件与原厂逐份 SHA256 一致）。输入为一条直线（起点 + 终点）与一个圆（圆心 + 半径），
+输出垂足、垂直距离、直线与圆的交点、角度，8 组判据写 `ModuStatus`。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 5 份 xml + `ToolItemInfo.xml` + 3 张 png 与原厂同目录逐份哈希一致 | `IMVSL2CMeasureModu.xml` `46A8AD3A8971`、`…Algorithm.xml` `01FF03E64D41`、`…AlgorithmTab.xml` `F2805778E979`、`…Cs.xml` `7862569F0D3B`、`…Display.xml` `AFCFF7AA7B8B`、`ToolItemInfo.xml` `605915B5F60A` |
+| 端口结构 | 输入：`InputImage`(IMAGE)、`Input Line`(LINE，含 `LineStartPoint`/`LineEndPoint` POINT 的 `LinePointStartX/Y`、`LinePointEndX/Y`)、`InputCircleAnnulus`(ROIANNULUS，`CircleCenterPoint` POINT 的 `CircleCenterX/Y` + `CircleRadius`/`InnerRadius`/`StartAngle`/`AngleExtend`)、`Position Correction Info`(FIXTURE)、`CalibMatrix`(float 数组)；`Input Circle`(CIRCLE) 在 xml 里是注释掉的。输出：`ModuRunTime`/`ModuStatus`、`MeasureLine`(LINE)、`InputLineAngle`、`MeasureCircle`(CIRCLE，`Visible=false`)、`MeasureCircleAnnulus`(ROIANNULUS)、`Intersection 1/2`(POINT `PointInter1x/y`、`PointInter2x/y`)、`Foot Point`(POINT `PointProjx/y`)、`Angle`、`Dist`、`DetectCaliperBox1/2`(ROIBOX 数组)、`Visible=false` 的位置修正与 `MeasureCalibMatrix` | `IMVSL2CMeasureModu.xml:29-231` |
+| 主链顺序 | `GetProcessCalibMatrixInput` → 按 `this+0x3fc` 分派（0=订阅 `GetProcessInput`、非 0=`FindProcess`）→ 直线在位标志 `+0x84` 与圆在位标志 `+0x88` 任一为 0 返回 `0xE0000309` → `ProcessAlg` → `LimitJudge` → `ProcessOutput` → `OutputExtra` | `IMVSL2CMeasureModu.dll`（SHA256 `833258C325F85C0D…`）`0x180018e10` Process |
+| 来源选择 | `SourceSelect` 只接受 0/1，读入后写 `this+0x3fc`，其他返回 `0xE0000001`；0=订阅、1=绘制（直线/圆查找）；声明默认值 1 | `0x180022f10` SetParam（`SourceSelect` 分支 `:1730-1737`）；`IMVSL2CMeasureModuAlgorithm.xml` `SourceSelect=1` |
+| 输入读取 | 先读输入图像；再依次读 `LinePointStartX/Y`、`LinePointEndX/Y`（四点齐备才置直线在位 `+0x84`）、`CircleRadius`、`CircleCenterX/Y`（三者齐备才置圆在位 `+0x88`），再忽略返回值读 `CircleInnerRadius`/`CircleStartAngle`/`CircleAngleExtend`（缺失按 0） | `0x180015e30` GetProcessInput |
+| 弧段限制 | `\|InnerRadius\|>0.0001`、`\|StartAngle\|>0.0001`、`AngleExtend` 既非 ≈0 也非 ≈360（容差 0.0001）时返回 `0xE000030E`，即只接受整圆 | `0x180015e30` 内三组 `-0x1ffffcf2` 返回 |
+| 标定输入 | 默认 `this[0x14b6c]=0`；`CalibMatrix` 非空时读 9 个 float 到 `this+0x14b48`、置标志并 `SetCalibMatrix`；`ProcessOutput` 仅在 `ChooseCoordinate=="2"` 且标志为 1 时输出 `MeasureCalibMatrix` 并对直线两点与圆心做 `CalibTrans` | `0x180015750` GetProcessCalibMatrixInput；`0x180017260:156-185` |
+| 算法执行 | `CreateLineSegmentInstance` + `CreateCircleInstance`，经基本参数 `SetLine`/`SetCircle` 后 `Run`；输出结构 `+0` 成功标志、`+4` 返回码、`+8` 耗时(ms) | `0x1800166e0` ProcessAlg；`0x180001da0`（算法壳 Run） |
+| 算法壳与内核 | 算法壳 `MVDL2CMeasureCpp.dll`（SHA256 `950318ADB2996F77…`）把直线两点 + 直线角度、圆心 + 半径共 8 个 float 送入 `MVD_Algorithm_Process(handle,0x192,&in,&out)`；out 依次为交点 1(x,y)、交点 2(x,y)、垂足(x,y)、角度、距离 | `0x180001da0`；官方头 `L2CMeasureCpp.h` 的 GetInterPoint1/2、GetProjectPoint、GetAngle、GetDist |
+| 角度范围 | `GetNormalizeAngleType()==0` 时对角度 `fmod(180)`：`<-90` 加 180、`>=90` 减 180；`OutputAngleRange==1` 映射归一化类型 1（-180..180），否则 0（-90..90）；枚举 `MVD_NORMALIZE_ANGLE_TYPE_90=0`/`_180=1` | `0x180001da0:118-130`；`0x180022f10` 的 `OutputAngleRange` 分支；`MVD_AlgoParamDefine.h:245-249`；托管枚举 `…Cs.decompiled.cs:111-121` |
+| 判据顺序与容差 | InterPoint1.X → InterPoint1.Y → InterPoint2.X → InterPoint2.Y → Angle → Dist → Project.X → Project.Y；块基址 `+0x14`/`+0x20`/`+0x2c`/`+0x38`/`+0x44`/`+0x50`/`+0x5c`/`+0x68`，每块 12 字节 `{enable, low, high}`；每项「使能 && (值 < Low-1.1920929e-07 \|\| High+1.1920929e-07 < 值)」即 NG，逐项与进 `this+0x10` | `0x180016c40` LimitJudge；`0x180022f10` 的 `Inter1XLimit*`→`+0x14`、`Inter1YLimit*`→`+0x20`、`Inter2XLimit*`→`+0x2c`、`Inter2YLimit*`→`+0x38`、`AngleLimit*`→`+0x44`、`DistLimit*`→`+0x50`、`ProjXLimit*`→`+0x5c`、`ProjYLimit*`→`+0x68` |
+| 输出字段与顺序 | `ModuStatus` 先写 →（`ChooseCoordinate=="2"` 且已标定时 `MeasureCalibMatrix`）→ 直线起点 X/Y、终点 X/Y → `InputLineAngle` → 圆心 X/Y → 圆半径 → 圆环圆心/半径/内径 0/起始角 0/角度范围 360 → 交点 1 X/Y → 交点 2 X/Y → 垂足 X/Y → `Angle` → `Dist`；判据越界（状态 0）时除 `ModuStatus` 外整组不写；耗时走 `VM_M_SetModuleRuntimeInfo` | `0x180017260:150-400`；`Dist` 端口名字符串 `0x18003e120`（实测"Dist"） |
+| 量的定义 | 距离=圆心到直线的垂直距离（无限延长线）；垂足=圆心在直线上的投影；角度=圆心→垂足向量与 x 轴正半轴夹角（实测圆心在水平线上方为 -90°，与帮助页“垂点到圆心向量”文字方向相反，以探针实测为准）；`InputLineAngle`=直线相对水平线角度（顺时针为正，范围 (-180,180]） | 官方头 `L2CMeasureCpp.h`；帮助页 `GUID-D1E73475-679F-4019-B38E-35F59B422EA7.html`；原厂 SDK 探针 `artifacts/l2cprobe` 24 个用例 |
+| 边界行为 | 不相交时交点 1/2 = (0,0)，垂足/角度/距离照算；相切时两点均等于垂足；交点次序按 X 升序，X 相同时按起点→终点方向（竖直直线正反向次序相反）；直线长度 < 1e-5 或半径 == 0 返回 `0x10000019`，半径 < 0 返回 `0x80100005` | 探针实测：`artifacts/l2cprobe/probe.cpp`（水平/竖直/斜线、正反向、相切、无交点、圆心在线上、1e-6/1e-5 短直线、半径 0/负） |
+| 参数值域 | `ImageCor=1`/`SpecCor=2`；`RangeSegment=0`/`RangeLinear=1`；`SourceSelect` 默认 1、`LineChoose` 默认 1；八组判据默认 Low/High 见 Algorithm.xml（交点与垂足 0..99999、角度 -180..180、距离 0..99999） | `…Cs.decompiled.cs:96-121`；`IMVSL2CMeasureModuAlgorithm.xml`（`LineChoose` 只存字符串 `this+0x14af0`，执行链不读取） |
+
+验证：工具工程 `tools/SunEyeVision.Tool.L2CMeasure/SunEyeVision.Tool.L2CMeasure.csproj` Release 0 错误
+（仅 1 条框架遗留 `SYSLIB0037` 警告）；宿主 `host/SunEyeVision/SunEyeVision.csproj` Release 0 错误
+（32 条警告均为既有）；产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Measurement/IMVSL2CMeasureModu/`
+含 9 份声明/图标文件（哈希与源包一致）与 `IMVSL2CMeasureModuCs.dll`（SHA256 `7C74DC3E327AFFCF…`，
+与构建输出逐字节一致）；`host/SunEyeVision/ModulePathGenerate.txt:167` 已含该模块，无共享文件改动；
+`artifacts/calipertest` ALL PASS，新增 `l2cmeasure.*` 42 项（相交/相切/不相交、圆心在线上、垂足与距离、
+水平/竖直/斜线角度与正负、线段/斜线正反向次序、直线角度、分段归一边界、8 组判据越界与边界、
+物理坐标系与非法枚举拒绝、负半径/半径 0/退化直线拒绝）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页来源选择（订阅/绘制）切换、直线/圆订阅方式、
+  交点与垂足显示、`ModuStatus` 状态条未实机走查；
+- **绘制方式未迁移**：`SourceSelect=1` 需要直线查找/圆查找与拟合链（`FindProcess`、`LineChoose`），
+  本工具抛 `NotSupportedException`；而声明默认值就是 1，默认配置直接运行会报错，需手工改为订阅；
+- **物理坐标系未迁移**：`ChooseCoordinate=SpecCor` 或已连接 `CalibMatrix` 时直接抛 `NotSupportedException`，
+  `MeasureCalibMatrix` 在当前实现下恒为空。原厂其实只在该标志为 1 且坐标系为 2 时输出物理坐标，
+  本工具为不冒充物理坐标，把 `SpecCor` 也一并拒绝，属有意收紧；
+- 输入侧 `Position Correction Info`（FIXTURE）原厂订阅链 `0x180015e30` 不读取（仅绘制方式使用），
+  本工具同样不消费，与已交付的 L2L/C2C 处理一致；
+- 输入图像原厂 `GetProcessInput` 会先读（失败记 `GetInputImage`），但订阅链的几何计算不消费图像；
+  本工具与 C2C 一致不校验 `InputImage`；
+- 交点、角度、距离**未取得 `MVD_Algorithm.dll` 算法 `0x192` 逐行证据**（52MB 镜像导入超时）：
+  按解析几何实现（半弦公式、`atan2`、叉积垂距），输出前用 double 中间值转 float，
+  边界行为按原厂 SDK 探针实测对齐，**不声称与原生逐位一致**；
+- 交点次序“X 升序、竖直按方向”是 12 个探针用例归纳的口径（水平/斜线正反向、竖直正反向、圆心在线上），
+  未覆盖全部退化组合（例如两端点 X 差落在 float 同值边界时的排序）；
+- `ModuStatus` 由模块按判据写入，但执行引擎在模块返回后仍会按「无异常即 OK」重写该端口（平台级缺口，非本工具特有）。
+
+反编译与探针取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/l2c/main/functions/functions/`
+（`IMVSL2CMeasureModu.dll` 非外部函数 701 份，含 Process/GetProcessInput/ProcessAlg/LimitJudge/ProcessOutput/SetParam）、
+`artifacts/decomp/l2c/cpp/functions/`（`MVDL2CMeasureCpp.dll` 非外部函数 90 份，含 `0x180001da0`）、
+`artifacts/decomp/l2c/cpp/decompile-index.json`、`artifacts/decomp/l2c/main/decompile-index.json`、
+`artifacts/decomp/l2c/cs/IMVSL2CMeasureModuCs.decompiled.cs`（ilspycmd 反编译，1221 行）、
+`artifacts/l2cprobe/probe.cpp` + `artifacts/l2cprobe/out/probe.exe`（直接链接原厂 `MVDL2CMeasureCpp.lib`/`MVDShapeCpp.lib`，
+运行时仅用原厂 `Runtime\x64` 下 DLL；24 个用例覆盖正反向、相切、无交点、边界错误码）。
+

@@ -8,9 +8,10 @@
 
 ## [Unreleased]
 
-## [2.0.0.9] - 2026-12-08
+## [2.0.0.10] - 2026-12-08
 
-> 渠道：alpha（内测版）　|　版本真源：`version.json`（version=2.0.0，fileRevision 自增到 9）
+> 渠道：alpha（内测版）　|　版本真源：`version.json`（version=2.0.0，fileRevision 自增到 10）
+> 2.0.0.9 与首个 2.0.0.10 构建均已作废：安装验收发现服务端为框架依赖版、卸载保护误判，已修复后重出。
 
 本次覆盖自 `v2.0.0.1-alpha` 以来的 v2 结构化重构成果（3174 个提交），要点：
 
@@ -33,6 +34,13 @@
 
 ### Fixed
 
+- **安装版启动弹「You must install or update .NET」+ 主程序静态构造异常**：`SunEyeVision.Server.exe`
+  原为框架依赖版（直接从构建输出拷贝），安装机没有 Windows Desktop 共享运行时导致服务端起不来；
+  改为自包含发布，与主程序、日志服务三者统一为自包含。
+- **安装布局补齐多进程**：按宿主 `Program.cs` 的定位方式部署——主程序与 `SunEyeVision.Server.exe`
+  同目录，日志服务装到同级的 `SunEyeVision.LogService` 目录。
+- **卸载被自身保护误拦**：旧实现按进程名判断「程序在运行」，机器上存在已退出但句柄未释放的僵尸进程时
+  永远无法卸载；改为以全局互斥量为主判据，进程检查按可执行文件路径逐项容错。
 - **双击任意节点闪退**：参数页资源字典 `paramusercontroldatatemplate.xaml` 与
   `ParamTemplates.FormatSaveText.xaml` 互相包含，加载时无限递归导致栈溢出（0xc00000fd）；
   已断开回含并改用 `DynamicResource` 解析。

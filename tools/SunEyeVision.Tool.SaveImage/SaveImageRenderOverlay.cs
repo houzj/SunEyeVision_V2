@@ -20,10 +20,11 @@ namespace SunEyeVision.Tool.SaveImage;
 internal static class SaveImageRenderOverlay
 {
 	/// <summary>
-	/// 采集订阅模块的当次图形。订阅来自 InfoConfig（空格分隔的模块 ID，参数页 AddList_SaveImage 写入）。
-	/// 未订阅、模块不在流程、无 [Display] 根、对象类型不在白名单或当前不可见时跳过，行为与原厂 CheckObject 一致。
+	/// 采集订阅模块的当次图形。订阅来自 InfoConfig（空格分隔的模块 ID，参数页 AddList_SaveImage 写入）；
+	/// 勾选来自 SetSaveStatus 集合体（"&lt;ID&gt;-&lt;对象名&gt;:0/1;"，参数页勾选写入并随方案持久化）。
+	/// 未订阅、模块不在流程、无 [Display] 根、对象类型不在白名单、当前不可见或勾选为 0 时跳过。
 	/// </summary>
-	public static List<object> Collect(SevProcedure root, string infoConfig)
+	public static List<object> Collect(SevProcedure root, string infoConfig, string saveStatus)
 	{
 		List<object> shapes = new List<object>();
 		if (root == null || string.IsNullOrWhiteSpace(infoConfig))
@@ -31,6 +32,7 @@ internal static class SaveImageRenderOverlay
 			return shapes;
 		}
 
+		Dictionary<string, string> states = SaveImageNaming.ParseSaveStatus(saveStatus);
 		foreach (string part in infoConfig.Split(' ', StringSplitOptions.RemoveEmptyEntries))
 		{
 			if (!uint.TryParse(part, out uint moduleId))
@@ -50,7 +52,9 @@ internal static class SaveImageRenderOverlay
 			}
 			foreach (object item in displayList)
 			{
-				if (!(item is IDisplayObject display) || !SaveImageNaming.IsOverlayTarget(display.TypeA, display.IsDisplayA))
+				if (!(item is IDisplayObject display)
+					|| !SaveImageNaming.IsOverlayTarget(display.TypeA, display.IsDisplayA)
+					|| !SaveImageNaming.IsSaveVisible(states, moduleId, display.NameA))
 				{
 					continue;
 				}

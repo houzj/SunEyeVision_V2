@@ -103,8 +103,12 @@ public static class SaveImageNaming
 		};
 	}
 
-	/// <summary>后缀：序号档为 "_"+计数；时间档格式串在共享库内未取证，直接报错；其余取值输出空串。</summary>
-	public static string BuildSuffix(int suffixType, int timeFormat, int sequence)
+	/// <summary>
+	/// 后缀：序号档为 "_"+计数；时间档按四种格式生成（共享库构造函数 0x180049610:44-55 硬编码的 fmt 模板，
+	/// 由 SIL_UTIL_GetUniqueTimestamp 0x180049d30 用当时时间格式化）；其余取值输出空串。
+	/// 时间格式取值超范围时钳制到 0..3（原厂 0x18003b0d0 的 clamp）。
+	/// </summary>
+	public static string BuildSuffix(int suffixType, int timeFormat, int sequence, DateTime? now = null)
 	{
 		if (suffixType == SuffixIndex)
 		{
@@ -112,12 +116,31 @@ public static class SaveImageNaming
 		}
 		if (suffixType == SuffixTime)
 		{
-			throw new NotSupportedException(
-				$"输出图像的时间命名档尚未迁移（后缀类型=1，格式={timeFormat}）：原厂调用共享库 "
-				+ "PublicFile/x64/SaveImageTool.dll 的 SIL_UTIL_GetUniqueTimestamp(buf,32,type)，"
-				+ "四种时间格式串位于该共享库内，本方暂无对应格式证据");
+			return "_" + BuildTimeStamp(timeFormat, now ?? DateTime.Now);
 		}
 		return string.Empty;
+	}
+
+	/// <summary>
+	/// 时间戳的四种格式（共享库 0x180049610:44-55）：
+	///   0 "{:4d}{:02d}{:02d}{:02d}{:02d}{:02d}{:03d}"            → yyyyMMddHHmmssfff
+	///   1 "{:4d}_{:02d}_{:02d}_{:02d}_{:02d}_{:02d}_{:03d}"      → yyyy_MM_dd_HH_mm_ss_fff
+	///   2 "{:4d}_{:02d}_{:02d} {:02d}_{:02d}_{:02d}_{:03d}"      → yyyy_MM_dd HH_mm_ss_fff
+	///   3 "{:4d}-{:02d}-{:02d} {:02d}.{:02d}.{:02d}.{:03d}"      → yyyy-MM-dd HH.mm.ss.fff
+	/// 年取 tm_year+1900、月取 tm_mon+1，毫秒为 _ftime64 的毫秒部分（0x180049d30:92-99）。
+	/// </summary>
+	public static string BuildTimeStamp(int timeFormat, DateTime now)
+	{
+		int format = Math.Clamp(timeFormat, 0, 3);
+		string milliseconds = now.Millisecond.ToString("000", CultureInfo.InvariantCulture);
+		return format switch
+		{
+			0 => now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture) + milliseconds,
+			1 => now.ToString("yyyy_MM_dd_HH_mm_ss", CultureInfo.InvariantCulture) + "_" + milliseconds,
+			2 => now.ToString("yyyy_MM_dd HH_mm_ss", CultureInfo.InvariantCulture) + "_" + milliseconds,
+			3 => now.ToString("yyyy-MM-dd HH.mm.ss", CultureInfo.InvariantCulture) + "." + milliseconds,
+			_ => throw new InvalidOperationException($"输出图像时间格式取值非法：{timeFormat}")
+		};
 	}
 
 	/// <summary>完整文件名：名称基 + 名称段 + 后缀 + 扩展名（原厂 Prepare 0x180039da0:365-368）。</summary>
@@ -155,5 +178,124 @@ public static class SaveImageNaming
 	public static bool IsOverlayTarget(string type, bool isDisplay)
 	{
 		return isDisplay && !string.IsNullOrEmpty(type) && OverlayTypes.Contains(type);
+	}
+
+	/// <summary>
+	/// 解析保存状态集合体（本方扩展，原厂为单条命令 "&lt;目标ID&gt;-&lt;对象名&gt;:0/1"）：
+	/// 形如 "12-Circle1:1;12-Line1:0;"，返回以 "ID-对象名" 为键的字典。
+	/// </summary>
+	public static Dictionary<string, string> ParseSaveStatus(string text)
+	{
+		Dictionary<string, string> states = new Dictionary<string, string>(StringComparer.Ordinal);
+		if (string.IsNullOrEmpty(text))
+		{
+			return states;
+		}
+		foreach (string pair in text.Split(';'))
+		{
+			int split = pair.LastIndexOf(':');
+			if (split <= 0 || split == pair.Length - 1)
+			{
+				continue;
+			}
+			states[pair.Substring(0, split)] = pair.Substring(split + 1);
+		}
+		return states;
+	}
+
+	/// <summary>按目标模块与对象名取勾选状态；无记录视为勾选（与原厂缺省一致）。</summary>
+	public static bool IsSaveVisible(IDictionary<string, string> states, uint targetId, string objectName)
+	{
+		if (states != null && states.TryGetValue(targetId.ToString(CultureInfo.InvariantCulture) + "-" + objectName, out string value))
+		{
+			return value != "0";
+		}
+		return true;
+	}
+
+	/// <summary>文字坐标的浮点比较下限（原厂 0x180359a30 = 1.192093e-07f，即 FLT_EPSILON）。</summary>
+	public const float TextEpsilon = 1.192093e-07f;
+
+	/// <summary>文字坐标的右/下边界内缩量（原厂 0x180359aa0 = 20.0f）。</summary>
+	public const float TextEdgeInset = 20.0f;
+
+	/// <summary>GraphRateType=1 时用于换算缩放的参照宽度（原厂 0x180359ac8 = 500.0f）。</summary>
+	public const int GraphRateReferenceWidth = 500;
+
+	/// <summary>
+	/// 文字坐标钳制（原厂 GetProcessText 0x180038df0:165-190、205-230）：
+	/// 小于 1.192093e-07f 归 0；大于图宽/图高归 边界-20。
+	/// </summary>
+	public static float ClampTextPosition(float value, int imageSize)
+	{
+		if (value < TextEpsilon)
+		{
+			return 0f;
+		}
+		if (value > imageSize)
+		{
+			return imageSize - TextEdgeInset;
+		}
+		return value;
+	}
+
+	/// <summary>
+	/// 文字纵向缩放（原厂 GetProcessGraphic 0x180037d80:93-118）：
+	/// GraphRateType 0=1.0、1=图宽/500、2=FontSizeRate，结果下限 1.0；
+	/// 声明外取值报错（原厂按 0 处理，本方按报错优先拒绝非法配置）。
+	/// </summary>
+	public static float ResolveTextScale(int graphRateType, int imageWidth, float fontSizeRate)
+	{
+		float scale = graphRateType switch
+		{
+			0 => 1f,
+			1 => (float)imageWidth / GraphRateReferenceWidth,
+			2 => fontSizeRate,
+			_ => throw new InvalidOperationException(
+				$"输出图像 GraphRateType 取值非法：{graphRateType}（0=默认、1=按图宽、2=自定义比例）")
+		};
+		return scale < 1f ? 1f : scale;
+	}
+
+	/// <summary>文字像素字号 = (int)(CharacterSize × 纵向缩放)（原厂 0x180037d80:158-160）。</summary>
+	public static int ResolveTextFontSize(float characterSize, int graphRateType, int imageWidth, float fontSizeRate)
+	{
+		return (int)Math.Truncate(characterSize * ResolveTextScale(graphRateType, imageWidth, fontSizeRate));
+	}
+
+	/// <summary>保存模式：覆盖（不做磁盘空间检查）。</summary>
+	public const int SaveTypeOverwrite = 0;
+
+	/// <summary>保存模式：不覆盖（保存前检查目标磁盘剩余空间）。</summary>
+	public const int SaveTypeNoSave = 1;
+
+	/// <summary>磁盘单位：MByte。</summary>
+	public const int DiskUnitMByte = 0;
+
+	/// <summary>磁盘单位：GByte。</summary>
+	public const int DiskUnitGByte = 1;
+
+	/// <summary>磁盘空间不足的错误码（原厂 0x18003d440:66 的 -0x1FFFFDF4）。</summary>
+	public const int DiskFullErrorCode = unchecked((int)0xE000020C);
+
+	/// <summary>
+	/// 保存所需的最小剩余空间（原厂 SaveImageModule::SaveImage 0x18003d440:37-66）：
+	/// ImageSaveType=NoSave(1) 时按 DiskUnit 把 DiskFreespace 左移换算——GByte 移 30 位、MByte 移 20 位；
+	/// DiskFreespace 超出声明范围 1..0x400 或单位取值非法直接报错。
+	/// </summary>
+	public static long RequiredFreeBytes(int diskFreespace, int diskUnit)
+	{
+		if (diskFreespace < 1 || diskFreespace > 0x400)
+		{
+			throw new InvalidOperationException(
+				$"输出图像 DiskFreespace 取值非法：{diskFreespace}（声明范围 1..1024）");
+		}
+		return diskUnit switch
+		{
+			DiskUnitMByte => (long)diskFreespace << 20,
+			DiskUnitGByte => (long)diskFreespace << 30,
+			_ => throw new InvalidOperationException(
+				$"输出图像 DiskUnit 取值非法：{diskUnit}（0=MByte、1=GByte）")
+		};
 	}
 }

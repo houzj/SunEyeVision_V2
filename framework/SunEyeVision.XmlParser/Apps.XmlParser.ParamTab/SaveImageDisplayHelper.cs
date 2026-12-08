@@ -55,12 +55,59 @@ internal static class SaveImageDisplayHelper
 		return true;
 	}
 
-	/// <summary>设置对象在保存图中的可见性（:239-247）。</summary>
+	/// <summary>
+	/// 设置对象在保存图中的可见性（原厂 :239-247 的单条命令格式 "&lt;目标ID&gt;-&lt;对象名&gt;:0/1"）。
+	///
+	/// 本方差异：原厂把这条命令发给平台、由平台维护状态并写回 ModuleDisplayStatus；
+	/// 本方平台没有该消费者，且 ModuleDisplayStatus/ModuleId 未在声明包中注册（读取会抛「参数不存在」），
+	/// 故把同一条目累积成集合体 "&lt;ID&gt;-&lt;名&gt;:0/1;…" 存进已声明的 SetSaveStatus，
+	/// 关闭方案后随参数持久化，重开时由 GetModuleDisplayList_FrontDisplayOperation 恢复勾选。
+	/// </summary>
 	public static void SetSaveStatus(Object item, SevModule node, SevModule target, bool isVis)
 	{
-		string text = target.ID + "-" + item.Name + ":" + (isVis ? 1 : 0);
-		((IUserBytesData)node.Params)["SetSaveStatus"] = StringUtil.UTF8GetBytesPadZero(text);
-		LogHelper.objLog.Info("SetSaveStatus:" + text);
+		string key = target.ID + "-" + item.Name;
+		Dictionary<string, string> states = ReadSaveStatus(node);
+		states[key] = isVis ? "1" : "0";
+		WriteSaveStatus(node, states);
+		LogHelper.objLog.Info("SetSaveStatus:" + key + ":" + (isVis ? 1 : 0));
+	}
+
+	/// <summary>读取全部保存状态（集合体："&lt;ID&gt;-&lt;名&gt;:0/1;" 重复项）。</summary>
+	public static Dictionary<string, string> ReadSaveStatus(SevModule node)
+	{
+		Dictionary<string, string> states = new Dictionary<string, string>();
+		byte[] raw = ((IUserBytesData)node.Params)["SetSaveStatus"];
+		string text = (raw == null || raw.Length == 0) ? string.Empty : Encoding.UTF8.GetString(raw).TrimEnd('\0');
+		foreach (string pair in text.Split(';'))
+		{
+			int split = pair.LastIndexOf(':');
+			if (split <= 0 || split == pair.Length - 1)
+			{
+				continue;
+			}
+			states[pair.Substring(0, split)] = pair.Substring(split + 1);
+		}
+		return states;
+	}
+
+	/// <summary>按目标模块与对象名取保存状态；无记录视为可见（与原厂 CheckObject 的缺省一致）。</summary>
+	public static bool IsSaveVisible(Dictionary<string, string> states, uint targetId, string objectName)
+	{
+		if (states != null && states.TryGetValue(targetId + "-" + objectName, out string value))
+		{
+			return value != "0";
+		}
+		return true;
+	}
+
+	private static void WriteSaveStatus(SevModule node, Dictionary<string, string> states)
+	{
+		StringBuilder builder = new StringBuilder();
+		foreach (KeyValuePair<string, string> pair in states)
+		{
+			builder.Append(pair.Key).Append(':').Append(pair.Value).Append(';');
+		}
+		((IUserBytesData)node.Params)["SetSaveStatus"] = StringUtil.UTF8GetBytesPadZero(builder.ToString());
 	}
 
 	/// <summary>移除单个对象订阅（:256-277）。</summary>
@@ -333,6 +380,7 @@ internal static class SaveImageDisplayHelper
 		ParamRoot paramRoot = GetDisplayRoot(target);
 		RemoveDisplayInfo(null, target.ID, node);
 		SetModuleInputList(node, target, isAdd: false, paramRoot, target.ID);
+		RemoveSaveStatus(node, target.ID);
 	}
 
 	/// <summary>按模块 ID 取消订阅（:90-94）。</summary>
@@ -340,6 +388,24 @@ internal static class SaveImageDisplayHelper
 	{
 		RemoveDisplayInfo(null, moduleId, node);
 		SetModuleInputList(node, null, isAdd: false, null, moduleId);
+		RemoveSaveStatus(node, moduleId);
+	}
+
+	/// <summary>清掉某个目标模块的全部保存状态（取消订阅时调用，避免重订阅沿用旧勾选）。</summary>
+	private static void RemoveSaveStatus(SevModule node, uint targetId)
+	{
+		Dictionary<string, string> states = ReadSaveStatus(node);
+		string prefix = targetId + "-";
+		List<string> keys = states.Keys.Where(p => p.StartsWith(prefix, StringComparison.Ordinal)).ToList();
+		if (keys.Count == 0)
+		{
+			return;
+		}
+		foreach (string key in keys)
+		{
+			states.Remove(key);
+		}
+		WriteSaveStatus(node, states);
 	}
 
 	/// <summary>刷新订阅（:101-106）。</summary>

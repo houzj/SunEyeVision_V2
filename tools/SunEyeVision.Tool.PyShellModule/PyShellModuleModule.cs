@@ -84,7 +84,9 @@ public class PyShellModuleModule : SevModule
 			throw new InvalidOperationException(LogicalCategory + "脚本 Process 返回 " + exitCode.ToString() + "（0 表示成功）");
 		}
 
-		PublishOutputValue(Outputs["ModuStatus"], new object[] { 0 });
+		// 原厂 CMyAlgorithmManager::Process @0x180014430（PyShellModule.dll）：编译成功且脚本执行成功时
+		// iVar11 = 1，随后 VM_M_SetInt(..., "ModuStatus", 0, iVar11)；失败/编译失败为 0。
+		// 此前本工具恒发 0 是错值（会被执行引擎覆盖才未暴露），现删除自写，由引擎按执行状态统一发布 1/0。
 	}
 
 	/// <summary>输入句柄：只读（原厂约定输入变量对脚本只读）。</summary>

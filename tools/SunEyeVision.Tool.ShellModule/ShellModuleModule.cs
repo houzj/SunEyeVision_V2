@@ -54,7 +54,9 @@ public class ShellModuleModule : SevModule
 			(name, value) => WriteOutputValue(outputs, name, value));
 		ShellScriptHost.Execute(scriptType, bridge);
 
-		PublishOutputValue(Outputs["ModuStatus"], new object[] { 0 });
+		// 原厂 CMyAlgorithmManager::Process @0x180016860（ShellModule.dll）：初始 this+0xd8 = 1，
+		// 失败/COM 执行出错置 0，随后 VM_M_SetInt(..., "ModuStatus", 0, *(this+0xd8))；与 PyShell 同为 1=成功。
+		// 此前本工具恒发 0 是错值（会被执行引擎覆盖才未暴露），现删除自写，由引擎按执行状态统一发布 1/0。
 	}
 
 	/// <summary>脚本读取输入变量：取同名端口当前值（脚本属性 getter 调用）。</summary>

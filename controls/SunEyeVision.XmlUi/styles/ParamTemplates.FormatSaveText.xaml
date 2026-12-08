@@ -10,11 +10,10 @@
       FormatRowItem       格式化数据规则行（Format 控件内部 ItemsControl）
       SaveTextItem        文本保存的一列（SaveTextModuleAlgorithmTab 的 GlobalVarN 元素）
       AddButton_SaveText  文本保存「添加列」按钮（btnAddGlobalVar 元素）
-    依赖主字典键：ButtonSelecter_sub / Enumeration_Sub（paramusercontroldatatemplate.xaml，本文件不改动它）。
+    依赖主字典键：ButtonSelecter_sub / Enumeration_Sub（paramusercontroldatatemplate.xaml）。
+    两个键用 DynamicResource 在运行时解析：本文件由主字典聚合，若再写 <ResourceDictionary Source=主字典>
+    就会形成「主字典 → 本文件 → 主字典」的包含环，加载时无限递归导致栈溢出。
   -->
-  <ResourceDictionary.MergedDictionaries>
-    <ResourceDictionary Source="/SunEyeVision.XmlUi;component/styles/paramusercontroldatatemplate.xaml" />
-  </ResourceDictionary.MergedDictionaries>
 
   <!-- 格式化：数据规则一行 = 规则文本，占位符写法见 Format.cs 与 FormatLogic.cs 头注释 -->
   <DataTemplate x:Key="FormatRowItem">
@@ -42,7 +41,7 @@
         <ColumnDefinition Width="*" />
       </Grid.ColumnDefinitions>
       <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding NameA}" />
-      <ContentControl Grid.Column="1" Height="26" Margin="0,0,6,0" ContentTemplate="{StaticResource ButtonSelecter_sub}" Content="{Binding FilterSelecter}" />
+      <ContentControl Grid.Column="1" Height="26" Margin="0,0,6,0" ContentTemplate="{DynamicResource ButtonSelecter_sub}" Content="{Binding FilterSelecter}" />
     </Grid>
   </DataTemplate>
 
@@ -93,10 +92,10 @@
       <TextBox Grid.Column="0" Height="26" Margin="0,0,6,0" VerticalContentAlignment="Center"
                Text="{Binding ColumnNameA, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding ColumnNameA}" />
       <ContentControl Grid.Column="1" Height="26" Margin="0,0,6,0"
-                      ContentTemplate="{StaticResource Enumeration_Sub}"
+                      ContentTemplate="{DynamicResource Enumeration_Sub}"
                       Content="{Binding GlobalVarItemListA, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
       <ContentControl Grid.Column="2" Height="26" Margin="0,0,6,0"
-                      ContentTemplate="{StaticResource ButtonSelecter_sub}"
+                      ContentTemplate="{DynamicResource ButtonSelecter_sub}"
                       Content="{Binding}" />
       <Button Grid.Column="3" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
     </Grid>

@@ -128,6 +128,10 @@ def main():
             if port in ('ModuStatus', 'ModuRunTime'):
                 # 框架统一上报（SevExecutionEngine.ReportModuleState:379-380），工具不需要发布。
                 continue
+            if port == 'MatchNum':
+                # 原厂 IMVSBoxFilterModule.dll（sha256 d7749d2b…073acc9）字符串清单里没有 "MatchNum"，
+                # 原生不按名读取该输入；声明里 IsGenerate=False，属平台注入/冗余声明，不算工具缺口。
+                continue
             referenced = next(((refs.get(n) or lits.get(n) or 'data:参数默认值') for n in names if n in refs or n in lits or n in data_tokens), None)
             if not referenced:
                 for prefix, where in dyn.items():

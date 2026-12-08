@@ -59,11 +59,10 @@
       "grade": "partial",
       "portCount": 8,
       "publishCalls": 4,
-      "missingPortCount": 1,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Input:MatchNum",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },

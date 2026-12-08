@@ -285,9 +285,7 @@
       "moduleXml": "modules/SplitCombination/IMVSBoxFilterModule/IMVSBoxFilterModule.xml",
       "portCount": 8,
       "publishCalls": 4,
-      "missingPorts": [
-        "Input:MatchNum"
-      ],
+      "missingPorts": [],
       "undeclaredRefs": [],
       "ports": [
         {
@@ -328,16 +326,6 @@
             "roiangle"
           ],
           "referenced": "data:参数默认值",
-          "semantics": null
-        },
-        {
-          "port": "MatchNum",
-          "direction": "Input",
-          "children": [],
-          "names": [
-            "MatchNum"
-          ],
-          "referenced": null,
           "semantics": null
         },
         {
@@ -3456,16 +3444,6 @@
             "MatchStatus"
           ],
           "referenced": "ContourMatchModule.cs:337",
-          "semantics": null
-        },
-        {
-          "port": "MatchNum",
-          "direction": "Output",
-          "children": [],
-          "names": [
-            "MatchNum"
-          ],
-          "referenced": "ContourMatchModule.cs:334",
           "semantics": null
         },
         {

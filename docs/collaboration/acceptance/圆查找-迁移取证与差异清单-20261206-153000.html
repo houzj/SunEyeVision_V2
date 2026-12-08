@@ -184,5 +184,16 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 发布到 <code>OutputMask.OutMask/OutMaskWidth/OutMaskHeight/OutMaskPixelFormat</code>，成功轮与 NG 轮都写。</p>
 <p><b>验证</b>：ContourMatch Release 构建 0 错误；基线重跑后该工具缺口 5 → 4（剩 <code>InputMask</code>、<code>SkewX</code>、<code>ContourPoints</code>、<code>ContourIndex</code>）。
 <b>未验证</b>：未实机对比原厂掩膜的边缘像素（区域二值化边界与像素中心口径可能差半像素）。</p>
+<h2>16 两个单点端口的定性（2026-12-09）</h2>
+<table>
+<tr><th>端口</th><th>证据</th><th>结论</th></tr>
+<tr><td><code>BoxFilter.MatchNum</code>（输入，int，<code>IsGenerate="False"</code>）</td>
+<td>原厂 <code>IMVSBoxFilterModule.dll</code>（sha256 <code>d7749d2b47fd20a9d031efd4ca5ecf2e8d393b7a545dd8a92be04a4da073acc9</code>）字符串清单中<b>没有</b> <code>"MatchNum"</code>（REA 全量字符串检索 0 命中）</td>
+<td>原生不按名读取该输入；<code>IsGenerate=False</code> 说明它不生成可见端口，属平台注入/冗余声明。<b>本侧不实现是正确的</b>，已从基线缺口白名单排除（附依据注释）。</td></tr>
+<tr><td><code>SaveImage.BigFile</code>（输出）</td>
+<td>原厂 <code>SaveImage.dll</code>（sha256 <code>42c78862176666239f97067d4a352caf7833de6a822a1ede65e13581d4b25f2f</code>）二进制中存在 <code>BigFile</code> 与导入名 <code>SIL_GetSaveBigFile</code></td>
+<td>原厂把大文件通道交给共享库 <code>SIL_GetSaveBigFile</code> 实现；本侧无该运行时，属<b>真实未迁移</b>（代码注释已记录），保留在台账，不伪造路径。</td></tr>
+</table>
+<p><b>验证</b>：基线重跑后端口全覆盖 66 → 67、有缺口工具 13 → 12（<code>BoxFilter</code> 移出缺口）；<code>SaveImage</code> 保留缺口并标注依赖。</p>
 </body>
 </html>

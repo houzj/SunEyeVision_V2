@@ -112,7 +112,8 @@
         <Filter Name="MatchScale" ValueType="float" IsForce="true" IsArray="true"></Filter>
         <Filter Name="MatchScaleX" ValueType="float" IsForce="true" IsArray="true"></Filter>
         <Filter Name="MatchScaleY" ValueType="float" IsForce="true" IsArray="true"></Filter>
-		<Filter Name="MatchScore" ValueType="float" IsForce="true" IsArray="true"></Filter>
+        <Filter Name="MatchScore" ValueType="float" IsForce="true" IsArray="true"></Filter>
+		<Filter Name="SkewX" ValueType="float" IsForce="true" IsArray="true"></Filter>
 
         <Combination Name="ROI" Style="ROIBOX">
           <Filters>

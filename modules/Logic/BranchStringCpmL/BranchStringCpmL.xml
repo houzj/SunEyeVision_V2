@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <ParamRoot>
   <Categorys>
     <Category Name="Base">
@@ -7,7 +7,7 @@
           <CurValue>tcp://127.0.0.1:5555</CurValue>
         </String>
         <String Name="ModuleName">
-          <CurValue>BranchStringCpmL</CurValue>
+          <CurValue>BranchStringCpm</CurValue>
         </String>
         <Bool Name="IsLoalModule">
           <CurValue>0</CurValue>
@@ -16,7 +16,7 @@
           <CurValue>1</CurValue>
         </Integer>
         <String Name="ModuleDisplayName">
-          <CurValue>BranchStringCpmL</CurValue>
+          <CurValue>BranchStringCpm</CurValue>
         </String>
         <String Name="ModuleHelp">
           <CurValue>Reserve</CurValue>

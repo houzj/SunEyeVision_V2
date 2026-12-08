@@ -1,4 +1,4 @@
-﻿<?xml version="1.0"?>
+<?xml version="1.0"?>
 <doc>
     <assembly>
         <name>DataSortModuleCs</name>
@@ -34,6 +34,9 @@
             @~chinese 模块自执行 @~english Module Self Run
             </summary>
         </member>
+        <member name="M:DataSortModuleCs.DataSortModuleTool.Paste(VM.Core.VmModule,System.Object)">
+            @cond
+        </member>
         <member name="T:DataSortModuleCs.DataSortParam">
             \addtogroup 数据排序
             @{
@@ -60,7 +63,7 @@
             @~chinese 构造函数 @~english Constructor
             </summary>
         </member>
-        <member name="M:DataSortModuleCs.DataSortResult.#ctor(System.UInt32)">
+        <member name="M:DataSortModuleCs.DataSortResult.#ctor(System.UInt32,VM.Core.VmModule)">
             <summary>
             @~chinese 构造函数 @~english Constructor
             </summary>

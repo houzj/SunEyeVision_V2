@@ -29,10 +29,10 @@ class UserScript:ScriptMethods,IProcessMethods
 	//执行次数计数
     int processCount ;  
 
-    /// &lt;summary&gt;
+    /// <summary>
     /// Initialize the field's value when compiling
 	/// 预编译时变量初始化
-    /// &lt;/summary&gt;
+    /// </summary>
     public void Init()
     {
         //You can add other global fields here
@@ -41,11 +41,11 @@ class UserScript:ScriptMethods,IProcessMethods
        
     }
 
-    /// &lt;summary&gt;
+    /// <summary>
     /// Enter the process function when running code once
 	/// 流程执行一次进入Process函数
-    /// &lt;/summary&gt;
-    /// &lt;returns&gt;&lt;/returns&gt;
+    /// </summary>
+    /// <returns></returns>
     public bool Process()
     {
         //You can add your codes here, for realizing your desired function

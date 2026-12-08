@@ -91,6 +91,16 @@
                     </Setter>
                   </Setters>
                 </Trigger>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Data1</TargetName>
+                      <OperationName>SetCombinationForcePropertyOperation</OperationName>
+                      <OperationParams>Point1</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
               </Triggers>
               <Initers>
                 <Setter>
@@ -178,6 +188,16 @@
                   <Setters>
                     <Setter>
                       <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>Point2</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Data2</TargetName>
+                      <OperationName>SetCombinationForcePropertyOperation</OperationName>
                       <OperationParams>Point2</OperationParams>
                     </Setter>
                   </Setters>
@@ -273,6 +293,16 @@
                     </Setter>
                   </Setters>
                 </Trigger>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Data3</TargetName>
+                      <OperationName>SetCombinationForcePropertyOperation</OperationName>
+                      <OperationParams>Point3</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
               </Triggers>
               <Initers>
                 <Setter>
@@ -360,6 +390,16 @@
                   <Setters>
                     <Setter>
                       <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>Point4</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Data4</TargetName>
+                      <OperationName>SetCombinationForcePropertyOperation</OperationName>
                       <OperationParams>Point4</OperationParams>
                     </Setter>
                   </Setters>
@@ -455,6 +495,16 @@
                     </Setter>
                   </Setters>
                 </Trigger>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Data5</TargetName>
+                      <OperationName>SetCombinationForcePropertyOperation</OperationName>
+                      <OperationParams>Point5</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
               </Triggers>
               <Initers>
                 <Setter>
@@ -542,6 +592,16 @@
                   <Setters>
                     <Setter>
                       <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>Point6</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Data6</TargetName>
+                      <OperationName>SetCombinationForcePropertyOperation</OperationName>
                       <OperationParams>Point6</OperationParams>
                     </Setter>
                   </Setters>
@@ -637,6 +697,16 @@
                     </Setter>
                   </Setters>
                 </Trigger>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Data7</TargetName>
+                      <OperationName>SetCombinationForcePropertyOperation</OperationName>
+                      <OperationParams>Point7</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
               </Triggers>
               <Initers>
                 <Setter>
@@ -724,6 +794,16 @@
                   <Setters>
                     <Setter>
                       <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>Point8</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Data8</TargetName>
+                      <OperationName>SetCombinationForcePropertyOperation</OperationName>
                       <OperationParams>Point8</OperationParams>
                     </Setter>
                   </Setters>
@@ -819,6 +899,16 @@
                     </Setter>
                   </Setters>
                 </Trigger>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Data9</TargetName>
+                      <OperationName>SetCombinationForcePropertyOperation</OperationName>
+                      <OperationParams>Point9</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
               </Triggers>
               <Initers>
                 <Setter>
@@ -906,6 +996,16 @@
                   <Setters>
                     <Setter>
                       <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>Point10</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Data10</TargetName>
+                      <OperationName>SetCombinationForcePropertyOperation</OperationName>
                       <OperationParams>Point10</OperationParams>
                     </Setter>
                   </Setters>
@@ -1001,6 +1101,16 @@
                     </Setter>
                   </Setters>
                 </Trigger>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Data11</TargetName>
+                      <OperationName>SetCombinationForcePropertyOperation</OperationName>
+                      <OperationParams>Point11</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
               </Triggers>
               <Initers>
                 <Setter>
@@ -1088,6 +1198,16 @@
                   <Setters>
                     <Setter>
                       <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>Point12</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Data12</TargetName>
+                      <OperationName>SetCombinationForcePropertyOperation</OperationName>
                       <OperationParams>Point12</OperationParams>
                     </Setter>
                   </Setters>
@@ -1183,6 +1303,16 @@
                     </Setter>
                   </Setters>
                 </Trigger>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Data13</TargetName>
+                      <OperationName>SetCombinationForcePropertyOperation</OperationName>
+                      <OperationParams>Point13</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
               </Triggers>
               <Initers>
                 <Setter>
@@ -1270,6 +1400,16 @@
                   <Setters>
                     <Setter>
                       <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>Point14</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Data14</TargetName>
+                      <OperationName>SetCombinationForcePropertyOperation</OperationName>
                       <OperationParams>Point14</OperationParams>
                     </Setter>
                   </Setters>
@@ -1365,6 +1505,16 @@
                     </Setter>
                   </Setters>
                 </Trigger>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Data15</TargetName>
+                      <OperationName>SetCombinationForcePropertyOperation</OperationName>
+                      <OperationParams>Point15</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
               </Triggers>
               <Initers>
                 <Setter>
@@ -1452,6 +1602,16 @@
                   <Setters>
                     <Setter>
                       <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>Point16</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Data16</TargetName>
+                      <OperationName>SetCombinationForcePropertyOperation</OperationName>
                       <OperationParams>Point16</OperationParams>
                     </Setter>
                   </Setters>

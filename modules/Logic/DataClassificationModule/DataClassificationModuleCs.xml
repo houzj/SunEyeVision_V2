@@ -1,4 +1,4 @@
-﻿<?xml version="1.0"?>
+<?xml version="1.0"?>
 <doc>
     <assembly>
         <name>DataClassificationModuleCs</name>
@@ -63,7 +63,7 @@
             @~chinese 构造函数 @~english Constructor
             </summary>
         </member>
-        <member name="M:DataClassificationModuleCs.DataClassificationResult.#ctor(System.UInt32)">
+        <member name="M:DataClassificationModuleCs.DataClassificationResult.#ctor(System.UInt32,VM.Core.VmModule)">
             <summary>
             CH: 构造函数 | EN: Constructor
             </summary>

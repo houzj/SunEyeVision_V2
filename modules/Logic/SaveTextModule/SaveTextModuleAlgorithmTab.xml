@@ -3847,11 +3847,32 @@
     </Tab>
   </Tabs>
   <BottomExcuteButtons>
-    <!-- 原厂此处为「存储临时文件 / 立即执行 / 确认」三个底部命令（ExcuteMethodOperation 反射调用
-         SaveFilePath、SelfExcuteModule、CloseParamsTabControl）。本方参数页框架用统一底部按钮组，
-         「存储临时文件」与「立即执行」两个宿主侧动作未迁移（见交付报告的未补项）。 -->
-    <GroupLinkItem Name="BottomCommandGroup">
-      <LinkName>BottomCommandGroup</LinkName>
-    </GroupLinkItem>
+    <BottomCommand>
+      <Description>RunParam_Create Temp File</Description>
+      <DisplayName>RunParam_Create Temp File</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>SaveFilePath</OperationParams>
+      </CommandSetter>
+    </BottomCommand>
+    <ExecuteOnceBottomCommand>
+      <Description>Execute</Description>
+      <DisplayName>Execute</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>SelfExcuteModule</OperationParams>
+      </CommandSetter>
+    </ExecuteOnceBottomCommand>
+    <BottomCommand>
+      <Description>Confirm</Description>
+      <DisplayName>Confirm</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>CloseParamsTabControl</OperationParams>
+      </CommandSetter>
+    </BottomCommand>
   </BottomExcuteButtons>
 </AlgorithmTabRoot>

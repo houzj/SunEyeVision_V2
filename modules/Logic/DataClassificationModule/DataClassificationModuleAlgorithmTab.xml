@@ -1,15 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
-  数据分类参数页（原厂 Logic/DataClassificationModule/DataClassificationModuleAlgorithmTab.xml）。
-  原厂两个自定义元素（DataClassificationParam / DataClassificationConfig）在本产品改为：
-    1) 数据输入页：DataClassificationParam —— BridgeObj 由 GetCategoryOperation("Input")
-       创建 DataClassificationModuleDynamicIO（模块自身输入行：名称 + 类型 + 订阅源），
-       行表落库 InputText（原厂 DataClassificationConfig.SetInputText）。
-    2) 分类设置页：DataClassificationConfig —— 分类/条件组/判断条件，落库
-       ClassText / GroupText / ConditionText / IsIncompatible
-       （原厂 DataClassificationConfig.SetClassification / SetConditionGroup / SetConditionItem / SetIsIncompatible）。
-  元素名 = 参数页模板键（controls/SunEyeVision.XmlUi/styles/ParamTemplates.DataSortClassify.xaml）。
--->
+﻿<?xml version="1.0" encoding="utf-8"?>
 <AlgorithmTabRoot>
   <ZHCustomTabHeight>480</ZHCustomTabHeight>
   <ZHCustomTabWidth>920</ZHCustomTabWidth>
@@ -17,36 +6,25 @@
   <ENCustomTabHeight>480</ENCustomTabHeight>
   <Tabs>
     <Tab Name="Tab_Basic Params">
-      <Categorys>
+     <Categorys>
         <CategoryNoHead Name="数据输入">
           <Items>
-            <DataClassificationParam Name="DataClassificationFields">
-              <Description>Data</Description>
-              <DisplayName>Data</DisplayName>
-              <AccessMode>O</AccessMode>
-              <CustomVisible>True</CustomVisible>
-              <BrigdgeSetter>
-                <TargetName>BridgeObj</TargetName>
-                <OperationName>GetCategoryOperation</OperationName>
-                <OperationParams>Input</OperationParams>
-              </BrigdgeSetter>
+		    <DataClassificationParam Name="DataClassificationParamTab">     
             </DataClassificationParam>
-          </Items>
+		  </Items>
         </CategoryNoHead>
-      </Categorys>
+     </Categorys>
     </Tab>
-    <Tab Name="ClassificationSetting">
+	<Tab Name="ClassificationSetting">
       <Categorys>
-        <CategoryNoHead Name="条件配置">
+       <CategoryNoHead Name="条件配置">
           <Items>
-            <DataClassificationConfig Name="ClassificationRules">
-              <AccessMode>O</AccessMode>
-              <CustomVisible>True</CustomVisible>
+		    <DataClassificationConfig Name="DataClassificationConfigTab">
             </DataClassificationConfig>
-          </Items>
+		  </Items>
         </CategoryNoHead>
       </Categorys>
-    </Tab>
+	</Tab>
   </Tabs>
   <BottomExcuteButtonsLeft>
     <Button_ResetAlgoParams Name="Button_ResetAlgoParams">

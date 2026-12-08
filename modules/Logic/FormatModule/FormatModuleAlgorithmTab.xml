@@ -44,10 +44,34 @@
     </Tab>
   </Tabs>
   <BottomExcuteButtons>
-    <!-- 原厂此处为 Cancel_FormatModule / Save_FormatModule 两个 BottomCommand（ExcuteMethodOperation 反射调用
-         AlgorithmTabRoot 的同名方法）。本方参数页框架用统一底部按钮组，改名参照已完成包（DataSet/DataRecord）。 -->
-    <GroupLinkItem Name="BottomCommandGroup">
-      <LinkName>BottomCommandGroup</LinkName>
-    </GroupLinkItem>
+    <!-- <BottomCommand> -->
+    <!-- <Description>Format Check</Description> -->
+    <!-- <DisplayName>Format Check</DisplayName> -->
+    <!-- <Visibility>Beginner</Visibility> -->
+    <!-- <AccessMode>O</AccessMode> -->
+    <!-- <CurStatus>NULL</CurStatus> -->
+    <!-- <CommandSetter> -->
+    <!-- <OperationName>ExcuteMethodOperation</OperationName> -->
+    <!-- <OperationParams>TestExpression_FormatModule</OperationParams> -->
+    <!-- </CommandSetter> -->
+    <!-- </BottomCommand> -->
+    <BottomCommand>
+      <Description>Lang_Msg_Cancel</Description>
+      <DisplayName>Lang_Msg_Cancel</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>Cancel_FormatModule</OperationParams>
+      </CommandSetter>
+    </BottomCommand>
+    <BottomCommand>
+      <Description>Save</Description>
+      <DisplayName>Save</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>Save_FormatModule</OperationParams>
+      </CommandSetter>
+    </BottomCommand>
   </BottomExcuteButtons>
 </AlgorithmTabRoot>

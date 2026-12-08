@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSImageFixtureModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSImageFixtureModuCs.IMVSImageFixtureModuTool">
+            \addtogroup 图像修正
+            @{
+            <summary>
+            @~chinese 图像修正工具 @~english Image Fixture Tool
+            </summary>
+        </member>
+        <member name="M:IMVSImageFixtureModuCs.IMVSImageFixtureModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSImageFixtureModuCs.IMVSImageFixtureModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSImageFixtureModuCs.IMVSImageFixtureModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSImageFixtureModuCs.IMVSImageFixtureModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSImageFixtureModuCs.IMVSImageFixtureModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSImageFixtureModuCs.ImageFixtureParam">
+            \addtogroup 图像修正
+            @{
+            <summary>
+            @~chinese 图像修正参数 @~english Image Fixture Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSImageFixtureModuCs.ImageFixtureParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSImageFixtureModuCs.ImageFixtureParam.PositionCorrectionInfo”忽略有格式错误的 XML 注释 -->
+        <member name="M:IMVSImageFixtureModuCs.ImageFixtureParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSImageFixtureModuCs.ImageFixtureResult">
+            \addtogroup 图像修正
+            @{
+            <summary>
+            @~chinese 图像修正结果 @~english Image Fixture Result
+            </summary>
+        </member>
+        <member name="M:IMVSImageFixtureModuCs.ImageFixtureResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSImageFixtureModuCs.ImageFixtureResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSImageFixtureModuCs.ImageFixtureResult.OutputImage">
+            <summary>
+            @~chinese 输出图像 @~english OutputImage
+            </summary>
+        </member>
+    </members>
+</doc>

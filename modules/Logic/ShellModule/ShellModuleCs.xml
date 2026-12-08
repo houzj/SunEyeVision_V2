@@ -4,26 +4,289 @@
         <name>ShellModuleCs</name>
     </assembly>
     <members>
-        <member name="T:SunEyeVision.Tool.ShellModule.ShellModuleModule">
+        <member name="T:ShellModuleCs.ShellModuleTool">
             \addtogroup 脚本
             @{
             <summary>
-            @~chinese 脚本模块（手写 C# 脚本）@~english Shell Module
+            @~chinese 脚本工具 @~english Shell Tool
             </summary>
-            <remarks>
-            原厂 Logic/ShellModule 的托管侧（ShellModuleCs）在本产品对应本类型。
-            参数通道：AddInputParam / AddOutputParam（名称:类型:叶子\r…\n）、ShellContent（脚本正文）、
-            ScriptRefrence（程序集引用清单）、CompileResult（预编译结果）。
-            端口：InputImage 组合输入、用户自定义动态输入/输出、ModuRunTime / ResultShow / ModuStatus。
-            执行依赖模块级 C# 脚本宿主（Roslyn 编译 + IProcessMethods 调用），当前平台尚未迁移，
-            ExecuteModule 抛 NotSupportedException 并说明依赖。
-            </remarks>
         </member>
-        <member name="M:SunEyeVision.Tool.ShellModule.ShellModuleModule.ExecuteModule">
+        <member name="M:ShellModuleCs.ShellModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:ShellModuleCs.ShellModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:ShellModuleCs.ShellModuleTool.ModuResult">
             <summary>
-            @~chinese 模块执行入口 @~english Module execution entry
+            @~chinese 模块结果对象 @~english Module Result Object
             </summary>
-            <remarks>先校验脚本变量与端口一致性，再在脚本宿主缺失时抛 NotSupportedException。</remarks>
+        </member>
+        <member name="P:ShellModuleCs.ShellModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:ShellModuleCs.ShellModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="P:ShellModuleCs.ShellModuleTool.ConfigCheck">
+            @cond
+        </member>
+        <member name="T:ShellModuleCs.ShellParam">
+            \addtogroup 脚本
+            @{
+            <summary>
+            @~chinese 脚本参数 @~english Shell Param
+            </summary>
+        </member>
+        <member name="M:ShellModuleCs.ShellParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="F:ShellModuleCs.ShellParam.dynamicInput">
+            @cond
+        </member>
+        <!-- 对于成员“M:ShellModuleCs.ShellParam.SetInputImage_V2(System.String,VM.PlatformSDKCS.ImageBaseData)”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“M:ShellModuleCs.ShellParam.SetInputBytes(System.String,VM.PlatformSDKCS.BytesData)”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“M:ShellModuleCs.ShellParam.SetInputString(System.String,VM.PlatformSDKCS.InputStringData[])”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“M:ShellModuleCs.ShellParam.SetInputInt(System.String,System.Int32[])”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“M:ShellModuleCs.ShellParam.SetInputFloat(System.String,System.Single[])”忽略有格式错误的 XML 注释 -->
+        <member name="M:ShellModuleCs.ShellParam.SetInputBox(System.String,System.Collections.Generic.List{VM.PlatformSDKCS.RectBox})">
+            <summary>
+            设置动态输入矩形框数据
+            </summary>
+            <param name="strParamName">输入名称</param>
+            <param name="stRoiBox">输入数据</param>
+            <remarks><b>备注</b></remarks>
+            <remarks> 仅当次执行起效 </remarks>
+        </member>
+        <member name="M:ShellModuleCs.ShellParam.SetInputAnnulus(System.String,System.Collections.Generic.List{VM.PlatformSDKCS.Annulus})">
+            <summary>
+            设置动态输入圆环ROI数据
+            </summary>
+            <param name="strParamName">输入名称</param>
+            <param name="stAnnulus">输入数据</param>
+            <remarks><b>备注</b></remarks>
+            <remarks> 仅当次执行起效 </remarks>
+        </member>
+        <member name="M:ShellModuleCs.ShellParam.SetInputCircle(System.String,System.Collections.Generic.List{VM.PlatformSDKCS.Circle})">
+            <summary>
+            设置动态输入圆形数据(弃用)
+            </summary>
+            <param name="strParamName">输入名称</param>
+            <param name="stCircle">输入数据</param>
+            <remarks><b>备注</b></remarks>
+            <remarks> 仅当次执行起效 </remarks>
+        </member>
+        <member name="M:ShellModuleCs.ShellParam.SetInputEllipse(System.String,System.Collections.Generic.List{VM.PlatformSDKCS.Ellipse})">
+            <summary>
+            设置动态输入椭圆形数据
+            </summary>
+            <param name="strParamName">输入名称</param>
+            <param name="stEllipse">输入数据</param>
+            <remarks><b>备注</b></remarks>
+            <remarks> 仅当次执行起效 </remarks>
+        </member>
+        <member name="M:ShellModuleCs.ShellParam.SetInputLine(System.String,System.Collections.Generic.List{VM.PlatformSDKCS.Line})">
+            <summary>
+            设置动态输入线型数据
+            </summary>
+            <param name="strParamName">输入名称</param>
+            <param name="stLine">输入数据</param>
+            <remarks><b>备注</b></remarks>
+            <remarks> 仅当次执行起效 </remarks>
+        </member>
+        <member name="M:ShellModuleCs.ShellParam.SetInputPoint(System.String,System.Collections.Generic.List{VM.PlatformSDKCS.PointF})">
+            <summary>
+            设置动态输入点型数据
+            </summary>
+            <param name="strParamName">输入名称</param>
+            <param name="stPointF">输入数据</param>
+            <remarks><b>备注</b></remarks>
+            <remarks> 仅当次执行起效 </remarks>
+        </member>
+        <member name="M:ShellModuleCs.ShellParam.SetInputFixture(System.String,VM.PlatformSDKCS.Fixture)">
+            <summary>
+            设置动态输入位置修正数据
+            </summary>
+            <param name="strParamName">输入名称</param>
+            <param name="stFixture">输入数据</param>
+            <remarks><b>备注</b></remarks>
+            <remarks> 仅当次执行起效 </remarks>
+        </member>
+        <member name="M:ShellModuleCs.ShellParam.SetInputRect(System.String,System.Collections.Generic.List{VM.PlatformSDKCS.RectF})">
+            <summary>
+            设置动态输入矩形数据
+            </summary>
+            <param name="strParamName">输入名称</param>
+            <param name="stRectF">输入数据</param>
+            <remarks><b>备注</b></remarks>
+            <remarks> 仅当次执行起效 </remarks>
+        </member>
+        <member name="M:ShellModuleCs.ShellParam.SetInputPolygon(System.String,System.Collections.Generic.List{VM.PlatformSDKCS.Polygon})">
+            <summary>
+            设置动态输入多边形数据
+            </summary>
+            <param name="strParamName">输入名称</param>
+            <param name="stPolygon">输入数据</param>
+            <remarks><b>备注</b></remarks>
+            <remarks> 仅当次执行起效 </remarks>
+        </member>
+        <member name="T:ShellModuleCs.ShellResult">
+            \addtogroup 脚本
+            @{
+            <summary>
+            @~chinese 脚本结果 @~english Shell Result
+            </summary>
+        </member>
+        <member name="M:ShellModuleCs.ShellResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="M:ShellModuleCs.ShellResult.#ctor(System.UInt32,VM.Core.VmModule)">
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:ShellModuleCs.ShellResult.ResultShow">
+            @endcond
+            <summary>
+            @~chinese 结果显示 @~english Result Show
+            </summary>
+        </member>
+        <member name="P:ShellModuleCs.ShellResult.ModuStatus">
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:ShellModuleCs.ShellResult.ModuleResult">
+            @cond
+            <summary>
+            结果缓存 加速获取
+            </summary>
+        </member>
+        <member name="F:ShellModuleCs.ShellResult.m_nModuleId">
+            <summary>
+            模块ID
+            </summary>
+        </member>
+        <member name="M:ShellModuleCs.ShellResult.DeleteSpecifyChar(System.String,System.String)">
+            <summary>
+            剔除指定字符
+            </summary>
+        </member>
+        <member name="M:ShellModuleCs.ShellResult.GetOutputInt(System.String)">
+            @endcond
+            <summary>
+            获取整型结果
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:ShellModuleCs.ShellResult.GetOutputFloat(System.String)">
+            <summary>
+            获取浮点型结果
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:ShellModuleCs.ShellResult.GetOutputString(System.String)">
+            <summary>
+            获取字符串型结果
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:ShellModuleCs.ShellResult.GetOutputByteArray(System.String)">
+            <summary>
+            获取二进制数据型输出
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:ShellModuleCs.ShellResult.GetOutputImage(System.String)">
+            <summary>
+            获取图像型结果
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:ShellModuleCs.ShellResult.GetOutputImageV2(System.String)">
+            <summary>
+            获取图像型结果
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:ShellModuleCs.ShellResult.GetOutputPointArray(System.String)">
+            <summary>
+            获取点输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:ShellModuleCs.ShellResult.GetOutputLineArray(System.String)">
+            <summary>
+            获取直线输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:ShellModuleCs.ShellResult.GetOutputCircleArray(System.String)">
+            <summary>
+            获取圆输出集合(弃用)
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:ShellModuleCs.ShellResult.GetOutputBoxArray(System.String)">
+            <summary>
+            获取带角度矩形输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:ShellModuleCs.ShellResult.GetOutputRectArray(System.String)">
+            <summary>
+            获取无角度矩形(浮点型)输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:ShellModuleCs.ShellResult.GetOutputFixtureArray(System.String)">
+            <summary>
+            获取位置修正输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:ShellModuleCs.ShellResult.GetOutputAnnulusArray(System.String)">
+            <summary>
+            获取圆环输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:ShellModuleCs.ShellResult.GetOutputPolygonArray(System.String)">
+            <summary>
+            获取多边形输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:ShellModuleCs.ShellResult.GetOutputEllipseArray(System.String)">
+            <summary>
+            获取椭圆输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
         </member>
     </members>
 </doc>

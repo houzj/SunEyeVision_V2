@@ -61,7 +61,7 @@
             @~chinese 分支字符单项参数 @~english Branch String Single Item
             </summary>
         </member>
-        <member name="M:BranchStringCpmLCs.BranchStringItemParam.#ctor(SunEyeVision.PlatformSDKCS.CModuleParamBase,System.String,System.String,System.Boolean)">
+        <member name="M:BranchStringCpmLCs.BranchStringItemParam.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String,System.Boolean)">
             @cond
         </member>
         <member name="P:BranchStringCpmLCs.BranchStringItemParam.BranchID">

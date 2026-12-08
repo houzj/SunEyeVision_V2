@@ -1,17 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<!--
-  模块端口与元信息声明（原厂 Contract/ImageSourceModule/ImageSourceModule.xml）。
-  原厂每个工具包目录内都有一份同名 XML，只有这一个来源：Base 是模块元信息，
-  Input/Output 是端口声明，TransmitInfo 是传输附加信息。
-  Filter 是叶子端口（szParamType=ValueType），Combination 是组合端口（可递归嵌套）。
-  原厂取值统计（164 个包）：Base/Output 各 164 份、Input 161 份、TransmitInfo 154 份。
--->
 <ParamRoot>
   <Categorys>
     <Category Name="Base">
       <Items>
         <String Name="ServerRepAddress">
-          <CurValue></CurValue>
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
         </String>
         <String Name="ModuleName">
           <CurValue>ImageSourceModule</CurValue>
@@ -50,7 +43,7 @@
     </Category>
     <Category Name="Output">
       <Items>
-        <Filter Name="ModuStatus" ValueType="int" IsForce="true" CustomVisible="false"></Filter>
+		<Filter Name="ModuStatus" ValueType="int" IsForce="true" CustomVisible="false"></Filter>
         <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
         <Combination Name="ImageData" Style="IMAGE" IsArray="false">
           <Filters>

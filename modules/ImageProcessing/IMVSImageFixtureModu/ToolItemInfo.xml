@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="UTF-8"?>
 <ToolBoxItemData>
   <name>IMVSImageFixtureModu</name>
-  <priority>16</priority>
-  <toolTip>IMVSImageFixtureModu_Tip</toolTip>
-  <helpUrl>GUID-2E31A8EF-C359-4F13-B2A0-3371BF9F86D0</helpUrl>
+  <priority>8</priority>
+  <toolTip>IMVSImageFixtureModu</toolTip>
+  <helpUrl>GUID-550C41E6-EC6A-4779-8F6E-2613AED7F58E</helpUrl>
 </ToolBoxItemData>

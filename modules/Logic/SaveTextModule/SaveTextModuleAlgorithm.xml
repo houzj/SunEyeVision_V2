@@ -10,7 +10,7 @@
 	</ParamItem>
 	<ParamItem>
 		<Name>Path</Name>
-		<DefaultValue>D:\SunEyeVision</DefaultValue>
+		<DefaultValue>D:\VisionMaster</DefaultValue>
 	</ParamItem>  
 	<ParamItem>
 		<Name>FileCount</Name>

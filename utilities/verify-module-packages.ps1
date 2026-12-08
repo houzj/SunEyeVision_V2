@@ -90,7 +90,10 @@ foreach ($pkgDir in Get-ChildItem (Join-Path $Root 'modules') -Directory | ForEa
     $diffs = @()
     foreach ($tpl in $keyFiles) {
         $k = $tpl -f $name
-        $ok = $orig.ContainsKey($k) -and $ours.ContainsKey($k) -and $orig[$k] -eq $ours[$k]
+        $hasOrig = $orig.ContainsKey($k)
+        $hasOurs = $ours.ContainsKey($k)
+        if (!$hasOrig -and !$hasOurs) { continue }   # 双方都没有该文件 = 一致
+        $ok = $hasOrig -and $hasOurs -and $orig[$k] -eq $ours[$k]
         if (!$ok) { $diffs += $k }
     }
     if ($diffs.Count -eq 0) {

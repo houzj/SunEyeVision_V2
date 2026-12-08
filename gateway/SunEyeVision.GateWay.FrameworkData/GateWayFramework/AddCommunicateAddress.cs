@@ -4,6 +4,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Input;
 using SunEyeVision.GateWay.Data;
+using SunEyeVision.GateWay.CommonLib;
 using SunEyeVision.GateWay.Localization;
 using SunEyeVision.GateWay.XmlParser.ParamTab;
 using SunEyeVision.GateWay.Server;
@@ -278,7 +279,15 @@ public class AddCommunicateAddress : NotifyPropertyChangedBaseNode
 			if (item is NameValueItem { AccessMode: not "O" } nameValueItem)
 			{
 				string paramValue = "";
-				GatewaySdkManager.Instance.GW_GetModuleParam(moduleId, nameValueItem.Name, ref paramValue, addrssId);
+				int code = GatewaySdkManager.Instance.GW_GetModuleParam(moduleId, nameValueItem.Name, ref paramValue, addrssId);
+				// 服务端没有该参数时 GW_GetModuleParam 回空串；直接赋给 Value 会在
+				// Integer/Boolean 的解析里抛 FormatException（表现为点击地址弹「程序异常」）。
+				// 取不到即保留本页声明的默认值并记日志：不臆造服务端值，也不让界面崩。
+				if (code != 0 || string.IsNullOrEmpty(paramValue))
+				{
+					LogHelper.objLog.Warn($"地址参数未取到：设备={moduleId} 地址={addrssId} 参数={nameValueItem.Name} 错误码={code}，保留界面默认值");
+					continue;
+				}
 				nameValueItem.Value = paramValue;
 			}
 		}

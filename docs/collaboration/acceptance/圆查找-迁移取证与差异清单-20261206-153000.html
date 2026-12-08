@@ -304,5 +304,26 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <tr><td>声明包校验</td><td><code>utilities/verify-module-packages.ps1</code></td><td>比对前把两处命名中立/编译接缝差异归一（脚本 API 命名空间、UserScript 的 public partial），其余内容仍逐字比较</td></tr>
 </table>
 <p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；<code>ShellModule.Tests</code> 25/25（新增方法式标量+数组、图像读写、尺寸不一致报错、默认模板编译）；<code>PyShellModule.Tests</code> 57/57；声明包校验 84 identical / content-diff 0 / renamed 0。</p>
-<p><b>未做</b>：ROI 族数据类与 Get/SetXxxValue（RoiboxData/AnnulusData/PolygonData/PointData/LineData/FixtureData/CircleData/RectData/EllipseData/ContourPointData）、pointset 编解码、全局与局部变量、CurrentProcess/GlobalCommunicateModule、ShowImage/DrawShape —— 转 T84，需按组合端口叶子与原厂数据类逐项对接；实机脚本节点未走查。</p></body>
+<p><b>未做</b>：ROI 族数据类与 Get/SetXxxValue（RoiboxData/AnnulusData/PolygonData/PointData/LineData/FixtureData/CircleData/RectData/EllipseData/ContourPointData）、pointset 编解码、全局与局部变量、CurrentProcess/GlobalCommunicateModule、ShowImage/DrawShape —— 转 T84，需按组合端口叶子与原厂数据类逐项对接；实机脚本节点未走查。</p><h2>23 C# 脚本 ROI 族变量（2026-12-09 取证与实施）</h2>
+<p>问题：属性式脚本此前对 ROI 类型直接抛「未接入」，<code>ClrTypeOf</code> 只认标量与 image；原厂 <code>ScriptMethods</code> 上的 <code>GetRoiboxValue</code>/<code>SetRoiboxValue</code> 与 <code>Get/SetRoiBoxArrayValue</code> 也缺失。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>属性生成模板</td><td><code>Script.Support.decompiled.cs:662</code> <code>CodeTemplate</code>：<code>using System; using System.Text; using System.Windows.Forms; using Script.Methods; using Conceal; public partial class UserScript:ScriptMethods,IProcessMethods</code></td><td>ROI 数据类在 <code>Conceal</code> 命名空间；脚本单元同时引用两个命名空间</td></tr>
+<tr><td>类型映射</td><td>同文件 734-790：<code>image→ImageData</code>、<code>roibox→RoiboxData</code>（标量）、<code>roibox[]→RoiboxData[]</code>、<code>roiannulus→AnnulusData[]</code>、<code>roipolygon→PolygonData[]</code>、<code>point→PointData[]</code>、<code>line→LineData[]</code>、<code>fixture→FixtureData[]</code>、<code>circle→CircleData[]</code>、<code>rect→RectData[]</code>、<code>ellipse→EllipseData[]</code>、<code>pointset→byte[]</code></td><td>除 roibox 外 ROI 均为数组；pointset 属性是字节块</td></tr>
+<tr><td>属性实现</td><td>同文件 664-670：输入 getter 调 <code>Get{typeName}Value</code>，V2 调 <code>(InternalObject as InternalMethods).Get{typeName}ArrayValue</code>；输出 setter 对应对称</td><td>用户脚本通过属性访问，不直接持有 InternalMethods</td></tr>
+<tr><td>数据类字段</td><td><code>Script.Methods.dll</code> 反射：RoiboxData(CenterX/CenterY/Width/Height/Angle)、AnnulusData(CenterX/CenterY/InnerRadius/OuterRadius/StartAngle/AngleExtend)、PolygonData(PointNum/PointXArray/PointYArray)、PointData、LineData、FixtureData、RectData、EllipseData</td><td>字段名与顺序照搬</td></tr>
+<tr><td>多边形端口语义</td><td><code>VariableManager.SetVarPolygon</code>（VariableManager.cs:2769-2790）：<code>pointnumber</code> 存每个多边形顶点数，X/Y 为全部顶点拼接</td><td>数组按顶点数分段，不按元素等长</td></tr>
+<tr><td>叶子顺序</td><td><code>modules/Combination.xml</code> 各 ROI 样式（roicenterx…、DetectAnnulus…、LineStartPointX…、initpointx…、rectx…、majorradius…）</td><td>字段表顺序 = 端口叶子顺序</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>脚本数据类</td><td><code>Scripting/ScriptRoiTypes.cs</code>（新增）</td><td>RoiboxData / AnnulusData / PolygonData / PointData / LineData / FixtureData / RectData / EllipseData，字段与原厂同名</td></tr>
+<tr><td>端口转换</td><td><code>Scripting/ShellScriptRoiBridge.cs</code>（新增）</td><td>按 <code>GetAllLeafIO()</code> 顺序读写；叶子数与字段表不符直接报错；多边形按 pointnumber 分段拼接/拆分并校验长度</td></tr>
+<tr><td>Roibox 方法</td><td><code>ScriptMethods.GetRoiboxValue / SetRoiboxValue / GetRoiBoxArrayValue / SetRoiBoxArrayValue</code></td><td>签名与原厂 Script.Methods.dll 一致（数组 Get 带 out count、Set 带 index/len）</td></tr>
+<tr><td>属性类型</td><td><code>ShellScriptHost.ClrTypeOf</code></td><td>按原厂映射返回 Scripting 数据类；未知类型（如 CIRCLE）仍显式抛错</td></tr>
+<tr><td>端口分派</td><td><code>ShellModuleModule.ReadInputValue / WriteOutputValue</code></td><td>ROI 类型交给桥，其余走标量/数组通路</td></tr>
+</table>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；<code>ShellModule.Tests</code> 36/36（新增 10 个 ROI 属性类型编译用例 + Roibox 方法式往返）；声明包校验 84 identical / content-diff 0。</p>
+<p><b>未验证</b>：ROI 桥的端口级读写没有单元测试夹具（构造组合端口需要真实 SevModule），只做了类型/编译/方法级验证，需实机脚本节点验证。</p>
+<p><b>未做</b>：<code>CIRCLE</code>（不在原厂 C# 脚本类型白名单，仅 SDK 中标注弃用）；<code>ContourPointData</code> 与 <code>BytesToPointset/PointsetToBytes</code>（pointset 属性按原厂走 byte[]）；<code>Conceal.InternalMethods</code> 的其余数组方法（原厂用户脚本经属性访问，不直接调用）；全局/局部变量、<code>CurrentProcess</code>、<code>GlobalCommunicateModule</code>、<code>ShowImage/DrawShape</code> 另批。</p></body>
 </html>

@@ -71,6 +71,10 @@ public class ShellModuleModule : SevModule
 			throw new InvalidOperationException($"脚本读取了未声明的输入变量：{name}");
 		}
 		SevIO port = Inputs[name];
+		if (SunEyeVision.Tool.ShellModule.Scripting.ShellScriptRoiBridge.IsRoi(row.ValueType))
+		{
+			return SunEyeVision.Tool.ShellModule.Scripting.ShellScriptRoiBridge.Read(port, row.ValueType, ExecuteCount);
+		}
 		int count = port.GetValueCount();
 		if (row.ValueType.EndsWith("[]", StringComparison.Ordinal) || count > 1)
 		{
@@ -91,6 +95,11 @@ public class ShellModuleModule : SevModule
 		if (row == null || Outputs[name] == null)
 		{
 			throw new InvalidOperationException($"脚本写入了未声明的输出变量：{name}");
+		}
+		if (SunEyeVision.Tool.ShellModule.Scripting.ShellScriptRoiBridge.IsRoi(row.ValueType))
+		{
+			SunEyeVision.Tool.ShellModule.Scripting.ShellScriptRoiBridge.Write(Outputs[name], row.ValueType, value, PublishOutputValue);
+			return;
 		}
 		if (value is object[] items)
 		{

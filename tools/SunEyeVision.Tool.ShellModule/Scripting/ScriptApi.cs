@@ -242,6 +242,60 @@ public abstract class ScriptMethods
 		return Success;
 	}
 
+	/// <summary>读带角度矩形（原厂 <c>Script.Methods.ScriptMethods.GetRoiboxValue</c>）。</summary>
+	public int GetRoiboxValue(string key, ref RoiboxData roiboxData)
+	{
+		object raw = ReadVariable(key);
+		if (raw is null)
+		{
+			return Success;
+		}
+		roiboxData = raw as RoiboxData
+			?? throw new InvalidOperationException($"脚本变量 {key} 不是带角度矩形（实际 {raw.GetType().Name}）");
+		return Success;
+	}
+
+	/// <summary>写带角度矩形（原厂 <c>SetRoiboxValue</c>）。</summary>
+	public int SetRoiboxValue(string key, RoiboxData roiboxData)
+	{
+		if (roiboxData is null)
+		{
+			throw new ArgumentNullException(nameof(roiboxData));
+		}
+		WriteVariable(key, roiboxData);
+		return Success;
+	}
+
+	/// <summary>读带角度矩形数组（原厂 <c>GetRoiBoxArrayValue</c>）。</summary>
+	public int GetRoiBoxArrayValue(string paramName, ref RoiboxData[] roiboxData, ref int arrayCount)
+	{
+		object raw = ReadVariable(paramName);
+		RoiboxData[] values = AsRoiArray<RoiboxData>(raw, paramName);
+		roiboxData = values;
+		arrayCount = values.Length;
+		return Success;
+	}
+
+	/// <summary>写带角度矩形数组（原厂 <c>SetRoiBoxArrayValue</c>，index/len 为区间）。</summary>
+	public int SetRoiBoxArrayValue(string key, RoiboxData[] valueArray, int index, int len)
+	{
+		WriteVariable(key, Slice(valueArray, index, len, key));
+		return Success;
+	}
+
+	private static T[] AsRoiArray<T>(object raw, string paramName) where T : class
+	{
+		if (raw is null)
+		{
+			return new T[0];
+		}
+		if (raw is T[] typed)
+		{
+			return typed;
+		}
+		throw new InvalidOperationException($"脚本变量 {paramName} 不是 {typeof(T).Name}[]（实际 {raw.GetType().Name}）");
+	}
+
 	private static object[] Slice<T>(T[] values, int index, int len, string key)
 	{
 		if (values is null)

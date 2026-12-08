@@ -196,10 +196,70 @@ public partial class UserScript:ScriptMethods,IProcessMethods
 		Assert.NotNull(type.GetMethod("Init"));
 	}
 
+	[Theory]
+	[InlineData("ROIBOX", true, "float x = roi.CenterX;")]
+	[InlineData("ROIBOX[]", false, "roi = new RoiboxData[0];")]
+	[InlineData("ANNULUS", false, "roi = new AnnulusData[0];")]
+	[InlineData("POLYGON", false, "roi = new PolygonData[0];")]
+	[InlineData("POINT", false, "roi = new PointData[0];")]
+	[InlineData("LINE", false, "roi = new LineData[0];")]
+	[InlineData("FIXTURE", false, "roi = new FixtureData[0];")]
+	[InlineData("RECT", false, "roi = new RectData[0];")]
+	[InlineData("ELLIPSE", false, "roi = new EllipseData[0];")]
+	[InlineData("pointset", false, "roi = new byte[0];")]
+	public void Compile_RoiPropertyTypes_UseOriginalDataClasses(string valueType, bool isInput, string statement)
+	{
+		// 原厂 GenerateUserPropertyCs（Script.Support.decompiled.cs:734-790）的类型映射：
+		// roibox 标量、其余 ROI 数组、pointset 为 byte[]；输入属性只有 getter、输出属性只有 setter。
+		ShellScriptIoRow row = Row("roi", valueType);
+		List<ShellScriptIoRow> inputs = isInput ? new List<ShellScriptIoRow> { row } : new List<ShellScriptIoRow>();
+		List<ShellScriptIoRow> outputs = isInput ? new List<ShellScriptIoRow>() : new List<ShellScriptIoRow> { row };
+		string script = "public partial class UserScript { public bool Process() { " + statement + " return true; } }";
+
+		Type type = ShellScriptHost.Compile(script, inputs, outputs, out string diagnostics);
+
+		Assert.True(string.IsNullOrEmpty(diagnostics), diagnostics);
+		Assert.NotNull(type);
+	}
+
+	[Fact]
+	public void Execute_MethodApi_RoiboxRoundTrip()
+	{
+		List<ShellScriptIoRow> inputs = new List<ShellScriptIoRow> { Row("inRoi", "ROIBOX") };
+		List<ShellScriptIoRow> outputs = new List<ShellScriptIoRow> { Row("outRoi", "ROIBOX") };
+
+		const string Script = @"
+public partial class UserScript : ScriptMethods, IProcessMethods
+{
+    public void Init() { }
+    public bool Process()
+    {
+        RoiboxData roi = null;
+        GetRoiboxValue(""inRoi"", ref roi);
+        roi.CenterX = roi.CenterX + 2f;
+        SetRoiboxValue(""outRoi"", roi);
+        return true;
+    }
+}";
+
+		Type type = ShellScriptHost.Compile(Script, inputs, outputs, out _);
+
+		Dictionary<string, object> written = new Dictionary<string, object>(StringComparer.Ordinal);
+		ShellScriptVariableBridge bridge = new ShellScriptVariableBridge(
+			name => new SunEyeVision.Tool.ShellModule.Scripting.RoiboxData { CenterX = 5f, CenterY = 6f, Width = 7f, Height = 8f, Angle = 9f },
+			(name, value) => written[name] = value);
+
+		ShellScriptHost.Execute(type, bridge);
+
+		SunEyeVision.Tool.ShellModule.Scripting.RoiboxData result =
+			Assert.IsType<SunEyeVision.Tool.ShellModule.Scripting.RoiboxData>(written["outRoi"]);
+		Assert.Equal(7f, result.CenterX);
+	}
+
 	[Fact]
 	public void Compile_UnsupportedVariableType_ThrowsWithName()
 	{
-		List<ShellScriptIoRow> inputs = new List<ShellScriptIoRow> { Row("roi", "ROIBOX") };
+		List<ShellScriptIoRow> inputs = new List<ShellScriptIoRow> { Row("roi", "CIRCLE") };
 		NotSupportedException ex = Assert.Throws<NotSupportedException>(
 			() => ShellScriptHost.Compile("public partial class UserScript { public bool Process() { return true; } }",
 				inputs, new List<ShellScriptIoRow>(), out _));

@@ -154,6 +154,18 @@ internal static class ShellScriptHost
 			// 原厂脚本侧图像类型是 Script.Methods.ImageData（Buffer/Width/Height/PixelFormat），
 			// 不是平台渲染用的 Apps.Data.ImageData；两者在桥里互转。
 			case "image": return "SunEyeVision.Tool.ShellModule.Scripting.ImageData";
+			// 原厂 GenerateUserPropertyCs（Script.Support.decompiled.cs:734-790）的类型映射：
+			// roibox 是标量，其余 ROI 全是数组；pointset 属性是 byte[]（点集块）。
+			case "roibox": return "RoiboxData";
+			case "roibox[]": return "RoiboxData[]";
+			case "annulus": return "AnnulusData[]";
+			case "polygon": return "PolygonData[]";
+			case "point": return "PointData[]";
+			case "line": return "LineData[]";
+			case "fixture": return "FixtureData[]";
+			case "rect": return "RectData[]";
+			case "ellipse": return "EllipseData[]";
+			case "pointset": return "byte[]";
 			default:
 				throw new NotSupportedException(
 					$"脚本变量 {varName} 的类型 {valueType} 暂未接入模块脚本宿主（当前支持 int/int[]/float/float[]/string/string[]/byte）。");

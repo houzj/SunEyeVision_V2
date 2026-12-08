@@ -1,4 +1,4 @@
-# 声明包真源校验：modules/ 下的模块声明包是否等于原厂模块包
+﻿# 声明包真源校验：modules/ 下的模块声明包是否等于原厂模块包
 #
 # 背景：工具审核发现 8 个包被改名、6 个包内容与原厂不同（2026-12-08 实测）。
 # 本脚本把"是否对齐原厂"变成机器判定，供发布前置与批量收口使用。
@@ -122,4 +122,6 @@ if ($bad.Count) {
     Write-Host '== 需收口（前 20）=='
     $bad | Select-Object -First 20 | ForEach-Object { Write-Host ("  {0,-14} {1,-24} {2}" -f $_.Status, $_.Package, $_.Detail) }
 }
-if ($Strict -and $bad.Count) { exit 1 }
+# 发布门禁只看「改名」与「内容漂移」；not-original（非模块包）不阻断。
+$blocking = @($rows | Where-Object { $_.Status -in 'renamed', 'content-diff' })
+if ($Strict -and $blocking.Count) { exit 1 }

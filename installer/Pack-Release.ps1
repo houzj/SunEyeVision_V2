@@ -103,6 +103,14 @@ try {
 
     Write-Host "目标 $artifactVersion | 产品/文件版本 $releaseVersion | 渠道 $channel | 签名=$signed | Commit $($head.Substring(0,8)) | 工作区改动 $($dirty.Count) | 硬编码版本命中 $hardcoded"
     Write-Host "ISCC: $IsccPath"
+
+    # 声明包必须等于原厂模块包：改名或内容漂移直接拦住发布（2026-12-08 审核基线）。
+    $verifyScript = Join-Path $root 'utilities/verify-module-packages.ps1'
+    if (Test-Path -LiteralPath $verifyScript) {
+        & $verifyScript -Root $root -OutDir (Join-Path $artifacts 'audit') -Strict
+        if ($LASTEXITCODE -ne 0) { throw '声明包与原厂模块包不一致（见 artifacts/audit/module-packages.csv），拒绝发布。' }
+    }
+
     if ($CheckOnly) { Write-Host '只读预检通过；未递增版本。'; return }
 
     # ---- 2 隔离就绪 ----

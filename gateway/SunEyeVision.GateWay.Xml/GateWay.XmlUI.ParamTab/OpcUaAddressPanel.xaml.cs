@@ -71,11 +71,15 @@ public partial class OpcUaAddressPanel : UserControl
 		{
 			Header = display,
 			Tag = nodeId,
-			Padding = new Thickness(1, 2, 1, 2),
-			// 先挂占位子项，展开时才知道要不要真正请求；请求为空后移除占位。
-			Items = { new TreeViewItem { Header = "…", IsEnabled = false } }
+			Padding = new Thickness(1, 2, 1, 2)
 		};
-		item.Expanded += OnNodeExpanded;
+		// 只有 Object 才可能有子节点，才挂占位并监听展开；
+		// Variable 等叶子节点不挂占位，否则界面上会留一个永远展不开的三角。
+		if (string.Equals(nodeClass, "Object", StringComparison.OrdinalIgnoreCase))
+		{
+			item.Items.Add(new TreeViewItem { Header = "…", IsEnabled = false });
+			item.Expanded += OnNodeExpanded;
+		}
 		return item;
 	}
 

@@ -221,6 +221,25 @@
             </Boolean>
           </Items>
         </CategoryNoHead>
+
+        <!--
+        地址表：与 Modbus 同构（第二个 Category 声明「PLC 地址」页），否则界面没有「添加地址」入口，
+        NodeId 无处配置。OPC UA 没有起始地址/寄存器数量概念，因此只声明 AddressDataSet，
+        每行一个地址，具体字段（NodeId / ValueType / ArrayLength / SoftElementNum / OverTime）
+        由 OpcUaModuleAddressAlgorithmTab.xml 的对话框提供。
+        -->
+        <Category Name="Tab_PLCAddress">
+          <Items>
+            <AddressDataSet Name="AddressData">
+              <IsCustomWidth>True</IsCustomWidth>
+              <ItemWidth>650</ItemWidth>
+              <Description>RunParam_AddressData</Description>
+              <DisplayName>RunParam_AddressData</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+            </AddressDataSet>
+          </Items>
+        </Category>
       </Categorys>
     </Tab>
   </Tabs>

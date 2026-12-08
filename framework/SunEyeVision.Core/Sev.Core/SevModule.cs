@@ -157,6 +157,15 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// </summary>
 	public bool KeepLastResult { get; set; }
 
+	/// <summary>
+	/// 本轮结果状态自报（原厂 <c>nModuleStatus</c> / <c>ModuStatus</c>）。
+	/// null = 未自报，由执行引擎按「执行是否异常」决定（1/0）。
+	/// 工具在正常返回后按自身判据设置（原厂 <c>LimitJudge</c> 语义：执行过程正常、结果判 NG），
+	/// 引擎据此把模块状态与 <c>ModuStatus</c> 端口写成 NG，而 <c>nModuProcessStatus</c> 仍为正常。
+	/// 每轮开始由引擎清回 null，避免上一轮判定残留。
+	/// </summary>
+	public bool? ReportedResultOk { get; protected set; }
+
 	private int SyncBindingFlag = 0;
 
 	private int MaxConnecion { get; set; } = int.MaxValue;
@@ -4121,6 +4130,9 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	internal void BeginResultExecution()
 	{
 		executionResultWrites.Clear();
+		// 每轮从「未自报」开始：工具本轮没判 → 引擎按执行是否异常决定状态，
+		// 避免上一轮的 NG 判定残留到本轮。
+		ReportedResultOk = null;
 	}
 
 	/// <summary>本轮实际写入过的输出端口（结果上报只取这些字段）。</summary>

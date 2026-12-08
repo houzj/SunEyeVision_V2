@@ -331,10 +331,13 @@ public class ContourMatchModule : SevModule
 	/// </summary>
 	private void PublishMatchResults(List<ContourMatchResult> results)
 	{
+		// 原厂 LimitJudge（0x22ee0）在 ProcessOutput 之前跑：逐条限值判定写入 MatchStatus，
+		// 模块结果状态 = 个数限值 与 全部条目判定 的与。结果状态交给执行引擎写 ModuStatus（不自报伪值）。
+		bool[] matchStatuses = EvaluateMatchStatuses(results);
+		ReportedResultOk = IsCountWithinLimit(results.Count) && AllPassed(matchStatuses);
 		PublishOutputValue(Outputs["MatchNum"], new object[] { results.Count });
-		// 声明里 MatchStatus 是逐条数组（Display 用 ArrayMatch 与匹配框对齐），这里按条给“该条命中”。
-		// 分数/个数/角度限值判定尚未实现，因此它目前只表示“有命中”，不代表原厂全部判定语义。
-		PublishOutputValue(Outputs["MatchStatus"], results.ConvertAll(_ => (object)1).ToArray());
+		// 声明里 MatchStatus 是逐条数组（Display 用 ArrayMatch 与匹配框对齐），按原厂判据给「该条是否通过限值」。
+		PublishOutputValue(Outputs["MatchStatus"], Array.ConvertAll(matchStatuses, passed => (object)(passed ? 1 : 0)));
 
 		// 原厂这些结果参数声明为 float（ContourMatch.xml:97-103：MatchBoxCenterX / MatchBoxCenterY /
 		// MatchBoxWidth / MatchBoxHeight / MatchBoxAngle 均 ValueType="float"）。
@@ -373,6 +376,108 @@ public class ContourMatchModule : SevModule
 				+ $" 宽={results[0].Width:F3} 高={results[0].Height:F3} 角={results[0].AngleDeg:F6} 分={results[0].Score:F6}"
 				+ $" 轮廓点={results[0].Outline.Count}");
 		}
+	}
+
+	/// <summary>限值判定的单精度容差（原厂 LimitJudge 内联常量 1.1920929e-07）。</summary>
+	private const float LimitEpsilon = 1.1920929e-07f;
+
+	/// <summary>
+	/// 逐条限值判定（原厂 IMVSContourMatchModu.dll <c>CIMVSContourMatchModu::LimitJudge @0x22ee0</c>）。
+	///
+	/// 每条匹配项依次比较（字段索引取自原厂 <c>pfVar15[n]</c>）：
+	/// <c>[4]</c> 匹配框角度、<c>[7]</c> MatchScale、<c>[8]</c> MatchScaleX、<c>[9]</c> MatchScaleY、
+	/// <c>[10]</c> MatchScore、<c>[5]/[6]</c> MatchPointX/Y、<c>[0]/[1]</c> MatchBoxCenterX/Y；
+	/// 任一「启用且越界」即该条判 NG。
+	/// 越界判据：<c>value &lt; low - 1.1920929e-07</c> 或 <c>high + 1.1920929e-07 &lt; value</c>（原厂 FUN_18001c690）。
+	/// </summary>
+	private bool[] EvaluateMatchStatuses(List<ContourMatchResult> results)
+	{
+		bool angleEnabled = ParseBool("AngleLimitEnable", false);
+		float angleLow = (float)ParseDouble("AngleLimitLow", -180.0);
+		float angleHigh = (float)ParseDouble("AngleLimitHigh", 180.0);
+
+		bool scaleEnabled = ParseBool("ScaleLimitEnable", false);
+		float scaleLow = (float)ParseDouble("ScaleLimitLow", 0.1);
+		float scaleHigh = (float)ParseDouble("ScaleLimitHigh", 10.0);
+
+		bool scaleXEnabled = ParseBool("ScaleXLimitEnable", false);
+		float scaleXLow = (float)ParseDouble("ScaleXLimitLow", 0.1);
+		float scaleXHigh = (float)ParseDouble("ScaleXLimitHigh", 10.0);
+
+		bool scaleYEnabled = ParseBool("ScaleYLimitEnable", false);
+		float scaleYLow = (float)ParseDouble("ScaleYLimitLow", 0.1);
+		float scaleYHigh = (float)ParseDouble("ScaleYLimitHigh", 10.0);
+
+		bool scoreEnabled = ParseBool("ScoreLimitEnable", false);
+		float scoreLow = (float)ParseDouble("ScoreLimitLow", 0.0);
+		float scoreHigh = (float)ParseDouble("ScoreLimitHigh", 1.0);
+
+		bool pointXEnabled = ParseBool("MatchPointXLimitEnable", false);
+		float pointXLow = (float)ParseDouble("MatchPointXLimitLow", -99999.0);
+		float pointXHigh = (float)ParseDouble("MatchPointXLimitHigh", 99999.0);
+
+		bool pointYEnabled = ParseBool("MatchPointYLimitEnable", false);
+		float pointYLow = (float)ParseDouble("MatchPointYLimitLow", -99999.0);
+		float pointYHigh = (float)ParseDouble("MatchPointYLimitHigh", 99999.0);
+
+		bool boxXEnabled = ParseBool("BoxPointXLimitEnable", false);
+		float boxXLow = (float)ParseDouble("BoxPointXLimitLow", -99999.0);
+		float boxXHigh = (float)ParseDouble("BoxPointXLimitHigh", 99999.0);
+
+		bool boxYEnabled = ParseBool("BoxPointYLimitEnable", false);
+		float boxYLow = (float)ParseDouble("BoxPointYLimitLow", -99999.0);
+		float boxYHigh = (float)ParseDouble("BoxPointYLimitHigh", 99999.0);
+
+		bool[] statuses = new bool[results.Count];
+		for (int i = 0; i < results.Count; i++)
+		{
+			ContourMatchResult item = results[i];
+			// 原厂比较的是 float 结构体字段：先按 float 截断再比，避免 double 精度把边界值判反。
+			statuses[i] =
+				IsValueWithinLimit((float)item.BoxAngleDeg, angleEnabled, angleLow, angleHigh)
+				&& IsValueWithinLimit((float)item.Scale, scaleEnabled, scaleLow, scaleHigh)
+				&& IsValueWithinLimit((float)item.ScaleX, scaleXEnabled, scaleXLow, scaleXHigh)
+				&& IsValueWithinLimit((float)item.ScaleY, scaleYEnabled, scaleYLow, scaleYHigh)
+				&& IsValueWithinLimit((float)item.Score, scoreEnabled, scoreLow, scoreHigh)
+				&& IsValueWithinLimit((float)item.CenterX, pointXEnabled, pointXLow, pointXHigh)
+				&& IsValueWithinLimit((float)item.CenterY, pointYEnabled, pointYLow, pointYHigh)
+				&& IsValueWithinLimit((float)item.BoxCenterX, boxXEnabled, boxXLow, boxXHigh)
+				&& IsValueWithinLimit((float)item.BoxCenterY, boxYEnabled, boxYLow, boxYHigh);
+		}
+		return statuses;
+	}
+
+	/// <summary>个数限值（原厂 FUN_18001c6d0）：启用且 count 越界即模块 NG，整数无容差。</summary>
+	private bool IsCountWithinLimit(int count)
+	{
+		if (!ParseBool("NumLimitEnable", false))
+		{
+			return true;
+		}
+		int low = ParseInt("NumLimitLow", 0);
+		int high = ParseInt("NumLimitHigh", 99999);
+		return !(count < low || high < count);
+	}
+
+	private static bool IsValueWithinLimit(float value, bool enabled, float low, float high)
+	{
+		if (!enabled)
+		{
+			return true;
+		}
+		return !(value < low - LimitEpsilon || high + LimitEpsilon < value);
+	}
+
+	private static bool AllPassed(bool[] statuses)
+	{
+		for (int i = 0; i < statuses.Length; i++)
+		{
+			if (!statuses[i])
+			{
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/// <summary>

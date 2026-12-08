@@ -222,5 +222,23 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <tr><td>模型遍历序号</td><td><code>ContourMatchAlgorithm.cs</code> 新增 <code>ContourMatchResult.ModelListIndex</code>（HALCON 返回索引），点结构 <code>Index</code> 改用它</td><td>多模板命中的 <code>ContourIndex</code> 与点集第 4 字段一致</td></tr>
 <tr><td><code>SkewX</code></td><td>保留缺口、不发布伪造值；代码注释登记证据与阻塞原因</td><td>审计仍计缺口（不掩盖）</td></tr>
 </table>
-<p><b>验证</b>：<code>dotnet build tools/SunEyeVision.Tool.ContourMatch/SunEyeVision.Tool.ContourMatch.csproj -c Release --no-restore</code> 0 错误；重跑 <code>build_result_baseline.py</code> + <code>build_tool_audit.py</code> 后 ContourMatch 缺口由 4 降为 2（<code>InputMask</code>、<code>SkewX</code>）。</p></body>
+<p><b>验证</b>：<code>dotnet build tools/SunEyeVision.Tool.ContourMatch/SunEyeVision.Tool.ContourMatch.csproj -c Release --no-restore</code> 0 错误；重跑 <code>build_result_baseline.py</code> + <code>build_tool_audit.py</code> 后 ContourMatch 缺口由 4 降为 2（<code>InputMask</code>、<code>SkewX</code>）。</p><h2>19 轮廓匹配限值判定与模块结果状态（2026-12-09 原生反编译）</h2>
+<p>问题：<code>MatchStatus</code> 此前恒发 1；模块结果状态被托管执行器按「是否抛异常」写死，工具无法表达「执行正常但结果 NG」。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>限值判定入口</td><td><code>IMVSContourMatchModu.dll</code>（sha256 <code>56156a8707fa92ce758485772beb18a5289cb97599533d86897a9391817fcf64</code>）<code>CIMVSContourMatchModu::LimitJudge @0x22ee0</code></td><td>对每条匹配项按 9 组限值求与，写入 <code>this+0x15da8</code> 的 <code>StatusArray</code>；模块状态 <code>this+0x15d94</code> 再与个数限值、逐条结果求与</td></tr>
+<tr><td>单项判据</td><td><code>FUN_18001c690 @0x18001c690</code></td><td><code>enable==1 且（value &lt; low - 1.1920929e-07 或 high + 1.1920929e-07 &lt; value）</code> → 0，否则 1；limit 结构为 <code>{int enable; float low; float high;}</code></td></tr>
+<tr><td>个数判据</td><td><code>FUN_18001c6d0 @0x18001c6d0</code></td><td><code>enable==1 且（count &lt; low 或 high &lt; count）</code> → 0；low/high 为整数，无容差</td></tr>
+<tr><td>字段映射</td><td>LimitJudge 内 <code>pfVar15[n]</code></td><td><code>[4]</code> 匹配框角度、<code>[7]</code> MatchScale、<code>[8]</code> MatchScaleX、<code>[9]</code> MatchScaleY、<code>[10]</code> MatchScore、<code>[5]/[6]</code> MatchPointX/Y、<code>[0]/[1]</code> MatchBoxCenterX/Y</td></tr>
+<tr><td>参数开关</td><td>SetParam 写 <code>this+0x15dd8</code>（NumLimit）、<code>+0x15de4</code>（Angle）、<code>+0x15df0</code>（Scale）、<code>+0x15dfc</code>（ScaleX）、<code>+0x15e08</code>（ScaleY）、<code>+0x15e14</code>（Score）、<code>+0x15e20</code>（MatchPointX）、<code>+0x15e2c</code>（MatchPointY）、<code>+0x15e38</code>（BoxPointX）、<code>+0x15e44</code>（BoxPointY）</td><td>与 <code>IMVSContourMatchModuAlgorithmTab.xml</code> 的 <code>*LimitEnable/Low/High</code> 控件一一对应，默认全部未启用</td></tr>
+<tr><td>执行器现状</td><td><code>SevExecutionEngine.ReportModuleState</code> 原先用 <code>ok ? 1 : 0</code> 同时写 <code>nModuProcessStatus</code>、<code>nModuleStatus</code> 与 <code>ModuStatus</code></td><td>原厂这两个状态是分开的：<code>nModuProcessStatus</code> 表示执行过程，<code>nModuleStatus</code>/<code>ModuStatus</code> 由工具判据写入</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>框架通道</td><td><code>SevModule.ReportedResultOk</code>（<code>protected set</code>）+ <code>BeginResultExecution()</code> 每轮清空</td><td>工具正常返回后按自身判据自报；未自报仍按「无异常即 OK」，行为不变</td></tr>
+<tr><td>执行器</td><td><code>SevExecutionEngine.ReportModuleState</code></td><td><code>resultOk = ok &amp;&amp; (ReportedResultOk ?? true)</code>；<code>nModuProcessStatus</code> 仍只看执行是否异常；结果记录 <code>nStatus</code> 不变（仍按执行成功/失败，避免 NG 被当成执行错误）</td></tr>
+<tr><td>轮廓匹配</td><td><code>ContourMatchModule.EvaluateMatchStatuses</code> / <code>IsCountWithinLimit</code> / <code>IsValueWithinLimit</code></td><td>逐条 9 项判定发布 <code>MatchStatus</code>；模块结果 = 个数限值 与 全部条目，写入 <code>ReportedResultOk</code></td></tr>
+</table>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；回归 <code>ShellModule.Tests</code> 21/21、<code>PyShellModule.Tests</code> 52/52、<code>ImageBinarization.Tests</code> 6/6 通过。</p>
+<p><b>未做</b>：其它有条件 NG 的工具（<code>VerticalLineFind</code>、<code>BranchModule_STD</code>、<code>AndModule</code>、<code>C2CMeasure</code> 等）仍自行写 <code>ModuStatus</code>，会被执行器统一上报覆盖；改用 <code>ReportedResultOk</code> 需逐工具核对状态码口径，已单独建卡，不在本轮混改。</p></body>
 </html>

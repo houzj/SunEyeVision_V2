@@ -367,16 +367,20 @@ internal static class SevExecutionEngine
 	private static void ReportModuleState(SevModule module, bool ok, double milliseconds, bool isGroup, uint executeCount, bool isSelfExecute, uint processId)
 	{
 		float elapsed = (float)milliseconds;
+		// 原厂把「执行过程状态」与「模块结果状态」分成两个字段：nModuProcessStatus 只表示执行是否异常，
+		// nModuleStatus/ModuStatus 由工具自己的判据写入（如轮廓匹配的 LimitJudge 限值判定）。
+		// 工具未自报时仍沿用「无异常即 OK」；执行抛异常时以异常为准，不让工具覆盖。
+		bool resultOk = ok && (module.ReportedResultOk ?? true);
 		module.SetModuleState(new ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO
 		{
 			nModuleID = module.ID,
 			nModuProcessStatus = ok ? 0u : 1u,
-			nModuleStatus = ok ? 1u : 0u,
+			nModuleStatus = resultOk ? 1u : 0u,
 			fModuleTime = elapsed,
 			fAlgorithmTime = isGroup ? 0f : elapsed,
 			fProcessTime = elapsed
 		});
-		module.PublishFrameworkOutput("ModuStatus", new object[] { ok ? 1 : 0 });
+		module.PublishFrameworkOutput("ModuStatus", new object[] { resultOk ? 1 : 0 });
 		module.PublishFrameworkOutput("ModuRunTime", new object[] { elapsed });
 
 		// 保留上次结果：失败轮不覆盖结果缓存、不推送结果回调，但状态与耗时照常上报。

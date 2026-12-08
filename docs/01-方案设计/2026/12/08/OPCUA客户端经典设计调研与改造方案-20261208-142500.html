@@ -109,6 +109,42 @@ CloseSession → CloseSecureChannel
 <td class="p3tag">可延后</td></tr>
 </table>
 
+<h2>2.5 实物参考：OpcUaTest 客户端调试助手的组成（本地已取证）</h2>
+<p>本地 <code>D:\HSLSharp</code> 是一套在用的经典 OPC UA 客户端调试助手，其文件构成直接给出了「经典客户端」的最小交付集：</p>
+<table>
+<tr><th style="width:26%">文件</th><th style="width:74%">作用与取证要点</th></tr>
+<tr><td><code>Opc.Ua.ClientControls.dll</code></td><td>OPC 基金会官方客户端控件库，导出 <b>50+</b> 个对话框/控件。按职能分组：<br>
+<b>发现</b>：<code>DiscoverServerDlg</code>、<code>DiscoveredServerListDlg</code>、<code>DiscoveredServerOnNetworkListDlg</code>、<code>ConfiguredServerDlg/ListDlg</code><br>
+<b>安全/身份</b>：<code>CertificateDlg</code>、<code>CertificateStoreDlg</code>、<code>ViewCertificateDlg</code>、<code>UserNamePasswordDlg</code>、<code>UsernameTokenDlg</code><br>
+<b>浏览/选点</b>：<code>BrowseTreeViewCtrl</code>、<code>SelectNodeDlg</code>、<code>SelectNodesDlg</code><br>
+<b>读写</b>：<code>ReadRequestDlg/ListViewCtrl</code>、<code>WriteRequestDlg/ListViewCtrl</code>、<code>EditReadValueIdDlg</code>、<code>EditWriteValueDlg</code><br>
+<b>订阅/事件</b>：<code>SubscribeDataDlg</code>、<code>SubscribeDataListViewCtrl</code>、<code>EditSubscriptionDlg</code>、<code>EditMonitoredItemDlg</code>、<code>SubscribeEventsDlg</code>、<code>EventListView</code><br>
+<b>调试</b>：<code>AttributesListViewCtrl</code>、<code>TypeFieldsListViewCtrl</code>、<code>ViewNodeStateDlg</code>、<code>HistoryDataDlg</code>、<code>CallRequestDlg</code></td></tr>
+<tr><td><code>OpcUaHelper.dll</code>（<code>OpcUaHelper.OpcUaClient</code>）</td><td>连接与数据能力字典（反射取得，仅列公开方法）：<br>
+<code>ConnectServer</code>／<code>Disconnect</code>／<code>Connected</code>／<code>Session</code>／<code>AppConfig</code>／<code>UseSecurity</code>／<code>UserIdentity</code>／<code>ReconnectPeriod</code><br>
+<code>ReadNode</code>／<code>ReadNodeAsync</code>／<code>ReadNodes</code>（批量）／<code>WriteNode(s)</code>／<code>CallMethodByNodeId</code><br>
+<b><code>MonitorValue</code></b>（订阅监控）／<b><code>BrowseNodeReference</code></b>（地址空间浏览）／<code>ReadNoteAttributes</code>／<code>ReadNoteDataValueAttributes</code><br>
+<code>AddNewNode</code>／<code>DeleteExsistNode</code>（节点收藏别名）／<code>SetLogPathName</code>（日志落盘）<br>
+<b>监控/调试事件</b>：<code>ConnectComplete</code>、<code>KeepAliveComplete</code>、<code>ReconnectStarting</code>、<code>ReconnectComplete</code>、<code>OpcStatusChange</code><br>
+状态事件参数字段：<code>Error(Boolean)</code>、<code>Time(DateTime)</code>、<code>Text(String)</code>；节点属性模型：<code>Name</code>／<code>Type</code>／<code>StatusCode</code>／<code>Value</code></td></tr>
+<tr><td><code>Settings.txt</code></td><td>连接配置模型：<code>OpcUaStringUrl</code> + <b>每种安全策略一个布尔</b>（<code>SecurityPolicyNone</code>、<code>SecurityPolicyBasic128_Sign</code>、<code>...Basic256_Sign_Encrypt</code> 等 5 项）+ <code>SecurityAnonymous</code>／<code>SecurityAccount</code> + 用户名密码。<br>
+<b>启示</b>：端点不是「编号枚举」，而是「服务器声明支持哪些组合，客户端按组合逐项持有」，与我们现在的 1..4 编号下拉是两种模型。</td></tr>
+<tr><td><code>Opc.Ua.CertificateGenerator.exe</code></td><td>证书生成是<b>独立工具</b>而非客户端内嵌：首次使用先生成应用实例证书与自签 CA，客户端只负责信任判定。这解释了为什么「选非 None 策略首连失败」是常态而非缺陷。</td></tr>
+<tr><td><code>Logs/</code></td><td>按日期切分的通信日志（如 <code>Logs_20190712.txt</code>）：调试依赖「状态事件 + 日志文件」，而不是只看界面最后一行。</td></tr>
+</table>
+
+<h3>2.5.1 照它做，我们的落点在哪</h3>
+<table>
+<tr><th style="width:30%">它的能力</th><th style="width:40%">我们的对应落点</th><th style="width:30%">差距</th></tr>
+<tr><td><code>DiscoverServerDlg</code> / 端点列表</td><td>设备页「发现端点」动作 + 依据结果生成策略下拉</td><td class="bad">无</td></tr>
+<tr><td><code>BrowseTreeViewCtrl</code> / <code>SelectNodeDlg</code></td><td>地址对话框「浏览」入口（需树控件）</td><td class="bad">无（P2）</td></tr>
+<tr><td><code>MonitorValue</code> + <code>EditMonitoredItemDlg</code></td><td>订阅采集 + 地址参数 <code>SamplingInterval/QueueSize/Deadband</code></td><td class="bad">无（P1 首要）</td></tr>
+<tr><td><code>OpcStatusChange</code>／<code>KeepAliveComplete</code>／<code>ReconnectComplete</code></td><td>设备级状态事件 + 界面诊断区 + 日志（我们已有 <code>LogHelper</code>，缺状态事件）</td><td class="warn">只有日志</td></tr>
+<tr><td><code>ReadNoteAttributes</code>（类型/访问级别）</td><td>读节点元数据并自动映射 <code>ValueType</code></td><td class="warn">手选类型</td></tr>
+<tr><td>证书独立生成 + 信任对话框</td><td>复用 <code>pki</code> 四区 + 增加信任交互</td><td class="warn">目录有、交互无</td></tr>
+</table>
+<p class="small">结论：这份工具的 50+ 控件不可能也不必要全部照搬。它的价值在于确认了「<b>发现端点 → 浏览选点 → 订阅监控 → 状态事件驱动调试</b>」这条主干；我们照这条主干补 P1（订阅 + 端点发现）与诊断事件即可覆盖 80% 使用场景。</p>
+
 <h2>3. 必须满足的规范判据（实施验收用）</h2>
 
 <h3>3.1 发现结果的可信性校验（Part 4 §5.5.1，强制）</h3>

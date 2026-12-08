@@ -1,0 +1,171 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>ImageBufferModule</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>ImageBufferModule</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="InputImage" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="InImageWidth" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImageHeight" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImagePixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="RefreshFlag" ValueType="int" IsForce="false"></Filter>
+        <Filter Name="BufferCount" ValueType="int" IsForce="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="false" IsArray="false"></Filter>
+        <Combination Name="OutImage0" Style="IMAGE" IsArray="false">
+          <Filters>
+            <Filter Name="OutImage0Image" ValueType="image" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage0Width" ValueType="int" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage0Height" ValueType="int" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage0PixelFormat" ValueType="int" IsForce="true" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="OutImage1" Style="IMAGE" IsArray="false">
+          <Filters>
+            <Filter Name="OutImage1Image" ValueType="image" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage1Width" ValueType="int" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage1Height" ValueType="int" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage1PixelFormat" ValueType="int" IsForce="true" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="OutImage2" Style="IMAGE" IsArray="false">
+          <Filters>
+            <Filter Name="OutImage2Image" ValueType="image" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage2Width" ValueType="int" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage2Height" ValueType="int" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage2PixelFormat" ValueType="int" IsForce="true" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="OutImage3" Style="IMAGE" IsArray="false">
+          <Filters>
+            <Filter Name="OutImage3Image" ValueType="image" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage3Width" ValueType="int" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage3Height" ValueType="int" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage3PixelFormat" ValueType="int" IsForce="true" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="OutImage4" Style="IMAGE" IsArray="false">
+          <Filters>
+            <Filter Name="OutImage4Image" ValueType="image" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage4Width" ValueType="int" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage4Height" ValueType="int" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage4PixelFormat" ValueType="int" IsForce="true" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="OutImage5" Style="IMAGE">
+          <Filters>
+            <Filter Name="OutImage5Image" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="OutImage5Width" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage5Height" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage5PixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="OutImage6" Style="IMAGE">
+          <Filters>
+            <Filter Name="OutImage6Image" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="OutImage6Width" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage6Height" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage6PixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="OutImage7" Style="IMAGE">
+          <Filters>
+            <Filter Name="OutImage7Image" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="OutImage7Width" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage7Height" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage7PixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="OutImage8" Style="IMAGE">
+          <Filters>
+            <Filter Name="OutImage8Image" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="OutImage8Width" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage8Height" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage8PixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="OutImage9" Style="IMAGE">
+          <Filters>
+            <Filter Name="OutImage9Image" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="OutImage9Width" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage9Height" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage9PixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="OutImage10" Style="IMAGE">
+          <Filters>
+            <Filter Name="OutImage10Image" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="OutImage10Width" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage10Height" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage10PixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="OutImage11" Style="IMAGE">
+          <Filters>
+            <Filter Name="OutImage11Image" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="OutImage11Width" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage11Height" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage11PixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="OutImage12" Style="IMAGE">
+          <Filters>
+            <Filter Name="OutImage12Image" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="OutImage12Width" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage12Height" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage12PixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="OutImage13" Style="IMAGE">
+          <Filters>
+            <Filter Name="OutImage13Image" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="OutImage13Width" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage13Height" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage13PixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="OutImage14" Style="IMAGE">
+          <Filters>
+            <Filter Name="OutImage14Image" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="OutImage14Width" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage14Height" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="OutImage14PixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

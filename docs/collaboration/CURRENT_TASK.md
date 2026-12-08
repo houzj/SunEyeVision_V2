@@ -15,11 +15,12 @@
 | 原厂分类目录 | 16 个有包分类（`GroupTools`/`UserTools` 为空目录，`.CommonControl` 非工具） | `C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64` 目录枚举 |
 | 原厂包目录总数 | 194 | 逐目录计数 |
 | 工具箱可交付包 | **161** | 带 `ToolItemInfo.xml`（`ToolBoxData.cs:100` 判据），逐包 `Test-Path` |
-| 本方已交付 | **59** | `modules/<分类>/<包>/` 实存，逐包与原件对照 |
-| 剩余 | **102** | 161 − 59 |
+| 本方已交付 | **60** | `modules/<分类>/<包>/` 实存，逐包与原件对照（2026-12-08 交付 `ImageBufferModule` 后） |
+| 剩余 | **101** | 161 − 60 |
 
-**五区分布**：A 本线可开工 11（`T01`–`T11`）／B A 线在办 24（`T12`–`T35`）／C 未派工 49（`T36`–`T84`）／
-D 阻塞池 13（`T85`–`T97`）／E 通信归属待定 5（`T98`–`T102`）。
+**五区分布**（编号在盘点时固定，交付后不重编）：A 本线 11（`T01`–`T11`，其中 `T09` 已交付）／
+B A 线在办 24（`T12`–`T35`）／C 未派工 49（`T36`–`T84`）／D 阻塞池 13（`T85`–`T97`）／E 通信归属待定 5（`T98`–`T102`）。
+剩余 101 = 102 − 已交付 `T09`。
 
 **与批准计划的差异（总数仍是 102，已实测纠正）**：计划写「C 50 / D 12」，实测 `IMVSScaleTransformModu` 的阻塞点是标定文件格式
 （与旧 `#162` 同源，旧表本就列在阻塞登记），故归 D → D 13、C 49。计划里「C = Location 19 + Recognition 12」是按目录数估的；
@@ -34,11 +35,12 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 
 ### A 区：本线可开工（`T01`–`T11`）
 
+`T09 ImageBufferModule` 已于 2026-12-08 交付（见「已交付记录」与文末「图像缓存工具迁移」）；其余 10 张待开工。
 「控件」列：`有` = 原厂该包带 `<模块>Control.dll`，参数页需迁专属控件类；`无` = 原件只有 dll/Cs/声明，参数页可用现有控件类型。
 
 | 编号 | 原厂包 | 分类 | 旧卡 | 控件 | 门槛依赖 | 验收（附加） |
 |---|---|---|---|---|---|---|
-| T01 | `IMVSImageCombineProcessModu` | ImageProcessing | #97 | 有 | 本方缺 `ImageCombineProcessData` 控件类；注册表第 92 行已登记 | 控件迁移后参数页实渲染；合成口径取证 |
+| T01 | `IMVSImageCombineProcessModu` | ImageProcessing | #97 | 有 | 本方缺 `ImageCombineProcessData` 控件类；注册表第 92 行已登记。**实测为组合型大包**：5 入/7 出、参数页 51KB 内嵌多段图像类模板、`IsContainsModel=true`（托管 `ImageCombineProcessParam` 只有 1 个图像入端口） | 控件迁移后参数页实渲染；合成口径取证 |
 | T02 | `IMVSImgStitchCalibModu` | ImageProcessing | #98 | 有（另有 `Librarys.Config`） | 缺 `ImageSourceList`/`ImgStitchInteger`/`Pannel_ImgStitch`；注册表第 103 行已登记 | 控件迁移 + 拼接/标定文件格式取证 |
 | T03 | `ImageCollectModu` | Global | #138 | 无 | 采集运行时与相机线同源，接口对齐后再动 | 采集链单进程冒烟；零端口形态按平台模块交付 |
 | T04 | `ImageCollectDalsaModu` | Global | #139 | 无 | 依赖 Dalsa SDK 适配器（相机线能力） | 同上 + 设备枚举口径 |
@@ -46,7 +48,7 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 | T06 | `ImageCollectIKModu` | Global | #141 | 无 | 注册表第 78 行已登记；依赖 IK SDK 适配器 | 同 T03 |
 | T07 | `SCGlobalCameraModule` | Global | #142 | 有 | **注册表缺行**（同上）；依赖 SC 相机 SDK | 注册表 + 控件迁移 |
 | T08 | `ImageAcquisitionModule` | Collection | #143 | 有 | 注册表第 21 行（形态 `IMAGE`） | 采集设备枚举取证 |
-| T09 | `ImageBufferModule` | Collection | #144 | 无 | 注册表第 22 行 | 缓冲/丢帧口径取证 |
+| T09 | `ImageBufferModule` | Collection | #144 | 无 | 已交付 2026-12-08；注册表第 22 行；语义取证 `Process` 0x18000de30（`BufferCount` 0..15 缺省 15、`RefreshFlag` 缺省 1、环状缓冲） | 已交付；待人工验收：参数页 `CacheEnable`/`BufferCount` 动态源绑定、15 路输出实机显示 |
 | T10 | `LightModule` | Collection | #145 | 有 | 注册表第 24 行；光源控制器协议无证据 | 协议取证 + 控件迁移 |
 | T11 | `SaveImage` | Collection | #146 | 有 | 注册表第 25 行；原件带 `Normal.otf`/`Regular.otf` 字体资源 | 存储命名/格式/并发写取证 |
 
@@ -171,14 +173,14 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 | T101 | `ReadDatasModule` | Communication | #150 | 有 | 同上 | 同上 |
 | T102 | `SendDatasModule` | Communication | #151 | 有 | 同上 | 同上 |
 
-### 已交付记录（59 包，不计入 102）
+### 已交付记录（60 包，不计入 101）
 
 只做构建 + 算法自测，**均未启动产品**（实机验收见下块）。提交号取自 `git log`，未逐包核对的不列。
 
 | 分类 | 包（提交） |
 |---|---|
 | Calculation 1 | `IMVSRotateCalculateModu`（`05f50a3a5`） |
-| Collection 1 | `ImageSourceModule`（工程名 `ImageSource`） |
+| Collection 2 | `ImageSourceModule`（工程名 `ImageSource`）、`ImageBufferModule`（`ImageBufferModuleCs.dll`，2026-12-08，`imagebuffer.*` 15 项） |
 | ColorProcessing 4 | `IMVSColorExtractModu`（`d2803d3ec`）、`IMVSColorImageGenerationModu`、`IMVSColorMeasureModu`（`5a5034dcb`）、`IMVSColorTransformModu`（`2c9772bd3`） |
 | DefectDetection 7 | `IMVSCircleEdgeInspModu`、`IMVSCircleEdgePairInspModu`、`IMVSLineEdgeInspModu`、`IMVSLineEdgePairInspModu`（`2d821c310`）、`IMVSEdgePosTrendAnalyModu`（`e884ef5a7`）、`IMVSEdgePairPosTrendAnalyModu`（`087cb14b2`）、`IMVSSurfaceDefectFilterModu` |
 | Global 4 | `CommManagerModule`、`GlobalCameraModule`、`GlobalVariableModule`、`ProcedureModule` |
@@ -213,7 +215,7 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 | Global 1 | `ProcedureComm` |
 | DefectDetection 1 | `IMVSMarkInspModu`（阻塞内容由 `T93` 承接） |
 
-目录总数对照：194 = 59 已交付 + 102 待办 + 33 排除。
+目录总数对照：194 = 60 已交付 + 101 待办 + 33 排除。
 
 ### 新旧卡号映射
 
@@ -487,8 +489,8 @@ Int/Float 写入）均已达成；仅 `WriteBySendEvent` 因无托管调用者�
 
 ## 二、工具线分派（现行口径见顶部「工具任务总表」）
 
-- 原厂工具箱可交付 **161** 包（带 `ToolItemInfo.xml`），本方已交付 **59** 包，剩余 **102** 包（2026-12-08 逐包实测）。
-- 分线现状：A 线在办 24（`T12`–`T35`，测量/定位 5 + 逻辑整类 19）；本线可开工 11（`T01`–`T11`，采集/Collection/图像合成拼接）；
+- 原厂工具箱可交付 **161** 包（带 `ToolItemInfo.xml`），本方已交付 **60** 包，剩余 **101** 包（2026-12-08 逐包实测）。
+- 分线现状：A 线在办 24（`T12`–`T35`，测量/定位 5 + 逻辑整类 19）；本线待开工 10（`T01`–`T11` 去掉已交付的 `T09`，采集/Collection/图像合成拼接）；
   未派工 39（Calculation 8 + Calibration 10 + Location 17 + Recognition 4）；零端口系统包待定 7（`T54`–`T60`）；
   排除 3（`T82`–`T84`）；阻塞 13（`T85`–`T97`）；通信归属待定 5（`T98`–`T102`）。
 - 2026-12-08 用户决定：逻辑工具整类交 A 线并放开 A 线共享层；本线**不再接逻辑工具卡**，也不再为 A 线补控件。
@@ -1599,6 +1601,40 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 `IMVSVerticalLineFindModu`（`02d3c4d3e`）、`IMVSFixtureModu`（`b7a9ae7e0`）已交付；
 `IMVSScaleTransformModu`（`T87`）与 `IMVSImageCorrectCalibModu`（`T88`）卡标定文件格式，
 `IMVSLineFindGroupModu`（`T91`）属组容器。几何计算类的公式口径仍有「待原生核对」项，见各包证据卡。
+
+## 图像缓存工具迁移（2026-12-08，本工作区 `feature/parallel-dev`，总表 `T09`）
+
+`Collection/ImageBufferModule` 按原厂声明包 + 托管参数程序集 + 原生模块反编译迁移：工具工程
+`tools/SunEyeVision.Tool.ImageBuffer/`（`AssemblyName=ImageBufferModuleCs`），声明包复制到
+`modules/Collection/ImageBufferModule/`（9 份文件与原厂逐份 SHA256 一致）。
+无图像算法、无 ROI、无 HALCON：输入图 → 环状缓冲 → 按位置输出 15 路图像。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 端口形态 | 1 入（`InputImage.InImage`）+ 15 出（`OutImage0`…`OutImage14`，每个 4 个 filter：图/宽/高/像素格式）；无 ROI、无位置修正、`Algorithm.xml` 为空 | `ImageBufferModule.xml`（SHA256 `6676D8846F590310…`）逐 `Combination` 解析 |
+| 参数键 | `BufferCount`、`RefreshFlag`（原生字符串）；参数页 `CacheEnable`/`BufferCount` 两个 `ButtonSelecter` 经 `SetFilterSourceOperation` 分别写 `RefreshFlag`/`BufferCount` | `ImageBufferModuleAlgorithmTab.xml` 的 `Setter.OperationParams`；`Process` 0x18000de30 的 `VM_M_GetInt` 参数名 |
+| 取值域与缺省 | `BufferCount` 0..15，缺省 15（`local_438` 初值 `0xF`）；越界（<0 或 >15）返回 `-0x1ffffce4`；`RefreshFlag` 缺省 1，仅 `==1` 时读输入 | `ImageBufferModule.dll`（SHA256 `ab8850d7a747df69…`）`?Process@CImageBufferModule…` @0x18000de30 |
+| 缓冲语义 | `RefreshFlag==1` → `GetInImage`(0x18000e540) → `CopyImage`(0x18000e6a0) 深拷贝后追加到链表尾部、计数 +1 → `while(size>BufferCount)` 从头部弹出（`PopFrontImage` 0x18000e970）；输出从头遍历，位置 i = `OutImage{i}`（0 为最早帧，`SetOutImage` 0x18000e760） | 同 0x18000de30 反编译全文 |
+| 未迁移/未确认 | `SetModuleNodeNum`(0x18000ec10) 走 `VM_M_GetBufferNodeNum` 后把 `max(成员, 节点数)*10` 塞进对象 vtable+0x18，语义未确认（疑似设计器输出节点数据），本方按声明固定 15 出，不实现 | 同 0x18000ec10 反编译 |
+| 实现口径 | 参数缺失取原厂初值（15/1）；`BufferCount` 越界按平台口径抛 `InvalidOperationException` 并保留 `0xE000031C`；缓冲为模块实例状态，方案重开即空；未覆盖的输出端口不发布（原厂同样只发布已存在节点） | `tools/SunEyeVision.Tool.ImageBuffer/ImageBufferAlgorithm.cs`、`ImageBufferModule.cs` |
+
+验证：工具 `dotnet build tools/SunEyeVision.Tool.ImageBuffer/SunEyeVision.Tool.ImageBuffer.csproj -c Release`
+0 错误（1 条 `SYSLIB0037` 为 `SunEyeVision.GlobalScript` 存量告警）；宿主
+`dotnet build host/SunEyeVision/SunEyeVision.csproj -c Release` 0 错误（32 条存量警告）；
+产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Collection/ImageBufferModule/` 10 个文件，
+9 份声明/图标与源包逐份 SHA256 一致，`ImageBufferModuleCs.dll` SHA256
+`F798063FFCD942230EB72FD9987003DBD41F46F46B8FCB2DD3B01D9D74B05397`
+与 `artifacts/obj/Release/SunEyeVision.Tool.ImageBuffer/` 输出逐字节一致；
+`host/SunEyeVision/ModulePathGenerate.txt:22` 已含该模块（只核对，未改）；
+`artifacts/calipertest` 437 项 ALL PASS，新增 `imagebuffer.*` 15 项（缺省值、十六进制取值、
+三帧顺序、容量 2 裁剪、容量 0 清空、`RefreshFlag!=1` 不入队、深拷贝隔离、越界负值/超上限、
+0 与 15 边界、缺输入、未刷新时不读输入、状态对象为空）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页两个 `ButtonSelecter` 的“前端过滤器树”下拉是否真正把值写进参数表
+  （`SetFilterSourceOperation` 在平台侧只验证过存在与编译，未实机验证绑定写入）、15 路输出在结果工作区与画布上的显示均未走查；
+- 缓冲跨执行保留依赖模块实例生命周期：若平台在两次执行间重建模块实例，缓存会被清空（原厂为成员链表，同样随实例存活）；
+- `RefreshFlag` 来自动态源绑定时，源模块无值时本实现取缺省 1（即每帧刷新），该回退路径未经原厂对照。
 
 ## 工具线 A 派工（2026-12-08）
 

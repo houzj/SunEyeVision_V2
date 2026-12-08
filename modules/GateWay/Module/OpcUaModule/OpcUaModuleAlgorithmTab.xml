@@ -41,19 +41,19 @@
                 </EnumEntry>
                 <EnumEntry Name="Basic256Sha256">
                   <Description>Basic256Sha256</Description>
-                  <DisplayName>Basic256Sha256</DisplayName>
+                  <DisplayName>RunParam_PolicyBasic256Sha256</DisplayName>
                   <IsImplemented>0x1</IsImplemented>
                   <Value>0x2</Value>
                 </EnumEntry>
                 <EnumEntry Name="Aes128Sha256RsaOaep">
                   <Description>Aes128_Sha256_RsaOaep</Description>
-                  <DisplayName>Aes128_Sha256_RsaOaep</DisplayName>
+                  <DisplayName>RunParam_PolicyAes128Sha256RsaOaep</DisplayName>
                   <IsImplemented>0x1</IsImplemented>
                   <Value>0x3</Value>
                 </EnumEntry>
                 <EnumEntry Name="Aes256Sha256RsaPss">
                   <Description>Aes256_Sha256_RsaPss</Description>
-                  <DisplayName>Aes256_Sha256_RsaPss</DisplayName>
+                  <DisplayName>RunParam_PolicyAes256Sha256RsaPss</DisplayName>
                   <IsImplemented>0x1</IsImplemented>
                   <Value>0x4</Value>
                 </EnumEntry>

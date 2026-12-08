@@ -10774,4 +10774,7 @@ Steps:
   <sys:String x:Key="RunParam_SecurityNone">None</sys:String>
   <sys:String x:Key="RunParam_SecuritySign">Sign</sys:String>
   <sys:String x:Key="RunParam_SecuritySignAndEncrypt">Sign and Encrypt</sys:String>
+  <sys:String x:Key="RunParam_PolicyBasic256Sha256">Sign and Encrypt (Basic256Sha256)</sys:String>
+  <sys:String x:Key="RunParam_PolicyAes128Sha256RsaOaep">AES128 Encrypt (Aes128_Sha256_RsaOaep)</sys:String>
+  <sys:String x:Key="RunParam_PolicyAes256Sha256RsaPss">AES256 Encrypt (Aes256_Sha256_RsaPss)</sys:String>
 </ResourceDictionary>

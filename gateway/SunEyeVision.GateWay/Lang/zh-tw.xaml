@@ -10887,4 +10887,7 @@
   <sys:String x:Key="RunParam_SecurityNone">無</sys:String>
   <sys:String x:Key="RunParam_SecuritySign">簽章</sys:String>
   <sys:String x:Key="RunParam_SecuritySignAndEncrypt">簽章並加密</sys:String>
+  <sys:String x:Key="RunParam_PolicyBasic256Sha256">簽章加密（Basic256Sha256）</sys:String>
+  <sys:String x:Key="RunParam_PolicyAes128Sha256RsaOaep">AES128 加密（Aes128_Sha256_RsaOaep）</sys:String>
+  <sys:String x:Key="RunParam_PolicyAes256Sha256RsaPss">AES256 加密（Aes256_Sha256_RsaPss）</sys:String>
 </ResourceDictionary>

@@ -162,14 +162,22 @@ public class NativeMethods
 
 	public static int GW_PF_WriteBySendEvent(uint nSendEventId, IntPtr pArraySendEventValue, int nArraySize)
 	{
-		// 原厂 CSendEventNode::WriteSendEvent@0x180033150 的三个分派（文本直出 0x180034130、
-		// 文本组装 0x180033580、脚本 0x180033a30）都已取证；缺的是最后写设备：
-		// 非脚本模式调模块虚表 +0x48（多地址批量写），脚本模式调 +0x40（单地址写）。
-		// 本侧设备驱动只落了单地址 WriteXxx（WritePayload），批量写语义未迁移，故显式拒绝。
-		SevGatewayRuntime.ThrowNotMigrated("GW_PF_WriteBySendEvent",
-			"发送事件写设备依赖模块多地址写（原厂 CSendEventNode::WriteSendEvent 的模块虚表 +0x48，"
-			+ "脚本模式为 +0x40）；本侧设备驱动只实现单地址 WriteXxx，需先补驱动层批量写后再接。");
-		return SevGatewayRuntime.InvalidParam;
+		if (pArraySendEventValue == IntPtr.Zero || nArraySize <= 0)
+		{
+			// 原厂 WriteSendEvent 对空值数组按参数错误返回（脚本分支 undefined 行为另计），不静默成功。
+			return SevGatewayRuntime.Instance.WriteBySendEvent(nSendEventId, null, 0);
+		}
+		// 入参是 SEND_EVENT_VALUE_SINGLE 数组（原厂 WriteSendEvent 的 param_2，项长 0x2c8）。
+		int stride = Marshal.SizeOf(typeof(GatewaySdkDefine.SEND_EVENT_VALUE_SINGLE));
+		GatewaySdkDefine.SEND_EVENT_VALUE_SINGLE[] values =
+			new GatewaySdkDefine.SEND_EVENT_VALUE_SINGLE[nArraySize];
+		for (int i = 0; i < nArraySize; i++)
+		{
+			values[i] = (GatewaySdkDefine.SEND_EVENT_VALUE_SINGLE)Marshal.PtrToStructure(
+				IntPtr.Add(pArraySendEventValue, i * stride),
+				typeof(GatewaySdkDefine.SEND_EVENT_VALUE_SINGLE));
+		}
+		return SevGatewayRuntime.Instance.WriteBySendEvent(nSendEventId, values, nArraySize);
 	}
 
 	public static int GW_PF_ReadData(uint nModuleId, uint nAddressId, uint nDataSize, ref int nDataLength, IntPtr pData)

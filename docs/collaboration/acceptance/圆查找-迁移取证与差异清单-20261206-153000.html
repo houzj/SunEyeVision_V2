@@ -816,11 +816,13 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <tr><th>项</th><th>原厂证据</th><th>结论</th></tr>
 <tr><td>C# 触发参数</td><td><code>ButtonSelecter_Shell.cs:416-430</code>：<code>ParamSetCommandExecute</code> 把正文写进 <code>vmModule.Params["SetShellContent"]</code>（<code>IUserBytesData</code>）</td><td>控件只写 <code>SetShellContent</code>，正文落库与编译由模块负责</td></tr>
 <tr><td>C# 轮询</td><td><code>ButtonSelecter_Shell.cs:554-607</code>：<code>SetIOParams</code> → <code>ParamSetCommandExecute</code> → <code>do { Sleep(500); 读 GetBinaryData(ID,"CompileResult") } while(num &lt; 12)</code>；<code>-536870911</code> 视为未就绪继续</td><td>12×500ms，最长 6 秒（原厂同步阻塞）</td></tr>
-<tr><td>结果解析</td><td><code>ButtonSelecter_Shell.cs:526-552</code>：按 <code></code> 取首行，须含 <code>Compile complete --</code>、以 <code>Warnings</code> 结尾、含 <code>Errors</code>；取最后一个 <code>-</code> 与 <code>Errors</code> 之间的数字，0 为成功</td><td>C# 版要求 <code>Warnings</code> 结尾</td></tr>
+<tr><td>结果解析</td><td><code>ButtonSelecter_Shell.cs:526-552</code>：按 <code>
+</code> 取首行，须含 <code>Compile complete --</code>、以 <code>Warnings</code> 结尾、含 <code>Errors</code>；取最后一个 <code>-</code> 与 <code>Errors</code> 之间的数字，0 为成功</td><td>C# 版要求 <code>Warnings</code> 结尾</td></tr>
 <tr><td>Python 触发</td><td><code>ButtonSelecter_PyShell.cs:261</code>：写 <code>ShellContent</code> 本身（无 <code>SetShellContent</code>）</td><td>Python 由正文参数自身触发编译</td></tr>
 <tr><td>Python 轮询</td><td><code>ButtonSelecter_PyShell.cs:386-428</code>：3×100ms，读字符串参数 <code>CompileResult</code></td><td>轮询次数/间隔与 C# 不同</td></tr>
 <tr><td>Python 结果解析</td><td><code>ButtonSelecter_PyShell.cs:358-384</code>：首行含 <code>Compile complete --</code> 与 <code>Errors</code>，<b>不要求</b> <code>Warnings</code> 结尾</td><td>与 C# 的差异必须保留</td></tr>
 <tr><td>结果格式</td><td><code>UserGlobalScriptSupport.cs:297-329</code>：<code>{时间} : Compile complete -- {错误数} Errors, {警告数} Warnings 
+
 </code>，明细 <code>Line:{行} -- Error:{文本}</code> / <code>Line:{行} -- Warnings:{文本}</code></td><td>本侧 Roslyn 输出改为同一格式</td></tr>
 </table>
 <table>
@@ -834,5 +836,32 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：<code>ShellModule.Tests</code> 61/61、<code>PyShellModule.Tests</code> 76/76；<code>XmlParser</code>、两个脚本工具单工程 0 错误 0 警告；全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（39 个既有警告）。</p>
 <p><b>未验证</b>：参数页点「预编译」的实机跨进程往返（客户端写参数 → 服务端模块编译 → 客户端轮询回显）需在 Release 程序人工确认；Python 运行时未部署时结果为运行时不可用文本；C# 预编译沿用原厂同步轮询（最长 6 秒阻塞 UI 线程），未改成异步。</p>
+<h2>54 事件写设备的批量写接缝与发送/回发执行（2026-12-09 原生反编译）</h2>
+<p>问题：第 49 节只定位到「发送事件执行、接收事件回发都停在模块虚表 <c>+0x48</c>」，本轮把 <c>+0x48</c> 的契约、两类设备族的实现口径、三个发送分派与回发转换全部取到函数级，并把透传族（TCP/UDP/串口）真正接通；协议族仍显式拒绝（对应任务 #31）。</p>
+<table>
+<tr><th>项</th><th>原厂证据</th><th>结论</th></tr>
+<tr><td>批量写调用口径</td><td><c>CSendEventNode::WriteSendEvent@0x180033150</c>：<c>(**(code**)(*模块+0x48))(模块, 分隔符, 值数组, 项数)</c>；<c>CRecvEventMgr::DoRecvDataWork@0x18002a850</c> 回发分支：<c>(**(code**)(*模块+0x48))(模块, ReplySeparator, 值数组, 项数)</c></td><td><b>批量写只传「分隔符 + 值数组 + 项数」</b>，不传地址数组；地址由事件绑定的收发设备/地址决定</td></tr>
+<tr><td>脚本写单地址</td><td><c>CSendEventNode::HandleOutputByPython@0x180033a30</c>：<c>(**(code**)(*模块+0x40))(模块, 返回字节, 长度, 节点+0x1c)</c></td><td>脚本返回一个数据块，按事件绑定的 <c>SelectAddressID</c> 单地址写</td></tr>
+<tr><td>值项布局</td><td>入参 <c>SEND_EVENT_VALUE_SINGLE</c> 长 <c>0x2c8</c>：名字 +0、类型 +0x80、长度 +0x84、值 +0x88；发送缓冲项长 <c>0x248</c>：类型 +0、长度 +4、值 +8</td><td>与托管结构 <c>SEND_EVENT_VALUE_SINGLE</c>（128+4+4+512+64）一致</td></tr>
+<tr><td>透传族批量写</td><td><c>TcpClientModule.dll FUN_180003c30@0x180003c30</c> 与 <c>SerialModule.dll FUN_1800065d0@0x1800065d0</c>：同一实现（4400 伪代码单元 / 184 指令 / 42 基本块）。逐项 <c>%d%s</c>（int）、<c>%f%s</c>（float）、<c>%s%s</c>（string）、长度字节 + 分隔符（byte），累计到 8192 字节后一次 <c>Send</c>；通信对象为空、未连接或项数 &lt; 1 返回 <c>0xE0000105</c></td><td>透传族 = 拼文本/字节后一次发送；分隔符每项都追加（含最后一项）</td></tr>
+<tr><td>文本直出</td><td><c>FUN_180034130</c>：入参项数须等于输入规则数（节点 +0x340），逐项类型须等于规则声明（规则步长 <c>0xc4</c>，类型 +0x80），否则 <c>0xE0000018</c>；类型 1/2 拷 4 字节、3 按 NUL 文本、4 取入参长度；数量写节点 +0x350</td><td>直出 = 入参原样转发送项</td></tr>
+<tr><td>文本组装</td><td><c>FUN_180033580</c>：遍历输出规则（节点 +0x348，步长 <c>0x2cc</c>：名字 +0、类型 +0x80、数据源 +0x84、长度 +0x88、值 +0x8c）。<c>DATA_SOURCE_INPUT</c>=直接值：按类型解析规则文本，int/float 解析失败即失败；<c>DATA_SOURCE_SUB</c>=按名字引用入参：用规则文本在入参名字里查找并按规则类型取值；任一条取不到返回 <c>0xE0000018</c></td><td>组装没有部分成功：全部取到才发送</td></tr>
+<tr><td>数据源语义</td><td>托管侧规则构造：<c>SendTextAssembly.cs:38-70</c> —— 规则文本与输入参数同名 → <c>DATA_SOURCE_SUB</c>，非空但不同名 → <c>DATA_SOURCE_INPUT</c>，空 → <c>DATA_SOURCE_INVALID</c>；<c>pOutputValue</c> 恒为文本（<c>nValueLength</c> 未赋值）</td><td>1=直接值文本，2=引用输入参数名</td></tr>
+<tr><td>回发转换</td><td><c>FUN_18002c850</c>：接收结果（节点 +0x190 起，步长 <c>0x2c8</c>：类型 +0、长度 +4、值 +8）逐项转发送项；类型 1/2 拷 4 字节、3 按 NUL 文本、4 按长度拷；类型不在 1..4 中止；条数不一致返回 <c>0xE0000018</c></td><td>回发 = 接收结果原样转发送值</td></tr>
+<tr><td>分隔符来源</td><td>托管 SDK <c>GW_GetSendEventInputRule/GW_GetSendEventOutputRule</c> 均从事件参数 <c>Separator</c> 读回分隔符（<c>GatewaySdkManager.cs:1252</c>）；接收事件用 <c>ReplySeparator</c></td><td>发送用 <c>Separator</c>，回发用 <c>ReplySeparator</c></td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>错误码常量</td><td><c>SevGatewayRuntime.ErrorValueMismatch</c>=<c>0xE0000018</c>、<c>ErrorDeviceNotReady</c>=<c>0xE0000105</c></td><td>与原厂区分「参数/数量/类型不符」与「设备不可用」，不再一律 <c>0xE0000001</c></td></tr>
+<tr><td>值模型与文本组装</td><td><c>SevGatewaySendValue.cs</c>（新增）</td><td><c>SevSendValue</c>（名字/类型/长度/值，512 字节缓冲按类型取有效字节）+ <c>SevGatewayBatchText.TryCompose</c>（原厂四类型格式化、每项追加分隔符、8192/576 上限显式报错）</td></tr>
+<tr><td>驱动接缝</td><td><c>SevGatewayDeviceDriver.SendValues</c></td><td>默认显式拒绝并记录设备名（协议族未取证排版）；<c>SevGenericPipeDriver</c> 覆写为「拼文本后一次发送」，未连接/项数为空返回 <c>0xE0000105</c></td></tr>
+<tr><td>发送事件执行</td><td><c>SevGatewayRuntime.WriteBySendEvent</c></td><td><c>HandleType=2</c> 脚本（个数/类型校验 → <c>handleMessage(list)</c> → 单地址写）；<c>EventType=1</c> 直出；<c>EventType=2</c> 组装；分隔符取 <c>Separator</c></td></tr>
+<tr><td>脚本发送执行</td><td><c>SevEventScriptModule.TryExecuteSend</c></td><td>按声明类型构造 int/float/str/bytes 列表，返回值按 <c>"s#"</c> 取字节（bytes/bytearray/str）；个数或类型不符 <c>0xE0000018</c></td></tr>
+<tr><td>接收事件回发</td><td><c>SevGatewayRuntime.ReplyToDevice</c> / <c>BuildReplyValues</c></td><td>替换原来的「告警一次不回发」；转换失败按 <c>0xE0000018</c> 记录并不写设备</td></tr>
+<tr><td>原生入口</td><td><c>NativeMethods.GW_PF_WriteBySendEvent</c></td><td>按 <c>0x2c8</c> 步长从 <c>IntPtr</c> 读 <c>SEND_EVENT_VALUE_SINGLE[]</c> 后交运行时；不再整体抛「未迁移」</td></tr>
+<tr><td>测试</td><td><c>SevGatewayBatchWriteTests.cs</c>（新增 16 项）、<c>SevRecvEventScriptTests</c>（发送脚本改为真实执行）</td><td>四类型拼接与尾分隔符、空值/未知类型/超限拒绝、直出三态、组装常量+引用+失败、回发四类型、未知事件/类型不符/未绑定设备</td></tr>
+</table>
+<p><b>验证</b>：<code>SunEyeVision.GateWay.Server</code> 单工程 0 错误 0 警告；全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（39 个既有警告）；<code>RecvEvent.Tests</code> 53/53 通过。</p>
+<p><b>未做</b>：协议设备族（Modbus/S7/欧姆龙/三菱/基恩士/灯控/OPC UA）的批量写排版未取证，<c>SendValues</c> 显式拒绝并记录设备名，随任务 #31 迁移；透传族批量写在原厂 8192 缓冲上加了越界拒绝（原厂该函数无边界判断，超长会写坏栈缓冲），属安全加固；真实设备对端（TCP/串口）收到拼装数据的实机往返仍需人工验证。</p>
 </body>
 </html>

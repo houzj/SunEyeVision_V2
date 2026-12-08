@@ -279,12 +279,46 @@ public class SevRecvEventScriptTests
 	}
 
 	[Fact]
-	public void SendScript_ExecuteIsRejectedAsUnmigrated()
+	public void SendScript_HandleMessage_ReceivesTypedValuesAndReturnsBytes()
 	{
-		// 发送脚本执行依赖模块多地址写（原厂 vtable+0x48），本侧未迁移，必须显式拒绝。
+		// 发送脚本执行（原厂 CSendEventNode::HandleOutputByPython@0x180033a30）：
+		// 入参按 getInputParam 声明类型构造，handleMessage(list) 返回字节后交设备写。
 		PreparePython();
 		using TempScript script = TempScript.Create(
 			"send_execute",
+			"import struct\n"
+			+ "def getInputParam():\n"
+			+ "    return {'count': 'int', 'raw': 'byte'}\n"
+			+ "def handleMessage(values):\n"
+			+ "    return struct.pack('i', values[0]) + values[1]\n");
+
+		SevEventScriptModule module = SevEventScriptHost.Load(script.Path, SevEventScriptDirection.Send, out string error);
+		Assert.True(module != null, error);
+		try
+		{
+			List<SevSendValue> values = new List<SevSendValue>
+			{
+				new SevSendValue { Name = "count", Type = Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_INT, Length = 4, Value = BitConverter.GetBytes(7) },
+				new SevSendValue { Name = "raw", Type = Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_BYTE, Length = 2, Value = new byte[] { 0xAA, 0xBB } }
+			};
+
+			bool ok = module.TryExecuteSend(values, out byte[] payload, out string reason);
+
+			Assert.True(ok, reason);
+			Assert.Equal(BitConverter.GetBytes(7).Concat(new byte[] { 0xAA, 0xBB }), payload);
+		}
+		finally
+		{
+			module.Dispose();
+		}
+	}
+
+	[Fact]
+	public void SendScript_ValueCountMismatch_Rejected()
+	{
+		PreparePython();
+		using TempScript script = TempScript.Create(
+			"send_count_mismatch",
 			"def getInputParam():\n"
 			+ "    return {'a': 'int'}\n"
 			+ "def handleMessage(values):\n"
@@ -294,10 +328,10 @@ public class SevRecvEventScriptTests
 		Assert.True(module != null, error);
 		try
 		{
-			bool ok = module.TryExecute(new byte[] { 1 }, out _, out string reason);
+			bool ok = module.TryExecuteSend(new List<SevSendValue>(), out _, out string reason);
 
 			Assert.False(ok);
-			Assert.Contains("未迁移", reason);
+			Assert.Contains("0xE0000018", reason);
 		}
 		finally
 		{

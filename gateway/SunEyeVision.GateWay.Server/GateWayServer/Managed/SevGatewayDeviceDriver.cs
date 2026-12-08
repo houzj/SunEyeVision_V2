@@ -111,6 +111,23 @@ internal abstract class SevGatewayDeviceDriver
 	/// <paramref name="data"/> 为读到的原始字节；失败返回错误码，<paramref name="data"/> 为 null。
 	/// </summary>
 	internal abstract int Read(SevGatewayModuleEntry entry, SevGatewayTransport transport, int addressId, int dataSize, out byte[] data);
+
+	/// <summary>
+	/// 多值批量写，对应原厂设备模块虚表 <c>+0x48</c>
+	/// （<c>CSendEventNode::WriteSendEvent@0x180033150</c> 与 <c>CRecvEventMgr::DoRecvDataWork@0x18002a850</c>
+	/// 的调用口径：<c>(模块, 分隔符, 值数组, 项数)</c>）。
+	///
+	/// 默认实现显式拒绝：只有已取证「值如何落到设备报文」的族才能覆写，
+	/// 未迁移的协议族（Modbus/S7/欧姆龙/三菱/基恩士/灯控/OPC UA）不得假装成功。
+	/// </summary>
+	internal virtual int SendValues(SevGatewayModuleEntry entry, SevGatewayTransport transport,
+		IReadOnlyList<SevSendValue> values, string separator, int addressId)
+	{
+		LogHelper.objLog.Error(
+			$"[网关托管] 设备 {entry?.Name} 的批量写（原厂模块虚表 +0x48）未迁移："
+			+ $"该族把多个值编码成设备报文的规则尚无证据，拒绝写入 {values?.Count ?? 0} 项。");
+		return SevGatewayRuntime.InvalidParam;
+	}
 }
 
 /// <summary>通用管道：没有寄存器概念（TCP/UDP/串口透传），读取即「取接收队列」。</summary>
@@ -120,6 +137,36 @@ internal sealed class SevGenericPipeDriver : SevGatewayDeviceDriver
 	{
 		data = transport.TakeReceived(dataSize);
 		return SevGatewayRuntime.Ok;
+	}
+
+	/// <summary>
+	/// 透传族的批量写：按原厂模块虚表 <c>+0x48</c> 的文本口径，把多个值用分隔符拼成一段后一次发送
+	/// （证据 <c>TcpClientModule.dll FUN_180003c30</c> 与 <c>SerialModule.dll FUN_1800065d0</c>，同一实现）。
+	/// </summary>
+	internal override int SendValues(SevGatewayModuleEntry entry, SevGatewayTransport transport,
+		IReadOnlyList<SevSendValue> values, string separator, int addressId)
+	{
+		// 原厂：通信对象为空 / 未连接 / 项数 < 1 → 0xE0000105。
+		if (transport == null || !transport.IsOpen || values == null || values.Count < 1)
+		{
+			return SevGatewayRuntime.ErrorDeviceNotReady;
+		}
+		if (!SevGatewayBatchText.TryCompose(values, separator, out byte[] payload, out string error))
+		{
+			LogHelper.objLog.Error($"[网关托管] 批量写失败（设备={entry.Name}）：{error}");
+			return SevGatewayRuntime.InvalidParam;
+		}
+		byte[] send = SevGatewayRuntime.ApplyEndCode(entry, addressId, payload);
+		try
+		{
+			transport.Send(send);
+			return SevGatewayRuntime.Ok;
+		}
+		catch (Exception ex)
+		{
+			LogHelper.objLog.Error($"[网关托管] 批量写发送失败（设备={entry.Name}）：{ex.Message}");
+			return SevGatewayRuntime.InvalidParam;
+		}
 	}
 }
 

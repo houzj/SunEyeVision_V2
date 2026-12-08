@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -32,6 +33,20 @@ internal sealed class SevGatewayRuntime
 {
 	/// <summary>原厂通用失败码 <c>0xE0000001</c>（证据：<c>FUN_180033710</c> 在入参为 NULL 时返回 <c>-0x1fffffff</c>）。</summary>
 	internal const int InvalidParam = -0x1fffffff;
+
+	/// <summary>
+	/// 原厂「个数/类型不符」失败码 <c>0xE0000018</c>
+	/// （证据：<c>FUN_180034130</c> 入参个数或类型与输入规则不一致、
+	/// <c>FUN_180033580</c> 组装成功条数不足、<c>FUN_18002c850</c> 回发转换条数不一致）。
+	/// </summary>
+	internal const int ErrorValueMismatch = -0x1fffffe8;
+
+	/// <summary>
+	/// 原厂「模块通信对象不可用」失败码 <c>0xE0000105</c>
+	/// （证据：<c>TcpClientModule.dll FUN_180003c30</c> / <c>SerialModule.dll FUN_1800065d0</c>
+	/// 在通信对象为空、未连接或值项数 &lt; 1 时返回）。
+	/// </summary>
+	internal const int ErrorDeviceNotReady = -0x1ffffefb;
 
 	/// <summary>成功码。</summary>
 	internal const int Ok = 0;
@@ -1018,6 +1033,311 @@ internal sealed class SevGatewayRuntime
 		}
 	}
 
+	/// <summary>
+	/// 发送事件写设备，对照原厂 <c>CSendEventNode::WriteSendEvent@0x180033150</c>：
+	/// <list type="bullet">
+	/// <item><c>HandleType=2</c> 走脚本：输入值个数/类型须与 <c>getInputParam</c> 声明一致，
+	/// 交 <c>handleMessage(list)</c>（<c>CSendEventNode::HandleOutputByPython@0x180033a30</c>），
+	/// 返回字节按单地址写（模块虚表 <c>+0x40</c>，地址取 <c>SelectAddressID</c>）。</item>
+	/// <item><c>HandleType=1, EventType=1</c> 文本直出（<c>FUN_180034130</c>）：
+	/// 入参个数须等于输入规则数（否则 <c>0xE0000018</c>），逐项类型须与声明一致（否则 <c>0xE0000018</c>）。</item>
+	/// <item><c>HandleType=1, EventType=2</c> 文本组装（<c>FUN_180033580</c>）：
+	/// 按输出规则逐条取「直接值」（<c>DATA_SOURCE_INPUT</c>）或「引用输入参数」（<c>DATA_SOURCE_SUB</c>），
+	/// 任一条取不到都返回 <c>0xE0000018</c>。</item>
+	/// </list>
+	/// 后两种最后调模块虚表 <c>+0x48</c>（模块、分隔符、值数组、项数），分隔符取参数 <c>Separator</c>
+	/// （证据：托管 SDK <c>GW_GetSendEventInputRule/GW_GetSendEventOutputRule</c> 都从 <c>Separator</c> 读回分隔符）。
+	/// </summary>
+	internal int WriteBySendEvent(uint eventId, GatewaySdkDefine.SEND_EVENT_VALUE_SINGLE[] values, int arraySize)
+	{
+		lock (_sync)
+		{
+			if (!_sendEvents.TryGetValue((int)eventId, out SevGatewaySendEventEntry entry))
+			{
+				LogHelper.objLog.Error($"[网关托管] GW_PF_WriteBySendEvent 事件不存在 id={eventId}");
+				return InvalidParam;
+			}
+			int count = values == null ? 0 : (arraySize > 0 ? Math.Min(arraySize, values.Length) : values.Length);
+			int handleType = GetEventIntParam(entry.Id, "HandleType", 1);
+			int eventType = GetEventIntParam(entry.Id, "EventType", 1);
+			int moduleId = GetEventIntParam(entry.Id, "SelectDeviceID", -1);
+			int addressId = GetEventIntParam(entry.Id, "SelectAddressID", -1);
+			string separator = GetEventStringParam(entry.Id, "Separator", ";");
+
+			if (handleType == 2)
+			{
+				return WriteByScript(entry, values, count, moduleId, addressId);
+			}
+			if (handleType != 1)
+			{
+				LogHelper.objLog.Error($"[网关托管] 发送事件 {entry.Name} 的 HandleType={handleType} 不在 1/2 内，拒绝执行。");
+				return InvalidParam;
+			}
+
+			int buildCode;
+			List<SevSendValue> sendValues;
+			string error;
+			if (eventType == 1)
+			{
+				buildCode = BuildDirectValues(entry, values, count, out sendValues, out error);
+			}
+			else if (eventType == 2)
+			{
+				buildCode = BuildAssemblyValues(entry, values, count, out sendValues, out error);
+			}
+			else
+			{
+				LogHelper.objLog.Error($"[网关托管] 发送事件 {entry.Name} 的 EventType={eventType} 不在 1/2 内，拒绝执行。");
+				return InvalidParam;
+			}
+			if (buildCode != Ok)
+			{
+				LogHelper.objLog.Error($"[网关托管] 发送事件 {entry.Name} 取值失败：{error}");
+				return buildCode;
+			}
+			return SendBatch(moduleId, addressId, separator, sendValues, "发送事件 " + entry.Name);
+		}
+	}
+
+	/// <summary>文本直出（<c>FUN_180034130</c>）：个数与类型必须与输入规则一致，再按声明类型拷值。</summary>
+	internal static int BuildDirectValues(SevGatewaySendEventEntry entry,
+		GatewaySdkDefine.SEND_EVENT_VALUE_SINGLE[] values, int count,
+		out List<SevSendValue> result, out string error)
+	{
+		result = null;
+		error = null;
+		GatewaySdkDefine.SEND_EVENT_INPUT_RULE[] rules =
+			entry.InputRules as GatewaySdkDefine.SEND_EVENT_INPUT_RULE[];
+		int ruleCount = rules?.Length ?? 0;
+		if (count != ruleCount)
+		{
+			error = $"入参 {count} 项，与输入规则 {ruleCount} 项不一致（原厂错误码 0xE0000018）";
+			return ErrorValueMismatch;
+		}
+		List<SevSendValue> list = new List<SevSendValue>(count);
+		for (int i = 0; i < count; i++)
+		{
+			if (rules[i].eFieldType != values[i].eFieldType)
+			{
+				error = $"第 {i + 1} 项类型 {(int)values[i].eFieldType} 与输入规则声明的 {(int)rules[i].eFieldType}"
+					+ " 不一致（原厂错误码 0xE0000018）";
+				return ErrorValueMismatch;
+			}
+			list.Add(SevSendValue.FromBuffer(
+				FixedString(values[i].byParamName), values[i].eFieldType,
+				values[i].nValueLength, values[i].byMatchValue));
+		}
+		result = list;
+		return Ok;
+	}
+
+	/// <summary>
+	/// 文本组装（<c>FUN_180033580</c>）：逐条输出规则取值。
+	/// <c>DATA_SOURCE_INPUT</c> 从规则自带文本按类型解析（int/float 严格解析失败即失败）；
+	/// <c>DATA_SOURCE_SUB</c> 按规则文本里的名字在入参里找同名字段并按其类型取值。
+	/// 任一条失败直接 <c>0xE0000018</c>，不做部分发送。
+	/// </summary>
+	internal static int BuildAssemblyValues(SevGatewaySendEventEntry entry,
+		GatewaySdkDefine.SEND_EVENT_VALUE_SINGLE[] values, int count,
+		out List<SevSendValue> result, out string error)
+	{
+		result = null;
+		error = null;
+		GatewaySdkDefine.SEND_EVENT_OUTPUT_TEXT_RULE[] rules =
+			entry.OutputRules as GatewaySdkDefine.SEND_EVENT_OUTPUT_TEXT_RULE[];
+		if (rules == null || rules.Length == 0)
+		{
+			error = "发送事件未设置输出规则";
+			return InvalidParam;
+		}
+		List<SevSendValue> list = new List<SevSendValue>(rules.Length);
+		for (int i = 0; i < rules.Length; i++)
+		{
+			GatewaySdkDefine.SEND_EVENT_OUTPUT_TEXT_RULE rule = rules[i];
+			string ruleName = FixedString(rule.byParamName);
+			string literal = FixedString(rule.pOutputValue);
+			if (rule.eDataSource == GatewaySdkDefine.GW_PF_eDATA_SOURCE.DATA_SOURCE_INPUT)
+			{
+				SevSendValue constant = BuildConstantValue(ruleName, rule, out error);
+				if (constant == null)
+				{
+					return ErrorValueMismatch;
+				}
+				list.Add(constant);
+				continue;
+			}
+			if (rule.eDataSource == GatewaySdkDefine.GW_PF_eDATA_SOURCE.DATA_SOURCE_SUB)
+			{
+				int index = FindInputValue(values, count, literal);
+				if (index < 0)
+				{
+					error = $"输出规则 [{ruleName}] 引用的输入参数 [{literal}] 不在本次入参里（原厂错误码 0xE0000018）";
+					return ErrorValueMismatch;
+				}
+				// 原厂按输出规则声明的类型从该入参项取值，不再校验入参自身类型。
+				list.Add(SevSendValue.FromBuffer(ruleName, rule.eFieldType,
+					values[index].nValueLength, values[index].byMatchValue));
+				continue;
+			}
+			error = $"输出规则 [{ruleName}] 的数据源 {(int)rule.eDataSource} 无效（原厂错误码 0xE0000018）";
+			return ErrorValueMismatch;
+		}
+		result = list;
+		return Ok;
+	}
+
+	/// <summary>组装模式的直接值：原厂从规则 <c>+0x8c</c> 按类型解析（int/float 严格解析失败即失败）。</summary>
+	private static SevSendValue BuildConstantValue(string ruleName,
+		GatewaySdkDefine.SEND_EVENT_OUTPUT_TEXT_RULE rule, out string error)
+	{
+		error = null;
+		byte[] source = rule.pOutputValue ?? Array.Empty<byte>();
+		switch (rule.eFieldType)
+		{
+			case GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_INT:
+				if (!int.TryParse(FixedString(source), NumberStyles.Integer, CultureInfo.InvariantCulture, out int intValue))
+				{
+					error = $"输出规则 [{ruleName}] 的值不是整数（原厂错误码 0xE0000018）";
+					return null;
+				}
+				return new SevSendValue
+				{
+					Name = ruleName,
+					Type = rule.eFieldType,
+					Length = 4,
+					Value = BitConverter.GetBytes(intValue)
+				};
+
+			case GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_FLOAT:
+				if (!float.TryParse(FixedString(source), NumberStyles.Float, CultureInfo.InvariantCulture, out float floatValue))
+				{
+					error = $"输出规则 [{ruleName}] 的值不是浮点数（原厂错误码 0xE0000018）";
+					return null;
+				}
+				return new SevSendValue
+				{
+					Name = ruleName,
+					Type = rule.eFieldType,
+					Length = 4,
+					Value = BitConverter.GetBytes(floatValue)
+				};
+
+			case GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_STRING:
+				int textLength = SevSendValue.TextLength(source);
+				byte[] text = new byte[textLength];
+				Array.Copy(source, text, textLength);
+				return new SevSendValue
+				{
+					Name = ruleName,
+					Type = rule.eFieldType,
+					Length = textLength,
+					Value = text
+				};
+
+			case GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_BYTE:
+				// 原厂按规则声明的长度（+0x88）从内联值区拷贝；界面未给长度时即 0 字节。
+				int byteCount = Math.Min(Math.Max(rule.nValueLength, 0), source.Length);
+				byte[] raw = new byte[byteCount];
+				Array.Copy(source, raw, byteCount);
+				return new SevSendValue
+				{
+					Name = ruleName,
+					Type = rule.eFieldType,
+					Length = byteCount,
+					Value = raw
+				};
+
+			default:
+				error = $"输出规则 [{ruleName}] 的类型 {(int)rule.eFieldType} 不在 1/2/3/4 内（原厂错误码 0xE0000018）";
+				return null;
+		}
+	}
+
+	/// <summary>按名字在入参里找输入值（原厂比较规则文本与入参名字，取第一个匹配）。</summary>
+	private static int FindInputValue(GatewaySdkDefine.SEND_EVENT_VALUE_SINGLE[] values, int count, string name)
+	{
+		if (values == null || string.IsNullOrEmpty(name))
+		{
+			return -1;
+		}
+		for (int i = 0; i < count; i++)
+		{
+			if (string.Equals(FixedString(values[i].byParamName), name, StringComparison.Ordinal))
+			{
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/// <summary>脚本型发送（<c>CSendEventNode::HandleOutputByPython@0x180033a30</c>）：脚本返回字节后按单地址写。</summary>
+	private int WriteByScript(SevGatewaySendEventEntry entry,
+		GatewaySdkDefine.SEND_EVENT_VALUE_SINGLE[] values, int count, int moduleId, int addressId)
+	{
+		if (entry.Script == null)
+		{
+			LogHelper.objLog.Error($"[网关托管] 发送事件 {entry.Name} 为脚本型但脚本未加载（原厂节点 +0x3d0/+0x3e0 为空）。");
+			return InvalidParam;
+		}
+		IReadOnlyList<SevEventScriptParam> declared = entry.Script.Parameters;
+		if (count != declared.Count)
+		{
+			LogHelper.objLog.Error($"[网关托管] 发送事件 {entry.Name} 入参 {count} 项，"
+				+ $"与 getInputParam 声明的 {declared.Count} 项不一致（原厂错误码 0xE0000018）。");
+			return ErrorValueMismatch;
+		}
+		List<SevSendValue> scriptValues = new List<SevSendValue>(count);
+		for (int i = 0; i < count; i++)
+		{
+			if (values[i].eFieldType != declared[i].Type)
+			{
+				LogHelper.objLog.Error($"[网关托管] 发送事件 {entry.Name} 第 {i + 1} 项类型 "
+					+ $"{(int)values[i].eFieldType} 与 getInputParam 声明的 {(int)declared[i].Type}"
+					+ " 不一致（原厂错误码 0xE0000018）。");
+				return ErrorValueMismatch;
+			}
+			scriptValues.Add(SevSendValue.FromBuffer(declared[i].Name,
+				values[i].eFieldType, values[i].nValueLength, values[i].byMatchValue));
+		}
+		if (!entry.Script.TryExecuteSend(scriptValues, out byte[] payload, out string reason))
+		{
+			LogHelper.objLog.Error($"[网关托管] 发送事件 {entry.Name} 脚本执行失败：{reason}");
+			return string.IsNullOrEmpty(reason) ? InvalidParam : ErrorValueMismatch;
+		}
+		return WriteBytesBuffer((uint)moduleId, addressId, payload);
+	}
+
+	/// <summary>把一组值交设备驱动批量写（原厂模块虚表 +0x48）。</summary>
+	private int SendBatch(int moduleId, int addressId, string separator,
+		IReadOnlyList<SevSendValue> values, string operation)
+	{
+		if (moduleId < 0)
+		{
+			LogHelper.objLog.Error($"[网关托管] {operation} 未绑定发送设备（SelectDeviceID={moduleId}）。");
+			return InvalidParam;
+		}
+		if (!TryGetModule((uint)moduleId, operation, out SevGatewayModuleEntry entry))
+		{
+			return InvalidParam;
+		}
+		SevGatewayTransport transport;
+		try
+		{
+			transport = GetTransport(entry, operation);
+		}
+		catch (Exception ex)
+		{
+			LogHelper.objLog.Error($"[网关托管] {operation} 取设备 {entry.Name} 传输失败：{ex.Message}");
+			return InvalidParam;
+		}
+		int code = SevGatewayDeviceDriver.Create(entry).SendValues(entry, transport, values, separator, addressId);
+		if (code != Ok)
+		{
+			LogHelper.objLog.Error($"[网关托管] {operation} 写设备失败（设备={entry.Name} 地址={addressId} 项数={values?.Count ?? 0}）：0x{code:X8}");
+		}
+		return code;
+	}
+
 	private int StoreRecvRules(uint eventId, Array rules, int arraySize,
 		Action<SevGatewayRecvEventEntry, Array> assign, string operation)
 	{
@@ -1424,7 +1744,7 @@ internal sealed class SevGatewayRuntime
 	/// 证据 <c>GateWay/Module/TcpClientModule/TcpClientModuleAlgorithmTab.xml:49-80</c>。
 	/// 开启时在每次发送内容尾部追加该字符串的 UTF-8 字节。
 	/// </summary>
-	private static byte[] ApplyEndCode(SevGatewayModuleEntry entry, int addressId, byte[] payload)
+	internal static byte[] ApplyEndCode(SevGatewayModuleEntry entry, int addressId, byte[] payload)
 	{
 		if (!TryGetParam(entry, addressId, "EndCodeEnable", out string enable)
 			|| !bool.TryParse(enable, out bool enabled)
@@ -1515,7 +1835,14 @@ internal sealed class SevGatewayRuntime
 			}
 			if (context.ReplyDevice)
 			{
-				WarnRecvEventOnce(context, "事件开启设备回发（ReplyDevice）；原厂回发构造 FUN_18002c850 属未迁移能力，本批不回发");
+				// 原厂 DoRecvDataWork 的回复分支：FUN_18002c850 把接收结果转成发送值后，
+				// 调模块虚表 +0x48（模块、ReplySeparator、值数组、项数）写回同一设备。
+				int replyCode = ReplyToDevice(context, results);
+				if (replyCode != Ok)
+				{
+					WarnRecvEventOnce(context,
+						$"事件开启设备回发（ReplyDevice=1），写设备返回 0x{replyCode:X8}（原厂 FUN_18002c850 后调模块虚表 +0x48）");
+				}
 			}
 			FireRecvEventDataCallback(context.EventId, results);
 		}
@@ -1561,6 +1888,55 @@ internal sealed class SevGatewayRuntime
 			&& !string.IsNullOrEmpty(value)
 			? value
 			: fallback;
+	}
+
+	/// <summary>
+	/// 接收事件回发，对照原厂 <c>FUN_18002c850</c>：把接收结果逐项转成发送值
+	/// （类型 1/2 取 4 字节、类型 3 取到 NUL 的文本、类型 4 按长度拷贝），
+	/// 任一项类型不在 1..4 时返回 <c>0xE0000018</c> 且不发送；
+	/// 转换成功后调模块虚表 <c>+0x48</c>（分隔符为参数 <c>ReplySeparator</c>）。
+	/// </summary>
+	private int ReplyToDevice(SevRecvEventProcessor.Context context,
+		GatewaySdkDefine.RECV_EVENT_OUTPUT_RESULT_SINGLE[] results)
+	{
+		int code = BuildReplyValues(results, out List<SevSendValue> values, out string error);
+		if (code != Ok)
+		{
+			LogHelper.objLog.Error($"[网关托管] 接收事件 {context.EventName} 回发转换失败：{error}");
+			return code;
+		}
+		return SendBatch(context.ModuleId, context.AddressId, context.ReplySeparator,
+			values, "接收事件 " + context.EventName + " 回发");
+	}
+
+	/// <summary>
+	/// 接收结果转发送值（原厂 <c>FUN_18002c850</c>）：类型 1/2 拷前 4 字节、类型 3 取到 NUL 的文本、
+	/// 类型 4 按 <c>nValueLen</c> 拷字节；类型不在 1..4 时中止整批（原厂返回 <c>0xE0000018</c>）。
+	/// </summary>
+	internal static int BuildReplyValues(GatewaySdkDefine.RECV_EVENT_OUTPUT_RESULT_SINGLE[] results,
+		out List<SevSendValue> values, out string error)
+	{
+		values = null;
+		error = null;
+		if (results == null || results.Length == 0)
+		{
+			error = "接收结果为空（原厂 FUN_18002c850 返回 0xE0000018）";
+			return ErrorValueMismatch;
+		}
+		List<SevSendValue> list = new List<SevSendValue>(results.Length);
+		foreach (GatewaySdkDefine.RECV_EVENT_OUTPUT_RESULT_SINGLE item in results)
+		{
+			if (item.eFieldType < GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_INT
+				|| item.eFieldType > GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_BYTE)
+			{
+				error = $"接收结果类型 {(int)item.eFieldType} 不在 1/2/3/4 内（原厂错误码 0xE0000018）";
+				return ErrorValueMismatch;
+			}
+			list.Add(SevSendValue.FromBuffer(
+				FixedString(item.byParamName), item.eFieldType, item.nValueLen, item.uOutPutValue));
+		}
+		values = list;
+		return Ok;
 	}
 
 	private void WarnRecvEventOnce(SevRecvEventProcessor.Context context, string reason)

@@ -34,8 +34,7 @@ internal enum SevEventScriptDirection
 /// 返回列表长度必须等于输出规则条数，元素按 <c>"s#"</c> 取字节（上限 <c>0x1ff</c>）。</item>
 /// <item>发送执行 <c>CSendEventNode::HandleOutputByPython@0x180033a30</c>：把输入值按声明类型转成
 /// Python 对象列表（int→PyLong、float→PyFloat、string→PyUnicode、byte→bytes），调 <c>handleMessage(list)</c>，
-/// 返回值按 <c>"s#"</c> 取字节后交模块写设备——该落点依赖设备驱动多地址写（模块虚表 <c>+0x40</c>），
-/// 本侧未迁移，执行时显式拒绝。</item>
+/// 返回值按 <c>"s#"</c> 取字节后交模块按单地址写（模块虚表 <c>+0x40</c>，地址取事件的 <c>SelectAddressID</c>）。</item>
 /// </list>
 /// 原厂脚本模板：接收 <c>ModuleProxy\x64\RecvEventTest.py</c>、发送 <c>ModuleProxy\x64\SendEventTest.py</c>。
 /// 解释器按以下顺序定位，找不到时给出明确错误，不做静默降级：
@@ -443,7 +442,7 @@ internal sealed class SevEventScriptModule : IDisposable
 		reason = null;
 		if (Direction != SevEventScriptDirection.Receive)
 		{
-			reason = "发送事件脚本执行依赖设备驱动多地址写（原厂 CSendEventNode::WriteSendEvent 的模块虚表 +0x48），本侧未迁移";
+			reason = "该脚本模块不是接收方向（发送方向走 <see cref=\"TryExecuteSend\"/>）";
 			return false;
 		}
 		if (_disposed)
@@ -523,6 +522,143 @@ internal sealed class SevEventScriptModule : IDisposable
 			}
 		}
 	}
+
+	/// <summary>
+	/// 发送事件执行，逐项对照原厂 <c>CSendEventNode::HandleOutputByPython@0x180033a30</c>：
+	/// 入参个数须等于 <c>getInputParam</c> 声明条数、逐项类型须与声明一致（否则 <c>0xE0000018</c>），
+	/// 按声明类型构造 Python 对象列表（int→PyLong、float→PyFloat、string→str、byte→bytes），
+	/// 调 <c>handleMessage(list)</c>，返回值按 <c>"s#"</c> 取字节交给设备写（模块虚表 <c>+0x40</c>）。
+	/// </summary>
+	internal bool TryExecuteSend(IReadOnlyList<SevSendValue> values, out byte[] payload, out string reason)
+	{
+		payload = null;
+		reason = null;
+		if (Direction != SevEventScriptDirection.Send)
+		{
+			reason = "该脚本模块不是发送方向（原厂 getInputParam + handleMessage(list)）";
+			return false;
+		}
+		if (_disposed)
+		{
+			reason = "脚本模块已释放";
+			return false;
+		}
+		if (values == null || values.Count != _parameters.Count)
+		{
+			reason = "脚本入参 " + (values?.Count ?? 0) + " 项，与 getInputParam 声明的 "
+				+ _parameters.Count + " 项不一致（原厂错误码 0xE0000018）";
+			return false;
+		}
+		if (!PythonEngine.IsInitialized)
+		{
+			reason = "Python 运行时未初始化";
+			return false;
+		}
+
+		lock (SevEventScriptHost.SyncRoot)
+		{
+			using (Py.GIL())
+			{
+				try
+				{
+					using (PyObject builtins = Py.Import("builtins"))
+					using (PyObject listType = builtins.GetAttr("list"))
+					{
+						using PyObject created = listType.Invoke();
+						using PyList list = created.As<PyList>();
+						for (int i = 0; i < values.Count; i++)
+						{
+							SevEventScriptParam declared = _parameters[i];
+							if (values[i].Type != declared.Type)
+							{
+								reason = "第 " + (i + 1) + " 项类型 " + (int)values[i].Type + " 与声明 "
+									+ (int)declared.Type + " 不一致（原厂错误码 0xE0000018）";
+								return false;
+							}
+							using PyObject element = CreateSendArgument(values[i], declared.Name);
+							list.Append(element);
+						}
+
+						using PyObject returned = _handleMessage.Invoke(list);
+						if (returned == null || returned.IsNone())
+						{
+							reason = "脚本 handleMessage 未返回值（原厂错误码 0xE0000018）";
+							return false;
+						}
+						payload = ReadSendResult(returned, out string resultError);
+						if (resultError != null)
+						{
+							reason = resultError;
+							return false;
+						}
+						return true;
+					}
+				}
+				catch (Exception ex)
+				{
+					reason = "发送脚本执行失败：" + ex.Message;
+					return false;
+				}
+			}
+		}
+	}
+
+	/// <summary>按声明类型构造脚本入参（原厂 PyLong/PyFloat/PyUnicode/Py_BuildValue("y#")）。</summary>
+	private static PyObject CreateSendArgument(SevSendValue value, string name)
+	{
+		switch (value.Type)
+		{
+			case Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_INT:
+				if (value.Value == null || value.Value.Length < 4)
+				{
+					throw new InvalidOperationException("整数入参 [" + name + "] 不足 4 字节");
+				}
+				return BitConverter.ToInt32(value.Value, 0).ToPython();
+
+			case Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_FLOAT:
+				if (value.Value == null || value.Value.Length < 4)
+				{
+					throw new InvalidOperationException("浮点入参 [" + name + "] 不足 4 字节");
+				}
+				return BitConverter.ToSingle(value.Value, 0).ToPython();
+
+			case Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_STRING:
+				byte[] text = value.Value ?? Array.Empty<byte>();
+				int textLength = SevSendValue.TextLength(text);
+				return Encoding.UTF8.GetString(text, 0, textLength).ToPython();
+
+			case Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_BYTE:
+				byte[] raw = value.Value ?? Array.Empty<byte>();
+				int byteCount = Math.Min(Math.Max(value.Length, 0), raw.Length);
+				byte[] copy = new byte[byteCount];
+				Array.Copy(raw, copy, byteCount);
+				return CreateBytesArgument(copy);
+
+			default:
+				throw new InvalidOperationException("入参 [" + name + "] 的类型 " + (int)value.Type + " 不在 1/2/3/4 内");
+		}
+	}
+
+	/// <summary>原厂脚本返回值按 <c>"s#"</c> 取字节：接受 bytes/bytearray 与 str。</summary>
+	private static byte[] ReadSendResult(PyObject returned, out string error)
+	{
+		error = null;
+		using (PyType type = returned.GetPythonType())
+		{
+			string typeName = type.Name;
+			if (typeName == "bytes" || typeName == "bytearray")
+			{
+				return returned.As<byte[]>();
+			}
+		}
+		if (PyString.IsStringType(returned))
+		{
+			return Encoding.UTF8.GetBytes(returned.As<string>());
+		}
+		error = "脚本 handleMessage 的返回值不是字节串或字符串（原厂 PyArg_Parse \"s#\" 失败）";
+		return null;
+	}
+
 
 	/// <summary>把托管字节数组转成 Python <c>bytes</c>（原厂 <c>Py_BuildValue("y#", …)</c>）。</summary>
 	private static PyObject CreateBytesArgument(byte[] data)

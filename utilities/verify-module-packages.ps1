@@ -1,0 +1,122 @@
+# 声明包真源校验：modules/ 下的模块声明包是否等于原厂模块包
+#
+# 背景：工具审核发现 8 个包被改名、6 个包内容与原厂不同（2026-12-08 实测）。
+# 本脚本把"是否对齐原厂"变成机器判定，供发布前置与批量收口使用。
+#
+# 用法：
+#   pwsh -NoProfile -File utilities/verify-module-packages.ps1
+#   pwsh -NoProfile -File utilities/verify-module-packages.ps1 -Strict   # 有差异时退出码 1
+#
+# 输出：artifacts/audit/module-packages.csv（逐包）与 summary（终端）
+
+[CmdletBinding()]
+param(
+    [string]$Root = (Split-Path -Parent $PSScriptRoot),
+    [string]$OriginalRoot = 'C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64',
+    [string]$OutDir,
+    [switch]$Strict
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+if (!$OutDir) { $OutDir = Join-Path $Root 'artifacts/audit' }
+New-Item -ItemType Directory -Force $OutDir | Out-Null
+$csvPath = Join-Path $OutDir 'module-packages.csv'
+
+# 已知改名包：本方目录名 → 原厂模块名（证据：原厂模块目录实测，2026-12-08）
+$renameMap = @{
+    'CircleFind'        = 'IMVSCircleFindModu'
+    'ContourMatch'      = 'IMVSContourMatchModu'
+    'LineFind'          = 'IMVSLineFindModu'
+    'MedianLineFind'    = 'IMVSMedianLineFindModu'
+    'PixelCountVA'      = 'IMVSPixelCountModuVA'
+    'ImageSource'       = 'ImageSourceModule'
+    'ImageBinarization' = 'IMVSBinaryModu'
+    'ImageFixture'      = 'IMVSImageFixtureModu'
+}
+
+$keyFiles = @('{0}.xml', '{0}Algorithm.xml', '{0}AlgorithmTab.xml', '{0}Display.xml')
+
+# 比较时对 BOM 与换行做归一：原厂包为 CRLF，仓库副本可能被 Git 归一成 LF，
+# 这类差异不是内容差异，必须剔除，否则误报（2026-12-08 实测：76/85 全被判 content-diff）。
+function Get-NormalizedHash([string]$path) {
+    $bytes = [IO.File]::ReadAllBytes($path)
+    $offset = 0
+    if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) { $offset = 3 }
+    $text = [Text.Encoding]::UTF8.GetString($bytes, $offset, $bytes.Length - $offset)
+    $text = $text.Replace("`r`n", "`n").Replace("`r", "`n")
+    $sha = [Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($text))
+    return ([BitConverter]::ToString($sha)).Replace('-', '')
+}
+
+function Get-FileMap([string]$dir) {
+    $map = @{}
+    foreach ($f in Get-ChildItem $dir -File -Filter '*.xml') {
+        $map[$f.Name] = Get-NormalizedHash $f.FullName
+    }
+    return $map
+}
+
+# 原厂模块索引
+$original = @{}
+if (Test-Path -LiteralPath $OriginalRoot) {
+    foreach ($category in Get-ChildItem $OriginalRoot -Directory) {
+        foreach ($mod in Get-ChildItem $category.FullName -Directory) {
+            if (Test-Path (Join-Path $mod.FullName 'ToolItemInfo.xml')) { $original[$mod.Name] = $mod.FullName }
+        }
+    }
+} else {
+    Write-Warning "原厂模块目录不存在，仅做登记表结构检查：$OriginalRoot"
+}
+
+$rows = @()
+$ourNames = @{}
+foreach ($pkgDir in Get-ChildItem (Join-Path $Root 'modules') -Directory | ForEach-Object { Get-ChildItem $_.FullName -Directory }) {
+    $name = $pkgDir.Name
+    $ourNames[$name] = $true
+
+    if ($renameMap.ContainsKey($name)) {
+        $target = $renameMap[$name]
+        $rows += [pscustomobject]@{ Package=$name; Status='renamed'; Original=$target; Detail='目录名不是原厂模块名' }
+        continue
+    }
+    if (!$original.ContainsKey($name)) {
+        $rows += [pscustomobject]@{ Package=$name; Status='not-original'; Original=''; Detail='原厂无同名模块（自建或非模块包）' }
+        continue
+    }
+    $orig = Get-FileMap $original[$name]
+    $ours = Get-FileMap $pkgDir.FullName
+    $diffs = @()
+    foreach ($tpl in $keyFiles) {
+        $k = $tpl -f $name
+        $ok = $orig.ContainsKey($k) -and $ours.ContainsKey($k) -and $orig[$k] -eq $ours[$k]
+        if (!$ok) { $diffs += $k }
+    }
+    if ($diffs.Count -eq 0) {
+        $rows += [pscustomobject]@{ Package=$name; Status='identical'; Original=$name; Detail='' }
+    } else {
+        $rows += [pscustomobject]@{ Package=$name; Status='content-diff'; Original=$name; Detail=($diffs -join ',') }
+    }
+}
+
+if ($original.Count -gt 0) {
+    foreach ($name in ($original.Keys | Sort-Object)) {
+        $covered = $ourNames.ContainsKey($name) -or ($renameMap.Values -contains $name)
+        if (!$covered) { $rows += [pscustomobject]@{ Package=$name; Status='missing-package'; Original=$name; Detail='原厂有模块，本方无声明包' } }
+    }
+}
+
+$rows | Sort-Object Status, Package | Export-Csv -LiteralPath $csvPath -NoTypeInformation -Encoding UTF8
+
+$group = $rows | Group-Object Status | Sort-Object Name
+Write-Host '== 声明包校验（对照原厂模块包）=='
+foreach ($g in $group) { Write-Host ("  {0,-16} {1}" -f $g.Name, $g.Count) }
+Write-Host ("  合计 {0} 条；明细：{1}" -f $rows.Count, $csvPath)
+
+$bad = @($rows | Where-Object { $_.Status -in 'renamed', 'content-diff', 'not-original' })
+if ($bad.Count) {
+    Write-Host '== 需收口（前 20）=='
+    $bad | Select-Object -First 20 | ForEach-Object { Write-Host ("  {0,-14} {1,-24} {2}" -f $_.Status, $_.Package, $_.Detail) }
+}
+if ($Strict -and $bad.Count) { exit 1 }

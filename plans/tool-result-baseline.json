@@ -1471,12 +1471,6 @@
       "portCount": 40,
       "publishCalls": 1,
       "missingPorts": [
-        "Output:Edge0PointStatus",
-        "Output:Edge0PointNum",
-        "Output:Edge0PointNums",
-        "Output:Edge1PointStatus",
-        "Output:Edge1PointNum",
-        "Output:Edge1PointNums",
         "Output:Output Position Correction Info"
       ],
       "undeclaredRefs": [],
@@ -1821,7 +1815,7 @@
           "names": [
             "Edge0PointStatus"
           ],
-          "referenced": null,
+          "referenced": "CircleEdgePairInspModule.cs:355",
           "semantics": null
         },
         {
@@ -1831,7 +1825,7 @@
           "names": [
             "Edge0PointNum"
           ],
-          "referenced": null,
+          "referenced": "CircleEdgePairInspModule.cs:355",
           "semantics": null
         },
         {
@@ -1841,7 +1835,7 @@
           "names": [
             "Edge0PointNums"
           ],
-          "referenced": null,
+          "referenced": "CircleEdgePairInspModule.cs:355",
           "semantics": null
         },
         {
@@ -1866,7 +1860,7 @@
           "names": [
             "Edge1PointStatus"
           ],
-          "referenced": null,
+          "referenced": "CircleEdgePairInspModule.cs:355",
           "semantics": null
         },
         {
@@ -1876,7 +1870,7 @@
           "names": [
             "Edge1PointNum"
           ],
-          "referenced": null,
+          "referenced": "CircleEdgePairInspModule.cs:355",
           "semantics": null
         },
         {
@@ -1886,7 +1880,7 @@
           "names": [
             "Edge1PointNums"
           ],
-          "referenced": null,
+          "referenced": "CircleEdgePairInspModule.cs:355",
           "semantics": null
         },
         {
@@ -10602,12 +10596,6 @@
       "portCount": 38,
       "publishCalls": 1,
       "missingPorts": [
-        "Output:Edge0PointStatus",
-        "Output:Edge0PointNum",
-        "Output:Edge0PointNums",
-        "Output:Edge1PointStatus",
-        "Output:Edge1PointNum",
-        "Output:Edge1PointNums",
         "Output:Output Position Correction Info"
       ],
       "undeclaredRefs": [],
@@ -10896,7 +10884,7 @@
           "names": [
             "Edge0PointStatus"
           ],
-          "referenced": null,
+          "referenced": "LineEdgePairInspModule.cs:320",
           "semantics": null
         },
         {
@@ -10906,7 +10894,7 @@
           "names": [
             "Edge0PointNum"
           ],
-          "referenced": null,
+          "referenced": "LineEdgePairInspModule.cs:320",
           "semantics": null
         },
         {
@@ -10916,7 +10904,7 @@
           "names": [
             "Edge0PointNums"
           ],
-          "referenced": null,
+          "referenced": "LineEdgePairInspModule.cs:320",
           "semantics": null
         },
         {
@@ -10941,7 +10929,7 @@
           "names": [
             "Edge1PointStatus"
           ],
-          "referenced": null,
+          "referenced": "LineEdgePairInspModule.cs:320",
           "semantics": null
         },
         {
@@ -10951,7 +10939,7 @@
           "names": [
             "Edge1PointNum"
           ],
-          "referenced": null,
+          "referenced": "LineEdgePairInspModule.cs:320",
           "semantics": null
         },
         {
@@ -10961,7 +10949,7 @@
           "names": [
             "Edge1PointNums"
           ],
-          "referenced": null,
+          "referenced": "LineEdgePairInspModule.cs:320",
           "semantics": null
         },
         {

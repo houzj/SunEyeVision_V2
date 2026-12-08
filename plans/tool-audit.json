@@ -158,16 +158,10 @@
       "grade": "partial",
       "portCount": 40,
       "publishCalls": 1,
-      "missingPortCount": 7,
+      "missingPortCount": 1,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Edge0PointStatus",
-        "端口未引用:Output:Edge0PointNum",
-        "端口未引用:Output:Edge0PointNums",
-        "端口未引用:Output:Edge1PointStatus",
-        "端口未引用:Output:Edge1PointNum",
-        "端口未引用:Output:Edge1PointNums",
         "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
@@ -835,16 +829,10 @@
       "grade": "partial",
       "portCount": 38,
       "publishCalls": 1,
-      "missingPortCount": 7,
+      "missingPortCount": 1,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Edge0PointStatus",
-        "端口未引用:Output:Edge0PointNum",
-        "端口未引用:Output:Edge0PointNums",
-        "端口未引用:Output:Edge1PointStatus",
-        "端口未引用:Output:Edge1PointNum",
-        "端口未引用:Output:Edge1PointNums",
         "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]

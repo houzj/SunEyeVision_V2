@@ -96,11 +96,13 @@ foreach ($csproj in Get-ChildItem (Join-Path $Root 'tools') -Recurse -Filter '*.
     $usedOut = @([regex]::Matches($code, 'Outputs\["([^"]+)"\]') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
     $usedIn = @([regex]::Matches($code, 'Inputs\["([^"]+)"\]') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
 
-    # 动态拼接的端口名（"SendData" + i / $"Port{i}"）：记录字符串前缀。
-    # SaveText 等工具用 "SendData" + i 组装 Inputs[名字]，只匹配字面量会把整批端口误判为未引用。
+    # 动态拼接的端口名（"SendData" + i / $"Port{i}" / 三元前缀 prefix + "Status"）：记录字符串前缀。
+    # SaveText 等工具用 "SendData" + i 组装 Inputs[名字]，边缘对用 prefix = first ? "Edge0Point" : "Edge1Point"
+    # 再拼 "Status"/"Num"，只匹配字面量会把整批端口误判为未引用。
     $dynPrefix = @(
         [regex]::Matches($code, '"([A-Za-z_][A-Za-z0-9_]{3,})"\s*\+') | ForEach-Object { $_.Groups[1].Value }
         [regex]::Matches($code, '\$"([A-Za-z_][A-Za-z0-9_]{3,})\{') | ForEach-Object { $_.Groups[1].Value }
+        [regex]::Matches($code, '\?\s*"([A-Za-z0-9_]{3,})"\s*:\s*"([A-Za-z0-9_]{3,})"') | ForEach-Object { $_.Groups[1].Value; $_.Groups[2].Value }
     ) | Where-Object { $_ } | Sort-Object -Unique
 
     # 代码里出现过的字符串字面量：工具常通过辅助方法取端口（Require("FlawNum")、

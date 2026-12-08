@@ -110,6 +110,10 @@ def main():
                     dyn.setdefault(m.group(1), '%s:%d' % (f, lineno))
                 for m in re.finditer(r'\$"([A-Za-z_][A-Za-z0-9_]{3,})\{', line):
                     dyn.setdefault(m.group(1), '%s:%d' % (f, lineno))
+                # 三元前缀：prefix = first ? "Edge0Point" : "Edge1Point"; 之后 prefix + "Status"
+                for m in re.finditer(r'\?\s*"([A-Za-z0-9_]{3,})"\s*:\s*"([A-Za-z0-9_]{3,})"', line):
+                    dyn.setdefault(m.group(1), '%s:%d' % (f, lineno))
+                    dyn.setdefault(m.group(2), '%s:%d' % (f, lineno))
                 if 'PublishOutputValue' in line or 'PublishBoxes' in line or 'PublishImage' in line:
                     publish_calls += 1
 

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：平行线计算（原厂 Location/IMVSParallelCalculateModu）。
+    纯几何计算，不依赖 HALCON、不依赖 WPF / 宿主；运行时只依赖 Core / Contracts / Data。
+    构建后把程序集铺到 Module(sp)/x64/Location/IMVSParallelCalculateModu/，与声明包同目录。
+    原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名 IMVSParallelCalculateModu）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>IMVSParallelCalculateModuCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.ParallelCalculate</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Location\IMVSParallelCalculateModu\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

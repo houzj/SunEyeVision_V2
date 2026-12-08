@@ -1,0 +1,142 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSParallelCalculateModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSParallelCalculateModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="InputImage" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="InImageWidth" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImageHeight" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImagePixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Input Point" Style="POINT">
+          <Filters>
+            <Filter Name="PointX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="PointY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Input Line" Style="LINE">
+          <Filters>
+            <Combination Name="LineStartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="LinePointStartX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="LinePointStartY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="LineEndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="LinePointEndX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="LinePointEndY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true"></Filter>
+        <Combination Name="MeasurePoint" Style="POINT">
+          <Filters>
+            <Filter Name="InputPointX" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="InputPointY" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="MeasureLine" Style="LINE">
+          <Filters>
+            <Combination Name="MeasureLineStartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="InputLineStartPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="InputLineStartPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="MeasureLineEndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="InputLineEndPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="InputLineEndPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="InputLineAngle" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="ParallelLine" Style="LINE">
+          <Filters>
+            <Combination Name="ParallelLineStartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="ParallelLineStartPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="ParallelLineStartPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="ParallelLineEndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="ParallelLineEndPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="ParallelLineEndPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Combination Name="ParallelLine1" Style="LINE">
+          <Filters>
+            <Combination Name="ParallelLine1StartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="ParallelLine1StartPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="ParallelLine1StartPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="ParallelLine1EndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="ParallelLine1EndPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="ParallelLine1EndPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Combination Name="ParallelLine2" Style="LINE">
+          <Filters>
+            <Combination Name="ParallelLine2StartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="ParallelLine2StartPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="ParallelLine2StartPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="ParallelLine2EndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="ParallelLine2EndPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="ParallelLine2EndPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

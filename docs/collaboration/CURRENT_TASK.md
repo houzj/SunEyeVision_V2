@@ -1265,4 +1265,55 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 （`RotateAngleCalculate`/`ProcessAlg`/`ProcessOutput`/`GetProcessInput`/`GetParam`/`SetParam`/`SetAllParamList` 伪代码，
 由 `artifacts/extract-pseudo.py` 从 REA 输出落盘）、`artifacts/decomp/rotate/IMVSRotateCalculateModuCs.decompiled.cs`。
 
+## 平行线计算工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Location/IMVSParallelCalculateModu` 按「方式选择分派 + 一条直线/两条平行线」迁移：工具工程
+`tools/SunEyeVision.Tool.ParallelCalculate/`（`AssemblyName=IMVSParallelCalculateModuCs`），声明包复制到
+`modules/Location/IMVSParallelCalculateModu/`（9 份文件与原厂逐份 SHA256 一致）。纯几何计算，
+不依赖 HALCON / WPF / 宿主，仅 Core / Contracts / Data。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 5 份 xml + `ToolItemInfo.xml` + 3 张 png 与原厂同目录逐份哈希一致 | `IMVSParallelCalculateModu.xml` `709ED6E7004F4C51`、`…Algorithm.xml` `571C117C18F0EE46`、`…AlgorithmTab.xml` `FB5670B88B9FF1D3`、`…Cs.xml` `F8198A5051D31A97`、`…Display.xml` `5D2038288B4AF9AF`、`ToolItemInfo.xml` `4D9B2560DC58D882`；图标 `AB7E16B4A544E663`/`2FE6323231C7C196`/`8DE0C3EAF213A33D` |
+| 端口结构 | 入：`InputImage`(IMAGE，`InImage`/`InImageWidth`/`InImageHeight`/`InImagePixelFormat` 全强制)、`Input Point`(POINT，`PointX`/`PointY` 非强制)、`Input Line`(LINE，`LineStartPoint`/`LineEndPoint` 各含 `LinePointStartX/Y`、`LinePointEndX/Y` 全强制)；出：`ModuRunTime`、`ModuStatus`、`MeasurePoint`(POINT `InputPointX/Y`)、`MeasureLine`(LINE `InputLineStartPointX/Y`、`InputLineEndPointX/Y`)、`InputLineAngle`(float 非强制)、`ParallelLine`(LINE `ParallelLineStartPointX/Y`、`ParallelLineEndPointX/Y`)、`ParallelLine1`、`ParallelLine2` | `IMVSParallelCalculateModu.xml:29-139` |
+| 执行链 | `Process` 0x18000b4e0 → `GetProcessInput` 0x18000a7e0 → `ProcessAlg` 0x18000b7c0 → `ProcessOutput` 0x18000ba40，成功后再 `OutputExtra` 0x18000af60 | `IMVSParallelCalculateModu.dll`（SHA256 `ca04013070d9aadcefb6e8fa7d2d69b4e0e09b21623df8a18352ec638bca9b27`，90112 B）导出表 |
+| 直线角度口径 | 两端点重合 → `0xE0000001`；`dx==0` → `dy<=0` 取 `-90` 否则 `+90`；其余 `(float)(((float)atan2(dy,dx)*180.0)/3.1415925)` | `CalP2PAngle2` 0x1800096e0；常量 `0x1800117d8`=double 3.1415925（字节 `4ad8124dfb210940`）、`0x1800101e0`=double 180（`0000000000806640`） |
+| 点在线判定 | 水平线：`pointY==endY` 即在线；竖直线：`pointX==endX` 即在线；其余比较 `(pY-sY)/(eY-sY) == (pX-sX)/(eX-sX)`（精确比值、不判线段内）。在线返回 `0xE0000001`，`ProcessAlg` 直接返回不构造平行线并记 `Input point is in Line` | `PointInLine` 0x18000b460 |
+| 方式 0 构造 | `slope=tanf(angle/180*3.1415925)` 且 `\|slope\|>=1e6` 钳成 `+1e6`（原件钳位不保号）；`intercept=py-slope*px`；`\|angle\|<0.001` 或 `\|\|angle\|-180\|<0.001` 走竖直分支，结果 `(0,intercept)→(宽,宽*slope+intercept)`；否则取 `x0=(0-intercept)/slope`：`x0<0` 同上分支、`x0<=宽` 取 `(x0,0)→((高-intercept)/slope,高)`、`x0>宽` 取 `(宽,宽*slope+intercept)→(0,intercept)` | `CreateParallelLineByAngleAndPoint` 0x180009860；输出写 `OUT+0xc…0x18`、`OUT+0x1c`=angle、`OUT+0x20`=slope、`OUT+0x24`=intercept |
+| 方式 1 构造 | `LineLength<0` → `0xE0000001`；`offset=Length*sqrt(slope²+1)`，`angle<-90` 或 `>90` 取负；`c1=intercept+offset`、`c2=intercept-offset`；`\|angle\|<=45` 或 `>=135` 用 x 域 `(0,c)→(宽,宽*slope+c)` 两条，否则用 y 域 `(-c/slope,0)→((高-c)/slope,高)` 两条 | `CreateParallelLineByLineAndDis` 0x1800099f0；输出写 `OUT+0x28…0x44`、`OUT+0x1c`=angle |
+| 输入读取与拒绝 | `GetProcessInput` 先取输入图像（失败即返回），方式 0 再读 `PointX`/`PointY`，最后依次读 `LinePointStartX/Y`、`LinePointEndX/Y`；写 `IN+0x60`=点有效标志、`IN+0x64`=直线有效标志（各叶子元素数恰为 1 才为 1）。`Process`：方式 0 点或直线标志为 0 → `0xE0000309`；方式 1 直线标志≠1 → `0xE0000309`；空句柄 → `0xE0000001` | `0x18000a7e0`、`0x18000b4e0:90-119` |
+| 失败码另见 | `SetParam` 对 `WayToChoose>1` 与保留名 `AlogrithmVersion` 返回 `0xE0000007`；未知参数名返回 `0xE000030D`；参数名/数据为空返回 `0xE0000001` | `SetParam` 0x18000c5f0 |
+| 输出顺序与模式门控 | 先写 `ModuStatus`（`this+0x10`）并把 `OUT+8`（耗时 ms）交 `VM_M_SetModuleRuntimeInfo(*(this+8),&OUT+8)`；`OUT+0==0` 立即返回不写几何；否则写 `InputLineStartPointX/Y`、`InputLineEndPointX/Y`、`InputLineAngle`；方式 1 只写 `ParallelLine1*`、`ParallelLine2*`，方式 0 只写 `InputPointX/Y` 与 `ParallelLine*` | `ProcessOutput` 0x18000ba40 |
+| 动态 IO | `DynamicIOInit` 0x180009c70 只在模块 XML 含 `Input`/`Output` 节点时把 `DynamicInData`/`DynamicOutData` 声明灌入；`OutputExtra` 0x18000af60 只按 `int`/`float`/`string` 在动态表上做输入→输出拷贝。与本方固定端口声明不重复，未实现动态 IO | 见 `artifacts/decomp/parallel/native/NOTES.md` |
+| 参数 | `Algorithm.xml`：`WayToChoose`（`DefaultValue=0`）、`LineLength`（`DefaultValue=100`）；参数页 `WayToChoose` 为 `Enumeration`（`PointLine=0x0`/`DistanceLine=0x1`，切换时隐藏 `Dist` 与另一组结果），`LineLength` 为 `Float`（`MinValue=0`、`MaxValue=10000`、`IncValue=0.1`）；托管 `ParamItem("LineLength", 10000.0)` | `IMVSParallelCalculateModuAlgorithm.xml:3-10`、`…AlgorithmTab.xml:11-31,523-536`、`…Cs.xml:157-169,176-184` |
+| 实现口径 | 公式逐步按 float 复刻（`angle/180.0*3.1415925` 先算 double 再转 float 送 `MathF.Tan`；`0.0-x` 类与 `/slope` 在 double 内完成后转 float）；`WayToChoose` 支持 `0x`/十进制双形态解析；两端点重合、点在线、间距为负、图像尺寸非法、缺直线、方式 0 缺输入点均抛 `InvalidOperationException`，方式非法抛 `NotSupportedException`，不钳位不降级 | `tools/SunEyeVision.Tool.ParallelCalculate/ParallelCalculateAlgorithm.cs`、`ParallelCalculateModule.cs` |
+
+验证：工具 `dotnet build tools/SunEyeVision.Tool.ParallelCalculate/SunEyeVision.Tool.ParallelCalculate.csproj -c Release`
+0 错误（仅 1 条既有 `SYSLIB0037`，`framework/SunEyeVision.GlobalScript/Host/UserGlobalScriptManger.cs:1357`）；
+宿主 `dotnet build host/SunEyeVision/SunEyeVision.csproj -c Release` 0 错误（32 条既有警告）；
+产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Location/IMVSParallelCalculateModu/` 部署 10 个文件，
+`IMVSParallelCalculateModuCs.dll` SHA256 `F931670F41758F66…`，与 `artifacts/obj/Release/SunEyeVision.Tool.ParallelCalculate/`
+构建输出逐字节一致；`host/SunEyeVision/ModulePathGenerate.txt:136` 已含该模块，本轮无共享文件改动；
+`artifacts/calipertest` ALL PASS，新增 `parallelcalculate.*` 18 项（水平/竖直±90 角度、方式 0 水平与竖直构造、
+输入回填、方式 1 上下偏移、方式 1 竖直线 y 域分支、退化直线、点在线（斜线/水平线）、间距为负、缺直线、
+方式 0 缺点、方式非法、空输入）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：节点创建、参数页 `WayToChoose` 切换时 `Dist` 类目与另一组结果端口显隐、
+  执行状态条与结果端口显示均未实机走查；
+- **`ModuRunTime` 同一平台级覆盖缺口**：原厂 `ProcessAlg` 自计时并交 `SetModuleRuntimeInfo`，
+  平台执行引擎在模块返回后另按执行耗时写该端口（同 `#85` 记录），本工具照既有工具口径自行发布；
+- 方式 0 失败（点在线/直线退化）与方式 1 失败时，原厂仍会写 `ModuStatus=0`；本平台口径是抛错中断，
+  故 `ModuStatus=0` 这一中间态在本工具不存在（与已交付工具一致）；
+- 原厂斜坡钳位把 `-inf` 斜率钳成 `+1e6`（不保号），本工具**原样保留**，属原件行为而非缺陷修正；
+- 图像在本链只用于取宽高（`IN+0x04/0x08`），原厂 `CreateParallelLine*` 以图像边界截断平行线；
+  本工具要求宽高为正，若图像缺失或尺寸为 0 直接抛错（原厂为取图失败/产出退化线，未逐位对照）；
+- `DynamicIOInit` / `OutputExtra`（动态端口）未实现：本方按原厂 `Algorithm.xml` 固定端口声明，
+  模块 XML 无 `Input`/`Output` 动态节点，动态扩展链不在本工具范围。
+
+反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/parallel/native/0x18000b4e0.c`、
+`0x18000a7e0.c`、`0x18000b7c0.c`、`0x1800096e0.c`、`0x180009860.c`、`0x1800099f0.c`、`0x18000b460.c`、
+`0x18000ba40.c`、`0x18000c5f0.c` 与 `NOTES.md`（含 `OutputExtra`/`DynamicIOInit` 摘要与各函数 evidence_id）、
+`artifacts/decomp/parallel/cs/IMVSParallelCalculateModuCs.decompiled.cs`。
+
 

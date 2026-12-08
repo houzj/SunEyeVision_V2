@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>WayToChoose</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>LineLength</Name>
+		<DefaultValue>100</DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

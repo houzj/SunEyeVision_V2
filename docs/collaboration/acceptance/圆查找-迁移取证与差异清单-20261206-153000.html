@@ -87,5 +87,16 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:.95em}
 <tr><td>模块内是否有变换</td><td>IMVSCircleFindModu.dll 全字符串清单中与夹具相关的只有 10 个输入名、10 个输出名和 <code>FixtureInfo</code>，无矩阵/三角函数辅助名</td><td>坐标从 Init 位姿到 Run 位姿的变换不在模块算法里，落在基类/框架侧</td></tr>
 </table>
 <p><b>判定</b>：Output Position Correction Info 的语义 = <b>输入夹具 10 个值在校验有效后的透传</b>；未连接或无效时不发布。坐标变换属框架能力，公式尚未取得（需继续在 <code>CVmAlgModuleBase</code> 的输入侧函数取证），此外，ImageFixture 模块自身只读输入图像并校验宽度/高度/像元格式（<code>FUN_1800087b0 @0x1800087b0</code>：<code>InImageWidth</code>/<code>InImageHeight</code>/<code>InImagePixelFormat</code> + 缓冲区长度校验），同样没有出现夹具坐标变换，进一步说明变换发生在框架/平台层。因此本产品对夹具输入仍保持显式报错，不伪造结果。</p>
+<h2>8 扇环 ROI 输入（InputROIAnnulus）语义取证（2026-12-09 原生反编译）</h2>
+<p>问题：8 个图像处理工具声明了 InputROIAnnulus，但代码只处理矩形 ROI，扇环输入连接即报错。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>读取哪些字段</td><td>IMVSBinaryModu.dll（sha256 <code>c03bcb19ef456206e3abf4d2a8d5279be37c12eb5662e191f0965029cdabeb48</code>）<code>FUN_18001bed0 @0x18001bed0</code></td><td>roiAnnulusCenterX / CenterY / InnerRadius / OuterRadius / StartAngle / AngleExtend，共 6 个 float</td></tr>
+<tr><td>必填与缺省</td><td>同上</td><td>圆心 X/Y 与 <b>外半径必填</b>（缺失直接返回错误 0xe0000001）；内半径缺省 0；起始角缺省 0；<b>张角缺省 360</b>（整环）</td></tr>
+<tr><td>角度口径</td><td>同上：<code>while (180 &lt; f) f -= 360</code> / <code>while (f &lt; -180) f += 360</code></td><td>单位是<b>度</b>，起始角归一到 (-180,180]；张角在 [-360,360] 之外按边界截断；|角度|&gt;10000 视为非法</td></tr>
+<tr><td>数组能力</td><td>同上：循环次数取 6 个字段长度的最小值，上限 0x40</td><td>原厂支持最多 64 个扇环；ImageBinarization 的 InputROIAnnulus 声明不是数组，因此单扇环即可</td></tr>
+<tr><td>区域构造</td><td>HALCON 无 gen_annulus 包装（本产品既有 PixelCount 实现同口径）</td><td>环 = 外圆 − 内圆；扇形环 = 环 ∩ 外径扇形（GenCircleSector，起始角/张角转弧度）</td></tr>
+</table>
+<p><b>实施</b>：ImageBinarization 已接通（RoiSelection 增加 IsAnnulus/InnerRadius/OuterRadius/StartAngleDeg/AngleExtentDeg；算法按扇环建 ReduceDomain 区域；结果发布到 ROIAnnulus 与 ROIAnnuluss 两组叶子）。其余 6 个工具使用各自的 RoiRect/BuildMask，需逐个同口径接入。</p>
 </body>
 </html>

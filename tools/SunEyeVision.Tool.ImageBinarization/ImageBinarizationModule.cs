@@ -90,10 +90,6 @@ public class ImageBinarizationModule : SevModule
 	/// <summary>原厂支持但本轮未迁移的输入：连接即报错，避免产出看似正常的结果。</summary>
 	private void EnsureUnsupportedInputsAbsent()
 	{
-		if (IsConnected("roiAnnulusCenterX") || IsConnected("roiAnnulusOuterRadius"))
-		{
-			throw new NotSupportedException("二值化扇环 ROI 尚未迁移（InputROIAnnulus）");
-		}
 		if (IsConnected("FixtureInitPointX") || IsConnected("FixtureRunPointX"))
 		{
 			throw new NotSupportedException("二值化位置修正（夹具）尚未迁移（Fixture* 输入）");
@@ -133,6 +129,28 @@ public class ImageBinarizationModule : SevModule
 	/// </summary>
 	private RoiSelection ReadRoi(ImageData image)
 	{
+		// 扇环优先：原厂 IMVSBinaryModu.dll FUN_18001bed0 —— 圆心/外半径必填，
+		// 内半径缺省 0、起始角缺省 0（归一到 ±180）、张角缺省 360。
+		if (IsConnected("roiAnnulusCenterX") || IsConnected("roiAnnulusOuterRadius"))
+		{
+			RoiSelection annulus = new RoiSelection
+			{
+				IsAnnulus = true,
+				CenterX = ReadInputDouble("roiAnnulusCenterX", 0),
+				CenterY = ReadInputDouble("roiAnnulusCenterY", 0),
+				InnerRadius = ReadInputDouble("roiAnnulusInnerRadius", 0),
+				OuterRadius = ReadInputDouble("roiAnnulusOuterRadius", 0),
+				StartAngleDeg = NormalizeAngle(ReadInputDouble("roiAnnulusStartAngle", 0)),
+				AngleExtentDeg = ReadInputDouble("roiAnnulusAngleExtend", 360)
+			};
+			if (!(annulus.OuterRadius > 0) || annulus.OuterRadius <= annulus.InnerRadius)
+			{
+				throw new InvalidOperationException(
+					$"二值化扇环 ROI 无效：内半径 {annulus.InnerRadius}、外半径 {annulus.OuterRadius}（roiAnnulus* 输入）");
+			}
+			return annulus;
+		}
+
 		if (IsConnected("roicenterx") || IsConnected("roiwidth") || IsConnected("roiheight"))
 		{
 			RoiSelection portRoi = new RoiSelection
@@ -355,6 +373,23 @@ public class ImageBinarizationModule : SevModule
 
 	private void PublishDetectRoi(RoiSelection roi)
 	{
+		if (roi.IsAnnulus)
+		{
+			PublishOutputValue(Outputs["DetectAnnulusCenterX"], new object[] { (float)roi.CenterX });
+			PublishOutputValue(Outputs["DetectAnnulusCenterY"], new object[] { (float)roi.CenterY });
+			PublishOutputValue(Outputs["DetectAnnulusInnerRadius"], new object[] { (float)roi.InnerRadius });
+			PublishOutputValue(Outputs["DetectAnnulusOuterRadius"], new object[] { (float)roi.OuterRadius });
+			PublishOutputValue(Outputs["DetectAnnulusStartAngle"], new object[] { (float)roi.StartAngleDeg });
+			PublishOutputValue(Outputs["DetectAnnulusAngleExtend"], new object[] { (float)roi.AngleExtentDeg });
+			PublishOutputValue(Outputs["MultiDetectAnnulusCenterX"], new object[] { (float)roi.CenterX });
+			PublishOutputValue(Outputs["MultiDetectAnnulusCenterY"], new object[] { (float)roi.CenterY });
+			PublishOutputValue(Outputs["MultiDetectAnnulusInnerRadius"], new object[] { (float)roi.InnerRadius });
+			PublishOutputValue(Outputs["MultiDetectAnnulusOuterRadius"], new object[] { (float)roi.OuterRadius });
+			PublishOutputValue(Outputs["MultiDetectAnnulusStartAngle"], new object[] { (float)roi.StartAngleDeg });
+			PublishOutputValue(Outputs["MultiDetectAnnulusAngleExtend"], new object[] { (float)roi.AngleExtentDeg });
+			return;
+		}
+
 		PublishOutputValue(Outputs["DetectCenterX"], new object[] { roi.CenterX });
 		PublishOutputValue(Outputs["DetectCenterY"], new object[] { roi.CenterY });
 		PublishOutputValue(Outputs["DetectWidth"], new object[] { roi.Width });
@@ -380,6 +415,20 @@ public class ImageBinarizationModule : SevModule
 	private int ReadInt(string key)
 	{
 		return (int)Math.Round(ReadDouble(key));
+	}
+
+	/// <summary>角度归一到 (-180,180]（原厂 IMVSBinaryModu.dll FUN_18001bed0 对起始角的处理）。</summary>
+	private static double NormalizeAngle(double angle)
+	{
+		while (angle > 180.0)
+		{
+			angle -= 360.0;
+		}
+		while (angle < -180.0)
+		{
+			angle += 360.0;
+		}
+		return angle;
 	}
 
 	private double ReadInputDouble(string portName, double missing)

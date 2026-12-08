@@ -33,7 +33,7 @@ internal sealed class BinaryOutput
 	public ImageData Mask;
 }
 
-/// <summary>ROI 选择：宽高为 0 表示整幅图。</summary>
+/// <summary>ROI 选择：宽高为 0 表示整幅图；<see cref="IsAnnulus"/> 为真时按扇环处理。</summary>
 internal struct RoiSelection
 {
 	public double CenterX;
@@ -42,7 +42,18 @@ internal struct RoiSelection
 	public double Height;
 	public double AngleDeg;
 
-	public bool IsFullImage => Width <= 0 || Height <= 0;
+	/// <summary>是否为扇环 ROI（InputROIAnnulus）。</summary>
+	public bool IsAnnulus;
+
+	public double InnerRadius;
+
+	public double OuterRadius;
+
+	public double StartAngleDeg;
+
+	public double AngleExtentDeg;
+
+	public bool IsFullImage => !IsAnnulus && (Width <= 0 || Height <= 0);
 }
 
 /// <summary>
@@ -87,7 +98,8 @@ internal static class ImageBinarizationAlgorithm
 		HObject maskPainted = null;
 		try
 		{
-			roiRegion = roi.IsFullImage ? FullImageRegion(source.Width, source.Height) : RectangleRegion(roi);
+			roiRegion = roi.IsFullImage ? FullImageRegion(source.Width, source.Height)
+				: (roi.IsAnnulus ? AnnulusRegion(roi) : RectangleRegion(roi));
 			HOperatorSet.ReduceDomain(sourceImage, roiRegion, out work);
 			HOperatorSet.GetDomain(work, out domain);
 
@@ -282,6 +294,73 @@ internal static class ImageBinarizationAlgorithm
 		double phi = roi.AngleDeg * Math.PI / 180.0;
 		HOperatorSet.GenRectangle2(out HObject region, roi.CenterY, roi.CenterX, phi, roi.Height / 2.0, roi.Width / 2.0);
 		return region;
+	}
+
+	/// <summary>
+	/// 扇环 ROI 区域。口径来自原厂 IMVSBinaryModu.dll <c>FUN_18001bed0 @0x18001bed0</c>：
+	/// 圆心与内外半径、起始角、张角均为像素/度；起始角归一到 (-180,180]；张角缺省 360，
+	/// 超出 [-360,360] 时按边界截断；内半径缺省 0。HALCON 无 gen_annulus 包装，环 = 外圆 − 内圆。
+	/// </summary>
+	private static HObject AnnulusRegion(RoiSelection roi)
+	{
+		if (!(roi.OuterRadius > 0) || roi.InnerRadius < 0 || roi.OuterRadius <= roi.InnerRadius)
+		{
+			throw new InvalidOperationException(
+				$"扇环检测区域无效：内半径 {roi.InnerRadius}、外半径 {roi.OuterRadius}。");
+		}
+		HOperatorSet.GenCircle(out HObject outer, roi.CenterY, roi.CenterX, roi.OuterRadius);
+		bool fullRing = roi.AngleExtentDeg >= 360.0 || roi.AngleExtentDeg <= 0.0;
+		if (fullRing)
+		{
+			if (roi.InnerRadius <= 0)
+			{
+				return outer;
+			}
+			HOperatorSet.GenCircle(out HObject inner, roi.CenterY, roi.CenterX, roi.InnerRadius);
+			try
+			{
+				HOperatorSet.Difference(outer, inner, out HObject ring);
+				return ring;
+			}
+			finally
+			{
+				inner.Dispose();
+			}
+		}
+
+		HOperatorSet.GenCircleSector(out HObject sector, roi.CenterY, roi.CenterX, roi.OuterRadius,
+			roi.StartAngleDeg * Math.PI / 180.0, roi.AngleExtentDeg * Math.PI / 180.0);
+		try
+		{
+			if (roi.InnerRadius <= 0)
+			{
+				HOperatorSet.Intersection(outer, sector, out HObject result);
+				return result;
+			}
+			HOperatorSet.GenCircle(out HObject inner, roi.CenterY, roi.CenterX, roi.InnerRadius);
+			try
+			{
+				HOperatorSet.Difference(outer, inner, out HObject ring);
+				try
+				{
+					HOperatorSet.Intersection(ring, sector, out HObject result);
+					return result;
+				}
+				finally
+				{
+					ring.Dispose();
+				}
+			}
+			finally
+			{
+				inner.Dispose();
+			}
+		}
+		finally
+		{
+			sector.Dispose();
+			outer.Dispose();
+		}
 	}
 
 	private static ImageData ToImageData(HObject image)

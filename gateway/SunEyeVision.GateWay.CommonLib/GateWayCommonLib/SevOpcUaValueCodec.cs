@@ -177,10 +177,17 @@ public static class SevOpcUaValueCodec
 		}
 		try
 		{
-			if (arrayLength > 1)
+			// arrayLength：>1 定长数组；<0 数组但长度未知（服务器未给 ArrayDimensions），
+			// 此时按输入的元素个数解析，不强制等于某个固定值。
+			if (arrayLength != 1)
 			{
 				string[] parts = text.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries);
-				if (parts.Length != arrayLength)
+				if (parts.Length == 0)
+				{
+					error = "数组输入为空";
+					return false;
+				}
+				if (arrayLength > 1 && parts.Length != arrayLength)
 				{
 					error = $"配置为 {arrayLength} 个元素，实际输入 {parts.Length} 个（用逗号分隔）";
 					return false;

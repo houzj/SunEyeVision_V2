@@ -317,6 +317,7 @@ internal sealed class SevOpcUaTransport : SevGatewayTransport
 			{
 				new ReadValueId { NodeId = nodeId, AttributeId = Attributes.DataType },
 				new ReadValueId { NodeId = nodeId, AttributeId = Attributes.ValueRank },
+				new ReadValueId { NodeId = nodeId, AttributeId = Attributes.ArrayDimensions },
 				new ReadValueId { NodeId = nodeId, AttributeId = Attributes.AccessLevel },
 				new ReadValueId { NodeId = nodeId, AttributeId = Attributes.DisplayName },
 				new ReadValueId { NodeId = nodeId, AttributeId = Attributes.Description }
@@ -331,16 +332,22 @@ internal sealed class SevOpcUaTransport : SevGatewayTransport
 				return -101;
 			}
 			valueType = MapDataTypeToValueType(response.Results[0].Value);
-			if (response.Results[1].Value is int rank && rank >= 1)
+			int valueRank = response.Results[1].Value is int rank ? rank : -1;
+			if (valueRank >= 1)
 			{
-				arrayLength = 1; // 具体元素个数需 ArrayDimensions，缺失时保持 1，由界面填写。
+				// 数组节点：优先用 ArrayDimensions 的元素数；服务器没给维度时用 -1 表示
+				// 「是数组、长度未知」，界面据此显示 Double[] 并按实际输入元素个数写入。
+				uint[] dimensions = response.Results[2].Value as uint[];
+				arrayLength = dimensions != null && dimensions.Length == 1 && dimensions[0] > 0
+					? (int)dimensions[0]
+					: -1;
 			}
-			if (response.Results[2].Value is byte accessLevel)
+			if (response.Results[3].Value is byte accessLevel)
 			{
 				accessLevelText = DescribeAccessLevel(accessLevel);
 			}
-			displayName = ToLocalizedText(response.Results[3].Value);
-			description = ToLocalizedText(response.Results[4].Value);
+			displayName = ToLocalizedText(response.Results[4].Value);
+			description = ToLocalizedText(response.Results[5].Value);
 			return 0;
 		}
 		catch (Exception ex)

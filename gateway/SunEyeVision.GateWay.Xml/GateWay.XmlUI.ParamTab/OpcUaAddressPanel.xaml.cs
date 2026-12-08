@@ -460,7 +460,8 @@ public partial class OpcUaAddressPanel : UserControl
 				name = "Unknown";
 				break;
 		}
-		return arrayLength > 1 ? name + "[]" : name;
+		// arrayLength：>1 已知元素数；<0 表示数组但长度未知，两者都按数组显示。
+		return (arrayLength > 1 || arrayLength < 0) ? name + "[]" : name;
 	}
 
 	/// <summary>AccessLevel 原始枚举翻成界面文案（只读/只写/可读可写/无）。</summary>

@@ -237,7 +237,9 @@ internal sealed class ContourMatchAlgorithm
 												Y = (float)y,
 												// 原厂轮廓点分数的颜色语义：0=绿、1=黄、其它=红（MultiPointShape.cs:374-376）。
 												Score = 0f,
-												Index = outline.Count
+												// 点结构第 4 字段与原厂一致填模型遍历序号（ProcessOutput 中写入 iVar9），
+												// 不是点在本条轮廓内的序号；同一模型的所有点共用一个值。
+												Index = result.ModelListIndex
 											});
 										}
 									}
@@ -708,7 +710,8 @@ internal sealed class ContourMatchAlgorithm
 				Scale = 1.0,
 				Width = extent.Width,
 				Height = extent.Height,
-				ModelIndex = index
+				ModelIndex = index,
+				ModelListIndex = index
 			});
 		}
 		return results;
@@ -769,6 +772,13 @@ internal sealed class ContourMatchResult
 	/// <summary>命中的模型槽位号。</summary>
 	public int ModelIndex = -1;
 
+	/// <summary>
+	/// 命中模型在本次匹配模型列表中的序号（HALCON <c>FindShapeModels</c> 返回的索引，对应 <c>modelIds</c> 下标）。
+	/// 原厂 <c>ContourIndex</c> 与轮廓点第 4 字段填的就是这个遍历序号（IMVSContourMatchModu.dll
+	/// <c>CIMVSContourMatchModu::ProcessOutput @0x180023d00</c>），不是模型槽位号（槽位号用于 <c>MatchModelIndex</c>）。
+	/// </summary>
+	public int ModelListIndex = -1;
+
 	/// <summary>命中的模型名；由调用方按槽位回填。</summary>
 	public string ModelName = string.Empty;
 
@@ -799,7 +809,10 @@ internal sealed class ContourMatchResult
 	public List<ContourOutlinePoint> Outline = new List<ContourOutlinePoint>();
 }
 
-/// <summary>匹配轮廓点（原厂 <c>IMVS_PATMATCH_POINT_INFO</c>：x、y、分数、序号）。</summary>
+/// <summary>
+/// 匹配轮廓点（原厂 <c>IMVS_PATMATCH_POINT_INFO</c>：x、y、分数、序号）。
+/// <see cref="Index"/> 是点所属模型的遍历序号（原厂 <c>ContourIndex</c> 同源），不是点序号。
+/// </summary>
 internal struct ContourOutlinePoint
 {
 	public float X;

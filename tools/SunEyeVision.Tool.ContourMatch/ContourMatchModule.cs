@@ -358,7 +358,14 @@ public class ContourMatchModule : SevModule
 		PublishOutputValue(Outputs["MatchModelIndex"], results.ConvertAll(p => (object)p.ModelIndex).ToArray());
 		PublishOutputValue(Outputs["MatchModelName"], results.ConvertAll(p => (object)p.ModelName).ToArray());
 		PublishOutputValue(Outputs["MatchScore"], results.ConvertAll(p => (object)(float)p.Score).ToArray());
-		PublishMatchOutline(results);
+		// SkewX 不发布：原厂逐匹配项透传算法结果结构偏移 0x30 的倾斜角
+		// （IMVSContourMatchModu.dll CIMVSContourMatchModu::ProcessOutput @0x180023d00：
+		//  FUN_180020fb0(..., puVar17[0xc], "SkewX", i)），
+		// 当前算法用 HALCON FindShapeModels，只返回 row/column/angle/score/modelIndex，无仿射倾斜量
+		// （MatchScaleX/Y 同样恒为 1）。按「不静默给错值」保留端口缺口，待算法具备仿射匹配后再接入。
+		// 原厂 ProcessOutput 对轮廓输出有两道门控（SetParam 分别写 this+0x15dd4 / this+0x15dd5）：
+		// OutLineEnable 默认 True 控制 MatchOutline，OutLinePointEnable 默认 False 控制 ContourPoints/ContourIndex。
+		PublishMatchOutline(results, ParseBool("OutLineEnable", true), ParseBool("OutLinePointEnable", false));
 		if (results.Count > 0)
 		{
 			LogHelper.Debug(
@@ -369,18 +376,31 @@ public class ContourMatchModule : SevModule
 	}
 
 	/// <summary>
-	/// 发布匹配轮廓点：原厂结果为 <c>MatchOutline</c>（pointset，元素为
-	/// <c>IMVS_PATMATCH_POINT_INFO</c>：x、y、分数、序号）+ <c>MatchOutlineNum</c>（点数）。
-	/// 点集是逐条结果轮廓的拼接（原厂单点集承载全部命中轮廓）。
+	/// 发布匹配轮廓结果：<c>MatchOutline</c>（pointset：x、y、分数、模型遍历序号）+ <c>MatchOutlineNum</c>（点数）
+	/// + <c>ContourPointsX/Y</c>（按模型顺序拼接的点坐标数组）+ <c>ContourIndex</c>（每个点所属模型遍历序号）。
+	///
+	/// 口径取自原厂 IMVSContourMatchModu.dll <c>CIMVSContourMatchModu::ProcessOutput @0x180023d00</c>：
+	/// - <c>MatchOutlineNum</c> 每轮都发布（轮廓关闭时为 0，对应原厂 local_36c 保持 0）；
+	/// - <c>MatchOutline</c> 只在 <c>OutLineEnable</c>（SetParam 写 this+0x15dd4）为真时发布；
+	/// - <c>ContourPointsX/Y</c> 与 <c>ContourIndex</c> 需 <c>OutLineEnable</c> 与 <c>OutLinePointEnable</c>
+	///   （this+0x15dd5）同时为真——原厂在 OutLineEnable 为假时直接跳过整段，单开点开关也不会发布；
+	/// - 三个数组长度都等于点数，元素顺序与点集相同，索引值取模型遍历序号（非点序号、非槽位号）。
 	/// </summary>
-	private void PublishMatchOutline(List<ContourMatchResult> results)
+	private void PublishMatchOutline(List<ContourMatchResult> results, bool outlineEnabled, bool outlinePointsEnabled)
 	{
 		List<ContourOutlinePoint> points = new List<ContourOutlinePoint>();
-		foreach (ContourMatchResult result in results)
+		if (outlineEnabled)
 		{
-			points.AddRange(result.Outline);
+			foreach (ContourMatchResult result in results)
+			{
+				points.AddRange(result.Outline);
+			}
 		}
 		PublishOutputValue(Outputs["MatchOutlineNum"], new object[] { points.Count });
+		if (!outlineEnabled)
+		{
+			return;
+		}
 		if (points.Count == 0)
 		{
 			PublishOutputValue(Outputs["MatchOutline"], Array.Empty<object>());
@@ -409,6 +429,28 @@ public class ContourMatchModule : SevModule
 		chunk.SetSharedMemoryReference(null, _outlineBuffer, bytes.Length);
 		chunk.IsMemory = false;
 		PublishOutputValue(Outputs["MatchOutline"], new object[] { chunk });
+
+		if (!outlinePointsEnabled)
+		{
+			return;
+		}
+		SevIO contourPoints = Outputs["ContourPoints"];
+		if (contourPoints == null)
+		{
+			throw new InvalidOperationException("轮廓匹配缺少输出端口 ContourPoints");
+		}
+		object[] xs = new object[points.Count];
+		object[] ys = new object[points.Count];
+		object[] indexes = new object[points.Count];
+		for (int i = 0; i < points.Count; i++)
+		{
+			xs[i] = points[i].X;
+			ys[i] = points[i].Y;
+			indexes[i] = points[i].Index;
+		}
+		PublishOutputValue(contourPoints.Children["ContourPointsX"], xs);
+		PublishOutputValue(contourPoints.Children["ContourPointsY"], ys);
+		PublishOutputValue(Outputs["ContourIndex"], indexes);
 	}
 
 	/// <summary>

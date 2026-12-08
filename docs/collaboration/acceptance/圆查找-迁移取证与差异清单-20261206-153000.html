@@ -204,5 +204,23 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <tr><td>与检测域的结合</td><td>模块内未见「掩膜 ∩ 检测区域」的合并代码（读取函数只回传缓冲与尺寸，之后交算法侧）</td><td><b>未确证</b>：掩膜是与 ROI/屏蔽区求交、还是覆盖 ROI，需看 <code>ProcessAlg</code> 或算法内核，暂不实现</td></tr>
 </table>
 <p><b>处置</b>：本轮不实现，避免按"求交"猜测造成与原件不一致；台账保留该缺口。若后续确证为求交，可用 HALCON <code>threshold(mask, &gt;0)</code> ∩ <code>BuildDetectRegion</code> 实现，与现有检测域管线天然契合。</p>
-</body>
+<h2>18 轮廓匹配轮廓点与倾斜角输出（2026-12-09 原生反编译）</h2>
+<p>问题：<code>ContourPoints</code>（X/Y）、<code>ContourIndex</code>、<code>SkewX</code> 已在声明包中，但代码未发布。</p>
+<p><b>入口更正</b>：此前台账记录的 <code>FUN_180016d60</code> 是基类输出处理；本模块 <code>CIMVSContourMatchModu::ProcessOutput</code> 实际入口为 <code>0x180023d00</code>（函数体 <code>0x180023d00-0x18002433a</code>、<code>0x180024359-0x180024b46</code>）。三个字符串的唯一引用均落在该函数内：<code>"SkewX"</code> <code>0x180034264</code> → <code>0x1800242cf</code>；<code>"ContourPointsX"</code> <code>0x180034318</code> → <code>0x1800248b3</code>；<code>"ContourIndex"</code> <code>0x180034338</code> → <code>0x180024907</code>。二进制 sha256 <code>56156a8707fa92ce758485772beb18a5289cb97599533d86897a9391817fcf64</code>。</p>
+<table>
+<tr><th>输出</th><th>原厂填充逻辑（ProcessOutput）</th><th>结论</th></tr>
+<tr><td><code>SkewX</code></td><td><code>FUN_180020fb0(..., puVar17[0xc], "SkewX", i)</code>：逐匹配项透传算法结果结构第 0xc 个 dword（偏移 0x30）的 float</td><td>属算法结果透传；本侧 HALCON <code>FindShapeModels</code> 只返回 row/column/angle/score/modelIndex，无仿射倾斜量，<b>无数据源</b></td></tr>
+<tr><td><code>MatchOutline</code></td><td><code>VM_M_SetPointset(..., "MatchOutline", 0, pPointInfo)</code>：点结构 16 B = x、y、状态值、模型序号；仅 <code>this+0x15dd4</code> 为真时发布，点数为 0 时发空点集</td><td>已发布，补开关门控</td></tr>
+<tr><td><code>MatchOutlineNum</code></td><td><code>FUN_180021020(..., &amp;local_36c, "MatchOutlineNum", 1)</code>：每轮都发布；<code>OutLineEnable</code> 关闭时 <code>local_36c</code> 保持 0</td><td>已发布，口径一致</td></tr>
+<tr><td><code>ContourPointsX/Y</code></td><td><code>FUN_180021010(..., 点X向量, "ContourPointsX", local_36c)</code> 与 <code>"ContourPointsY"</code>：长度为全部模型的轮廓点总数，按模型顺序拼接</td><td>本轮实现</td></tr>
+<tr><td><code>ContourIndex</code></td><td><code>FUN_180021020(..., 索引向量, "ContourIndex", local_36c)</code>：每点填 <b>模型遍历序号</b> <code>iVar9</code>（与 <code>MatchModelIndex</code> 的槽位号 <code>puVar17[0x53]</code> 不是同一个量）</td><td>本轮实现，点结构第 4 字段同源</td></tr>
+</table>
+<p><b>开关映射</b>（<code>CIMVSContourMatchModu::SetParam</code>，字符串比较 "False"）：<code>OutLineEnable</code> → <code>this[0x15dd4]</code>，<code>OutLinePointEnable</code> → <code>this[0x15dd5]</code>；<code>IMVSContourMatchModuAlgorithm.xml</code> 默认值分别为 <code>True</code> / <code>False</code>。ProcessOutput 的前置门控是 <code>OutLineEnable</code>：它为假时整段轮廓计算被跳过，单独打开 <code>OutLinePointEnable</code> 也不会发布点数组，<code>MatchOutlineNum</code> 发 0。</p>
+<table>
+<tr><th>项</th><th>本方落点</th><th>验证</th></tr>
+<tr><td>轮廓开关与点数组</td><td><code>tools/SunEyeVision.Tool.ContourMatch/ContourMatchModule.cs</code> <code>PublishMatchOutline(results, outlineEnabled, outlinePointsEnabled)</code>；参数读 <code>OutLineEnable</code> / <code>OutLinePointEnable</code></td><td>默认参数下与原厂一致：<code>MatchOutline</code> 发布、三数组不发布</td></tr>
+<tr><td>模型遍历序号</td><td><code>ContourMatchAlgorithm.cs</code> 新增 <code>ContourMatchResult.ModelListIndex</code>（HALCON 返回索引），点结构 <code>Index</code> 改用它</td><td>多模板命中的 <code>ContourIndex</code> 与点集第 4 字段一致</td></tr>
+<tr><td><code>SkewX</code></td><td>保留缺口、不发布伪造值；代码注释登记证据与阻塞原因</td><td>审计仍计缺口（不掩盖）</td></tr>
+</table>
+<p><b>验证</b>：<code>dotnet build tools/SunEyeVision.Tool.ContourMatch/SunEyeVision.Tool.ContourMatch.csproj -c Release --no-restore</code> 0 错误；重跑 <code>build_result_baseline.py</code> + <code>build_tool_audit.py</code> 后 ContourMatch 缺口由 4 降为 2（<code>InputMask</code>、<code>SkewX</code>）。</p></body>
 </html>

@@ -131,8 +131,11 @@ public class CodeTextEditor : TextEditor
 				codeCompletionResult = Completion.GetCompletions(completionDocument, offset, controlSpace);
 				CurrentClassName = Completion.CurrentClassName;
 			}
-			catch (Exception)
+			catch (Exception ex)
 			{
+				// 补全取数失败必须留痕：原先静默吞掉，界面表现只是「没有智能感知」，
+				// 无从判断是引擎解析失败还是根本没接线。异常仍不向上抛（编辑不应被补全打断）。
+				SunEyeVision.Log.LogHelper.Error($"[智能感知] 取补全数据失败：{ex}");
 			}
 			if (codeCompletionResult == null)
 			{

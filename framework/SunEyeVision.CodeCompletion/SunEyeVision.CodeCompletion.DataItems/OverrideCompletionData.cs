@@ -39,7 +39,7 @@ internal class OverrideCompletionData : EntityCompletionData
 		CompletionText = val.ConvertSymbol((ISymbol)(object)m);
 	}
 
-	public override void Complete(TextArea textArea, ICSharpCode.AvalonEdit.Document.ISegment completionSegment, EventArgs insertionRequestEventArgs)
+	public override void Complete(TextArea textArea, ICSharpCode.NRefactory.Editor.ISegment completionSegment, EventArgs insertionRequestEventArgs)
 	{
 		//IL_002b: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0035: Expected Obj, but got Unknown

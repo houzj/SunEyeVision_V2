@@ -23,8 +23,35 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
-    <PackageReference Include="ICSharpCode.NRefactory" Version="5.5.1" />
+    <!-- 编辑器与补全引擎取原厂 3rdLib 配套版本（与 SunEyeVision.CodeCompletion 同一批文件，
+         SHA256 与来源见该 csproj）；XAML 临时编译项目不读项目引用传递，必须在此显式引用。 -->
+    <Reference Include="ICSharpCode.AvalonEdit">
+      <HintPath>..\..\libs\icsharpcode\ICSharpCode.AvalonEdit.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ICSharpCode.NRefactory">
+      <HintPath>..\..\libs\icsharpcode\ICSharpCode.NRefactory.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ICSharpCode.NRefactory.CSharp">
+      <HintPath>..\..\libs\icsharpcode\ICSharpCode.NRefactory.CSharp.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ICSharpCode.NRefactory.Cecil">
+      <HintPath>..\..\libs\icsharpcode\ICSharpCode.NRefactory.Cecil.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ICSharpCode.NRefactory.Xml">
+      <HintPath>..\..\libs\icsharpcode\ICSharpCode.NRefactory.Xml.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Mono.Cecil">
+      <HintPath>..\..\libs\icsharpcode\Mono.Cecil.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
 

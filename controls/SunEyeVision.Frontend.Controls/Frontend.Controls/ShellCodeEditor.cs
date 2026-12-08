@@ -230,7 +230,7 @@ public class ShellCodeEditor : CodeTextEditor
 			return;
 		}
 		position = caret.Position;
-		ICSharpCode.AvalonEdit.Document.TextLocation location = position.Location;
+		ICSharpCode.NRefactory.TextLocation location = position.Location;
 		if (location.IsEmpty)
 		{
 			return;
@@ -241,7 +241,7 @@ public class ShellCodeEditor : CodeTextEditor
 			return;
 		}
 		DocumentLine lineByNumber = ((TextEditor)this).TextArea.TextView.Document.GetLineByNumber(caret.Line);
-		string text = ((TextEditor)this).TextArea.TextView.Document.GetText((ICSharpCode.AvalonEdit.Document.ISegment)(object)lineByNumber);
+		string text = ((TextEditor)this).TextArea.TextView.Document.GetText((ICSharpCode.NRefactory.Editor.ISegment)(object)lineByNumber);
 		if (string.IsNullOrEmpty(text))
 		{
 			return;
@@ -282,11 +282,11 @@ public class ShellCodeEditor : CodeTextEditor
 		if (IsBranchSet)
 		{
 			DocumentLine lineByNumber = ((TextEditor)this).TextArea.TextView.Document.GetLineByNumber(((TextEditor)this).TextArea.Caret.Line);
-			string text = ((TextEditor)this).TextArea.TextView.Document.GetText((ICSharpCode.AvalonEdit.Document.ISegment)(object)lineByNumber);
+			string text = ((TextEditor)this).TextArea.TextView.Document.GetText((ICSharpCode.NRefactory.Editor.ISegment)(object)lineByNumber);
 			string arg = text.Substring(0, ReplaceLeft);
 			string text2 = text.Substring(ReplaceRight - 1, text.Length - ReplaceRight + 1);
 			string text3 = $"{arg}\"{param}\"{text2}";
-			((TextEditor)this).TextArea.Document.Replace((ICSharpCode.AvalonEdit.Document.ISegment)(object)lineByNumber, text3);
+			((TextEditor)this).TextArea.Document.Replace((ICSharpCode.NRefactory.Editor.ISegment)(object)lineByNumber, text3);
 			Caret caret = ((TextEditor)this).TextArea.Caret;
 			caret.Offset -= text2.Length;
 		}

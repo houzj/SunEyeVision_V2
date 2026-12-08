@@ -84,12 +84,12 @@
       <Grid Row="1" Margin="0,0,0,0" ColumnSpan="2">
         <Border Style="{StaticResource borderStyleInText}" Visibility="{Binding IsCsharp, Converter={StaticResource bool2VisibilityConverter}}">
           <ScrollViewer Name="scrollViewer" Grid.Row="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="0,0,15,15" Style="{StaticResource RecScrollViewer}" Tag="1" PreviewMouseWheel="ScrollViewer_PreviewMouseWheel">
-            <controls:ShellCodeEditor x:Name="tbContent" TextChanged="tbContent_TextChanged" Control.FontFamily="Consolas" Control.FontSize="10pt" avalonedit:TextEditor.ShowLineNumbers="True" avalonedit:TextEditor.IsReadOnly="False" xmlns:avalonedit="clr-namespace:ICSharpCode.AvalonEdit;assembly=ICSharpCode.AvalonEdit" avalonedit:TextEditor.VerticalScrollBarVisibility="Hidden" avalonedit:TextEditor.HorizontalScrollBarVisibility="Hidden" avalonedit:TextEditor.SyntaxHighlighting="C#" />
+            <controls:ShellCodeEditor x:Name="tbContent" TextChanged="tbContent_TextChanged" FontFamily="Consolas" FontSize="10pt" ShowLineNumbers="True" IsReadOnly="False" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Hidden" SyntaxHighlighting="C#" xmlns:avalonedit="clr-namespace:ICSharpCode.AvalonEdit;assembly=ICSharpCode.AvalonEdit" />
           </ScrollViewer>
         </Border>
         <Border Style="{StaticResource borderStyleInText}" Visibility="{Binding IsPython, Converter={StaticResource bool2VisibilityConverter}}">
           <ScrollViewer Name="pscrollViewer" Grid.Row="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="0,0,15,15" Style="{StaticResource RecScrollViewer}" Tag="1" PreviewMouseWheel="pscrollViewer_PreviewMouseWheel">
-            <avalonedit:TextEditor x:Name="tbPyContent" FontFamily="Consolas" FontSize="10pt" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Hidden" ShowLineNumbers="True" TextChanged="tbPyContent_TextChanged" xmlns:avalonedit="clr-namespace:ICSharpCode.AvalonEdit;assembly=ICSharpCode.AvalonEdit" />
+            <controls:ShellCodeEditor x:Name="tbPyContent" FontFamily="Consolas" FontSize="10pt" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Hidden" ShowLineNumbers="True" TextChanged="tbPyContent_TextChanged" />
           </ScrollViewer>
         </Border>
       </Grid>

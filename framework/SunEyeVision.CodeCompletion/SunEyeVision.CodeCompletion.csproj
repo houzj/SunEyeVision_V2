@@ -4,9 +4,19 @@
       来源 docs/07-工具逆向/decompiled/Managed/VM.CodeCompletion.Project
       原程序集 VM.CodeCompletion
       源命名空间 VM.CodeCompletion[.DataItems] → SunEyeVision.CodeCompletion[.DataItems]
-    平台适配：
-      ICSharpCode.AvalonEdit → NuGet AvalonEdit；ICSharpCode.NRefactory.* → NuGet ICSharpCode.NRefactory 5.5.1
-      （原厂 3rdLib 为 5.5.0 二进制，NuGet 5.5.1 的 ICompletionData 接口需按源码适配）。
+    平台适配（编辑器与补全引擎必须成对，不能混版本）：
+      AvalonEdit 6.x 的 TextDocument 不再实现 ICSharpCode.NRefactory.Editor.IDocument，
+      补全取数处强转会抛 InvalidCastException（2026-12-08 实测日志），而补全引擎整条链
+      都按该接口取文本，无法只换单边。故编辑器与 NRefactory 一并取原厂 3rdLib 配套版本：
+        ICSharpCode.AvalonEdit.dll   5.0.3.0（TextDocument 实现 NRefactory IDocument，实测可强转）
+        ICSharpCode.NRefactory*.dll  5.5.0
+        Mono.Cecil.dll               0.9.5.0
+      来源 C:\Program Files\VisionMaster4.4.0\Applications\3rdLib\{ICSharpCode,System}
+      落地 libs/icsharpcode/（SHA256 前16位：AvalonEdit 7D3766163F900EF0、NRefactory D15ED6DDDCE2250D、
+        NRefactory.CSharp AD514750BD9D1FE7、NRefactory.Cecil 8BDB7D42499F88A4、NRefactory.Xml FFD7B0665B7D2783、
+        Mono.Cecil 0FDF957002895453）。
+      2026-12-08 探针实测：这批 .NET Framework 程序集可在 .NET 10 加载，Cecil 0.9.5 能解析本产品 .NET 10 程序集
+      （SunEyeVision.GlobalScript 读出 58 个类型）。
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -21,8 +31,35 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
-    <PackageReference Include="ICSharpCode.NRefactory" Version="5.5.1" />
+    <Reference Include="ICSharpCode.AvalonEdit">
+      <HintPath>..\..\libs\icsharpcode\ICSharpCode.AvalonEdit.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ICSharpCode.NRefactory">
+      <HintPath>..\..\libs\icsharpcode\ICSharpCode.NRefactory.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ICSharpCode.NRefactory.CSharp">
+      <HintPath>..\..\libs\icsharpcode\ICSharpCode.NRefactory.CSharp.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ICSharpCode.NRefactory.Cecil">
+      <HintPath>..\..\libs\icsharpcode\ICSharpCode.NRefactory.Cecil.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ICSharpCode.NRefactory.Xml">
+      <HintPath>..\..\libs\icsharpcode\ICSharpCode.NRefactory.Xml.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Mono.Cecil">
+      <HintPath>..\..\libs\icsharpcode\Mono.Cecil.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 补全引擎取数失败要留痕（原实现 catch 后静默丢异常）。 -->
+    <ProjectReference Include="../SunEyeVision.Log/SunEyeVision.Log.csproj" />
   </ItemGroup>
 
   <ItemGroup>

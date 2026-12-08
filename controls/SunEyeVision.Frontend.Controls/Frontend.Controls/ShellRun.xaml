@@ -8,6 +8,6 @@
     </ResourceDictionary>
   </FrameworkElement.Resources>
   <Grid>
-    <local:ShellCodeEditor x:Name="textEditorControl" TextChanged="textEditorControl_TextChanged" Control.FontFamily="Consolas" Control.FontSize="10pt" avalonedit:TextEditor.ShowLineNumbers="True" avalonedit:TextEditor.IsReadOnly="False" xmlns:avalonedit="clr-namespace:ICSharpCode.AvalonEdit;assembly=ICSharpCode.AvalonEdit" avalonedit:TextEditor.VerticalScrollBarVisibility="Auto" avalonedit:TextEditor.HorizontalScrollBarVisibility="Auto" avalonedit:TextEditor.SyntaxHighlighting="C#" />
+    <local:ShellCodeEditor x:Name="textEditorControl" TextChanged="textEditorControl_TextChanged" FontFamily="Consolas" FontSize="10pt" ShowLineNumbers="True" IsReadOnly="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" SyntaxHighlighting="C#" xmlns:avalonedit="clr-namespace:ICSharpCode.AvalonEdit;assembly=ICSharpCode.AvalonEdit" />
   </Grid>
 </UserControl>

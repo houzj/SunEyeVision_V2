@@ -86,7 +86,7 @@ public class CompletionData : ICSharpCode.AvalonEdit.CodeCompletion.ICompletionD
 		overloadedData.Add(data);
 	}
 
-	public virtual void Complete(TextArea textArea, ICSharpCode.AvalonEdit.Document.ISegment completionSegment, EventArgs insertionRequestEventArgs)
+	public virtual void Complete(TextArea textArea, ICSharpCode.NRefactory.Editor.ISegment completionSegment, EventArgs insertionRequestEventArgs)
 	{
 		textArea.Document.Replace(completionSegment, CompletionText);
 	}

@@ -1,5 +1,5 @@
-using TextLocation = ICSharpCode.AvalonEdit.Document.TextLocation;
-using ISegment = ICSharpCode.AvalonEdit.Document.ISegment;
+using TextLocation = ICSharpCode.NRefactory.TextLocation;
+using ISegment = ICSharpCode.NRefactory.Editor.ISegment;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;

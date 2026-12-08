@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <IsFullScreen>True</IsFullScreen>
+  <Tabs>
+    <Tab Name="通信配置">
+      <Categorys>
+        <CategoryNoHead Name="Tab_Com Param">
+          <CustomVisible>False</CustomVisible>
+          <Items>
+            <!--
+            OPC UA 客户端设备参数页（新增能力）。控件只用本仓已迁移的参数控件类型：
+            String / Integer / Boolean / Enumeration；每个控件给唯一数字 AlgorithmIndex，
+            缺索引的参数不会下发（AlgorithmTabRoot 只收数字索引项）。
+            -->
+            <String Name="EndpointUrl">
+              <MaxLen>256</MaxLen>
+              <Description>RunParam_EndpointUrl</Description>
+              <DisplayName>RunParam_EndpointUrl</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>opc.tcp://127.0.0.1:4840</CurValue>
+              <DefaultValue>opc.tcp://127.0.0.1:4840</DefaultValue>
+            </String>
+
+            <Enumeration Name="SecurityPolicy">
+              <Description>RunParam_SecurityPolicy</Description>
+              <DisplayName>RunParam_SecurityPolicy</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>1</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <SupportChangeEnable>True</SupportChangeEnable>
+              <EnumEntrys>
+                <EnumEntry Name="PolicyNone">
+                  <Description>None</Description>
+                  <DisplayName>None</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Basic256Sha256">
+                  <Description>Basic256Sha256</Description>
+                  <DisplayName>Basic256Sha256</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="Aes128Sha256RsaOaep">
+                  <Description>Aes128_Sha256_RsaOaep</Description>
+                  <DisplayName>Aes128_Sha256_RsaOaep</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+                <EnumEntry Name="Aes256Sha256RsaPss">
+                  <Description>Aes256_Sha256_RsaPss</Description>
+                  <DisplayName>Aes256_Sha256_RsaPss</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x4</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+
+            <Enumeration Name="SecurityMode">
+              <Description>RunParam_SecurityMode</Description>
+              <DisplayName>RunParam_SecurityMode</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>2</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <SupportChangeEnable>True</SupportChangeEnable>
+              <EnumEntrys>
+                <EnumEntry Name="ModeNone">
+                  <Description>None</Description>
+                  <DisplayName>None</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Sign">
+                  <Description>Sign</Description>
+                  <DisplayName>Sign</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="SignAndEncrypt">
+                  <Description>SignAndEncrypt</Description>
+                  <DisplayName>SignAndEncrypt</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+
+            <Enumeration Name="UserIdentity">
+              <Description>RunParam_UserIdentity</Description>
+              <DisplayName>RunParam_UserIdentity</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>3</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <SupportChangeEnable>True</SupportChangeEnable>
+              <EnumEntrys>
+                <EnumEntry Name="Anonymous">
+                  <Description>RunParam_Anonymous</Description>
+                  <DisplayName>RunParam_Anonymous</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="UserName">
+                  <Description>RunParam_UserName</Description>
+                  <DisplayName>RunParam_UserName</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+
+            <String Name="UserName">
+              <MaxLen>128</MaxLen>
+              <Description>RunParam_UserName</Description>
+              <DisplayName>RunParam_UserName</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>4</AlgorithmIndex>
+              <CurValue></CurValue>
+              <DefaultValue></DefaultValue>
+            </String>
+
+            <String Name="Password">
+              <MaxLen>128</MaxLen>
+              <Description>RunParam_Password</Description>
+              <DisplayName>RunParam_Password</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>5</AlgorithmIndex>
+              <CurValue></CurValue>
+              <DefaultValue></DefaultValue>
+            </String>
+
+            <Integer Name="SessionTimeout">
+              <MinValue>1000</MinValue>
+              <MaxValue>3600000</MaxValue>
+              <IncValue>1000</IncValue>
+              <AlgorithmIndex>6</AlgorithmIndex>
+              <CurValue>60000</CurValue>
+              <DefaultValue>60000</DefaultValue>
+              <Description>RunParam_SessionTimeout</Description>
+              <DisplayName>RunParam_SessionTimeout</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <SupportChangeEnable>True</SupportChangeEnable>
+            </Integer>
+
+            <Integer Name="RequestTimeout">
+              <MinValue>200</MinValue>
+              <MaxValue>60000</MaxValue>
+              <IncValue>100</IncValue>
+              <AlgorithmIndex>7</AlgorithmIndex>
+              <CurValue>5000</CurValue>
+              <DefaultValue>5000</DefaultValue>
+              <Description>RunParam_RequestTimeout</Description>
+              <DisplayName>RunParam_RequestTimeout</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <SupportChangeEnable>True</SupportChangeEnable>
+            </Integer>
+
+            <String Name="ApplicationName">
+              <MaxLen>64</MaxLen>
+              <Description>RunParam_ApplicationName</Description>
+              <DisplayName>RunParam_ApplicationName</DisplayName>
+              <Visibility>Expert</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>8</AlgorithmIndex>
+              <CurValue>SunEyeVisionOpcUaClient</CurValue>
+              <DefaultValue>SunEyeVisionOpcUaClient</DefaultValue>
+            </String>
+
+            <Boolean Name="AutoAcceptUntrustedCertificate">
+              <AlgorithmIndex>9</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>RunParam_AutoAcceptUntrustedCertificate</Description>
+              <DisplayName>RunParam_AutoAcceptUntrustedCertificate</DisplayName>
+              <Visibility>Expert</Visibility>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+
+            <Integer Name="PollTime">
+              <MinValue>0</MinValue>
+              <MaxValue>65535</MaxValue>
+              <IncValue>100</IncValue>
+              <AlgorithmIndex>10</AlgorithmIndex>
+              <CurValue>1000</CurValue>
+              <DefaultValue>1000</DefaultValue>
+              <Description>RunParam_PollTime</Description>
+              <DisplayName>RunParam_PollTime</DisplayName>
+              <Visibility>Expert</Visibility>
+              <AccessMode>RW</AccessMode>
+            </Integer>
+
+            <Boolean Name="ReConnectState">
+              <AlgorithmIndex>11</AlgorithmIndex>
+              <CurValue>True</CurValue>
+              <DefaultValue>True</DefaultValue>
+              <Description>RunParam_AutoReconnect</Description>
+              <DisplayName>RunParam_AutoReconnect</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+
+            <Boolean Name="ConnectState">
+              <AlgorithmIndex>12</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>RunParam_ConnectState</Description>
+              <DisplayName>RunParam_ConnectState</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+          </Items>
+        </CategoryNoHead>
+      </Categorys>
+    </Tab>
+  </Tabs>
+</AlgorithmTabRoot>

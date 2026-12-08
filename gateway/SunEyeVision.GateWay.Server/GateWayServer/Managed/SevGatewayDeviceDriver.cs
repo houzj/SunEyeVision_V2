@@ -33,6 +33,8 @@ internal abstract class SevGatewayDeviceDriver
 
 	private static readonly SevGatewayDeviceDriver LightIoDriver = new SevLightIoDeviceDriver();
 
+	private static readonly SevGatewayDeviceDriver OpcUaDriver = new SevOpcUaDeviceDriver();
+
 	/// <summary>
 	/// 灯控 / IO 设备名（厂家私有协议）。帧定义是否具备由 <see cref="SevLightIoDeviceDriver"/> 自行判定，
 	/// 缺帧字段时显式拒绝，不在此处拦截。
@@ -95,6 +97,9 @@ internal abstract class SevGatewayDeviceDriver
 			case "KeyenceModule":
 			case "InovanceH2UModule":
 				return KeyenceDriver;
+
+			case "OpcUaModule":
+				return OpcUaDriver;
 
 			default:
 				return LightIoDeviceNames.Contains(name) ? LightIoDriver : PipeDriver;

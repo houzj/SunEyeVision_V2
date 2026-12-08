@@ -19,5 +19,14 @@
     <ProjectReference Include="../SunEyeVision.GateWay.CommonLib/SunEyeVision.GateWay.CommonLib.csproj" />
     <!-- 串口传输（原件 MvSerial.dll 的托管替代）：System.IO.Ports 提供 SerialPort。 -->
     <PackageReference Include="System.IO.Ports" Version="9.0.0" />
+    <!--
+    OPC UA 客户端（新增能力，原厂通信网关不支持该协议，非逆向对标项）。
+    版本选择：1.5.378.176（官方 dotnet 栈，含 net10.0 目标；2.0.x 的 Session.CreateAsync 需要
+    12 个工厂参数、订阅模型需自定义 ISubscriptionNotificationHandler，托管侧无现成实现，
+    故采用 API 稳定的 1.5 系列）。版本与选型依据见
+    docs/01-方案设计/2026/12/08/OPCUA客户端接入方案-20261208-132234.html。
+    -->
+    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Client" Version="1.5.378.176" />
+    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Configuration" Version="1.5.378.176" />
   </ItemGroup>
 </Project>

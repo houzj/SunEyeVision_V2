@@ -1607,7 +1607,35 @@ internal sealed class SevGatewayRuntime
 	private static bool IsTransportModule(string name)
 	{
 		return name == "TcpClientModule" || name == "TcpServerModule" || name == "UdpModule" || name == "SerialModule"
+			|| name == "OpcUaModule"
 			|| ProtocolDeviceNames.Contains(name);
+	}
+
+	/// <summary>
+	/// OPC UA 会话传输：参数来自 <c>OpcUaModuleParam.xml</c> / <c>OpcUaModuleAlgorithmTab.xml</c>。
+	/// 与其它协议设备不同，OPC UA 不用 Communicationmode/TargetIP，直接按 EndpointUrl 建会话。
+	/// </summary>
+	private static SevGatewayTransport CreateOpcUaTransport(SevGatewayModuleEntry entry, string operation)
+	{
+		string endpointUrl = RequireParam(entry, "EndpointUrl", operation);
+		bool useUserName = RequireIntParam(entry, "UserIdentity", operation, 1) == 2;
+		TryGetParam(entry, -1, "UserName", out string userName);
+		TryGetParam(entry, -1, "Password", out string password);
+		TryGetParam(entry, -1, "ApplicationName", out string applicationName);
+		bool autoAccept = TryGetParam(entry, -1, "AutoAcceptUntrustedCertificate", out string acceptText)
+			&& bool.TryParse(acceptText, out bool acceptValue)
+			&& acceptValue;
+		return new SevOpcUaTransport(
+			endpointUrl,
+			RequireIntParam(entry, "SecurityPolicy", operation, 1),
+			RequireIntParam(entry, "SecurityMode", operation, 1),
+			useUserName,
+			userName,
+			password,
+			RequireIntParam(entry, "SessionTimeout", operation, 60000),
+			RequireIntParam(entry, "RequestTimeout", operation, 5000),
+			applicationName,
+			autoAccept);
 	}
 
 	/// <summary>
@@ -1889,6 +1917,8 @@ internal sealed class SevGatewayRuntime
 				RequireParam(entry, "TargetIP", operation),
 				RequireIntParam(entry, "TargetPort", operation)),
 			"SerialModule" => CreateSerialTransport(entry, operation),
+			// OPC UA 是应用层协议，不需要 Communicationmode/TargetIP；单独建会话传输（新增能力）。
+			"OpcUaModule" => CreateOpcUaTransport(entry, operation),
 			_ => ProtocolDeviceNames.Contains(entry.Name)
 				? CreateProtocolDeviceTransport(entry, operation)
 				: throw new NotSupportedException(

@@ -10751,4 +10751,23 @@ Steps:
   <sys:String x:Key="RunParam_LightStateTrigger">Tirgger</sys:String>
   <sys:String x:Key="Lang_ComDeviceList">Communication Device</sys:String>
   <sys:String x:Key="VC2000">VC2000/VC2100</sys:String>
+  <sys:String x:Key="RunParam_EndpointUrl">Endpoint URL</sys:String>
+  <sys:String x:Key="RunParam_SecurityPolicy">Security Policy</sys:String>
+  <sys:String x:Key="RunParam_SecurityMode">Security Mode</sys:String>
+  <sys:String x:Key="RunParam_UserIdentity">Identity Type</sys:String>
+  <sys:String x:Key="RunParam_Anonymous">Anonymous</sys:String>
+  <sys:String x:Key="RunParam_UserName">User Name</sys:String>
+  <sys:String x:Key="RunParam_Password">Password</sys:String>
+  <sys:String x:Key="RunParam_SessionTimeout">Session Timeout</sys:String>
+  <sys:String x:Key="RunParam_RequestTimeout">Request Timeout</sys:String>
+  <sys:String x:Key="RunParam_ApplicationName">Application Name</sys:String>
+  <sys:String x:Key="RunParam_AutoAcceptUntrustedCertificate">Accept Untrusted Certificate</sys:String>
+  <sys:String x:Key="RunParam_PollTime">Poll Time</sys:String>
+  <sys:String x:Key="RunParam_ConnectState">Connection State</sys:String>
+  <sys:String x:Key="RunParam_NodeId">Node Id</sys:String>
+  <sys:String x:Key="RunParam_ValueType">Data Type</sys:String>
+  <sys:String x:Key="RunParam_ArrayLength">Array Length</sys:String>
+  <sys:String x:Key="RunParam_SoftElementNum">Buffer Element Count</sys:String>
+  <sys:String x:Key="RunParam_PollEnable">Poll Enable</sys:String>
+  <sys:String x:Key="RunParam_Upload">Data Upload</sys:String>
 </ResourceDictionary>

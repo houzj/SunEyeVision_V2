@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ParamList>
+	<!--
+	OPC UA 地址参数（新增能力，非逆向对标项）。
+	SoftElementNum 是框架缓冲单位：界面按 2×N 申请、运行时按 20×N 字节上限，
+	驱动按「元素字节 × ArrayLength ≤ 20 × SoftElementNum」自检。
+	-->
+	<ParamItem>
+		<Name>NodeId</Name>
+		<DefaultValue>ns=2;s=Demo.Static.Scalar.Double</DefaultValue>
+		<Description>UA 节点标识文本，形如 ns=2;s=Tag 或 ns=2;i=1234</Description>
+	</ParamItem>
+	<ParamItem>
+		<Name>ValueType</Name>
+		<DefaultValue>4</DefaultValue>
+		<Description>数据类型，整型从1开始：1=Bool 2=Int16 3=UInt16 4=Int32 5=UInt32 6=Float 7=Double 8=String 9=ByteString</Description>
+	</ParamItem>
+	<ParamItem>
+		<Name>ArrayLength</Name>
+		<DefaultValue>1</DefaultValue>
+		<Description>数组元素个数，1..256；大于1时节点值必须是数组</Description>
+	</ParamItem>
+	<ParamItem>
+		<Name>SoftElementNum</Name>
+		<DefaultValue>8</DefaultValue>
+		<Description>框架缓冲单位（可用字节 = 20×该值），1..2048</Description>
+	</ParamItem>
+	<ParamItem>
+		<Name>OverTime</Name>
+		<DefaultValue>2000</DefaultValue>
+		<Description>单次读超时，毫秒，50..60000</Description>
+	</ParamItem>
+	<ParamItem>
+		<Name>PollEnable</Name>
+		<DefaultValue>false</DefaultValue>
+		<Description>true：数据同步包含该地址；false：跳过</Description>
+	</ParamItem>
+	<ParamItem>
+		<Name>Upload</Name>
+		<DefaultValue>true</DefaultValue>
+		<Description>true：打开数据上传；false：关闭数据上传</Description>
+	</ParamItem>
+</ParamList>

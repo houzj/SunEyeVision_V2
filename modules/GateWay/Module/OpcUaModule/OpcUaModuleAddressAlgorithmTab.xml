@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <IsFullScreen>True</IsFullScreen>
+  <Tabs>
+    <Tab Name="通信设置">
+      <Categorys>
+        <CategoryNoHead Name="Tab_Com Param">
+          <Items>
+            <!--
+            OPC UA 地址参数页（新增能力）。只用已迁移控件类型；每个控件给唯一数字 AlgorithmIndex。
+            「添加地址」对话框由本文件驱动，设备页不放寄存器网格（NodeId 无行列语义）。
+            -->
+            <String Name="NodeId">
+              <MaxLen>512</MaxLen>
+              <Description>RunParam_NodeId</Description>
+              <DisplayName>RunParam_NodeId</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>ns=2;s=Demo.Static.Scalar.Double</CurValue>
+              <DefaultValue>ns=2;s=Demo.Static.Scalar.Double</DefaultValue>
+            </String>
+
+            <Enumeration Name="ValueType">
+              <Description>RunParam_ValueType</Description>
+              <DisplayName>RunParam_ValueType</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>1</AlgorithmIndex>
+              <CurValue>4</CurValue>
+              <DefaultValue>4</DefaultValue>
+              <SupportChangeEnable>True</SupportChangeEnable>
+              <EnumEntrys>
+                <EnumEntry Name="Bool">
+                  <Description>Bool</Description>
+                  <DisplayName>Bool</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Int16">
+                  <Description>Int16</Description>
+                  <DisplayName>Int16</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="UInt16">
+                  <Description>UInt16</Description>
+                  <DisplayName>UInt16</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+                <EnumEntry Name="Int32">
+                  <Description>Int32</Description>
+                  <DisplayName>Int32</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x4</Value>
+                </EnumEntry>
+                <EnumEntry Name="UInt32">
+                  <Description>UInt32</Description>
+                  <DisplayName>UInt32</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x5</Value>
+                </EnumEntry>
+                <EnumEntry Name="Float">
+                  <Description>Float</Description>
+                  <DisplayName>Float</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x6</Value>
+                </EnumEntry>
+                <EnumEntry Name="Double">
+                  <Description>Double</Description>
+                  <DisplayName>Double</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x7</Value>
+                </EnumEntry>
+                <EnumEntry Name="String">
+                  <Description>String</Description>
+                  <DisplayName>String</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x8</Value>
+                </EnumEntry>
+                <EnumEntry Name="ByteString">
+                  <Description>ByteString</Description>
+                  <DisplayName>ByteString</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x9</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+
+            <Integer Name="ArrayLength">
+              <MinValue>1</MinValue>
+              <MaxValue>256</MaxValue>
+              <IncValue>1</IncValue>
+              <AlgorithmIndex>2</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <Description>RunParam_ArrayLength</Description>
+              <DisplayName>RunParam_ArrayLength</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <SupportChangeEnable>True</SupportChangeEnable>
+            </Integer>
+
+            <Integer Name="SoftElementNum">
+              <MinValue>1</MinValue>
+              <MaxValue>2048</MaxValue>
+              <IncValue>1</IncValue>
+              <AlgorithmIndex>3</AlgorithmIndex>
+              <CurValue>8</CurValue>
+              <DefaultValue>8</DefaultValue>
+              <Description>RunParam_SoftElementNum</Description>
+              <DisplayName>RunParam_SoftElementNum</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <SupportChangeEnable>True</SupportChangeEnable>
+            </Integer>
+
+            <Integer Name="OverTime">
+              <MinValue>50</MinValue>
+              <MaxValue>60000</MaxValue>
+              <IncValue>50</IncValue>
+              <AlgorithmIndex>4</AlgorithmIndex>
+              <CurValue>2000</CurValue>
+              <DefaultValue>2000</DefaultValue>
+              <Description>RunParam_OverTime</Description>
+              <DisplayName>RunParam_OverTime</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <SupportChangeEnable>True</SupportChangeEnable>
+            </Integer>
+
+            <Boolean Name="PollEnable">
+              <AlgorithmIndex>5</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>RunParam_PollEnable</Description>
+              <DisplayName>RunParam_PollEnable</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+
+            <Boolean Name="Upload">
+              <AlgorithmIndex>6</AlgorithmIndex>
+              <CurValue>True</CurValue>
+              <DefaultValue>True</DefaultValue>
+              <Description>RunParam_Upload</Description>
+              <DisplayName>RunParam_Upload</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+          </Items>
+        </CategoryNoHead>
+      </Categorys>
+    </Tab>
+  </Tabs>
+</AlgorithmTabRoot>

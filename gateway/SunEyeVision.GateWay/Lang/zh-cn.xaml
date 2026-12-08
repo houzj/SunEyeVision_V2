@@ -10864,4 +10864,23 @@
   <sys:String x:Key="RunParam_LightStateTrigger">触发</sys:String>
   <sys:String x:Key="Lang_ComDeviceList">通信设备列表</sys:String>
   <sys:String x:Key="VC2000">VC2000/VC2100</sys:String>
+  <sys:String x:Key="RunParam_EndpointUrl">服务端点</sys:String>
+  <sys:String x:Key="RunParam_SecurityPolicy">安全策略</sys:String>
+  <sys:String x:Key="RunParam_SecurityMode">安全模式</sys:String>
+  <sys:String x:Key="RunParam_UserIdentity">身份类型</sys:String>
+  <sys:String x:Key="RunParam_Anonymous">匿名</sys:String>
+  <sys:String x:Key="RunParam_UserName">用户名</sys:String>
+  <sys:String x:Key="RunParam_Password">密码</sys:String>
+  <sys:String x:Key="RunParam_SessionTimeout">会话超时</sys:String>
+  <sys:String x:Key="RunParam_RequestTimeout">请求超时</sys:String>
+  <sys:String x:Key="RunParam_ApplicationName">应用名</sys:String>
+  <sys:String x:Key="RunParam_AutoAcceptUntrustedCertificate">接受未受信证书</sys:String>
+  <sys:String x:Key="RunParam_PollTime">轮询时间</sys:String>
+  <sys:String x:Key="RunParam_ConnectState">连接状态</sys:String>
+  <sys:String x:Key="RunParam_NodeId">节点ID</sys:String>
+  <sys:String x:Key="RunParam_ValueType">数据类型</sys:String>
+  <sys:String x:Key="RunParam_ArrayLength">数组长度</sys:String>
+  <sys:String x:Key="RunParam_SoftElementNum">缓冲单元数</sys:String>
+  <sys:String x:Key="RunParam_PollEnable">轮询使能</sys:String>
+  <sys:String x:Key="RunParam_Upload">数据上传</sys:String>
 </ResourceDictionary>

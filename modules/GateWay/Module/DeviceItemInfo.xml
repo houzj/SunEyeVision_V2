@@ -33,6 +33,9 @@
 		<Name>ModbusModule</Name>
 	</Items>
 	<Items>
+		<Name>OpcUaModule</Name>
+	</Items>
+	<Items>
 		<Name>OmronCIPModule</Name>
 	</Items>
 	<Items>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ParamList>
+	<!--
+	OPC UA 客户端设备参数（新增能力，原厂通信网关不支持该协议，非逆向对标项）。
+	字段与默认值见 docs/01-方案设计/2026/12/08/OPCUA客户端接入方案-20261208-132234.html §5.2。
+	-->
+	<ParamItem>
+		<Name>DisplayName</Name>
+		<DefaultValue>OPC UA</DefaultValue>
+		<Description>显示名称</Description>
+	</ParamItem>
+	<ParamItem>
+		<Name>EndpointUrl</Name>
+		<DefaultValue>opc.tcp://127.0.0.1:4840</DefaultValue>
+		<Description>服务端点，形如 opc.tcp://主机:端口</Description>
+	</ParamItem>
+	<ParamItem>
+		<Name>SecurityPolicy</Name>
+		<DefaultValue>1</DefaultValue>
+		<Description>安全策略，整型从1开始：1=None 2=Basic256Sha256 3=Aes128_Sha256_RsaOaep 4=Aes256_Sha256_RsaPss</Description>
+	</ParamItem>
+	<ParamItem>
+		<Name>SecurityMode</Name>
+		<DefaultValue>1</DefaultValue>
+		<Description>消息安全模式，整型从1开始：1=None 2=Sign 3=SignAndEncrypt；策略为 None 时必须为 None</Description>
+	</ParamItem>
+	<ParamItem>
+		<Name>UserIdentity</Name>
+		<DefaultValue>1</DefaultValue>
+		<Description>身份类型，整型从1开始：1=匿名 2=用户名</Description>
+	</ParamItem>
+	<ParamItem>
+		<Name>UserName</Name>
+		<DefaultValue></DefaultValue>
+		<Description>用户名（UserIdentity=2 时使用）</Description>
+	</ParamItem>
+	<ParamItem>
+		<Name>Password</Name>
+		<DefaultValue></DefaultValue>
+		<Description>密码（明文存于通信配置文件）</Description>
+	</ParamItem>
+	<ParamItem>
+		<Name>SessionTimeout</Name>
+		<DefaultValue>60000</DefaultValue>
+		<Description>会话超时，毫秒，1000..3600000</Description>
+	</ParamItem>
+	<ParamItem>
+		<Name>RequestTimeout</Name>
+		<DefaultValue>5000</DefaultValue>
+		<Description>单次读服务超时，毫秒，200..60000</Description>
+	</ParamItem>
+	<ParamItem>
+		<Name>ApplicationName</Name>
+		<DefaultValue>SunEyeVisionOpcUaClient</DefaultValue>
+		<Description>客户端应用名（会话标识与证书主体）</Description>
+	</ParamItem>
+	<ParamItem>
+		<Name>AutoAcceptUntrustedCertificate</Name>
+		<DefaultValue>false</DefaultValue>
+		<Description>true：接受未受信服务端证书（仅调试用）；false：由证书链校验决定</Description>
+	</ParamItem>
+	<ParamItem>
+		<Name>PollTime</Name>
+		<DefaultValue>1000</DefaultValue>
+		<Description>与其它设备保持同名字段；OPC UA 不依赖它轮询</Description>
+	</ParamItem>
+	<ParamItem>
+		<Name>ReConnectState</Name>
+		<DefaultValue>true</DefaultValue>
+		<Description>true：允许断线重连；false：不重连</Description>
+	</ParamItem>
+	<ParamItem>
+		<Name>ConnectState</Name>
+		<DefaultValue>false</DefaultValue>
+		<Description>true：打开连接，false：关闭连接</Description>
+	</ParamItem>
+</ParamList>

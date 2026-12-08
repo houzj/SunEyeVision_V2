@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：基准点/位置修正（原厂 Location/IMVSFixtureModu）。
+    纯状态计算（读取运行点位/角度/缩放，输出基准组与运行组），不依赖 HALCON、不依赖 WPF / 宿主；
+    运行时只依赖 Core / Contracts。
+    构建后把程序集铺到 Module(sp)/x64/Location/IMVSFixtureModu/，与声明包同目录。
+    原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名 IMVSFixtureModu）。
+    参数页按钮控件 Command_FixtureModule 由参数页程序集提供（原厂为 IMVSFixtureModuControl.dll）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>IMVSFixtureModuCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.Fixture</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Location\IMVSFixtureModu\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

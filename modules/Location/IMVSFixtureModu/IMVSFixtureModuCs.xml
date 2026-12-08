@@ -1,0 +1,117 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSFixtureModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSFixtureModuCs.IMVSFixtureModuTool">
+            \addtogroup 位置修正
+            @{
+            <summary>
+            @~chinese 位置修正工具 @~english Position Fixture Tool
+            </summary>
+        </member>
+        <member name="M:IMVSFixtureModuCs.IMVSFixtureModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSFixtureModuCs.IMVSFixtureModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSFixtureModuCs.IMVSFixtureModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSFixtureModuCs.IMVSFixtureModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSFixtureModuCs.IMVSFixtureModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSFixtureModuCs.FixtureParam">
+            \addtogroup 位置修正
+            @{
+            <summary>
+            @~chinese 位置修正参数 @~english Position Fixture Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSFixtureModuCs.FixtureParam.Origin”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSFixtureModuCs.FixtureParam.InAngle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSFixtureModuCs.FixtureParam.MatchScaleX”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSFixtureModuCs.FixtureParam.MatchScaleY”忽略有格式错误的 XML 注释 -->
+        <member name="M:IMVSFixtureModuCs.FixtureParam.DoFixtureInit">
+            <summary>
+            @~chinese 创建基准 @~english Create Reference
+            </summary>
+        </member>
+        <member name="M:IMVSFixtureModuCs.FixtureParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSFixtureModuCs.FixtureResult">
+            \addtogroup 位置修正
+            @{
+            <summary>
+            @~chinese 位置修正结果 @~english Position Fixture Result
+            </summary>
+        </member>
+        <member name="M:IMVSFixtureModuCs.FixtureResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSFixtureModuCs.FixtureResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSFixtureModuCs.FixtureResult.FixtureInitPoint">
+            <summary>
+            @~chinese 基准点 @~english  FixtureInitPoint
+            </summary>
+        </member>
+        <member name="P:IMVSFixtureModuCs.FixtureResult.FixtureInitAngle">
+            <summary>
+            @~chinese 基准角度 @~english FixtureInitAngle
+            </summary>
+        </member>
+        <member name="P:IMVSFixtureModuCs.FixtureResult.FixtureInitScaleX">
+            <summary>
+            @~chinese 基准尺度X @~english FixtureInitScaleX
+            </summary>
+        </member>
+        <member name="P:IMVSFixtureModuCs.FixtureResult.FixtureInitScaleY">
+            <summary>
+            @~chinese 基准尺度Y @~english FixtureInitScaleY
+            </summary>
+        </member>
+        <member name="P:IMVSFixtureModuCs.FixtureResult.FixtureRunPoint">
+            <summary>
+            @~chinese 运行点 @~english FixtureRunPoint
+            </summary>
+        </member>
+        <member name="P:IMVSFixtureModuCs.FixtureResult.FixtureRunAngle">
+            <summary>
+            @~chinese 运行角度 @~english FixtureRunAngle
+            </summary>
+        </member>
+        <member name="P:IMVSFixtureModuCs.FixtureResult.FixtureRunScaleX">
+            <summary>
+            @~chinese 运行尺度X @~english FixtureRunScaleX
+            </summary>
+        </member>
+        <member name="P:IMVSFixtureModuCs.FixtureResult.FixtureRunScaleY">
+            <summary>
+            @~chinese 运行尺度Y @~english FixtureRunScaleY
+            </summary>
+        </member>
+    </members>
+</doc>

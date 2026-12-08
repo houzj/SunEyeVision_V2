@@ -358,5 +358,12 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <tr><td>输出分派与生命周期</td><td><code>ShellModuleModule.WriteOutputValue</code> + <code>ReleasePointSetBuffers</code></td><td><code>byte[]</code>/<code>object[]</code> 转字节后写 chunk；指针在下一轮执行开始与模块销毁时释放</td></tr>
 </table>
 <p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；<code>ShellModule.Tests</code> 39/39、<code>PyShellModule.Tests</code> 57/57。</p>
-<p><b>未验证</b>：点集输入/输出没有端口级单元夹具（需真实 SevModule），本轮为编译级与现有用例回归，需实机脚本节点验证。</p></body>
+<p><b>未验证</b>：点集输入/输出没有端口级单元夹具（需真实 SevModule），本轮为编译级与现有用例回归，需实机脚本节点验证。</p><h2>26 C# 脚本类型映射守卫（2026-12-09）</h2>
+<p>风险：参数页类型白名单（<code>ShellScriptIoTable.SupportedTypes</code>，原厂 ShellDynamicIO.IoSelectValueTypes）与脚本属性类型映射（<code>ShellScriptHost.ClrTypeOf</code>）是两份独立清单；只改一处会出现「用户能选类型、预编译必失败」。</p>
+<table>
+<tr><th>项</th><th>内容</th></tr>
+<tr><td>守卫用例</td><td><code>ShellScriptHostTests.Compile_AllWhitelistedTypes_AreMappedToScriptTypes</code>：遍历白名单 18 个类型，逐个生成输出属性并编译；任一类型缺映射会抛 <code>NotSupportedException</code> 使用例失败</td></tr>
+<tr><td>配套可见性</td><td><code>ShellScriptIoTable.SupportedTypes</code> 改为 <code>internal static readonly</code>，供测试程序集读取（仅暴露清单，不暴露解析逻辑）</td></tr>
+</table>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误；<code>ShellModule.Tests</code> 40/40 通过。</p></body>
 </html>

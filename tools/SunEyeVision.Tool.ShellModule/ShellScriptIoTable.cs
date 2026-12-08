@@ -43,8 +43,12 @@ internal static class ShellScriptIoTable
 	/// <summary>框架级输出端口，不属于用户自定义脚本变量（原厂 CustomVisible=false）。</summary>
 	private static readonly string[] ReservedOutputNames = new string[3] { "ModuRunTime", "ModuStatus", "ResultShow" };
 
-	/// <summary>原厂脚本变量类型白名单（ShellDynamicIO.IoSelectValueTypes）。</summary>
-	private static readonly string[] SupportedTypes = new string[18]
+	/// <summary>
+	/// 原厂脚本变量类型白名单（ShellDynamicIO.IoSelectValueTypes）。
+	/// 参数页只能选这些类型，因此每个类型都必须能被 <c>ShellScriptHost.ClrTypeOf</c> 映射到脚本类型，
+	/// 否则用户选了类型、预编译却必失败（守卫生成见 ShellScriptHostTests）。
+	/// </summary>
+	internal static readonly string[] SupportedTypes = new string[18]
 	{
 		"int", "int[]", "float", "float[]", "string", "string[]", "byte", "IMAGE", "ROIBOX", "ROIBOX[]",
 		"ANNULUS", "POLYGON", "POINT", "LINE", "FIXTURE", "RECT", "ELLIPSE", "pointset"

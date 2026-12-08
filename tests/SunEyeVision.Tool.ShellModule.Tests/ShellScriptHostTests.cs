@@ -343,6 +343,22 @@ public partial class UserScript : ScriptMethods, IProcessMethods
 	}
 
 	[Fact]
+	public void Compile_AllWhitelistedTypes_AreMappedToScriptTypes()
+	{
+		// 参数页白名单里的每个类型都必须能生成脚本属性；缺映射时用户能选类型但预编译必失败。
+		// 这里逐个编译，任何 NotSupportedException 都会暴露映射缺口。
+		const string Script = "public partial class UserScript { public bool Process() { return true; } }";
+
+		foreach (string valueType in ShellScriptIoTable.SupportedTypes)
+		{
+			List<ShellScriptIoRow> outputs = new List<ShellScriptIoRow> { Row("v0", valueType) };
+			Type type = ShellScriptHost.Compile(Script, new List<ShellScriptIoRow>(), outputs, out string diagnostics);
+			Assert.True(string.IsNullOrEmpty(diagnostics), $"{valueType}: {diagnostics}");
+			Assert.NotNull(type);
+		}
+	}
+
+	[Fact]
 	public void Compile_UnsupportedVariableType_ThrowsWithName()
 	{
 		List<ShellScriptIoRow> inputs = new List<ShellScriptIoRow> { Row("roi", "CIRCLE") };

@@ -185,6 +185,9 @@ public enum DeviceType
 /// <summary>
 /// 通信模块（原厂 <c>Script.Methods.GlobalCommModule</c>）。
 /// 模块脚本访问通信网关的通道尚未接入，取设备即显式报错。
+/// 依赖：脚本在平台服务端进程执行，网关在主程序进程；写请求需要「服务端 → 客户端网关」的跨进程通道
+/// （原厂由平台内核 <c>CClientManager::PF_SetBinaryData</c> 拼 <c>WriteXxx-{dev}#{addr}</c> 后经 SM_SetBinaryData 下发，
+/// 证据见验收文档第 29/50 节）。
 /// </summary>
 public sealed class GlobalCommModule
 {
@@ -198,7 +201,7 @@ public sealed class GlobalCommModule
 	public CommDevice GetDevice(int deviceID)
 	{
 		throw new NotSupportedException(
-			$"脚本取通信设备 {deviceID} 的通道尚未接入：依赖通信网关在服务端的发送接口。");
+			$"脚本取通信设备 {deviceID} 的通道尚未接入：写请求需要服务端到客户端网关的跨进程通道。");
 	}
 }
 
@@ -218,13 +221,13 @@ public sealed class CommDevice
 	/// <summary>按设备发送字符串（原厂 <c>CommDevice.SendData</c>）。</summary>
 	public int SendData(string data, DataType dataType)
 	{
-		throw new NotSupportedException("脚本向通信设备发送数据的通道尚未接入。");
+		throw new NotSupportedException("脚本向通信设备发送数据的通道尚未接入：写请求需要服务端到客户端网关的跨进程通道。");
 	}
 
 	/// <summary>按设备发送字节（原厂 <c>CommDevice.SendData</c>）。</summary>
 	public int SendData(byte[] databytes, DataType dataType)
 	{
-		throw new NotSupportedException("脚本向通信设备发送数据的通道尚未接入。");
+		throw new NotSupportedException("脚本向通信设备发送数据的通道尚未接入：写请求需要服务端到客户端网关的跨进程通道。");
 	}
 }
 
@@ -238,12 +241,12 @@ public sealed class DeviceAddress
 	/// <summary>按地址发送字符串（原厂 <c>DeviceAddress.SendData</c>）。</summary>
 	public int SendData(string strSend, DataType dataType)
 	{
-		throw new NotSupportedException("脚本向通信地址发送数据的通道尚未接入。");
+		throw new NotSupportedException("脚本向通信地址发送数据的通道尚未接入：写请求需要服务端到客户端网关的跨进程通道。");
 	}
 
 	/// <summary>按地址发送字节（原厂 <c>DeviceAddress.SendData</c>）。</summary>
 	public int SendData(byte[] databytes, DataType dataType)
 	{
-		throw new NotSupportedException("脚本向通信地址发送数据的通道尚未接入。");
+		throw new NotSupportedException("脚本向通信地址发送数据的通道尚未接入：写请求需要服务端到客户端网关的跨进程通道。");
 	}
 }

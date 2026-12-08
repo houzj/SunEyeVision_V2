@@ -761,5 +761,21 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：<code>SunEyeVision.GateWay.Server</code> 单工程构建 0 错误 0 警告；<code>RecvEvent.Tests</code> 25/25 通过。</p>
 <p><b>未做与依赖</b>：事件回发与发送事件执行均依赖设备驱动批量写（模块虚表 <code>+0x48</code>），本侧驱动只有单地址 <code>WritePayload</code>；脚本通信发送（T87）需要「Core 通信写 seam + 11000 键消费 + 宿主导线」的跨层设计——<code>IMVS_PF_SetBinaryData_CS</code> 不能直接引用网关服务端，逐层补一处会变成假成功，故本轮只定位断点、不改实现。回发转换函数 <code>FUN_18002c850</code> 的语义已取证，待批量写具备后直接接上。</p>
+<h2>50 脚本通信发送：平台内核键拼接取证与进程拓扑结论（2026-12-09）</h2>
+<p>问题：第 29 节记录脚本通信发送「键不带 #、值 Base64、11000 消费未确认」，本轮在平台内核里找到键拼接的直接证据，并核对双进程拓扑，结论是 T87 不能靠补一个方法完成。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>平台内核键拼接</td><td><code>C:\Program Files\VisionMaster4.4.0\Applications\PublicFiled\iMVS-6000PlatformSDK.dll</code>（13,422,592 字节）：ASCII 字符串 <code>WriteString-%d#%d</code>、<code>WriteInt-%d#%d</code>、<code>WriteFloat-%d#%d</code>、<code>WriteBytes-%d#%d</code>（文件偏移 11265544/11265832 附近），同区函数名 <code>CClientManager::PF_SetBinaryData</code>，错误日志 <code>PF_SetBinaryData SM_SetBinaryData string/int/float/bytes fail</code></td><td>脚本托管的「设备级无 # 键」在平台内核统一拼成 <b>带 #</b> 的键（地址取 -1 时为 <code>#-1</code>）；服务端消费的键格式恒为 <code>WriteXxx-{dev}#{addr}</code></td></tr>
+<tr><td>类型分派位置</td><td>同函数区按 <code>nDataType</code> 分成 string/int/float/bytes 四次 <code>SM_SetBinaryData</code> 调用</td><td>类型转换在客户端内核完成，服务端只按键写设备；本侧 <code>SevCommManagerModule</code> 的 <code>WriteXxx-</code> 键格式与之一致</td></tr>
+<tr><td>本侧进程拓扑</td><td><code>artifacts/Release/SunEyeVision.PlatformService</code> 无 <code>SunEyeVision.GateWay.Server.dll</code>；网关程序集只部署在主程序目录；<code>host/SunEyeVision.Server.csproj</code> 不引用网关；<code>SevPlatformHostBackend.LoadEngine</code> 在服务端进程反射加载 <code>SevCorePlatformBackend</code></td><td><b>引擎（<code>SevCorePlatformBackend</code>）在服务端进程，网关在客户端进程</b>，两者不同进程</td></tr>
+<tr><td>原厂同环节</td><td>原厂网关是独立应用（<code>Applications\GateWay</code>），平台内核经 <code>GW-PlatformSDK.dll</code> 客户端封装下发；本侧把网关做成主程序内托管</td><td>原厂「平台 → 网关」本身就是跨进程调用，本侧方向相反且进程拆分更彻底</td></tr>
+</table>
+<p><b>结论</b>：T87 不是「把 <code>IMVS_PF_SetBinaryData_CS</code> 改成写参数并返回 0」能完成的。写请求要从服务端进程到达客户端网关，只有两条路：① 把网关托管运行到服务端进程（服务端部署网关程序集，脚本/引擎与网关同进程）；② 新增「服务端 → 客户端」请求-应答通道（协议号、载荷、超时、失败传播都要定义）。两条都属于架构决策，逐层补一处必然产生「返回成功但数据没发出」的假成功。</p>
+<table>
+<tr><th>本轮改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>拒绝文案精确化</td><td><code>tools/SunEyeVision.Tool.ShellModule/Scripting/ScriptModuleAccess.cs</code></td><td><code>GlobalCommModule.GetDevice</code>、<code>CommDevice.SendData</code> ×2、<code>DeviceAddress.SendData</code> ×2 的异常文案写明「需要服务端到客户端网关的跨进程通道」，行为不变</td></tr>
+</table>
+<p><b>验证</b>：<code>SunEyeVision.Tool.ShellModule</code> 构建随全量进行；全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误。</p>
+<p><b>未做</b>：跨进程通信写通道（上述两条路线）未选型；选型前不实施 <code>IMVS_PF_SetBinaryData_CS</code> 与 11000 键消费，避免假成功。</p>
 </body>
 </html>

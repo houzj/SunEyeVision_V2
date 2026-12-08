@@ -12,6 +12,12 @@
           "Microsoft.TestPlatform.TestHost": "17.14.2"
         }
       },
+      "pythonnet": {
+        "type": "Direct",
+        "requested": "[3.2.1, )",
+        "resolved": "3.2.1",
+        "contentHash": "pipKytLDrYD/PyA+QdfB2Q3ysziIOQAc6QFJbqBZP/CW1mZDHNoo1nIOgA4DFHJtUGUzUVp59ZzwRDWXrfJvyA=="
+      },
       "xunit": {
         "type": "Direct",
         "requested": "[2.9.3, )",
@@ -175,7 +181,8 @@
         "dependencies": {
           "SunEyeVision.Contracts": "[1.0.0, )",
           "SunEyeVision.Core": "[1.0.0, )",
-          "SunEyeVision.Data": "[1.0.0, )"
+          "SunEyeVision.Data": "[1.0.0, )",
+          "pythonnet": "[3.2.1, )"
         }
       },
       "suneyevision.appinterface": {

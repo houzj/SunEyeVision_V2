@@ -4,7 +4,7 @@
     参数：AddInputParam / AddOutputParam（变量表）、ShellContent（脚本正文）、ScriptRefrence（程序集引用）、
           CompileResult（预编译结果）。
     端口：InputImage 组合 + 动态输入/输出 + ModuRunTime/ModuStatus。
-    执行：平台尚无 Python 运行时，执行入口抛 NotSupportedException（见 ShellScriptRuntime）。
+    执行：进程内 CPython（pythonnet），脚本契约与原厂一致（Process(data) -> int + ioHelper/libShTool）。
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -16,9 +16,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- pythonnet 由宿主 Release 载荷提供（rule-016：工具目录只放本工具程序集与自带脚本资产） -->
+    <PackageReference Include="pythonnet" Version="3.2.1" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
     <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
     <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 脚本资产：与原厂模块目录一致（py 文件直接放模块目录根），由 PythonScriptHost 加入 sys.path -->
+    <SevScriptAsset Include="Resources\*.py" />
   </ItemGroup>
 
   <ItemGroup>
@@ -28,5 +38,6 @@
   <Target Name="DeployToolPackage" AfterTargets="Build">
     <MakeDir Directories="$(PackageDir)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+    <Copy SourceFiles="@(SevScriptAsset)" DestinationFolder="$(PackageDir)" />
   </Target>
 </Project>

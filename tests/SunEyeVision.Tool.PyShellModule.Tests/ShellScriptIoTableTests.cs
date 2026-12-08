@@ -125,15 +125,17 @@ public class ShellScriptIoTableTests
 	}
 
 	[Fact]
-	public void Runtime_ReportsUnavailable_WithDependencies()
+	public void Runtime_ReportsUnavailable_WithRuntimeGuidance()
 	{
+		// 测试进程目录不带 CPython 运行时，此时只能明确报「运行时不可用 + 定位指引」，不得静默成功。
+		if (PythonScriptHost.IsAvailable)
+		{
+			Assert.NotNull(PythonScriptHost.PythonDll);
+			return;
+		}
+
 		Assert.False(ShellScriptRuntime.IsAvailable);
-
-		NotSupportedException exception = ShellScriptRuntime.CreateNotAvailable();
-
-		Assert.Contains("脚本执行能力未具备", exception.Message);
-		Assert.Contains("Python", exception.Message);
-		Assert.Contains("ioHelper", exception.Message);
-		Assert.Contains("模块级 C# 脚本宿主", exception.Message);
+		Assert.Contains("Python 运行时不可用", ShellScriptRuntime.UnavailableReason);
+		Assert.Contains("python", ShellScriptRuntime.UnavailableReason, StringComparison.OrdinalIgnoreCase);
 	}
 }

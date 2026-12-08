@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <!-- Python 脚本模块自测：只测参数通道解析与执行能力闸口（不依赖平台执行）。 -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -12,6 +12,12 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageReference Include="pythonnet" Version="3.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 脚本资产随测试输出部署（Python 脚本从程序集目录加载 ioHelper.py 等） -->
+    <None Include="..\..\tools\SunEyeVision.Tool.PyShellModule\Resources\*.py" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

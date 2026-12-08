@@ -457,6 +457,12 @@
       "suneyevision.baselog": {
         "type": "Project"
       },
+      "suneyevision.codecompletion": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Log": "[1.0.0, )"
+        }
+      },
       "suneyevision.colortheme": {
         "type": "Project",
         "dependencies": {

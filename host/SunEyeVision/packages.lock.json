@@ -20,6 +20,12 @@
         "resolved": "13.0.4",
         "contentHash": "pdgNNMai3zv51W5aq268sujXUyx7SNdE2bj1wZcWjAQrKMFZV260lbqYop1d2GM67JI1huLRwxo9ZqnfF/lC6A=="
       },
+      "pythonnet": {
+        "type": "Direct",
+        "requested": "[3.2.1, )",
+        "resolved": "3.2.1",
+        "contentHash": "pipKytLDrYD/PyA+QdfB2Q3ysziIOQAc6QFJbqBZP/CW1mZDHNoo1nIOgA4DFHJtUGUzUVp59ZzwRDWXrfJvyA=="
+      },
       "System.ServiceProcess.ServiceController": {
         "type": "Direct",
         "requested": "[9.0.0, )",
@@ -1133,6 +1139,7 @@
           "SunEyeVision.BaseControls": "[1.0.0, )",
           "SunEyeVision.BaseData": "[1.0.0, )",
           "SunEyeVision.BaseLog": "[1.0.0, )",
+          "SunEyeVision.CodeCompletion": "[1.0.0, )",
           "SunEyeVision.Controls": "[1.0.0, )",
           "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
           "SunEyeVision.Controls.Interface": "[1.0.0, )",

@@ -476,6 +476,12 @@
       "suneyevision.baselog": {
         "type": "Project"
       },
+      "suneyevision.codecompletion": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Log": "[1.0.0, )"
+        }
+      },
       "suneyevision.colortheme": {
         "type": "Project",
         "dependencies": {
@@ -954,6 +960,7 @@
           "SunEyeVision.BaseControls": "[1.0.0, )",
           "SunEyeVision.BaseData": "[1.0.0, )",
           "SunEyeVision.BaseLog": "[1.0.0, )",
+          "SunEyeVision.CodeCompletion": "[1.0.0, )",
           "SunEyeVision.Controls": "[1.0.0, )",
           "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
           "SunEyeVision.Controls.Interface": "[1.0.0, )",

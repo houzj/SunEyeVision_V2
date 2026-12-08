@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using SunEyeVision.Core;
 
 namespace SunEyeVision.Tool.PyShellModule;
@@ -7,18 +8,23 @@ namespace SunEyeVision.Tool.PyShellModule;
 /// <summary>
 /// Python 脚本模块（原厂 Logic/PyShellModule）。
 ///
-/// 落地范围（本包）：
-/// 1) 模块声明与端口：Base/Input2(InputImage)/Input/Output(ModuRunTime/ModuStatus)/TransmitInfo，
-///    与 <c>modules/Logic/PyShellModule/PyShellModule.xml</c> 一致；
-/// 2) 参数通道：AddInputParam / AddOutputParam / ShellContent / ScriptRefrence / CompileResult
-///    （见 <see cref="ShellScriptIoTable"/>）；
-/// 3) 执行入口：先按参数校验变量与端口的一致性（配置错误按 InvalidOperationException 报），
-///    再因平台缺 Python 运行时抛 <see cref="NotSupportedException"/>(<see cref="ShellScriptRuntime"/>)。
+/// 模块声明与端口与 <c>modules/Logic/PyShellModule/PyShellModule.xml</c> 一致；
+/// 脚本按原厂契约在进程内 CPython 执行（见 <see cref="PythonScriptHost"/>）：
 ///
-/// 不伪造执行结果：解释器接通前不写任何输出端口（含 ModuStatus），由失败态呈现 NG。
+///     from ioHelper import *
+///
+///     def Process(data) -&gt; int:
+///         moduleVar = IoHelper(data, INIT_MODULE_VAR)
+///         moduleVar.out0 = moduleVar.in0 + 1
+///         return 0
+///
+/// 变量访问经 <c>libShTool</c> 等价扩展转到 <see cref="PyIoHandle"/>，输出变量在脚本结束时回传端口。
+/// 解释器不可用时抛 <see cref="InvalidOperationException"/>，不伪造结果。
 /// </summary>
 public class PyShellModuleModule : SevModule
 {
+	private const string LogicalCategory = "Python 脚本";
+
 	public PyShellModuleModule(object param)
 		: base(param, "PyShellModule")
 	{
@@ -43,7 +49,155 @@ public class PyShellModuleModule : SevModule
 			throw new InvalidOperationException($"脚本变量与模块端口不一致，缺少端口：{string.Join(",", missing.ToArray())}");
 		}
 
-		throw ShellScriptRuntime.CreateNotAvailable();
+		if (!PythonScriptHost.IsAvailable)
+		{
+			throw new InvalidOperationException(PythonScriptHost.InitError);
+		}
+
+		StringBuilder debug = new StringBuilder();
+		PyIoHandle inHandle = CreateInputHandle(debug);
+		PyIoHandle outHandle = CreateOutputHandle(debug);
+		PyIoHandle moduleHandle = CreateModuleHandle(debug);
+
+		int exitCode;
+		try
+		{
+			exitCode = PythonScriptHost.Execute(
+				script,
+				ResolveScriptDirectory(),
+				(int)ID,
+				inHandle,
+				outHandle,
+				moduleHandle,
+				inputs,
+				outputs);
+		}
+		catch (Exception ex)
+		{
+			WriteCompileResult(debug.AppendLine(ex.Message).ToString());
+			throw;
+		}
+
+		WriteCompileResult(debug.ToString());
+		if (exitCode != 0)
+		{
+			throw new InvalidOperationException(LogicalCategory + "脚本 Process 返回 " + exitCode.ToString() + "（0 表示成功）");
+		}
+
+		PublishOutputValue(Outputs["ModuStatus"], new object[] { 0 });
+	}
+
+	/// <summary>输入句柄：只读（原厂约定输入变量对脚本只读）。</summary>
+	private PyIoHandle CreateInputHandle(StringBuilder debug)
+	{
+		return new PyIoHandle(
+			ReadPort,
+			(name, value) => throw new InvalidOperationException($"脚本试图写入输入变量：{name}（输入变量对脚本只读）"),
+			ReadFields,
+			(name, value) => throw new InvalidOperationException($"脚本试图写入输入变量：{name}（输入变量对脚本只读）"),
+			ReadGlobal,
+			(moduleId, name, value) => throw new InvalidOperationException($"脚本试图通过输入句柄写入全局变量：{name}"),
+			ReadGlobalFields,
+			(moduleId, name, value) => throw new InvalidOperationException($"脚本试图通过输入句柄写入全局变量：{name}"),
+			message => debug.AppendLine(message));
+	}
+
+	/// <summary>输出句柄：只写（原厂约定输出变量对脚本只写）。</summary>
+	private PyIoHandle CreateOutputHandle(StringBuilder debug)
+	{
+		return new PyIoHandle(
+			name => throw new InvalidOperationException($"脚本试图读取输出变量：{name}（输出变量对脚本只写）"),
+			WritePort,
+			name => throw new InvalidOperationException($"脚本试图读取输出变量：{name}（输出变量对脚本只写）"),
+			WriteFields,
+			(moduleId, name) => throw new InvalidOperationException($"脚本试图读取全局变量：{name}"),
+			WriteGlobal,
+			(moduleId, name) => throw new InvalidOperationException($"脚本试图读取全局变量：{name}"),
+			WriteGlobalFields,
+			message => debug.AppendLine(message));
+	}
+
+	/// <summary>模块句柄：全局变量读写与调试输出。</summary>
+	private PyIoHandle CreateModuleHandle(StringBuilder debug)
+	{
+		return new PyIoHandle(
+			name => throw new InvalidOperationException($"脚本试图通过模块句柄读取端口：{name}"),
+			(name, value) => throw new InvalidOperationException($"脚本试图通过模块句柄写入端口：{name}"),
+			name => throw new InvalidOperationException($"脚本试图通过模块句柄读取端口：{name}"),
+			(name, value) => throw new InvalidOperationException($"脚本试图通过模块句柄写入端口：{name}"),
+			ReadGlobal,
+			WriteGlobal,
+			ReadGlobalFields,
+			WriteGlobalFields,
+			message => debug.AppendLine(message));
+	}
+
+	private object ReadPort(string name)
+	{
+		if (Inputs[name] == null)
+		{
+			throw new InvalidOperationException($"脚本读取了未声明的输入变量：{name}");
+		}
+		return Inputs[name].GetValue(ExecuteCount, 0);
+	}
+
+	private void WritePort(string name, object value)
+	{
+		if (Outputs[name] == null)
+		{
+			throw new InvalidOperationException($"脚本写入了未声明的输出变量：{name}");
+		}
+		PublishOutputValue(Outputs[name], new[] { value });
+	}
+
+	private IReadOnlyDictionary<string, object> ReadFields(string name)
+	{
+		throw new NotSupportedException(
+			$"脚本组合类型变量尚未接通：{name}。当前支持 int / float / string / byte 及其数组；"
+			+ "IMAGE 与 ROI 族的字段桥在下一阶段接通。");
+	}
+
+	private void WriteFields(string name, IReadOnlyDictionary<string, object> fields)
+	{
+		throw new NotSupportedException(
+			$"脚本组合类型变量尚未接通：{name}。当前支持 int / float / string / byte 及其数组；"
+			+ "IMAGE 与 ROI 族的字段桥在下一阶段接通。");
+	}
+
+	private object ReadGlobal(int moduleId, string name)
+	{
+		return ReadGlobalFields(moduleId, name);
+	}
+
+	private void WriteGlobal(int moduleId, string name, object value)
+	{
+		throw new NotSupportedException($"全局变量读写通道尚未接通：{name}（模块 {moduleId}）");
+	}
+
+	private IReadOnlyDictionary<string, object> ReadGlobalFields(int moduleId, string name)
+	{
+		throw new NotSupportedException($"全局变量读写通道尚未接通：{name}（模块 {moduleId}）");
+	}
+
+	private void WriteGlobalFields(int moduleId, string name, IReadOnlyDictionary<string, object> fields)
+	{
+		throw new NotSupportedException($"全局变量读写通道尚未接通：{name}（模块 {moduleId}）");
+	}
+
+	/// <summary>脚本资产目录（与模块程序集同目录，包含 ioHelper.py / libShTool.py / 组合数据类型字段定义.py）。</summary>
+	private static string ResolveScriptDirectory()
+	{
+		string location = typeof(PyShellModuleModule).Assembly.Location;
+		if (string.IsNullOrEmpty(location))
+		{
+			throw new InvalidOperationException("无法定位 Python 脚本模块的程序集目录，脚本资产（ioHelper.py 等）无法加载");
+		}
+		return System.IO.Path.GetDirectoryName(location);
+	}
+
+	private void WriteCompileResult(string message)
+	{
+		SetBinaryParamValue(ShellScriptIoTable.CompileResultKey, Encoding.UTF8.GetBytes(message ?? string.Empty));
 	}
 
 	/// <summary>读二进制参数；未写过时返回 null（等价原厂参数缺省，不当作读取失败）。</summary>

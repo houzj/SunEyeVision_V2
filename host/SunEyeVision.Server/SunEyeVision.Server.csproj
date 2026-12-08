@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <!--
   平台服务端进程（原厂 Applications/Server/VisionMasterServer Windows 服务的等价物，路线 C/T11a）：
     原厂形态：C++ PlatformManager.dll 服务监听 tcp://127.0.0.1:5556（ServerConfiguration.ini 为配置真源），
@@ -26,10 +26,25 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- 模块在服务端进程执行；Python 脚本模块需要 Python.Runtime.dll 与随包 CPython 运行时 -->
+    <PackageReference Include="pythonnet" Version="3.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\framework\SunEyeVision.PlatformSDKCS\SunEyeVision.PlatformSDKCS.csproj" />
     <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
     <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
     <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- CPython 运行时：脚本模块在服务端进程执行时需要（与主程序共用应用目录） -->
+    <None Include="../../libs/python/runtime/**/*">
+      <Link>python\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <Visible>false</Visible>
+    </None>
   </ItemGroup>
 
   <ItemGroup>

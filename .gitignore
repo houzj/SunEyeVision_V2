@@ -187,6 +187,7 @@ UsageExample.cs
 
 # 大型二进制依赖 - 不追踪到 Git（部署时单独分发）
 libs/halcon/runtime/
+libs/python/runtime/
 build_output/
 runtime/
 # 通讯设备运行时是源码，不属于二进制运行目录。

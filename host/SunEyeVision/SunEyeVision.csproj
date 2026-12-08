@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <!--
   宿主可执行（原厂 VisionMaster.exe，命名空间中立化 + 平台适配）：
     来源 docs/07-工具逆向/decompiled/HostShell/ExeEntry（26 个源文件、3 个语言资源 Page、menuitems.xml）
@@ -45,6 +45,7 @@
 
   <ItemGroup>
     <PackageReference Include="Mvvm" Version="1.0.4" />
+    <PackageReference Include="pythonnet" Version="3.2.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
     <!-- 原厂 ServiceManager 通过 ServiceController 管理 Windows 服务（执行服务、授权服务），.NET 10 需独立包 -->
@@ -328,6 +329,18 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <!--
+    CPython 运行时：Python 脚本模块（PyShellModule）在进程内执行脚本时加载，随安装包分发。
+    原厂放在 Applications\ModuleProxy\x64（python37.dll + Lib + DLLs），本产品放应用目录 python\。
+    -->
+    <None Include="../../libs/python/runtime/**/*">
+      <Link>python\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <Visible>false</Visible>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\framework\SunEyeVision.FeatureMatch.Halcon\SunEyeVision.FeatureMatch.Halcon.csproj" />
   </ItemGroup>
 
@@ -348,6 +361,14 @@
   <Target Name="EnsureHalconRuntimeDeployed" BeforeTargets="Build">
     <Error Text="HALCON 原生库部署源缺失：$(MSBuildProjectDirectory)\..\..\libs\halcon\runtime\x64-win64\halconxl.dll。请先部署 libs/halcon/runtime/x64-win64/*.dll 后再构建（host csproj:212 的通配符在目录缺失时会静默部署 0 个文件）。"
            Condition="!Exists('$(MSBuildProjectDirectory)\..\..\libs\halcon\runtime\x64-win64\halconxl.dll')" />
+  </Target>
+  <!--
+  CPython 运行时部署源校验：同上，通配符在目录缺失时会静默部署 0 个文件，
+  直到脚本模块执行才抛「Python 运行时不可用」。该目录被 .gitignore 忽略，缺失即构建失败。
+  -->
+  <Target Name="EnsurePythonRuntimeDeployed" BeforeTargets="Build">
+    <Error Text="CPython 运行时部署源缺失：$(MSBuildProjectDirectory)\..\..\libs\python\runtime\python3.dll。请先部署 libs/python/runtime（python3*.dll + Lib + DLLs）后再构建。"
+           Condition="!Exists('$(MSBuildProjectDirectory)\..\..\libs\python\runtime\python3.dll')" />
   </Target>
   <!--
   撤销/重做服务按原厂布局从 myLibs\ 动态装载（app.config: UnRedoServiceImplement），

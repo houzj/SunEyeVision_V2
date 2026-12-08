@@ -1816,10 +1816,8 @@ public class VariableManager
 		{
 			list.AddRange(BitConverter.GetBytes(value));
 		}
-		IntPtr intPtr = Marshal.AllocHGlobal((int)(iMVS_MODIFY_VAR.nValueNum * Marshal.SizeOf(typeof(float))));
-		Marshal.Copy(list.ToArray(), 0, intPtr, list.Count);
-		iMVS_MODIFY_VAR.pBinaryValue = intPtr;
-		byte[] value2 = ExternalCallHelper.StructToBytes(iMVS_MODIFY_VAR, Marshal.SizeOf(typeof(IMVS_MODIFY_VAR)));
+		// 跨进程：pBinaryValue 是进程内指针，服务端无法解引用；值数据随载荷尾部携带。
+		byte[] value2 = PackModifyPayload(iMVS_MODIFY_VAR, list.ToArray());
 		try
 		{
 			SetBinaryData("ModifyVar", value2);
@@ -1827,11 +1825,6 @@ public class VariableManager
 		catch (SevCoreException ex)
 		{
 			throw ex;
-		}
-		finally
-		{
-			Marshal.FreeHGlobal(intPtr);
-			intPtr = IntPtr.Zero;
 		}
 	}
 
@@ -1853,25 +1846,16 @@ public class VariableManager
 		}
 		iMVS_MODIFY_VAR.chszChangeValue = StringUtil.UTF8GetFixLenBytes("string", 256);
 		iMVS_MODIFY_VAR.nValueNum = (uint)stringList.Length;
-		ByteDataArray[] array = new ByteDataArray[stringList.Length];
-		for (int i = 0; i < stringList.Length; i++)
+		// 跨进程载荷：字符串按 [int32 字节数][UTF8 字节] 逐项拼接，服务端按同一格式解析；
+		// 不再传 ByteDataArray 结构（其内部 pData 指针只在客户端进程有效）。
+		List<byte> buffer = new List<byte>();
+		foreach (string item in stringList)
 		{
-			byte[] array2 = StringUtil.UTF8GetBytesPadZero(stringList[i]);
-			array[i].pData = Marshal.AllocHGlobal(array2.Length);
-			array[i].nDataLen = (uint)array2.Length;
-			array[i].nDataSize = (uint)array2.Length;
-			Marshal.Copy(array2, 0, array[i].pData, array2.Length);
+			byte[] bytes = StringUtil.UTF8GetBytesPadZero(item ?? string.Empty);
+			buffer.AddRange(BitConverter.GetBytes(bytes.Length));
+			buffer.AddRange(bytes);
 		}
-		List<byte> list = new List<byte>();
-		ByteDataArray[] array3 = array;
-		foreach (ByteDataArray byteDataArray in array3)
-		{
-			list.AddRange(DataTransf.Structure2Bytes(byteDataArray));
-		}
-		IntPtr intPtr = Marshal.AllocHGlobal((int)(iMVS_MODIFY_VAR.nValueNum * Marshal.SizeOf(typeof(ByteDataArray))));
-		Marshal.Copy(list.ToArray(), 0, intPtr, list.Count);
-		iMVS_MODIFY_VAR.pBinaryValue = intPtr;
-		byte[] value = ExternalCallHelper.StructToBytes(iMVS_MODIFY_VAR, Marshal.SizeOf(typeof(IMVS_MODIFY_VAR)));
+		byte[] value = PackModifyPayload(iMVS_MODIFY_VAR, buffer.ToArray());
 		try
 		{
 			SetBinaryData("ModifyVar", value);
@@ -1879,16 +1863,6 @@ public class VariableManager
 		catch (SevCoreException ex)
 		{
 			throw ex;
-		}
-		finally
-		{
-			for (int k = 0; k < array.Length; k++)
-			{
-				Marshal.FreeHGlobal(array[k].pData);
-				array[k].pData = IntPtr.Zero;
-			}
-			Marshal.FreeHGlobal(intPtr);
-			intPtr = IntPtr.Zero;
 		}
 	}
 
@@ -1909,11 +1883,9 @@ public class VariableManager
 			iMVS_MODIFY_VAR.chszSubVarName = StringUtil.UTF8GetFixLenBytes(subIOName, 256);
 		}
 		iMVS_MODIFY_VAR.chszChangeValue = StringUtil.UTF8GetFixLenBytes("byte", 256);
-		IntPtr intPtr = Marshal.AllocHGlobal(byteList.Length);
-		Marshal.Copy(byteList, 0, intPtr, byteList.Length);
 		iMVS_MODIFY_VAR.nValueNum = (uint)byteList.Length;
-		iMVS_MODIFY_VAR.pBinaryValue = intPtr;
-		byte[] value = ExternalCallHelper.StructToBytes(iMVS_MODIFY_VAR, Marshal.SizeOf(typeof(IMVS_MODIFY_VAR)));
+		// 跨进程：字节值随载荷尾部携带，指针字段清零。
+		byte[] value = PackModifyPayload(iMVS_MODIFY_VAR, byteList);
 		try
 		{
 			SetBinaryData("ModifyVar", value);
@@ -1921,11 +1893,6 @@ public class VariableManager
 		catch (SevCoreException ex)
 		{
 			throw ex;
-		}
-		finally
-		{
-			Marshal.FreeHGlobal(intPtr);
-			intPtr = IntPtr.Zero;
 		}
 	}
 
@@ -1949,8 +1916,10 @@ public class VariableManager
 			iMVS_MODIFY_VAR.chszSubVarName = StringUtil.UTF8GetFixLenBytes(subIOName, 256);
 		}
 		iMVS_MODIFY_VAR.nValueNum = (uint)nDataLen;
-		iMVS_MODIFY_VAR.pBinaryValue = ptrData;
-		byte[] value = ExternalCallHelper.StructToBytes(iMVS_MODIFY_VAR, Marshal.SizeOf(typeof(IMVS_MODIFY_VAR)));
+		// 跨进程：图像数据按字节拷进载荷尾部（原 ptrData 只在客户端进程有效）。
+		byte[] buffer = new byte[nDataLen];
+		Marshal.Copy(ptrData, buffer, 0, nDataLen);
+		byte[] value = PackModifyPayload(iMVS_MODIFY_VAR, buffer);
 		try
 		{
 			SetBinaryData("ModifyVar", value);
@@ -2755,20 +2724,23 @@ public class VariableManager
 
 	private void SetSubIOInfo(string varName, IMVS_SUB_VALUE[] stSubIOInfo, Action releaseAct = null)
 	{
-		List<byte> list = new List<byte>();
-		foreach (IMVS_SUB_VALUE iMVS_SUB_VALUE in stSubIOInfo)
+		// 跨进程：IMVS_SUB_VALUE 内的值指针只在客户端进程有效，序列化前复制一份并清空指针字段；
+		// 载荷外层 pBinaryValue 清零，子值结构随载荷尾部携带（服务端只读名称/类型/数量）。
+		IMVS_SUB_VALUE[] serialized = new IMVS_SUB_VALUE[stSubIOInfo.Length];
+		for (int i = 0; i < stSubIOInfo.Length; i++)
 		{
-			list.AddRange(DataTransf.Structure2Bytes(iMVS_SUB_VALUE));
+			serialized[i] = stSubIOInfo[i];
+			serialized[i].pIntValue = IntPtr.Zero;
+			serialized[i].pFloatValue = IntPtr.Zero;
+			serialized[i].pByteValue = IntPtr.Zero;
 		}
-		IntPtr intPtr = Marshal.AllocHGlobal(stSubIOInfo.Length * Marshal.SizeOf(typeof(IMVS_SUB_VALUE)));
-		Marshal.Copy(list.ToArray(), 0, intPtr, list.Count);
-		byte[] value = ExternalCallHelper.StructToBytes(new IMVS_MODIFY_VAR
+		byte[] data = ExternalCallHelper.StructsToBytes(serialized);
+		byte[] value = PackModifyPayload(new IMVS_MODIFY_VAR
 		{
 			enumAction = MODIFYACTION.VAR_VALUE,
 			chszVarName = StringUtil.UTF8GetFixLenBytes(varName, 256),
-			nValueNum = (uint)stSubIOInfo.Length,
-			pBinaryValue = intPtr
-		}, Marshal.SizeOf(typeof(IMVS_MODIFY_VAR)));
+			nValueNum = (uint)stSubIOInfo.Length
+		}, data);
 		try
 		{
 			SetBinaryData("ModifyVar", value);
@@ -2786,7 +2758,6 @@ public class VariableManager
 				ReleaseIntptr(stSubIOInfo[j].pFloatValue);
 				ReleaseIntptr(stSubIOInfo[j].pByteValue);
 			}
-			ReleaseIntptr(intPtr);
 		}
 	}
 

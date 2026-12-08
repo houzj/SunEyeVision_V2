@@ -23,6 +23,10 @@
     <ProjectReference Include="..\..\controls\SunEyeVision.Controls.Interface\SunEyeVision.Controls.Interface.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="SunEyeVision.Tool.GlobalVariableModule.Tests" />
+  </ItemGroup>
+
   <Target Name="DeployToolPackage" AfterTargets="Build">
     <MakeDir Directories="$(PackageDir)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />

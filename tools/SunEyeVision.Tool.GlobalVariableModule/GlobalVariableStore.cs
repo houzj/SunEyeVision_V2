@@ -672,11 +672,14 @@ internal sealed class GlobalVariableStore : IDisposable
 		// 客户端发来的 pBinaryValue 在模式 2 下是本进程地址，禁止解引用；
 		// 有尾部数据时把它拷到服务端本地缓冲再沿用既有解析路径，没有则按「无值」处理。
 		IntPtr ownedPointer = IntPtr.Zero;
+		byte[] tail = null;
 		if (pointer == IntPtr.Zero && valueNum > 0 && payload.Length > 0x310)
 		{
 			int tailLength = payload.Length - 0x310;
+			tail = new byte[tailLength];
+			Buffer.BlockCopy(payload, 0x310, tail, 0, tailLength);
 			ownedPointer = Marshal.AllocHGlobal(tailLength);
-			Marshal.Copy(payload, 0x310, ownedPointer, tailLength);
+			Marshal.Copy(tail, 0, ownedPointer, tailLength);
 			pointer = ownedPointer;
 		}
 		try
@@ -720,7 +723,7 @@ internal sealed class GlobalVariableStore : IDisposable
 			{
 				return unchecked((int)0xE000030F);
 			}
-			return SetValue(entry, changeValue, pointer, valueNum);
+			return SetValue(entry, changeValue, pointer, valueNum, tail);
 		case (int)VariableManager.MODIFYACTION.VAR_COMMENABLE:
 			entry.CommEnable = string.Equals(changeValue, "true", StringComparison.OrdinalIgnoreCase);
 			return 0;
@@ -943,7 +946,7 @@ internal sealed class GlobalVariableStore : IDisposable
 	/// <c>VAR_VALUE</c>：非组合值按类型解析（<c>0x18001f8c0.c:2225-2230</c>），
 	/// 组合值走另一入口（<c>:2232</c>），两者都把载荷拷进变量自己的值缓冲。
 	/// </summary>
-	private int SetValue(VariableEntry entry, string typeTag, IntPtr pointer, int valueNum)
+	private int SetValue(VariableEntry entry, string typeTag, IntPtr pointer, int valueNum, byte[] tail)
 	{
 		if (valueNum <= 0 || pointer == IntPtr.Zero)
 		{
@@ -972,6 +975,12 @@ internal sealed class GlobalVariableStore : IDisposable
 			entry.ValueText = BitConverter.ToSingle(entry.ValueBytes, 0).ToString(CultureInfo.InvariantCulture);
 			break;
 		case "string":
+			// 跨进程字符串值：客户端按 [int32 字节数][UTF8 字节] 逐项拼接放在载荷尾部，
+			// 这里直接解析，不能再按 ByteDataArray 结构去解引用内部 pData 指针（跨进程无效）。
+			if (tail != null)
+			{
+				return SetStringValuesFromTail(entry, tail, valueNum);
+			}
 			entry.StringValues = new string[valueNum];
 			for (int i = 0; i < valueNum; i++)
 			{
@@ -992,6 +1001,36 @@ internal sealed class GlobalVariableStore : IDisposable
 			entry.ValueText = Encoding.UTF8.GetString(entry.ValueBytes).TrimEnd('\0');
 			break;
 		}
+		return 0;
+	}
+
+	/// <summary>
+	/// 解析跨进程字符串值载荷：<c>[int32 字节数][UTF8 字节]</c> 重复 <paramref name="count"/> 项。
+	/// 长度越界按参数错误返回，不做截断或静默容错。
+	/// </summary>
+	private static int SetStringValuesFromTail(VariableEntry entry, byte[] tail, int count)
+	{
+		string[] values = new string[count];
+		int offset = 0;
+		for (int i = 0; i < count; i++)
+		{
+			if (offset + sizeof(int) > tail.Length)
+			{
+				return ImvsSdkDefine.IMVS_EC_PARAM;
+			}
+			int length = BitConverter.ToInt32(tail, offset);
+			offset += sizeof(int);
+			if (length < 0 || offset + length > tail.Length)
+			{
+				return ImvsSdkDefine.IMVS_EC_PARAM;
+			}
+			values[i] = Encoding.UTF8.GetString(tail, offset, length).TrimEnd('\0');
+			offset += length;
+		}
+		entry.StringValues = values;
+		entry.ValueBytes = Array.Empty<byte>();
+		entry.ValueCount = count;
+		entry.ValueText = values.Length > 0 ? values[0] : string.Empty;
 		return 0;
 	}
 

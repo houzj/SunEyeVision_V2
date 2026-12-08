@@ -123,6 +123,7 @@
     <Project Path="tools/SunEyeVision.Tool.MedianLineFind/SunEyeVision.Tool.MedianLineFind.csproj" />
     <Project Path="tools/SunEyeVision.Tool.PixelCountVA/SunEyeVision.Tool.PixelCountVA.csproj" />
     <Project Path="tools/SunEyeVision.Tool.GlobalVariableModule/SunEyeVision.Tool.GlobalVariableModule.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.GlobalVariableModule.Tests/SunEyeVision.Tool.GlobalVariableModule.Tests.csproj" />
     <!-- 下列工具此前只在本线分支单独构建、未挂入解决方案；统一基线后一次性接入。 -->
     <Project Path="tools/SunEyeVision.Tool.AffineTransform/SunEyeVision.Tool.AffineTransform.csproj" />
     <Project Path="tools/SunEyeVision.Tool.Array2dCorrect/SunEyeVision.Tool.Array2dCorrect.csproj" />

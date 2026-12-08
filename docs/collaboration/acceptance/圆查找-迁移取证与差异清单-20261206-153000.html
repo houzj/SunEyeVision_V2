@@ -641,5 +641,23 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误；<code>ShellModule.Tests</code> 59/59（新增 10 组合法/非法标识符用例 + 1 项非法变量名编译报错）、<code>PyShellModule.Tests</code> 74/74、<code>ImageBinarization.Tests</code> 6/6 通过。</p>
 <p><b>未验证</b>：变量名输入框非法时回显旧值的实际界面行为（<code>PropertyChanged</code> 回滚依赖 TwoWay 绑定，只能在真实参数页确认）。</p>
-<p><b>差异保留</b>：持久化类型串写法不同（本侧存显示类型，原厂存端口类型名 + <code>DisplayValueTypeA</code>）；读取侧两套都认，不影响执行。</p></body>
+<p><b>差异保留</b>：持久化类型串写法不同（本侧存显示类型，原厂存端口类型名 + <code>DisplayValueTypeA</code>）；读取侧两套都认，不影响执行。</p><h2>44 修改变量命令跨进程指针导致服务端崩溃（2026-12-09）</h2>
+<p>现象：点「保存变量 / 修改变量」后客户端报「远程主机强迫关闭了一个现有的连接」，服务端崩溃（事件日志 c0000005）。栈：<code>AccessViolation at Marshal.Copy ← GlobalVariableStore.CopyBytes ← SetValue ← ModifyVariable ← GlobalVariableModuleTool.OnBinaryParamChanged ← SevCorePlatformBackend.SetBinaryParam</code>。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>载荷结构</td><td><code>VariableManager.IMVS_MODIFY_VAR</code>：<code>enumAction@0x00</code>、<code>chszVarName@0x04</code>(256)、<code>chszSubVarName@0x104</code>(256)、<code>chszChangeValue@0x204</code>(256)、<code>nValueNum@0x304</code>、<code>pBinaryValue@0x308</code>，单条 <code>0x310</code></td><td>指针字段跨进程无效</td></tr>
+<tr><td>服务端读取</td><td><code>GlobalVariableStore.ModifyVariable</code>：<code>pBinaryValue==0 且 nValueNum&gt;0 且载荷 &gt;0x310</code> 时把 0x310 之后的尾部拷到本地缓冲；否则直接用载荷里的指针</td><td>客户端只要带真指针就必然 AV</td></tr>
+<tr><td>客户端违规点</td><td><code>SetVarFloatValue</code> / <code>SetVarStringValue</code> / <code>SetVarByteValue</code> / <code>SetVarImageValue(IntPtr…)</code> / <code>SetSubIOInfo</code>：自己 <code>AllocHGlobal</code> 后把指针写进结构体再序列化；<code>SetVarStringValue</code> 还在尾部结构里放 <code>pData</code> 指针（<code>ByteDataArray</code>）</td><td>五处载荷都不可跨进程</td></tr>
+<tr><td>已修模式</td><td><code>SetVarIntValue</code>、<code>ModifyType</code>、<code>ModifyLinkModule(BYPARAM)</code> 此前已改为 <code>PackModifyPayload</code>（指针清零 + 数据放 0x310 之后）</td><td>本次统一</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>数值 / 字节 / 图像</td><td><code>VariableManager.SetVarFloatValue</code> / <code>SetVarByteValue</code> / <code>SetVarImageValue(IntPtr…)</code></td><td>改为 <code>PackModifyPayload</code>：指针清零、值数据放尾部（图像先把 <code>ptrData</code> 拷成托管字节）</td></tr>
+<tr><td>字符串</td><td><code>SetVarStringValue</code> + <code>GlobalVariableStore.SetStringValuesFromTail</code></td><td>尾部布局 <code>[int32 字节数][UTF8 字节]</code> 逐项拼接；服务端按同一格式解析，不再解引用 <code>ByteDataArray.pData</code>；长度越界返回 <code>IMVS_EC_PARAM</code></td></tr>
+<tr><td>组合子值</td><td><code>SetSubIOInfo</code></td><td>序列化前复制一份并把 <code>pIntValue/pFloatValue/pByteValue</code> 清零，外层指针清零、结构数组放尾部；原指针仍由原数组释放</td></tr>
+<tr><td>服务端</td><td><code>GlobalVariableStore.ModifyVariable</code> / <code>SetValue</code></td><td>保留尾部字节副本并传给 <code>SetValue</code>，字符串走尾部解析；指针路径仅用于同进程直连（指针有效时行为不变）</td></tr>
+<tr><td>回归测试</td><td>新增 <code>tests/SunEyeVision.Tool.GlobalVariableModule.Tests</code>（挂入 <code>SunEyeVision.slnx</code>，工具工程加 <code>InternalsVisibleTo</code>）</td><td>5 项：字符串标量/数组尾部解析、截断尾部按参数错误返回、int/float、byte</td></tr>
+</table>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；新增 <code>GlobalVariableModule.Tests</code> 5/5、<code>ShellModule.Tests</code> 59/59、<code>PyShellModule.Tests</code> 74/74 通过。</p>
+<p><b>未验证</b>：实机保存/修改变量（界面不再断连、服务端不再崩溃、值往返一致）；组合变量子值（VAR_VALUE + 子值结构）在服务端的语义仍是“按个数拷字节”，本次只保证不再解引用指针，子值解析未实现。</p></body>
 </html>

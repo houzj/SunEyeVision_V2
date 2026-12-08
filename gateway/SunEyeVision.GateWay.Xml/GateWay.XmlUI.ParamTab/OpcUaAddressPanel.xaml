@@ -82,7 +82,7 @@
         </StackPanel>
 
         <!-- 监控列表：Value 可编辑，其余只读 -->
-        <DataGrid x:Name="monitorGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False" HeadersVisibility="Column" GridLinesVisibility="All" RowHeight="26" BorderBrush="#FFDDDDDD" BorderThickness="1" SelectionMode="Single" ColumnHeaderStyle="{StaticResource monitorColumnHeader}" CellStyle="{StaticResource monitorCell}" CellEditEnding="OnMonitorCellEditEnding" SelectionChanged="OnMonitorSelectionChanged">
+        <DataGrid x:Name="monitorGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False" HeadersVisibility="Column" GridLinesVisibility="All" RowHeight="26" BorderBrush="#FFDDDDDD" BorderThickness="1" SelectionMode="Single" ColumnHeaderStyle="{StaticResource monitorColumnHeader}" CellStyle="{StaticResource monitorCell}" CellEditEnding="OnMonitorCellEditEnding" BeginningEdit="OnMonitorBeginningEdit" SelectionChanged="OnMonitorSelectionChanged">
           <DataGrid.Columns>
             <DataGridTextColumn Header="Name" Binding="{Binding Name}" IsReadOnly="True" Width="170" />
             <DataGridTextColumn Header="Value" Binding="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=Explicit}" Width="150" />

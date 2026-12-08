@@ -313,6 +313,20 @@ public partial class OpcUaAddressPanel : UserControl
 		statusDetail.Text = $"刷新 {_items.Count} 项，失败 {failed} 项，耗时 {watch.ElapsedMilliseconds} ms";
 	}
 
+	/// <summary>
+	/// 只读节点（AccessLevel 不含 Write）不允许进入编辑，直接拦下并说明原因，
+	/// 避免「编辑完才报错」的体验。
+	/// </summary>
+	private void OnMonitorBeginningEdit(object sender, DataGridBeginningEditEventArgs e)
+	{
+		if (e.Row.Item is MonitorItem item && !item.Writable)
+		{
+			e.Cancel = true;
+			statusText.Text = "不可写";
+			statusDetail.Text = $"{item.NodeId} 的 AccessLevel={item.AccessLevel}，服务器不允许写";
+		}
+	}
+
 	/// <summary>Value 单元格编辑提交：按节点数据类型写回服务器，成功后回读确认。</summary>
 	private void OnMonitorCellEditEnding(object sender, DataGridCellEditEndingEventArgs e)
 	{

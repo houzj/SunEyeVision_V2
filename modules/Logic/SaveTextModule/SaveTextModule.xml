@@ -1,0 +1,245 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>SaveTextModule</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>SaveTextModule</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Filter Name="SendData1" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData2" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData3" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData4" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData5" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData6" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData7" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData8" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData9" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData10" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData11" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData12" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData13" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData14" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData15" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData16" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+		<Filter Name="SendData17" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData18" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData19" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData20" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+		 <Filter Name="SendData21" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData22" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData23" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData24" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData25" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData26" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData27" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData28" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData29" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData30" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+		 <Filter Name="SendData31" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData32" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData33" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData34" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData35" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData36" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData37" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData38" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData39" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData40" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+		 <Filter Name="SendData41" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData42" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData43" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData44" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData45" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData46" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData47" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData48" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData49" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData50" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+		 <Filter Name="SendData51" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData52" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData53" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData54" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData55" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData56" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData57" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData58" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData59" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData60" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+		 <Filter Name="SendData61" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData62" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData63" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData64" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData65" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData66" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData67" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData68" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData69" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData70" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+		 <Filter Name="SendData71" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData72" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData73" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData74" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData75" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData76" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData77" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData78" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData79" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData80" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+		 <Filter Name="SendData81" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData82" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData83" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData84" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData85" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData86" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData87" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData88" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData89" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData90" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+		 <Filter Name="SendData91" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData92" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData93" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData94" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData95" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData96" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData97" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData98" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData99" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="SendData100" ValueType="string" IsForce="false" Visible="false">
+        </Filter>
+        <Filter Name="StringA" ValueType="string" IsForce="false" />
+        <Filter Name="FileName" ValueType="string" IsForce="true" AllowAutoSubscribe="false" />
+        <Filter Name="SaveTriggerName" ValueType="string" IsForce="false" />
+        <!--<Filter Name="结果标志" StructName="inputint" ValueType ="int" IsForce="true" IsShow="true" AccessMode="RW">
+                </Filter>-->
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true" />
+        <Filter Name="SavePath" ValueType="string" IsForce="false" />
+        <Filter Name="OutputFileName" ValueType="string" IsForce="false" />
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

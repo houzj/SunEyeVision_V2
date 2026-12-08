@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>FormatModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:FormatModuleCs.FormatParam">
+            \addtogroup 格式化
+            @{
+            <summary>
+            @~chinese 格式化参数 @~english Format Param
+            </summary>
+        </member>
+        <member name="M:FormatModuleCs.FormatParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:FormatModuleCs.FormatModuleTool">
+            \addtogroup 格式化
+            @{
+            <summary>
+            @~chinese 格式化工具 @~english Format Tool
+            </summary>
+        </member>
+        <member name="M:FormatModuleCs.FormatModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:FormatModuleCs.FormatModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:FormatModuleCs.FormatModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:FormatModuleCs.FormatModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:FormatModuleCs.FormatModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="F:FormatModuleCs.FormatModuleTool.INPUT_STRING">
+            @cond
+        </member>
+        <member name="T:FormatModuleCs.FormatData">
+            @cond
+        </member>
+        <member name="T:FormatModuleCs.FormatResult">
+            \addtogroup 格式化
+            @{
+            <summary>
+            @~chinese 格式化结果 @~english Format Result
+            </summary>
+        </member>
+        <member name="M:FormatModuleCs.FormatResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:FormatModuleCs.FormatResult.format_out">
+            @endcond
+            <summary>
+            @~chinese 格式化结果 @~english format_out
+            </summary>
+        </member>
+        <member name="P:FormatModuleCs.FormatResult.ModuStatus">
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+    </members>
+</doc>

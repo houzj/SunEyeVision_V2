@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：文本保存（原厂 Logic/SaveTextModule）。
+    参数：OutputType/SaveColumnNames/SaveTrigger/SaveCondition/Path/FileCount/FileLen/SaveType/TimeStamp/
+          SaveByDateTrigger/MaxDayCount/NameType/FileName/RealTimeSave/GlobalVar1..GlobalVar100（column#True#1）。
+    输入：StringA（TXT 文本）、SendData1..100（CSV 各列）、FileName（命名前缀）、SaveTriggerName（触发变量）。
+    输出：SavePath、OutputFileName、ModuStatus、ModuRunTime。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>SaveTextModuleCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.SaveTextModule</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Logic\SaveTextModule\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SunEyeVision.Tool.SaveTextModule.Tests" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

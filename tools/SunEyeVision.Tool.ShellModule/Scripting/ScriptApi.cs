@@ -100,11 +100,17 @@ public abstract class ScriptMethods
 
 	private ModuleGroup _currentProcess;
 
-	/// <summary>宿主注入运行时服务（模块查找等）；未注入的能力在调用处显式报错。</summary>
+	private VarModule _globalVariable;
+
+	private VarModule _localVariable;
+
+	/// <summary>宿主注入运行时服务（模块查找、变量通道等）；未注入的能力在调用处显式报错。</summary>
 	internal void ConfigureServices(ShellScriptRuntimeServices services)
 	{
 		_services = services;
 		_currentProcess = null;
+		_globalVariable = null;
+		_localVariable = null;
 	}
 
 	/// <summary>当前流程（原厂 <c>ScriptMethods.CurrentProcess</c> 字段）。</summary>
@@ -126,11 +132,28 @@ public abstract class ScriptMethods
 		}
 	}
 
-	/// <summary>全局变量（原厂 <c>ScriptMethods.GlobalVariableModule</c>）；通道未接入时调用即报错。</summary>
-	public VarModule GlobalVariableModule => VarModule.Unavailable;
+	/// <summary>
+	/// 全局变量（原厂 <c>ScriptMethods.GlobalVariableModule</c>）：模块 ID 固定 13000
+	/// （<c>Script.Methods.decompiled.cs:954</c>）。
+	/// </summary>
+	public VarModule GlobalVariableModule => _globalVariable ??= new VarModule(
+		_services, SunEyeVision.Core.SevScriptVariableChannel.GlobalVariableModuleId);
 
-	/// <summary>局部变量（原厂 <c>ScriptMethods.LocalVariable</c>）；通道未接入时调用即报错。</summary>
-	public VarModule LocalVariable => VarModule.Unavailable;
+	/// <summary>
+	/// 局部变量（原厂 <c>ScriptMethods.LocalVariable</c>）：模块 ID 由宿主按当前流程/组解析
+	/// （<c>Shell_GetLocalVarModuleByID</c>，<c>Script.Algorithm.decompiled.cs:5171</c>）。
+	/// </summary>
+	public VarModule LocalVariable => _localVariable ??= new VarModule(_services, ResolveLocalVariableModuleId);
+
+	private uint ResolveLocalVariableModuleId()
+	{
+		if (_services?.ResolveLocalVariableModuleId == null)
+		{
+			throw new NotSupportedException(
+				"脚本访问 LocalVariable 的通道未注入：当前执行环境没有提供局部变量模块解析。");
+		}
+		return _services.ResolveLocalVariableModuleId();
+	}
 
 	/// <summary>通信模块（原厂 <c>ScriptMethods.GlobalCommunicateModule</c>）；通道未接入时调用即报错。</summary>
 	public GlobalCommModule GlobalCommunicateModule => GlobalCommModule.Unavailable;

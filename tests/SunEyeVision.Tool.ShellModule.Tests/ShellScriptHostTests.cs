@@ -295,7 +295,57 @@ public partial class UserScript : ScriptMethods, IProcessMethods
 	}
 
 	[Fact]
-	public void Execute_GlobalVariableModule_ReportsNotSupported()
+	public void Execute_GlobalVariableModule_UsesInjectedChannel()
+	{
+		// 原厂 GlobalVariableModule 固定模块 ID 13000（Script.Methods.decompiled.cs:954）；
+		// GetValue 失败返回 null、SetValue 返回错误码（同文件 :2927-2940）。
+		const string Script = @"
+public partial class UserScript : ScriptMethods, IProcessMethods
+{
+    public void Init() { }
+    public bool Process()
+    {
+        SetIntValue(""out0"", GlobalVariableModule.SetValue(""var1"", ""323""));
+        object value = GlobalVariableModule.GetValue(""var1"");
+        SetStringValue(""out1"", Convert.ToString(value));
+        return true;
+    }
+}";
+
+		List<ShellScriptIoRow> outputs = new List<ShellScriptIoRow> { Row("out0", "int"), Row("out1", "string") };
+		Type type = ShellScriptHost.Compile(Script, new List<ShellScriptIoRow>(), outputs, out string diagnostics);
+		Assert.True(string.IsNullOrEmpty(diagnostics), diagnostics);
+
+		uint capturedId = 0;
+		string capturedName = null;
+		string capturedValue = null;
+		ShellScriptRuntimeServices services = new ShellScriptRuntimeServices
+		{
+			WriteVariable = (id, name, value) =>
+			{
+				capturedId = id;
+				capturedName = name;
+				capturedValue = value;
+				return 0;
+			},
+			ReadVariable = (id, name) => id == 13000u && name == "var1" ? "323" : null
+		};
+		Dictionary<string, object> written = new Dictionary<string, object>(StringComparer.Ordinal);
+		ShellScriptVariableBridge bridge = new ShellScriptVariableBridge(
+			name => throw new InvalidOperationException(name),
+			(name, value) => written[name] = value);
+
+		ShellScriptHost.Execute(type, bridge, services);
+
+		Assert.Equal(13000u, capturedId);
+		Assert.Equal("var1", capturedName);
+		Assert.Equal("323", capturedValue);
+		Assert.Equal(0, Assert.IsType<int>(written["out0"]));
+		Assert.Equal("323", Assert.IsType<string>(written["out1"]));
+	}
+
+	[Fact]
+	public void Execute_LocalVariable_WithoutResolver_ReportsNotSupported()
 	{
 		const string Script = @"
 public partial class UserScript : ScriptMethods, IProcessMethods
@@ -303,7 +353,7 @@ public partial class UserScript : ScriptMethods, IProcessMethods
     public void Init() { }
     public bool Process()
     {
-        GlobalVariableModule.SetValue(""var1"", ""323"");
+        LocalVariable.SetValue(""var1"", ""1"");
         return true;
     }
 }";
@@ -315,7 +365,35 @@ public partial class UserScript : ScriptMethods, IProcessMethods
 
 		NotSupportedException ex = Assert.Throws<NotSupportedException>(
 			() => ShellScriptHost.Execute(type, bridge));
-		Assert.Contains("尚未接入", ex.Message);
+		Assert.Contains("LocalVariable", ex.Message);
+	}
+
+	[Fact]
+	public void Execute_LocalVariable_ResolverReturnsZero_ReportsMissingModule()
+	{
+		const string Script = @"
+public partial class UserScript : ScriptMethods, IProcessMethods
+{
+    public void Init() { }
+    public bool Process()
+    {
+        LocalVariable.SetValue(""var1"", ""1"");
+        return true;
+    }
+}";
+
+		Type type = ShellScriptHost.Compile(Script, new List<ShellScriptIoRow>(), new List<ShellScriptIoRow>(), out _);
+		ShellScriptRuntimeServices services = new ShellScriptRuntimeServices
+		{
+			ResolveLocalVariableModuleId = () => 0u
+		};
+		ShellScriptVariableBridge bridge = new ShellScriptVariableBridge(
+			name => throw new InvalidOperationException(name),
+			(name, value) => { });
+
+		InvalidOperationException ex = Assert.Throws<InvalidOperationException>(
+			() => ShellScriptHost.Execute(type, bridge, services));
+		Assert.Contains("局部变量模块", ex.Message);
 	}
 
 	[Fact]

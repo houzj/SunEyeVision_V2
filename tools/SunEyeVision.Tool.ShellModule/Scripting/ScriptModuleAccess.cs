@@ -10,6 +10,24 @@ public sealed class ShellScriptRuntimeServices
 {
 	/// <summary>按名称（模块名或全路径）查当前方案里的模块；未接入时为 null。</summary>
 	public Func<string, ModuleBase> ResolveModule { get; set; }
+
+	/// <summary>
+	/// 取当前流程/组的局部变量模块 ID（原厂 <c>Shell_GetLocalVarModuleByID</c>，
+	/// <c>Script.Algorithm.decompiled.cs:5171</c>）；未接入时为 null。
+	/// </summary>
+	public Func<uint> ResolveLocalVariableModuleId { get; set; }
+
+	/// <summary>
+	/// 读变量字符串（参数：变量模块 ID、变量名；返回变量值，失败返回 null）。
+	/// 未注入时退回 <c>SevScriptVariableChannel</c> 的平台实现。
+	/// </summary>
+	public Func<uint, string, object> ReadVariable { get; set; }
+
+	/// <summary>
+	/// 写变量字符串（参数：变量模块 ID、变量名、值；返回原厂口径错误码，0=成功）。
+	/// 未注入时退回 <c>SevScriptVariableChannel</c> 的平台实现。
+	/// </summary>
+	public Func<uint, string, string, int> WriteVariable { get; set; }
 }
 
 /// <summary>
@@ -76,28 +94,70 @@ public sealed class ModuleGroup
 
 /// <summary>
 /// 全局变量 / 局部变量（原厂 <c>Script.Methods.VarModule</c>）。
-/// 模块脚本访问变量系统的通道尚未接入（依赖平台变量管理器在服务端的接口），调用即显式报错。
+/// 全局变量模块 ID 固定 13000（<c>Script.Methods.decompiled.cs:954</c>）；局部变量模块由宿主按当前
+/// 流程/组解析（<c>Shell_GetLocalVarModuleByID</c>，<c>Script.Algorithm.decompiled.cs:5171</c>）。
+/// 读写都落到本侧变量表的 <c>GlobalScipt-&lt;名&gt;</c> 通道，由变量模块按变量类型解析并回写
+/// （<c>SevGlobalVariableModule.cs:915-938</c>）。
 /// </summary>
 public sealed class VarModule
 {
-	internal static readonly VarModule Unavailable = new VarModule();
+	private readonly ShellScriptRuntimeServices _services;
 
-	private VarModule()
+	private readonly uint _varModuleId;
+
+	private readonly Func<uint> _resolveId;
+
+	internal VarModule(ShellScriptRuntimeServices services, uint varModuleId)
 	{
+		_services = services;
+		_varModuleId = varModuleId;
 	}
 
-	/// <summary>读变量值（原厂 <c>VarModule.GetValue</c>）。</summary>
+	internal VarModule(ShellScriptRuntimeServices services, Func<uint> resolveId)
+	{
+		_services = services;
+		_resolveId = resolveId ?? throw new ArgumentNullException(nameof(resolveId));
+	}
+
+	/// <summary>
+	/// 读变量值（原厂 <c>VarModule.GetValue</c>）：变量或通道不存在返回 null
+	/// （原厂 <c>GetVarValueString</c> 非 0 时同样返回 null，<c>Script.Methods.decompiled.cs:2927-2935</c>）。
+	/// </summary>
 	public object GetValue(string param)
 	{
-		throw new NotSupportedException(
-			$"脚本读取变量 {param} 的通道尚未接入：依赖平台变量管理器在服务端的读写接口。");
+		uint varModuleId = ResolveId();
+		if (_services?.ReadVariable != null)
+		{
+			return _services.ReadVariable(varModuleId, param);
+		}
+		return SunEyeVision.Core.SevScriptVariableChannel.ReadValue(varModuleId, param, out string value) == 0
+			? value
+			: null;
 	}
 
-	/// <summary>写变量值（原厂 <c>VarModule.SetValue</c>）。</summary>
+	/// <summary>
+	/// 写变量值（原厂 <c>VarModule.SetValue</c>），返回原厂口径错误码（0=成功）；
+	/// 变量不存在返回 <c>IMVS_EC_PARAM</c>，不静默新建变量。
+	/// </summary>
 	public int SetValue(string param, string paramValue)
 	{
-		throw new NotSupportedException(
-			$"脚本写入变量 {param} 的通道尚未接入：依赖平台变量管理器在服务端的读写接口。");
+		uint varModuleId = ResolveId();
+		if (_services?.WriteVariable != null)
+		{
+			return _services.WriteVariable(varModuleId, param, paramValue);
+		}
+		return SunEyeVision.Core.SevScriptVariableChannel.WriteValue(varModuleId, param, paramValue);
+	}
+
+	private uint ResolveId()
+	{
+		uint id = _resolveId != null ? _resolveId() : _varModuleId;
+		if (id == 0u)
+		{
+			throw new InvalidOperationException(
+				"脚本局部变量模块不可用：当前流程/组没有局部变量模块（原厂 LocalVariable 此时为 null）。");
+		}
+		return id;
 	}
 }
 

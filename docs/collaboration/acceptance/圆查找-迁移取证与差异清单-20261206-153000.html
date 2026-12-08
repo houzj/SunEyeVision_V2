@@ -365,5 +365,25 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <tr><td>守卫用例</td><td><code>ShellScriptHostTests.Compile_AllWhitelistedTypes_AreMappedToScriptTypes</code>：遍历白名单 18 个类型，逐个生成输出属性并编译；任一类型缺映射会抛 <code>NotSupportedException</code> 使用例失败</td></tr>
 <tr><td>配套可见性</td><td><code>ShellScriptIoTable.SupportedTypes</code> 改为 <code>internal static readonly</code>，供测试程序集读取（仅暴露清单，不暴露解析逻辑）</td></tr>
 </table>
-<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误；<code>ShellModule.Tests</code> 40/40 通过。</p></body>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误；<code>ShellModule.Tests</code> 40/40 通过。</p><h2>27 C# 脚本全局/局部变量通道（2026-12-09 取证与实施）</h2>
+<p>问题：<code>ScriptMethods.GlobalVariableModule</code> / <code>LocalVariable</code> 调用即抛 <code>NotSupportedException</code>，脚本无法读写变量系统；此前判断为「依赖 UI 层 VariableManager」，实际本侧变量表的脚本取值通道就在 Core 可访问的参数表里。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>全局变量模块 ID</td><td><code>Script.Methods.decompiled.cs:954</code>：<code>_GlobalVariableModule = new VarModule(13000, Algorithm.ModuleID)</code></td><td>固定 13000</td></tr>
+<tr><td>局部变量模块 ID</td><td>同文件 <code>:961-978</code>：<code>Algorithm.GetLocalVarModuleID(ref nVarID)</code>；原生入口 <code>Shell_GetLocalVarModuleByID(nModuleID, ref nVarModuleID)</code>（<code>Script.Algorithm.decompiled.cs:5171</code>）</td><td>按当前流程/组解析，无模块时为 null</td></tr>
+<tr><td>读写原生入口</td><td><code>Script.Algorithm.decompiled.cs:5177/5180</code>：<code>Shell_SetVarValueString / Shell_GetVarValueString(nModuleID, nVarModuleID, szVarName, ...)</code>；托管实现在同文件 <code>:5680/5689</code></td><td>按变量名 + 变量模块 ID 读写</td></tr>
+<tr><td>脚本侧失败口径</td><td><code>Script.Methods.decompiled.cs:2927-2940</code>：<code>GetValue</code> 在 <code>GetVarValueString != 0</code> 时返回 null；<code>SetValue</code> 直接返回错误码</td><td>读失败给 null、写失败给错误码，不抛</td></tr>
+<tr><td>本侧取值通道</td><td>读 <code>VariableManager.cs:1784</code>（键 <code>GlobalScipt-&lt;名&gt;</code>，模块 13000）、写 :1804；模块侧入口 <code>SevGlobalVariableModule.cs:212</code>（字符串）/ :275（二进制），最终进 <code>HandleSetValue</code>（同文件 :915-938）</td><td>键与 13000 一致，通道可在 Core 内直连</td></tr>
+<tr><td>变量不存在</td><td><code>SevGlobalVariableModule.cs:925-928</code>：<code>FindEntry == null</code> → <code>SevCoreException(IMVS_EC_PARAM)</code></td><td>与原厂写不存在变量返回错误码同口径，不静默新建</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>Core 变量通道</td><td><code>framework/SunEyeVision.Core/Sev.Core/SevScriptVariableChannel.cs</code>（新增）</td><td><code>ReadValue/WriteValue(varModuleId, name, ...)</code> 走模块二进制参数 <code>GlobalScipt-&lt;名&gt;</code> 并触发 <code>NotifyBinaryParamChanged</code>；<code>TryResolveLocalModuleId(owner, out id)</code> 沿父链找流程/组并取局部变量模块（只查不建）</td></tr>
+<tr><td>脚本数据类</td><td><code>Scripting/ScriptModuleAccess.cs</code> <code>VarModule</code></td><td>改为持有变量模块 ID + 可选 ID 解析委托；<code>GetValue</code> 读失败返回 null、<code>SetValue</code> 返回错误码</td></tr>
+<tr><td>宿主注入</td><td><code>ShellScriptRuntimeServices</code> 增加 <code>ResolveLocalVariableModuleId</code> / <code>ReadVariable</code> / <code>WriteVariable</code>；<code>ShellModuleModule</code> 注入局部变量解析</td><td>未注入时读写作通道默认实现；局部变量在流程/组无模块时显式报错</td></tr>
+<tr><td>脚本 API</td><td><code>ScriptMethods.GlobalVariableModule</code> / <code>LocalVariable</code></td><td>延迟创建并在 <code>ConfigureServices</code> 时失效缓存，避免复用旧服务</td></tr>
+</table>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；<code>ShellModule.Tests</code> 42/42（新增注入通道后按 13000 + 变量名读写、局部变量未注入报错、解析为 0 报缺失）、<code>PyShellModule.Tests</code> 57/57、<code>ImageBinarization.Tests</code> 6/6 通过。</p>
+<p><b>未验证</b>：实机脚本节点——变量读写是否真的落回变量表、局部变量模块在真实流程里的解析、<code>GlobalVariableModule</code> 在服务端执行进程内取 13000 模块是否可用，均需真实方案跑一轮。</p>
+<p><b>未做</b>：PyShell 侧全局/局部变量仍为占位（<code>ReadGlobal/WriteGlobal</code> 抛 <code>NotSupportedException</code>）；原厂 <code>ioHelper.py:639-680</code> 按类型分派简单变量与 11 类组合变量，简单变量返回值是否按声明类型转换（<code>libShTool.pyd</code> <code>GetGlobalSimpleVar</code>）尚未取证，转 T89，不按猜测实现。</p></body>
 </html>

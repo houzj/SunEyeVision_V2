@@ -62,7 +62,8 @@ public class ShellModuleModule : SevModule
 		SunEyeVision.Tool.ShellModule.Scripting.ShellScriptRuntimeServices services =
 			new SunEyeVision.Tool.ShellModule.Scripting.ShellScriptRuntimeServices
 			{
-				ResolveModule = ResolveScriptModule
+				ResolveModule = ResolveScriptModule,
+				ResolveLocalVariableModuleId = ResolveLocalVariableModuleId
 			};
 		ShellScriptHost.Execute(scriptType, bridge, services);
 
@@ -179,6 +180,21 @@ public class ShellModuleModule : SevModule
 				return output.GetValue(module.ExecuteCount, 0);
 			},
 			(param, value) => module.Params[param] = value);
+	}
+
+	/// <summary>
+	/// 取当前脚本模块所属流程或组的局部变量模块 ID
+	/// （原厂 <c>Shell_GetLocalVarModuleByID</c>，<c>Script.Algorithm.decompiled.cs:5171</c>）。
+	/// 流程/组没有局部变量模块时报错，与 <c>VarModule.ResolveId</c> 的空值检查一起避免静默取错模块。
+	/// </summary>
+	private uint ResolveLocalVariableModuleId()
+	{
+		if (!SevScriptVariableChannel.TryResolveLocalModuleId(this, out uint varModuleId))
+		{
+			throw new InvalidOperationException(
+				"当前流程/组没有局部变量模块，脚本无法访问 LocalVariable（原厂 LocalVariable 此时为 null）。");
+		}
+		return varModuleId;
 	}
 
 	/// <summary>把脚本侧字节列表转成 byte[]（属性/方法写值可能来自 object[]）。</summary>

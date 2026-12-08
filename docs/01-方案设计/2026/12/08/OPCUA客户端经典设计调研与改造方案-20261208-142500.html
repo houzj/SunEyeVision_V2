@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>OPC UA 客户端经典设计调研与改造方案（2026-12-08）</title>
+<style>
+  body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;max-width:1180px;margin:24px auto;padding:0 20px;color:#1f2328;line-height:1.65;background:#fff}
+  h1{font-size:26px;border-bottom:3px solid #0b6bcb;padding-bottom:10px;margin-bottom:6px}
+  h2{font-size:20px;margin-top:34px;border-left:5px solid #0b6bcb;padding-left:10px}
+  h3{font-size:16px;margin-top:22px;color:#0b4a8f}
+  .meta{color:#57606a;font-size:13px;margin-bottom:18px}
+  .lead{background:#eef5fd;border:1px solid #cfe2f7;border-radius:6px;padding:14px 16px;margin:16px 0}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13.5px}
+  th,td{border:1px solid #d0d7de;padding:7px 9px;vertical-align:top;text-align:left}
+  th{background:#f2f5f8;font-weight:600}
+  code{background:#f2f4f6;padding:1px 5px;border-radius:3px;font-family:Consolas,monospace;font-size:12.5px}
+  .ok{color:#1a7f37;font-weight:600}
+  .bad{color:#b42318;font-weight:600}
+  .warn{color:#9a6700;font-weight:600}
+  .small{font-size:12.5px;color:#57606a}
+  ul{margin:8px 0 8px 22px}
+  li{margin:4px 0}
+  .box{border:1px solid #d0d7de;border-radius:6px;padding:12px 14px;margin:14px 0;background:#fbfcfd}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:10px;margin-right:6px}
+  .p1{background:#ddf4e4;color:#1a7f37}
+  .p2{background:#fff6d6;color:#7a5b00}
+  .p3{background:#eceef1;color:#424a53}
+</style>
+</head>
+<body>
+
+<h1>OPC UA 客户端经典设计调研与改造方案</h1>
+<div class="meta">创建时间：2026-12-08 14:25 ｜ 类型：方案设计 ｜ 状态：调研完成，待实施决策 ｜ 归属：通信网关 OPC Client</div>
+
+<div class="lead">
+<b>一句话结论：</b>我们现在是「能连上、能读一次」的最小可用客户端；
+经典 OPC UA 客户端的三大支柱——<b>端点发现</b>、<b>地址空间浏览</b>、<b>订阅采集</b>——目前一项都没有，
+所以用户必须手输 <code>NodeId</code>、手工猜安全策略、每次点「数据同步」才取一次值。
+要成为「可交付的 OPC 客户端」，必须按 <code>Discovery → SecureChannel → Session → Subscription → MonitoredItem</code>
+的规范分层补齐，其中<b>端点发现与订阅采集优先级最高</b>。
+</div>
+
+<div class="box small">
+<b>范围说明：</b>本项目原厂通信网关<b>不支持 OPC UA</b>，本主题属新增能力，<b>不属逆向对标项</b>，因此不走「原厂证据先行」闸门；
+证据基线为 OPC 10000-4（Part 4 Services v1.05.07）等规范原文与主流客户端（UaExpert）的公开行为描述，来源见文末。
+</div>
+
+<h2>1. 经典客户端的标准分层</h2>
+<p>规范要求交互严格分层，顺序不可颠倒（依据 Part 4 §5.5／§5.6／§5.7／§5.13）：</p>
+<pre class="small" style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:12px;overflow:auto">
+DiscoveryEndpoint（无会话）            FindServers / GetEndpoints
+   ↓ 选定 EndpointDescription（SecurityPolicy + MessageSecurityMode + UserTokenPolicy）
+OpenSecureChannel                      None / Sign / SignAndEncrypt，令牌按 lifetime 约 75% 续期
+   ↓
+CreateSession → ActivateSession        证明私钥持有 + 提交用户身份（未激活前会话不可用）
+   ↓
+Browse / Read / Write / Call           请求-响应
+CreateSubscription → CreateMonitoredItems → Publish   数据变化推送
+CloseSession → CloseSecureChannel
+</pre>
+
+<h2>2. 我们现状 vs 经典设计（逐项对照）</h2>
+<table>
+<tr><th style="width:15%">能力</th><th style="width:31%">经典做法（规范/主流工具）</th><th style="width:31%">我们现状</th><th style="width:23%">判定</th></tr>
+
+<tr><td>端点发现</td>
+<td><code>GetEndpoints</code> 返回该服务器<b>所有</b> (安全策略 × 消息模式 × 用户令牌) 组合，客户端据此生成可选项；EndpointUrl 可能需按客户端可达地址改写</td>
+<td>只 <code>CoreClientUtils.SelectEndpoint(config, url, useSecurity)</code> 取一条（<code>SevOpcUaTransport.cs:75</code>），安全策略/模式是<b>手写编号</b>下拉（1..4 / 1..3），可与服务端实际支持不匹配</td>
+<td class="bad">缺失。用户凭猜选策略，选错只能等连接失败</td></tr>
+
+<tr><td>地址输入</td>
+<td><code>Browse</code> + <code>BrowseNext</code> 树形浏览 <code>Objects</code>，点选/拖拽到数据视图；规模化用 <code>TranslateBrowsePathsToNodeIds</code></td>
+<td>对话框手输 <code>NodeId</code> 文本（<code>OpcUaModuleAddressParam.xml</code> 的 <code>NodeId</code>），无浏览</td>
+<td class="bad">缺失。用户必须自己去别处查出 NodeId 字符串</td></tr>
+
+<tr><td>取数模型</td>
+<td><b>订阅为主</b>：<code>CreateSubscription(publishingInterval)</code> + <code>CreateMonitoredItems(samplingInterval/queueSize/deadband)</code>，服务端变化即推</td>
+<td>每次「数据同步」走一次 <code>Read</code> 服务（<code>SevOpcUaDeviceDriver.cs:68</code> → <code>SevOpcUaTransport.cs:127</code>），无订阅</td>
+<td class="bad">缺失。既拿不到变化通知，也浪费请求</td></tr>
+
+<tr><td>数据类型</td>
+<td>Variant 自描述；读一次节点元数据（<code>DataType</code>/<code>ValueRank</code>/<code>ArrayDimensions</code>/<code>AccessLevel</code>）并缓存；结构体走 <code>ExtensionObject</code> 解码</td>
+<td>用户在地址里手选 <code>ValueType</code>（1..9），不支持结构体/矩阵，类型不符即报错</td>
+<td class="warn">偏弱。简单标量够用，复杂模型不可用</td></tr>
+
+<tr><td>质量与时间戳</td>
+<td>先看 <code>statusCode</code> 再看值；保留 <code>sourceTimestamp</code>；检查队列 <code>Overflow</code> 位</td>
+<td>只判 <code>StatusCode.IsBad</code>（<code>SevOpcUaDeviceDriver.cs:74</code>），<b>丢弃时间戳</b></td>
+<td class="warn">部分。趋势/质量分析缺依据</td></tr>
+
+<tr><td>重连</td>
+<td>分两级：通道失效→新建通道 + <code>ActivateSession</code> 重绑 + <code>TransferSubscriptions</code>；会话失效→重建并按保存配置重挂监控项；指数退避</td>
+<td>无重连逻辑；<code>Open</code> 失败即报错，之后需人工重新开关设备</td>
+<td class="bad">缺失</td></tr>
+
+<tr><td>证书信任</td>
+<td><code>pki/{own,trusted,issuer,rejected}</code> 四区（根 CA 入 trusted、中间 CA 入 issuer）；首次连接人工批准并核对指纹</td>
+<td>目录结构已按四区建（<code>SevOpcUaTransport.cs:158-186</code>），但无管理界面；只有一个「接受未受信证书」开关</td>
+<td class="warn">骨架有、交互无</td></tr>
+
+<tr><td>安全策略默认值</td>
+<td>按现场安全基线过滤；生产禁 <code>None</code>（规范 §5.5.4.1：<code>None</code> 下会话可被劫持）</td>
+<td>默认 <code>None</code> + <code>None</code>，仅为便于首次连通</td>
+<td class="warn">已知取舍，需在文档与界面提示</td></tr>
+
+<tr><td>服务器能力</td>
+<td>读 <code>OperationLimits</code>（MaxNodesPerRead 等）、<code>ServerCapabilities</code>、<code>NamespaceArray</code> 作为自适应输入</td>
+<td>未读取，按单节点读，暂不触发批量限制</td>
+<td class="p3tag">可延后</td></tr>
+</table>
+
+<h2>3. 必须满足的规范判据（实施验收用）</h2>
+
+<h3>3.1 发现结果的可信性校验（Part 4 §5.5.1，强制）</h3>
+<p>DiscoveryEndpoint 无消息安全，其结果<b>不可信</b>。CreateSession 之后必须比对：</p>
+<ol>
+<li>服务器证书中的 <code>ApplicationUri</code> == CreateSession 响应里的 <code>EndpointDescription.ApplicationUri</code>；</li>
+<li>CreateSession 返回的服务器证书 == 建立 SecureChannel 时使用的证书；</li>
+<li>发现阶段与 CreateSession 返回的 EndpointDescription 集合一致（顺序可不同），逐字段比对 <code>ApplicationUri / EndpointUrl / SecurityMode / SecurityPolicyUri / UserIdentityTokens / TransportProfileUri / SecurityLevel</code>；</li>
+<li>证书 HostName 与所连 EndpointUrl 的 HostName 一致。</li>
+</ol>
+<p>任一项不符：<b>关闭通道并报错</b>，不得静默继续。</p>
+
+<h3>3.2 断线恢复五步（Part 4 §6.7 + Auto Reconnect 一致性单元）</h3>
+<ol>
+<li>通道失效但会话可能仍在：新建 SecureChannel → 对原 <code>authenticationToken</code> 调 <code>ActivateSession</code>；</li>
+<li>尝试 <code>TransferSubscriptions(transfer=true)</code> 把订阅迁到新通道；</li>
+<li>迁移成功：订阅与监控项不丢，用 <code>Republish</code> 取回丢失通知；</li>
+<li>迁移失败：重建会话，并按<b>可重复创建</b>的保存配置重挂订阅与全部监控项；</li>
+<li>恢复后主动 <code>Read</code> 一次关键点位补齐状态；重试用指数退避（1s 起、翻倍、上限 10–15s、加抖动）。</li>
+</ol>
+
+<h3>3.3 订阅参数七条原则（Part 4 §5.13/§5.14）</h3>
+<ul>
+<li><code>publishingInterval</code> 按消费端刷新率定（HMI 需要），不是越快越好；<code>samplingInterval</code> 可独立更小。</li>
+<li><b>必须读回并使用服务器修订值</b>（<code>revisedPublishingInterval</code>／<code>revisedSamplingInterval</code>／<code>revisedQueueSize</code>），相信自己发的请求值是「设了 100ms 却像 500ms」的根源。</li>
+<li><code>queueSize=1</code> 时丢弃策略被忽略，队列恒为最新值——适合开关量；做趋势需 <code>queueSize ≥ publishing/sampling</code>。</li>
+<li>队列溢出时 StatusCode 仍为 Good，仅 <code>InfoBits.Overflow</code> 置位，<b>必须检查</b>否则误以为无丢失。</li>
+<li><code>deadband</code> 优先 Absolute（Percent 依赖节点 <code>EURange</code>，缺失会静默失效）。</li>
+<li>Publish 是长轮询：客户端须常驻至少一个未完成 Publish；<code>StatusChangeNotification</code>（<code>Bad_Timeout</code>／订阅被删）必须处理。</li>
+<li>按 publishingInterval 分组成少量订阅，而非一点一订阅。</li>
+</ul>
+
+<h3>3.4 类型自适应三层（Part 6/Part 3）</h3>
+<ul>
+<li>内建类型：按 Variant 的 <code>BuiltinType</code> 分派，保留 <code>dimensions</code>（矩阵不拍平）。</li>
+<li>枚举：传输为 Int32，需读 <code>EnumStrings</code>/<code>EnumValues</code> 才能显示文字。</li>
+<li>结构体：<code>ExtensionObject</code> 信封，必须拿 <code>DataTypeDefinition</code> 才能解码；解不出时降级为十六进制并标注「未解码」，不得崩溃。</li>
+</ul>
+
+<h2>4. 改造方案（分三批，各自可独立验收）</h2>
+
+<h3><span class="tag p1">P1 必做</span>端点发现 + 订阅采集（解决「能用」）</h3>
+<table>
+<tr><th style="width:22%">改动</th><th style="width:46%">内容</th><th style="width:32%">影响面 / 验收</th></tr>
+<tr><td>设备参数增「发现端点」动作</td>
+<td>新增设备页按钮（或参数 <code>Discovery</code>），点击后 <code>GetEndpoints</code>，把返回的 (SecurityPolicyUri, SecurityMode, UserTokenPolicies) 写到设备参数（如 <code>AvailableEndpoints</code> 字符串）；安全策略/模式下拉改为<b>依据发现结果</b>的可选集</td>
+<td>仅 <code>OpcUaModule</code> 声明与 <code>SevOpcUaTransport</code>；不影响其它设备。验收：对一台支持多策略的服务器，下拉只出现其真实支持项</td></tr>
+<tr><td>地址参数增订阅字段</td>
+<td><code>SamplingInterval</code>(100)、<code>QueueSize</code>(1)、<code>Deadband</code>(0，Absolute)，与既有 <code>NodeId/ValueType/ArrayLength/SoftElementNum</code> 并列</td>
+<td><code>OpcUaModuleAddressParam.xml</code> + AddressAlgorithmTab。验收：保存重开参数不丢</td></tr>
+<tr><td>采集改订阅</td>
+<td><code>SevOpcUaTransport</code> 增 <code>CreateSubscription</code> + <code>CreateMonitoredItems</code>；通知回调里按 addressId 编码成字节 → <code>Enqueue</code>（复用现有结果回调与接收事件链）+ 更新节点缓存；<code>Read</code> 优先返回缓存</td>
+<td>只动 OPC UA 三个文件；<code>ReadData</code>/回调链零改动。验收：改服务器端节点值，不点数据同步，界面/事件在 ≤ publishing+sampling+1s 内更新</td></tr>
+<tr><td>质量与时间戳</td>
+<td>缓存保留 <code>StatusCode</code> 与 <code>sourceTimestamp</code>；Bad 时不覆盖上次好值，标记「无效」</td>
+<td>编码层扩展（预留 8 字节时间戳位或另表存放）。验收：断链期间界面显示「无效/旧值」而非 0</td></tr>
+</table>
+
+<h3><span class="tag p2">P2 强烈建议</span>地址空间浏览（解决「好用」）</h3>
+<table>
+<tr><th style="width:22%">改动</th><th style="width:46%">内容</th><th style="width:32%">影响面 / 验收</th></tr>
+<tr><td>节点浏览器</td>
+<td>地址对话框加「浏览」：<code>Browse</code>（Forward + HierarchicalReferences + IncludeSubtypes）逐层展开 <code>Objects(i=85)</code>，<code>BrowseNext</code> 翻页并在关闭时释放 continuation point；选中回填 <code>NodeId</code> 与其 <code>DataType</code>（自动映射到 <code>ValueType</code>）</td>
+<td>需要一个树形控件与弹窗 —— 属框架层新增控件，工作量最大的一块。验收：从树里选一个节点，NodeId 与数据类型自动带出</td></tr>
+<tr><td>按路径绑定</td>
+<td>可选：保存 <code>RelativePath</code>（BrowseName 链）而非绝对 NodeId，连接时用 <code>TranslateBrowsePathsToNodeIds</code> 解析，避免命名空间索引变化失效</td>
+<td>仅 OPC UA 地址模型。验收：服务器重编号命名空间索引后配置仍可用</td></tr>
+</table>
+
+<h3><span class="tag p3">P3 健壮性</span>分级重连 + 证书管理</h3>
+<table>
+<tr><th style="width:22%">改动</th><th style="width:46%">内容</th><th style="width:32%">影响面 / 验收</th></tr>
+<tr><td>重连</td>
+<td>按 §3.2 五步实现；用 <code>ReConnectState</code> 参数控制；指数退避</td>
+<td><code>SevOpcUaTransport</code>。验收：拔网线 30s 后恢复，订阅自动重建、数据继续更新</td></tr>
+<tr><td>证书管理</td>
+<td>界面展示 <code>pki/rejected</code> 列表，支持「信任/拒绝」并显示指纹；<code>trusted</code> 与 <code>issuer</code> 分目录（根 CA vs 中间 CA）</td>
+<td>新增界面 + 文件操作。验收：首次连自签名服务器，可在界面批准并显示指纹</td></tr>
+<tr><td>安全基线</td>
+<td>生产模式禁止 <code>None</code>（可配置），并在界面提示 <code>None</code> 可被会话劫持</td>
+<td>参数校验。验收：安全基线=生产时，选 None 直接拒绝并说明原因</td></tr>
+</table>
+
+<h2>5. 实施顺序与理由</h2>
+<ol>
+<li><b>P1-订阅</b> 先行：它同时解决「实时性」与「请求风暴」，且复用现有回调和事件链，改动局限在 OPC UA 三个文件内。</li>
+<li><b>P1-端点发现</b> 紧随：消除「猜策略」这一最常见的连接失败原因。</li>
+<li><b>P3-重连</b> 第三：订阅存在后，重连才有「迁移订阅」可做，顺序反了要返工。</li>
+<li><b>P2-浏览</b> 最后：需要新 UI 控件（树 + 弹窗），是唯一要动框架层的大块，且不影响已能跑的数据链。</li>
+</ol>
+
+<h2>6. 风险与未决</h2>
+<table>
+<tr><th style="width:26%">风险</th><th style="width:40%">影响</th><th style="width:34%">缓解</th></tr>
+<tr><td>Publish 长轮询与全局锁</td>
+<td><code>ReadData</code> 全程持 <code>lock(_sync)</code>（<code>SevGatewayRuntime.cs:1036</code>），若在锁内做网络读，一次超时会冻结所有网关 API</td>
+<td>订阅回调走 transport 自己的线程，不进 runtime 锁；<code>Read</code> 只读缓存；兜底 Read 超时限制 ≤2s</td></tr>
+<tr><td>当前缓存键与 <code>CurrentAddressId</code> 竞态</td>
+<td>多地址共享同一 transport 时，<code>CurrentAddressId</code> 是共享字段（<code>SevGatewayTransport.cs:36</code>），并发读会串台</td>
+<td>订阅回调里按 <code>clientHandle</code>→addressId 映射显式传参，不依赖共享字段</td></tr>
+<tr><td>安全策略 None 的合规风险</td>
+<td>规范明确指出 None 下会话可被劫持</td>
+<td>参数页警示 + 生产基线校验（P3）</td></tr>
+<tr><td>证书信任无界面（现状）</td>
+<td>选非 None 策略时首连大概率失败</td>
+<td>P3 前，文档与日志明确给出证书路径与拒绝原因</td></tr>
+<tr><td>结构体/矩阵类型</td>
+<td>工业现场常见自定义结构，当前不支持</td>
+<td>P1 先降级为「未解码（十六进制）」；需要时再引入 <code>ComplexTypeSystem</code></td></tr>
+</table>
+
+<h2>7. 与现有实现的对应文件</h2>
+<table>
+<tr><th style="width:46%">文件</th><th style="width:54%">本次改造中的角色</th></tr>
+<tr><td><code>gateway/SunEyeVision.GateWay.Server/GateWayServer/Managed/SevOpcUaTransport.cs</code></td><td>会话载体现状：<code>ApplicationType.Client</code>(:158)、<code>SelectEndpoint</code>(:75)、<code>Session.Create</code>(:92)、<code>ReadNode</code>(:127)、pki 四区(:158-186)。P1/P3 的主要改动点</td></tr>
+<tr><td><code>.../Managed/SevOpcUaDeviceDriver.cs</code></td><td>按地址读：读参数(:46-49)、缓冲自检(:51-62)、<code>ReadNode</code>(:68)、Bad 判定(:74)</td></tr>
+<tr><td><code>.../Managed/SevOpcUaValueCodec.cs</code></td><td>类型编码（bool/16/32/浮点大端、string、bytestring）</td></tr>
+<tr><td><code>modules/GateWay/Module/OpcUaModule/OpcUaModuleParam.xml</code></td><td>设备级参数（28 项 ParamItem）；P1 增端点发现结果</td></tr>
+<tr><td><code>modules/GateWay/Module/OpcUaModule/OpcUaModuleAddressParam.xml</code></td><td>地址级参数（<code>NodeId</code>/<code>ValueType</code>/<code>ArrayLength</code>/<code>SoftElementNum</code>/<code>OverTime</code>/<code>PollEnable</code>/<code>Upload</code>）；P1 增订阅字段</td></tr>
+<tr><td><code>modules/GateWay/Module/OpcUaModule/OpcUaModuleAlgorithmTab.xml</code></td><td>设备参数页：通信配置 + <code>Tab_PLCAddress</code>(AddressDataSet)</td></tr>
+<tr><td><code>.../OpcUaModuleAddressAlgorithmTab.xml</code></td><td>地址对话框：P2 在这里加「浏览」入口</td></tr>
+<tr><td><code>gateway/SunEyeVision.GateWay.Server/GateWayServer/Managed/SevGatewayRuntime.cs</code></td><td><code>ReadData</code>(:1034-1058) 分派、<code>IsTransportModule</code>、<code>CreateOpcUaTransport</code>；P1 若改缓存取数需在此接</td></tr>
+</table>
+
+<h2>8. 来源</h2>
+<ul class="small">
+<li>OPC 10000-4 Part 4: Services v1.05.07 —— <a href="https://reference.opcfoundation.org/specs/OPC-10000-4/5.5">§5.5 Discovery</a>、<a href="https://reference.opcfoundation.org/specs/OPC-10000-4/5.7.2.1">§5.7.2.1 CreateSession</a>、<a href="https://reference.opcfoundation.org/specs/OPC-10000-4/5.9">§5.9 View</a>、<a href="https://reference.opcfoundation.org/specs/OPC-10000-4/5.13.1.5">§5.13.1.5 队列参数</a>、<a href="https://reference.opcfoundation.org/specs/OPC-10000-4/6.1.3">§6.1.3 信任判定</a></li>
+<li>OPC 10000-12 Part 12: Discovery and Global Services（LDS/LDS-ME/GDS）</li>
+<li>OPC 10000-2 Part 2 §9.4.2（自签名证书生成、TrustList、CRL）</li>
+<li>UaExpert 作为标准 OPC UA 客户端的功能与安全配置流程（工程参考，非规范）：<a href="https://bigdata.evget.com/post/34351.html">参考页</a></li>
+<li>会话/订阅/重连工程实践（工程参考，非规范）：<a href="https://www.taosdata.com/iiot-knowledge/40788.html">参考页</a></li>
+</ul>
+
+<p class="small" style="margin-top:28px;border-top:1px solid #d0d7de;padding-top:12px">
+本文只做调研与设计，未修改产品代码。实施按 P1→P3 分批，每批单独构建、单独验收；<br>
+P1 完成后应重新评估「是否需要 P2 浏览控件」，因为端点发现 + 订阅落地后，手输 NodeId 的主要痛点只剩「不知道 NodeId」。
+</p>
+
+</body>
+</html>

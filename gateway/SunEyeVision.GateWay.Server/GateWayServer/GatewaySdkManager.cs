@@ -548,6 +548,35 @@ public class GatewaySdkManager
 		return SevGatewayRuntime.Instance.BrowseAddressNodes(nModuleId, strNodeId, out children, out error);
 	}
 
+	/// <summary>
+	/// 读 OPC UA 节点元数据（新增能力，非原厂对标）：数据类型、是否数组、访问级别、显示名、描述。
+	/// 供调试列表的类型/权限列与新建地址自动类型使用。
+	/// </summary>
+	public int GW_ReadNodeInfo(uint nModuleId, string strNodeId, ref int valueType, ref int arrayLength,
+		ref string accessLevel, ref string displayName, ref string description, ref string error)
+	{
+		return SevGatewayRuntime.Instance.ReadOpcUaNodeInfo(nModuleId, strNodeId,
+			out valueType, out arrayLength, out accessLevel, out displayName, out description, out error);
+	}
+
+	/// <summary>
+	/// 按 NodeId 直接写值（调试用，新增能力）：不依赖地址记录。
+	/// </summary>
+	public int GW_WriteNodeByNodeId(uint nModuleId, string strNodeId, string strText,
+		int valueType, int arrayLength, ref string error)
+	{
+		return SevGatewayRuntime.Instance.WriteOpcUaNodeByNodeId(nModuleId, strNodeId, strText,
+			valueType, arrayLength, out error);
+	}
+
+	/// <summary>
+	/// 按 NodeId 直接读值（调试用，新增能力）：返回格式化文本，不依赖地址记录。
+	/// </summary>
+	public int GW_ReadNodeByNodeId(uint nModuleId, string strNodeId, ref string text, ref string error)
+	{
+		return SevGatewayRuntime.Instance.ReadOpcUaNodeByNodeId(nModuleId, strNodeId, out text, out error);
+	}
+
 	public int GW_ReadData(uint nModuleId, uint nAddressId, int nSize, ref byte[] dataByte)
 	{
 		IntPtr intPtr = IntPtr.Zero;

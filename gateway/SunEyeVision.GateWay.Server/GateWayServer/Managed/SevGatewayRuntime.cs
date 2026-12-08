@@ -1090,6 +1090,129 @@ internal sealed class SevGatewayRuntime
 		return items == null ? InvalidParam : Ok;
 	}
 
+	/// <summary>
+	/// 读 OPC UA 节点元数据（数据类型/是否数组/访问级别/显示名/描述），
+	/// 供调试列表的类型与权限列、以及新建地址时自动填 ValueType。
+	/// 取传输在锁内、网络读在锁外。
+	/// </summary>
+	internal int ReadOpcUaNodeInfo(uint moduleId, string nodeIdText,
+		out int valueType, out int arrayLength, out string accessLevel,
+		out string displayName, out string description, out string error)
+	{
+		valueType = 0;
+		arrayLength = 1;
+		accessLevel = string.Empty;
+		displayName = string.Empty;
+		description = string.Empty;
+		error = null;
+		SevGatewayTransport transport;
+		lock (_sync)
+		{
+			if (!TryGetModule(moduleId, "GW_PF_ReadNodeInfo", out SevGatewayModuleEntry entry))
+			{
+				error = $"模块 {moduleId} 不存在";
+				return InvalidParam;
+			}
+			transport = GetTransport(entry, "GW_PF_ReadNodeInfo");
+			if (!(transport is SevOpcUaTransport))
+			{
+				error = $"模块 {entry.Name} 不是 OPC UA 会话，不支持读节点元数据";
+				return InvalidParam;
+			}
+		}
+		int code = ((SevOpcUaTransport)transport).ReadNodeInfo(nodeIdText,
+			out valueType, out arrayLength, out accessLevel, out displayName, out description, out error);
+		return code == 0 ? Ok : InvalidParam;
+	}
+
+	/// <summary>
+	/// 按 NodeId 直接写值（调试用）：不经过地址记录，因此不需要 addressId。
+	/// 生产写入仍走 <c>WritePayload</c>（地址 → NodeId 映射）。
+	/// </summary>
+	internal int WriteOpcUaNodeByNodeId(uint moduleId, string nodeIdText, string text,
+		int valueType, int arrayLength, out string error)
+	{
+		error = null;
+		SevGatewayTransport transport;
+		lock (_sync)
+		{
+			if (!TryGetModule(moduleId, "GW_PF_WriteNodeByNodeId", out SevGatewayModuleEntry entry))
+			{
+				error = $"模块 {moduleId} 不存在";
+				return InvalidParam;
+			}
+			transport = GetTransport(entry, "GW_PF_WriteNodeByNodeId");
+			if (!(transport is SevOpcUaTransport))
+			{
+				error = $"模块 {entry.Name} 不是 OPC UA 会话";
+				return InvalidParam;
+			}
+		}
+		int code = ((SevOpcUaTransport)transport).WriteNode(nodeIdText, text, valueType, arrayLength, out error);
+		return code == 0 ? Ok : InvalidParam;
+	}
+
+	/// <summary>
+	/// 按 NodeId 直接读值（调试用，不经地址记录），返回格式化后的可读文本。
+	/// 数组用逗号分隔；Bad 状态码按失败返回，不返回 0 冒充有效值。
+	/// </summary>
+	internal int ReadOpcUaNodeByNodeId(uint moduleId, string nodeIdText, out string text, out string error)
+	{
+		text = null;
+		error = null;
+		SevGatewayTransport transport;
+		int timeout;
+		lock (_sync)
+		{
+			if (!TryGetModule(moduleId, "GW_PF_ReadNodeByNodeId", out SevGatewayModuleEntry entry))
+			{
+				error = $"模块 {moduleId} 不存在";
+				return InvalidParam;
+			}
+			transport = GetTransport(entry, "GW_PF_ReadNodeByNodeId");
+			if (!(transport is SevOpcUaTransport))
+			{
+				error = $"模块 {entry.Name} 不是 OPC UA 会话";
+				return InvalidParam;
+			}
+			timeout = ((SevOpcUaTransport)transport).RequestTimeoutMs;
+		}
+		try
+		{
+			Opc.Ua.DataValue value = ((SevOpcUaTransport)transport).ReadNode(nodeIdText, timeout);
+			if (value == null || Opc.Ua.StatusCode.IsBad(value.StatusCode))
+			{
+				error = $"节点 {nodeIdText} 质量码 {value?.StatusCode}";
+				return InvalidParam;
+			}
+			text = FormatOpcUaDataValue(value.Value);
+			return Ok;
+		}
+		catch (Exception ex)
+		{
+			error = ex.Message;
+			return InvalidParam;
+		}
+	}
+
+	private static string FormatOpcUaDataValue(object value)
+	{
+		if (value == null)
+		{
+			return string.Empty;
+		}
+		if (value is Array array)
+		{
+			List<string> parts = new List<string>(array.Length);
+			foreach (object item in array)
+			{
+				parts.Add(item?.ToString() ?? string.Empty);
+			}
+			return string.Join(", ", parts);
+		}
+		return value.ToString();
+	}
+
 	private int WritePayload(uint moduleId, int addressId, byte[] payload, string operation)
 	{
 		lock (_sync)

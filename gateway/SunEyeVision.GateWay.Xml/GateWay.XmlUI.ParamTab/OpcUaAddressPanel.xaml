@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <UserControl x:Class="SunEyeVision.GateWay.XmlUI.ParamTab.OpcUaAddressPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:Lang="clr-namespace:SunEyeVision.GateWay.Localization;assembly=SunEyeVision.GateWay.Localization" xmlns:local="clr-namespace:SunEyeVision.GateWay.XmlUI.ParamTab" mc:Ignorable="d" d:DesignHeight="360" d:DesignWidth="720">
   <!--
-  OPC UA 地址区：左侧地址空间浏览树 + 右侧地址/值列表。
-  布局与信息结构借鉴经典 OPC 客户端（Server Browser 树 + 监控列表 + 耗时/状态），
-  控件全部为本项目主题样式，不引入 WinForms。
-  DataContext = CommunicationDevice（与 AddressGridControlA 一致）。
+  OPC UA 调试面板：左侧地址空间浏览树 + 右侧监控列表（Name/Value/Type/AccessLevel/Description）。
+  布局与信息结构对齐经典 OPC 客户端调试助手，控件全部为本项目主题样式，不引入 WinForms。
+  DataContext = CommunicationDevice。
   -->
   <UserControl.Resources>
     <ResourceDictionary>
@@ -18,6 +17,21 @@
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Foreground" Value="#FF666666" />
       </Style>
+      <Style x:Key="monitorColumnHeader" TargetType="DataGridColumnHeader">
+        <Setter Property="FontFamily" Value="Microsoft YaHei" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Background" Value="#FFF2F4F6" />
+        <Setter Property="BorderBrush" Value="#FFDDDDDD" />
+        <Setter Property="BorderThickness" Value="0,0,1,1" />
+        <Setter Property="Padding" Value="6,0" />
+      </Style>
+      <Style x:Key="monitorCell" TargetType="DataGridCell">
+        <Setter Property="FontFamily" Value="Microsoft YaHei" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="6,3" />
+      </Style>
     </ResourceDictionary>
   </UserControl.Resources>
 
@@ -28,14 +42,16 @@
       <RowDefinition Height="26" />
     </Grid.RowDefinitions>
 
-    <!-- 工具条：刷新浏览树 / 耗时 -->
+    <!-- 工具条：刷新树 / 读全部值 / 耗时 -->
     <StackPanel Grid.Row="0" Orientation="Horizontal">
       <Button x:Name="btnRefreshBrowse" Height="24" Width="72" Style="{StaticResource ExecuteButtonStyle}" Content="{Lang:LangResource 刷新}" ToolTip="重新读取服务器地址空间" Click="OnRefreshBrowseClick" />
-      <TextBlock Style="{StaticResource panelText}" Margin="10,0,0,0" Text="{Lang:LangResource Lang_AddressSpace}" FontWeight="Bold" />
+      <Button x:Name="btnRefreshValues" Height="24" Width="88" Margin="8,0,0,0" Style="{StaticResource ExecuteButtonStyle}" Content="刷新值" ToolTip="重新读取监控列表中所有节点的值" Click="OnRefreshValuesClick" />
+      <TextBlock Style="{StaticResource panelText}" Margin="12,0,0,0" Text="{Lang:LangResource Lang_AddressSpace}" FontWeight="Bold" />
       <TextBlock x:Name="browseElapsed" Style="{StaticResource panelText}" Margin="10,0,0,0" Foreground="#FF999999" Text="" />
+      <TextBlock Style="{StaticResource panelText}" Margin="16,0,0,0" Text="选中左侧节点即刷新右侧列表" Foreground="#FF999999" />
     </StackPanel>
 
-    <!-- 主体：左树 + 右地址列表 -->
+    <!-- 主体：左树 + 右监控列表 -->
     <Grid Grid.Row="1" Margin="0,4,0,4">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="240" />
@@ -44,15 +60,46 @@
       </Grid.ColumnDefinitions>
 
       <Border Grid.Column="0" BorderBrush="#FFDDDDDD" BorderThickness="1">
-        <TreeView x:Name="browseTree" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+        <TreeView x:Name="browseTree" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" SelectedItemChanged="OnTreeSelectionChanged" />
       </Border>
 
       <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="Transparent" ResizeBehavior="PreviousAndNext" />
 
-      <local:AddressGridControlA x:Name="addressList" Grid.Column="2" DataContext="{Binding}" />
+      <Grid Grid.Column="2">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="28" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 选中节点 NodeId（对应调试助手的 Selected NodeId） -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal">
+          <TextBlock Style="{StaticResource panelText}" Text="选中节点:" FontWeight="Bold" />
+          <TextBox x:Name="selectedNodeIdBox" Style="{StaticResource panelText}" Margin="8,0,0,0" Width="420" IsReadOnly="True" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center" />
+          <!-- 一键复制 NodeId：直接粘贴到「新建地址」的节点ID里，不用手抄 -->
+          <Button x:Name="btnCopyNodeId" Height="22" Width="52" Margin="6,0,0,0" Style="{StaticResource ExecuteButtonStyle}" Content="复制" ToolTip="复制选中节点的 NodeId 到剪贴板" Click="OnCopyNodeIdClick" />
+          <TextBlock x:Name="accessLevelText" Style="{StaticResource panelText}" Margin="10,0,0,0" Foreground="#FF999999" Text="" />
+        </StackPanel>
+
+        <!-- 监控列表：Value 可编辑，其余只读 -->
+        <DataGrid x:Name="monitorGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False" HeadersVisibility="Column" GridLinesVisibility="All" RowHeight="26" BorderBrush="#FFDDDDDD" BorderThickness="1" SelectionMode="Single" CellEditEnding="OnMonitorCellEditEnding" SelectionChanged="OnMonitorSelectionChanged">
+          <DataGrid.ColumnHeaderStyle>
+            <StaticResource ResourceKey="monitorColumnHeader" />
+          </DataGrid.ColumnHeaderStyle>
+          <DataGrid.CellStyle>
+            <StaticResource ResourceKey="monitorCell" />
+          </DataGrid.CellStyle>
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Name" Binding="{Binding Name}" IsReadOnly="True" Width="170" />
+            <DataGridTextColumn Header="Value" Binding="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=Explicit}" Width="150" />
+            <DataGridTextColumn Header="Type" Binding="{Binding Type}" IsReadOnly="True" Width="90" />
+            <DataGridTextColumn Header="AccessLevel" Binding="{Binding AccessLevel}" IsReadOnly="True" Width="140" />
+            <DataGridTextColumn Header="Description" Binding="{Binding Description}" IsReadOnly="True" Width="*" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </Grid>
     </Grid>
 
-    <!-- 状态条：连接状态 + 最近一次浏览结果 -->
+    <!-- 状态条：连接状态 + 最近一次操作结果 -->
     <StackPanel Grid.Row="2" Orientation="Horizontal">
       <TextBlock Style="{StaticResource panelText}" Text="OPC 状态:" />
       <TextBlock x:Name="statusText" Style="{StaticResource panelText}" Margin="6,0,0,0" Text="未连接" />

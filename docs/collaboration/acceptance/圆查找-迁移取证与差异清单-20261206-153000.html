@@ -112,5 +112,19 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:.95em}
 <p><b>本侧原有偏差（已修）</b>：15 个工具的 <code>FormatPolygonString</code> 输出 <code>x,y;x,y</code>（分号分隔点对），与原厂按逗号切分的解析口径不一致——跨工具连接时坐标会被错切成 <code>["x","y;x","y"]</code>，<code>atof("y;x")</code> 只取到 y，导致多边形错位。已统一改为 <code>x,y,x,y</code>，多边形之间由数组元素区分。</p>
 <p><b>实施（16 个模块）</b>：<code>ReadBlindAreas</code>（或 ContourMatch 的 <code>ReadBlindPolygonsPixels</code>）在本地参数页屏蔽区之后追加 <code>ReadInheritedBlindAreas()</code>：按 <code>GetCurValueCount()</code> 取数组长度（端口非数组时回退单值），逐元素按逗号解析、成对、点数 3..32 校验，失败显式报错（不静默跳过）。同时修掉 15 个工具把“全部多边形点”当作每个多边形的点发布的缺陷（<code>xsByPolygon[i] = allXs</code> → <code>= xs</code>）。</p>
 <p><b>验证</b>：新增 <code>tests/SunEyeVision.Tool.ImageBinarization.Tests</code>，6 个用例钉死解析口径（正常/带空格/奇数/不足 3 点/超 32 点/非法数值），6/6 通过；16 个工具 Release 构建 0 错误；宿主构建 0 错误；<code>dotnet restore --locked-mode</code> 通过。</p>
+<h2>10 测量标定（CalibMatrix / MeasureCalibMatrix）语义取证（2026-12-09 原生反编译）</h2>
+<p>问题：6 个测量工具声明了 <code>CalibMatrix</code> 输入与 <code>MeasureCalibMatrix</code> 输出，代码在连接标定即报「尚未迁移」。需确认两端语义与变换归属。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>输入形态</td><td><code>IMVSC2CMeasureModu.dll</code>（sha256 <code>10f4b40b454801ce1f8e0dc31904078ca918ac0b2e51a01911d907aa4ca69977</code>）<code>CIMVSC2CMeasureModu::GetProcessCalibMatrixInput @0x18000b590</code></td><td><code>CalibMatrix</code> 是 <b>float 数组</b>：先 <code>VM_M_GetFloat(..., 0, &amp;len)</code> 取元素个数，再用 <code>VM_M_BatchGetFloat(..., len, buf)</code> 批量取；随后把 <b>9 个 float</b> 依次写入 <code>this+0x14b50..+0x14b70</code></td></tr>
+<tr><td>元素不足</td><td>同上：<code>if (取回个数 &lt; len) → 0xe0000001</code></td><td>9 个值必须齐全，不足即失败</td></tr>
+<tr><td>标定标志</td><td>同上：全部取到后 <code>this[0x14b74] = 1</code></td><td>后续所有物理坐标分支只判这个标志（“是否接了标定”）</td></tr>
+<tr><td>变换归属</td><td>同上：<code>m_pCalibTransBasicParam = (vtable[+8])(this+0x14b78)</code>，再 <code>(vtable[0x20])(param, this+0x14b50)</code></td><td>9 个 float 交由<b>平台标定对象</b>解释；模块本身不含矩阵语义</td></tr>
+<tr><td>点变换</td><td><code>CIMVSC2CMeasureModu::CalibTrans @0x18000b7f0</code>（重载 <code>0x18000b950</code>）</td><td>纯<b>转发</b>：<code>vtable[0x30](obj, point)</code> 设输入点 → <code>vtable[0x40](obj, float)</code> 设一个标量 → <code>vtable[0x18]()</code> 执行 → <code>vtable[0x10]()</code> 取结果 → 读结果点写回；<b>模块内没有公式</b></td></tr>
+<tr><td>输出语义</td><td><code>CIMVSC2CMeasureModu::ProcessOutput @0x18000cb00</code>，<code>MeasureCalibMatrix</code> 字符串 <code>0x180024160</code> 唯一引用 <code>0x18000cd32</code>，其后 <code>0x18000cdaf/0x18000cdc2</code> 才调 <code>CalibTrans</code></td><td><code>MeasureCalibMatrix</code> 输出的是<b>输入的 9 个 float 原样回传</b>（先发矩阵、后做点变换），用于下游识别“已标定”与继续换算</td></tr>
+<tr><td>实现来源</td><td><code>MVDCalibTransCpp.dll</code>（sha256 <code>8dde22968fc96d4ca07ec5043c692716f2922e5905c954ca64f8638453d99c86</code>，51 712 字节，<code>MVDAlgorithmSDK\Runtimed</code>）导出 <code>CreateCalibTransToolInstance</code> / <code>DestroyCalibTransToolInstance</code>；类名 <code>MVDInternal::CalibTransImpl::CCalibTransBasicParamImpl</code>、<code>VisionDesigner::CalibTrans::ICalibTransBasicParam</code></td><td>标定数学（9 值语义 + 点变换公式）在<b>算法库</b>里，属算法层，可用 HALCON／自研数学对标，不属宿主框架</td></tr>
+</table>
+<p><b>判定</b>：<code>MeasureCalibMatrix</code> 是「9 值透传」，可在工具层实现；但物理坐标必须由 9 值的真实变换算出，而 <code>CCalibTransBasicParamImpl</code> 的 9 值语义与点变换公式尚未取得。按 rule-023 暂不实现，6 个工具对 <code>CalibMatrix</code> 继续显式报错，不伪造物理坐标。</p>
+<p><b>下一步取证入口</b>：<code>MVDCalibTransCpp.dll</code> 的 <code>CCalibTransBasicParamImpl</code> vtable（第 0x20 项 = 设置 9 参数）与结果的 <code>Transform</code> 实现，或在原厂实机用已知 9 值跑一组点、读 <code>MeasureCalibMatrix</code> 与物理坐标做反推。</p>
 </body>
 </html>

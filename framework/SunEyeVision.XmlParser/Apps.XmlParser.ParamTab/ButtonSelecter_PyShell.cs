@@ -31,13 +31,4 @@ public class ButtonSelecter_PyShell : ShellScriptParamItemBase
 
 	/// <summary>原厂 Python 侧不补 0 字节。</summary>
 	protected override bool PadZeroBytes => false;
-
-	protected override NotSupportedException CreateEngineMissingException()
-	{
-		return new NotSupportedException(
-			"脚本执行能力未具备：平台尚无 Python 运行时。"
-			+ "原厂由 libShTool.pyd（CPython）加载脚本并调用 Process(inHandle, outHandle)，ioHelper.IoHelper 负责读写模块/全局/局部变量；"
-			+ "本产品全树无 IronPython / Python.Runtime / pythonnet / .pyd 依赖，也没有 IoHelper 的托管桥接。"
-			+ "脚本正文与变量表已照常保存（ShellContent / AddInputParam / AddOutputParam），预编译与执行需主线补齐 Python 运行时后再接通。");
-	}
 }

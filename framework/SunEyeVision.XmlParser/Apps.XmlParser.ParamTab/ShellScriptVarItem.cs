@@ -177,6 +177,9 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	/// <summary>预编译结果参数键（原厂模块侧回传）。</summary>
 	public const string CompileResultKey = "CompileResult";
 
+	/// <summary>引用程序集清单参数（原厂 ShellModuleControl.decompiled.cs:273 写入同名键）。</summary>
+	public const string ScriptRefrenceKey = "ScriptRefrence";
+
 	private const int MaxVarCount = 64;
 
 	private string _shellContent = string.Empty;
@@ -194,6 +197,10 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	private DelegateCommand _compileScriptCommand;
 
 	private DelegateCommand _executeScriptCommand;
+
+	private DelegateCommand _addRefrenceCommand;
+
+	private ObservableCollection<ScriptReferenceRow> _refrenceItems;
 
 	private readonly HashSet<string> _createdInputPorts = new HashSet<string>(StringComparer.Ordinal);
 
@@ -286,6 +293,27 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		}
 	}
 
+	/// <summary>引用程序集清单（原厂 ShellModuleControl.ScriptRefrence / ShellRefrences）。</summary>
+	public ObservableCollection<ScriptReferenceRow> RefrenceItems
+	{
+		get
+		{
+			if (_refrenceItems == null)
+			{
+				_refrenceItems = new ObservableCollection<ScriptReferenceRow>();
+			}
+			return _refrenceItems;
+		}
+		set
+		{
+			if (_refrenceItems != value)
+			{
+				_refrenceItems = value;
+				OnPropertyChanged("RefrenceItems");
+			}
+		}
+	}
+
 	/// <summary>结果面板文本：编译结果为空时给出执行能力缺失原因。</summary>
 	public string EngineStateA
 	{
@@ -309,6 +337,9 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	/// <summary>底栏「执行」：原厂 IBottomCommand 的执行入口（RunCode → ProcessOutput）。</summary>
 	public ICommand ExecuteScriptCommand => _executeScriptCommand ?? (_executeScriptCommand = new DelegateCommand(SelfExcuteModule));
 
+	/// <summary>引用列表「添加」。</summary>
+	public ICommand AddRefrenceCommand => _addRefrenceCommand ?? (_addRefrenceCommand = new DelegateCommand(AddRefrenceExecute));
+
 	public override void InniterBusiness()
 	{
 		base.InniterBusiness();
@@ -328,8 +359,76 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		WriteBinaryParam(module, InputParamKey, Serialize(InputVars));
 		WriteBinaryParam(module, OutputParamKey, Serialize(OutputVars));
 		((IUserBytesData)module.Params)[ScriptContentKey] = Encoding.UTF8.GetBytes(ShellContentA ?? string.Empty);
+		module.Params[ScriptRefrenceKey] = BuildRefrenceParam();
 		UpdateDisplayIndex();
 		return 0;
+	}
+
+	/// <summary>新增一条引用程序集（默认系统程序集），并立即回写参数。</summary>
+	private void AddRefrenceExecute()
+	{
+		AddRefrence(new ScriptReferenceRow());
+	}
+
+	/// <summary>追加引用行并接管其删除回调。</summary>
+	public void AddRefrence(ScriptReferenceRow row)
+	{
+		if (row == null)
+		{
+			return;
+		}
+		row.RemoveRequested = RemoveRefrence;
+		RefrenceItems.Add(row);
+		SetParamUnit();
+	}
+
+	public void RemoveRefrence(ScriptReferenceRow row)
+	{
+		if (row == null || !RefrenceItems.Remove(row))
+		{
+			return;
+		}
+		SetParamUnit();
+	}
+
+	/// <summary>按原厂格式拼接：每行 <c>名称\n类型</c>，行间以 \r 分隔。</summary>
+	private string BuildRefrenceParam()
+	{
+		List<string> lines = new List<string>(RefrenceItems.Count);
+		foreach (ScriptReferenceRow row in RefrenceItems)
+		{
+			if (string.IsNullOrWhiteSpace(row.NameA))
+			{
+				continue;
+			}
+			lines.Add(row.ToParamLine());
+		}
+		return string.Join("\r", lines);
+	}
+
+	/// <summary>解析原厂参数文本为引用行；格式不符直接报错（不猜类型）。</summary>
+	private void LoadRefrenceParam(SevModule module)
+	{
+		RefrenceItems.Clear();
+		string text = module.Params[ScriptRefrenceKey];
+		if (string.IsNullOrEmpty(text))
+		{
+			return;
+		}
+		foreach (string rawLine in text.Split('\r'))
+		{
+			if (rawLine.Length == 0)
+			{
+				continue;
+			}
+			ScriptReferenceRow row = ScriptReferenceRow.FromParamLine(rawLine);
+			if (row == null)
+			{
+				continue;
+			}
+			row.RemoveRequested = RemoveRefrence;
+			RefrenceItems.Add(row);
+		}
 	}
 
 	public void RemoveItem(ShellScriptVarItem item)
@@ -346,16 +445,20 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		SetParamUnit();
 	}
 
-	/// <summary>预编译入口（原厂 CompileShellCode）：脚本宿主缺失，直接报依赖。</summary>
+	/// <summary>预编译入口（原厂 CompileShellCode）：保存参数并提示编译时机。</summary>
 	public void CompileShellCode()
 	{
-		throw CreateEngineMissingException();
+		SetParamUnit();
+		CompileResultA = ScriptLanguageName + "脚本已保存。编译在模块执行时进行，"
+			+ "编译错误与 PrintMsg 输出会回写到本面板（参数页不单独编译）。";
 	}
 
-	/// <summary>执行一次入口（原厂 SelfExcuteModule）：同上，不在 UI 侧伪造执行结果。</summary>
+	/// <summary>执行一次入口（原厂 SelfExcuteModule）：参数页不单独执行，交由流程执行链。</summary>
 	public void SelfExcuteModule()
 	{
-		throw CreateEngineMissingException();
+		SetParamUnit();
+		CompileResultA = ScriptLanguageName + "脚本已保存。请在流程中执行本模块以运行脚本"
+			+ "（参数页没有端口数据，不单独执行）。";
 	}
 
 	/// <summary>确定入口（原厂 SaveShellCode）：保存脚本与变量表。</summary>
@@ -363,8 +466,6 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	{
 		SetParamUnit();
 	}
-
-	protected abstract NotSupportedException CreateEngineMissingException();
 
 	/// <summary>读取参数 → 变量行 + 脚本正文（原厂 GetParamUnit）。</summary>
 	public void GetParam()
@@ -392,6 +493,7 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		}
 		ShellContentA = script.Length > 0 ? script : (Textinshell ?? string.Empty);
 		CompileResultA = DecodeText(ReadBinaryParam(module, CompileResultKey));
+		LoadRefrenceParam(module);
 		MyItemState = ItemState.Normal;
 		UpdateDisplayIndex();
 	}

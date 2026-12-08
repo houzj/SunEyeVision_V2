@@ -46,6 +46,22 @@
     </Grid>
   </DataTemplate>
 
+  <!-- 引用程序集一行：名称 + 类型 + 删除（原厂 ShellRefrences） -->
+  <DataTemplate x:Key="ShellScriptRefrenceItem">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="130" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBox Grid.Column="0" Height="26" Margin="0,0,6,0" Text="{Binding NameA, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+      <ComboBox Grid.Column="1" Height="26" Margin="0,0,6,0"
+                ItemsSource="{Binding TypeNames}"
+                SelectedIndex="{Binding TypeIndexA, Mode=TwoWay}" />
+      <Button Grid.Column="2" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
+    </Grid>
+  </DataTemplate>
+
   <!-- 脚本页正文（Shell 与 Python 共用；两者差异只在变量类型白名单与落库补 0 字节） -->
   <DataTemplate x:Key="ShellScriptParamPane">
     <Grid Margin="8,6,8,6">
@@ -72,6 +88,12 @@
           <DockPanel>
             <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,6,0,0" Width="60" Content="添加" Command="{Binding AddOutputCommand}" />
             <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding OutputVars}" ItemTemplate="{StaticResource ShellScriptVarItem}" />
+          </DockPanel>
+        </TabItem>
+        <TabItem Header="引用">
+          <DockPanel>
+            <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,6,0,0" Width="60" Content="添加" Command="{Binding AddRefrenceCommand}" />
+            <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding RefrenceItems}" ItemTemplate="{StaticResource ShellScriptRefrenceItem}" />
           </DockPanel>
         </TabItem>
       </TabControl>

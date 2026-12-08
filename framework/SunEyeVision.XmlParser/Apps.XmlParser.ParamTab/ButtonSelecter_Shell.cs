@@ -23,12 +23,5 @@ public class ButtonSelecter_Shell : ShellScriptParamItemBase
 
 	protected override string ScriptLanguageName => "C# ";
 
-	protected override NotSupportedException CreateEngineMissingException()
-	{
-		return new NotSupportedException(
-			"脚本执行能力未具备：平台尚无模块级 C# 脚本宿主。"
-			+ "原厂由 ScriptComponent / Script.Support 用 Roslyn 编译 Script.Support\\ShellCodeFile.cs，再反射调用 IProcessMethods.Init/Process 读写模块变量；"
-			+ "本产品现有 Roslyn 编译只服务全局脚本（framework/SunEyeVision.GlobalScript/Host/RemoteLoader.cs:255，固定输出 GlobalUserScript.dll + IScriptMethods 契约），没有模块级变量绑定，不能直接复用。"
-			+ "脚本正文与变量表已照常保存（ShellContent / AddInputParam / AddOutputParam），预编译与执行需主线补齐脚本宿主后再接通。");
-	}
+	protected override bool PadZeroBytes => true;
 }

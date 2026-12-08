@@ -400,5 +400,25 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>阻塞（本批不实施）</b>：本侧 <code>SevScriptVariableChannel</code> 只提供字符串值通道；要复现上述契约，必须知道变量的<strong>声明类型</strong>（int/int[]/float/float[]/string/string[]/byte）与<strong>元素个数</strong>。这两项在 <code>XmlParser</code> 程序集的 <code>SevGlobalVariableModule.entries</code>（<code>VariableEntry.Type/Value</code>）与 <code>VariableManager.IMVS_VARIABLE</code> 结构里，工具插件不引用 XmlParser，Core 也不持有该结构定义。直接按「值字符串 + 逗号/分隔符」猜类型会与原件分派不一致（例如 <code>int</code> 变量写成 <code>PyUnicode</code>，脚本算术直接报 TypeError），属于会产生错值的方向，不按猜测实现。</p>
 <p><b>后续方向（需先设计）</b>：在 Core/Contracts 定义模块可用的变量元数据读取接口（名称、类型串、元素值列表），由 XmlParser 在服务端实现并注入；<code>SevScriptVariableChannel</code> 增加类型化读取，PyShell <code>ReadGlobal</code> 按四类分支构造 Python 值（int/float/str/bytes，单个标量、多个 list、空 None）；组合类型仍按 <code>ioHelper.py:639-680</code> 的各自 <code>GetGlobalXxx</code> 走子值。</p>
-<p><b>本轮验证</b>：仅原生取证（Ghidra 12.1.4，证据地址与字节已列）；未改代码，因此无构建与用例变化。</p></body>
+<p><b>本轮验证</b>：仅原生取证（Ghidra 12.1.4，证据地址与字节已列）；未改代码，因此无构建与用例变化。</p><h2>29 C# 脚本通信发送契约取证（2026-12-09，未实施）</h2>
+<p>问题：C# 脚本的 <code>GlobalCommunicateModule.GetDevice(id).SendData(...)</code> 与 <code>GetAddress(id).SendData(...)</code> 目前调用即抛 <code>NotSupportedException</code>。本轮取证原厂 <code>Script.Methods</code> 的实现，确认它只是往通信模块写参数，不是独立发送通道。</p>
+<table>
+<tr><th>项</th><th>证据（<code>Script.Methods.decompiled.cs</code>）</th><th>结论</th></tr>
+<tr><td>通信模块位置</td><td><code>:935-938</code>：<code>GlobalCommunicateModule = new GlobalCommModule { ModuleID = 11000 }</code></td><td>固定 11000</td></tr>
+<tr><td>设备取值</td><td><code>:2944-2952</code> <code>GlobalCommModule.GetDevice(id)</code> → <code>CommDevice { DeviceID, ModuleID }</code>；<code>:3003-3012</code> <code>CommDevice.GetAddress(id)</code> → <code>DeviceAddress { DeviceID, AddressID }</code></td><td>仅携带设备/地址号</td></tr>
+<tr><td>设备发字符串</td><td><code>:3014-3023</code>：<code>SendData(string, DataType)</code> → 参数名 <code>WriteString-{DeviceID}</code>，值 = 原文，<code>datatype = TypeString</code></td><td>键<b>不带地址</b></td></tr>
+<tr><td>设备发字节</td><td><code>:3025-3035</code>：参数名 <code>WriteBytes-{DeviceID}</code>，值 = <code>Convert.ToBase64String(databytes)</code>，<code>datatype = TypeByte</code></td><td>字节先转 Base64 字符串</td></tr>
+<tr><td>地址发数据</td><td><code>:3039-3050</code>：参数名 <code>{WriteInt|WriteFloat|WriteString|WriteBytes}-{DeviceID}#{AddressID}</code>；字节同为 Base64</td><td>键<b>带地址</b></td></tr>
+<tr><td>落地方式</td><td>三者最终都调 <code>CommDeviceBase.SetValue</code>（<code>:2986-2989</code>）→ <code>objAlgorithm.SetObjectValueForModule(ModuleID, param, value, (int)datatype)</code></td><td>不是直接发网络包，而是写通信模块参数</td></tr>
+<tr><td>空值</td><td><code>:3016-3019</code>、<code>:3027-3030</code>：空字符串/空字节返回 <code>-1</code></td><td>不静默成功</td></tr>
+</table>
+<table>
+<tr><th>本侧现状</th><th>证据</th><th>结论</th></tr>
+<tr><td>通信模块写方法</td><td><code>framework/SunEyeVision.XmlParser/Apps.XmlParser.GlobalModules/SevCommManagerModule.cs:36-116</code>：<code>SetString/SetInt/SetFloat/SetBytes</code> 写二进制参数 <code>WriteXxx-{dev}#{addr}</code>，地址默认 <b>-1</b></td><td>只生成带 <code>#</code> 的键，与原厂脚本的设备级键（无 <code>#</code>）不同</td></tr>
+<tr><td>发送链路</td><td><code>framework/SunEyeVision.GlobalScript/Methods/GlobalCommunicateTran.cs:72-75</code>：<code>SendData(...)</code> <b>空实现返回 false</b></td><td>通信发送未迁移完成</td></tr>
+<tr><td>键处理</td><td>全树检索 <code>WriteString-/WriteBytes-</code> 只命中 <code>SevCommManagerModule</code> 的写方法，未见 11000 键的消费处理</td><td><b>未确认</b>：本侧 11000 是否消费这些键</td></tr>
+</table>
+<p><b>本轮结论</b>：脚本侧契约已完整取证（键格式、Base64 编码、空值返回 -1）。但本侧通信发送链路未就绪，且 11000 对 <code>WriteString-{dev}</code>（无地址）的消费未确认；此时把 <code>SendData</code> 改成"写参数并返回 0"会给出<strong>虚假成功</strong>（数据实际不发出），违反不伪造结果的要求，因此<b>本轮不实施</b>，保留 <code>NotSupportedException</code> 并写明依赖。</p>
+<p><b>后续方向（T87）</b>：先完成通信网关发送能力（<code>GlobalCommunicateTran.SendData</code> 与 11000 键消费），再在工具层按上表键格式下发；设备级用无 <code>#</code> 键、地址级用 <code>#{addr}</code>，字节一律 Base64，空值返回 -1。</p>
+<p><b>本轮验证</b>：仅取证与检索，未改代码，无构建与用例变化。</p></body>
 </html>

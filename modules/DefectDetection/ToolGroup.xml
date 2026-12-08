@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ToolBoxItemData>
-    <name>DefectDetection</name>
-    <priority>6</priority>
+    <name>Defect Detection</name>
+	<priority>5</priority>
+	<priorityStrategyInfo>Defect:1.5</priorityStrategyInfo>
 </ToolBoxItemData>

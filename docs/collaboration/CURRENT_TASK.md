@@ -888,7 +888,7 @@ MidX/Angle/Dist 判据的越界与边界、物理坐标系与非法枚举拒绝�
 |---|---|---|---|---|
 | 1 首批 P2P 同族测量 | `#66`–`#70` | `IMVSP2CMeasureModu` → `IMVSP2LMeasureModu` → `IMVSL2LMeasureModu` → `IMVSC2CMeasureModu` → `IMVSL2CMeasureModu` | 14–50 参、4–5 入/10–18 出；无图像/掩膜/HALCON；4 段原生函数同构，直接复用 `SunEyeVision.Tool.P2PMeasure` | 先 REA 取四段伪代码 + 托管 `*Cs.dll` 参数值域；同族第二张起依赖前一张 |
 | 2 纯标量逻辑/计算 | `#71`–`#83` | `FormatModule` → `DataSortModule` → `DataClassificationModule` → `DataFilterModule` → `DataRecordModule` → `DataSetModule` → `TriggerModule` → `TimeStatisticModule` → `StringCompareModule` → `AndModule` → `CalculatorModule` → `IMVSSinglePointAlignModu` → `CoordinateTransform` | ≤2 参数、≤5 端口；托管元数据较全；重点风险是 `1033`（订阅表）与 `DynamicInData`（IO）两次踩坑（`CURRENT_TASK.md:500`） | 凡依赖动态 IO/订阅表的包，开工前必须补 `文件:行号`；取证不到就留卡不实施 |
-| 3 几何/坐标计算 | `#84`–`#90` | `IMVSFixtureModu` → `IMVSRotateCalculateModu` → `IMVSScaleTransformModu` → `IMVSParallelCalculateModu` → `IMVSVerticalLineFindModu` → `IMVSLineFindGroupModu` → `IMVSImageCorrectCalibModu` | 点/线/单参数为主，无图像算法；`ImageCorrectCalib` 另需标定文件格式与模型公式证据 | 公式取不到时按标准定义实现并标「待原生核对」，不得声称逐位一致 |
+| 3 几何/坐标计算 | `#84`–`#90` | `IMVSFixtureModu` → `IMVSRotateCalculateModu` → `IMVSScaleTransformModu` → `IMVSParallelCalculateModu` → `IMVSVerticalLineFindModu` → `IMVSLineFindGroupModu` → `IMVSImageCorrectCalibModu` | 已交付 `#85`/`#87`/`#88`；`#84` 缺专属控件，`#86`/`#162`、`#90` 同依赖标定文件格式，`#89` 经取证实为**组容器**（子模块链表 + `MVDLineFit` 拟合），已转阻塞登记 | 公式取不到时按标准定义实现并标「待原生核对」，不得声称逐位一致；组容器不在本档实施 |
 | 4 图像 + ROI/掩膜 | `#91`–`#98` | `IMVSColorRecognitionModu` → `IMVSIntensityMeasureModu` → `IMVSEllipseFindModu` → `IMVSCaliperEdgeModu` → `IMVSEdgeWidthFindModu` → `IMVSLineAlignModu` → `IMVSImageCombineProcessModu` → `IMVSImgStitchCalibModu` | 需 chunk 还原与 `SevRoiCodec`；复用 `HistTool`/`ColorExtract` 与已落地卡尺 ROI/掩膜口径 | 原厂声明包逐份哈希；ROI/掩膜分支必须有证据或显式 `NotSupportedException` |
 | 5 大参数量/组容器/采集/模型 | `#99`–`#160` | 阻塞登记 `#99`–`#105`；Location `#106`–`#127`；Calibration `#128`–`#137`；Global 采集 `#138`–`#142`；Collection `#143`–`#146`；Communication `#147`–`#151`；Logic 大包 `#152`–`#160` | 参数量大、训练/共享依赖多；按原厂目录逐包建卡，已交付包不重复建卡 | 每包先判定是否需共享层能力；需要则只出交接单，不自行改 `framework/**`、公共控件、`SunEyeVision.slnx`、`ModulePathGenerate.txt` |
 
@@ -909,6 +909,8 @@ MidX/Angle/Dist 判据的越界与边界、物理坐标系与非法枚举拒绝�
 | `IMVSInspectModu` / `IMVSMarkInspModu` / `IMVSMarkInspModuVA` | `#7`、`#101`–`#103` | 参数页数据类已迁；训练窗与帮助已查 | 缺陷分割/OCR 训练模型格式与推理依赖无证据（`CURRENT_TASK.md:512-519、559-561`）；补证后转实施卡 |
 | `IMVSEdgeFlawInspModu` / `IMVSEdgePairFlawInspModu` | `#9`、`#99`–`#100` | 帮助 `GUID-57AF3E61-48C9-46D4-B1AD-7514A85D11E3` 与自有 `*Control.dll` 已查 | 边缘模型存储格式、训练窗数据流、二次卡尺参数未取证；补证后转实施卡 |
 | `IMVSEdgeInspGroupModu` / `IMVSEdgePairInspGroupModu` | `#10`、`#104`–`#105` | 两个组容器包已识别；`AddList_EdgeInspGroup` + `SubModuleInfo` 依赖已记 | AGENTS.md 规定 Group 新增迁移暂停，且命令码字节级证据未取；用户批准并补证后再建卡 |
+| `IMVSLineFindGroupModu` | `#89`（原第 3 档 6/7，转本表） | 声明包、导出表（`Process`/`ProcessAlg`/`FuseOutput`/`LimitJudge`）、导入表（`MVDLineFindCpp`/`MVDLineFitCpp`/`MVDPositionFixCpp`）、`Process` 0x18000d710 子模块链表编排与 `ProcessAlg` 0x18000bb50 拟合调用已取证，见 `artifacts/decomp/linefindgroup/native/NOTES.md` | 属实为**组容器**：`this+0x88` 链表的子模块经 `FUN_180015940` 逐个执行、`FuseOutput` 融合后再 `ProcessAlg` 拟合。缺口：①子模块清单创建/序列化/恢复路径（`LoadModuleData`/`SetParam`/参数页 `AddList_EdgeInspGroup` 落盘）无行号级证据，属 Group 暂停范围；②`MVDLineFit` 的 Global/Exhaustion + LS/Huber/Tukey 权重重拟合与本方 `LineFitAlgorithm` HALCON 近似的等价性未核对；③`MVDPositionFix` 语义未取证；④`LimitJudge`/`FuseOutput` 与 `FitDist`/`FitUsedPoint`/`MinBoudingRect`/`DetectCaliperBox` 元素数顺序未取证 |
+| `IMVSImageCorrectCalibModu` | `#90`（第 3 档 7/7，阻塞） | 声明包已读：入 `InputImage` + `RefreshSignal`，出 `OutImageComb`；参数页 `OpenFileForCalibDialog CalibPath`（`%.iccal`）+ `CorrectModel`（Linear/Radial/PersRadial）+ `ImageViewConfig CalibPoint` | 需 `.iccal` 标定文件格式与三种畸变模型公式（与 `#86` 同源），由 `#162` 统一补证；取得行号级证据后再实施 |
 
 ### 排除登记（不建实施卡）
 
@@ -1366,3 +1368,18 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 
 反编译取证索引（`artifacts/` 已被 gitignore，不入库）：
 `artifacts/decomp/vertical/native/NOTES.md`（各函数地址与 evidence_id、调用约定、闸门复验、实现口径与差异）。
+
+## 第 3 档（几何/坐标计算）收尾状态（2026-12-08）
+
+| 卡 | 包 | 状态 | 依据 |
+|---|---|---|---|
+| `#84` | `IMVSFixtureModu` | 待办（缺基础） | 缺 `Command_FixtureModule` 专属控件，需共享控件负责人交付；不自造控件 |
+| `#85` | `IMVSRotateCalculateModu` | 已交付 | 提交 `05f50a3a5`；`rotatecalculate.*` 11 项通过 |
+| `#86` | `IMVSScaleTransformModu` | 阻塞（`#162`） | 标定文件格式与矩阵分解未取证 |
+| `#87` | `IMVSParallelCalculateModu` | 已交付 | 提交 `85707c926`；`parallelcalculate.*` 18 项通过 |
+| `#88` | `IMVSVerticalLineFindModu` | 已交付 | 提交 `02d3c4d3e`；`verticallinefind.*` 16 项通过；工具/宿主构建 0 错误 |
+| `#89` | `IMVSLineFindGroupModu` | 阻塞（组容器） | 见上表阻塞登记与 `artifacts/decomp/linefindgroup/native/NOTES.md` |
+| `#90` | `IMVSImageCorrectCalibModu` | 阻塞（`#162`） | `.iccal` 格式与畸变模型公式未取证 |
+
+本档结论：几何计算类包（旋转/平行线/垂线）已全部交付；剩余三包分别卡在共享控件、标定格式与组容器语义。
+下一档进入第 4 档 `#91 IMVSColorRecognitionModu`（图像 + ROI/掩膜），开工前先取该包声明包与原生导出/参数页证据。

@@ -19,9 +19,18 @@ namespace SunEyeVision.GateWay.Server;
 /// <item><c>FUN_18002c3a0@0x18002c3a0</c>：组装模式输出，按输出规则的数据源取值
 /// （1=常量、2=引用输入参数、其它=不输出）。</item>
 /// </list>
+/// 比较虚表（2026-12-09 补取证，同一 <c>GateWayFrame.dll</c>，sha256 <c>317e638d…</c>）：
+/// <list type="bullet">
+/// <item><c>RuleDataInt</c> vftable <c>0x18006b448</c>：槽 2 区间比较 <c>FUN_18002cea0</c>、
+/// 槽 4 上穿 <c>FUN_18002cee0</c>（上次≠1 且本次=1）、槽 5 下穿 <c>FUN_18002cf30</c>、
+/// 槽 6 变化 <c>FUN_18002cf80</c>（本次=限值且与上次不同）。</item>
+/// <item><c>RuleDataFloat</c> vftable <c>0x18006b400</c>：槽 4/5 均为 <c>FUN_180001110</c>
+/// （<c>return 0</c>，即恒通过且不写历史）；槽 6 变化 <c>FUN_18002d100</c> 用 1e-06 容差。</item>
+/// <item><c>RuleDataBytes</c> vftable <c>0x18006b490</c>：槽 4/5 同为 <c>FUN_180001110</c>；
+/// 槽 6 变化 <c>FUN_18002ccd0</c>（先按槽 2 判定命中限值，再与上次长度/字节比较）。</item>
+/// </list>
 /// 未迁移项：脚本型接收事件（原厂内嵌 Python，<c>FUN_18002f260</c> 调 <c>handleMessage</c>），
-/// 以及 <c>COMPARE_TYPE_UP/DOWN/CHANGE</c> 三种有状态比较——对应原厂 RuleData 虚表实现，
-/// 本轮未取得逐行证据，遇到时显式拒绝并记录，不按推断执行。
+/// 遇到时显式拒绝并记录，不按推断执行。
 /// </summary>
 internal static class SevRecvEventProcessor
 {
@@ -43,6 +52,13 @@ internal static class SevRecvEventProcessor
 
 		/// <summary>沿比较历史（键 <c>规则序号#参数名</c>），由运行时按事件持有；null 表示未提供。</summary>
 		internal Dictionary<string, double> EdgeHistory;
+
+		/// <summary>
+		/// 字符串/字节的「变化」比较历史（键同上，值为上次原文）。
+		/// 原厂 <c>RuleDataBytes::</c> 槽 6（<c>FUN_18002ccd0</c>）用定长缓冲保存上次长度与字节；
+		/// 托管侧按原文保存，字节按十六进制文本比较（与 <c>IsInside</c> 的字节口径一致）。
+		/// </summary>
+		internal Dictionary<string, string> RawHistory;
 	}
 
 	/// <summary>单条规则命中后的取值中间表示。</summary>
@@ -519,18 +535,27 @@ internal static class SevRecvEventProcessor
 
 			case GatewaySdkDefine.GW_PF_eCOMPARE_TYPE.COMPARE_TYPE_UP:
 			case GatewaySdkDefine.GW_PF_eCOMPARE_TYPE.COMPARE_TYPE_DOWN:
+			{
+				if (fieldType == GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_INT)
+				{
+					return TryEdgeCompare(context, compareType, fieldType, intValue, floatValue, limits,
+						stateKey, name, out reason);
+				}
+				// 原厂 RuleDataFloat / RuleDataBytes 的槽 4/5 是同一个空实现
+				// （<c>FUN_180001110</c>：<c>return 0</c>），也就是浮点/字符串/字节的上穿、下穿
+				// 不参与判定、恒通过，且不写历史。
+				return true;
+			}
+
 			case GatewaySdkDefine.GW_PF_eCOMPARE_TYPE.COMPARE_TYPE_CHANGE:
 			{
-				if (fieldType != GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_INT
-					&& fieldType != GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_FLOAT)
+				if (fieldType == GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_INT
+					|| fieldType == GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_FLOAT)
 				{
-					// 字符串/字节的沿比较走各自 RuleDataString/RuleDataBytes 虚表实现，
-					// 本轮只取得 RuleDataInt/RuleDataFloat 的槽位证据，其余按未迁移显式拒绝。
-					reason = $"[{name}] 字符串/字节字段的 {compareType} 比较属未迁移能力";
-					return false;
+					return TryEdgeCompare(context, compareType, fieldType, intValue, floatValue, limits,
+						stateKey, name, out reason);
 				}
-				return TryEdgeCompare(context, compareType, fieldType, intValue, floatValue, limits,
-					stateKey, name, out reason);
+				return TryRawChange(context, fieldType, stringValue, limits, stateKey, name, out reason);
 			}
 
 			default:
@@ -587,10 +612,24 @@ internal static class SevRecvEventProcessor
 
 			default:
 			{
-				double target = fieldType == GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_INT
-					? BitConverter.ToInt32(limits, 0)
-					: BitConverter.ToSingle(limits, 0);
-				if (current != previous && current == target)
+				// 原厂槽 6：整数用精确相等（FUN_18002cf80），浮点用 1e-06 容差
+				// （FUN_18002d100：|本次-限值| < 1e-06 且 |本次-上次| > 1e-06）。
+				double target;
+				bool atTarget;
+				bool changed;
+				if (fieldType == GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_INT)
+				{
+					target = BitConverter.ToInt32(limits, 0);
+					atTarget = current == target;
+					changed = current != previous;
+				}
+				else
+				{
+					target = BitConverter.ToSingle(limits, 0);
+					atTarget = Math.Abs(current - target) < 1e-06;
+					changed = Math.Abs(current - previous) > 1e-06;
+				}
+				if (atTarget && changed)
 				{
 					return true;
 				}
@@ -598,6 +637,43 @@ internal static class SevRecvEventProcessor
 				return false;
 			}
 		}
+	}
+
+	/// <summary>
+	/// 字符串/字节的「变化」比较，逐行对照原厂 <c>RuleDataBytes</c> 槽 6（<c>FUN_18002ccd0</c>）：
+	/// 先调槽 2 的等于判定（当前值命中限值），再与上次值比较，长度或任一字不同才算「变化」；
+	/// 首次采样只记历史、不触发。
+	/// </summary>
+	private static bool TryRawChange(Context context, GatewaySdkDefine.GW_PF_eFIELD_TYPE fieldType,
+		string current, byte[] limits, string stateKey, string name, out string reason)
+	{
+		reason = null;
+		string raw = current ?? string.Empty;
+		if (context.RawHistory == null)
+		{
+			reason = $"[{name}] 变化比较缺少历史容器";
+			return false;
+		}
+		bool hasPrevious = context.RawHistory.TryGetValue(stateKey, out string previous);
+		if (!hasPrevious)
+		{
+			context.RawHistory[stateKey] = raw;
+			reason = $"[{name}] 首次采样，只记录历史不触发变化比较";
+			return false;
+		}
+		bool equalsLimit = IsInside(fieldType, 0, 0f, raw, limits, name, out reason);
+		context.RawHistory[stateKey] = raw;
+		if (reason != null)
+		{
+			return false;
+		}
+		bool changed = !string.Equals(raw, previous ?? string.Empty, StringComparison.Ordinal);
+		if (equalsLimit && changed)
+		{
+			return true;
+		}
+		reason = $"[{name}] 未变为目标值（上次 {previous}，本次 {raw}）";
+		return false;
 	}
 
 	private static bool IsInside(GatewaySdkDefine.GW_PF_eFIELD_TYPE fieldType,		int intValue, float floatValue, string stringValue, byte[] limits,

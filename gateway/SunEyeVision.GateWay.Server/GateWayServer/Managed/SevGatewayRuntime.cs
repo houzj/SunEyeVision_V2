@@ -1385,6 +1385,7 @@ internal sealed class SevGatewayRuntime
 		context.ReplySeparator = GetEventStringParam(entry.Id, "ReplySeparator", ";");
 		// 沿比较（上穿/下穿/变化）需要跨帧历史，随事件条目持有（原厂存在每条规则的常驻缓冲里）。
 		context.EdgeHistory = entry.EdgeHistory;
+		context.RawHistory = entry.RawHistory;
 		return context;
 	}
 
@@ -2316,6 +2317,13 @@ internal sealed class SevGatewayRecvEventEntry
 	/// 托管侧用会话内字典等价实现，事件删除时随条目一起释放。
 	/// </summary>
 	internal readonly Dictionary<string, double> EdgeHistory = new Dictionary<string, double>(StringComparer.Ordinal);
+
+	/// <summary>
+	/// 字符串/字节「变化」比较的上次原文（键同上）。
+	/// 原厂 <c>RuleDataBytes</c> 槽 6（<c>FUN_18002ccd0</c>）保存上次长度与字节缓冲；
+	/// 字节按十六进制文本与 <c>IsInside</c> 的限值口径保持一致。
+	/// </summary>
+	internal readonly Dictionary<string, string> RawHistory = new Dictionary<string, string>(StringComparer.Ordinal);
 }
 
 /// <summary>托管发送事件条目。</summary>

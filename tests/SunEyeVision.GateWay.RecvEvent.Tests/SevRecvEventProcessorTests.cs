@@ -209,6 +209,111 @@ public class SevRecvEventProcessorTests
 		Assert.Contains("比较长度", reason);
 	}
 
+	[Fact]
+	public void FloatUp_AlwaysPasses()
+	{
+		// 原厂 RuleDataFloat 槽 4/5 是空实现（FUN_180001110: return 0），浮点上穿/下穿不参与判定。
+		SevRecvEventProcessor.Context context = NewEdgeContext(1, 2);
+		Def.RECV_EVENT_INPUT_TEXT_RULE[] rules =
+		{
+			TextRule("rate", Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_FLOAT, Def.GW_PF_eCOMPARE_TYPE.COMPARE_TYPE_UP, 1.0f)
+		};
+		Def.RECV_EVENT_OUTPUT_TEXT_RULE[] outputs =
+		{
+			OutputRule("out", Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_FLOAT, Def.GW_PF_eDATA_SOURCE.DATA_SOURCE_SUB, "rate")
+		};
+
+		byte[] data = Encoding.UTF8.GetBytes("2.5");
+		bool ok = SevRecvEventProcessor.TryProcess(context, rules, outputs,
+			Array.Empty<Def.RECV_EVENT_INPUT_BYTES_RULE>(), data, data.Length, out _, out string reason);
+
+		Assert.True(ok, reason);
+	}
+
+	[Fact]
+	public void FloatChange_UsesOriginalTolerance()
+	{
+		// 原厂 FUN_18002d100：|本次-限值| < 1e-06 且 |本次-上次| > 1e-06 才算变化。
+		SevRecvEventProcessor.Context context = NewEdgeContext(1, 2);
+		Def.RECV_EVENT_INPUT_TEXT_RULE[] rules =
+		{
+			TextRule("rate", Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_FLOAT, Def.GW_PF_eCOMPARE_TYPE.COMPARE_TYPE_CHANGE, 1.0f)
+		};
+		Def.RECV_EVENT_OUTPUT_TEXT_RULE[] outputs =
+		{
+			OutputRule("out", Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_FLOAT, Def.GW_PF_eDATA_SOURCE.DATA_SOURCE_SUB, "rate")
+		};
+
+		Assert.False(Run(context, rules, outputs, "2.0"), "首次采样只记历史");
+		Assert.True(Run(context, rules, outputs, "1.0000001"), "限值容差内且与上次不同应触发");
+		Assert.False(Run(context, rules, outputs, "1.0000002"), "与上次差异在容差内不触发");
+	}
+
+	[Fact]
+	public void BytesChange_RequiresLimitAndPreviousDifference()
+	{
+		// 原厂 RuleDataBytes 槽 6（FUN_18002ccd0）：当前值命中限值且与上次不同才触发。
+		SevRecvEventProcessor.Context context = NewEdgeContext(3, 2);
+		Def.RECV_EVENT_INPUT_BYTES_RULE[] rules =
+		{
+			ByteRule("flag", 0, 0, "41", Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_BYTE,
+				Def.GW_PF_eCOMPARE_TYPE.COMPARE_TYPE_CHANGE)
+		};
+		Def.RECV_EVENT_OUTPUT_TEXT_RULE[] outputs =
+		{
+			OutputRule("out", Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_BYTE, Def.GW_PF_eDATA_SOURCE.DATA_SOURCE_SUB, "flag")
+		};
+
+		Assert.False(RunBytes(context, rules, outputs, (byte)'B'), "首次采样只记历史");
+		Assert.True(RunBytes(context, rules, outputs, (byte)'A'), "命中限值且与上次不同");
+		Assert.False(RunBytes(context, rules, outputs, (byte)'A'), "与上次相同不触发");
+	}
+
+	[Fact]
+	public void StringChange_RequiresLimitAndPreviousDifference()
+	{
+		SevRecvEventProcessor.Context context = NewEdgeContext(1, 2);
+		Def.RECV_EVENT_INPUT_TEXT_RULE[] rules =
+		{
+			TextRule("state", Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_STRING, Def.GW_PF_eCOMPARE_TYPE.COMPARE_TYPE_CHANGE, "on")
+		};
+		Def.RECV_EVENT_OUTPUT_TEXT_RULE[] outputs =
+		{
+			OutputRule("out", Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_STRING, Def.GW_PF_eDATA_SOURCE.DATA_SOURCE_SUB, "state")
+		};
+
+		Assert.False(Run(context, rules, outputs, "off"), "首次采样只记历史");
+		Assert.True(Run(context, rules, outputs, "on"), "命中限值且与上次不同");
+		Assert.False(Run(context, rules, outputs, "on"), "与上次相同不触发");
+	}
+
+	private static SevRecvEventProcessor.Context NewEdgeContext(int handleType, int eventType)
+	{
+		return new SevRecvEventProcessor.Context
+		{
+			HandleType = handleType,
+			EventType = eventType,
+			Separator = ";",
+			EdgeHistory = new System.Collections.Generic.Dictionary<string, double>(StringComparer.Ordinal),
+			RawHistory = new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal)
+		};
+	}
+
+	private static bool Run(SevRecvEventProcessor.Context context,
+		Def.RECV_EVENT_INPUT_TEXT_RULE[] rules, Def.RECV_EVENT_OUTPUT_TEXT_RULE[] outputs, string text)
+	{
+		byte[] data = Encoding.UTF8.GetBytes(text);
+		return SevRecvEventProcessor.TryProcess(context, rules, outputs,
+			Array.Empty<Def.RECV_EVENT_INPUT_BYTES_RULE>(), data, data.Length, out _, out _);
+	}
+
+	private static bool RunBytes(SevRecvEventProcessor.Context context,
+		Def.RECV_EVENT_INPUT_BYTES_RULE[] rules, Def.RECV_EVENT_OUTPUT_TEXT_RULE[] outputs, params byte[] data)
+	{
+		return SevRecvEventProcessor.TryProcess(context, Array.Empty<Def.RECV_EVENT_INPUT_TEXT_RULE>(), outputs,
+			rules, data, data.Length, out _, out _);
+	}
+
 	private static string ReadString(Def.RECV_EVENT_OUTPUT_RESULT_SINGLE result)
 	{
 		return Encoding.UTF8.GetString(result.uOutPutValue).TrimEnd('\0');
@@ -267,6 +372,49 @@ public class SevRecvEventProcessorTests
 		{
 			byParamName = Fixed(name, 128),
 			eFieldType = type,
+			stCompareParam = Compare(compareType, limit),
+			byReserve = new byte[64]
+		};
+	}
+
+	private static Def.COMPARE_PARAM Compare(Def.GW_PF_eCOMPARE_TYPE type, float limit)
+	{
+		return new Def.COMPARE_PARAM
+		{
+			eCompareType = type,
+			uLimitValue = FixedFloat(limit)
+		};
+	}
+
+	private static byte[] FixedFloat(float limit)
+	{
+		byte[] limits = new byte[512];
+		Array.Copy(BitConverter.GetBytes(limit), 0, limits, 0, 4);
+		return limits;
+	}
+
+	private static Def.RECV_EVENT_INPUT_TEXT_RULE TextRule(string name, Def.GW_PF_eFIELD_TYPE type,
+		Def.GW_PF_eCOMPARE_TYPE compareType, float limit)
+	{
+		return new Def.RECV_EVENT_INPUT_TEXT_RULE
+		{
+			byParamName = Fixed(name, 128),
+			eFieldType = type,
+			stCompareParam = Compare(compareType, limit),
+			byReserve = new byte[64]
+		};
+	}
+
+	private static Def.RECV_EVENT_INPUT_BYTES_RULE ByteRule(string name, int start, int end, string limit,
+		Def.GW_PF_eFIELD_TYPE fieldType, Def.GW_PF_eCOMPARE_TYPE compareType)
+	{
+		return new Def.RECV_EVENT_INPUT_BYTES_RULE
+		{
+			byParamName = Fixed(name, 128),
+			eFieldType = fieldType,
+			eOrderType = Def.GW_ORDER_TYPE.ORDER_TYPE_ABCD,
+			nStartIndex = start,
+			nEndIndex = end,
 			stCompareParam = Compare(compareType, limit),
 			byReserve = new byte[64]
 		};

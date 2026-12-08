@@ -675,5 +675,25 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <tr><td>用例</td><td><code>SevRecvEventProcessorTests</code>（8 项）</td><td>文本解析模式取值（int/float/string）、文本组装模式按输出规则引用输入、比较不通过、字段数不足、字节「与」全命中、字节「或」任一命中、脚本型拒绝、比较长度不一致拒绝</td></tr>
 </table>
 <p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（39 个既有警告）；<code>RecvEvent.Tests</code> 8/8 通过。</p>
-<p><b>未做</b>：脚本型接收事件（内嵌 Python）与字符串/字节字段的上穿/下穿/变化比较仍显式拒绝；回调上报（<code>ReportRecvEventResult</code>）与回发设备的整链未做单元验证，需实机或在网关运行时层补桩。</p></body>
+<p><b>未做</b>：脚本型接收事件（内嵌 Python）与字符串/字节字段的上穿/下穿/变化比较仍显式拒绝；回调上报（<code>ReportRecvEventResult</code>）与回发设备的整链未做单元验证，需实机或在网关运行时层补桩。</p><h2>46 接收事件比较虚表取证与字符串/字节沿比较落地（2026-12-09 原生反编译）</h2>
+<p>问题：<code>SevRecvEventProcessor</code> 对字符串/字节字段的上穿/下穿/变化比较一律显式拒绝，浮点沿比较按整数精确比较实现。本轮反编译 <code>GateWayFrame.dll</code>（sha256 <code>317e638d7f02f60ed40aca284fedcdd5d9ea3322ff09fbca774448d253628e48</code>，image_base <code>0x180000000</code>）补证。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>类与虚表</td><td>RTTI 类型描述符 <code>0x180086390</code>=<code>.?AVRuleDataFloat@@</code>、<code>0x1800863b8</code>=<code>.?AVRuleDataInt@@</code>、<code>0x1800863e0</code>=<code>.?AVRuleDataBytes@@</code>；对应 vftable <code>0x18006b400</code> / <code>0x18006b448</code> / <code>0x18006b490</code>（完整对象定位符分别在 vftable-8：<code>0x180073c90</code> / <code>0x180073cb8</code> / <code>0x180073ce0</code>）</td><td>只有 Int/Float/Bytes 三个比较类，没有单独的 String 类</td></tr>
+<tr><td>槽 0</td><td><code>FUN_18002a190</code>：<code>*param_1 = RuleDataBase::vftable</code>，可选 <code>operator_delete</code></td><td>析构，三个虚表共用</td></tr>
+<tr><td>Int 槽 2/4/5/6</td><td><code>0x18002cea0</code>：<code>[限值0, 限值1]</code> 区间；<code>0x18002cee0</code>：上次≠1 且本次=1；<code>0x18002cf30</code>；<code>0x18002cf80</code>：本次=限值(offset 0x94) 且与上次不同</td><td>与既有实现一致</td></tr>
+<tr><td>Float 槽 4/5</td><td>两个槽都指向 <code>FUN_180001110</code>，函数体只有 <code>return 0</code></td><td>浮点上穿/下穿<b>恒通过</b>且不写历史（原厂空实现）</td></tr>
+<tr><td>Float 槽 6</td><td><code>FUN_18002d100</code>：<code>|本次-限值| &lt; 1e-06 且 |本次-上次| &gt; 1e-06</code> 才返回 0；首次采样先写历史</td><td>浮点变化比较要用 1e-06 容差，不是精确相等</td></tr>
+<tr><td>Bytes 槽 4/5</td><td>同样指向 <code>FUN_180001110</code>（<code>return 0</code>）</td><td>字节/字符串上穿、下穿恒通过</td></tr>
+<tr><td>Bytes 槽 6</td><td><code>FUN_18002ccd0</code>：首次采样把长度与字节拷进状态（<code>+0/+4</code>）；随后调槽 2 判定命中限值，长度相等且逐字节与上次比较，存在不同才返回 0；末尾无条件更新历史</td><td>字节/字符串变化 = 命中限值 且 与上次不同</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>浮点/字节上穿下穿</td><td><code>SevRecvEventProcessor.MatchesCompare</code></td><td>按虚表改为恒通过（不再拒绝，也不写历史）</td></tr>
+<tr><td>浮点变化容差</td><td><code>TryEdgeCompare</code> 的变化分支</td><td>整数精确相等；浮点 <code>|cur-limit| &lt; 1e-06 &amp;&amp; |cur-prev| &gt; 1e-06</code></td></tr>
+<tr><td>字符串/字节变化</td><td><code>TryRawChange</code> + <code>Context.RawHistory</code> + <code>SevGatewayRuntime</code> 事件条目 <code>RawHistory</code></td><td>原文跨帧历史；先按 <code>IsInside</code> 判定命中限值，再比较上次原文；首次采样只记历史</td></tr>
+<tr><td>测试</td><td><code>SevRecvEventProcessorTests</code> 追加 4 项</td><td>浮点上穿恒通过、浮点变化容差（限值内触发 / 与上次差异在容差内不触发）、字节变化（首采不触发→命中且不同→相同不触发）、字符串变化同口径</td></tr>
+</table>
+<p><b>验证</b>：<code>SunEyeVision.GateWay.Server</code> 单工程构建 0 错误；全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（39 个既有警告）；<code>RecvEvent.Tests</code> 12/12 通过。</p>
+<p><b>未做</b>：脚本型接收事件（<code>FUN_18002f260</code> 内嵌 Python <code>handleMessage</code>）仍未实现；字节限值若原厂按原始字节而非十六进制文本存储，<code>IsInside</code> 的口径需再取证（本轮字节变化与既有等于比较保持同一口径）。回调上报与回发设备整链仍未单元验证。</p></body>
 </html>

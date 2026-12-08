@@ -1079,7 +1079,7 @@ internal sealed class SevGatewayRuntime
 	{
 		_recvEventCallback = callback;
 		_recvEventUserData = userData;
-		LogHelper.objLog.Info("[网关托管] 接收事件回调已登记（接收解析属 T4，尚未触发）");
+		LogHelper.objLog.Info("[网关托管] 接收事件回调已登记");
 		return Ok;
 	}
 
@@ -1432,8 +1432,9 @@ internal sealed class SevGatewayRuntime
 	/// 「收到数据 → 按 模块/地址 绑定找事件 → 匹配 → 上报」链路。
 	/// 事件参数来自 <c>GW_SetRecvInfo</c> 写入的事件参数表，规则来自
 	/// <c>GW_SetRecvEventInputRule/OutputRule/InputBytesParam</c>。
+	/// internal：由传输层接收回调调用，测试用它验证「收数据 → 脚本执行 → 回调上报」整链。
 	/// </summary>
-	private void FireRecvEvents(int moduleId, int addressId, byte[] data, int length)
+	internal void FireRecvEvents(int moduleId, int addressId, byte[] data, int length)
 	{
 		if (_recvEventCallback == null || data == null || length <= 0)
 		{

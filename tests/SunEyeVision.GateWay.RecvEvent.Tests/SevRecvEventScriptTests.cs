@@ -306,6 +306,58 @@ public class SevRecvEventScriptTests
 	}
 
 	[Fact]
+	public void RecvScript_EndToEnd_FiresCallback()
+	{
+		// 整链：事件参数（模块/地址/HandleType/脚本路径）→ 收到数据 → 脚本执行 → 回调上报。
+		// 对应原厂 CRecvEventMgr::DoRecvDataWork@0x18002a850 的 模块/地址 匹配 + FUN_18002f260 + ReportRecvEventResult。
+		PreparePython();
+		using TempScript script = TempScript.Create(
+			"recv_end_to_end",
+			"def getOutputParam():\n"
+			+ "    return {'value': 'int'}\n"
+			+ "def handleMessage(info):\n"
+			+ "    return [info]\n");
+
+		SevGatewayRuntime runtime = SevGatewayRuntime.Instance;
+		runtime.DeInit();
+		runtime.Init(false, "127.0.0.1", 0);
+		uint eventId = 0;
+		Assert.Equal(0, runtime.AddRecvEvent("event", ref eventId));
+		int receivedCount = 0;
+		string receivedName = null;
+		int receivedValue = 0;
+		delegateRecvEventCallBack callback = (id, pName, pType, nNum, pData, userData) =>
+		{
+			receivedCount = nNum;
+			Def.RECV_EVENT_OUTPUT_RESULT_SINGLE item =
+				Marshal.PtrToStructure<Def.RECV_EVENT_OUTPUT_RESULT_SINGLE>(pData);
+			receivedName = ReadFixed(item.byParamName);
+			receivedValue = BitConverter.ToInt32(item.uOutPutValue, 0);
+		};
+		try
+		{
+			Assert.Equal(0, runtime.SetNormalParam(eventId, BuildParamList("SelectDeviceID", "1")));
+			Assert.Equal(0, runtime.SetNormalParam(eventId, BuildParamList("SelectAddressID", "2")));
+			Assert.Equal(0, runtime.SetNormalParam(eventId, BuildParamList("HandleType", "2")));
+			Assert.Equal(0, runtime.SetNormalParam(eventId, BuildParamList(GatewaySdkDefine.SrciptPath, script.Path)));
+			Assert.Equal(0, runtime.SetRecvEventCallback(callback, IntPtr.Zero));
+
+			byte[] data = BitConverter.GetBytes(7);
+			runtime.FireRecvEvents(1, 2, data, data.Length);
+
+			Assert.Equal(1, receivedCount);
+			Assert.Equal("value", receivedName);
+			Assert.Equal(7, receivedValue);
+		}
+		finally
+		{
+			runtime.SetRecvEventCallback(null, IntPtr.Zero);
+			runtime.DeleteRecvEvent(eventId);
+			runtime.DeInit();
+		}
+	}
+
+	[Fact]
 	public void Script_SetScriptPath_FillsOutputRules()
 	{
 		PreparePython();

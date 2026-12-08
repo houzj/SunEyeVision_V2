@@ -743,5 +743,23 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：<code>SunEyeVision.GateWay.Server</code> 单工程构建 0 错误 0 警告；<code>RecvEvent.Tests</code> 24/24 通过（接收 19 + 发送 5）。</p>
 <p><b>未做</b>：发送事件执行（<code>WriteBySendEvent</code>）依赖设备驱动批量写，未实现，调用时抛 <code>NotSupportedException</code> 并注明依赖；事件回发（<code>FUN_18002c850</code>）未迁移；发送/接收脚本的实机往返（选脚本 → 界面显示参数 → 收数据回调 / 写设备）需在 Release 程序人工验证。</p>
+<h2>49 事件回发/脚本通信发送的缺口定位与接收整链验证（2026-12-09）</h2>
+<p>问题：接收事件「回发设备」与 C# 脚本「通信发送」两条链都停在写设备，但此前只记「未迁移」，没定位到具体断点。本轮把两处断点查到函数/文件级，并把接收脚本的「收数据 → 执行 → 回调」整链补上自动化验证。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>事件回发转换</td><td><code>FUN_18002c850@0x18002c850</code>：把接收结果（数量 <code>+0x104</code>、每项 <code>0x2c8</code>、类型在值区前）转成发送值数组（每项 <code>0x248</code>：类型 +4、长度 +8、值 +0xc），返回 0 当条数一致</td><td>回发 = 接收结果转发送值</td></tr>
+<tr><td>事件回发写设备</td><td><code>CRecvEventMgr::DoRecvDataWork</code> 回发分支：转换成功后找模块节点，调模块虚表 <code>+0x48</code>（模块、地址数组、发送值数组、条数），成功打印 <code>recvenent reply to device</code></td><td>回发与发送事件共用同一批量写接口 <code>+0x48</code>，不是单地址写</td></tr>
+<tr><td>脚本通信发送（原厂）</td><td><code>VM.GlobalScript.Methods/UserGlobalMethods.cs:283/324</code> → <code>PlatformSdkFunction.SendNormalData</code>（同项目 <code>:459</code>）→ <code>IMVS_PF_SetBinaryData_CS(IMVS_PF_SET_BINARY_DATA_INFO{nModuleType, stCommBinaryData{nDeviceId,nAddressId,nDataLenth,nDataType,pData}})</code></td><td>脚本发送最终落到平台 SDK 的二进制数据接口</td></tr>
+<tr><td>脚本通信发送（本侧）</td><td><code>framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/ImvsPlatformSDK_API.cs:190-193</code>：<code>IMVS_PF_SetBinaryData_CS</code> 直接 <code>return SevPlatformHost.NotSupported</code></td><td><b>T87 的直接断点</b>：接口本身未实现，脚本调用不会到达网关</td></tr>
+<tr><td>11000 键消费</td><td><code>SevCorePlatformBackend.SetBinaryParam</code>（<code>:2122-2133</code>）：只写模块参数表 + <code>NotifyBinaryParamChanged</code>；全仓无 <code>WriteString-/WriteBytes-</code> 的服务端消费者；网关服务端仅部署在主程序目录，Core 不引用网关</td><td>即使绕过 <code>IMVS_PF_SetBinaryData_CS</code>，<code>WriteXxx-</code> 键也没有落到 <code>SevGatewayRuntime.WriteXxx</code> 的通道</td></tr>
+</table>
+<table>
+<tr><th>本轮改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>整链可测入口</td><td><code>SevGatewayRuntime.FireRecvEvents</code> 由 private 改为 internal</td><td>测试可沿「事件参数 → 收数据 → 脚本 → 回调」真实路径验证，不复制业务逻辑</td></tr>
+<tr><td>过时日志</td><td><code>SetRecvEventCallback</code> 日志去掉「接收解析属 T4，尚未触发」</td><td>接收解析已实现，旧文案会误导排障</td></tr>
+<tr><td>测试</td><td><code>RecvScript_EndToEnd_FiresCallback</code>（新增）</td><td>脚本反回入参前 4 字节，断言回调收到的名字与值</td></tr>
+</table>
+<p><b>验证</b>：<code>SunEyeVision.GateWay.Server</code> 单工程构建 0 错误 0 警告；<code>RecvEvent.Tests</code> 25/25 通过。</p>
+<p><b>未做与依赖</b>：事件回发与发送事件执行均依赖设备驱动批量写（模块虚表 <code>+0x48</code>），本侧驱动只有单地址 <code>WritePayload</code>；脚本通信发送（T87）需要「Core 通信写 seam + 11000 键消费 + 宿主导线」的跨层设计——<code>IMVS_PF_SetBinaryData_CS</code> 不能直接引用网关服务端，逐层补一处会变成假成功，故本轮只定位断点、不改实现。回发转换函数 <code>FUN_18002c850</code> 的语义已取证，待批量写具备后直接接上。</p>
 </body>
 </html>

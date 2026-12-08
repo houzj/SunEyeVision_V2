@@ -34,8 +34,8 @@
               <SupportChangeEnable>True</SupportChangeEnable>
               <EnumEntrys>
                 <EnumEntry Name="PolicyNone">
-                  <Description>None</Description>
-                  <DisplayName>None</DisplayName>
+                  <Description>RunParam_SecurityNone</Description>
+                  <DisplayName>RunParam_SecurityNone</DisplayName>
                   <IsImplemented>0x1</IsImplemented>
                   <Value>0x1</Value>
                 </EnumEntry>
@@ -71,20 +71,20 @@
               <SupportChangeEnable>True</SupportChangeEnable>
               <EnumEntrys>
                 <EnumEntry Name="ModeNone">
-                  <Description>None</Description>
-                  <DisplayName>None</DisplayName>
+                  <Description>RunParam_SecurityNone</Description>
+                  <DisplayName>RunParam_SecurityNone</DisplayName>
                   <IsImplemented>0x1</IsImplemented>
                   <Value>0x1</Value>
                 </EnumEntry>
                 <EnumEntry Name="Sign">
-                  <Description>Sign</Description>
-                  <DisplayName>Sign</DisplayName>
+                  <Description>RunParam_SecuritySign</Description>
+                  <DisplayName>RunParam_SecuritySign</DisplayName>
                   <IsImplemented>0x1</IsImplemented>
                   <Value>0x2</Value>
                 </EnumEntry>
                 <EnumEntry Name="SignAndEncrypt">
-                  <Description>SignAndEncrypt</Description>
-                  <DisplayName>SignAndEncrypt</DisplayName>
+                  <Description>RunParam_SecuritySignAndEncrypt</Description>
+                  <DisplayName>RunParam_SecuritySignAndEncrypt</DisplayName>
                   <IsImplemented>0x1</IsImplemented>
                   <Value>0x3</Value>
                 </EnumEntry>

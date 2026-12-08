@@ -10883,4 +10883,8 @@
   <sys:String x:Key="RunParam_SoftElementNum">緩衝單元數</sys:String>
   <sys:String x:Key="RunParam_PollEnable">輪詢啟用</sys:String>
   <sys:String x:Key="RunParam_Upload">資料上傳</sys:String>
+  <sys:String x:Key="OpcUaModule">OPC UA通訊</sys:String>
+  <sys:String x:Key="RunParam_SecurityNone">無</sys:String>
+  <sys:String x:Key="RunParam_SecuritySign">簽章</sys:String>
+  <sys:String x:Key="RunParam_SecuritySignAndEncrypt">簽章並加密</sys:String>
 </ResourceDictionary>

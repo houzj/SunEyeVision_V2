@@ -10770,4 +10770,8 @@ Steps:
   <sys:String x:Key="RunParam_SoftElementNum">Buffer Element Count</sys:String>
   <sys:String x:Key="RunParam_PollEnable">Poll Enable</sys:String>
   <sys:String x:Key="RunParam_Upload">Data Upload</sys:String>
+  <sys:String x:Key="OpcUaModule">OPC UA</sys:String>
+  <sys:String x:Key="RunParam_SecurityNone">None</sys:String>
+  <sys:String x:Key="RunParam_SecuritySign">Sign</sys:String>
+  <sys:String x:Key="RunParam_SecuritySignAndEncrypt">Sign and Encrypt</sys:String>
 </ResourceDictionary>

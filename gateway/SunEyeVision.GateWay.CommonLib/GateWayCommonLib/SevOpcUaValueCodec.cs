@@ -161,6 +161,256 @@ public static class SevOpcUaValueCodec
 		}
 	}
 
+	/// <summary>
+	/// 把界面输入的文本按数据类型解析为 CLR 值（供写节点时构造 UA Variant）。
+	/// <paramref name="arrayLength"/> 大于 1 时按逗号分隔解析为同类型数组；
+	/// 解析失败给出具体原因，不做静默强转（写错值比写不进去更危险）。
+	/// </summary>
+	public static bool TryParseValue(string text, int valueType, int arrayLength, out object value, out string error)
+	{
+		value = null;
+		error = null;
+		if (text == null)
+		{
+			error = "输入值为空";
+			return false;
+		}
+		try
+		{
+			if (arrayLength > 1)
+			{
+				string[] parts = text.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+				if (parts.Length != arrayLength)
+				{
+					error = $"配置为 {arrayLength} 个元素，实际输入 {parts.Length} 个（用逗号分隔）";
+					return false;
+				}
+				return TryParseArray(parts, valueType, out value, out error);
+			}
+			return TryParseScalar(text.Trim(), valueType, out value, out error);
+		}
+		catch (Exception ex)
+		{
+			error = $"解析失败：{ex.Message}";
+			return false;
+		}
+	}
+
+	private static bool TryParseArray(string[] parts, int valueType, out object value, out string error)
+	{
+		value = null;
+		error = null;
+		switch (valueType)
+		{
+			case TypeBool:
+			{
+				bool[] result = new bool[parts.Length];
+				for (int i = 0; i < parts.Length; i++)
+				{
+					if (!TryParseScalar(parts[i], valueType, out object item, out error))
+					{
+						return false;
+					}
+					result[i] = (bool)item;
+				}
+				value = result;
+				return true;
+			}
+			case TypeInt16:
+			{
+				short[] result = new short[parts.Length];
+				for (int i = 0; i < parts.Length; i++)
+				{
+					if (!TryParseScalar(parts[i], valueType, out object item, out error))
+					{
+						return false;
+					}
+					result[i] = (short)item;
+				}
+				value = result;
+				return true;
+			}
+			case TypeUInt16:
+			{
+				ushort[] result = new ushort[parts.Length];
+				for (int i = 0; i < parts.Length; i++)
+				{
+					if (!TryParseScalar(parts[i], valueType, out object item, out error))
+					{
+						return false;
+					}
+					result[i] = (ushort)item;
+				}
+				value = result;
+				return true;
+			}
+			case TypeInt32:
+			{
+				int[] result = new int[parts.Length];
+				for (int i = 0; i < parts.Length; i++)
+				{
+					if (!TryParseScalar(parts[i], valueType, out object item, out error))
+					{
+						return false;
+					}
+					result[i] = (int)item;
+				}
+				value = result;
+				return true;
+			}
+			case TypeUInt32:
+			{
+				uint[] result = new uint[parts.Length];
+				for (int i = 0; i < parts.Length; i++)
+				{
+					if (!TryParseScalar(parts[i], valueType, out object item, out error))
+					{
+						return false;
+					}
+					result[i] = (uint)item;
+				}
+				value = result;
+				return true;
+			}
+			case TypeFloat:
+			{
+				float[] result = new float[parts.Length];
+				for (int i = 0; i < parts.Length; i++)
+				{
+					if (!TryParseScalar(parts[i], valueType, out object item, out error))
+					{
+						return false;
+					}
+					result[i] = (float)item;
+				}
+				value = result;
+				return true;
+			}
+			case TypeDouble:
+			{
+				double[] result = new double[parts.Length];
+				for (int i = 0; i < parts.Length; i++)
+				{
+					if (!TryParseScalar(parts[i], valueType, out object item, out error))
+					{
+						return false;
+					}
+					result[i] = (double)item;
+				}
+				value = result;
+				return true;
+			}
+			case TypeString:
+				value = parts;
+				return true;
+
+			default:
+				error = $"ValueType={valueType} 不支持数组写入";
+				return false;
+		}
+	}
+
+	private static bool TryParseScalar(string text, int valueType, out object value, out string error)
+	{
+		value = null;
+		error = null;
+		switch (valueType)
+		{
+			case TypeBool:
+				if (bool.TryParse(text, out bool flag))
+				{
+					value = flag;
+					return true;
+				}
+				if (text == "1" || text == "0")
+				{
+					value = text == "1";
+					return true;
+				}
+				error = $"Bool 只接受 true/false/1/0，实际 [{text}]";
+				return false;
+
+			case TypeInt16:
+				if (short.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out short i16))
+				{
+					value = i16;
+					return true;
+				}
+				error = $"Int16 解析失败：[{text}]";
+				return false;
+
+			case TypeUInt16:
+				if (ushort.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out ushort u16))
+				{
+					value = u16;
+					return true;
+				}
+				error = $"UInt16 解析失败：[{text}]";
+				return false;
+
+			case TypeInt32:
+				if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i32))
+				{
+					value = i32;
+					return true;
+				}
+				error = $"Int32 解析失败：[{text}]";
+				return false;
+
+			case TypeUInt32:
+				if (uint.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out uint u32))
+				{
+					value = u32;
+					return true;
+				}
+				error = $"UInt32 解析失败：[{text}]";
+				return false;
+
+			case TypeFloat:
+				if (float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float f32))
+				{
+					value = f32;
+					return true;
+				}
+				error = $"Float 解析失败：[{text}]";
+				return false;
+
+			case TypeDouble:
+				if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double f64))
+				{
+					value = f64;
+					return true;
+				}
+				error = $"Double 解析失败：[{text}]";
+				return false;
+
+			case TypeString:
+				value = text;
+				return true;
+
+			case TypeByteString:
+			{
+				string hex = text.Replace(" ", string.Empty).Replace("-", string.Empty);
+				if (hex.Length % 2 != 0)
+				{
+					error = $"ByteString 需要偶数个十六进制字符，实际 [{text}]";
+					return false;
+				}
+				byte[] bytes = new byte[hex.Length / 2];
+				for (int i = 0; i < bytes.Length; i++)
+				{
+					bytes[i] = Convert.ToByte(hex.Substring(i * 2, 2), 16);
+				}
+				value = bytes;
+				return true;
+			}
+
+			default:
+				error = $"未支持的 ValueType={valueType}";
+				return false;
+		}
+	}
+
 	public static string ToHex(byte[] bytes)
 	{
 		if (bytes == null || bytes.Length == 0)

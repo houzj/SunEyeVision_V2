@@ -233,6 +233,63 @@ internal sealed class SevOpcUaTransport : SevGatewayTransport
 		}
 	}
 
+	/// <summary>
+	/// 按地址配置的数据类型把文本值写入节点（Write 服务）。
+	/// 文本来自界面的 int/float/string 输入或发送测试；这里负责转成对应的 UA Variant，
+	/// 因此 Bool / Int16 / Double / 数组等都能写，而界面不必为每种 UA 类型各做一套输入。
+	/// 节点不可写（AccessLevel 不含 CurrentWrite）时服务器会返回 Bad，按失败处理。
+	/// </summary>
+	internal int WriteNode(string nodeIdText, string textValue, int valueType, int arrayLength, out string error)
+	{
+		error = null;
+		Session session = _session;
+		if (session == null || !IsOpen)
+		{
+			error = "OPC UA 会话未建立";
+			return -100;
+		}
+		Variant variant;
+		if (!SevOpcUaValueCodec.TryParseValue(textValue, valueType, arrayLength, out object parsed, out error))
+		{
+			return -101;
+		}
+		// Variant(object) 按 CLR 类型推断 BuiltinType；数组走数组推断，无需在此逐类型分支。
+		variant = new Variant(parsed);
+		try
+		{
+			NodeId nodeId = NodeId.Parse(nodeIdText);
+			WriteValueCollection nodesToWrite = new WriteValueCollection
+			{
+				new WriteValue
+				{
+					NodeId = nodeId,
+					AttributeId = Attributes.Value,
+					Value = new DataValue(variant)
+				}
+			};
+			WriteResponse response = session.WriteAsync(null, nodesToWrite, CancellationToken.None)
+				.WaitAsync(TimeSpan.FromMilliseconds(RequestTimeoutMs))
+				.GetAwaiter()
+				.GetResult();
+			if (response?.Results == null || response.Results.Count == 0)
+			{
+				error = $"写 {nodeIdText} 无返回结果";
+				return -102;
+			}
+			if (StatusCode.IsBad(response.Results[0]))
+			{
+				error = $"写 {nodeIdText} 失败，状态码 {response.Results[0]}";
+				return -103;
+			}
+			return 0;
+		}
+		catch (Exception ex)
+		{
+			error = ex.Message;
+			return -104;
+		}
+	}
+
 	private static void AppendReferences(ReferenceDescriptionCollection references, List<string> items)
 	{
 		if (references == null)

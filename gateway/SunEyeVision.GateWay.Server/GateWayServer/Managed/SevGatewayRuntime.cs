@@ -1099,6 +1099,27 @@ internal sealed class SevGatewayRuntime
 				return InvalidParam;
 			}
 			SevGatewayTransport transport = GetTransport(entry, operation);
+			if (transport is SevOpcUaTransport opcUa)
+			{
+				// OPC UA 没有裸字节语义：界面输入的 int/float/string 文本按地址声明的
+				// ValueType/ArrayLength 转成 UA 值写入节点，Bool/Double/数组都能写。
+				if (!TryGetParam(entry, addressId, "NodeId", out string nodeId) || string.IsNullOrEmpty(nodeId))
+				{
+					LogHelper.objLog.Error($"[网关托管] {operation} 地址 {addressId} 未配置 NodeId，无法写入。");
+					return InvalidParam;
+				}
+				int valueType = Convert.ToInt32(GetAddressParam(entry, addressId, "ValueType", "4"));
+				int arrayLength = Math.Max(1, Convert.ToInt32(GetAddressParam(entry, addressId, "ArrayLength", "1")));
+				string text = Encoding.UTF8.GetString(payload);
+				int writeCode = opcUa.WriteNode(nodeId, text, valueType, arrayLength, out string error);
+				if (writeCode != 0)
+				{
+					LogHelper.objLog.Error($"[网关托管] {operation} 写节点失败 id={moduleId} 地址={addressId} 节点={nodeId}: {error}");
+					return InvalidParam;
+				}
+				LogHelper.objLog.Info($"[网关托管] {operation} 写节点成功 id={moduleId} 地址={addressId} 节点={nodeId} 值={text}");
+				return Ok;
+			}
 			byte[] send = ApplyEndCode(entry, addressId, payload);
 			try
 			{
@@ -1111,6 +1132,14 @@ internal sealed class SevGatewayRuntime
 				return InvalidParam;
 			}
 		}
+	}
+
+	/// <summary>读地址参数（键 <c>{addressId}#{name}</c>），未配置返回 <paramref name="fallback"/>。</summary>
+	private static string GetAddressParam(SevGatewayModuleEntry entry, int addressId, string name, string fallback)
+	{
+		return entry.Params.TryGetValue(addressId + "#" + name, out string value) && !string.IsNullOrEmpty(value)
+			? value.Trim()
+			: fallback;
 	}
 
 	/// <summary>

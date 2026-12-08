@@ -1,0 +1,2098 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+	<Tabs>
+		<Tab Name="Tab_Basic Params">
+			<Categorys>
+				<Category Name="Tab_Light Device">
+					<Items>
+						<EnumerationLightForLight Name="LightDevice">
+							<Description>Tab_Light Device</Description>
+							<DisplayName>Tab_Light Device</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<CurValue>0x0</CurValue>
+							<DefaultValue>0x0</DefaultValue>
+							<DeviceType>Light</DeviceType>
+							<CustomVisible>True</CustomVisible>
+							<Triggers>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Setters>
+										<Setter>
+											<TargetName>Channel1BrightnessSub</TargetName>
+											<OperationName>SetValueNullOperaion</OperationName>
+											<OperationParams>CurValue</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2BrightnessSub</TargetName>
+											<OperationName>SetValueNullOperaion</OperationName>
+											<OperationParams>CurValue</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3BrightnessSub</TargetName>
+											<OperationName>SetValueNullOperaion</OperationName>
+											<OperationParams>CurValue</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4BrightnessSub</TargetName>
+											<OperationName>SetValueNullOperaion</OperationName>
+											<OperationParams>CurValue</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel5BrightnessSub</TargetName>
+											<OperationName>SetValueNullOperaion</OperationName>
+											<OperationParams>CurValue</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel6BrightnessSub</TargetName>
+											<OperationName>SetValueNullOperaion</OperationName>
+											<OperationParams>CurValue</OperationParams>
+										</Setter>
+									</Setters>
+								</Trigger>
+							</Triggers>
+						</EnumerationLightForLight>
+						<Enumeration Name="LightDeviceParamGet" IsGenerate="false">
+							<Description>Select Light Device</Description>
+							<DisplayName>Tab_Light Device</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<CurValue>0x0</CurValue>
+							<DefaultValue>0x0</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<!-- TYPE_NONE = 0x00000000;
+                                 TYPE_LIGHT_4C = 101;
+                                 TYPE_LIGHT_6C = 102
+                                 TYPE_VB2200 = 103;
+                                 TYPE_VB2230 = 104;
+                                 TYPE_VC2000 = 105;
+                                 TYPE_VC3000_IO = 106;
+                                 TYPE_VC3000_LIGHT = 107;
+                                 TYPE_GPIO = 108;
+                                 TYPE_VC3000H = 109;
+                                 TYPE_VC4000 = 110;
+								 TYPE_LIGHT_HKR = 113;
+                                 TYPE_VC5000 = 114;
+                                 TYPE_SVC2500 = 0x00881304;
+                            -->
+							<EnumEntrys>
+								<!--TYPE_LIGHT_CONTROLLER-->
+								<EnumEntry Name="Type1">
+									<Description>RunParam_1</Description>
+									<DisplayName>RunParam_1</DisplayName>
+									<IsImplemented>0x0</IsImplemented>
+									<Value>101</Value>
+								</EnumEntry>
+								<!--TYPE_VB2200-->
+								<EnumEntry Name="Type2">
+									<Description>RunParam_2</Description>
+									<DisplayName>RunParam_2</DisplayName>
+									<IsImplemented>0x0</IsImplemented>
+									<Value>103</Value>
+								</EnumEntry>
+								<!--TYPE_VC4000-->
+								<EnumEntry Name="Type3">
+									<Description>RunParam_3</Description>
+									<DisplayName>RunParam_3</DisplayName>
+									<IsImplemented>0x0</IsImplemented>
+									<Value>110</Value>
+								</EnumEntry>
+								<!--TYPE_VC3000_LIGHT-->
+								<EnumEntry Name="Type4">
+									<Description>RunParam_4</Description>
+									<DisplayName>RunParam_4</DisplayName>
+									<IsImplemented>0x0</IsImplemented>
+									<Value>107</Value>
+								</EnumEntry>
+								<!--TYPE_VB2230-->
+								<EnumEntry Name="Type5">
+									<Description>RunParam_5</Description>
+									<DisplayName>RunParam_5</DisplayName>
+									<IsImplemented>0x0</IsImplemented>
+									<Value>104</Value>
+								</EnumEntry>
+								<!--TYPE_VC2000-->
+								<EnumEntry Name="Type6">
+									<Description>RunParam_6</Description>
+									<DisplayName>RunParam_6</DisplayName>
+									<IsImplemented>0x0</IsImplemented>
+									<Value>105</Value>
+								</EnumEntry>
+								<!--TYPE_LIGHT_6C-->
+								<EnumEntry Name="Type7">
+									<Description>RunParam_7</Description>
+									<DisplayName>RunParam_7</DisplayName>
+									<IsImplemented>0x0</IsImplemented>
+									<Value>102</Value>
+								</EnumEntry>
+								<!--TYPE_VC3000H-->
+								<EnumEntry Name="Type8">
+									<Description>RunParam_8</Description>
+									<DisplayName>RunParam_8</DisplayName>
+									<IsImplemented>0x0</IsImplemented>
+									<Value>109</Value>
+								</EnumEntry>
+								<!--TYPE_VC5000-->
+								<EnumEntry Name="Type9">
+									<Description>RunParam_9</Description>
+									<DisplayName>RunParam_9</DisplayName>
+									<IsImplemented>0x0</IsImplemented>
+									<Value>114</Value>
+								</EnumEntry>
+								<!--TYPE_HKR_LIGHT-->
+								<EnumEntry Name="Type10">
+									<Description>RunParam_10</Description>
+									<DisplayName>RunParam_10</DisplayName>
+									<IsImplemented>0x0</IsImplemented>
+									<Value>113</Value>
+								</EnumEntry>
+							</EnumEntrys>
+							<Triggers>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Value>101</Value>
+									<Setters>
+										<Setter>
+											<TargetName>Channel1Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>2</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>2</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>2</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>2</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel5Enable</TargetName>
+											<OperationName>HiddenOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel1Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel2Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel3Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel4Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+									</Setters>
+								</Trigger>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Value>102</Value>
+									<Setters>
+										<Setter>
+											<TargetName>Channel5Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel6Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>2</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>2</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>2</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>2</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel5Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>2</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel6Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>2</OperationParams>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel1Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel2Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel3Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel4Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel5Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel5Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel6Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel6Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+									</Setters>
+								</Trigger>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Value>103</Value>
+									<Setters>
+										<Setter>
+											<TargetName>Channel1LightStateVB</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2Enable</TargetName>
+											<OperationName>HiddenOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3Enable</TargetName>
+											<OperationName>HiddenOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4Enable</TargetName>
+											<OperationName>HiddenOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel5Enable</TargetName>
+											<OperationName>HiddenOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>1</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+									</Setters>
+								</Trigger>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Value>110</Value>
+									<Setters>
+										<Setter>
+											<TargetName>Channel1Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>1</OperationParams>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel1Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1LightState</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1EdgeType</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1DurationTime</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel2Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2LightState</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2EdgeType</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2DurationTime</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel3Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3LightState</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3EdgeType</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3DurationTime</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel4Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4LightState</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4EdgeType</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4DurationTime</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+									</Setters>
+								</Trigger>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Value>107</Value>
+									<Setters>
+										<Setter>
+											<TargetName>Channel1Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>1</OperationParams>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel1Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1LightState</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1EdgeType</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1DurationTime</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel2Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2LightState</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2EdgeType</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2DurationTime</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel3Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3LightState</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3EdgeType</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3DurationTime</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel4Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4LightState</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4EdgeType</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4DurationTime</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+									</Setters>
+								</Trigger>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Value>104</Value>
+									<Setters>
+										<Setter>
+											<TargetName>Channel1LightStateVB</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2LightStateVB</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3Enable</TargetName>
+											<OperationName>HiddenOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4Enable</TargetName>
+											<OperationName>HiddenOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel5Enable</TargetName>
+											<OperationName>HiddenOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>1</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>1</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel2Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+									</Setters>
+								</Trigger>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Value>105</Value>
+									<Setters>
+										<Setter>
+											<TargetName>Channel1Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1LightState</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel2Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2LightState</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel3Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3LightState</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel4Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4LightState</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+									</Setters>
+								</Trigger>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Value>109</Value>
+									<Setters>
+										<Setter>
+											<TargetName>Channel1Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>1</OperationParams>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel1Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1LightState</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1EdgeType</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1DurationTime</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel2Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2LightState</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2EdgeType</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2DurationTime</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel3Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3LightState</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3EdgeType</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3DurationTime</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel4Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4LightState</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4EdgeType</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4DurationTime</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+									</Setters>
+								</Trigger>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Value>114</Value>
+									<Setters>
+										<Setter>
+											<TargetName>Channel1Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel2Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel3Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel4Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel5Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel5Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel6Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel6Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel7Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel7Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel8Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel8Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel1Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>1</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>1</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>1</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>1</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel5Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>1</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel6Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>1</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel7Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>1</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel8Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>1</OperationParams>
+										</Setter>
+									</Setters>
+								</Trigger>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Value>113</Value>
+									<Setters>
+										<Setter>
+											<TargetName>Channel1Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel1Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel2Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel3Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel4Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel5Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel5Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel6Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel6Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel7Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel7Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel8Enable</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+										<Setter>
+											<TargetName>Channel8Brightness</TargetName>
+											<OperationName>VisibleOperation</OperationName>
+										</Setter>
+
+										<Setter>
+											<TargetName>Channel1Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>2</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>2</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>2</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>2</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel5Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>2</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel6Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>2</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel7Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>2</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel8Brightness</TargetName>
+											<OperationName>SetBrightnessRangeOperation</OperationName>
+											<OperationParams>2</OperationParams>
+										</Setter>
+									</Setters>
+								</Trigger>
+							</Triggers>
+						</Enumeration>
+					</Items>
+				</Category>
+				<Category Name="Tab_Channel Param" CanTriggerRun = "TRUE">
+					<Items>
+						<Enumeration Name="OutputType">
+							<Description>IO Output, Active when OK or NG</Description>
+							<DisplayName>Lang_CalculatorCType</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<CurValue>0x2</CurValue>
+							<DefaultValue>0x2</DefaultValue>
+							<EnumEntrys>
+								<EnumEntry Name="OK">
+									<!-- type1为LEVD类型  2为VB2200类型  3为VC类型-->
+									<Description>Output when OK</Description>
+									<DisplayName>Output when OK</DisplayName>
+									<IsImplemented>0x0</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="NG">
+									<Description>Output when NG</Description>
+									<DisplayName>Output when NG</DisplayName>
+									<IsImplemented>0x0</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<ButtonSelecter Name="InputString">
+							<Description>TriggerString</Description>
+							<DisplayName>TriggerString</DisplayName>
+							<AccessMode>O</AccessMode>
+							<DropOpenSetter>
+								<TargetName>EnumEntrys</TargetName>
+								<OperationName>GetFrontFilterTreeOperation</OperationName>
+								<OperationParams>string</OperationParams>
+							</DropOpenSetter>
+							<Triggers>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Setters>
+										<Setter>
+											<OperationName>SetFilterSourceOperation</OperationName>
+											<OperationParams>InputString</OperationParams>
+										</Setter>
+									</Setters>
+								</Trigger>
+							</Triggers>
+							<Initers>
+								<Setter>
+									<TargetName>CurValue</TargetName>
+									<OperationName>GetSelectedFilterOperation</OperationName>
+									<OperationParams>InputString</OperationParams>
+								</Setter>
+							</Initers>
+						</ButtonSelecter>
+						<Integer Name="TriggerTime">
+							<Description>RunParam_Trigger Time</Description>
+							<DisplayName>RunParam_Trigger Time</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>0</CurValue>
+							<DefaultValue>0</DefaultValue>
+							<MinValue>-1</MinValue>
+							<MaxValue>65535</MaxValue>
+							<IncValue>1</IncValue>
+						</Integer>
+						<RadioSelecter Name="InputType">
+							<Description>Input Mode</Description>
+							<DisplayName>RunParam_Input Type</DisplayName>
+							<AccessMode>O</AccessMode>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>True</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry>
+									<DisplayName>RunParam_Input</DisplayName>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry>
+									<DisplayName>RunParam_Subscribe</DisplayName>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+							<Triggers>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Value>1</Value>
+									<Setters>
+										<Setter>
+											<TargetName>Channel1BrightnessSub</TargetName>
+											<OperationName>SetValueNullOperaion</OperationName>
+											<OperationParams>CurValue</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel2BrightnessSub</TargetName>
+											<OperationName>SetValueNullOperaion</OperationName>
+											<OperationParams>CurValue</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel3BrightnessSub</TargetName>
+											<OperationName>SetValueNullOperaion</OperationName>
+											<OperationParams>CurValue</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel4BrightnessSub</TargetName>
+											<OperationName>SetValueNullOperaion</OperationName>
+											<OperationParams>CurValue</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel5BrightnessSub</TargetName>
+											<OperationName>SetValueNullOperaion</OperationName>
+											<OperationParams>CurValue</OperationParams>
+										</Setter>
+										<Setter>
+											<TargetName>Channel6BrightnessSub</TargetName>
+											<OperationName>SetValueNullOperaion</OperationName>
+											<OperationParams>CurValue</OperationParams>
+										</Setter>
+									</Setters>
+								</Trigger>
+							</Triggers>
+						</RadioSelecter>
+						<Boolean Name="Channel1Enable">
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>False</CurValue>
+							<DefaultValue>False</DefaultValue>
+							<Description>Channel1Enable</Description>
+							<DisplayName>Channel1Enable</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<CustomVisible>False</CustomVisible>
+						</Boolean>
+						<Integer Name="Channel1Brightness">
+							<Description>Channel1Brightness</Description>
+							<DisplayName>Channel1Brightness</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>0</CurValue>
+							<DefaultValue>0</DefaultValue>
+							<MinValue>0</MinValue>
+							<MaxValue>255</MaxValue>
+							<IncValue>1</IncValue>
+							<CustomVisible>False</CustomVisible>
+							<SubscribeVisible>False</SubscribeVisible>
+							<CommentCN>光源控制器:0~255; 视觉控制器:0~100</CommentCN>
+							<CommentEN>LightController:0~255; VisionController:0~100</CommentEN>
+						</Integer>
+						<ButtonSelecter Name="Channel1BrightnessSub">
+							<Description>Channel1Brightness</Description>
+							<DisplayName>Channel1Brightness</DisplayName>
+							<AccessMode>O</AccessMode>
+							<CustomVisible>False</CustomVisible>
+							<DropOpenSetter>
+								<TargetName>EnumEntrys</TargetName>
+								<OperationName>GetFrontFilterTreeOperation</OperationName>
+								<OperationParams>int</OperationParams>
+							</DropOpenSetter>
+							<Triggers>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Setters>
+										<Setter>
+											<OperationName>SetFilterSourceOperation</OperationName>
+											<OperationParams>InputChannel1Brightness</OperationParams>
+										</Setter>
+									</Setters>
+								</Trigger>
+							</Triggers>
+							<Initers>
+								<Setter>
+									<TargetName>CurValue</TargetName>
+									<OperationName>GetSelectedFilterOperation</OperationName>
+									<OperationParams>InputChannel1Brightness</OperationParams>
+								</Setter>
+							</Initers>
+						</ButtonSelecter>
+						<Enumeration Name="Channel1LightState">
+							<Description>RunParam_Channel 1 Light State</Description>
+							<DisplayName>RunParam_Channel 1 Light State</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="LightStateOn">
+									<Description>RunParam_LightStateOn</Description>
+									<DisplayName>RunParam_LightStateOn</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="LightStateOff">
+									<Description>RunParam_LightStateOff</Description>
+									<DisplayName>RunParam_LightStateOff</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Enumeration Name="Channel1LightStateVB">
+							<Description>RunParam_Channel 1 Light State</Description>
+							<DisplayName>RunParam_Channel 1 Light State</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="LightStateOn">
+									<Description>RunParam_LightStateOnVB</Description>
+									<DisplayName>RunParam_LightStateOnVB</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="LightStateOff">
+									<Description>RunParam_LightStateOffVB</Description>
+									<DisplayName>RunParam_LightStateOffVB</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Enumeration Name="Channel1EdgeType">
+							<Description>Channel1EdgeType</Description>
+							<DisplayName>Channel1EdgeType</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="EdgeTypeRising">
+									<Description>RunParam_EdgeTypeRising</Description>
+									<DisplayName>RunParam_EdgeTypeRising</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="EdgeTypeFalling">
+									<Description>RunParam_EdgeTypeFalling</Description>
+									<DisplayName>RunParam_EdgeTypeFalling</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Integer Name="Channel1DurationTime">
+							<Description>Duration(ms)</Description>
+							<DisplayName>Duration(ms)</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>0</CurValue>
+							<DefaultValue>0</DefaultValue>
+							<MinValue>0</MinValue>
+							<MaxValue>30000</MaxValue>
+							<IncValue>1</IncValue>
+							<CustomVisible>False</CustomVisible>
+						</Integer>
+						<Boolean Name="Channel2Enable">
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>False</CurValue>
+							<DefaultValue>False</DefaultValue>
+							<Description>Channel2Enable</Description>
+							<DisplayName>Channel2Enable</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<CustomVisible>False</CustomVisible>
+						</Boolean>
+						<Integer Name="Channel2Brightness">
+							<Description>Channel2Brightness</Description>
+							<DisplayName>Channel2Brightness</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>0</CurValue>
+							<DefaultValue>0</DefaultValue>
+							<MinValue>0</MinValue>
+							<MaxValue>255</MaxValue>
+							<IncValue>1</IncValue>
+							<CustomVisible>False</CustomVisible>
+							<SubscribeVisible>False</SubscribeVisible>
+							<CommentCN>光源控制器:0~255; 视觉控制器:0~100</CommentCN>
+							<CommentEN>LightController:0~255; VisionController:0~100</CommentEN>
+						</Integer>
+						<ButtonSelecter Name="Channel2BrightnessSub">
+							<Description>Channel2Brightness</Description>
+							<DisplayName>Channel2Brightness</DisplayName>
+							<AccessMode>O</AccessMode>
+							<CustomVisible>False</CustomVisible>
+							<DropOpenSetter>
+								<TargetName>EnumEntrys</TargetName>
+								<OperationName>GetFrontFilterTreeOperation</OperationName>
+								<OperationParams>int</OperationParams>
+							</DropOpenSetter>
+							<Triggers>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Setters>
+										<Setter>
+											<OperationName>SetFilterSourceOperation</OperationName>
+											<OperationParams>InputChannel2Brightness</OperationParams>
+										</Setter>
+									</Setters>
+								</Trigger>
+							</Triggers>
+							<Initers>
+								<Setter>
+									<TargetName>CurValue</TargetName>
+									<OperationName>GetSelectedFilterOperation</OperationName>
+									<OperationParams>InputChannel2Brightness</OperationParams>
+								</Setter>
+							</Initers>
+						</ButtonSelecter>
+						<Enumeration Name="Channel2LightState">
+							<Description>RunParam_Channel 2 Light State</Description>
+							<DisplayName>RunParam_Channel 2 Light State</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="LightStateOn">
+									<Description>RunParam_LightStateOn</Description>
+									<DisplayName>RunParam_LightStateOn</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="LightStateOff">
+									<Description>RunParam_LightStateOff</Description>
+									<DisplayName>RunParam_LightStateOff</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Enumeration Name="Channel2LightStateVB">
+							<Description>RunParam_Channel 2 Light State</Description>
+							<DisplayName>RunParam_Channel 2 Light State</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="LightStateOn">
+									<Description>RunParam_LightStateOnVB</Description>
+									<DisplayName>RunParam_LightStateOnVB</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="LightStateOff">
+									<Description>RunParam_LightStateOffVB</Description>
+									<DisplayName>RunParam_LightStateOffVB</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Enumeration Name="Channel2EdgeType">
+							<Description>Channel2EdgeType</Description>
+							<DisplayName>Channel2EdgeType</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="EdgeTypeRising">
+									<Description>RunParam_EdgeTypeRising</Description>
+									<DisplayName>RunParam_EdgeTypeRising</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="EdgeTypeFalling">
+									<Description>RunParam_EdgeTypeFalling</Description>
+									<DisplayName>RunParam_EdgeTypeFalling</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Integer Name="Channel2DurationTime">
+							<Description>Duration(ms)</Description>
+							<DisplayName>Duration(ms)</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>0</CurValue>
+							<DefaultValue>0</DefaultValue>
+							<MinValue>0</MinValue>
+							<MaxValue>30000</MaxValue>
+							<IncValue>1</IncValue>
+							<CustomVisible>False</CustomVisible>
+						</Integer>
+						<Boolean Name="Channel3Enable">
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>False</CurValue>
+							<DefaultValue>False</DefaultValue>
+							<Description>Channel3Enable</Description>
+							<DisplayName>Channel3Enable</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<CustomVisible>False</CustomVisible>
+						</Boolean>
+						<Integer Name="Channel3Brightness">
+							<Description>Channel3Brightness</Description>
+							<DisplayName>Channel3Brightness</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>0</CurValue>
+							<DefaultValue>0</DefaultValue>
+							<MinValue>0</MinValue>
+							<MaxValue>255</MaxValue>
+							<IncValue>1</IncValue>
+							<CustomVisible>False</CustomVisible>
+							<SubscribeVisible>False</SubscribeVisible>
+							<CommentCN>光源控制器:0~255; 视觉控制器:0~100</CommentCN>
+							<CommentEN>LightController:0~255; VisionController:0~100</CommentEN>
+						</Integer>
+						<ButtonSelecter Name="Channel3BrightnessSub">
+							<Description>Channel3Brightness</Description>
+							<DisplayName>Channel3Brightness</DisplayName>
+							<AccessMode>O</AccessMode>
+							<CustomVisible>False</CustomVisible>
+							<DropOpenSetter>
+								<TargetName>EnumEntrys</TargetName>
+								<OperationName>GetFrontFilterTreeOperation</OperationName>
+								<OperationParams>int</OperationParams>
+							</DropOpenSetter>
+							<Triggers>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Setters>
+										<Setter>
+											<OperationName>SetFilterSourceOperation</OperationName>
+											<OperationParams>InputChannel3Brightness</OperationParams>
+										</Setter>
+									</Setters>
+								</Trigger>
+							</Triggers>
+							<Initers>
+								<Setter>
+									<TargetName>CurValue</TargetName>
+									<OperationName>GetSelectedFilterOperation</OperationName>
+									<OperationParams>InputChannel3Brightness</OperationParams>
+								</Setter>
+							</Initers>
+						</ButtonSelecter>
+						<Enumeration Name="Channel3LightState">
+							<Description>RunParam_Channel 3 Light State</Description>
+							<DisplayName>RunParam_Channel 3 Light State</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="LightStateOn">
+									<Description>RunParam_LightStateOn</Description>
+									<DisplayName>RunParam_LightStateOn</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="LightStateOff">
+									<Description>RunParam_LightStateOff</Description>
+									<DisplayName>RunParam_LightStateOff</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Enumeration Name="Channel3EdgeType">
+							<Description>Channel3EdgeType</Description>
+							<DisplayName>Channel3EdgeType</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="EdgeTypeRising">
+									<Description>RunParam_EdgeTypeRising</Description>
+									<DisplayName>RunParam_EdgeTypeRising</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="EdgeTypeFalling">
+									<Description>RunParam_EdgeTypeFalling</Description>
+									<DisplayName>RunParam_EdgeTypeFalling</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Integer Name="Channel3DurationTime">
+							<Description>Duration(ms)</Description>
+							<DisplayName>Duration(ms)</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>0</CurValue>
+							<DefaultValue>0</DefaultValue>
+							<MinValue>0</MinValue>
+							<MaxValue>30000</MaxValue>
+							<IncValue>1</IncValue>
+							<CustomVisible>False</CustomVisible>
+						</Integer>
+						<Boolean Name="Channel4Enable">
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>False</CurValue>
+							<DefaultValue>False</DefaultValue>
+							<Description>Channel4Enable</Description>
+							<DisplayName>Channel4Enable</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<CustomVisible>False</CustomVisible>
+						</Boolean>
+						<Integer Name="Channel4Brightness">
+							<Description>Channel4Brightness</Description>
+							<DisplayName>Channel4Brightness</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>0</CurValue>
+							<DefaultValue>0</DefaultValue>
+							<MinValue>0</MinValue>
+							<MaxValue>255</MaxValue>
+							<IncValue>1</IncValue>
+							<CustomVisible>False</CustomVisible>
+							<SubscribeVisible>False</SubscribeVisible>
+							<CommentCN>光源控制器:0~255; 视觉控制器:0~100</CommentCN>
+							<CommentEN>LightController:0~255; VisionController:0~100</CommentEN>
+						</Integer>
+						<ButtonSelecter Name="Channel4BrightnessSub">
+							<Description>Channel4Brightness</Description>
+							<DisplayName>Channel4Brightness</DisplayName>
+							<AccessMode>O</AccessMode>
+							<CustomVisible>False</CustomVisible>
+							<DropOpenSetter>
+								<TargetName>EnumEntrys</TargetName>
+								<OperationName>GetFrontFilterTreeOperation</OperationName>
+								<OperationParams>int</OperationParams>
+							</DropOpenSetter>
+							<Triggers>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Setters>
+										<Setter>
+											<OperationName>SetFilterSourceOperation</OperationName>
+											<OperationParams>InputChannel4Brightness</OperationParams>
+										</Setter>
+									</Setters>
+								</Trigger>
+							</Triggers>
+							<Initers>
+								<Setter>
+									<TargetName>CurValue</TargetName>
+									<OperationName>GetSelectedFilterOperation</OperationName>
+									<OperationParams>InputChannel4Brightness</OperationParams>
+								</Setter>
+							</Initers>
+						</ButtonSelecter>
+						<Enumeration Name="Channel4LightState">
+							<Description>RunParam_Channel 4 Light State</Description>
+							<DisplayName>RunParam_Channel 4 Light State</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="LightStateOn">
+									<Description>RunParam_LightStateOn</Description>
+									<DisplayName>RunParam_LightStateOn</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="LightStateOff">
+									<Description>RunParam_LightStateOff</Description>
+									<DisplayName>RunParam_LightStateOff</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Enumeration Name="Channel4EdgeType">
+							<Description>Channel4EdgeType</Description>
+							<DisplayName>Channel4EdgeType</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="EdgeTypeRising">
+									<Description>RunParam_EdgeTypeRising</Description>
+									<DisplayName>RunParam_EdgeTypeRising</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="EdgeTypeFalling">
+									<Description>RunParam_EdgeTypeFalling</Description>
+									<DisplayName>RunParam_EdgeTypeFalling</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Integer Name="Channel4DurationTime">
+							<Description>Duration(ms)</Description>
+							<DisplayName>Duration(ms)</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>0</CurValue>
+							<DefaultValue>0</DefaultValue>
+							<MinValue>0</MinValue>
+							<MaxValue>30000</MaxValue>
+							<IncValue>1</IncValue>
+							<CustomVisible>False</CustomVisible>
+						</Integer>
+						<Boolean Name="Channel5Enable">
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>False</CurValue>
+							<DefaultValue>False</DefaultValue>
+							<Description>Channel5Enable</Description>
+							<DisplayName>Channel5Enable</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<CustomVisible>False</CustomVisible>
+						</Boolean>
+						<Integer Name="Channel5Brightness">
+							<Description>Channel5Brightness</Description>
+							<DisplayName>Channel5Brightness</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>0</CurValue>
+							<DefaultValue>0</DefaultValue>
+							<MinValue>0</MinValue>
+							<MaxValue>255</MaxValue>
+							<IncValue>1</IncValue>
+							<CustomVisible>False</CustomVisible>
+							<SubscribeVisible>False</SubscribeVisible>
+							<CommentCN>光源控制器:0~255; 视觉控制器:0~100</CommentCN>
+							<CommentEN>LightController:0~255; VisionController:0~100</CommentEN>
+						</Integer>
+						<ButtonSelecter Name="Channel5BrightnessSub">
+							<Description>Channel5Brightness</Description>
+							<DisplayName>Channel5Brightness</DisplayName>
+							<AccessMode>O</AccessMode>
+							<CustomVisible>False</CustomVisible>
+							<DropOpenSetter>
+								<TargetName>EnumEntrys</TargetName>
+								<OperationName>GetFrontFilterTreeOperation</OperationName>
+								<OperationParams>int</OperationParams>
+							</DropOpenSetter>
+							<Triggers>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Setters>
+										<Setter>
+											<OperationName>SetFilterSourceOperation</OperationName>
+											<OperationParams>InputChannel5Brightness</OperationParams>
+										</Setter>
+									</Setters>
+								</Trigger>
+							</Triggers>
+							<Initers>
+								<Setter>
+									<TargetName>CurValue</TargetName>
+									<OperationName>GetSelectedFilterOperation</OperationName>
+									<OperationParams>InputChannel5Brightness</OperationParams>
+								</Setter>
+							</Initers>
+						</ButtonSelecter>
+						<Enumeration Name="Channel5LightState">
+							<Description>RunParam_Channel 5 Light State</Description>
+							<DisplayName>RunParam_Channel 5 Light State</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="LightStateOn">
+									<Description>RunParam_LightStateOn</Description>
+									<DisplayName>RunParam_LightStateOn</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="LightStateOff">
+									<Description>RunParam_LightStateOff</Description>
+									<DisplayName>RunParam_LightStateOff</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Enumeration Name="Channel5LightStateVB">
+							<Description>RunParam_Channel 5 Light State</Description>
+							<DisplayName>RunParam_Channel 5 Light State</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="LightStateOn">
+									<Description>RunParam_LightStateOnVB</Description>
+									<DisplayName>RunParam_LightStateOnVB</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="LightStateOff">
+									<Description>RunParam_LightStateOffVB</Description>
+									<DisplayName>RunParam_LightStateOffVB</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Enumeration Name="Channel5EdgeType">
+							<Description>Channel5EdgeType</Description>
+							<DisplayName>Channel5EdgeType</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="EdgeTypeRising">
+									<Description>RunParam_EdgeTypeRising</Description>
+									<DisplayName>RunParam_EdgeTypeRising</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="EdgeTypeFalling">
+									<Description>RunParam_EdgeTypeFalling</Description>
+									<DisplayName>RunParam_EdgeTypeFalling</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Integer Name="Channel5DurationTime">
+							<Description>Duration(ms)</Description>
+							<DisplayName>Duration(ms)</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>0</CurValue>
+							<DefaultValue>0</DefaultValue>
+							<MinValue>0</MinValue>
+							<MaxValue>30000</MaxValue>
+							<IncValue>1</IncValue>
+							<CustomVisible>False</CustomVisible>
+						</Integer>
+						<Boolean Name="Channel6Enable">
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>False</CurValue>
+							<DefaultValue>False</DefaultValue>
+							<Description>Channel6Enable</Description>
+							<DisplayName>Channel6Enable</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<CustomVisible>False</CustomVisible>
+						</Boolean>
+						<Integer Name="Channel6Brightness">
+							<Description>Channel6Brightness</Description>
+							<DisplayName>Channel6Brightness</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>0</CurValue>
+							<DefaultValue>0</DefaultValue>
+							<MinValue>0</MinValue>
+							<MaxValue>255</MaxValue>
+							<IncValue>1</IncValue>
+							<CustomVisible>False</CustomVisible>
+							<SubscribeVisible>False</SubscribeVisible>
+							<CommentCN>光源控制器:0~255; 视觉控制器:0~100</CommentCN>
+							<CommentEN>LightController:0~255; VisionController:0~100</CommentEN>
+						</Integer>
+						<ButtonSelecter Name="Channel6BrightnessSub">
+							<Description>Channel6Brightness</Description>
+							<DisplayName>Channel6Brightness</DisplayName>
+							<AccessMode>O</AccessMode>
+							<CustomVisible>False</CustomVisible>
+							<DropOpenSetter>
+								<TargetName>EnumEntrys</TargetName>
+								<OperationName>GetFrontFilterTreeOperation</OperationName>
+								<OperationParams>int</OperationParams>
+							</DropOpenSetter>
+							<Triggers>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Setters>
+										<Setter>
+											<OperationName>SetFilterSourceOperation</OperationName>
+											<OperationParams>InputChannel6Brightness</OperationParams>
+										</Setter>
+									</Setters>
+								</Trigger>
+							</Triggers>
+							<Initers>
+								<Setter>
+									<TargetName>CurValue</TargetName>
+									<OperationName>GetSelectedFilterOperation</OperationName>
+									<OperationParams>InputChannel6Brightness</OperationParams>
+								</Setter>
+							</Initers>
+						</ButtonSelecter>
+						<Enumeration Name="Channel6LightState">
+							<Description>RunParam_Channel 6 Light State</Description>
+							<DisplayName>RunParam_Channel 6 Light State</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="LightStateOn">
+									<Description>RunParam_LightStateOn</Description>
+									<DisplayName>RunParam_LightStateOn</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="LightStateOff">
+									<Description>RunParam_LightStateOff</Description>
+									<DisplayName>RunParam_LightStateOff</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Enumeration Name="Channel6LightStateVB">
+							<Description>RunParam_Channel 6 Light State</Description>
+							<DisplayName>RunParam_Channel 6 Light State</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="LightStateOn">
+									<Description>RunParam_LightStateOnVB</Description>
+									<DisplayName>RunParam_LightStateOnVB</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="LightStateOff">
+									<Description>RunParam_LightStateOffVB</Description>
+									<DisplayName>RunParam_LightStateOffVB</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Enumeration Name="Channel6EdgeType">
+							<Description>Channel6EdgeType</Description>
+							<DisplayName>Channel6EdgeType</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="EdgeTypeRising">
+									<Description>RunParam_EdgeTypeRising</Description>
+									<DisplayName>RunParam_EdgeTypeRising</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="EdgeTypeFalling">
+									<Description>RunParam_EdgeTypeFalling</Description>
+									<DisplayName>RunParam_EdgeTypeFalling</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Integer Name="Channel6DurationTime">
+							<Description>Duration(ms)</Description>
+							<DisplayName>Duration(ms)</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>0</CurValue>
+							<DefaultValue>0</DefaultValue>
+							<MinValue>0</MinValue>
+							<MaxValue>30000</MaxValue>
+							<IncValue>1</IncValue>
+							<CustomVisible>False</CustomVisible>
+						</Integer>
+						<Boolean Name="Channel7Enable">
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>False</CurValue>
+							<DefaultValue>False</DefaultValue>
+							<Description>Channel7Enable</Description>
+							<DisplayName>Channel7Enable</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<CustomVisible>False</CustomVisible>
+						</Boolean>
+						<Integer Name="Channel7Brightness">
+							<Description>Channel7Brightness</Description>
+							<DisplayName>Channel7Brightness</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>0</CurValue>
+							<DefaultValue>0</DefaultValue>
+							<MinValue>0</MinValue>
+							<MaxValue>255</MaxValue>
+							<IncValue>1</IncValue>
+							<CustomVisible>False</CustomVisible>
+							<SubscribeVisible>False</SubscribeVisible>
+							<CommentCN>光源控制器:0~255; 视觉控制器:0~100</CommentCN>
+							<CommentEN>LightController:0~255; VisionController:0~100</CommentEN>
+						</Integer>
+						<ButtonSelecter Name="Channel7BrightnessSub">
+							<Description>Channel7Brightness</Description>
+							<DisplayName>Channel7Brightness</DisplayName>
+							<AccessMode>O</AccessMode>
+							<CustomVisible>False</CustomVisible>
+							<DropOpenSetter>
+								<TargetName>EnumEntrys</TargetName>
+								<OperationName>GetFrontFilterTreeOperation</OperationName>
+								<OperationParams>int</OperationParams>
+							</DropOpenSetter>
+							<Triggers>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Setters>
+										<Setter>
+											<OperationName>SetFilterSourceOperation</OperationName>
+											<OperationParams>InputChannel7Brightness</OperationParams>
+										</Setter>
+									</Setters>
+								</Trigger>
+							</Triggers>
+							<Initers>
+								<Setter>
+									<TargetName>CurValue</TargetName>
+									<OperationName>GetSelectedFilterOperation</OperationName>
+									<OperationParams>InputChannel7Brightness</OperationParams>
+								</Setter>
+							</Initers>
+						</ButtonSelecter>
+						<Enumeration Name="Channel7LightState">
+							<Description>RunParam_Channel 7 Light State</Description>
+							<DisplayName>RunParam_Channel 7 Light State</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="LightStateOn">
+									<Description>RunParam_LightStateOn</Description>
+									<DisplayName>RunParam_LightStateOn</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="LightStateOff">
+									<Description>RunParam_LightStateOff</Description>
+									<DisplayName>RunParam_LightStateOff</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Enumeration Name="Channel7EdgeType">
+							<Description>Channel7EdgeType</Description>
+							<DisplayName>Channel7EdgeType</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="EdgeTypeRising">
+									<Description>RunParam_EdgeTypeRising</Description>
+									<DisplayName>RunParam_EdgeTypeRising</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="EdgeTypeFalling">
+									<Description>RunParam_EdgeTypeFalling</Description>
+									<DisplayName>RunParam_EdgeTypeFalling</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Integer Name="Channel7DurationTime">
+							<Description>Duration(ms)</Description>
+							<DisplayName>Duration(ms)</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>0</CurValue>
+							<DefaultValue>0</DefaultValue>
+							<MinValue>0</MinValue>
+							<MaxValue>30000</MaxValue>
+							<IncValue>1</IncValue>
+							<CustomVisible>False</CustomVisible>
+						</Integer>
+						<Boolean Name="Channel8Enable">
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>False</CurValue>
+							<DefaultValue>False</DefaultValue>
+							<Description>Channel8Enable</Description>
+							<DisplayName>Channel8Enable</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<CustomVisible>False</CustomVisible>
+						</Boolean>
+						<Integer Name="Channel8Brightness">
+							<Description>Channel8Brightness</Description>
+							<DisplayName>Channel8Brightness</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>0</CurValue>
+							<DefaultValue>0</DefaultValue>
+							<MinValue>0</MinValue>
+							<MaxValue>255</MaxValue>
+							<IncValue>1</IncValue>
+							<CustomVisible>False</CustomVisible>
+							<SubscribeVisible>False</SubscribeVisible>
+							<CommentCN>光源控制器:0~255; 视觉控制器:0~100</CommentCN>
+							<CommentEN>LightController:0~255; VisionController:0~100</CommentEN>
+						</Integer>
+						<ButtonSelecter Name="Channel8BrightnessSub">
+							<Description>Channel8Brightness</Description>
+							<DisplayName>Channel8Brightness</DisplayName>
+							<AccessMode>O</AccessMode>
+							<CustomVisible>False</CustomVisible>
+							<DropOpenSetter>
+								<TargetName>EnumEntrys</TargetName>
+								<OperationName>GetFrontFilterTreeOperation</OperationName>
+								<OperationParams>int</OperationParams>
+							</DropOpenSetter>
+							<Triggers>
+								<Trigger>
+									<Property>CurValue</Property>
+									<Setters>
+										<Setter>
+											<OperationName>SetFilterSourceOperation</OperationName>
+											<OperationParams>InputChannel8Brightness</OperationParams>
+										</Setter>
+									</Setters>
+								</Trigger>
+							</Triggers>
+							<Initers>
+								<Setter>
+									<TargetName>CurValue</TargetName>
+									<OperationName>GetSelectedFilterOperation</OperationName>
+									<OperationParams>InputChannel8Brightness</OperationParams>
+								</Setter>
+							</Initers>
+						</ButtonSelecter>
+						<Enumeration Name="Channel8LightState">
+							<Description>RunParam_Channel 8 Light State</Description>
+							<DisplayName>RunParam_Channel 8 Light State</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="LightStateOn">
+									<Description>RunParam_LightStateOn</Description>
+									<DisplayName>RunParam_LightStateOn</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="LightStateOff">
+									<Description>RunParam_LightStateOff</Description>
+									<DisplayName>RunParam_LightStateOff</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Enumeration Name="Channel8EdgeType">
+							<Description>Channel8EdgeType</Description>
+							<DisplayName>Channel8EdgeType</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>1</CurValue>
+							<DefaultValue>1</DefaultValue>
+							<CustomVisible>False</CustomVisible>
+							<EnumEntrys>
+								<EnumEntry Name="EdgeTypeRising">
+									<Description>RunParam_EdgeTypeRising</Description>
+									<DisplayName>RunParam_EdgeTypeRising</DisplayName>
+									<IsImplemented>1</IsImplemented>
+									<Value>1</Value>
+								</EnumEntry>
+								<EnumEntry Name="EdgeTypeFalling">
+									<Description>RunParam_EdgeTypeFalling</Description>
+									<DisplayName>RunParam_EdgeTypeFalling</DisplayName>
+									<IsImplemented>2</IsImplemented>
+									<Value>2</Value>
+								</EnumEntry>
+							</EnumEntrys>
+						</Enumeration>
+						<Integer Name="Channel8DurationTime">
+							<Description>Duration(ms)</Description>
+							<DisplayName>Duration(ms)</DisplayName>
+							<AccessMode>RW</AccessMode>
+							<AlgorithmIndex>0</AlgorithmIndex>
+							<CurValue>0</CurValue>
+							<DefaultValue>0</DefaultValue>
+							<MinValue>0</MinValue>
+							<MaxValue>30000</MaxValue>
+							<IncValue>1</IncValue>
+							<CustomVisible>False</CustomVisible>
+						</Integer>
+
+					</Items>
+				</Category>
+			</Categorys>
+		</Tab>
+	</Tabs>
+	<BottomExcuteButtons>
+		<GroupLinkItem Name="BottomCommandGroup">
+			<LinkName>BottomCommandGroup</LinkName>
+		</GroupLinkItem>
+	</BottomExcuteButtons>
+</AlgorithmTabRoot>

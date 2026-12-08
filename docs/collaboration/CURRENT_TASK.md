@@ -15,12 +15,12 @@
 | 原厂分类目录 | 16 个有包分类（`GroupTools`/`UserTools` 为空目录，`.CommonControl` 非工具） | `C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64` 目录枚举 |
 | 原厂包目录总数 | 194 | 逐目录计数 |
 | 工具箱可交付包 | **161** | 带 `ToolItemInfo.xml`（`ToolBoxData.cs:100` 判据），逐包 `Test-Path` |
-| 本方已交付 | **63** | `modules/<分类>/<包>/` 实存，逐包与原件对照（2026-12-08 交付 `ImageBufferModule`、`IMVSImageCombineProcessModu`、`IMVSImgStitchCalibModu`、`SaveImage` 后） |
-| 剩余 | **98** | 161 − 63 |
+| 本方已交付 | **64** | `modules/<分类>/<包>/` 实存，逐包与原件对照（2026-12-08 交付 `ImageBufferModule`、`IMVSImageCombineProcessModu`、`IMVSImgStitchCalibModu`、`SaveImage`、`LightModule` 后） |
+| 剩余 | **97** | 161 − 64 |
 
-**五区分布**（编号在盘点时固定，交付后不重编）：A 本线 11（`T01`–`T11`，其中 `T09`/`T01`/`T02`/`T11` 已交付）／
+**五区分布**（编号在盘点时固定，交付后不重编）：A 本线 11（`T01`–`T11`，其中 `T09`/`T01`/`T02`/`T10`/`T11` 已交付）／
 B A 线在办 24（`T12`–`T35`）／C 未派工 49（`T36`–`T84`）／D 阻塞池 13（`T85`–`T97`）／E 通信归属待定 5（`T98`–`T102`）。
-剩余 98 = 102 − 已交付 `T09`/`T01`/`T02`/`T11`。
+剩余 97 = 102 − 已交付 `T09`/`T01`/`T02`/`T10`/`T11`。
 
 **与批准计划的差异（总数仍是 102，已实测纠正）**：计划写「C 50 / D 12」，实测 `IMVSScaleTransformModu` 的阻塞点是标定文件格式
 （与旧 `#162` 同源，旧表本就列在阻塞登记），故归 D → D 13、C 49。计划里「C = Location 19 + Recognition 12」是按目录数估的；
@@ -35,10 +35,9 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 
 ### A 区：本线可开工（`T01`–`T11`）
 
-`T09 ImageBufferModule`、`T01 IMVSImageCombineProcessModu`、`T02 IMVSImgStitchCalibModu` 已于 2026-12-08 交付（见「已交付记录」与文末
-「图像缓存工具迁移」「图像合成工具迁移」「图像拼接标定工具迁移」）。
-`T03`–`T08` 依赖相机 SDK 适配，按用户 2026-12-08 决定**等相机线**；当前本线可做的为 `T10`/`T11`
-（控件由本线自迁，注册表可追加）。
+`T09 ImageBufferModule`、`T01 IMVSImageCombineProcessModu`、`T02 IMVSImgStitchCalibModu`、`T10 LightModule`、`T11 SaveImage` 已于 2026-12-08 交付（见「已交付记录」与文末
+「图像缓存工具迁移」「图像合成工具迁移」「图像拼接标定工具迁移」「输出图像工具迁移」「光源工具迁移」）。
+`T03`–`T08` 依赖相机 SDK 适配，按用户 2026-12-08 决定**等相机线**；A 区其余卡片已全部收口。
 「控件」列：`有` = 原厂该包带 `<模块>Control.dll`，参数页需迁专属控件类；`无` = 原件只有 dll/Cs/声明，参数页可用现有控件类型。
 
 | 编号 | 原厂包 | 分类 | 旧卡 | 控件 | 门槛依赖 | 验收（附加） |
@@ -52,7 +51,7 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 | T07 | `SCGlobalCameraModule` | Global | #142 | 有 | **等相机线**（SC 相机 SDK）；注册表缺行（本线已获授权追加） | 注册表 + 控件迁移 |
 | T08 | `ImageAcquisitionModule` | Collection | #143 | 有 | **等相机线**（采集设备枚举）；注册表第 21 行（形态 `IMAGE`） | 采集设备枚举取证 |
 | T09 | `ImageBufferModule` | Collection | #144 | 无 | 已交付 2026-12-08；注册表第 22 行；语义取证 `Process` 0x18000de30（`BufferCount` 0..15 缺省 15、`RefreshFlag` 缺省 1、环状缓冲） | 已交付；待人工验收：参数页 `CacheEnable`/`BufferCount` 动态源绑定、15 路输出实机显示 |
-| T10 | `LightModule` | Collection | #145 | 有 | 注册表第 24 行；光源控制器协议无证据 | 协议取证 + 控件迁移 |
+| T10 | `LightModule` | Collection | #145 | 有 | 注册表第 24 行；**已交付 2026-12-08**：执行体不接设备通信（导入表仅 ModuleFrame/HSlog/CRT），改为 `Process` 0x18000a790 的等价实现（参数校验 → 拼 0x2ec 载荷写 `LightDeviceParamSetTrigger` → 写 ModuStatus/Enable/Brightness）；参数页补 `EnumerationLightForLight`；控件 `EnumerationLight` 模板键已存在 | **已交付**：`LightModuleCs.dll`（`light.*` 39 项）；待人工验收：设备下拉列表、光源设置/通信管理按钮、亮度输入端口覆盖、OK/NG 触发门控、`LightDeviceParamSetTrigger` 由光源控制侧消费（该消费方未迁） |
 | T11 | `SaveImage` | Collection | #146 | 有 | 注册表第 25 行；原件带 `Normal.otf`/`Regular.otf` 字体资源 | **已交付本地保存链、参数页控件、渲染图叠加、文字叠加、时间命名档、勾选持久化与磁盘空间检查**（条件存图/目录/命名/后缀序号+时间/扩展名/输出回写 + 声明包 8/8 逐字节一致 + 订阅类 7 个 + `[Display]` 取图形自绘 + `TextContent/TextPositionX/Y` ↔ `CharacterSize`/`TextColor` + `SetSaveStatus` 集合体 + `ImageSaveType=NoSave` 磁盘校验）；FTP 启用来即报错、BigFile/调试信息/按天清理未迁，见「输出图像工具迁移」节 |
 
 ### B 区：A 线在办（`T12`–`T35`）
@@ -149,8 +148,8 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 
 | 编号 | 原厂包 | 分类 | 旧卡 | 已查范围 | 缺口 / 解除条件 |
 |---|---|---|---|---|---|
-| T85 | `IMVSColorSegmentModu` | ColorProcessing | #58 | 帮助/声明包/控件序列化已取证（本文件「颜色分割」节） | 类别灰度分配、交集像素归属、伪彩色板、孔洞/杂斑顺序四项无原厂依据 |
-| T86 | `IMVSColorRecognitionModu` | ColorProcessing | #91 | 声明包已读：参数 `KnnK`/`SensitivityMode`/`FeatureType`/`TopTypeName` 等，入 `InputImage`+`InputROI`+屏蔽区，出 `Confidence`/`TopTypeName`；包内 `Librarys.Config` 指向 `ModelCommonHelper.dll` | 颜色样本库加密模型（`.emxml`）、采样与训练流程、kNN 公式、三个枚举语义均无行号级证据 |
+| T85 | `IMVSColorSegmentModu` | ColorProcessing | #58 | 帮助/声明包/控件序列化已取证；**2026-12-08 补证**：伪彩色板生成（`0x18004fa70.c:27-43` 256 项、0 号黑、1..255 取 `rand()` 低字节、`srand(time)`）、逐像素查表渲染（`0x180053920.c:73-88`）、灰度不进参数（`0x180051420.c:207-229`）、孔洞/杂斑定义（帮助 `:87`、`:92`）与阈值参数索引（`0x8030b`/`0x8030c`）已证实 | 剩余缺口：①类别灰度公式 `16n-1` 为推断（无公式级代码）；②类别重叠 / ROI 掩膜交集归属**无证据**；③孔洞先于杂斑的处理顺序为推断。解除条件：两件实机小实验（见下方「D 区补证」末节） |
+| T86 | `IMVSColorRecognitionModu` | ColorProcessing | #91 | 声明包已读；**2026-12-08 补证**：模型是 `.bin`（帮助 `GUID-A198B132…:190`；`ColorDstgshDialog.xaml.cs:754,1420`）、训练 blob 布局（`:1140-1268`）、`Librarys.Config` 仅加解密（`ModelLibCrypto.cs:9-11`）、`KnnK`/`KnnDistanceType`/`FeatureType`/`SensitivityMode`/`Intensity` 五枚举取值与默认值（`MVD_Algorithm.dll` 内嵌 XML + 模块 XML/Tab 互证）已证实 | 剩余缺口：①kNN 精确公式（归一化/投票/平票/Earthmover/Score→Confidence）**无证据**，算法体未反编译；②模型头精确字节布局无证据。解除条件：反编译 `MVD_Algorithm.dll` 的 `ColorRecogModelCreate_Process` 或实机对比 |
 | T87 | `IMVSScaleTransformModu` | Calculation | #86 | 声明包与参数页已读 | 标定文件格式与矩阵分解公式未取证（与旧 `#162` 同源） |
 | T88 | `IMVSImageCorrectCalibModu` | ImageProcessing | #90 | 声明包已读：入 `InputImage`+`RefreshSignal`，出 `OutImageComb`；参数 `CalibPath`(`.iccal`)/`CorrectModel`(Linear/Radial/PersRadial) | `.iccal` 格式与三种畸变模型公式未取证（同 `T87`） |
 | T89 | `IMVSImageCorrectManualModu` | ImageProcessing | 原 #25 族级卡已删 | 帮助 `GUID-C98C44BE` 与导出壳 `MVDImageCorrectManualCpp.dll` 已查，壳只调 `MVD_Algorithm_Process` | 曲张量/缩放量畸变公式在共享 `MVDAlgorithm.dll`，未取证 |
@@ -162,6 +161,57 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 | T95 | `IMVSEdgePairFlawInspModu` | DefectDetection | #9、#100 | 同上 | 同 T94 |
 | T96 | `IMVSEdgeInspGroupModu` | DefectDetection | #10、#104 | 组容器包已识别；`AddList_EdgeInspGroup`+`SubModuleInfo` 依赖已记 | AGENTS.md 规定 Group 新增迁移暂停，命令码字节级证据未取；需用户批准 + 补证 |
 | T97 | `IMVSEdgePairInspGroupModu` | DefectDetection | #10、#105 | 同上 | 同 T96 |
+
+#### D 区补证：T85 / T86 证据分级（2026-12-08）
+
+原厂路径前缀省略 `C:\Program Files\VisionMaster4.4.0\`；反编译产物在 `artifacts/decomp/native/` 与 `legacy/docs/07-工具逆向/decompiled/`。
+
+T85 `IMVSColorSegmentModu`：
+
+| 结论 | 证据 | 等级 |
+|---|---|---|
+| 单色与多色分割是同一算法引擎（后续结论可套用多色口径） | `colorsegment_modu/functions/0x180052470.c:49-50`（`Init` 调 `CreateMultiColorSegmentToolInstance`）；模块字符串 @0x7b324 指向 `MVDMultiColorSegmentCpp.dll` | 已证实 |
+| 输出渲染图为 RGB24 | `0x180053290.c:147-157`（以 201 建图）；`IMVSColorRecognitionModuControl/.../LabelMask.cs:285` 以 201 表 Rgb24 互证 | 已证实 |
+| 伪彩色板 256 项：0 号固定 (0,0,0)，1..255 每通道取 `rand()` 低字节，`srand(time(NULL))` 播种 | `0x18004fa70.c:27-43` | 已证实 |
+| 渲染时以分割图灰度作索引查表，写 3 字节到输出 | `0x180053920.c:73-88` | 已证实 |
+| 色板每实例只生成一次（表空才重建） | `0x18004fa70.c:27-28` 的 empty 判定 helper `FUN_1800564e0` 未反编译 | 推断 |
+| 颜色范围 14 字段不含灰度；`stLabel.nValue`（+0x40）恒 0 | `0x180053db0.c:424-519`（486 写名、0x40 无赋值）；`MVD_AlgoParamDefine.h:584-591` | 已证实 |
+| 灰度不是可保存参数，`GetParam("InputColorRange")` 原样回读 | `0x180051420.c:207-229` | 已证实 |
+| value 全 0 时按名称分组、同名范围取并集 | `MVD_AlgoParamDefine.h:578`；`MultiColorSegmentCpp.h:93,123` | 已证实 |
+| 类别灰度由算法返回、模块只转抄 | `0x180053290.c:125-140`（结果 vtable +0x20 → `GrayValue`） | 已证实 |
+| 灰度公式 `16n-1`（n 为类名首次出现序号 1..16） | 帮助 `GUID-B32A03FC-…html:78`（示例 15/31）、`:154-155`（上限 1..16）+ 上述“不写灰度”事实 | 推断（无公式级代码） |
+| 不同类别颜色范围交集处的像素归属 | 帮助 `:66` 仅称“自动处理”；`0x180053db0.c:424-519` 无 order/priority 字段；算法参数仅 GroupIndex/HoleArea/ClutterArea | 无证据 |
+| ROI/掩膜与颜色范围交集处的归属 | ROI 仅作处理区域灌入算法（`0x180052f50.c:44-71`），归属无可配参数 | 无证据 |
+| 孔洞定义：被非 0 灰度完全包围的 0 值 8 连通域，面积 < 阈值则填充并入周边 | 帮助 `GUID-B32A03FC-…html:87` | 已证实 |
+| 杂斑定义：同灰度小面积非 0 8 连通域，面积 < 阈值则删除或并入 | 帮助 `:92` | 已证实 |
+| 参数索引 HoleArea=0x8030b、ClutterArea=0x8030c，默认 100，范围 0..0x989680 | `MVD_Algorithm.dll` 内嵌 XML @0x315612e、@0x3156313 | 已证实 |
+| 执行顺序：先孔洞、后杂斑；杂斑逐类别、孔洞跨类别 | 仅参数索引先后与定义语义 | 推断（算法体未反编译） |
+
+T86 `IMVSColorRecognitionModu`：
+
+| 结论 | 证据 | 等级 |
+|---|---|---|
+| 模型是 `.bin`，不是 `.emxml` | 帮助 `GUID-A198B132-…html:190`；`ColorDstgshDialog.xaml.cs:754,1420`；`ColorDstgshPanel.xaml.cs:219,274` 过滤 `*.bin` | 已证实 |
+| `.emxml` 属边缘/特征匹配模板，与颜色识别无关 | `IMVSEdgeFlawInspModuControl/EdgepatMatchConfigPanel.xaml.cs:223`（全树唯一命中） | 已证实 |
+| `Librarys.Config`→`ModelCommonHelper.dll` 只用于加密狗加解密，无狗明文读写 | `ColorDstgshDialog.xaml.cs:770,1443`；`controls/SunEyeVision.XmlUi/ModuleControls/ModelLibCrypto.cs:9-11,71-121` | 已证实 |
+| 模型头含标记 `ColorRecog`，另有版本 `%d.%d.%d` 与日期 `%02d%02d%02d`，加载校验 | `IMVSColorRecognitionModu.dll` @0x318d8、@0x3190d、@0x3271d；`MVDColorRecognitionCpp.dll` @0x11670、@0x11b48 | 已证实 |
+| 模型头精确字节布局与版本字段宽度 | `ModelDataHeadInit`/`LoadModuleData`/`SaveModuleData` 未反编译 | 无证据 |
+| 训练 blob：类别数 → 每类 `char[256]` 名 + 样本数 → 每样本 8 个图/ROI 整型 + 可选掩膜头 + RGB24 + Gray8 | `ColorDstgshDialog.xaml.cs:1140-1268`；下发 `:1099`、生成模型 `:1117` | 已证实 |
+| 单样本预览 blob：8 整型 + RGB + 掩膜；回读为 H/S/I 三段直方图 | `LabelMask.cs:250-305`；`ColorData.cs:94-134` | 已证实 |
+| 训练上限：每类 ≤100 样本、总类数 ≤100、类名 ≤256 | `ColorRecognitionCpp.h:32-38` | 已证实 |
+| `KnnK` = kNN 的 k，1..100；算法默认 1、模块 XML 默认 1、Tab 写 3 | `MVD_Algorithm.dll` @0x3154a71；`…Algorithm.xml:5-7`；`…AlgorithmTab.xml:53` | 已证实 |
+| `KnnDistanceType`：1 欧式 / 2 曼哈顿 / 3 相交 / 4 偏移；算法默认 2、模块默认 4 | @0x3154c18；`…Algorithm.xml:9-11`；`…AlgorithmTab.xml:64` | 已证实 |
+| `FeatureType`：1 Histogram / 2 Spectrum，默认 1 | @0x31551f2；`…Algorithm.xml:19-21`；`ColorDstgshDialog.xaml.cs:144-145` | 已证实 |
+| `SensitivityMode`：1 低 / 2 中 / 3 高，改变特征维数（直方图 64/128/256×2+8，色谱 6/12/24×2+3） | @0x31555e5；`…Algorithm.xml:14-16`；`ColorDstgshDialog.xaml.cs:129-131,1529` | 已证实 |
+| `Intensity`：0 关 / 1 开，默认 0，仅直方图特征可选 | 内嵌 XML IntensityMode @0x80706；`…Algorithm.xml:24-26`；帮助 `:166-172` | 已证实 |
+| `TopTypeName` 是输出串（最佳匹配类名），`ColorType=true` 时可见 | `…AlgorithmTab.xml:118-152`；模块输出串 @0x3211d | 已证实 |
+| kNN 精确公式（归一化、K 近邻投票/平票、Earthmover、Score→Confidence） | `MVD_Algorithm.dll` 字符串无 Bhattacharyya/ChiSquare/归一化文本；模块与壳只转发 `MVD_Algorithm_Process`；算法体未反编译 | 无证据 |
+
+**待实机小实验（归入 `T11-V` 统一测试）**
+
+1. 类别灰度公式：原厂实机同一方案同一输入图，建 A/B/C/D 四个不同类名颜色范围各覆盖独立色块，执行后读「类别信息」灰度；再建 A1/A2 同名 + B 一组复现帮助里的深绿/浅绿合并场景。判据：15/31/47/63 → 证实 `16n-1`；同名合并后类别数为 2 且灰度为 15/31 → 证实“同名并集占一类”；其它序列则按实测改公式并回填。
+2. 交集归属 + 孔洞/杂斑顺序：造同时命中 A、B（不同类名）的像素区，按 A→B 与 B→A 各执行一次读重叠区灰度；同一图把 HoleArea/ClutterArea 分别设 0 与大值做 4 组交叉观察孔洞与杂斑边缘。判据：交换顺序灰度翻转 → 顺序优先；不翻转 → 固定规则。交叉组中孔洞区域随 ClutterArea 变化即“孔洞在杂斑之后”，不变即“孔洞在先”。
+3. 公式级证据（优先于实测归纳）：反编译 `MVD_Algorithm.dll` 中 `ColorRecogModelCreate_Process`（文件偏移 0x1eae729/0x1eae8d0 附近字符串）的 xref，及模块 `CIMVSColorRecognitionModu::ColorModelCreate/ProcessAlg/LimitJudge`。
 
 ### E 区：通信归属待定（`T98`–`T102`）
 
@@ -176,14 +226,14 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 | T101 | `ReadDatasModule` | Communication | #150 | 有 | 同上 | 同上 |
 | T102 | `SendDatasModule` | Communication | #151 | 有 | 同上 | 同上 |
 
-### 已交付记录（63 包，不计入 98）
+### 已交付记录（64 包，不计入 97）
 
 只做构建 + 算法自测，**均未启动产品**（实机验收见下块）。提交号取自 `git log`，未逐包核对的不列。
 
 | 分类 | 包（提交） |
 |---|---|
 | Calculation 1 | `IMVSRotateCalculateModu`（`05f50a3a5`） |
-| Collection 3 | `ImageSourceModule`（工程名 `ImageSource`）、`ImageBufferModule`（`ImageBufferModuleCs.dll`，2026-12-08，`imagebuffer.*` 15 项）、`SaveImage`（`SaveImageCs.dll`，2026-12-08，`saveimage.*` 57 项；FTP/BigFile 未迁，真机验证待合并后统一做） |
+| Collection 4 | `ImageSourceModule`（工程名 `ImageSource`）、`ImageBufferModule`（`ImageBufferModuleCs.dll`，2026-12-08，`imagebuffer.*` 15 项）、`SaveImage`（`SaveImageCs.dll`，2026-12-08，`saveimage.*` 64 项；FTP/BigFile 未迁，真机验证待合并后统一做）、`LightModule`（`LightModuleCs.dll`，2026-12-08，`light.*` 39 项；设备下发消费方未迁，真机验证待合并后统一做） |
 | ColorProcessing 4 | `IMVSColorExtractModu`（`d2803d3ec`）、`IMVSColorImageGenerationModu`、`IMVSColorMeasureModu`（`5a5034dcb`）、`IMVSColorTransformModu`（`2c9772bd3`） |
 | DefectDetection 7 | `IMVSCircleEdgeInspModu`、`IMVSCircleEdgePairInspModu`、`IMVSLineEdgeInspModu`、`IMVSLineEdgePairInspModu`（`2d821c310`）、`IMVSEdgePosTrendAnalyModu`（`e884ef5a7`）、`IMVSEdgePairPosTrendAnalyModu`（`087cb14b2`）、`IMVSSurfaceDefectFilterModu` |
 | Global 4 | `CommManagerModule`、`GlobalCameraModule`、`GlobalVariableModule`、`ProcedureModule` |
@@ -1810,10 +1860,47 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 - `tools/SunEyeVision.Tool.SaveImage` 构建 0 错误 0 警告；
 - `framework/SunEyeVision.XmlParser` 构建 0 错误 0 警告；
 - 宿主 `dotnet build host/SunEyeVision/SunEyeVision.csproj -c Release` 成功（存量警告，0 错误）；
-- 部署目录 9 文件（8 声明 + `SaveImageCs.dll`），`SaveImageCs.dll` SHA256 `841752B0…8D9B` 与 `artifacts/obj/Release/SunEyeVision.Tool.SaveImage/SaveImageCs.dll` 逐字节一致；
-- `artifacts/calipertest` 新增 `TestSaveImage()` 60 项（条件/段/路径/扩展名/后缀含时间 4 格式与越界回落/文件名/目录含盘符根/叠加白名单/勾选集合体/磁盘/文字钳制与字号），`saveimage.*` 全 PASS，全量 `ALL PASS`（既有用例无回归）；
+- 部署目录 9 文件（8 声明 + `SaveImageCs.dll`），`SaveImageCs.dll` SHA256 `3FB8A377…` 与 `artifacts/obj/Release/SunEyeVision.Tool.SaveImage/SaveImageCs.dll` 逐字节一致；
+- `artifacts/calipertest` 新增 `TestSaveImage()` 64 项（条件/段/路径/扩展名/后缀含时间 4 格式与越界回落/文件名/目录含盘符根/叠加白名单/勾选集合体/磁盘/文字钳制与字号/坐标按轴独立取），`saveimage.*` 全 PASS，全量 `ALL PASS`（既有用例无回归）；
 - 本批经独立只读复核（`audit-saveimage`）对照五条证据链，修正 5 处偏差（时间格式回落、OutputEnable、ModuStatus、路径长度、盘符根/颜色校验），并核实 `SetSaveStatus` 二进制通道与 `InfoConfig` 写入点；
+- 复核复检（同日第二轮）：①字号取整维持 `Truncate`——复核提出“应为 `+0.5` 四舍五入”，实测 `0x180359a50` 处 4 字节为 `00 00 00 00`（0.0f），原判成立，不改；②文字 X/Y 改为两轴各自判断（原厂 `0x180038df0:241-256` 独立补齐），新增 `SelectTextPosition` 与 4 项用例；③可选数组端口元素无值由“抛异常”改为“记日志后 break”（原厂 `0x180038df0:85-99`、`:170-190`），不再让整模块失败；④磁盘检查顺序维持“先建目录再查剩余空间”——原厂 `SIL_IO_CreateDirectory` 在 Prepare `0x180039da0:310`，磁盘检查在 RenderImage `0x18003c2d0:748` 调用 `0x18003d440`，复核建议的“先查后建”与原序相反，且 `GetDiskFreeSpaceEx` 需要目录已存在；
 - 未启动产品，未做真机落盘、文字渲染像素与界面验收（合并统一测试时验证）。
+
+## 光源工具迁移（2026-12-08，本工作区 `feature/parallel-dev`，总表 `T10`）
+
+`Collection/LightModule` 已交付**执行体 + 参数页控件 + 声明包**：`LightModuleCs.dll`（`tools/SunEyeVision.Tool.LightModule/`）、
+`EnumerationLightForLight`（`framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/`）、声明包 `modules/Collection/LightModule/`（8 份逐份一致）、
+宿主新增 `GlobalCommSet` 功能键（`host/SunEyeVision/AppMainWindow/TitleMenueItemData.cs`）。
+
+**推翻上一轮结论**：此前把「光源控制器命令码/波特率/帧格式无证据」当作不可落地的阻断项。实测该原生模块**不接设备通信**——
+`LightModule.dll`（x86_64，82944 字节，SHA256 `9ad00658…043c3`）导入表只有 `ModuleFrame.dll`
+（`VM_M_GetInt/GetFloat/GetString/SetInt/SetFloat/SetString/SetBinayData/ReportData/GetCurrentConfigByFile/GetDefaultConfigByFile/GetCreateModuleCause/GetModuleId`）、
+`HSlog.dll`、`KERNEL32.dll`、`MSVCP120/120N`、`MSVCR120`，无串口/Socket/设备驱动。执行体只做「读参数 → 拼载荷 → 写输出」。
+
+| 项 | 结论 | 证据 |
+|---|---|---|
+| 模块入口 | 工厂 `CreateModule` @0x18000cc30 → `Init` @0x180009cf0；执行 `Process` @0x18000a790；参数 `GetParam` @0x180009110 / `SetParam` @0x18000b510；清单 `GetAllParamList` @0x180008f20（读同目录 `LightModuleAlgorithm.xml`） | REA（Ghidra 12.1.4 headless）反编译 |
+| 通道结构 | 8 个通道块，步长 `0x2c`：通道号(4)/启用(1)/亮度(4)/光源状态(4)/沿类型(4)/持续时间(4)/保留 20B；`Init` 只写通道号，其余清零 | `Init` @0x180009cf0 写入偏移 0x1c/0x48/…/0x150 |
+| 下发载荷 | `memcpy_s(&buf,0x2ec,this+0x38,0x2ec)` → `VM_M_SetBinayData(this+0x30,"LightDeviceParamSetTrigger",&buf,0x2ec)`；头 0x1c（序号/类型/GUID16/TriggerTime）+ 8×0x2c，其余清零 | `Process` @0x18000a790；键串 @0x180010680；0x2ec 长度 |
+| 点亮门控 | 设备未选（`struct[0]<0`）跳过下发；`InputString` 只认 `"OK"`/`"NG"`，需分别配 `OutputType=1/2` 才下发；跳过时 `ModuStatus=0`，Enable/Brightness 照写 | `Process`；`LightParam.OutputTypeEnum`（OK=1/NG=2） |
+| 亮度上限 | 视觉控制器（类型 103/104/105/107/109/110/114）0..100；其余 0..255；旧类型 7、8 跳过上限；越界返回 `0xe000030e` | `FUN_180008600`；`SetParam`/`Process` 校验分支 |
+| 输入覆盖 | `InputChannel1..8Brightness` 取到值即覆盖参数亮度 | `GetInputInfor` @0x180008fa0 |
+| 布尔口径 | 只把字面 `"False"` 当假（6 字节比较），`"0"`/`"false"`/空串都是真 | `SetParam` @0x18000b510 的 8 处比较 |
+| 输出顺序 | `ModuStatus` 先写（1=已下发/0=未下发），再 8 路 `Enable`，再 8 路 `Brightness`（逐路校验，越界中断） | `Process` @0x18000a790 的 SetInt 序列 |
+| State/Edge/Duration 输出 | 仅当设备类型 ∈ [2,6] 才写 24 项；参数页存的是映射后的 101..114/201，正常路径下该条件不成立（照原件保留） | `Process` 的 `struct+4-2U < 5` 分支 |
+| 声明差异（照原件保留） | 参数页声明 1..8 路 Enable/Brightness 与 State/Edge/Duration，但 `LightModuleAlgorithm.xml` 只声明 1..4 的 State/Edge/Duration；`LightModule.xml` 只声明 6 路输出。7/8 路值仍进载荷，端口无则不写 | 两份声明包逐项对照 |
+| 参数页控件 | 原件 `LightModuleControl.dll` 只有一个类型 `Apps.XmlParser.ParamTab.EnumerationLightForLight`（`DisplayType` 复用 `EnumerationLight`，`OpenGlobalLight` 先 `GlobalLightSet`、失败退 `CommSet`） | `legacy/docs/07-工具逆向/decompiled/ModuleControls/LightModuleControl/Apps.XmlParser.ParamTab/EnumerationLightForLight.cs:5-17` |
+| 跨层入口 | 原件参数页直连 WPF 层 `ToolControl.CommSet()`；本方框架层不引用 WPF，改由宿主注册 `FunctionManager` 键 `"GlobalCommSet"`，与既有 `GlobalLightSet`/`GlobalCameraSet` 同形态 | 宿主 `TitleMenueItemData` 构造；`ToolControl.xaml.cs:293` 的 `GlobalCommSet` 分派 |
+
+未保留/未实现（如实登记）：
+- **光源控制侧消费方未迁**：`LightDeviceParamSetTrigger` 由原厂光源控制模块消费下发到硬件；本产品该消费方（Global 光源控制/驱动）不在本批范围，载荷只写到模块二进制参数，**不会实际点亮光源**。真机验收以「载荷内容正确 + 端口值正确」为准，不以硬件点亮为准。
+- **`ModuRunTime` 不发布**：原生 DLL 内无该字符串，由执行引擎统一上报。
+- **保留区 0x168..0x2eb 未确认**：原件未见写入，本方同样清零，未按猜测填值。
+- **设备类型映射 `FUN_18000c6d0`（旧类型→101..114/201）未迁**：本方按参数页写入的 `LightDevice` 字符串取值，不再二次映射。
+
+验证：`tools/SunEyeVision.Tool.LightModule` 构建 0 错误（1 条 `GlobalScript` 存量警告）；XmlParser 0 错误 0 警告；宿主 Release 0 错误（32 条存量警告）；
+部署目录 9 文件（8 声明 + `LightModuleCs.dll` 10752 字节）；`artifacts/calipertest` 新增 `TestLightModule()` 39 项（载荷布局/头字段/GUID 截断与补齐/1、8 通道块偏移/布尔口径/设备解析/亮度上限/越界异常/点亮门控），`light.*` 全 PASS，全量 `ALL PASS`。
+未启动产品，未做设备下拉与设置窗的人工验收（合并统一测试时验证）。
 
 ## 工具线 A 派工（2026-12-08）
 

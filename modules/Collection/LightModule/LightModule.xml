@@ -1,0 +1,69 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>LightModule</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>LightModule</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Filter Name="InputChannel1Brightness" ValueType="int" IsForce="false"></Filter>
+        <Filter Name="InputChannel2Brightness" ValueType="int" IsForce="false"></Filter>
+        <Filter Name="InputChannel3Brightness" ValueType="int" IsForce="false"></Filter>
+        <Filter Name="InputChannel4Brightness" ValueType="int" IsForce="false"></Filter>
+		<Filter Name="InputChannel5Brightness" ValueType="int" IsForce="false"></Filter>
+        <Filter Name="InputChannel6Brightness" ValueType="int" IsForce="false"></Filter>
+        <Filter Name="InputString" ValueType="string" IsForce="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="Channel1Enable" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel2Enable" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel3Enable" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel4Enable" ValueType="int" IsForce="true"></Filter>
+		<Filter Name="Channel5Enable" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel6Enable" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel1Brightness" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel2Brightness" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel3Brightness" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel4Brightness" ValueType="int" IsForce="true"></Filter>
+		<Filter Name="Channel5Brightness" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel6Brightness" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel1LightState" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel2LightState" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel3LightState" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel4LightState" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel1EdgeType" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel2EdgeType" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel3EdgeType" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel4EdgeType" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel1DurationTime" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel2DurationTime" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel3DurationTime" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="Channel4DurationTime" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

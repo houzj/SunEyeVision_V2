@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：光源（原厂 Collection/LightModule）。
+    程序集只依赖 Core / Contracts / Data，不引用 WPF / 宿主，也不需要 HALCON。
+    构建后把程序集铺到 Module(sp)/x64/Collection/LightModule/，与声明包同目录。
+
+  执行侧证据：原生 LightModule.dll（x86_64，SHA256 9AD00658…A8043C3）
+    导入表只有 ModuleFrame.dll（VM_M_Get*/Set*/SetBinayData/ReportData）、HSlog.dll、CRT、
+    KERNEL32 —— 执行期不与光源控制器通信，控制器下发由光源控制侧消费二进制载荷。
+    CreateModule       @0x18000cc30  工厂（new 0xc0 → Init → 失败 SetError 0xe0000002）
+    Init               @0x180009cf0  取模块 ID；建 8 路通道块（步长 0x2c）；按创建原因套 XML 默认值
+    GetAllParamList    @0x180008f20  参数清单来自同目录 LightModuleAlgorithm.xml
+    GetParam / SetParam@0x180009110 / 0x18000b510  键与偏移、亮度/TriggerTime 校验（0xe000030e）
+    GetInputInfor      @0x180008fa0  InputChannelNBrightness 覆盖参数亮度
+    Process            @0x18000a790  判定 → 拼 0x2ec 载荷 → SetBinayData
+                                      ("LightDeviceParamSetTrigger") → 写 ModuStatus/Enable/Brightness
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。 -->
+    <AssemblyName>LightModuleCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.LightModule</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Collection\LightModule\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

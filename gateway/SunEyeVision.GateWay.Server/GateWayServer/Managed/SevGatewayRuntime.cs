@@ -57,9 +57,15 @@ internal sealed class SevGatewayRuntime
 
 	private int _nextModuleId = 1;
 
-	private int _nextRecvEventId = 1;
+	/// <summary>
+	/// 接收事件号起点。原厂界面显示名按 <c>NodeID - 1000</c> 计算
+	/// （<c>EventDataItem.cs:293</c> 的 <c>DisplayName</c>），发送事件按 <c>NodeID - 2000</c>，
+	/// 因此接收事件从 1001 起、发送事件从 2001 起；从 1 起会让列表显示 -999。
+	/// </summary>
+	private int _nextRecvEventId = 1001;
 
-	private int _nextSendEventId = 1;
+	/// <summary>发送事件号起点，与接收事件同源规则（显示名 <c>NodeID - 2000</c>）。</summary>
+	private int _nextSendEventId = 2001;
 
 	private int _nextAddressId = 1;
 
@@ -1300,8 +1306,8 @@ internal sealed class SevGatewayRuntime
 		_sendEvents.Clear();
 		_nextModuleId = 1;
 		_nextAddressId = 1;
-		_nextRecvEventId = 1;
-		_nextSendEventId = 1;
+		_nextRecvEventId = 1001;
+		_nextSendEventId = 2001;
 	}
 
 	/// <summary>仅这三个模块的传输已托管实现（其余设备驱动的协议层属 #31）。</summary>

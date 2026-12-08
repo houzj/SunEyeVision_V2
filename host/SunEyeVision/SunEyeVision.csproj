@@ -130,12 +130,14 @@
     通信网关有一套自己的本地化字典：SunEyeVision.GateWay.Localization.CurrentPathHelper
     取「<程序目录>\SunEyeVision.GateWay」作为网关根目录（映射原厂 GetCurrentPath 在 SDK 形态下
     按注册表定位到的 <安装根>\GateWay），AppLocalizationService 再从该根的 Lang\ 下读 <语言>.xaml。
-    原件 Applications\GateWay\Lang 下 en-us/zh-cn/zh-tw 齐全；不按该子目录部署时，
-    网关界面所有 {Lang:LangResource ...} 取不到值，直接显示 Lang_xxx 键名。
+    原件 Applications\GateWay\Lang 是独立于主程序 Applications\Lang 的另一套字典
+    （各 9899 键，含 Lang_NotCompare/Lang_Equal/Lang_UpTrigger 等网关专有键）；
+    两套混用会让网关界面显示 Lang_xxx 键名，因此分目录部署、不共用主程序语言包。
     -->
-    <None Include="Lang\*.xaml">
+    <None Include="..\..\gateway\SunEyeVision.GateWay\Lang\*.xaml">
       <Link>SunEyeVision.GateWay\Lang\%(Filename)%(Extension)</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <!-- 原厂语言包保留原始文件时间戳（2013/2016），PreserveNewest 会因目标较新而跳过复制，故用 Always。 -->
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <!--
     通信设备包（原厂 Applications\GateWay\Module，77 个纯声明 XML，无原生 DLL）：

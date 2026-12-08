@@ -65,13 +65,32 @@ public class ShellScriptVarItem : BaseNode, INotifyPropertyChanged
 		}
 		set
 		{
-			if (_name != value)
+			if (_name == value)
 			{
-				_name = value;
-				OnPropertyChanged("NameA");
-				OnPropertyChanged("PortTypeName");
+				return;
 			}
+			// 原厂 ShellDynamicIO.NameA：非法标识符直接忽略并回显旧值（Script.Support 生成的是同名属性，
+			// 名字必须能当 C# 标识符）。空名同样拒绝，删行走删除按钮。
+			if (!SevScriptIdentifier.IsValid(value))
+			{
+				OnPropertyChanged("NameA");
+				return;
+			}
+			_name = value;
+			OnPropertyChanged("NameA");
+			OnPropertyChanged("PortTypeName");
 		}
+	}
+
+	/// <summary>
+	/// 从已落库的参数文本恢复变量名：跳过界面校验，避免历史方案里不合法的名字在打开时被丢弃
+	/// （原厂加载走 IO 工厂构造，不经过 NameA 的编辑校验）。
+	/// </summary>
+	internal void AssignNameFromStorage(string name)
+	{
+		_name = name ?? string.Empty;
+		OnPropertyChanged("NameA");
+		OnPropertyChanged("PortTypeName");
 	}
 
 	public string ValueTypeA
@@ -1041,9 +1060,9 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 			ShellScriptVarItem row = new ShellScriptVarItem
 			{
 				IsInput = isInput,
-				NameA = parts[0],
 				ValueTypeA = parts[1]
 			};
+			row.AssignNameFromStorage(parts[0]);
 			row.SetParentNode(this);
 			yield return row;
 		}

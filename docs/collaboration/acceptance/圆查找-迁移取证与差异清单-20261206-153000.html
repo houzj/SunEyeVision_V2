@@ -623,5 +623,23 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：<code>SunEyeVision.XmlParser</code> 与 <code>SunEyeVision.XmlUi</code> 单独构建 0 错误；全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误；<code>ShellModule.Tests</code> 48/48、<code>PyShellModule.Tests</code> 74/74 通过。</p>
 <p><b>未验证</b>：实际渲染——Python 左栏上下比例与分隔条拖动、右栏 376*/160* 比例、编译结果右键菜单能否弹到并清空（<code>ContextMenu</code> 的 DataContext 绑定只在运行时生效）。</p>
-<p><b>仍未做（差异保留）</b>：① C# 左栏第三个页签「显示参数」未挂载（原厂该页在 Shell 上为空列表，且 <code>GroupDisplayParam</code> 属 DynamicObjectConfigControl，需跨层注入）；② 页签可见性参数（<code>IsInputParamTabVisible</code> 等）未接入；③ C# 右栏编辑区右侧的图像渲染控件（<code>release:VmRenderControl</code>，绑 <code>CurImage</code>/<code>IsShowImage</code>）未挂载。</p></body>
+<p><b>仍未做（差异保留）</b>：① C# 左栏第三个页签「显示参数」未挂载（原厂该页在 Shell 上为空列表，且 <code>GroupDisplayParam</code> 属 DynamicObjectConfigControl，需跨层注入）；② 页签可见性参数（<code>IsInputParamTabVisible</code> 等）未接入；③ C# 右栏编辑区右侧的图像渲染控件（<code>release:VmRenderControl</code>，绑 <code>CurImage</code>/<code>IsShowImage</code>）未挂载。</p><h2>43 脚本变量名标识符校验（2026-12-09）</h2>
+<p>问题：本侧变量行 <code>NameA</code> 没有校验，写错名字（<code>in-1</code>、<code>1abc</code>、含空格、关键字）只会在生成属性后由 Roslyn 报 CS 错误，用户难以定位；原厂在输入时就拒绝。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>校验规则</td><td><code>ShellHepler.cs:10-24</code>：<code>IsValidIdentifier(str)</code> = <code>!CSharpCodeProvider.IsValidIdentifier(str)</code>（名字叫 IsValid 但返回 true 表示非法），空串与异常都按非法</td><td>变量名必须是合法 C# 标识符</td></tr>
+<tr><td>非法时的行为</td><td><code>ShellDynamicIO.cs:143-150</code>（C#）与 PyShell 同族 <code>ShellDynamicIO.cs:140-165</code>：非法只 <code>OnPropertyChanged("NameA")</code> 回显旧值、不赋值；赋值后才 <code>SetParamUnit()</code> 落库</td><td>非法输入不进入参数、不生成端口</td></tr>
+<tr><td>加载路径</td><td>原厂打开方案时由 IO 工厂按参数重建行（不经过编辑校验）</td><td>历史数据不能因校验被丢弃</td></tr>
+<tr><td>持久化类型串（差异登记）</td><td><code>SetIOParams</code>（<code>ShellModuleControl.decompiled.cs:553-568</code>）写的是端口 <code>TypeName</code>；仅 int/float/string/ROIBOX 改用 <code>DisplayValueTypeA</code>（<code>ShellDynamicIO.cs:60-110</code>：ANNULUS↔ROIANNULUS、POLYGON↔ROIPOLYGON、RECT↔Rect，带 <code>[]</code> 的存基类型）</td><td>本侧统一存显示类型（ANNULUS/POLYGON/RECT/ROIBOX[]），读取侧已兼容两套写法</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>标识符校验</td><td><code>framework/SunEyeVision.Core/Sev.Core/SevScriptIdentifier.cs</code>（新增）</td><td>字母/下划线开头、后续字母数字下划线、非保留关键字；允许 <code>@</code> 前缀；上下文关键字（var/dynamic）允许</td></tr>
+<tr><td>行名输入</td><td><code>ShellScriptVarItem.NameA</code> setter</td><td>非法时只 <code>OnPropertyChanged</code> 回显旧值、不赋值（原厂行为）</td></tr>
+<tr><td>加载旁路</td><td><code>ShellScriptVarItem.AssignNameFromStorage</code> + 变量行解析</td><td>从参数恢复的行直接赋值，避免历史方案里不合法的名字被丢弃</td></tr>
+<tr><td>编译前校验</td><td><code>ShellScriptHost.ValidateRowNames</code>（<code>BuildSource</code> 入口）</td><td>非法名抛「脚本变量名不是合法标识符：xxx（类型 yyy）」，替代难读的 CS 错误</td></tr>
+</table>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误；<code>ShellModule.Tests</code> 59/59（新增 10 组合法/非法标识符用例 + 1 项非法变量名编译报错）、<code>PyShellModule.Tests</code> 74/74、<code>ImageBinarization.Tests</code> 6/6 通过。</p>
+<p><b>未验证</b>：变量名输入框非法时回显旧值的实际界面行为（<code>PropertyChanged</code> 回滚依赖 TwoWay 绑定，只能在真实参数页确认）。</p>
+<p><b>差异保留</b>：持久化类型串写法不同（本侧存显示类型，原厂存端口类型名 + <code>DisplayValueTypeA</code>）；读取侧两套都认，不影响执行。</p></body>
 </html>

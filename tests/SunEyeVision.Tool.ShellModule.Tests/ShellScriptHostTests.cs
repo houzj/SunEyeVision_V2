@@ -554,6 +554,36 @@ public partial class UserScript
 		Assert.False(ShellModuleModule.TryExpandArray(null, out _));
 	}
 
+	[Theory]
+	[InlineData("in0", true)]
+	[InlineData("_x", true)]
+	[InlineData("a1", true)]
+	[InlineData("@class", true)]
+	[InlineData("", false)]
+	[InlineData("1abc", false)]
+	[InlineData("in-1", false)]
+	[InlineData("in 1", false)]
+	[InlineData("class", false)]
+	[InlineData("@", false)]
+	public void IsValidIdentifier_MatchesCSharpRules(string name, bool expected)
+	{
+		// 原厂 ShellHepler.IsValidIdentifier（脚本变量名必须能当 C# 属性名）。
+		Assert.Equal(expected, SunEyeVision.Core.SevScriptIdentifier.IsValid(name));
+	}
+
+	[Fact]
+	public void Compile_InvalidVariableName_ThrowsReadableError()
+	{
+		List<ShellScriptIoRow> inputs = new List<ShellScriptIoRow> { Row("in-1", "int") };
+
+		InvalidOperationException ex = Assert.Throws<InvalidOperationException>(
+			() => ShellScriptHost.Compile("public partial class UserScript { public bool Process() { return true; } }",
+				inputs, new List<ShellScriptIoRow>(), out _));
+
+		Assert.Contains("in-1", ex.Message);
+		Assert.Contains("标识符", ex.Message);
+	}
+
 	[Fact]
 	public void Compile_UnsupportedVariableType_ThrowsWithName()
 	{

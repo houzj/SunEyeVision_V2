@@ -130,6 +130,8 @@ internal static class ShellScriptHost
 
 	private static string BuildSource(string script, IReadOnlyList<ShellScriptIoRow> inputs, IReadOnlyList<ShellScriptIoRow> outputs)
 	{
+		ValidateRowNames(inputs);
+		ValidateRowNames(outputs);
 		StringBuilder builder = new StringBuilder();
 		builder.AppendLine("using System;");
 		builder.AppendLine("using System.Collections.Generic;");
@@ -145,6 +147,27 @@ internal static class ShellScriptHost
 			Rows(inputs),
 			Rows(outputs)));
 		return builder.ToString();
+	}
+
+	/// <summary>
+	/// 变量名必须是 C# 标识符（原厂 ShellHepler.IsValidIdentifier 同一规则）：生成的是同名属性，
+	/// 非法名会让 Roslyn 报 CS 错误且难以定位，这里在编译前给出可读异常。
+	/// </summary>
+	private static void ValidateRowNames(IReadOnlyList<ShellScriptIoRow> rows)
+	{
+		if (rows == null)
+		{
+			return;
+		}
+		foreach (ShellScriptIoRow row in rows)
+		{
+			if (!SunEyeVision.Core.SevScriptIdentifier.IsValid(row.Name))
+			{
+				throw new InvalidOperationException(
+					$"脚本变量名不是合法标识符：{row.Name}（类型 {row.ValueType}）；"
+					+ "变量名须以字母或下划线开头，只含字母、数字、下划线，且不能是 C# 关键字。");
+			}
+		}
 	}
 
 	private static (string Name, string ValueType)[] Rows(IReadOnlyList<ShellScriptIoRow> rows)

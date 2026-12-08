@@ -15,12 +15,12 @@
 | 原厂分类目录 | 16 个有包分类（`GroupTools`/`UserTools` 为空目录，`.CommonControl` 非工具） | `C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64` 目录枚举 |
 | 原厂包目录总数 | 194 | 逐目录计数 |
 | 工具箱可交付包 | **161** | 带 `ToolItemInfo.xml`（`ToolBoxData.cs:100` 判据），逐包 `Test-Path` |
-| 本方已交付 | **61** | `modules/<分类>/<包>/` 实存，逐包与原件对照（2026-12-08 交付 `ImageBufferModule`、`IMVSImageCombineProcessModu` 后） |
-| 剩余 | **100** | 161 − 61 |
+| 本方已交付 | **62** | `modules/<分类>/<包>/` 实存，逐包与原件对照（2026-12-08 交付 `ImageBufferModule`、`IMVSImageCombineProcessModu`、`IMVSImgStitchCalibModu` 后） |
+| 剩余 | **99** | 161 − 62 |
 
-**五区分布**（编号在盘点时固定，交付后不重编）：A 本线 11（`T01`–`T11`，其中 `T09` 已交付）／
+**五区分布**（编号在盘点时固定，交付后不重编）：A 本线 11（`T01`–`T11`，其中 `T09`/`T01`/`T02` 已交付）／
 B A 线在办 24（`T12`–`T35`）／C 未派工 49（`T36`–`T84`）／D 阻塞池 13（`T85`–`T97`）／E 通信归属待定 5（`T98`–`T102`）。
-剩余 100 = 102 − 已交付 `T09`/`T01`。
+剩余 99 = 102 − 已交付 `T09`/`T01`/`T02`。
 
 **与批准计划的差异（总数仍是 102，已实测纠正）**：计划写「C 50 / D 12」，实测 `IMVSScaleTransformModu` 的阻塞点是标定文件格式
 （与旧 `#162` 同源，旧表本就列在阻塞登记），故归 D → D 13、C 49。计划里「C = Location 19 + Recognition 12」是按目录数估的；
@@ -35,16 +35,16 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 
 ### A 区：本线可开工（`T01`–`T11`）
 
-`T09 ImageBufferModule`、`T01 IMVSImageCombineProcessModu` 已于 2026-12-08 交付（见「已交付记录」与文末
-「图像缓存工具迁移」「图像合成工具迁移」）。
-`T03`–`T08` 依赖相机 SDK 适配，按用户 2026-12-08 决定**等相机线**；当前本线可做的为 `T02`/`T10`/`T11`
+`T09 ImageBufferModule`、`T01 IMVSImageCombineProcessModu`、`T02 IMVSImgStitchCalibModu` 已于 2026-12-08 交付（见「已交付记录」与文末
+「图像缓存工具迁移」「图像合成工具迁移」「图像拼接标定工具迁移」）。
+`T03`–`T08` 依赖相机 SDK 适配，按用户 2026-12-08 决定**等相机线**；当前本线可做的为 `T10`/`T11`
 （控件由本线自迁，注册表可追加）。
 「控件」列：`有` = 原厂该包带 `<模块>Control.dll`，参数页需迁专属控件类；`无` = 原件只有 dll/Cs/声明，参数页可用现有控件类型。
 
 | 编号 | 原厂包 | 分类 | 旧卡 | 控件 | 门槛依赖 | 验收（附加） |
 |---|---|---|---|---|---|---|
 | T01 | `IMVSImageCombineProcessModu` | ImageProcessing | #97 | 有 | 已交付 2026-12-08；注册表第 92 行；控件 `ImageCombineProcessData`/`ImageProcessCategory`/`ImageProcessPanel` 已补齐；执行语义取证 `Process` 0x180022550、布局实测 37780/0x49C（`stProcessInfo`@4） | 已交付；待人工验收：处理列表增删/上下移/启用、五类弹层参数页、32 步置灰、`ProcedureImageIndex` 选步 |
-| T02 | `IMVSImgStitchCalibModu` | ImageProcessing | #98 | 有（另有 `Librarys.Config`） | 缺 `ImageSourceList`/`ImgStitchInteger`/`Pannel_ImgStitch`；注册表第 103 行已登记 | 控件迁移 + 拼接/标定文件格式取证 |
+| T02 | `IMVSImgStitchCalibModu` | ImageProcessing | #98 | 有（另有 `Librarys.Config`） | 已交付 2026-12-08；注册表第 103 行已登记（只核对未改）；控件 `ImgStitchInteger`/`NumberMultiply`/`ImageSourceList`/`ImgStitchDynamicIO`/`IMVSImgStitchCalibModuDynamicIO`/`EnumerationGEx`/`UpdateImageSourceListOperation`/`Pannel_ImgStitch` + `ImageSourceListView` 已补齐；执行语义取证 `Process` 0x18000e6c0 / `ProcessHard` 0x18000cde0 / `GetHardStitchRoi` 0x18000c680 | 已交付（仅硬拼接）；待人工验收：多来源动态端口增删、ROI 列表随帧数增减、清空图像按钮、硬拼接结果图 |
 | T03 | `ImageCollectModu` | Global | #138 | 无 | **等相机线**（采集运行时/SDK 接口对齐后再接） | 采集链单进程冒烟；零端口形态按平台模块交付 |
 | T04 | `ImageCollectDalsaModu` | Global | #139 | 无 | **等相机线**（Dalsa SDK 适配器） | 同上 + 设备枚举口径 |
 | T05 | `ImageCollectHikModu` | Global | #140 | 有 | **等相机线**（Hik SDK 适配器）；注册表缺行（本线已获授权追加） | 注册表 + 控件迁移 |
@@ -176,7 +176,7 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 | T101 | `ReadDatasModule` | Communication | #150 | 有 | 同上 | 同上 |
 | T102 | `SendDatasModule` | Communication | #151 | 有 | 同上 | 同上 |
 
-### 已交付记录（61 包，不计入 100）
+### 已交付记录（62 包，不计入 99）
 
 只做构建 + 算法自测，**均未启动产品**（实机验收见下块）。提交号取自 `git log`，未逐包核对的不列。
 
@@ -188,7 +188,7 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 | DefectDetection 7 | `IMVSCircleEdgeInspModu`、`IMVSCircleEdgePairInspModu`、`IMVSLineEdgeInspModu`、`IMVSLineEdgePairInspModu`（`2d821c310`）、`IMVSEdgePosTrendAnalyModu`（`e884ef5a7`）、`IMVSEdgePairPosTrendAnalyModu`（`087cb14b2`）、`IMVSSurfaceDefectFilterModu` |
 | Global 4 | `CommManagerModule`、`GlobalCameraModule`、`GlobalVariableModule`、`ProcedureModule` |
 | ImageGeneration 4 | `GeometryCreate`（`0791ee525`）、`IMVSCircleFitModu`、`IMVSEllipseFitModu`、`IMVSLineFitModu`（`5bdae4f99`） |
-| ImageProcessing 17 | `IMVSAffineTransformModu`、`IMVSGeometricTransformModu`、`IMVSInverseAffineTransformModu`、`IMVSPolarUnwarpModu`（`432a88034`/`e4fdd6112`）；`IMVSFrameMeanModu`、`IMVSImageMathModu`（`cccec6fe8`）；`IMVSImageFilterModu`、`IMVSImageEnhanceModu`（`5a4a56c77`）；`IMVSImageMorphModu`、`IMVSImageSharpnessModu`（`4d919b635`）；`IMVSShadeCorrectModu`（`b579557f5`）；`IMVSImageNormlizeModu`、`IMVSRegionCopyModu`（`e4fdd6112`）；`IMVSImageResizeModu`、`IMVSMultiImageFusionModu`、`IMVSBinaryModu`；`IMVSImageCombineProcessModu`（2026-12-08，`imagecombine.*` 36 项） |
+| ImageProcessing 18 | `IMVSAffineTransformModu`、`IMVSGeometricTransformModu`、`IMVSInverseAffineTransformModu`、`IMVSPolarUnwarpModu`（`432a88034`/`e4fdd6112`）；`IMVSFrameMeanModu`、`IMVSImageMathModu`（`cccec6fe8`）；`IMVSImageFilterModu`、`IMVSImageEnhanceModu`（`5a4a56c77`）；`IMVSImageMorphModu`、`IMVSImageSharpnessModu`（`4d919b635`）；`IMVSShadeCorrectModu`（`b579557f5`）；`IMVSImageNormlizeModu`、`IMVSRegionCopyModu`（`e4fdd6112`）；`IMVSImageResizeModu`、`IMVSMultiImageFusionModu`、`IMVSBinaryModu`；`IMVSImageCombineProcessModu`（2026-12-08，`imagecombine.*` 36 项）；`IMVSImgStitchCalibModu`（2026-12-08，`imagestitch.*` 20 项，仅硬拼接） |
 | Location 7 | `IMVSCircleFindModu`（`a8538a305`）、`IMVSLineFindModu`（`08a53bb33`）、`IMVSMedianLineFindModu`（`c86d19bd9`）、`IMVSContourMatchModu`、`IMVSFixtureModu`（`b7a9ae7e0`）、`IMVSParallelCalculateModu`（`85707c926`）、`IMVSVerticalLineFindModu`（`02d3c4d3e`） |
 | Logic 1 | `IMVSGroup`（`a1aa880f4`，Group 暂停，仅声明包） |
 | Measurement 8 | `IMVSP2PMeasureModu`（`3058a3c66`）、`IMVSP2LMeasureModu`（`dbf3cc7a9`）、`IMVSP2CMeasureModu`（`411dbc274`）、`IMVSL2LMeasureModu`（`373d1e5d9`）、`IMVSL2CMeasureModu`（`d24949cbf`）、`IMVSC2CMeasureModu`（`a08964a36`）、`IMVSHistToolModu`（`55f3aaa6a`）、`IMVSPixelCountModuVA`（`f87e67863`） |
@@ -198,8 +198,9 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 
 | 对象 | 待人工验收内容 |
 |---|---|
-| 全部 60 个已交付包 | 参数页显隐、结果线/点/文本绘制、执行状态条、保存重开、工具箱图标与中文名显示 |
+| 全部 62 个已交付包 | 参数页显隐、结果线/点/文本绘制、执行状态条、保存重开、工具箱图标与中文名显示 |
 | `IMVSImageCombineProcessModu` | 处理列表增删/上下移/启用；五个类别弹出参数页的显隐；选中行写 `ProcedureImageIndex` 后结果图取步；32 步上限时「添加」置灰；保存重开参数恢复；五个子算法参数在弹层内的实际可编辑性 |
+| `IMVSImgStitchCalibModu` | 「输入模式」切单来源/多来源时 `ImageSource` 与图像来源列表的显隐；「拼接类型」切硬拼接后 `HardImageNum`/`StitchDirection`/ROI 列表出现、模型拼接面板给出未实现提示；改拼接数目时 `InputImage1..N` 动态端口与 ROI 列表项同步增减；底部「清空图像」清空缓冲；X/Y 两方向拼接结果图尺寸与像素 |
 | `ModuStatus`/`ModuRunTime` | 执行引擎在模块返回后按「无异常即 OK」重写端口（平台级缺口，影响全部已交付包） |
 | `IMVSFixtureModu` | `Select`(按点/按坐标) 切换时 `StandPoint` 与 `StandPointX/Y` 显隐；`FixtureInit` 两级提示；重开方案时参数恢复是否弹提示 |
 | Measurement 族（6 个测量包） | `MeasureCalibMatrix` 恒空（物理坐标系未迁）；斜线/水平两种构型的角度与距离绘制 |
@@ -219,7 +220,7 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 | Global 1 | `ProcedureComm` |
 | DefectDetection 1 | `IMVSMarkInspModu`（阻塞内容由 `T93` 承接） |
 
-目录总数对照：194 = 60 已交付 + 101 待办 + 33 排除。
+目录总数对照：194 = 62 已交付 + 99 待办 + 33 排除。
 
 ### 新旧卡号映射
 
@@ -502,9 +503,9 @@ Int/Float 写入）均已达成；仅 `WriteBySendEvent` 因无托管调用者�
 
 ## 二、工具线分派（现行口径见顶部「工具任务总表」）
 
-- 原厂工具箱可交付 **161** 包（带 `ToolItemInfo.xml`），本方已交付 **60** 包，剩余 **101** 包（2026-12-08 逐包实测）。
-- 分线现状：A 线在办 24（`T12`–`T35`，测量/定位 5 + 逻辑整类 19）；本线待开工 10（`T01`–`T11` 去掉已交付的 `T09`），
-  其中 `T03`–`T08` 六张等相机线，**当前本线可做 4 张：`T01`/`T02`（图像）与 `T10`/`T11`（光源/存图）**；
+- 原厂工具箱可交付 **161** 包（带 `ToolItemInfo.xml`），本方已交付 **62** 包，剩余 **99** 包（2026-12-08 逐包实测）。
+- 分线现状：A 线在办 24（`T12`–`T35`，测量/定位 5 + 逻辑整类 19）；本线待开工 8（`T01`–`T11` 去掉已交付的 `T09`/`T01`/`T02`），
+  其中 `T03`–`T08` 六张等相机线，**当前本线可做 2 张：`T10`/`T11`（光源/存图）**；
   未派工 39（Calculation 8 + Calibration 10 + Location 17 + Recognition 4）；零端口系统包待定 7（`T54`–`T60`）；
   排除 3（`T82`–`T84`）；阻塞 13（`T85`–`T97`）；通信归属待定 5（`T98`–`T102`）。
 - 2026-12-08 用户决定：逻辑工具整类交 A 线并放开 A 线共享层；本线**不再接逻辑工具卡**，也不再为 A 线补控件。
@@ -1695,6 +1696,55 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 - 原厂 ROI 列表与掩膜下发子算法（`param_1+0x20..0x28`、`+0x110/+0x118`）未迁移，扇环/掩膜输入端已显式报错；
 - 控件 `Clone<ImageProcessCategory>()` 依赖 `BaseNode` 深克隆：克隆后缓存重建由 `[CloneExclude]` 保证，未做跨方案文件回归。
 
+## 图像拼接标定工具迁移（2026-12-08，本工作区 `feature/parallel-dev`，总表 `T02`）
+
+`ImageProcessing/IMVSImgStitchCalibModu` 按原厂声明包 + 托管参数程序集 + 原生模块反编译迁移：
+工具工程 `tools/SunEyeVision.Tool.ImageStitchCalib/`（`AssemblyName=IMVSImgStitchCalibModuCs`），
+声明包复制到 `modules/ImageProcessing/IMVSImgStitchCalibModu/`（8 份声明/图标 + `Librarys.Config`，逐份 SHA256 与原厂一致），
+参数页控件落 `framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/` 与 `controls/SunEyeVision.XmlUi/Apps.XmlUI.ParamTab/`。
+
+原厂证据：原生模块 `IMVSImgStitchCalibModu.dll`（SHA256 `7389b09c399a3834f2f0f0969934a1359f61a84024d0029dc86862dbdf295712`，Ghidra 533 函数，
+导出仅 `CreateModule` 0x1800152d0 / `DestroyModule` 0x180015370）、参数页控件 `IMVSImgStitchCalibModuControl.dll`、
+参数页声明 `IMVSImgStitchCalibModuAlgorithmTab.xml`（SHA256 `D17896C3…`，23694 字节）。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包 | 8 份（`xml` `000CDEE9…`、`Algorithm` `CE5E9E62…`、`AlgorithmTab` `D17896C3…`、`Display` `C4294C3A…`、`ImageEnable` `840519C6…`、`NormalLogo` `61FF37CA…`、`StateLogo` `3DBC7D81…`、`ToolItemInfo` `C36ED178…`）逐份 SHA256 与原厂一致；另补 `Librarys.Config`（`IMVSImgStitchCalibModuCs.dll` + `halcondotnetxl.dll`，与 `ImageBinarization` 同口径） | `modules/ImageProcessing/IMVSImgStitchCalibModu/` 实存 |
+| 端口形态 | 入：`FirstImageFlag`（int）+ `InputImage0`（IMAGE 组合，图/宽/高/像素格式）；出：`ModuRunTime`/`ModuStatus`/`CurNum`/`TotalNum`/`StitchImageComb`（图/宽/高/像素格式）/`MinBoudingRect`（ROIBOX 数组，含 `CenterPoint` 数组） | `IMVSImgStitchCalibModu.xml:29-71` |
+| 参数键 | `InputType`(1 单来源/2 多来源)、`StitchType`(1 模型/2 硬拼接)、`ImageNum`、`HardImageNum`(2..20)、`ImageMatrix`(`mXn`)、`StitchDirection`(1 X/2 Y)、`MergeType`(1..4)、`CutRatio`/`CutRatioX`/`CutRatioY`、`AutoClear`、`AutoFill`、`ImageRoiList`；ROI 键按 `roicenterx|y_ImageRoi{n}` 等（跨模块 `RoiManager` 口径） | `IMVSImgStitchCalibModuAlgorithmTab.xml` 全文；`framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/RoiManager.cs:340` |
+| 执行语义 | `StitchType=1`（模型拼接）本方显式 `NotSupportedException`；`=2` 时按 `HardImageNum` 收帧：`InputType=1` 逐次入队、`=2` 一次取 `InputImage0..N-1`；`FirstImageFlag==1` 先清空；`AutoClear` 且已满先清空；`AutoFill` 用同尺寸全 0 空白帧补足；**未凑满目标数只发布状态不拼接**，凑满才拼 | 原生 `Process`@0x18000e6c0（`0x3010`=InputType、`0x3018`=HardImageNum、`0x9c`=ImageNum、`0x98`=StitchType、`0x29b8`=AutoClear、`0x3038`=AutoFill、`0xa0`=CurNum） |
+| 硬拼接算法 | X 方向逐行、Y 方向整块；格式混用返回 `0xe0000503`、尺寸不一致 `0xe0000502`；`0x3014`=StitchDirection | 原生 `ProcessHard`@0x18000cde0 |
+| ROI 落位 | 每帧取 ROI 有效区：中心 `(int)(center - size*0.5f)`，负值裁到 0 并收缩宽高；角度非 0 直接返回 `0xe0000001`（本方报错） | 原生 `GetHardStitchRoi`@0x18000c680；常量 `0x18001ed90={0.5,0.5,1,1}`、`0x18001ed60=0.5f` |
+| 输出发布 | `ModuStatus`/`CurNum`/`TotalNum`/`StitchImageComb` 四项；`StitchImagePixelFormat` 恒 `0x1080001` | 原生 `ProcessOutput`@0x18000d610、`ProcessOutputRst`@0x18000a580 |
+| 清空按钮 | 参数页底部「清空图像」写 `ClearImageBuffer=""` → 模块清空帧队列 | `DoClearImage`（托管 Cs 程序集）；原生 `SetParam`@0x180010fb0 |
+| 参数页控件 | 新增 `ImgStitchInteger`（DisplayType 复用 `Integer` 模板）、`NumberMultiply`（`mXn` 双数字框 + 红框）、`ImageSourceList` + `ImageSourceContainer`（`BridgeItemBase` 字段）、`ImgStitchDynamicIO`、`IMVSImgStitchCalibModuDynamicIO`（只收 IMAGE 端口、上限 100）、`EnumerationGEx`、`UpdateImageSourceListOperation`、`Pannel_ImgStitch`；视图 `ImageSourceListView`（`XmlUi.ParamTab`）；全局模板字典追加 `ImageSourceList`/`NumberMultiply`/`Pannel_ImgStitch` 三键 | 原件 `IMVSImgStitchCalibModuControl/Apps.XmlParser.ParamTab/*.cs`、`IMVSImgStitchCalibModuControl/ImageSourceListView.xaml(.cs)`、`datatemplate/paramusercontroldatatemplate.xaml:3-26` |
+| 动态端口 | 改拼接数目 → `ImageSourceList.UpdateImageList()` 增删 `InputImage1..N`（组合 `IMAGE` 型，`IsAddForceIO=true` 强制可见）；硬拼接同时 `AddList_ImageStitch.UpdateRoiList(n)` 增减 ROI 列表项 | `ImageSourceList.cs:54-102`、`ImgStitchInteger.cs:46-87`、`UpdateImageSourceListOperation.cs:29-99` |
+| 未迁移（显式报错/如实标注） | ① 模型拼接（`StitchType=1`）：依赖标定板 II/I/IIV2/IV2 训练、特征提取模型与 `InputModelData`，执行即 `NotSupportedException`；② 模型拼接面板（原厂 `ImgStitchPannel`+`ImgStitchDialog`+`ImageStitchData`+`StitchImageView`，约 3800 行标定/训练 UI）只注册节点类型，模板给如实未实现提示，不伪造训练界面；③ `MinBoudingRect` 不发布（原厂由 imageStitchInstance 提供，硬拼接路径无证据）；④ `MergeType`/`CutRatio*` 只透传不参与硬拼接（`ProcessHard` 无对应分支，疑在 imageStitchInstance 内部） | 上述反编译地址；D 区待补证 |
+
+验证：工具 `dotnet build tools/SunEyeVision.Tool.ImageStitchCalib/SunEyeVision.Tool.ImageStitchCalib.csproj -c Release`
+0 错误（1 条 `SYSLIB0037` 为 `SunEyeVision.GlobalScript` 存量告警）；`framework/SunEyeVision.XmlParser` 0 错误（1 条存量告警）；
+`SunEyeVision.XmlUi` 0 错误（4 条 `CS0105` 为 `EdgePatMatch*ConfigPanel` 存量）；宿主
+`dotnet build host/SunEyeVision/SunEyeVision.csproj -c Release` 0 错误（32 条存量警告）；
+产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/ImageProcessing/IMVSImgStitchCalibModu/` 10 个文件，
+8 份声明/图标与源包逐份 SHA256 一致，`IMVSImgStitchCalibModuCs.dll` SHA256
+`8d56ebc1cdaa0fb99e3bcc8a61899dff356739e5682451f05f3051882c2d2c26`
+与 `artifacts/obj/Release/SunEyeVision.Tool.ImageStitchCalib/` 输出逐字节一致；
+`host/SunEyeVision/ModulePathGenerate.txt:103` 已含该模块（**只核对，未改**，该行早于本批已存在）；
+8 个新参数页节点类型经 `ilspycmd -l c` 确认已进入 `SunEyeVision.XmlParser.dll`（该程序集在全局 `myLibs/Librarys.Config` 中，类型表可解析）；
+`artifacts/calipertest` 全量 `ALL PASS`，新增 `imagestitch.*` 20 项（X/Y 拼接尺寸与像素、ROI 落位与负偏移裁剪、角度拒绝、
+帧数/方向/格式/尺寸/空图报错、Rgb24 两向、像素格式常量），`imagecombine.*` 36 项无回归。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页渲染、`InputType`/`StitchType` 触发器显隐、动态 `InputImage1..N` 端口在画布上的实际增删与连线、
+  ROI 列表项与 RO 参数绑定、模型拼接面板提示、底部「清空图像」与「执行一次」的实机链路均未走查；
+- 动态端口依赖 `DynamicIOContainer.AddIO`→`CombinRoot` 的 `IMAGE` 组合模板（与其它动态端口工具同源），
+  未在拼接模块上实机验证端口落位与保存重开后的恢复；
+- `imagestitch.*` 用例载体 `artifacts/calipertest`（`.gitignore` 第 260 行 `/artifacts/` 屏蔽）不入库，
+  复跑需本地补齐 `calipertest.csproj` 的 `<Compile Include>` 与 `TestImageStitch()`；
+- `StitchImagePixelFormat` 恒按原厂 `0x1080001` 发布，Rgb24 输入时与原图格式不一致（原厂同样恒该常量，未做语义澄清）；
+- 模型拼接的标定板接口（`MVBSTITCH_CALIBBOARD_CFG`/`SDKImageStitchModelData`）与 `MinBoudingRect`、`MergeType` 语义属 D 区待补证项，
+  补证后需在同一模块内补实现，不得另立平行链路。
+
 ## 工具线 A 派工（2026-12-08）
 
 用户要求把一部分工具卡分给工具线 A。已出派工单
@@ -1714,8 +1764,8 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 建议顺序：`T12 IMVSLineAlignModu`（无图像纯几何，3 参数）→ `T13 IMVSCaliperEdgeModu` →
 `T15 IMVSEdgeWidthFindModu` → `T14 IMVSIntensityMeasureModu` → `T16 IMVSEllipseFindModu`（椭圆拟合最重）。
 
-不派工：`T86`（模型链阻塞）、`T87`/`T88`（标定格式）、`T91`（组容器）、`T02`（缺
-`IMVSImgStitchCalibModuControl.dll`，属共享控件缺口）、`T01`（图像处理，本工作区）。
+不派工：`T86`（模型链阻塞）、`T87`/`T88`（标定格式）、`T91`（组容器）、`T01`/`T02`（图像处理，本工作区已于 2026-12-08 交付
+`IMVSImageCombineProcessModu`/`IMVSImgStitchCalibModu`，A 线不再承接）。
 
 本条只派工，未改任何代码；A 线回报后由本线统一合并与集成回归。
 

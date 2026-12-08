@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+    <ParamItem>
+		<Name>ModelOptMethodFlag</Name>
+		<DefaultValue>2</DefaultValue>
+	</ParamItem>
+    <ParamItem>
+		<Name>ModelOptSampleNum</Name>
+		<DefaultValue>40</DefaultValue>
+	</ParamItem>
+    <ParamItem>
+		<Name>ModelOptXNegative</Name>
+		<DefaultValue>40</DefaultValue>
+	</ParamItem>
+    <ParamItem>
+		<Name>ModelOptXPositive</Name>
+		<DefaultValue>40</DefaultValue>
+	</ParamItem>
+    <ParamItem>
+		<Name>ModelOptYNegative</Name>
+		<DefaultValue>40</DefaultValue>
+	</ParamItem>
+    <ParamItem>
+		<Name>ModelOptYPositive</Name>
+		<DefaultValue>40</DefaultValue>
+	</ParamItem>
+    <ParamItem>
+		<Name>ImageFixtureEnable</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>MergeType</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CutRatio</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CutRatioX</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CutRatioY</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>AutoClear</Name>
+		<DefaultValue>True</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>AutoFill</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+    
+</AlgorithmParamList>

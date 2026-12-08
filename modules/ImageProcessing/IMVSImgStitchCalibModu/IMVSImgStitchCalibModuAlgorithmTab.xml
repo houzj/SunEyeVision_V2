@@ -1,0 +1,544 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <Category Name="Tab_Basic Config" CanTriggerRun = "TRUE">
+          <Items>
+            <RadioSelecterEx2 Name="InputType">
+              <Description>Input Mode</Description>
+              <DisplayName>Input Mode</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="SingleSource">
+                  <DisplayName>单来源</DisplayName>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="MultipleSource">
+                  <DisplayName>多来源</DisplayName>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageSource</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>2</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageSourceList</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </RadioSelecterEx2>
+            <Enumeration Name="StitchType">
+              <Description>RunParam_StitchType</Description>
+              <DisplayName>RunParam_StitchType</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="ModelStitch">
+                  <Description>RunParam_ModelStitch</Description>
+                  <DisplayName>RunParam_ModelStitch</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="HardStitch">
+                  <Description>RunParam_HardStitch</Description>
+                  <DisplayName>RunParam_HardStitch</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageNum</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ImageMatrix</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>MergeType</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <!-- <Setter>
+                      <TargetName>CutRatio</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter> -->
+					<Setter>
+                      <TargetName>CutRatioX</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+					<Setter>
+                      <TargetName>CutRatioY</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>StitchModelPanel</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>2</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>HardImageNum</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>StitchDirection</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Tab_ROI List</TargetName>
+                      <OperationName>CategoryVisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ImageRoiList</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Enumeration>
+            <ImgStitchInteger Name="ImageNum">
+              <Description>Stitch Number</Description>
+              <DisplayName>Stitch Number</DisplayName>
+              <CustomVisible>False</CustomVisible>
+              <SubscribeVisible>False</SubscribeVisible>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0</AlgorithmIndex>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>2</MinValue>
+              <MaxValue>100</MaxValue>
+              <IncValue>1</IncValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageSourceList</TargetName>
+                      <OperationName>UpdateImageSourceListOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImgStitchInteger>
+            <ImgStitchInteger Name="HardImageNum">
+              <Description>Stitch Number</Description>
+              <DisplayName>Stitch Number</DisplayName>
+              <CustomVisible>False</CustomVisible>
+              <SubscribeVisible>False</SubscribeVisible>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0</AlgorithmIndex>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>2</MinValue>
+              <MaxValue>20</MaxValue>
+              <IncValue>1</IncValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageSourceList</TargetName>
+                      <OperationName>UpdateImageSourceListOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImgStitchInteger>
+            <NumberMultiply Name="ImageMatrix">
+              <Description>Stitch Method</Description>
+              <DisplayName>Stitch Method</DisplayName>
+              <CustomVisible>False</CustomVisible>
+              <AccessMode>RW</AccessMode>
+              <LeftValue>1</LeftValue>
+              <RightValue>1</RightValue>
+              <MinValue>1</MinValue>
+              <MaxValue>100</MaxValue>
+              <IncValue>1</IncValue>
+			  <CommentCN>拼接方式，设置一个格式为mXn的字符串，m为行数，n为列数</CommentCN>
+			  <CommentEN>Stitch Method, set an "mXn" format string, m is row number, n is colomn number.</CommentEN>
+            </NumberMultiply>
+            <Enumeration Name="StitchDirection">
+              <Description>RunParam_StitchDirection</Description>
+              <DisplayName>RunParam_StitchDirection</DisplayName>
+              <CustomVisible>False</CustomVisible>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="XDirection">
+                  <Description>X Direction</Description>
+                  <DisplayName>X Direction</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="YDirection">
+                  <Description>Y Direction</Description>
+                  <DisplayName>Y Direction</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <ButtonSelecter Name="FirstImageFlag">
+              <Description>FirstImageFlag</Description>
+              <DisplayName>FirstImageFlag</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>O</AccessMode>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>int</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>FirstImageFlag</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>FirstImageFlag</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+          </Items>
+        </Category>
+        <Category Name="Tab_Image Input">
+          <Items>
+            <EnumerationG Name="ImageSource">
+              <Description>Input Source</Description>
+              <DisplayName>Input Source</DisplayName>
+              <CustomVisible>False</CustomVisible>
+              <AccessMode>RO</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>InputImage0</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>EnumEntrys</TargetName>
+                  <OperationName>GetFrontParamItemsOperation</OperationName>
+                  <OperationParams>IMAGE</OperationParams>
+                </Setter>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedCombinationOperation</OperationName>
+                  <OperationParams>InputImage0</OperationParams>
+                </Setter>
+              </Initers>
+            </EnumerationG>
+            <ImageSourceList Name="ImageSourceList">
+              <Description>Group Module</Description>
+              <DisplayName>RunParam_Group Module</DisplayName>
+              <CustomVisible>False</CustomVisible>
+              <AccessMode>O</AccessMode>
+              <ImageSourceContainer Name="ImageSourceContainer">
+                <Description>Script Input Variable</Description>
+                <DisplayName>Script Input Variable</DisplayName>
+                <AccessMode>O</AccessMode>
+                <BrigdgeSetter>
+                  <TargetName>BridgeObj</TargetName>
+                  <OperationName>GetCategoryOperation</OperationName>
+                  <OperationParams>Input</OperationParams>
+                </BrigdgeSetter>
+              </ImageSourceContainer>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageSourceList</TargetName>
+                      <OperationName>UpdateImageSourceListOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageSourceList>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Stitch Model">
+      <Categorys>
+        <CategoryNoHead Name="Tab_Feature Template">
+          <Items>
+            <Pannel_ImgStitch Name="StitchModelPanel">
+              <Description>Train Pattern Settings</Description>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+            </Pannel_ImgStitch>
+          </Items>
+        </CategoryNoHead>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Run Params" CanTriggerRun = "TRUE">
+          <Items>
+            <Enumeration Name="MergeType">
+              <Description>Stitch Merge Type</Description>
+              <DisplayName>Stitch Merge Type</DisplayName>
+              <CustomVisible>False</CustomVisible>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0903</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="MergeMean">
+                  <Description>MergeMean</Description>
+                  <DisplayName>MergeMean</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="MergeMin">
+                  <Description>MergeMin</Description>
+                  <DisplayName>MergeMin</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="MergeMax">
+                  <Description>MergeMax</Description>
+                  <DisplayName>MergeMax</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+                <EnumEntry Name="MergeUncover">
+                  <Description>MergeUncover</Description>
+                  <DisplayName>MergeUncover</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x4</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="CutRatio">
+              <Description>CutRatio</Description>
+              <DisplayName>CutRatio</DisplayName>
+              <CustomVisible>False</CustomVisible>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0901</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0x19</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+			<Integer Name="CutRatioX">
+              <Description>CutRatioX</Description>
+              <DisplayName>CutRatioX</DisplayName>
+              <CustomVisible>False</CustomVisible>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0901</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0x19</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+			<Integer Name="CutRatioY">
+              <Description>CutRatioY</Description>
+              <DisplayName>CutRatioY</DisplayName>
+              <CustomVisible>False</CustomVisible>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0901</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0x19</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Boolean Name="AutoClear">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>AutoClear</Description>
+              <DisplayName>AutoClear</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>True</CustomVisible>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>True</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>AutoFill</TargetName>
+                      <OperationName>DisEnableOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <Boolean Name="AutoFill">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>RunParam_AutoFill</Description>
+              <DisplayName>RunParam_AutoFill</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>True</CustomVisible>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>True</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>AutoClear</TargetName>
+                      <OperationName>DisEnableOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+          </Items>
+        </Category>
+        <Category Name="Tab_ROI List" CustomVisible="False">
+          <Items>
+            <AddList_ImageStitch Name="ImageRoiList">
+              <Description>Last Line</Description>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <AddItemTemplates>
+                <SubModuleInfo Name="ImageRoi">
+                  <TypeName>InputImage</TypeName>
+                  <ItemName>InputImage</ItemName>
+                  <AlgorithmRoot>
+                    <Tabs>
+                      <Tab Name="ROI参数">
+                        <Categorys>
+                          <Category Name="Tab_ROI Area">
+                            <Items>
+                              <GroupLinkItem Name="RoiSelectGroup">
+                                <LinkName>RoiSelectGroup</LinkName>
+                              </GroupLinkItem>
+                              <ROISelecter Name="RoiType">
+                                <Description>Shape</Description>
+                                <DisplayName>Shape</DisplayName>
+                                <AccessMode>RW</AccessMode>
+                                <FullScreenEnable>False</FullScreenEnable>
+                                <CustomVisible>False</CustomVisible>
+                                <SelectType>Single</SelectType>
+                                <ROISelection>Box</ROISelection>
+                              </ROISelecter>
+                              <GroupLinkItem Name="InheritWayGroup">
+                                <LinkName>InheritWayGroup</LinkName>
+                              </GroupLinkItem>
+                            </Items>
+                          </Category>
+                        </Categorys>
+                      </Tab>
+                    </Tabs>
+                  </AlgorithmRoot>
+                  <ModuleParamRoot>
+                    <Categorys>
+                      <Category Name="Input" EHelp="Input Param" CHelp="输入参数">
+                        <Items>
+                          <Combination Name="InputROI" Style="ROIBOX" AccessMode="RW">
+                            <Filters>
+                              <Combination Name="Tab_ROI CenterPoint" Style="POINT" AccessMode="RW">
+                                <Filters>
+                                  <Filter Name="roicenterx" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW"></Filter>
+                                  <Filter Name="roicentery" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW"></Filter>
+                                </Filters>
+                              </Combination>
+                              <Filter Name="roiwidth" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW"></Filter>
+                              <Filter Name="roiheight" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW"></Filter>
+                              <Filter Name="roiangle" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW"></Filter>
+                            </Filters>
+                          </Combination>
+                        </Items>
+                      </Category>
+                    </Categorys>
+                  </ModuleParamRoot>
+                </SubModuleInfo>
+              </AddItemTemplates>
+            </AddList_ImageStitch>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Image Display">
+          <Items></Items>
+        </Category>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <BottomCommand Name="ClearImage">
+      <Description>清空图像</Description>
+      <DisplayName>清空图像</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>ClearStitchImageBuffer</OperationParams>
+      </CommandSetter>
+    </BottomCommand>
+    <ExecuteOnceBottomCommand Name="Execute">
+      <Description>Execute</Description>
+      <DisplayName>Execute</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>SelfExcuteModule</OperationParams>
+      </CommandSetter>
+    </ExecuteOnceBottomCommand>
+    <BottomCommand>
+      <Description>Confirm</Description>
+      <DisplayName>Confirm</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>CloseParamsTabControl</OperationParams>
+      </CommandSetter>
+    </BottomCommand>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

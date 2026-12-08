@@ -1,0 +1,74 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSImgStitchCalibModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSImgStitchCalibModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+	    <Filter Name="FirstImageFlag" ValueType="int" IsForce="false" IsShow="true" AccessMode="RW" IsArray="false">
+		</Filter>
+        <Combination Name="InputImage0" Style="IMAGE">
+          <Filters>
+            <Filter Name="Image" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="ImageWidth" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="ImageHeight" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="ImagePixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="CurNum" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="TotalNum" ValueType="int" IsForce="true"></Filter>
+        <Combination Name="StitchImageComb" Style="IMAGE">
+          <Filters>
+            <Filter Name="StitchImage" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="StitchImageWidth" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="StitchImageHeight" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="StitchImagePixelFormat" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="MinBoudingRect" Style="ROIBOX" IsArray="true">
+          <Filters>
+            <Combination Name="CenterPoint" Style="POINT" IsArray="true">
+              <Filters>
+                <Filter Name="CenterX" ValueType="float" IsForce="true" IsArray="true"></Filter>
+                <Filter Name="CenterY" ValueType="float" IsForce="true" IsArray="true"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="BoxWidth" ValueType="float" IsForce="true" IsArray="true"></Filter>
+            <Filter Name="BoxHeight" ValueType="float" IsForce="true" IsArray="true"></Filter>
+            <Filter Name="Angle" ValueType="float" IsForce="true" IsArray="true"></Filter>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

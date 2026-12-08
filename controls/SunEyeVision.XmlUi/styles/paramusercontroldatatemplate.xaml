@@ -2483,6 +2483,34 @@
   <DataTemplate x:Key="ImageCombineProcessData">
     <localParamTab:ImageProcessPanel ParentNode="{Binding Data}" />
   </DataTemplate>
+  <!-- 图像拼接标定（IMVSImgStitchCalibModu）：三份模板对应原厂
+       artifacts/decomp/stitch/control/datatemplate/paramusercontroldatatemplate.xaml:3-26。 -->
+  <DataTemplate x:Key="ImageSourceList">
+    <localParamTab:ImageSourceListView Background="#00FFFFFF" DataContext="{Binding ImageSourceContainerA.BridgeObjA}" />
+  </DataTemplate>
+  <DataTemplate x:Key="NumberMultiply">
+    <localParamTab:LeftRightControl FrameworkElement.Height="Auto">
+      <localParamTab:LeftRightControl.RightContent>
+        <Border BorderBrush="#FFFF0000" Padding="0,1" BorderThickness="{Binding TBorderThicknessA}">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="1.5*" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="1.5*" />
+            </Grid.ColumnDefinitions>
+            <localcontrol:NumericControl Grid.Column="0" TBackground="#FCFCFC" TBorderBrush="#CCCCCC" Text="{Binding LeftValueA, Mode=TwoWay}" Increment="{Binding IncValueA}" Minimum="{Binding MinValueA}" Maximum="{Binding MaxValueA}" />
+            <TextBlock Grid.Column="1" Text="X" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <localcontrol:NumericControl Grid.Column="2" TBackground="#FCFCFC" TBorderBrush="#CCCCCC" Text="{Binding RightValueA, Mode=TwoWay}" Increment="{Binding IncValueA}" Minimum="{Binding MinValueA}" Maximum="{Binding MaxValueA}" />
+          </Grid>
+        </Border>
+      </localParamTab:LeftRightControl.RightContent>
+    </localParamTab:LeftRightControl>
+  </DataTemplate>
+  <!-- 模型拼接面板（原厂 ImgStitchPannel：标定板训练 + 特征模板 + 拼接预览）未迁移：
+       依赖标定板 II/I/IIV2/IV2 训练与特征提取模型，本方暂无对应算法，故给出如实提示而非伪造训练界面。 -->
+  <DataTemplate x:Key="Pannel_ImgStitch">
+    <TextBlock Margin="12,10" TextWrapping="Wrap" Foreground="#666666" Text="模型拼接未实现。本工具已交付硬拼接：请把「拼接类型」切换为硬拼接后使用。模型拼接依赖原厂标定板（II/I/IIV2/IV2）训练与特征提取模型，尚未迁移。" />
+  </DataTemplate>
   <DataTemplate x:Key="ButtonCommand_ImageStitch">
     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
       <ToggleButton Name="t1" Width="80" Height="24" MinWidth="66" BorderThickness="1" Style="{StaticResource ToggleButtonEditStyle}" Content="{Lang:ResourceBinding DisplayNameA_Btn1}" IsChecked="{Binding Checked_Btn1}">

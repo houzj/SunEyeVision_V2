@@ -468,5 +468,37 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>与原件差异（已登记）</b>：原厂写的是类型化结构（int/float/string/bytes 四类向量）经 <code>Shell_SetObjectValueForModuleParams</code>；本侧底层写 <code>GlobalScipt-&lt;名&gt;</code> 文本，由变量模块按声明类型解析回写（<code>SevGlobalVariableModule.cs:915-938</code>）。int/float/string 标量语义等价；<code>byte</code> 与数组无对应文本表示，显式跳过并记日志，不伪造。</p>
 <p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；<code>PyShellModule.Tests</code> 74/74（新增 <code>ToText</code> 的 long/int、double/float、string 接受项与五类不符/不支持返回 null）、<code>ShellModule.Tests</code> 42/42、<code>ImageBinarization.Tests</code> 6/6 通过。</p>
-<p><b>未验证</b>：实机脚本写回变量表（写入是否经变量模块落值、脚本后续读回是否一致）。<b>未做</b>：<code>byte</code>、数组、组合类型（<code>SetGlobalPointSet/ImageData/RoiBox</code> 等子值）写入。</p></body>
+<p><b>未验证</b>：实机脚本写回变量表（写入是否经变量模块落值、脚本后续读回是否一致）。<b>未做</b>：<code>byte</code>、数组、组合类型（<code>SetGlobalPointSet/ImageData/RoiBox</code> 等子值）写入。</p><h2>33 PyShell 组合类型变量取值契约与本侧阻塞（2026-12-09 原生反编译 + 代码核对，未实施）</h2>
+<p>问题：PyShell 的 <code>GetValue/SetValue</code> 对 pointset / IMAGE / ROI 族走独立函数，本侧 <code>PyShellModuleModule.ReadGlobalFields/WriteGlobalFields</code> 仍显式报错。本轮取证组合类型的落地结构，并核对本侧变量表能否承载。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>读取分派</td><td><code>ioHelper.py:630-674</code>：简单变量 <code>_sop.GetGlobalSimpleVar(moduleId, keyName)</code>；<code>pointset</code> → <code>GetGlobalPointSet</code>；<code>IMAGE</code> → <code>GetGlobalImageData</code>；<code>ROIBOX</code>/<code>CIRCLE</code>/<code>POINT</code>/<code>LINE</code>/<code>ROIANNULUS</code>/<code>Rect</code>/<code>ELLIPSE</code>/<code>ROIPOLYGON</code>/<code>FIXTURE</code> 各走 <code>GetGlobalXxx(moduleId, keyName, temp)</code></td><td>每类一个专用函数，第二个对象参数是 Python 侧数据类实例（由 pyd 填充）</td></tr>
+<tr><td>写入分派</td><td><code>ioHelper.py:686-...785</code>：简单变量先 <code>checkVarType</code>/<code>CheckVarValid</code> 后 <code>SetGlobalSimpleVar</code>；<code>IMAGE</code> 校验 <code>isinstance(varValue, ImageData)</code> 后 <code>SetGlobalImageData</code>，其余类型同构</td><td>类型不符只 <code>PrintMsg</code>，不中断</td></tr>
+<tr><td>组合写入实现</td><td><code>libShTool.pyd</code>（sha256 <code>52a6409b…</code>）<code>"SetGlobalPointSet"</code> @<code>0x18001c020</code> → 唯一函数引用 <code>0x18000a83a</code>，函数 <code>FUN_18000a540</code>（<code>0x18000a540-0x18000a9dc</code>）</td><td>见下一行</td></tr>
+<tr><td>结构形态</td><td>同函数：<code>PyArg_ParseTuple</code> 格式串 <code>0x18001bfc4</code> = <code>"iisO"</code>（模块 ID、变量模块 ID、变量名、数据对象）；从数据对象 <code>+0x10</code>（PyBytes）与 <code>+0x18</code>（长度）取缓冲区；<code>memset</code> 出 0x310 字节结构，首 dword = <b>9</b>（点集类型号），偏移 4 起 256 字节变量名，元素数 = 1，再把缓冲区与长度填进子值对象（类型描述 <code>0x100000005</code>）</td><td>与简单变量同一条 <code>Shell_SetObjectValueForModuleParams(moduleId, varModuleId, 0, name, &amp;struct)</code>，只是首字段换成类型号、载荷换成二进制块</td></tr>
+<tr><td>失败可见性</td><td>同函数：<code>iVar3 != 0</code> 时仅 <code>HSlog_LogPrint(4, "[%s] [ModuId:%d] [%s@%d] set %s value failed, code: %x", ...)</code>；末尾 <code>Py_BuildValue("i",0)</code></td><td>与简单变量一致：失败只记日志、恒返回 0</td></tr>
+<tr><td>本侧变量表承载</td><td><code>SevGlobalVariableModule</code>：<code>VariableEntry</code> 只有文本 <code>Value</code>；<code>WriteDerivedParameters</code> 只写 <code>GlobalScipt-&lt;名&gt;</code> 的 UTF8 文本；<code>PublishValue</code> 只处理 int/float/string，<code>default</code> 分支注释「几何量/图像等变量在当前模型里没有值编辑通道」</td><td><b>无组合值存储与发布通道</b></td></tr>
+</table>
+<p><b>本轮结论</b>：组合类型变量的读写需要变量模块先能存、能发组合值（类型号 + 二进制载荷 / 子值字段），这是框架层能力，不在工具层。工具侧按 IO 名读端口只能拿到自己发布的值，拿不到变量表里的组合值；照原厂键名硬写文本通道会得到「写入成功但变量表没有该值」的假成功。因此<b>本轮不实施</b>，<code>ReadGlobalFields/WriteGlobalFields</code> 继续显式报错，并登记依赖。</p>
+<p><b>后续方向（T90，需先设计）</b>：变量模块增加组合值存储（沿用 <code>IMVS_VARIABLE.stVarValue.pIoValue</code> 或等价内部模型），并提供按变量名读写组合值的二进制通道；随后 PyShell 按 <code>ioHelper.py</code> 的 11 类分派与 <code>组合数据类型字段定义.py</code> 的字段表对接，C# 脚本 <code>VarModule</code> 同步获得组合值读写。未取得原厂组合变量落盘样本（<code>.testdata</code> 5 个方案检索 <code>int[]</code>/<code>float[]</code>/<code>string[]</code>/<code>Type="byte"</code> 命中为 0，也无 ROI 变量），落盘格式仍需补证。</p>
+<p><b>本轮验证</b>：仅原生取证与代码核对，未改代码，无构建与用例变化。</p><h2>34 C# 脚本引用清单参与编译（2026-12-09 取证与实施）</h2>
+<p>问题：参数 <code>ScriptRefrence</code> 里的程序集引用此前只落库、从未进入编译，用户新增的引用对脚本无效；Roslyn 编译只用进程可信程序集基线。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>引用进入编译</td><td><code>Script.Support.decompiled.cs:163-166</code>：<code>foreach (object reference in references) compilerParameters.ReferencedAssemblies.Add((string)reference);</code></td><td>引用清单就是编译器的引用列表</td></tr>
+<tr><td>解析目录</td><td>同文件 <code>:167-176</code>：<code>/lib:&lt;ShellModulePath&gt;DLL</code>，非空时再加 <code>/lib:&lt;VmAssemblyPath&gt;</code>，并追加 <code>/unsafe</code></td><td>按名解析，目录为模块 DLL 目录与应用目录</td></tr>
+<tr><td>默认引用</td><td><code>ShellRun.xaml.cs:548-577</code>：列表为空时给 <code>mscorlib.dll</code>、<code>System.dll</code>、<code>System.Core.dll</code>、<code>System.Windows.Forms.dll</code>（类型 0）与 <code>Script.Methods.dll</code>（类型 3）</td><td>只在打开引用编辑对话框时补默认值</td></tr>
+<tr><td>引用参数格式</td><td><code>ButtonSelecter_Shell.cs:252-272</code>：UI 侧 JSON（<code>List&lt;ShellRefrences&gt;</code>）逐项拼 <code>名称\n枚举值\r</code> 写入模块参数 <code>ScriptRefrence</code></td><td>模块参数只带名称与来源分类，编译只消费名称</td></tr>
+<tr><td>引用编辑入口</td><td><code>ShellRun.xaml:121</code> <code>btnEditRefrences</code>（<code>Lang_EditAssembly</code>）+ <code>ShellRun.xaml.cs:524-608</code> <code>EditRefrences_OnClick</code> → <code>RefrenceEditUI</code> 对话框，确定后写回参数并调 <code>SetListAssembly</code></td><td>原厂是<b>工具栏按钮 + 模态对话框</b>，不是页签</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>引用解析</td><td><code>tools/SunEyeVision.Tool.ShellModule/ShellScriptHost.cs</code>：<code>Compile(..., IReadOnlyList&lt;string&gt; extraReferences, out diagnostics)</code>、<code>ResolveReferences(names, unresolved)</code>、<code>FindReferencePath</code>、<code>AddReference</code></td><td>顺序：绝对/相对文件 → 应用目录 → 本程序集目录 → 核心库目录 → 已加载程序集名 → 可信平台程序集文件名；重复路径去重；原生/损坏文件按未解析处理</td></tr>
+<tr><td>缓存键</td><td>同文件 <code>BuildCacheKey</code></td><td>源码 + 引用名共同作键，换引用必须重新编译</td></tr>
+<tr><td>参数读取</td><td><code>ShellScriptIoTable.ParseReferenceNames(byte[])</code></td><td>按 <code>\r</code> 切条、取 <code>\n</code> 前的名称，补 0 字节按 UTF8 截断</td></tr>
+<tr><td>执行侧接线</td><td><code>ShellModuleModule.ExecuteModule</code> + <code>WriteCompileResult</code></td><td>引用名传给编译；未解析项与编译错误回写 <code>CompileResult</code> 参数（参数页重开可见）</td></tr>
+</table>
+<p><b>与原件差异（已登记）</b>：①未解析引用<b>不中断编译</b>，只把「引用程序集未找到：名称」写进 <code>CompileResult</code>；原厂 CodeDom 会直接编译失败。原因：本侧编译基线已包含进程可信平台程序集，缺项不影响 BCL 解析，若按原厂失败会让默认列表里的 <code>System.Windows.Forms.dll</code> 一类名称一旦解析失败就整体不可用；此处以可见提示代替静默丢弃。②默认引用列表<b>不自动写入</b>参数（原厂仅在打开引用对话框时补）——本产品脚本 API 程序集名与 <code>Script.Methods.dll</code> 不同，按原件默认值写库会产生指向不存在程序集的引用。③引用编辑仍为参数页「引用」页签（原厂为工具栏按钮 + <code>RefrenceEditUI</code> 对话框），转 B5 后续批次，未在本轮改 UI。</p>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；<code>ShellModule.Tests</code> 45/45（新增「未解析引用回写诊断」「已解析引用无诊断」「引用参数解析」3 项）、<code>PyShellModule.Tests</code> 74/74、<code>ImageBinarization.Tests</code> 6/6 通过。</p>
+<p><b>未验证</b>：实机脚本节点——参数页新增引用后脚本能否调用该程序集的类型、未解析引用提示是否显示在参数页。</p></body>
 </html>

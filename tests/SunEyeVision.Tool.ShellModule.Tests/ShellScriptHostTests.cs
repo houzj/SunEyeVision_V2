@@ -436,6 +436,45 @@ public partial class UserScript : ScriptMethods, IProcessMethods
 		}
 	}
 
+	/// <summary>
+	/// 引用清单参与编译：解析不到的项必须回写到诊断文本（参数页可见），
+	/// 不能静默忽略（原厂把列表直接塞进 ReferencedAssemblies，编译失败可见）。
+	/// </summary>
+	[Fact]
+	public void Compile_UnresolvedReference_ReportsInDiagnostics()
+	{
+		const string Script = "public partial class UserScript { public bool Process() { return true; } }";
+
+		Type type = ShellScriptHost.Compile(
+			Script,
+			new List<ShellScriptIoRow>(),
+			new List<ShellScriptIoRow>(),
+			new[] { "NoSuchScriptReference.dll" },
+			out string diagnostics);
+
+		Assert.NotNull(type);
+		Assert.Contains("NoSuchScriptReference.dll", diagnostics);
+		Assert.Contains("引用程序集未找到", diagnostics);
+	}
+
+	/// <summary>能解析到的引用不产生诊断，且该脚本仍可编译执行。</summary>
+	[Fact]
+	public void Compile_ResolvedReference_HasNoDiagnostics()
+	{
+		const string Script = "public partial class UserScript { public bool Process() { return true; } }";
+		string ownAssembly = typeof(ShellScriptHost).Assembly.GetName().Name + ".dll";
+
+		Type type = ShellScriptHost.Compile(
+			Script,
+			new List<ShellScriptIoRow>(),
+			new List<ShellScriptIoRow>(),
+			new[] { ownAssembly },
+			out string diagnostics);
+
+		Assert.NotNull(type);
+		Assert.True(string.IsNullOrEmpty(diagnostics), diagnostics);
+	}
+
 	[Fact]
 	public void Compile_UnsupportedVariableType_ThrowsWithName()
 	{

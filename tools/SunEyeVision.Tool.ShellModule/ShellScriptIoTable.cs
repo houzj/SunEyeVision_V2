@@ -40,6 +40,9 @@ internal static class ShellScriptIoTable
 
 	internal const string CompileResultKey = "CompileResult";
 
+	/// <summary>程序集引用清单参数（原厂 <c>名称\n枚举值\r</c>）。</summary>
+	internal const string ScriptRefrenceKey = "ScriptRefrence";
+
 	/// <summary>框架级输出端口，不属于用户自定义脚本变量（原厂 CustomVisible=false）。</summary>
 	private static readonly string[] ReservedOutputNames = new string[3] { "ModuRunTime", "ModuStatus", "ResultShow" };
 
@@ -132,6 +135,36 @@ internal static class ShellScriptIoTable
 			});
 		}
 		return rows;
+	}
+
+	/// <summary>
+	/// 程序集引用清单 → 引用名。原厂格式 <c>名称\n枚举值\r</c>（ButtonSelecter_Shell.ScriptRefrenceA:258），
+	/// 枚举值是引用来源分类，编译时只用到名称（Script.Support.decompiled.cs:165）。
+	/// </summary>
+	internal static List<string> ParseReferenceNames(byte[] raw)
+	{
+		List<string> names = new List<string>();
+		string text = DecodeText(raw);
+		if (text.Length == 0)
+		{
+			return names;
+		}
+		foreach (string entry in text.Split('\r'))
+		{
+			string item = entry.Trim('\n', '\0', ' ');
+			if (item.Length == 0)
+			{
+				continue;
+			}
+			int cut = item.IndexOf('\n');
+			string name = (cut >= 0 ? item.Substring(0, cut) : item).Trim();
+			if (name.Length == 0)
+			{
+				continue;
+			}
+			names.Add(name);
+		}
+		return names;
 	}
 
 	/// <summary>变量行 → 参数文本（回写参数用；外层再按 Shell/PyShell 决定是否补 0）。</summary>

@@ -41,16 +41,34 @@ internal static class ShellScriptHost
 
 	internal static Type Compile(string script, IReadOnlyList<ShellScriptIoRow> inputs, IReadOnlyList<ShellScriptIoRow> outputs, out string diagnostics)
 	{
+		return Compile(script, inputs, outputs, null, out diagnostics);
+	}
+
+	internal static Type Compile(
+		string script,
+		IReadOnlyList<ShellScriptIoRow> inputs,
+		IReadOnlyList<ShellScriptIoRow> outputs,
+		IReadOnlyList<string> extraReferences,
+		out string diagnostics)
+	{
 		diagnostics = string.Empty;
 		string code = BuildSource(script, inputs, outputs);
-		string key = code;
+		// 引用清单参与编译：原厂把列表直接写进 CompilerParameters.ReferencedAssemblies
+		//（Script.Support.decompiled.cs:165），因此缓存键必须带上引用名，否则换了引用仍复用旧程序集。
+		string key = BuildCacheKey(code, extraReferences);
 		if (Cache.TryGetValue(key, out Type cached))
 		{
 			return cached;
 		}
 
 		SyntaxTree tree = CSharpSyntaxTree.ParseText(code, new CSharpParseOptions(LanguageVersion.Latest));
-		IReadOnlyList<MetadataReference> references = ResolveReferences();
+		List<string> unresolved = new List<string>();
+		IReadOnlyList<MetadataReference> references = ResolveReferences(extraReferences, unresolved);
+		if (unresolved.Count > 0)
+		{
+			diagnostics = string.Join(Environment.NewLine, unresolved
+				.Select(name => "引用程序集未找到：" + name));
+		}
 		CSharpCompilation compilation = CSharpCompilation.Create(
 			"SunEyeVision.Script." + Math.Abs(key.GetHashCode()).ToString("X8", CultureInfo.InvariantCulture),
 			new[] { tree },
@@ -61,9 +79,10 @@ internal static class ShellScriptHost
 		Microsoft.CodeAnalysis.Emit.EmitResult result = compilation.Emit(stream);
 		if (!result.Success)
 		{
-			diagnostics = string.Join(Environment.NewLine, result.Diagnostics
+			string errors = string.Join(Environment.NewLine, result.Diagnostics
 				.Where(d => d.Severity == DiagnosticSeverity.Error)
 				.Select(d => $"Line:{d.Location.GetLineSpan().StartLinePosition.Line + 1} -- Error:{d.GetMessage(CultureInfo.InvariantCulture)}"));
+			diagnostics = diagnostics.Length == 0 ? errors : diagnostics + Environment.NewLine + errors;
 			throw new InvalidOperationException("脚本预编译失败：" + Environment.NewLine + diagnostics);
 		}
 
@@ -176,31 +195,140 @@ internal static class ShellScriptHost
 		}
 	}
 
-	private static IReadOnlyList<MetadataReference> ResolveReferences()
+	private static string BuildCacheKey(string code, IReadOnlyList<string> extraReferences)
+	{
+		if (extraReferences == null || extraReferences.Count == 0)
+		{
+			return code;
+		}
+		List<string> names = extraReferences
+			.Where(name => !string.IsNullOrWhiteSpace(name))
+			.Select(name => name.Trim())
+			.ToList();
+		return names.Count == 0
+			? code
+			: code + "\u0001" + string.Join("\u0001", names);
+	}
+
+	/// <summary>
+	/// 组装编译引用。基线为本进程可信平台程序集 + 本工具与数据程序集；
+	/// 用户引用清单（参数 <c>ScriptRefrence</c>）按名解析成文件后追加，
+	/// 解析不到的记入 <paramref name="unresolved"/>（由调用方回写 CompileResult，不静默丢弃）。
+	/// </summary>
+	private static IReadOnlyList<MetadataReference> ResolveReferences(IReadOnlyList<string> extraReferences, List<string> unresolved)
 	{
 		List<MetadataReference> references = new List<MetadataReference>();
+		HashSet<string> paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		string trusted = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
-		if (!string.IsNullOrEmpty(trusted))
+		string[] trustedPaths = string.IsNullOrEmpty(trusted)
+			? Array.Empty<string>()
+			: trusted.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
+		foreach (string path in trustedPaths)
 		{
-			foreach (string path in trusted.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
-			{
-				references.Add(MetadataReference.CreateFromFile(path));
-			}
+			AddReference(references, paths, path);
 		}
 		foreach (Assembly assembly in new[] { typeof(ShellScriptVariableBridge).Assembly, typeof(SunEyeVision.Data.ImageData).Assembly })
 		{
-			string location = assembly.Location;
-			if (string.IsNullOrEmpty(location))
+			AddReference(references, paths, assembly.Location);
+		}
+		if (extraReferences == null)
+		{
+			return references;
+		}
+		foreach (string raw in extraReferences)
+		{
+			if (string.IsNullOrWhiteSpace(raw))
 			{
 				continue;
 			}
-			if (references.Any(r => string.Equals((r as PortableExecutableReference)?.FilePath, location, StringComparison.OrdinalIgnoreCase)))
+			string name = raw.Trim();
+			string resolved = FindReferencePath(name, trustedPaths);
+			if (resolved == null)
 			{
+				unresolved.Add(name);
 				continue;
 			}
-			references.Add(MetadataReference.CreateFromFile(location));
+			AddReference(references, paths, resolved);
 		}
 		return references;
+	}
+
+	private static bool AddReference(List<MetadataReference> references, HashSet<string> paths, string path)
+	{
+		if (string.IsNullOrEmpty(path) || !File.Exists(path))
+		{
+			return false;
+		}
+		if (!paths.Add(path))
+		{
+			return true;
+		}
+		try
+		{
+			references.Add(MetadataReference.CreateFromFile(path));
+			return true;
+		}
+		catch (Exception ex) when (ex is BadImageFormatException || ex is IOException)
+		{
+			// 原生 dll / 损坏文件不能作为编译引用：按未解析处理，由调用方回写 CompileResult。
+			paths.Remove(path);
+			return false;
+		}
+	}
+
+	/// <summary>
+	/// 引用名 → 程序集文件。候选顺序：绝对/相对文件、应用目录、本程序集目录、核心库目录、
+	/// 已加载程序集名、可信平台程序集清单文件名（原厂按 <c>/lib:</c> 目录 + 名称解析）。
+	/// </summary>
+	private static string FindReferencePath(string name, string[] trustedPaths)
+	{
+		if (Path.IsPathRooted(name) && File.Exists(name))
+		{
+			return name;
+		}
+		string fileName = Path.GetFileName(name);
+		if (fileName.Length == 0)
+		{
+			return null;
+		}
+		List<string> directories = new List<string>
+		{
+			AppContext.BaseDirectory,
+			Path.GetDirectoryName(typeof(ShellScriptHost).Assembly.Location),
+			Path.GetDirectoryName(typeof(object).Assembly.Location)
+		};
+		foreach (string directory in directories)
+		{
+			if (string.IsNullOrEmpty(directory))
+			{
+				continue;
+			}
+			string candidate = Path.Combine(directory, fileName);
+			if (File.Exists(candidate))
+			{
+				return candidate;
+			}
+		}
+		foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+		{
+			if (!string.Equals(assembly.GetName().Name + ".dll", fileName, StringComparison.OrdinalIgnoreCase))
+			{
+				continue;
+			}
+			string location = assembly.Location;
+			if (!string.IsNullOrEmpty(location) && File.Exists(location))
+			{
+				return location;
+			}
+		}
+		foreach (string path in trustedPaths)
+		{
+			if (string.Equals(Path.GetFileName(path), fileName, StringComparison.OrdinalIgnoreCase) && File.Exists(path))
+			{
+				return path;
+			}
+		}
+		return null;
 	}
 }
 

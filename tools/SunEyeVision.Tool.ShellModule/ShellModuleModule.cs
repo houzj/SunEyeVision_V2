@@ -55,7 +55,21 @@ public class ShellModuleModule : SevModule
 			throw ShellScriptRuntime.CreateNotAvailable();
 		}
 
-		Type scriptType = ShellScriptHost.Compile(script, inputs, outputs, out string diagnostics);
+		// 引用清单参与编译：原厂把参数 ScriptRefrence 的列表交给编译器
+		//（Script.Support.decompiled.cs:165 ReferencedAssemblies.Add），解析不到的项回写 CompileResult。
+		List<string> referenceNames = ShellScriptIoTable.ParseReferenceNames(
+			ReadBinaryParamOrNull(ShellScriptIoTable.ScriptRefrenceKey));
+		Type scriptType;
+		try
+		{
+			scriptType = ShellScriptHost.Compile(script, inputs, outputs, referenceNames, out string diagnostics);
+			WriteCompileResult(diagnostics);
+		}
+		catch (InvalidOperationException ex)
+		{
+			WriteCompileResult(ex.Message);
+			throw;
+		}
 		ShellScriptVariableBridge bridge = new ShellScriptVariableBridge(
 			name => ReadInputValue(inputs, name),
 			(name, value) => WriteOutputValue(outputs, name, value));
@@ -235,5 +249,11 @@ public class ShellModuleModule : SevModule
 	private byte[] ReadBinaryParamOrNull(string key)
 	{
 		return TryGetBinaryParam(key, out byte[] value) ? value : null;
+	}
+
+	/// <summary>回写预编译结果参数（原厂模块侧写 CompileResult，参数页重开时读到）。</summary>
+	private void WriteCompileResult(string text)
+	{
+		SetBinaryParamValue(ShellScriptIoTable.CompileResultKey, System.Text.Encoding.UTF8.GetBytes(text ?? string.Empty));
 	}
 }

@@ -129,4 +129,20 @@ public class ShellScriptIoTableTests
 		Assert.Contains("Roslyn", exception.Message);
 		Assert.Contains("Microsoft.CodeAnalysis", exception.Message);
 	}
+
+	/// <summary>
+	/// 引用清单参数格式：<c>名称\n枚举值\r</c>（ButtonSelecter_Shell.ScriptRefrenceA:258），
+	/// 编译只消费名称；尾部补 0 由 Shell 侧写入，解析时按 UTF8 截断。
+	/// </summary>
+	[Fact]
+	public void ParseReferenceNames_TakesNameAndDropsType()
+	{
+		byte[] raw = Encoding.UTF8.GetBytes("mscorlib.dll\n0\rSystem.Core.dll\n0\rSunEyeVision.Tool.ShellModule.dll\n3\r\0");
+
+		List<string> names = ShellScriptIoTable.ParseReferenceNames(raw);
+
+		Assert.Equal(new string[3] { "mscorlib.dll", "System.Core.dll", "SunEyeVision.Tool.ShellModule.dll" }, names);
+		Assert.Empty(ShellScriptIoTable.ParseReferenceNames((byte[])null));
+		Assert.Empty(ShellScriptIoTable.ParseReferenceNames(new byte[0]));
+	}
 }

@@ -103,7 +103,8 @@ internal static class SaveImageDisplayHelper
 	private static void WriteSaveStatus(SevModule node, Dictionary<string, string> states)
 	{
 		StringBuilder builder = new StringBuilder();
-		foreach (KeyValuePair<string, string> pair in states)
+		// 按 key 排序输出，避免字典遍历顺序让方案文件产生无意义 diff（读取按 key 匹配，顺序无关）。
+		foreach (KeyValuePair<string, string> pair in states.OrderBy(p => p.Key, StringComparer.Ordinal))
 		{
 			builder.Append(pair.Key).Append(':').Append(pair.Value).Append(';');
 		}
@@ -371,7 +372,35 @@ internal static class SaveImageDisplayHelper
 			return false;
 		}
 		SetModuleInputList(node, target, isAdd: true, paramRoot, target.ID);
+		AppendInfoConfig(node, target.ID);
 		return true;
+	}
+
+	/// <summary>
+	/// 把订阅的目标模块 ID 追加进 InfoConfig（空格分隔）。
+	/// 原厂由工具壳 ImportProcess 处理 UpdateConfig 时维护该参数；本方没有该壳，
+	/// 在参数页订阅成功时直接写字符串参数，执行侧与参数页读的是同一张字符串参数表。
+	/// </summary>
+	private static void AppendInfoConfig(SevModule node, uint targetId)
+	{
+		List<uint> ids = GetRelateModuleId(node);
+		if (ids.Contains(targetId))
+		{
+			return;
+		}
+		ids.Add(targetId);
+		node.Params["InfoConfig"] = string.Join(" ", ids);
+	}
+
+	/// <summary>从 InfoConfig 移除目标模块 ID（取消订阅时调用）。</summary>
+	private static void RemoveInfoConfig(SevModule node, uint targetId)
+	{
+		List<uint> ids = GetRelateModuleId(node);
+		if (!ids.Remove(targetId))
+		{
+			return;
+		}
+		node.Params["InfoConfig"] = string.Join(" ", ids);
 	}
 
 	/// <summary>取消订阅（:74-83）。</summary>
@@ -381,6 +410,7 @@ internal static class SaveImageDisplayHelper
 		RemoveDisplayInfo(null, target.ID, node);
 		SetModuleInputList(node, target, isAdd: false, paramRoot, target.ID);
 		RemoveSaveStatus(node, target.ID);
+		RemoveInfoConfig(node, target.ID);
 	}
 
 	/// <summary>按模块 ID 取消订阅（:90-94）。</summary>
@@ -389,6 +419,7 @@ internal static class SaveImageDisplayHelper
 		RemoveDisplayInfo(null, moduleId, node);
 		SetModuleInputList(node, null, isAdd: false, null, moduleId);
 		RemoveSaveStatus(node, moduleId);
+		RemoveInfoConfig(node, moduleId);
 	}
 
 	/// <summary>清掉某个目标模块的全部保存状态（取消订阅时调用，避免重订阅沿用旧勾选）。</summary>

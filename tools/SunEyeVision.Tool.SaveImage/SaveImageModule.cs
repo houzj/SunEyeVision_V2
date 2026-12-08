@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
 using SunEyeVision.Core;
 using SunEyeVision.Data;
 using SunEyeVision.Data.Common;
@@ -46,6 +48,22 @@ public class SaveImageModule : SevModule
 
 	public override void ExecuteModule()
 	{
+		try
+		{
+			ExecuteCore();
+			PublishInt("ModuStatus", 1);
+		}
+		catch
+		{
+			// 原厂 Process 在取输入/处理失败时置 0（0x1800336b0:341）；前置读取失败同样要落 0，
+			// 否则会残留上一拍的 1，下游误判本次执行成功。
+			PublishInt("ModuStatus", 0);
+			throw;
+		}
+	}
+
+	private void ExecuteCore()
+	{
 		EnsureUnsupportedFeaturesIdle();
 		ImageData image = ReadInputImage();
 		int trigger = ReadIntInput("InImageSaveTriggerName");
@@ -66,54 +84,49 @@ public class SaveImageModule : SevModule
 		string extension = SaveImageNaming.BuildExtension(ReadInt("ImageType"));
 		DateTime now = DateTime.Now;
 
-		try
+		if (saveOrigin)
 		{
-			if (saveOrigin)
-			{
-				string suffix = NextSuffix("OriginImgSuffix", "OriginImgSuffixFormat", slot, isOrigin: true, now);
-				SaveToDirectory(
-					ReadParam(SaveImageNaming.SelectPathKey(slot, "OriginImgPath", "OriginOKPath", "OriginNGPath")),
-					SaveImageNaming.BuildFileName(originNameBase, slot, suffix, extension),
-					image,
-					generateDir,
-					extension,
-					now,
-					"OriginImageSavePath",
-					"OriginImageName",
-					null);
-			}
-
-			if (saveRender)
-			{
-				string suffix = NextSuffix("RenderImgSuffix", "RenderImgSuffixFormat", slot, isOrigin: false, now);
-				List<object> shapes = SaveImageRenderOverlay.Collect(Root, ReadOptionalParam("InfoConfig"), ReadOptionalParam("SetSaveStatus"));
-				shapes.AddRange(SaveImageTextOverlay.Collect(
-					this,
-					image.Width,
-					image.Height,
-					ReadFloat("CharacterSize"),
-					ReadInt("GraphRateType"),
-					ReadFloat("FontSizeRate"),
-					ReadParam("TextColor")));
-				SaveToDirectory(
-					ReadParam(SaveImageNaming.SelectPathKey(slot, "RenderImgPath", "RenderOKPath", "RenderNGPath")),
-					SaveImageNaming.BuildFileName(renderNameBase, slot, suffix, extension),
-					image,
-					generateDir,
-					extension,
-					now,
-					"RenderImageSavePath",
-					"RenderImageName",
-					shapes);
-			}
-
-			PublishImage(image);
-			PublishInt("ModuStatus", 1);
+			string suffix = NextSuffix("OriginImgSuffix", "OriginImgSuffixFormat", slot, isOrigin: true, now);
+			SaveToDirectory(
+				ReadParam(SaveImageNaming.SelectPathKey(slot, "OriginImgPath", "OriginOKPath", "OriginNGPath")),
+				SaveImageNaming.BuildFileName(originNameBase, slot, suffix, extension),
+				image,
+				generateDir,
+				extension,
+				now,
+				"OriginImageSavePath",
+				"OriginImageName",
+				null);
 		}
-		catch
+
+		if (saveRender)
 		{
-			PublishInt("ModuStatus", 0);
-			throw;
+			string suffix = NextSuffix("RenderImgSuffix", "RenderImgSuffixFormat", slot, isOrigin: false, now);
+			List<object> shapes = SaveImageRenderOverlay.Collect(Root, ReadOptionalParam("InfoConfig"), ReadOptionalBinaryParam("SetSaveStatus"));
+			shapes.AddRange(SaveImageTextOverlay.Collect(
+				this,
+				image.Width,
+				image.Height,
+				ReadFloat("CharacterSize"),
+				ReadInt("GraphRateType"),
+				ReadFloat("FontSizeRate"),
+				ReadParam("TextColor")));
+			SaveToDirectory(
+				ReadParam(SaveImageNaming.SelectPathKey(slot, "RenderImgPath", "RenderOKPath", "RenderNGPath")),
+				SaveImageNaming.BuildFileName(renderNameBase, slot, suffix, extension),
+				image,
+				generateDir,
+				extension,
+				now,
+				"RenderImageSavePath",
+				"RenderImageName",
+				shapes);
+		}
+
+		// 原厂 SetProcessOutput 仅 OutputEnable 为真才回写 OutImage/宽高/像素格式（0x180039740:196-210）。
+		if (ReadBool("OutputEnable"))
+		{
+			PublishImage(image);
 		}
 	}
 
@@ -171,6 +184,12 @@ public class SaveImageModule : SevModule
 		Directory.CreateDirectory(directory);
 		EnsureDiskSpace(directory);
 		string fullPath = Path.Combine(directory, fileName);
+		if (fullPath.Length > SaveImageNaming.MaxPathLength)
+		{
+			throw new IOException(
+				$"输出图像拼接后的完整路径超长（0x{SaveImageNaming.PathTooLongErrorCode:X8}）："
+				+ $"长度={fullPath.Length}，上限={SaveImageNaming.MaxPathLength}，路径={fullPath}");
+		}
 		int jpgQuality = string.Equals(extension, ".jpg", StringComparison.OrdinalIgnoreCase)
 			? ReadInt("ImageCompressionRation")
 			: 0;
@@ -199,12 +218,7 @@ public class SaveImageModule : SevModule
 			return;
 		}
 		long required = SaveImageNaming.RequiredFreeBytes(ReadInt("DiskFreespace"), ReadInt("DiskUnit"));
-		string root = Path.GetPathRoot(Path.GetFullPath(directory));
-		if (string.IsNullOrEmpty(root))
-		{
-			throw new InvalidOperationException($"输出图像无法确定保存目录所在磁盘：{directory}");
-		}
-		long available = new DriveInfo(root).AvailableFreeSpace;
+		long available = GetAvailableFreeSpace(directory);
 		if (available < required)
 		{
 			throw new IOException(
@@ -213,6 +227,29 @@ public class SaveImageModule : SevModule
 				+ "（ImageSaveType=NoSave 时按 DiskFreespace/DiskUnit 校验）");
 		}
 	}
+
+	/// <summary>
+	/// 取目录所在卷的剩余空间；用 GetDiskFreeSpaceEx 同时覆盖本地盘与 UNC 共享目录
+	/// （DriveInfo 对 UNC 会抛 ArgumentException）。
+	/// </summary>
+	private static long GetAvailableFreeSpace(string directory)
+	{
+		if (!GetDiskFreeSpaceEx(directory, out ulong freeBytesAvailable, out _, out _))
+		{
+			int error = Marshal.GetLastWin32Error();
+			throw new IOException(
+				$"输出图像无法读取保存目录的可用空间：{directory}（Win32 错误码 {error}）");
+		}
+		return freeBytesAvailable > long.MaxValue ? long.MaxValue : (long)freeBytesAvailable;
+	}
+
+	[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	private static extern bool GetDiskFreeSpaceEx(
+		string directoryName,
+		out ulong freeBytesAvailable,
+		out ulong totalBytes,
+		out ulong totalFreeBytes);
 
 	private ImageData ReadInputImage()
 	{
@@ -328,10 +365,23 @@ public class SaveImageModule : SevModule
 		return value.Trim();
 	}
 
-	/// <summary>可选参数：未订阅任何模块时 InfoConfig 为空（参数页 AddList_SaveImage 不写值）。</summary>
+	/// <summary>可选字符串参数：未订阅任何模块时 InfoConfig 为空。</summary>
 	private string ReadOptionalParam(string key)
 	{
 		return TryGetParam(key, out string value) ? value : string.Empty;
+	}
+
+	/// <summary>
+	/// 可选二进制参数（原厂参数页经 IUserBytesData 写入，如 SetSaveStatus）：
+	/// 存储目标是引擎 BinaryParameters，与字符串参数表不同源，必须用 TryGetBinaryParam 读取。
+	/// </summary>
+	private string ReadOptionalBinaryParam(string key)
+	{
+		if (!TryGetBinaryParam(key, out byte[] value) || value == null || value.Length == 0)
+		{
+			return string.Empty;
+		}
+		return Encoding.UTF8.GetString(value).TrimEnd('\0');
 	}
 
 	private static double ParseDouble(string text, string key)

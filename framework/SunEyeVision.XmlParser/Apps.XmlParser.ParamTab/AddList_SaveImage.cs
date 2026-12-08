@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Text;
 using SunEyeVision.AppInterface;
 using SunEyeVision.Controls.BaseInterface;
 using SunEyeVision.Core;
@@ -103,9 +102,10 @@ public class AddList_SaveImage : AddList
 	{
 		try
 		{
-			IUserBytesData moduleTagInfo = GetModuleTagInfo();
-			byte[] raw = moduleTagInfo[ComName];
-			Value = (raw == null || raw.Length == 0) ? string.Empty : Encoding.UTF8.GetString(raw).TrimEnd('\0');
+			// 原厂同处用 IUserStringData（AddList_SaveImage.cs:84-85），InfoConfig 是字符串参数，
+			// 不能走 IUserBytesData 的二进制参数表（两张表不同源）。
+			IUserStringData moduleTagInfo = GetModuleTagInfo();
+			Value = moduleTagInfo[ComName] ?? string.Empty;
 			LogHelper.objLog.Info("ComName：" + ComName + " Value--" + Value);
 			ParseValue();
 			return 0;

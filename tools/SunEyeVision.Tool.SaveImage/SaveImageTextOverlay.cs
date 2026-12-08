@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Windows;
 using SunEyeVision.Controls.RenderInterface;
 using SunEyeVision.Core;
@@ -28,6 +29,9 @@ namespace SunEyeVision.Tool.SaveImage;
 /// </summary>
 internal static class SaveImageTextOverlay
 {
+	/// <summary>TextColor 的声明格式：参数页 ColorConfigEx 固定写 "#"+6 位十六进制（ColorConfigEx.cs:29-30）。</summary>
+	private static readonly Regex TextColorPattern = new Regex("^#[0-9a-fA-F]{6}$", RegexOptions.CultureInvariant);
+
 	/// <summary>
 	/// 采集本文模块自身输入端口上的文字，返回可直接叠加的图形列表；无文本时返回空列表。
 	/// </summary>
@@ -45,6 +49,12 @@ internal static class SaveImageTextOverlay
 		if (contents.Count == 0)
 		{
 			return shapes;
+		}
+		if (!TextColorPattern.IsMatch(textColor ?? string.Empty))
+		{
+			// 颜色最终在后台绘制线程解析，非法值会被任务异常吞掉导致文字静默缺失，故在前台直接报错。
+			throw new InvalidOperationException(
+				$"输出图像 TextColor 取值非法：{textColor}（期望 #RRGGBB，参数页 ColorConfigEx 写出格式）");
 		}
 
 		List<float> positionsX = ReadFloatArray(owner, "TextPositionX");

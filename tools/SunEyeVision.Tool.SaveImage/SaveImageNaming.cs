@@ -128,18 +128,18 @@ public static class SaveImageNaming
 	///   2 "{:4d}_{:02d}_{:02d} {:02d}_{:02d}_{:02d}_{:03d}"      → yyyy_MM_dd HH_mm_ss_fff
 	///   3 "{:4d}-{:02d}-{:02d} {:02d}.{:02d}.{:02d}.{:03d}"      → yyyy-MM-dd HH.mm.ss.fff
 	/// 年取 tm_year+1900、月取 tm_mon+1，毫秒为 _ftime64 的毫秒部分（0x180049d30:92-99）。
+	/// 格式值越界按格式 0 处理（原厂 0x18003b0d0:84-86 `if (3 &lt; uVar3) uVar3 = 0;`，无符号下负数同样归 0）。
 	/// </summary>
 	public static string BuildTimeStamp(int timeFormat, DateTime now)
 	{
-		int format = Math.Clamp(timeFormat, 0, 3);
+		int format = (timeFormat < 0 || timeFormat > 3) ? 0 : timeFormat;
 		string milliseconds = now.Millisecond.ToString("000", CultureInfo.InvariantCulture);
 		return format switch
 		{
 			0 => now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture) + milliseconds,
 			1 => now.ToString("yyyy_MM_dd_HH_mm_ss", CultureInfo.InvariantCulture) + "_" + milliseconds,
 			2 => now.ToString("yyyy_MM_dd HH_mm_ss", CultureInfo.InvariantCulture) + "_" + milliseconds,
-			3 => now.ToString("yyyy-MM-dd HH.mm.ss", CultureInfo.InvariantCulture) + "." + milliseconds,
-			_ => throw new InvalidOperationException($"输出图像时间格式取值非法：{timeFormat}")
+			_ => now.ToString("yyyy-MM-dd HH.mm.ss", CultureInfo.InvariantCulture) + "." + milliseconds
 		};
 	}
 
@@ -157,13 +157,18 @@ public static class SaveImageNaming
 			throw new InvalidOperationException("输出图像保存目录为空，检查对应的路径参数");
 		}
 		string trimmed = baseDirectory.TrimEnd('\\');
+		if (trimmed.EndsWith(":", StringComparison.Ordinal))
+		{
+			trimmed += "\\";
+		}
 		if (!generateDir)
 		{
 			return trimmed;
 		}
-		return trimmed
-			+ "\\" + now.ToString("yyyyMM", CultureInfo.InvariantCulture)
-			+ "\\" + now.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+		string month = now.ToString("yyyyMM", CultureInfo.InvariantCulture);
+		string day = now.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+		string separator = trimmed.EndsWith("\\", StringComparison.Ordinal) ? string.Empty : "\\";
+		return trimmed + separator + month + "\\" + day;
 	}
 
 	/// <summary>可叠加到渲染图的显示元素类型（原厂 SaveImageHelper.cs:20 的 DisplayElements 常量）。</summary>
@@ -257,7 +262,11 @@ public static class SaveImageNaming
 		return scale < 1f ? 1f : scale;
 	}
 
-	/// <summary>文字像素字号 = (int)(CharacterSize × 纵向缩放)（原厂 0x180037d80:158-160）。</summary>
+	/// <summary>
+	/// 文字像素字号 = (int)(CharacterSize × 纵向缩放)（原厂 0x180037d80:158-160）：
+	/// 原厂表达式为 `(int)(CharacterSize × 缩放 + DAT_180359a50)`，该常量实测 0.0f（并非 0.5），
+	/// 即截断取整，与 <see cref="Math.Truncate(double)"/> 一致。
+	/// </summary>
 	public static int ResolveTextFontSize(float characterSize, int graphRateType, int imageWidth, float fontSizeRate)
 	{
 		return (int)Math.Truncate(characterSize * ResolveTextScale(graphRateType, imageWidth, fontSizeRate));
@@ -277,6 +286,12 @@ public static class SaveImageNaming
 
 	/// <summary>磁盘空间不足的错误码（原厂 0x18003d440:66 的 -0x1FFFFDF4）。</summary>
 	public const int DiskFullErrorCode = unchecked((int)0xE000020C);
+
+	/// <summary>拼接后完整路径超长的错误码（原厂 Prepare 0x180039da0:436-454、680-699 返回 0xE0000209）。</summary>
+	public const int PathTooLongErrorCode = unchecked((int)0xE0000209);
+
+	/// <summary>完整路径长度上限（原厂比较 0x103 = 259；按 Windows MAX_PATH-1 字符口径校验）。</summary>
+	public const int MaxPathLength = 0x103;
 
 	/// <summary>
 	/// 保存所需的最小剩余空间（原厂 SaveImageModule::SaveImage 0x18003d440:37-66）：

@@ -127,6 +127,9 @@ internal sealed class SevGatewayRuntime
 			_serverIp = ip;
 			_serverPort = port;
 			_isInitialized = true;
+			// 引擎在平台服务端进程、网关在本进程，脚本写通信经本机回环服务转过来（验收文档第 51 节方案 3）。
+			// 服务端进程不调 GW_PF_Init，因此这里启动只会发生在主程序进程。
+			SevGatewayWriteService.Start();
 			LogHelper.objLog.Info($"[网关托管] 初始化完成 isServer={isServer} ip={ip} port={port}");
 			return Ok;
 		}
@@ -147,6 +150,7 @@ internal sealed class SevGatewayRuntime
 			_sendEvents.Clear();
 			_hearts.Clear();
 			_normalParams.Clear();
+			SevGatewayWriteService.Stop();
 			_isInitialized = false;
 			LogHelper.objLog.Info("[网关托管] 已注销");
 			return Ok;
@@ -1135,6 +1139,50 @@ internal sealed class SevGatewayRuntime
 		byte[] payload = new byte[dataLength];
 		global::System.Runtime.InteropServices.Marshal.Copy(data, payload, 0, (int)dataLength);
 		return WritePayload(moduleId, addressId, payload, "GW_PF_WriteBytes");
+	}
+
+	/// <summary>托管侧字节写入口（供 11000 通信键消费使用，等价 <see cref="WriteBytes"/> 但直接收托管缓冲）。</summary>
+	internal int WriteBytesBuffer(uint moduleId, int addressId, byte[] payload)
+	{
+		if (payload == null || payload.Length == 0)
+		{
+			LogHelper.objLog.Error("[网关托管] WriteBytesBuffer 缓冲区为空");
+			return InvalidParam;
+		}
+		return WritePayload(moduleId, addressId, payload, "GW_PF_WriteBytes");
+	}
+
+	/// <summary>
+	/// 11000 通信模块的写键消费：<c>WriteString-/WriteInt-/WriteFloat-/WriteBytes-{dev}#{addr}</c>
+	/// （键格式证据：<c>iMVS-6000PlatformSDK.dll</c> <c>CClientManager::PF_SetBinaryData</c> 拼
+	/// <c>WriteXxx-%d#%d</c>，验收文档第 50 节）。
+	/// </summary>
+	internal int TryWriteCommKey(string key, byte[] value)
+	{
+		if (!SevGatewayWriteService.TryParseCommKey(key, out string operation, out uint moduleId, out int addressId))
+		{
+			return InvalidParam;
+		}
+		byte[] payload = value ?? Array.Empty<byte>();
+		switch (operation)
+		{
+			case "WriteString":
+				return WriteString(moduleId, addressId, Encoding.UTF8.GetString(payload));
+
+			case "WriteBytes":
+				return WriteBytesBuffer(moduleId, addressId, payload);
+
+			case "WriteInt":
+				return WriteInt(moduleId, unchecked((uint)addressId), payload.Length / 4,
+					SevGatewayWriteService.FormatInts(payload));
+
+			case "WriteFloat":
+				return WriteFloat(moduleId, unchecked((uint)addressId), payload.Length / 4,
+					SevGatewayWriteService.FormatFloats(payload));
+
+			default:
+				return InvalidParam;
+		}
 	}
 
 	internal int ReadData(uint moduleId, uint addressId, uint dataSize, ref int dataLength, IntPtr data)

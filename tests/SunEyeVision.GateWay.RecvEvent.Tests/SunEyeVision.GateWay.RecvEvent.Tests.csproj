@@ -18,5 +18,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\gateway\SunEyeVision.GateWay.Server\SunEyeVision.GateWay.Server.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
   </ItemGroup>
 </Project>

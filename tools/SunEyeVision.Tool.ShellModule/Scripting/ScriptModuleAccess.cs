@@ -1,4 +1,5 @@
 using System;
+using SunEyeVision.Core;
 
 namespace SunEyeVision.Tool.ShellModule.Scripting;
 
@@ -183,15 +184,17 @@ public enum DeviceType
 }
 
 /// <summary>
-/// 通信模块（原厂 <c>Script.Methods.GlobalCommModule</c>）。
-/// 模块脚本访问通信网关的通道尚未接入，取设备即显式报错。
-/// 依赖：脚本在平台服务端进程执行，网关在主程序进程；写请求需要「服务端 → 客户端网关」的跨进程通道
-/// （原厂由平台内核 <c>CClientManager::PF_SetBinaryData</c> 拼 <c>WriteXxx-{dev}#{addr}</c> 后经 SM_SetBinaryData 下发，
-/// 证据见验收文档第 29/50 节）。
+/// 通信模块（原厂 <c>Script.Methods.GlobalCommModule</c>，固定模块 ID 11000）。
+/// 写请求按原厂键格式 <c>WriteXxx-{dev}#{addr}</c> 经 <see cref="SevCommWriteBridge"/> 转给主程序进程的网关
+/// （验收文档第 50/51 节：平台内核 <c>CClientManager::PF_SetBinaryData</c> 恒带地址段）。
+/// 通道不可用时返回错误码，不伪造成功。
 /// </summary>
 public sealed class GlobalCommModule
 {
-	internal static readonly GlobalCommModule Unavailable = new GlobalCommModule();
+	/// <summary>原厂固定通信模块 ID（<c>Script.Methods.decompiled.cs:935-938</c>）。</summary>
+	public int ModuleID { get; set; } = 11000;
+
+	internal static readonly GlobalCommModule Instance = new GlobalCommModule();
 
 	private GlobalCommModule()
 	{
@@ -200,53 +203,171 @@ public sealed class GlobalCommModule
 	/// <summary>按设备 ID 取设备（原厂 <c>GlobalCommModule.GetDevice</c>）。</summary>
 	public CommDevice GetDevice(int deviceID)
 	{
-		throw new NotSupportedException(
-			$"脚本取通信设备 {deviceID} 的通道尚未接入：写请求需要服务端到客户端网关的跨进程通道。");
+		return new CommDevice(ModuleID, deviceID);
 	}
 }
 
 /// <summary>通信设备（原厂 <c>Script.Methods.CommDevice</c>）。</summary>
 public sealed class CommDevice
 {
-	internal CommDevice()
+	internal CommDevice(int moduleId, int deviceID)
 	{
+		DeviceID = deviceID;
 	}
+
+	/// <summary>设备 ID（原厂 <c>CommDevice.DeviceID</c>）。</summary>
+	public int DeviceID { get; }
 
 	/// <summary>按地址 ID 取地址（原厂 <c>CommDevice.GetAddress</c>）。</summary>
 	public DeviceAddress GetAddress(int addressID)
 	{
-		throw new NotSupportedException($"脚本取通信地址 {addressID} 的通道尚未接入。");
+		return new DeviceAddress(DeviceID, addressID);
 	}
 
-	/// <summary>按设备发送字符串（原厂 <c>CommDevice.SendData</c>）。</summary>
+	/// <summary>按设备发送字符串（原厂 <c>CommDevice.SendData</c>；空值返回 -1）。</summary>
 	public int SendData(string data, DataType dataType)
 	{
-		throw new NotSupportedException("脚本向通信设备发送数据的通道尚未接入：写请求需要服务端到客户端网关的跨进程通道。");
+		if (string.IsNullOrEmpty(data))
+		{
+			return -1;
+		}
+		return SendCore(data, null, -1, dataType);
 	}
 
-	/// <summary>按设备发送字节（原厂 <c>CommDevice.SendData</c>）。</summary>
+	/// <summary>按设备发送字节（原厂 <c>CommDevice.SendData</c>；空值返回 -1）。</summary>
 	public int SendData(byte[] databytes, DataType dataType)
 	{
-		throw new NotSupportedException("脚本向通信设备发送数据的通道尚未接入：写请求需要服务端到客户端网关的跨进程通道。");
+		if (databytes == null || databytes.Length == 0)
+		{
+			return -1;
+		}
+		return SendCore(null, databytes, -1, dataType);
+	}
+
+	private int SendCore(string text, byte[] bytes, int addressId, DataType dataType)
+	{
+		string key = CommWriteKey.Build(dataType, DeviceID, addressId);
+		return CommWriteKey.Send(key, CommWriteKey.ToBytes(text, bytes, dataType));
 	}
 }
 
 /// <summary>通信地址（原厂 <c>Script.Methods.DeviceAddress</c>）。</summary>
 public sealed class DeviceAddress
 {
-	internal DeviceAddress()
+	internal DeviceAddress(int deviceID, int addressID)
 	{
+		DeviceID = deviceID;
+		AddressID = addressID;
 	}
 
-	/// <summary>按地址发送字符串（原厂 <c>DeviceAddress.SendData</c>）。</summary>
+	/// <summary>设备 ID。</summary>
+	public int DeviceID { get; }
+
+	/// <summary>地址 ID。</summary>
+	public int AddressID { get; }
+
+	/// <summary>按地址发送字符串（原厂 <c>DeviceAddress.SendData</c>；空值返回 -1）。</summary>
 	public int SendData(string strSend, DataType dataType)
 	{
-		throw new NotSupportedException("脚本向通信地址发送数据的通道尚未接入：写请求需要服务端到客户端网关的跨进程通道。");
+		if (string.IsNullOrEmpty(strSend))
+		{
+			return -1;
+		}
+		return SendCore(strSend, null, dataType);
 	}
 
-	/// <summary>按地址发送字节（原厂 <c>DeviceAddress.SendData</c>）。</summary>
+	/// <summary>按地址发送字节（原厂 <c>DeviceAddress.SendData</c>；空值返回 -1）。</summary>
 	public int SendData(byte[] databytes, DataType dataType)
 	{
-		throw new NotSupportedException("脚本向通信地址发送数据的通道尚未接入：写请求需要服务端到客户端网关的跨进程通道。");
+		if (databytes == null || databytes.Length == 0)
+		{
+			return -1;
+		}
+		return SendCore(null, databytes, dataType);
+	}
+
+	private int SendCore(string text, byte[] bytes, DataType dataType)
+	{
+		string key = CommWriteKey.Build(dataType, DeviceID, AddressID);
+		return CommWriteKey.Send(key, CommWriteKey.ToBytes(text, bytes, dataType));
+	}
+}
+
+/// <summary>
+/// 脚本通信写的键与值转换（原厂键格式 <c>WriteXxx-{dev}#{addr}</c>，见验收文档第 50 节）。
+/// 通道不可用返回 <see cref="SevCommWriteBridge.GatewayRejected"/>，不伪造成功。
+/// </summary>
+internal static class CommWriteKey
+{
+	internal static string Build(DataType dataType, int deviceId, int addressId)
+	{
+		string prefix;
+		switch (dataType)
+		{
+			case DataType.IntType:
+				prefix = "WriteInt";
+				break;
+			case DataType.FloatType:
+				prefix = "WriteFloat";
+				break;
+			case DataType.ByteType:
+				prefix = "WriteBytes";
+				break;
+			default:
+				prefix = "WriteString";
+				break;
+		}
+		return prefix + "-" + deviceId.ToString(System.Globalization.CultureInfo.InvariantCulture)
+			+ "#" + addressId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+	}
+
+	/// <summary>
+	/// 值转换（对照原厂 <c>UserGlobalMethods.SendCommDeviceData</c>）：
+	/// 字节重载原样；字符串重载按类型转（int/float 用 <c>;</c> 分隔，byte 用 UTF-8）。
+	/// </summary>
+	internal static byte[] ToBytes(string text, byte[] bytes, DataType dataType)
+	{
+		if (bytes != null)
+		{
+			return bytes;
+		}
+		switch (dataType)
+		{
+			case DataType.IntType:
+			{
+				string[] parts = text.Split(';');
+				byte[] result = new byte[parts.Length * 4];
+				for (int i = 0; i < parts.Length; i++)
+				{
+					int value = int.Parse(parts[i], System.Globalization.CultureInfo.InvariantCulture);
+					Array.Copy(BitConverter.GetBytes(value), 0, result, i * 4, 4);
+				}
+				return result;
+			}
+
+			case DataType.FloatType:
+			{
+				string[] parts = text.Split(';');
+				byte[] result = new byte[parts.Length * 4];
+				for (int i = 0; i < parts.Length; i++)
+				{
+					float value = float.Parse(parts[i], System.Globalization.CultureInfo.InvariantCulture);
+					Array.Copy(BitConverter.GetBytes(value), 0, result, i * 4, 4);
+				}
+				return result;
+			}
+
+			default:
+				return System.Text.Encoding.UTF8.GetBytes(text);
+		}
+	}
+
+	internal static int Send(string key, byte[] value)
+	{
+		if (!SevCommWriteBridge.TryWrite(key, value, out int code))
+		{
+			return SevCommWriteBridge.GatewayRejected;
+		}
+		return code;
 	}
 }

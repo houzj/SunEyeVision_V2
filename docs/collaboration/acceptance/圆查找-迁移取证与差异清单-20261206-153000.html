@@ -789,5 +789,26 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p><b>方案 3 的接口草案</b>（选定后按此实施）：客户端 <code>SevGatewayWriteService</code> 监听 <code>127.0.0.1</code> 动态端口，帧为 <code>&lt;请求号&gt;	&lt;键&gt;	&lt;Base64值&gt;</code>，应答 <code>&lt;请求号&gt;	&lt;返回码&gt;</code>；端口与令牌写入客户端启动时生成的运行时文件，服务端首次写时读取并缓存；服务端 <code>SevCorePlatformBackend.SetBinaryParam</code> 对 <code>moduleId==11000 &amp;&amp; key 以 Write 开头</code> 时经该通道写设备，失败直接返回 <code>false</code>（不落库、不报成功）。11000 键格式按第 50 节：<code>WriteString-/WriteInt-/WriteFloat-/WriteBytes-{dev}#{addr}</code>。</p>
 <p><b>验收口径</b>：脚本 <code>GlobalCommunicateModule.GetDevice(id).SendData("x", StringType)</code> 在双进程下到达设备（串口/TCP 对端收到）；设备未连接时脚本拿到非 0 错误码；客户端退出后服务端写请求在超时内失败；既有通信管理窗口与接收事件用例不回归。</p>
 <p><b>未做</b>：三条路线均未实施；本轮只补齐「为什么不能直接改 <code>IMVS_PF_SetBinaryData_CS</code>」与选择依据。方案选定后一个批次完成：写服务 + 11000 键消费 + 脚本 API 接通 + 测试；事件回发/发送事件执行另需设备驱动批量写（模块虚表 <code>+0x48</code>）。</p>
+<h2>52 脚本写通信方案 3 实施：本机回环写服务 + 11000 键消费（2026-12-09）</h2>
+<p>第 51 节选定方案 3（网关留在主程序 + 本机回环写服务），本轮落地写服务、跨进程桥、11000 键消费与脚本 API 接通。</p>
+<table>
+<tr><th>项</th><th>证据/依据</th><th>实现</th></tr>
+<tr><td>键格式</td><td>第 50 节：<code>iMVS-6000PlatformSDK.dll</code> 的 <code>CClientManager::PF_SetBinaryData</code> 拼 <code>WriteString-/WriteInt-/WriteFloat-/WriteBytes-%d#%d</code>（恒带地址，-1 即 <code>#-1</code>）</td><td><code>SevGatewayWriteService.TryParseCommKey</code> 按四前缀 + <code>#</code> 解析；缺地址段按 -1（兼容脚本托管层的设备级键）</td></tr>
+<tr><td>值语义</td><td>脚本 <code>UserGlobalMethods.SendCommDeviceData</code>（decompiled <code>:283/324</code>）：int/float 用 <code>;</code> 分隔、byte 用 UTF-8、空值 -1</td><td><code>CommWriteKey.ToBytes</code> 按同口径转换；网关侧 <code>FormatInts/FormatFloats</code> 把设备字节转回 <code>1;2</code> 文本</td></tr>
+<tr><td>跨进程通道</td><td>第 51 节：引擎/脚本在服务端进程，网关在主程序进程；方案 2 会阻塞服务端读线程，选回环写服务</td><td>客户端 <code>SevGatewayWriteService</code> 监听 <code>127.0.0.1</code> 动态端口，单行 JSON（Token/Key/Value=Base64）；端口与令牌写 <code>%LOCALAPPDATA%\SunEyeVision\gateway-write.json</code>，可用环境变量 <code>SUNEYEVISION_GATEWAY_WRITE_FILE</code> 覆盖</td></tr>
+<tr><td>11000 消费</td><td>第 50 节：本侧 <code>SevCorePlatformBackend.SetBinaryParam</code> 原本只落参数表</td><td>对 <code>moduleId==11000</code> 且键为 <code>WriteXxx-</code> 先经桥写设备；通道不可用或网关返回非 0 → 返回 <code>false</code>，不落库、不假成功</td></tr>
+<tr><td>脚本 API</td><td>第 29 节：<code>GlobalCommunicateModule.GetDevice(id).SendData</code> 最终写 11000 参数</td><td><code>GlobalCommModule</code>/<code>CommDevice</code>/<code>DeviceAddress</code> 携带设备/地址 ID，<code>SendData</code> 组装键值经 <code>SevCommWriteBridge</code> 下发；空值返回 -1，通道失败返回 <code>0xE0000001</code></td></tr>
+<tr><td>生命周期</td><td>网关初始化/注销</td><td><code>SevGatewayRuntime.Init</code> 启动写服务、<code>DeInit</code> 停止并删端口文件（幂等）</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th></tr>
+<tr><td>写服务</td><td><code>gateway/SunEyeVision.GateWay.Server/GateWayServer/Managed/SevGatewayWriteService.cs</code>（新增）</td></tr>
+<tr><td>键消费</td><td><code>SevGatewayRuntime.TryWriteCommKey</code> / <code>WriteBytesBuffer</code>；<code>Init</code>/<code>DeInit</code> 启停服务</td></tr>
+<tr><td>跨进程桥</td><td><code>framework/SunEyeVision.Core/Sev.Core/SevCommWriteBridge.cs</code>（新增）；<code>SevCorePlatformBackend.SetBinaryParam</code> 接线</td></tr>
+<tr><td>脚本 API</td><td><code>tools/SunEyeVision.Tool.ShellModule/Scripting/ScriptModuleAccess.cs</code>（通信类改为可用实例 + <code>CommWriteKey</code>）、<code>ScriptApi.GlobalCommunicateModule</code></td></tr>
+<tr><td>测试</td><td><code>SevGatewayWriteServiceTests</code>（7 项：键解析/数值格式/令牌/非法键/启停）、<code>SevCommWriteBridgeTests</code>（4 项：键判定/通道断开/通道可达/非法键）；测试工程关闭并行并隔离端口文件</td></tr>
+</table>
+<p><b>验证</b>：<code>RecvEvent.Tests</code> 36/36 通过；<code>SunEyeVision.GateWay.Server</code>、<code>SunEyeVision.Core</code>、<code>ShellModule</code> 单工程 0 错误 0 警告；全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（39 个既有警告）。</p>
+<p><b>未做</b>：真实设备对端（串口/TCP/PLC）收到数据的实机验证；<code>WriteInt/WriteFloat</code> 的文本分隔符按脚本侧 <code>;</code> 对称推断，设备协议层的编码格式仍待补证；发送事件执行与事件回发依赖模块批量写（虚表 <code>+0x48</code>），仍未实现。</p>
 </body>
 </html>

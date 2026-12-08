@@ -2125,6 +2125,18 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		{
 			return false;
 		}
+		// 通信模块（11000）的写命令：原厂由平台内核拼 WriteXxx-{dev}#{addr} 后经网关写设备
+		//（证据 iMVS-6000PlatformSDK.dll CClientManager::PF_SetBinaryData，验收文档第 50 节）。
+		// 本侧引擎在服务端进程、网关在主程序进程，经本机回环写服务转发（第 51 节方案 3）。
+		// 通道不可用或网关返回非 0 一律按失败处理，不落库、不返回成功。
+		if (moduleId == SevSolution.CommManagerModuleId && SevCommWriteBridge.IsCommWriteKey(key))
+		{
+			if (!SevCommWriteBridge.TryWrite(key, value, out int writeCode) || writeCode != 0)
+			{
+				LogHelper.Error("[通信写] 键 " + key + " 未能写到设备（通道或网关返回失败）。");
+				return false;
+			}
+		}
 		SevEngineWorld.Instance.BinaryParams(moduleId)[key] = value;
 		SevSolution.MarkModified();
 		// 落库后通知模块：原厂由服务端解释二进制写入的业务含义（匹配类的模型增删改命令都走二进制参数）。

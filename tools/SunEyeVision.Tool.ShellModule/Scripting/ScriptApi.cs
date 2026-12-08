@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using SunEyeVision.Core;
 using SevImageData = SunEyeVision.Data.ImageData;
 
 namespace SunEyeVision.Tool.ShellModule.Scripting;
@@ -155,8 +156,12 @@ public abstract class ScriptMethods
 		return _services.ResolveLocalVariableModuleId();
 	}
 
-	/// <summary>通信模块（原厂 <c>ScriptMethods.GlobalCommunicateModule</c>）；通道未接入时调用即报错。</summary>
-	public GlobalCommModule GlobalCommunicateModule => GlobalCommModule.Unavailable;
+	/// <summary>
+	/// 通信模块（原厂 <c>ScriptMethods.GlobalCommunicateModule</c>，固定 11000）。
+	/// 写请求按原厂键格式经 <see cref="SevCommWriteBridge"/> 转给主程序进程的网关；
+	/// 通道不可用时 SendData 返回错误码，不伪造成功。
+	/// </summary>
+	public GlobalCommModule GlobalCommunicateModule => GlobalCommModule.Instance;
 
 	protected static object ReadVariable(string paramName)
 	{

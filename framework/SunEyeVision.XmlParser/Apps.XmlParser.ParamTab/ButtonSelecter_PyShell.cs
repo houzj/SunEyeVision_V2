@@ -37,4 +37,14 @@ public class ButtonSelecter_PyShell : ShellScriptParamItemBase
 
 	/// <summary>原厂 Python 脚本页左栏是上下分栏（PyShellRun.xaml:54-65），不是输入/输出页签。</summary>
 	public override bool UsesSplitVariablePane => true;
+
+	// 预编译接口与原厂 Python 控件一致（ButtonSelecter_PyShell.cs:386-428）：
+	// 正文参数 ShellContent 自身触发模块编译，轮询 3×100ms，首行不要求以 Warnings 结尾。
+	protected override string CompileTriggerKey => null;
+
+	protected override int CompilePollCount => 3;
+
+	protected override int CompilePollIntervalMilliseconds => 100;
+
+	protected override bool CompileRequiresWarningsSuffix => false;
 }

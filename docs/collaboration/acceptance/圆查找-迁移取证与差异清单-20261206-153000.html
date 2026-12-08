@@ -810,5 +810,29 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：<code>RecvEvent.Tests</code> 36/36 通过；<code>SunEyeVision.GateWay.Server</code>、<code>SunEyeVision.Core</code>、<code>ShellModule</code> 单工程 0 错误 0 警告；全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（39 个既有警告）。</p>
 <p><b>未做</b>：真实设备对端（串口/TCP/PLC）收到数据的实机验证；<code>WriteInt/WriteFloat</code> 的文本分隔符按脚本侧 <code>;</code> 对称推断，设备协议层的编码格式仍待补证；发送事件执行与事件回发依赖模块批量写（虚表 <code>+0x48</code>），仍未实现。</p>
+<h2>53 脚本参数页预编译接通（T94，2026-12-09）</h2>
+<p>问题：两个脚本参数页的「预编译」按钮此前只保存正文并提示「编译在模块执行时进行」，没有真正编译，也没有原厂的「写命令参数 → 轮询结果」链路。</p>
+<table>
+<tr><th>项</th><th>原厂证据</th><th>结论</th></tr>
+<tr><td>C# 触发参数</td><td><code>ButtonSelecter_Shell.cs:416-430</code>：<code>ParamSetCommandExecute</code> 把正文写进 <code>vmModule.Params["SetShellContent"]</code>（<code>IUserBytesData</code>）</td><td>控件只写 <code>SetShellContent</code>，正文落库与编译由模块负责</td></tr>
+<tr><td>C# 轮询</td><td><code>ButtonSelecter_Shell.cs:554-607</code>：<code>SetIOParams</code> → <code>ParamSetCommandExecute</code> → <code>do { Sleep(500); 读 GetBinaryData(ID,"CompileResult") } while(num &lt; 12)</code>；<code>-536870911</code> 视为未就绪继续</td><td>12×500ms，最长 6 秒（原厂同步阻塞）</td></tr>
+<tr><td>结果解析</td><td><code>ButtonSelecter_Shell.cs:526-552</code>：按 <code></code> 取首行，须含 <code>Compile complete --</code>、以 <code>Warnings</code> 结尾、含 <code>Errors</code>；取最后一个 <code>-</code> 与 <code>Errors</code> 之间的数字，0 为成功</td><td>C# 版要求 <code>Warnings</code> 结尾</td></tr>
+<tr><td>Python 触发</td><td><code>ButtonSelecter_PyShell.cs:261</code>：写 <code>ShellContent</code> 本身（无 <code>SetShellContent</code>）</td><td>Python 由正文参数自身触发编译</td></tr>
+<tr><td>Python 轮询</td><td><code>ButtonSelecter_PyShell.cs:386-428</code>：3×100ms，读字符串参数 <code>CompileResult</code></td><td>轮询次数/间隔与 C# 不同</td></tr>
+<tr><td>Python 结果解析</td><td><code>ButtonSelecter_PyShell.cs:358-384</code>：首行含 <code>Compile complete --</code> 与 <code>Errors</code>，<b>不要求</b> <code>Warnings</code> 结尾</td><td>与 C# 的差异必须保留</td></tr>
+<tr><td>结果格式</td><td><code>UserGlobalScriptSupport.cs:297-329</code>：<code>{时间} : Compile complete -- {错误数} Errors, {警告数} Warnings 
+</code>，明细 <code>Line:{行} -- Error:{文本}</code> / <code>Line:{行} -- Warnings:{文本}</code></td><td>本侧 Roslyn 输出改为同一格式</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>C# 模块编译</td><td><code>tools/SunEyeVision.Tool.ShellModule/ShellModuleModule.cs</code></td><td>覆写 <code>OnBinaryParamChanged("SetShellContent")</code>：落 <code>ShellContent</code> 后编译并写 <code>CompileResult</code>；异常转结果文本，不阻断参数写入</td></tr>
+<tr><td>编译结果格式</td><td><code>ShellScriptHost.Compile</code></td><td>首行按原厂格式（含错误/警告数），明细 <code>Line:N -- Error/Warnings:…</code>；缓存命中返回 <code>0 Errors, 0 Warnings</code>；未解析引用仍写进明细</td></tr>
+<tr><td>参数页预编译</td><td><code>ShellScriptVarItem.CompileShellCode</code> + 轮询/解析虚属性</td><td>C#：写 <code>SetShellContent</code> + 12×500ms + 要求 <code>Warnings</code> 结尾；Python：<code>ShellContent</code> + 3×100ms + 不要求；<code>IsCompileResultOK</code> 按原厂取首行数字</td></tr>
+<tr><td>正文参数键</td><td><code>SetParamUnit</code></td><td>C# 写 <code>SetShellContent</code>（模块落库），Python 写 <code>ShellContent</code>，与原厂控件一致</td></tr>
+<tr><td>Python 语法检查</td><td><code>PythonScriptHost.TryCompile</code> + <code>PyShellModuleModule.OnBinaryParamChanged</code></td><td>用 <code>builtins.compile</code> 只做语法检查，结果写 <code>CompileResult</code></td></tr>
+<tr><td>测试</td><td><code>ShellScriptHostTests</code>（+2）、<code>PythonScriptHostTests</code>（+2）；既有 9 处诊断断言改按新格式</td><td>覆盖成功/失败首行、Python 语法错误行号</td></tr>
+</table>
+<p><b>验证</b>：<code>ShellModule.Tests</code> 61/61、<code>PyShellModule.Tests</code> 76/76；<code>XmlParser</code>、两个脚本工具单工程 0 错误 0 警告；全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（39 个既有警告）。</p>
+<p><b>未验证</b>：参数页点「预编译」的实机跨进程往返（客户端写参数 → 服务端模块编译 → 客户端轮询回显）需在 Release 程序人工确认；Python 运行时未部署时结果为运行时不可用文本；C# 预编译沿用原厂同步轮询（最长 6 秒阻塞 UI 线程），未改成异步。</p>
 </body>
 </html>

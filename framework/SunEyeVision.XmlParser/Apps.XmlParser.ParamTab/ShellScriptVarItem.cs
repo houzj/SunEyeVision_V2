@@ -530,7 +530,10 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		SyncPorts(module, OutputVars, module.Outputs, _createdOutputPorts, isInput: false);
 		WriteBinaryParam(module, InputParamKey, Serialize(module.Inputs, InputVars));
 		WriteBinaryParam(module, OutputParamKey, Serialize(module.Outputs, OutputVars));
-		((IUserBytesData)module.Params)[ScriptContentKey] = Encoding.UTF8.GetBytes(ShellContentA ?? string.Empty);
+		// 原厂 C# 控件写 SetShellContent（模块据此落 ShellContent 并编译，ButtonSelecter_Shell.cs:429）；
+		// Python 控件写 ShellContent（正文参数自身触发编译，ButtonSelecter_PyShell.cs:261）。
+		string contentKey = CompileTriggerKey ?? ScriptContentKey;
+		((IUserBytesData)module.Params)[contentKey] = Encoding.UTF8.GetBytes(ShellContentA ?? string.Empty);
 		module.Params[ScriptRefrenceKey] = BuildRefrenceParam();
 		UpdateDisplayIndex();
 		return 0;
@@ -978,9 +981,87 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 			return;
 		}
 		SetParamUnit();
-		CompileResultA = ScriptLanguageName + "脚本已保存。编译在模块执行时进行，"
-			+ "编译错误与 PrintMsg 输出会回写到本面板（参数页不单独编译）。";
+		SevModule module = GetSevModule();
+		if (module == null)
+		{
+			CompileResultA = ScriptLanguageName + "脚本保存失败：当前节点没有对应模块。";
+			return;
+		}
+		// 原厂 C# 控件只写二进制参数 SetShellContent（ButtonSelecter_Shell.cs:429），由模块编译；
+		// Python 控件写 ShellContent（ButtonSelecter_PyShell.cs:261），模块在该参数变更时编译。
+		if (CompileTriggerKey != null)
+		{
+			WriteBinaryParam(module, CompileTriggerKey, ShellContentA ?? string.Empty);
+		}
+		string result = WaitCompileResult(module);
+		CompileResultA = result ?? (ScriptLanguageName + "脚本预编译超时：模块未在等待时间内回写 CompileResult。");
 	}
+
+	/// <summary>预编译结果首行判定（原厂 <c>ButtonSelecter_Shell.IsCompileResultOK</c> /
+	/// <c>ButtonSelecter_PyShell.IsCompileResultOK</c>）：取首行，Errors 前的数字为 0 视为成功。</summary>
+	protected bool IsCompileResultOK(string ret)
+	{
+		if (string.IsNullOrWhiteSpace(ret))
+		{
+			return false;
+		}
+		try
+		{
+			string firstLine = ret.Split('\r')[0].TrimEnd();
+			if (!firstLine.Contains("Compile complete --") || !firstLine.Contains("Errors"))
+			{
+				return false;
+			}
+			if (CompileRequiresWarningsSuffix && !firstLine.EndsWith("Warnings"))
+			{
+				return false;
+			}
+			int dash = firstLine.LastIndexOf("-", StringComparison.Ordinal);
+			int errorsIndex = firstLine.IndexOf("Errors", StringComparison.Ordinal);
+			if (dash < 0 || errorsIndex <= dash)
+			{
+				return false;
+			}
+			string value = firstLine.Substring(dash + 1, errorsIndex - dash - 1);
+			return Convert.ToInt32(value.Trim(), CultureInfo.InvariantCulture) == 0;
+		}
+		catch (Exception)
+		{
+			return false;
+		}
+	}
+
+	/// <summary>轮询模块回写的 CompileResult（原厂 C# 12×500ms、Python 3×100ms）。</summary>
+	private string WaitCompileResult(SevModule module)
+	{
+		for (int i = 0; i < CompilePollCount; i++)
+		{
+			System.Threading.Thread.Sleep(CompilePollIntervalMilliseconds);
+			byte[] data = ReadBinaryParam(module, CompileResultKey);
+			if (data == null || data.Length == 0)
+			{
+				continue;
+			}
+			string text = Encoding.UTF8.GetString(data);
+			if (text.Length > 3)
+			{
+				return text;
+			}
+		}
+		return null;
+	}
+
+	/// <summary>预编译触发参数键：C# 为 <c>SetShellContent</c>（模块编译并落 ShellContent）；Python 为空（正文参数自身触发）。</summary>
+	protected virtual string CompileTriggerKey => "SetShellContent";
+
+	/// <summary>预编译轮询次数（原厂 C# 12、Python 3）。</summary>
+	protected virtual int CompilePollCount => 12;
+
+	/// <summary>预编译轮询间隔毫秒（原厂 C# 500、Python 100）。</summary>
+	protected virtual int CompilePollIntervalMilliseconds => 500;
+
+	/// <summary>首行是否必须以 <c>Warnings</c> 结尾（C# 版要求，Python 版不要求）。</summary>
+	protected virtual bool CompileRequiresWarningsSuffix => true;
 
 	/// <summary>执行一次入口（原厂 SelfExcuteModule）：参数页不单独执行，交由流程执行链。</summary>
 	public void SelfExcuteModule()

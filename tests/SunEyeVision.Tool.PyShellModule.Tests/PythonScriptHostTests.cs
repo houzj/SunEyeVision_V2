@@ -18,6 +18,35 @@ public class PythonScriptHostTests
 	private const string PythonDllVariable = "SUNEYEVISION_PYTHON_DLL";
 
 	[Fact]
+	public void TryCompile_ValidScript_ReportsZeroErrors()
+	{
+		if (!TryPreparePython())
+		{
+			return;
+		}
+
+		bool ok = PythonScriptHost.TryCompile("def Process(data):\n    return 0\n", out string diagnostics);
+
+		Assert.True(ok, diagnostics);
+		Assert.Contains("Compile complete -- 0 Errors", diagnostics);
+	}
+
+	[Fact]
+	public void TryCompile_SyntaxError_ReportsOneError()
+	{
+		if (!TryPreparePython())
+		{
+			return;
+		}
+
+		bool ok = PythonScriptHost.TryCompile("def Process(data)\n    return 0\n", out string diagnostics);
+
+		Assert.False(ok);
+		Assert.Contains("Compile complete -- 1 Errors", diagnostics);
+		Assert.Contains("line 1", diagnostics);
+	}
+
+	[Fact]
 	public void Execute_WritesScalarOutput_FromInputVariable()
 	{
 		if (!TryPreparePython())

@@ -142,6 +142,56 @@ internal static class PythonScriptHost
 		}
 	}
 
+	/// <summary>
+	/// 参数页预编译（原厂 Python 控件「预编译」按钮：写 <c>ShellContent</c> 后轮询 <c>CompileResult</c> 3×100ms，
+	/// <c>PyShellModuleControl/Apps.XmlParser.ParamTab/ButtonSelecter_PyShell.cs:386-428</c>）。
+	/// 只做语法检查（<c>builtins.compile</c>），不执行脚本；结果首行按原厂格式
+	/// <c>时间 : Compile complete -- N Errors, M Warnings</c>。
+	/// </summary>
+	internal static bool TryCompile(string script, out string diagnostics)
+	{
+		EnsureInitialized();
+		if (_initError != null)
+		{
+			diagnostics = BuildCompileResult(1, _initError);
+			return false;
+		}
+		using (Py.GIL())
+		{
+			try
+			{
+				using PyObject builtins = Py.Import("builtins");
+				using PyObject compile = builtins.GetAttr("compile");
+				using PyObject source = (script ?? string.Empty).ToPython();
+				using PyObject filename = "<shell>".ToPython();
+				using PyObject mode = "exec".ToPython();
+				using PyObject result = compile.Invoke(source, filename, mode);
+				diagnostics = BuildCompileResult(0, null);
+				return true;
+			}
+			catch (PythonException ex)
+			{
+				diagnostics = BuildCompileResult(1, ex.Message);
+				return false;
+			}
+			catch (Exception ex)
+			{
+				diagnostics = BuildCompileResult(1, ex.Message);
+				return false;
+			}
+		}
+	}
+
+	/// <summary>原厂编译结果首行（<c>UserGlobalScriptSupport.decompiled.cs:326</c>），明细追加在下一行。</summary>
+	private static string BuildCompileResult(int errors, string detail)
+	{
+		string header = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss:fff", System.Globalization.CultureInfo.InvariantCulture)
+			+ " : Compile complete -- "
+			+ errors.ToString(System.Globalization.CultureInfo.InvariantCulture)
+			+ " Errors, 0 Warnings ";
+		return string.IsNullOrWhiteSpace(detail) ? header : header + Environment.NewLine + detail;
+	}
+
 	/// <summary>把脚本资产目录加入 sys.path（只加一次），并关闭 pyc 落盘。</summary>
 	private static void EnsureSearchPath(string moduleDirectory)
 	{

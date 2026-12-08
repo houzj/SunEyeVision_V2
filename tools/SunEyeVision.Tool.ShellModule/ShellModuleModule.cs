@@ -271,6 +271,47 @@ public class ShellModuleModule : SevModule
 		return TryGetBinaryParam(key, out byte[] value) ? value : null;
 	}
 
+	/// <summary>
+	/// 参数页「预编译」命令（原厂 <c>ButtonSelecter_Shell.ParamSetCommandExecute</c>：
+	/// 控件只写二进制参数 <c>SetShellContent</c>，<c>ButtonSelecter_Shell.cs:429</c>）。
+	/// 模块侧负责把正文落到 <c>ShellContent</c> 并编译，结果写 <c>CompileResult</c>
+	/// （参数页随后轮询 <c>CompileResult</c>，12×500ms）。
+	/// </summary>
+	protected override void OnBinaryParamChanged(string key)
+	{
+		base.OnBinaryParamChanged(key);
+		if (!string.Equals(key, "SetShellContent", StringComparison.Ordinal))
+		{
+			return;
+		}
+		byte[] content = ReadBinaryParamOrNull("SetShellContent");
+		if (content != null)
+		{
+			SetBinaryParamValue(ShellScriptIoTable.ScriptContentKey, content);
+		}
+		CompileForParameterPage();
+	}
+
+	/// <summary>按参数表当前内容编译一次并回写结果（异常转成结果文本，不抛给参数写入链）。</summary>
+	private void CompileForParameterPage()
+	{
+		try
+		{
+			List<ShellScriptIoRow> inputs = ShellScriptIoTable.Parse(ReadBinaryParamOrNull(ShellScriptIoTable.InputParamKey));
+			List<ShellScriptIoRow> outputs = ShellScriptIoTable.Parse(ReadBinaryParamOrNull(ShellScriptIoTable.OutputParamKey));
+			outputs.RemoveAll(row => ShellScriptIoTable.IsReservedOutput(row.Name));
+			string script = ShellScriptIoTable.DecodeText(ReadBinaryParamOrNull(ShellScriptIoTable.ScriptContentKey));
+			List<string> referenceNames = ShellScriptIoTable.ParseReferenceNames(
+				ReadBinaryParamOrNull(ShellScriptIoTable.ScriptRefrenceKey));
+			ShellScriptHost.Compile(script, inputs, outputs, referenceNames, out string diagnostics);
+			WriteCompileResult(diagnostics);
+		}
+		catch (Exception ex)
+		{
+			WriteCompileResult(ex.Message);
+		}
+	}
+
 	/// <summary>回写预编译结果参数（原厂模块侧写 CompileResult，参数页重开时读到）。</summary>
 	private void WriteCompileResult(string text)
 	{

@@ -277,6 +277,30 @@ public class PyShellModuleModule : SevModule
 		SetBinaryParamValue(ShellScriptIoTable.CompileResultKey, Encoding.UTF8.GetBytes(message ?? string.Empty));
 	}
 
+	/// <summary>
+	/// 参数页「预编译」命令：原厂 Python 控件写正文参数 <c>ShellContent</c>（不另发命令键），
+	/// 模块在该参数变更时做语法检查并回写 <c>CompileResult</c>
+	/// （<c>PyShellModuleControl/Apps.XmlParser.ParamTab/ButtonSelecter_PyShell.cs:261/386-428</c>）。
+	/// </summary>
+	protected override void OnBinaryParamChanged(string key)
+	{
+		base.OnBinaryParamChanged(key);
+		if (!string.Equals(key, ShellScriptIoTable.ScriptContentKey, StringComparison.Ordinal))
+		{
+			return;
+		}
+		try
+		{
+			string script = ShellScriptIoTable.DecodeText(ReadBinaryParamOrNull(ShellScriptIoTable.ScriptContentKey));
+			PythonScriptHost.TryCompile(script, out string diagnostics);
+			WriteCompileResult(diagnostics);
+		}
+		catch (Exception ex)
+		{
+			WriteCompileResult(ex.Message);
+		}
+	}
+
 	/// <summary>读二进制参数；未写过时返回 null（等价原厂参数缺省，不当作读取失败）。</summary>
 	private byte[] ReadBinaryParamOrNull(string key)
 	{

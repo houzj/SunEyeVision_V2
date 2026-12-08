@@ -58,17 +58,15 @@ internal static class ShellScriptHost
 		string key = BuildCacheKey(code, extraReferences);
 		if (Cache.TryGetValue(key, out Type cached))
 		{
+			// 原厂预编译结果首行固定为「时间 : Compile complete -- N Errors, M Warnings」
+			//（UserGlobalScriptSupport.decompiled.cs:326），参数页 IsCompileResultOK 按该行判定。
+			diagnostics = BuildCompileComplete(0, 0);
 			return cached;
 		}
 
 		SyntaxTree tree = CSharpSyntaxTree.ParseText(code, new CSharpParseOptions(LanguageVersion.Latest));
 		List<string> unresolved = new List<string>();
 		IReadOnlyList<MetadataReference> references = ResolveReferences(extraReferences, unresolved);
-		if (unresolved.Count > 0)
-		{
-			diagnostics = string.Join(Environment.NewLine, unresolved
-				.Select(name => "引用程序集未找到：" + name));
-		}
 		CSharpCompilation compilation = CSharpCompilation.Create(
 			"SunEyeVision.Script." + Math.Abs(key.GetHashCode()).ToString("X8", CultureInfo.InvariantCulture),
 			new[] { tree },
@@ -77,20 +75,50 @@ internal static class ShellScriptHost
 
 		using MemoryStream stream = new MemoryStream();
 		Microsoft.CodeAnalysis.Emit.EmitResult result = compilation.Emit(stream);
+		List<string> warningLines = result.Diagnostics
+			.Where(d => d.Severity == DiagnosticSeverity.Warning)
+			.Select(d => $"Line:{d.Location.GetLineSpan().StartLinePosition.Line + 1} -- Warnings:{d.GetMessage(CultureInfo.InvariantCulture)}")
+			.ToList();
 		if (!result.Success)
 		{
-			string errors = string.Join(Environment.NewLine, result.Diagnostics
+			List<string> errorLines = result.Diagnostics
 				.Where(d => d.Severity == DiagnosticSeverity.Error)
-				.Select(d => $"Line:{d.Location.GetLineSpan().StartLinePosition.Line + 1} -- Error:{d.GetMessage(CultureInfo.InvariantCulture)}"));
-			diagnostics = diagnostics.Length == 0 ? errors : diagnostics + Environment.NewLine + errors;
+				.Select(d => $"Line:{d.Location.GetLineSpan().StartLinePosition.Line + 1} -- Error:{d.GetMessage(CultureInfo.InvariantCulture)}")
+				.ToList();
+			List<string> detail = new List<string>();
+			detail.AddRange(unresolved.Select(name => "引用程序集未找到：" + name));
+			detail.AddRange(errorLines);
+			diagnostics = BuildCompileComplete(errorLines.Count, warningLines.Count)
+				+ Environment.NewLine + string.Join(Environment.NewLine, detail);
 			throw new InvalidOperationException("脚本预编译失败：" + Environment.NewLine + diagnostics);
 		}
 
+		diagnostics = BuildCompileComplete(0, warningLines.Count);
+		List<string> successDetail = new List<string>();
+		successDetail.AddRange(unresolved.Select(name => "引用程序集未找到：" + name));
+		successDetail.AddRange(warningLines);
+		if (successDetail.Count > 0)
+		{
+			diagnostics += Environment.NewLine + string.Join(Environment.NewLine, successDetail);
+		}
 		stream.Position = 0;
 		Assembly assembly = Assembly.Load(stream.ToArray());
 		Type type = assembly.GetType("UserScript", throwOnError: true);
 		Cache[key] = type;
 		return type;
+	}
+
+	/// <summary>
+	/// 预编译结果首行（原厂 <c>UserGlobalScriptSupport.GetErrorInfo</c>，
+	/// <c>VM.GlobalScript.Support/UserGlobalScriptSupport.decompiled.cs:326</c>）：
+	/// <c>{时间} : Compile complete -- {错误数} Errors, {警告数} Warnings</c>。
+	/// </summary>
+	private static string BuildCompileComplete(int errors, int warnings)
+	{
+		return DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss:fff", CultureInfo.InvariantCulture)
+			+ " : Compile complete -- "
+			+ errors.ToString(CultureInfo.InvariantCulture) + " Errors, "
+			+ warnings.ToString(CultureInfo.InvariantCulture) + " Warnings ";
 	}
 
 	internal static void Execute(Type scriptType, ShellScriptVariableBridge bridge, SunEyeVision.Tool.ShellModule.Scripting.ShellScriptRuntimeServices services = null)

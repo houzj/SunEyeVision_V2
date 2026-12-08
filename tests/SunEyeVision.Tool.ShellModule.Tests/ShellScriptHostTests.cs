@@ -25,7 +25,7 @@ public class ShellScriptHostTests
 		const string Script = "public partial class UserScript { public bool Process() { out0 = in0 + 1; return true; } }";
 
 		Type type = ShellScriptHost.Compile(Script, inputs, outputs, out string diagnostics);
-		Assert.True(string.IsNullOrEmpty(diagnostics));
+		Assert.Contains("Compile complete -- 0 Errors", diagnostics);
 
 		Dictionary<string, object> written = new Dictionary<string, object>(StringComparer.Ordinal);
 		ShellScriptVariableBridge bridge = new ShellScriptVariableBridge(
@@ -43,6 +43,28 @@ public class ShellScriptHostTests
 		InvalidOperationException ex = Assert.Throws<InvalidOperationException>(
 			() => ShellScriptHost.Compile("this is not c#", new List<ShellScriptIoRow>(), new List<ShellScriptIoRow>(), out _));
 		Assert.Contains("Line:", ex.Message);
+	}
+
+	[Fact]
+	public void Compile_Success_DiagnosticsUseOriginalHeader()
+	{
+		// 原厂首行：{时间} : Compile complete -- N Errors, M Warnings
+		//（UserGlobalScriptSupport.decompiled.cs:326），参数页 IsCompileResultOK 按该行判定。
+		const string Script = "public partial class UserScript { public bool Process() { return true; } }";
+		ShellScriptHost.Compile(Script, new List<ShellScriptIoRow>(), new List<ShellScriptIoRow>(), out string diagnostics);
+
+		Assert.Contains("Compile complete -- 0 Errors", diagnostics);
+		Assert.Contains("Warnings", diagnostics.Split('\r')[0]);
+	}
+
+	[Fact]
+	public void Compile_Failure_DiagnosticsCountErrors()
+	{
+		InvalidOperationException ex = Assert.Throws<InvalidOperationException>(
+			() => ShellScriptHost.Compile("this is not c#", new List<ShellScriptIoRow>(), new List<ShellScriptIoRow>(), out _));
+
+		Assert.Contains("Compile complete --", ex.Message);
+		Assert.DoesNotContain("Compile complete -- 0 Errors", ex.Message);
 	}
 
 	[Fact]
@@ -96,7 +118,7 @@ public partial class UserScript : ScriptMethods, IProcessMethods
 }";
 
 		Type type = ShellScriptHost.Compile(Script, inputs, outputs, out string diagnostics);
-		Assert.True(string.IsNullOrEmpty(diagnostics));
+		Assert.Contains("Compile complete -- 0 Errors", diagnostics);
 
 		Dictionary<string, object> written = new Dictionary<string, object>(StringComparer.Ordinal);
 		ShellScriptVariableBridge bridge = new ShellScriptVariableBridge(
@@ -192,7 +214,7 @@ public partial class UserScript:ScriptMethods,IProcessMethods
 
 		Type type = ShellScriptHost.Compile(Script, new List<ShellScriptIoRow>(), new List<ShellScriptIoRow>(), out string diagnostics);
 
-		Assert.True(string.IsNullOrEmpty(diagnostics));
+		Assert.Contains("Compile complete -- 0 Errors", diagnostics);
 		Assert.NotNull(type.GetMethod("Process"));
 		Assert.NotNull(type.GetMethod("Init"));
 	}
@@ -219,7 +241,7 @@ public partial class UserScript:ScriptMethods,IProcessMethods
 
 		Type type = ShellScriptHost.Compile(script, inputs, outputs, out string diagnostics);
 
-		Assert.True(string.IsNullOrEmpty(diagnostics), diagnostics);
+		Assert.Contains("Compile complete -- 0 Errors", diagnostics);
 		Assert.NotNull(type);
 	}
 
@@ -314,7 +336,7 @@ public partial class UserScript : ScriptMethods, IProcessMethods
 
 		List<ShellScriptIoRow> outputs = new List<ShellScriptIoRow> { Row("out0", "int"), Row("out1", "string") };
 		Type type = ShellScriptHost.Compile(Script, new List<ShellScriptIoRow>(), outputs, out string diagnostics);
-		Assert.True(string.IsNullOrEmpty(diagnostics), diagnostics);
+		Assert.Contains("Compile complete -- 0 Errors", diagnostics);
 
 		uint capturedId = 0;
 		string capturedName = null;
@@ -431,7 +453,7 @@ public partial class UserScript : ScriptMethods, IProcessMethods
 		{
 			List<ShellScriptIoRow> outputs = new List<ShellScriptIoRow> { Row("v0", valueType) };
 			Type type = ShellScriptHost.Compile(Script, new List<ShellScriptIoRow>(), outputs, out string diagnostics);
-			Assert.True(string.IsNullOrEmpty(diagnostics), $"{valueType}: {diagnostics}");
+			Assert.Contains("Compile complete -- 0 Errors", diagnostics);
 			Assert.NotNull(type);
 		}
 	}
@@ -472,7 +494,7 @@ public partial class UserScript : ScriptMethods, IProcessMethods
 			out string diagnostics);
 
 		Assert.NotNull(type);
-		Assert.True(string.IsNullOrEmpty(diagnostics), diagnostics);
+		Assert.Contains("Compile complete -- 0 Errors", diagnostics);
 	}
 
 	/// <summary>
@@ -501,7 +523,7 @@ public partial class UserScript : ScriptMethods, IProcessMethods
 			out string diagnostics);
 
 		Assert.NotNull(type);
-		Assert.True(string.IsNullOrEmpty(diagnostics), diagnostics);
+		Assert.Contains("Compile complete -- 0 Errors", diagnostics);
 	}
 
 	[Fact]
@@ -527,7 +549,7 @@ public partial class UserScript
 }";
 
 		Type type = ShellScriptHost.Compile(Script, inputs, outputs, out string diagnostics);
-		Assert.True(string.IsNullOrEmpty(diagnostics), diagnostics);
+		Assert.Contains("Compile complete -- 0 Errors", diagnostics);
 
 		Dictionary<string, object> written = new Dictionary<string, object>(StringComparer.Ordinal);
 		ShellScriptVariableBridge bridge = new ShellScriptVariableBridge(

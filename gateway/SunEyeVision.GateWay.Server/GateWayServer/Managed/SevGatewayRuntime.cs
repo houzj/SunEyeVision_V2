@@ -166,7 +166,7 @@ internal sealed class SevGatewayRuntime
 				Id = _nextModuleId++,
 				Name = name,
 				DisplayName = displayName,
-				DeviceType = GatewaySdkDefine.MODULE_DEVICE_TYPE.DEVICE_TYPE_INVALID,
+				DeviceType = ResolveDeviceType(name),
 				Guid = Guid.NewGuid().ToString("D")
 			};
 			_modules[entry.Id] = entry;
@@ -1117,7 +1117,73 @@ internal sealed class SevGatewayRuntime
 	/// <summary>仅这三个模块的传输已托管实现（其余设备驱动的协议层属 #31）。</summary>
 	private static bool IsTransportModule(string name)
 	{
-		return name == "TcpClientModule" || name == "TcpServerModule" || name == "UdpModule" || name == "SerialModule";
+		return name == "TcpClientModule" || name == "TcpServerModule" || name == "UdpModule" || name == "SerialModule"
+			|| ProtocolDeviceNames.Contains(name);
+	}
+
+	/// <summary>
+	/// 协议设备（PLC/Modbus/灯控等）：通信方式由设备参数 <c>Communicationmode</c> 决定，
+	/// 不再用固定模块名对应一种传输。原始设备清单见 <c>GateWay/Module/DeviceItemInfo.xml</c>（33 项）。
+	/// 当前只接入 Modbus；其余协议设备在对应批次加入，未加入前保持透传并记日志，不伪造协议应答。
+	/// </summary>
+	private static readonly HashSet<string> ProtocolDeviceNames = new HashSet<string>(StringComparer.Ordinal)
+	{
+		"ModbusModule"
+	};
+
+	/// <summary>
+	/// 模块名到设备类型的映射。原厂映射表在原生实现里（配置文件中不存在该字段，
+	/// <c>GateWay/Module/DeviceItemInfo.xml</c> 只有设备名），这里按 <c>MODULE_DEVICE_TYPE</c> 与模块名的一一对应关系落地；
+	/// 未登记的名字保持 <c>DEVICE_TYPE_INVALID</c>，由传输层按裸通道处理并记日志，不猜协议。
+	/// </summary>
+	private static GatewaySdkDefine.MODULE_DEVICE_TYPE ResolveDeviceType(string name)
+	{
+		switch (name)
+		{
+		case "TcpClientModule":
+			return GatewaySdkDefine.MODULE_DEVICE_TYPE.DEVICE_TYPE_TCP_CLIEND;
+		case "TcpServerModule":
+			return GatewaySdkDefine.MODULE_DEVICE_TYPE.DEVICE_TYPE_TCP_SERVER;
+		case "UdpModule":
+			return GatewaySdkDefine.MODULE_DEVICE_TYPE.DEVICE_TYPE_UDP;
+		case "SerialModule":
+			return GatewaySdkDefine.MODULE_DEVICE_TYPE.DEVICE_TYPE_SERIAL;
+		case "ModbusModule":
+			return GatewaySdkDefine.MODULE_DEVICE_TYPE.DEVICE_TYPE_MODBUS;
+		default:
+			return GatewaySdkDefine.MODULE_DEVICE_TYPE.DEVICE_TYPE_INVALID;
+		}
+	}
+
+	/// <summary>
+	/// 协议设备的传输：按设备参数 <c>Communicationmode</c>（1=TCPCLIENT、2=TCPSERVER、3=UDP、4=SERIAL，
+	/// 依 <c>ModbusModuleParam.xml</c> 的说明「从1开始顺序传递」）选择承载，与裸通道模块共用同一批传输实现。
+	/// </summary>
+	private static SevGatewayTransport CreateProtocolDeviceTransport(SevGatewayModuleEntry entry, string operation)
+	{
+		int mode = RequireIntParam(entry, "Communicationmode", operation, 1);
+		switch (mode)
+		{
+		case 1:
+			return new SevTcpClientTransport(
+				RequireParam(entry, "TargetIP", operation),
+				RequireIntParam(entry, "TargetPort", operation),
+				RequireIntParam(entry, "OverTime", operation, 3000));
+		case 2:
+			return new SevTcpServerTransport(
+				RequireParam(entry, "HostIP", operation),
+				RequireIntParam(entry, "HostPort", operation));
+		case 3:
+			return new SevUdpTransport(
+				RequireParam(entry, "HostIP", operation),
+				RequireIntParam(entry, "HostPort", operation),
+				RequireParam(entry, "TargetIP", operation),
+				RequireIntParam(entry, "TargetPort", operation));
+		case 4:
+			return CreateSerialTransport(entry, operation);
+		default:
+			throw new NotSupportedException($"{operation}：模块 {entry.Name} 的 Communicationmode={mode} 不在 1..4 内。");
+		}
 	}
 
 	/// <summary>
@@ -1260,8 +1326,10 @@ internal sealed class SevGatewayRuntime
 				RequireParam(entry, "TargetIP", operation),
 				RequireIntParam(entry, "TargetPort", operation)),
 			"SerialModule" => CreateSerialTransport(entry, operation),
-			_ => throw new NotSupportedException(
-				$"网关托管迁移未完成：模块 {entry.Name} 的传输类型。设备驱动迁移属 T31。")
+			_ => ProtocolDeviceNames.Contains(entry.Name)
+				? CreateProtocolDeviceTransport(entry, operation)
+				: throw new NotSupportedException(
+					$"网关托管迁移未完成：模块 {entry.Name} 的传输类型。设备驱动迁移属 T31。")
 		};
 		_transports[entry.Id] = created;
 		int moduleId = entry.Id;

@@ -285,6 +285,18 @@
   </ItemGroup>
   <ItemGroup>
     <!--
+    网关设备声明另需落在 <exe>\GateWay\Module\<设备>\ ：
+    CommunicationDevice.AddAddressCmdExecute 与 AddCommunicationDeviceDlg 按该路径找
+    <设备>AddressAlgorithmTab.xml / <设备>Param.xml（第二条查找分支就是 GateWay\Module），
+    找不到会静默返回，表现为「点 + 没反应」。原厂安装目录同为 Applications\GateWay\Module\。
+    -->
+    <None Include="..\..\modules\GateWay\Module\**\*" Link="GateWay\Module\%(RecursiveDir)%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <!--
     服务端配置（原厂 Applications/Server/ServerConfiguration.ini）：
     资源占用采集按原厂键 ResourceMonitorInterval 取采样间隔（默认 5 秒、最小 1）。
     原厂该文件在服务端目录；本产品程序集在输出根，故部署到输出根。

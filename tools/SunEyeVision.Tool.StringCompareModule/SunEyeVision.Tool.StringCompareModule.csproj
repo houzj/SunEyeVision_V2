@@ -19,6 +19,10 @@
     <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="SunEyeVision.Tool.StringCompareModule.Tests" />
+  </ItemGroup>
+
   <Target Name="DeployToolPackage" AfterTargets="Build">
     <MakeDir Directories="$(PackageDir)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />

@@ -1038,6 +1038,10 @@ public class CommunicationDevice : ModuleTagInfo, ITreeNode
 			{
 				string text = CommonTool.ByteToCanReadStr(dataByte.ToArray(), dataByte.Length);
 				LogHelper.objLog.Info("DeviceID:" + nNodeID + "  AddressID:" + i + "  获取读写数据成功:" + text);
+				if (TryFormatByValueType(EnumEntrysA[i], dataByte, ref text))
+				{
+					LogHelper.objLog.Info("DeviceID:" + nNodeID + "  AddressID:" + i + "  按数据类型解码:" + text);
+				}
 				if (!string.IsNullOrEmpty(text))
 				{
 					EnumEntrysA[i].UpdataAddressInfo(text, isSyn: true);
@@ -1053,8 +1057,36 @@ public class CommunicationDevice : ModuleTagInfo, ITreeNode
 		}
 	}
 
-	public void CutOffRecv()
+	/// <summary>
+	/// 按地址声明的数据类型把读回字节格式化为可读文本。
+	/// 只对声明了 <c>ValueType</c> 的地址生效（当前为 OPC UA 类设备：Bool/Int16/…/Double/String/ByteString）；
+	/// 寄存器类设备没有该参数，保持原厂的十六进制字节串显示。
+	/// 返回 true 表示已按类型解码，<paramref name="text"/> 被替换。
+	/// </summary>
+	private bool TryFormatByValueType(CommunicationAddress address, byte[] bytes, ref string text)
 	{
+		if (bytes == null || bytes.Length == 0)
+		{
+			return false;
+		}
+		string typeText = "";
+		if (GatewaySdkManager.Instance.GW_GetModuleParam(nNodeID, "ValueType", ref typeText, address.nNodeID) != 0
+			|| !int.TryParse(typeText, out int valueType))
+		{
+			return false;
+		}
+		int arrayLength = 1;
+		string lengthText = "";
+		if (GatewaySdkManager.Instance.GW_GetModuleParam(nNodeID, "ArrayLength", ref lengthText, address.nNodeID) == 0
+			&& int.TryParse(lengthText, out int parsedLength) && parsedLength > 0)
+		{
+			arrayLength = parsedLength;
+		}
+		text = SevOpcUaValueCodec.FormatForDisplay(bytes, valueType, arrayLength);
+		return true;
+	}
+
+	public void CutOffRecv()	{
 		int num = 0;
 		while (RecvLen > 8192)
 		{

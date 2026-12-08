@@ -2,36 +2,36 @@ using System;
 using System.Globalization;
 using System.Text;
 
-namespace SunEyeVision.GateWay.Server;
+namespace SunEyeVision.GateWay.CommonLib;
 
 /// <summary>
-/// OPC UA 值的字节编码。
+/// OPC UA 值的字节编解码（编码供服务端驱动、解码供界面显示）。
 /// <para>
-/// 编码口径与接收事件/结果回显的解码一致（<see cref="SevRecvEventProcessor"/> 的字节读取按大端解释）：
-/// Bool 1 字节 0/1、Int16/UInt16 2 字节大端、Int32/UInt32 4 字节大端、Float 4 字节大端、
-/// Double 8 字节大端、String 为 UTF-8 无终止符、ByteString 原样输出。
+/// 放在公共库是为了让数据面（<c>SunEyeVision.GateWay.Server</c>）与界面数据层
+/// （<c>SunEyeVision.GateWay.FrameworkData</c>）共用同一套口径，避免两处各写一份导致
+/// 「读出来的值」与「界面显示的值」不一致。
 /// </para>
 /// <para>
-/// 这不是原厂对标实现：原厂通信网关不支持 OPC UA，本模块属新增能力，
-/// 编码约定按「与现有事件解码口径一致」自行定义，见
-/// docs/01-方案设计/2026/12/08/OPCUA客户端接入方案-20261208-132234.html。
+/// 口径：Bool 1 字节 0/1、Int16/UInt16 2 字节大端、Int32/UInt32/Float 4 字节大端、
+/// Double 8 字节大端、String 为 UTF-8、ByteString 原样。
+/// 新增能力，非原厂对标：原厂通信网关不支持 OPC UA。
 /// </para>
 /// </summary>
-internal static class SevOpcUaValueCodec
+public static class SevOpcUaValueCodec
 {
 	// ValueType 枚举（与 OpcUaModuleAddressParam.xml / AlgorithmTab 一致）
-	internal const int TypeBool = 1;
-	internal const int TypeInt16 = 2;
-	internal const int TypeUInt16 = 3;
-	internal const int TypeInt32 = 4;
-	internal const int TypeUInt32 = 5;
-	internal const int TypeFloat = 6;
-	internal const int TypeDouble = 7;
-	internal const int TypeString = 8;
-	internal const int TypeByteString = 9;
+	public const int TypeBool = 1;
+	public const int TypeInt16 = 2;
+	public const int TypeUInt16 = 3;
+	public const int TypeInt32 = 4;
+	public const int TypeUInt32 = 5;
+	public const int TypeFloat = 6;
+	public const int TypeDouble = 7;
+	public const int TypeString = 8;
+	public const int TypeByteString = 9;
 
 	/// <summary>定长类型的单元素字节数；变长类型（字符串/字节串）返回 0。</summary>
-	internal static int GetElementSize(int valueType)
+	public static int GetElementSize(int valueType)
 	{
 		switch (valueType)
 		{
@@ -56,7 +56,7 @@ internal static class SevOpcUaValueCodec
 	/// <paramref name="arrayLength"/> 大于 1 时，值必须可枚举且元素数不少于该长度（定长类型）。
 	/// 类型不匹配、元素不足、数值越界都返回失败并给出原因，不做静默转换或补零。
 	/// </summary>
-	internal static bool TryEncode(object value, int valueType, int arrayLength,
+	public static bool TryEncode(object value, int valueType, int arrayLength,
 		out byte[] bytes, out string error)
 	{
 		bytes = null;
@@ -76,6 +76,107 @@ internal static class SevOpcUaValueCodec
 			return TryEncodeArray(value, valueType, arrayLength, out bytes, out error);
 		}
 		return TryEncodeSingle(value, valueType, out bytes, out error);
+	}
+
+	/// <summary>
+	/// 把驱动读回的字节按配置类型格式化为界面可读文本（数组用逗号分隔）。
+	/// 字节数不足或类型未知时返回十六进制原串并给出说明，不抛异常（显示层不应因格式问题中断）。
+	/// </summary>
+	public static string FormatForDisplay(byte[] bytes, int valueType, int arrayLength)
+	{
+		if (bytes == null || bytes.Length == 0)
+		{
+			return string.Empty;
+		}
+		int elementSize = GetElementSize(valueType);
+		if (elementSize <= 0)
+		{
+			// 字符串 / 字节串等变长类型
+			if (valueType == TypeString)
+			{
+				return Encoding.UTF8.GetString(bytes).TrimEnd('\0');
+			}
+			return ToHex(bytes);
+		}
+		int count = bytes.Length / elementSize;
+		if (count == 0)
+		{
+			return ToHex(bytes);
+		}
+		StringBuilder builder = new StringBuilder();
+		for (int i = 0; i < count; i++)
+		{
+			if (i > 0)
+			{
+				builder.Append(", ");
+			}
+			builder.Append(FormatOne(bytes, i * elementSize, valueType));
+		}
+		return builder.ToString();
+	}
+
+	private static string FormatOne(byte[] bytes, int offset, int valueType)
+	{
+		switch (valueType)
+		{
+			case TypeBool:
+				return bytes[offset] != 0 ? "True" : "False";
+
+			case TypeInt16:
+				return ((short)((bytes[offset] << 8) | bytes[offset + 1])).ToString(CultureInfo.InvariantCulture);
+
+			case TypeUInt16:
+				return ((ushort)((bytes[offset] << 8) | bytes[offset + 1])).ToString(CultureInfo.InvariantCulture);
+
+			case TypeInt32:
+				return (((bytes[offset] << 24) | (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) | bytes[offset + 3]))
+					.ToString(CultureInfo.InvariantCulture);
+
+			case TypeUInt32:
+				return ((uint)((bytes[offset] << 24) | (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) | bytes[offset + 3]))
+					.ToString(CultureInfo.InvariantCulture);
+
+			case TypeFloat:
+			{
+				byte[] bigEndian = { bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3] };
+				if (BitConverter.IsLittleEndian)
+				{
+					Array.Reverse(bigEndian);
+				}
+				return BitConverter.ToSingle(bigEndian, 0).ToString("G9", CultureInfo.InvariantCulture);
+			}
+
+			case TypeDouble:
+			{
+				long bits = 0;
+				for (int i = 0; i < 8; i++)
+				{
+					bits = (bits << 8) | bytes[offset + i];
+				}
+				return BitConverter.Int64BitsToDouble(bits).ToString("G17", CultureInfo.InvariantCulture);
+			}
+
+			default:
+				return bytes[offset].ToString("X2", CultureInfo.InvariantCulture);
+		}
+	}
+
+	public static string ToHex(byte[] bytes)
+	{
+		if (bytes == null || bytes.Length == 0)
+		{
+			return string.Empty;
+		}
+		StringBuilder builder = new StringBuilder(bytes.Length * 3);
+		for (int i = 0; i < bytes.Length; i++)
+		{
+			if (i > 0)
+			{
+				builder.Append(' ');
+			}
+			builder.Append(bytes[i].ToString("X2", CultureInfo.InvariantCulture));
+		}
+		return builder.ToString();
 	}
 
 	private static bool TryEncodeArray(object value, int valueType, int arrayLength,

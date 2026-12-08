@@ -11,6 +11,7 @@
     <ResourceDictionary Source="/SunEyeVision.Style;component/TextBlockStyle/TextBlockStyle.xaml" />
     <ResourceDictionary Source="/SunEyeVision.Style;component/TextBoxStyle/TextBoxStyle.xaml" />
     <ResourceDictionary Source="/SunEyeVision.PcUi.App;component/Styles/PcUIStyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamTemplates.Shell.xaml" />
   </ResourceDictionary.MergedDictionaries>
   <local:IsCaliperRoiConverter x:Key="caliperConverter" />
   <local:FgConverter x:Key="FgConverter" />

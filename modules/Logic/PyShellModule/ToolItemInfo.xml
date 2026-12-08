@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ToolBoxItemData>
+  <name>PyShellModule</name>
+  <priority>9</priority>
+  <displayType>SHELL</displayType>
+  <toolTip>PyShellModule_Tip</toolTip>
+  <isVisible>true</isVisible>
+  <helpUrl>GUID-E1BCE97A-3ADB-445D-8AB7-162C0DBCF6ED</helpUrl>
+</ToolBoxItemData>

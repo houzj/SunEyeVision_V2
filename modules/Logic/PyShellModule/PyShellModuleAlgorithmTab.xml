@@ -1,0 +1,71 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<AlgorithmTabRoot>
+  <ZHCustomTabWidth>900</ZHCustomTabWidth>
+  <ZHCustomTabHeight>600</ZHCustomTabHeight>
+  <ENCustomTabWidth>900</ENCustomTabWidth>
+  <ENCustomTabHeight>600</ENCustomTabHeight>
+  <CustomMaxButtonVisibility>True</CustomMaxButtonVisibility>
+  <CustomMinButtonVisibility>False</CustomMinButtonVisibility>
+  <CustomShowInTaskbar>False</CustomShowInTaskbar>
+  <TabType>1</TabType>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <TabType>1</TabType>
+      <Categorys>
+        <CategoryNoHead Name="Tab_Image Input">
+          <Items>
+            <ButtonSelecter_PyShell Name="ShellContent">
+              <Description>Shell Module</Description>
+              <DisplayName>RunParam_Shell Module</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <Textinshell>
+#py脚本模块默认脚本代码
+
+import sys
+import ShTool as stool
+
+def Process(inHandle, outHandle):
+    '''脚本process方法，在该方法内编写自定义逻辑代码'''
+    pass
+    return 0
+</Textinshell>
+            </ButtonSelecter_PyShell>
+          </Items>
+        </CategoryNoHead>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtons>
+    <BottomCommand>
+      <Description>Precompile</Description>
+      <DisplayName>Precompile</DisplayName>
+      <Visibility>Beginner</Visibility>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>CompileShellCode</OperationParams>
+      </CommandSetter>
+    </BottomCommand>
+    <BottomCommand>
+      <Description>Execute</Description>
+      <DisplayName>Execute</DisplayName>
+      <Visibility>Beginner</Visibility>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>SelfExcuteModule</OperationParams>
+      </CommandSetter>
+    </BottomCommand>
+    <BottomCommand>
+      <Description>Confirm</Description>
+      <DisplayName>Confirm</DisplayName>
+      <Visibility>Beginner</Visibility>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>SaveShellCode</OperationParams>
+      </CommandSetter>
+    </BottomCommand>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

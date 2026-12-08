@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <ZHCustomTabWidth>900</ZHCustomTabWidth>
+  <ZHCustomTabHeight>600</ZHCustomTabHeight>
+  <ENCustomTabWidth>1100</ENCustomTabWidth>
+  <ENCustomTabHeight>600</ENCustomTabHeight>
+  <CustomMaxButtonVisibility>True</CustomMaxButtonVisibility>
+  <CustomMinButtonVisibility>False</CustomMinButtonVisibility>
+  <CustomShowInTaskbar>False</CustomShowInTaskbar>
+  <TabType>1</TabType>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <TabType>1</TabType>
+      <Categorys>
+        <CategoryNoHead Name="Tab_Image Input">
+          <Items>
+            <ButtonSelecter_Shell Name="ShellContent">
+              <Description>ShellModule</Description>
+              <DisplayName>ShellModule</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Textinshell>
+using System;
+using System.Text;
+using System.Windows.Forms;
+using Script.Methods;
+class UserScript:ScriptMethods,IProcessMethods
+{
+    //the count of process
+	//执行次数计数
+    int processCount ;  
+
+    /// &lt;summary&gt;
+    /// Initialize the field's value when compiling
+	/// 预编译时变量初始化
+    /// &lt;/summary&gt;
+    public void Init()
+    {
+        //You can add other global fields here
+		//变量初始化，其余变量可在该函数中添加
+        processCount = 0;
+       
+    }
+
+    /// &lt;summary&gt;
+    /// Enter the process function when running code once
+	/// 流程执行一次进入Process函数
+    /// &lt;/summary&gt;
+    /// &lt;returns&gt;&lt;/returns&gt;
+    public bool Process()
+    {
+        //You can add your codes here, for realizing your desired function
+		//每次执行将进入该函数，此处添加所需的逻辑流程处理
+        //MessageBox.Show("Process Success");
+        
+        return true;
+    }
+}                          
+                            </Textinshell>
+            </ButtonSelecter_Shell>
+          </Items>
+        </CategoryNoHead>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtons>
+    <BottomCommand>
+      <Description>Precompile</Description>
+      <DisplayName>Precompile</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>CompileShellCode</OperationParams>
+      </CommandSetter>
+    </BottomCommand>
+    <ExecuteOnceBottomCommand>
+      <Description>Execute</Description>
+      <DisplayName>Execute</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>SelfExcuteModule</OperationParams>
+      </CommandSetter>
+    </ExecuteOnceBottomCommand>
+    <BottomCommand>
+      <Description>Confirm</Description>
+      <DisplayName>Confirm</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>SaveShellCode</OperationParams>
+      </CommandSetter>
+    </BottomCommand>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

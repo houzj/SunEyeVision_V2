@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>ShellModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:SunEyeVision.Tool.ShellModule.ShellModuleModule">
+            \addtogroup 脚本
+            @{
+            <summary>
+            @~chinese 脚本模块（手写 C# 脚本）@~english Shell Module
+            </summary>
+            <remarks>
+            原厂 Logic/ShellModule 的托管侧（ShellModuleCs）在本产品对应本类型。
+            参数通道：AddInputParam / AddOutputParam（名称:类型:叶子\r…\n）、ShellContent（脚本正文）、
+            ScriptRefrence（程序集引用清单）、CompileResult（预编译结果）。
+            端口：InputImage 组合输入、用户自定义动态输入/输出、ModuRunTime / ResultShow / ModuStatus。
+            执行依赖模块级 C# 脚本宿主（Roslyn 编译 + IProcessMethods 调用），当前平台尚未迁移，
+            ExecuteModule 抛 NotSupportedException 并说明依赖。
+            </remarks>
+        </member>
+        <member name="M:SunEyeVision.Tool.ShellModule.ShellModuleModule.ExecuteModule">
+            <summary>
+            @~chinese 模块执行入口 @~english Module execution entry
+            </summary>
+            <remarks>先校验脚本变量与端口一致性，再在脚本宿主缺失时抛 NotSupportedException。</remarks>
+        </member>
+    </members>
+</doc>

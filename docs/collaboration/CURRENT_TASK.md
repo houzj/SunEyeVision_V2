@@ -1786,7 +1786,7 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 - **G5 FTP 上传链**：同上，`SIL_IO_SetFtpInfo` 之外的上传与失败语义未取证；
 - **G6 订阅列表项模板**：原厂与本方 xaml 均无 `FrontDisplayItem` 的 `DataTemplate`，勾选行渲染来源未取证；
 - **参数页 7 个订阅类**：已迁（见上表），参数页第三分组可正常展开并与订阅参数联动；**渲染叠加仍未实现**，所以勾选结果只写入订阅参数与动态输入，不会改变保存出的图像内容；
-- **渲染图叠加**：`RenderImgEnable=True`（默认）时保存的是输入原图，未叠加显示元素；`DisplayInfo`/`SetSaveStatus` 已按原厂协议写入模块参数，等渲染通道迁移后即可消费。
+- **渲染图叠加**：`RenderImgEnable=True`（默认）时保存的是输入原图，未叠加显示元素。**不是漏迁，而是原厂把绘制交给平台**：`RenderImage`@0x18003c2d0 按 12 类图形分派后把图形送 SIL（日志串 `render from cv to sil`、`output from sil to shared`），像素由 SIL 渲染并回传共享内存，`SaveImage.dll` 内无绘制代码。本方自绘需补两块：①按 `DisplayInfo{i}` 重建运行期订阅容器（`AddDisplayInfo` 每次覆盖写单个 `Params["DisplayInfo"]`，原厂 `Init`/`Process` 维护 `this+0x710` 容器）；②把容器里的图形解析成 `IShape`（`IPoint`/`ILine`/… 均实现 `IShape`，可直接喂 `ImageSaveOpenCvHelper.SaveRoiImageSyn` 的 `shapesSource`）。两块均有本方等价能力，但需独立一批实现与验证，不在本批冒进。
 
 下一步（按依赖顺序）：实现渲染图叠加（消费已写入的 `DisplayInfo`/`SetSaveStatus`，把显示元素画到保存图上）→ 补 G2 时间格式（共享库 `SIL_UTIL_GetUniqueTimestamp` 的格式模板注册点）→ `ModulePathGenerate.txt` 只核对。
 

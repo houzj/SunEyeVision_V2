@@ -1320,6 +1320,18 @@
       </localParamTab:LeftRightControl.RightContent>
     </localParamTab:LeftRightControl>
   </DataTemplate>
+  <!--
+    基准点创建按钮（IMVSFixtureModu 参数页）。原件模板见
+    docs/07-工具逆向/decompiled/ModuleControls/IMVSFixtureModuControl/datatemplate/paramusercontroldatatemplate.xaml:6-12，
+    原样只有右侧按钮、无左侧标题。
+  -->
+  <DataTemplate x:Key="Command_FixtureModule">
+    <localParamTab:LeftRightControl Height="32">
+      <localParamTab:LeftRightControl.RightContent>
+        <ContentControl ContentTemplate="{StaticResource Command_sub}" Content="{Binding}" />
+      </localParamTab:LeftRightControl.RightContent>
+    </localParamTab:LeftRightControl>
+  </DataTemplate>
   <DataTemplate x:Key="RadioSelecter">
     <localParamTab:LeftRightControl ChildLeftWidth="{Binding LangRadioSelecterWidth}">
       <localParamTab:LeftRightControl.LeftContent>

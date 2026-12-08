@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>TimeStatisticModule</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>TimeStatisticModule</CurValue>
+        </String>
+        <Integer Name="ModuleType">
+          <CurValue>0</CurValue>
+        </Integer>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <!--<Items>
+         <Filter Name="fArrivalTimeStampLow" ValueType="float" IsForce="true" AllowAutoSubscribe="false"></Filter>
+        <Filter Name="fArrivalTimeStampHigh" ValueType="float" IsForce="true" AllowAutoSubscribe="false"></Filter>
+        <Filter Name="fLeaveTimeStampLow" ValueType="float" IsForce="true" AllowAutoSubscribe="false"></Filter>
+        <Filter Name="fLeaveTimeStampHigh" ValueType="float" IsForce="true" AllowAutoSubscribe="false"></Filter>
+      </Items>-->
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true" IsArray="false"></Filter> 
+        <!-- <Filter Name="Time" ValueType="float" IsForce="true" IsArray="false"></Filter> -->
+        <!--<Filter Name="耗时低位" StructName="TimeLow"  ValueType ="float" IsForce="true" IsShow="false" AccessMode="RW"> </Filter>
+        <Filter Name="耗时高位" StructName="TimeHigh" ValueType ="float" IsForce="true" IsShow="false" AccessMode="RW"> </Filter>-->
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ToolBoxItemData>
+  <name>TimeStatisticModule</name>
+  <priority>12</priority>
+  <displayType>TIMER</displayType>
+  <toolTip>TimeStatisticModule_Tip</toolTip>
+  <helpUrl>GUID-5C37CBE8-CEE3-48E4-9685-557733404E9E</helpUrl>
+</ToolBoxItemData>

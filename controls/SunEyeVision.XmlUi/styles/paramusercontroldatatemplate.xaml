@@ -4083,4 +4083,37 @@
       </Button>
     </StackPanel>
   </DataTemplate>
+  <!-- 计时统计（原厂 TimeStatisticModuleControl/datatemplate）：每行 = 名称 + 起始模块ID + 结束模块ID -->
+  <DataTemplate x:Key="TimeStatisticItem">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="90" />
+        <ColumnDefinition Width="80" />
+        <ColumnDefinition Width="80" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding TimeName}" />
+      <TextBox Grid.Column="1" Height="26" Margin="0,0,6,0" Text="{Binding StartModuleId, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="LostFocus">
+            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </TextBox>
+      <TextBox Grid.Column="2" Height="26" Margin="0,0,6,0" Text="{Binding EndModuleId, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="LostFocus">
+            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </TextBox>
+      <Button Grid.Column="3" Width="22" Height="22" HorizontalAlignment="Left" Content="×" Command="{Binding DeleteCommand}" />
+    </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="TimeConfig">
+    <StackPanel>
+      <ItemsControl ItemsSource="{Binding TimeStatisticItems}" ItemTemplate="{StaticResource TimeStatisticItem}" />
+      <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding AddCommond}" />
+    </StackPanel>
+  </DataTemplate>
 </ResourceDictionary>

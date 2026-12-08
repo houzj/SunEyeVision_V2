@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>TimeStatisticModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:TimeStatisticModuleCs.TimeStatisticModuleTool">
+            \addtogroup 耗时统计
+            @{
+            <summary>
+            @~chinese 耗时统计工具 @~english Time-consuming Statistics Tool
+            </summary>
+        </member>
+        <member name="M:TimeStatisticModuleCs.TimeStatisticModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:TimeStatisticModuleCs.TimeStatisticModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:TimeStatisticModuleCs.TimeStatisticModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:TimeStatisticModuleCs.TimeStatisticModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:TimeStatisticModuleCs.TimeStatisticModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="M:TimeStatisticModuleCs.TimeStatisticModuleTool.Paste(VM.Core.VmModule,System.Object)">
+            @cond
+        </member>
+        <member name="T:TimeStatisticModuleCs.TimeStatisticParam">
+            \addtogroup 耗时统计
+            @{
+            <summary>
+            @~chinese 耗时统计参数 @~english Time-consuming Statistics Param
+            </summary>
+        </member>
+        <member name="M:TimeStatisticModuleCs.TimeStatisticParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:TimeStatisticModuleCs.TimeStatisticResult">
+            \addtogroup 耗时统计
+            @{
+            <summary>
+            @~chinese 耗时统计结果 @~english Time-consuming Statistics Result
+            </summary>
+        </member>
+        <member name="M:TimeStatisticModuleCs.TimeStatisticResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="M:TimeStatisticModuleCs.TimeStatisticResult.#ctor(System.UInt32,VM.Core.VmModule)">
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:TimeStatisticModuleCs.TimeStatisticResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:TimeStatisticModuleCs.TimeStatisticResult.Time">
+            <summary>
+            @~chinese 耗时（ms）（弃用） @~english Time（ms）(Obsolete)
+            </summary>
+        </member>
+        <member name="F:TimeStatisticModuleCs.TimeStatisticResult.dynamicOutput">
+            @cond
+        </member>
+        <member name="F:TimeStatisticModuleCs.TimeStatisticResult.m_nModuleId">
+            <summary>
+            模块ID
+            </summary>
+        </member>
+        <member name="M:TimeStatisticModuleCs.TimeStatisticResult.GetOutputFloat(System.String)">
+            @endcond
+            <summary>
+            获取浮点型输出
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+    </members>
+</doc>

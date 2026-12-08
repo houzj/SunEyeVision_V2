@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <Category Name="Lang_InputCfg">
+          <Items>
+             <!--  <Selecter_TimeStatistic Name="SelecterTimeStatis1">
+              <Description>Selecter TimeStatis List</Description>
+              <DisplayName>Selecter TimeStatis List</DisplayName>
+              <AccessMode>O</AccessMode> 
+              <CustomVisible>True</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetCategoryOperation</OperationName>
+                <OperationParams>Input</OperationParams>
+              </BrigdgeSetter>
+            </Selecter_TimeStatistic> -->
+			<TimeConfig Name="TimeConfigPage">
+			</TimeConfig>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtons>
+    <BottomCommand>
+      <Description>Confirm</Description>
+      <DisplayName>Confirm</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>CloseParamsTabControl</OperationParams>
+      </CommandSetter>
+    </BottomCommand>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

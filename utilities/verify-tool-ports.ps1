@@ -57,6 +57,10 @@ function Get-DeclaredPorts([string]$xmlPath, [string]$categoryName) {
 }
 
 $rows = @()
+# 框架统一上报的状态端口，工具不需要自己发布
+# （SevExecutionEngine.ReportModuleState:379-380 → PublishFrameworkOutput("ModuStatus"/"ModuRunTime")）。
+$frameworkPorts = @('ModuStatus', 'ModuRunTime')
+
 foreach ($csproj in Get-ChildItem (Join-Path $Root 'tools') -Recurse -Filter '*.csproj') {
     $tool = $csproj.BaseName
     $text = Get-Content -LiteralPath $csproj.FullName -Raw
@@ -75,6 +79,17 @@ foreach ($csproj in Get-ChildItem (Join-Path $Root 'tools') -Recurse -Filter '*.
     $declaredOut = Get-DeclaredPorts $xmlPath.FullName 'Output'
     $declaredIn = Get-DeclaredPorts $xmlPath.FullName 'Input'
 
+    # 数据驱动的端口名：PointSet 等工具把 Point1..Point16 存在参数默认值里
+    # （AlgorithmTab/Algorithm 的 CurValue），代码按参数值取端口，字面量判定会漏。
+    $dataTokens = @{}
+    foreach ($xd in Get-ChildItem $xmlPath.DirectoryName -Filter '*.xml') {
+        if ($xd.Name -eq $xmlPath.Name) { continue }
+        if (!($xd.Name -like '*AlgorithmTab.xml') -and !($xd.Name -like '*Algorithm.xml')) { continue }
+        foreach ($m in [regex]::Matches((Get-Content -LiteralPath $xd.FullName -Raw), '[A-Za-z_][A-Za-z0-9_]*')) {
+            $dataTokens[$m.Value] = $true
+        }
+    }
+
     $code = ''
     foreach ($cs in Get-ChildItem $csproj.DirectoryName -Filter '*.cs') { $code += (Get-Content -LiteralPath $cs.FullName -Raw) }
 
@@ -88,8 +103,15 @@ foreach ($csproj in Get-ChildItem (Join-Path $Root 'tools') -Recurse -Filter '*.
         [regex]::Matches($code, '\$"([A-Za-z_][A-Za-z0-9_]{3,})\{') | ForEach-Object { $_.Groups[1].Value }
     ) | Where-Object { $_ } | Sort-Object -Unique
 
+    # 代码里出现过的字符串字面量：工具常通过辅助方法取端口（Require("FlawNum")、
+    # PublishInts("DefectSize", …)、IsConnected("FixtureInitPointX")），
+    # 只认 Outputs["…"] 会把已实现的端口误判为未引用。
+    $literals = @{}
+    foreach ($m in [regex]::Matches($code, '"([^"\\]{1,80})"')) { $literals[$m.Groups[1].Value] = $true }
+
     foreach ($p in ($declaredOut.Top.Keys | Sort-Object)) {
-        $hit = ($usedOut -contains $p) -or @($declaredOut.Top[$p] | Where-Object { $usedOut -contains $_ }).Count
+        if ($frameworkPorts -contains $p) { continue }
+        $hit = ($usedOut -contains $p) -or $literals.ContainsKey($p) -or $dataTokens.ContainsKey($p) -or @($declaredOut.Top[$p] | Where-Object { ($usedOut -contains $_) -or $literals.ContainsKey($_) -or $dataTokens.ContainsKey($_) }).Count
         if (!$hit) { $hit = @($dynPrefix | Where-Object { $p.StartsWith($_, 'Ordinal') }).Count }
         if (!$hit) { $rows += [pscustomobject]@{ Tool=$tool; Port=$p; Direction='Output'; Issue='declared-not-used'; Detail=$pkg } }
     }
@@ -97,7 +119,8 @@ foreach ($csproj in Get-ChildItem (Join-Path $Root 'tools') -Recurse -Filter '*.
         if (!$declaredOut.All.ContainsKey($p)) { $rows += [pscustomobject]@{ Tool=$tool; Port=$p; Direction='Output'; Issue='used-not-declared'; Detail=$pkg } }
     }
     foreach ($p in ($declaredIn.Top.Keys | Sort-Object)) {
-        $hit = ($usedIn -contains $p) -or @($declaredIn.Top[$p] | Where-Object { $usedIn -contains $_ }).Count
+        if ($frameworkPorts -contains $p) { continue }
+        $hit = ($usedIn -contains $p) -or $literals.ContainsKey($p) -or $dataTokens.ContainsKey($p) -or @($declaredIn.Top[$p] | Where-Object { ($usedIn -contains $_) -or $literals.ContainsKey($_) -or $dataTokens.ContainsKey($_) }).Count
         if (!$hit) { $hit = @($dynPrefix | Where-Object { $p.StartsWith($_, 'Ordinal') }).Count }
         if (!$hit) { $rows += [pscustomobject]@{ Tool=$tool; Port=$p; Direction='Input'; Issue='declared-not-used'; Detail=$pkg } }
     }

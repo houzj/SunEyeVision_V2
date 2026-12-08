@@ -77,9 +77,21 @@ def main():
                 xml = os.path.join(dp, pkg + '.xml')
                 break
         ports = parse_ports(xml) if xml else []
+        data_tokens = set()
+        if xml:
+            folder = os.path.dirname(xml)
+            base = os.path.basename(xml)
+            for xml_file in os.listdir(folder):
+                if not xml_file.endswith('.xml') or xml_file == base:
+                    continue
+                if not (xml_file.endswith('AlgorithmTab.xml') or xml_file.endswith('Algorithm.xml')):
+                    continue
+                text = io.open(os.path.join(folder, xml_file), encoding='utf-8-sig', errors='ignore').read()
+                data_tokens.update(re.findall(r'[A-Za-z_][A-Za-z0-9_]*', text))
 
         refs = {}
         dyn = {}
+        lits = {}
         publish_calls = 0
         proj_dir = os.path.dirname(csproj)
         for f in sorted(os.listdir(proj_dir)):
@@ -89,6 +101,10 @@ def main():
             for lineno, line in enumerate(io.open(path, encoding='utf-8-sig'), 1):
                 for m in re.finditer(r'(?:Outputs|Inputs)\["([^"]+)"\]', line):
                     refs.setdefault(m.group(1), '%s:%d' % (f, lineno))
+                # 工具常经辅助方法取端口（Require("FlawNum") / PublishInts("DefectSize", …)），
+                # 记录所有字符串字面量的首次出现位置，作为"端口名被实现引用"的兜底证据。
+                for m in re.finditer(r'"([^"\\]{1,80})"', line):
+                    lits.setdefault(m.group(1), '%s:%d' % (f, lineno))
                 # 动态拼接的端口名（"SendData" + i / $"Port{i}"）：记录前缀，供覆盖判定使用。
                 for m in re.finditer(r'"([A-Za-z_][A-Za-z0-9_]{3,})"\s*\+', line):
                     dyn.setdefault(m.group(1), '%s:%d' % (f, lineno))
@@ -100,7 +116,10 @@ def main():
         entries = []
         missing = []
         for port, direction, children, names in ports:
-            referenced = next((refs[n] for n in names if n in refs), None)
+            if port in ('ModuStatus', 'ModuRunTime'):
+                # 框架统一上报（SevExecutionEngine.ReportModuleState:379-380），工具不需要发布。
+                continue
+            referenced = next(((refs.get(n) or lits.get(n) or 'data:参数默认值') for n in names if n in refs or n in lits or n in data_tokens), None)
             if not referenced:
                 for prefix, where in dyn.items():
                     if port.startswith(prefix):

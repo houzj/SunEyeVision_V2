@@ -65,7 +65,73 @@ public class SendDataAddress : NotifyPropertyChangedBaseNode
 			{
 				_selectedAddress = value;
 				OnPropertyChanged("SelectedAddress");
+				// OPC UA 的发送类型由地址的 ValueType 决定，换地址后提示要跟着变。
+				OnPropertyChanged("IsOpcUaDevice");
+				OnPropertyChanged("CanSelectSendType");
+				OnPropertyChanged("OpcUaTypeHint");
 			}
+		}
+	}
+
+	/// <summary>当前地址所属设备是否为 OPC UA（决定发送类型是手选还是由地址决定）。</summary>
+	public bool IsOpcUaDevice
+	{
+		get
+		{
+			return (_selectedAddress?.Parent as CommunicationDevice)?.ModuleName == "OpcUaModule";
+		}
+	}
+
+	/// <summary>OPC UA 设备的「发送数据类型」不可手选：类型由地址参数 ValueType 决定。</summary>
+	public bool CanSelectSendType => !IsOpcUaDevice;
+
+	/// <summary>OPC UA 地址的类型提示，显示在类型下拉旁，说明实际写入类型。</summary>
+	public string OpcUaTypeHint
+	{
+		get
+		{
+			if (!IsOpcUaDevice || _selectedAddress == null)
+			{
+				return string.Empty;
+			}
+			if (!(_selectedAddress.Parent is CommunicationDevice device))
+			{
+				return string.Empty;
+			}
+			string text = "";
+			if (GatewaySdkManager.Instance.GW_GetModuleParam(device.nNodeID, "ValueType", ref text, _selectedAddress.nNodeID) != 0
+				|| !int.TryParse(text, out int valueType))
+			{
+				return "类型由地址决定";
+			}
+			return "类型由地址决定：" + DescribeOpcUaType(valueType);
+		}
+	}
+
+	private static string DescribeOpcUaType(int valueType)
+	{
+		switch (valueType)
+		{
+			case 1:
+				return "Bool（true/false/1/0）";
+			case 2:
+				return "Int16";
+			case 3:
+				return "UInt16";
+			case 4:
+				return "Int32";
+			case 5:
+				return "UInt32";
+			case 6:
+				return "Float";
+			case 7:
+				return "Double";
+			case 8:
+				return "String";
+			case 9:
+				return "ByteString（十六进制）";
+			default:
+				return "未知类型";
 		}
 	}
 
@@ -171,7 +237,13 @@ public class SendDataAddress : NotifyPropertyChangedBaseNode
 				SevMessageBox.Show("Lang_InfoTips", "Lang_OpenCommDev", MessageButtons.Normal, MessageIcons.Error);
 				return;
 			}
-			if (SelectedType == 0)
+			if (IsOpcUaDevice)
+			{
+				// OPC UA：类型由地址的 ValueType 决定，这里统一传文本，由服务端按类型解析后写节点。
+				// 走字符串通道（type=2），内容原样传递，支持 Bool/Double/数组等。
+				num = GatewaySdkManager.Instance.GW_SendData(communicationDevice.nNodeID, SendText, 2, 0, selectedAddress.nNodeID);
+			}
+			else if (SelectedType == 0)
 			{
 				if (!CheckSendText(SendType.Int))
 				{

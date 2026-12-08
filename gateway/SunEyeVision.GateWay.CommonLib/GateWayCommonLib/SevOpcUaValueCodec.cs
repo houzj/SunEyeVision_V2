@@ -61,10 +61,25 @@ public static class SevOpcUaValueCodec
 	{
 		bytes = null;
 		error = null;
-		if (arrayLength <= 0)
+		if (arrayLength == 0)
 		{
-			error = $"ArrayLength={arrayLength} 非法（需 ≥1）";
+			error = "ArrayLength=0 非法（需 ≥1，或 -1 表示数组长度未知）";
 			return false;
+		}
+		if (arrayLength < 0)
+		{
+			// 长度未知的数组（服务器未给 ArrayDimensions）：按值的实际元素数编码。
+			if (!(value is Array arrayValue))
+			{
+				error = "节点配置为数组，但返回值不是数组";
+				return false;
+			}
+			if (arrayValue.Length == 0)
+			{
+				error = "节点返回空数组";
+				return false;
+			}
+			return TryEncodeArray(value, valueType, arrayValue.Length, out bytes, out error);
 		}
 		if (value == null)
 		{

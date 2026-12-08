@@ -10899,4 +10899,5 @@
   <sys:String x:Key="RunParam_OpcAccessWrite">唯寫</sys:String>
   <sys:String x:Key="RunParam_OpcAccessReadWrite">可讀可寫</sys:String>
   <sys:String x:Key="RunParam_OpcAccessNone">無</sys:String>
+  <sys:String x:Key="RunParam_OpcTypeAuto">自動（依節點類型）</sys:String>
 </ResourceDictionary>

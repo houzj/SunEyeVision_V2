@@ -27,10 +27,16 @@
               <Visibility>Beginner</Visibility>
               <AccessMode>RW</AccessMode>
               <AlgorithmIndex>1</AlgorithmIndex>
-              <CurValue>4</CurValue>
-              <DefaultValue>4</DefaultValue>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
               <SupportChangeEnable>True</SupportChangeEnable>
               <EnumEntrys>
+                <EnumEntry Name="Auto">
+                  <Description>RunParam_OpcTypeAuto</Description>
+                  <DisplayName>RunParam_OpcTypeAuto</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
                 <EnumEntry Name="Bool">
                   <Description>Bool</Description>
                   <DisplayName>Bool</DisplayName>

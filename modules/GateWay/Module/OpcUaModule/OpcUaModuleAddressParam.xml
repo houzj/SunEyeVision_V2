@@ -12,8 +12,8 @@
 	</ParamItem>
 	<ParamItem>
 		<Name>ValueType</Name>
-		<DefaultValue>4</DefaultValue>
-		<Description>数据类型，整型从1开始：1=Bool 2=Int16 3=UInt16 4=Int32 5=UInt32 6=Float 7=Double 8=String 9=ByteString</Description>
+		<DefaultValue>0</DefaultValue>
+		<Description>数据类型：0=自动（按服务器节点 DataType 识别）；1=Bool 2=Int16 3=UInt16 4=Int32 5=UInt32 6=Float 7=Double 8=String 9=ByteString</Description>
 	</ParamItem>
 	<ParamItem>
 		<Name>ArrayLength</Name>

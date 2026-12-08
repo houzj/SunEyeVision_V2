@@ -43,10 +43,33 @@ internal sealed class SevOpcUaDeviceDriver : SevGatewayDeviceDriver
 			LogHelper.objLog.Error($"[网关 OPC UA] 地址 {addressId}（设备={entry.Name}）未配置 NodeId，无法读取。");
 			return SevGatewayRuntime.InvalidParam;
 		}
-		int valueType = GetAddressInt(entry, addressId, "ValueType", SevOpcUaValueCodec.TypeInt32);
-		int arrayLength = Math.Clamp(GetAddressInt(entry, addressId, "ArrayLength", 1), 1, 256);
+		int valueType = GetAddressInt(entry, addressId, "ValueType", 0);
+		int arrayLength = GetAddressInt(entry, addressId, "ArrayLength", 1);
 		int softElementNum = Math.Clamp(GetAddressInt(entry, addressId, "SoftElementNum", 8), 1, 2048);
 		int overTime = Math.Clamp(GetAddressInt(entry, addressId, "OverTime", 2000), 50, 60000);
+
+		// ValueType=0 表示「自动」：按服务器节点的 DataType/ValueRank 现场识别，
+		// 免得用户在地址里手选类型（选错就 BadTypeMismatch）。
+		if (valueType <= 0)
+		{
+			int detectedType;
+			int detectedLength;
+			if (session.ReadNodeInfo(nodeIdText, out detectedType, out detectedLength,
+				out _, out _, out _, out string infoError) != 0)
+			{
+				LogHelper.objLog.Error($"[网关 OPC UA] 地址 {addressId} 自动识别类型失败 节点={nodeIdText}：{infoError}");
+				return SevGatewayRuntime.InvalidParam;
+			}
+			valueType = detectedType;
+			if (detectedLength != 0)
+			{
+				arrayLength = detectedLength;
+			}
+		}
+		if (arrayLength == 0)
+		{
+			arrayLength = 1;
+		}
 
 		// 框架按 SoftElementNum 申请缓冲，运行时上限是 20×N 字节；超出自检直接报错，不静默截断。
 		int elementSize = SevOpcUaValueCodec.GetElementSize(valueType);

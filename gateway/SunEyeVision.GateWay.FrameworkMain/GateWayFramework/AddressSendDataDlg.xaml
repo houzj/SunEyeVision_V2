@@ -37,8 +37,8 @@
           </Grid.RowDefinitions>
           <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="14" Foreground="#FF666666" Margin="0,7" Text="{Lang:LangResource Lang_AddressSelection}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource self}}" />
           <ComboBox Name="cmbCommType" Grid.Column="2" FontFamily="Microsoft YaHei" FontSize="14" DisplayMemberPath="DisplayName" VerticalContentAlignment="Center" Style="{StaticResource ListViewComboBoxStyle}" ItemsSource="{Binding EnumEntrysA, Mode=OneWay}" SelectedItem="{Binding SelectedAddress, Mode=TwoWay}" />
-          <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" FontSize="14" Foreground="#4C4C4C" Text="{Lang:LangResource Lang_SendDataType}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource self}}" />
-          <ComboBox Grid.Row="2" Grid.Column="2" Margin="0" Style="{StaticResource ListViewComboBoxStyle}" FontFamily="Microsoft YaHei" FontSize="14" SelectedIndex="{Binding SelectedType, Mode=TwoWay}" IsEnabled="{Binding CanSelectSendType}" ToolTip="OPC UA 的发送类型由地址的 ValueType 决定，不能在这里改">
+          <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" FontSize="14" Foreground="#4C4C4C" Text="{Lang:LangResource Lang_SendDataType}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource self}}" Visibility="{Binding CanSelectSendType, Converter={StaticResource bool2Vis}}" />
+          <ComboBox Grid.Row="2" Grid.Column="2" Margin="0" Style="{StaticResource ListViewComboBoxStyle}" FontFamily="Microsoft YaHei" FontSize="14" SelectedIndex="{Binding SelectedType, Mode=TwoWay}" Visibility="{Binding CanSelectSendType, Converter={StaticResource bool2Vis}}" ToolTip="OPC UA 的发送类型由地址的 ValueType 决定，不能在这里改">
             <ComboBoxItem>int</ComboBoxItem>
             <ComboBoxItem>float</ComboBoxItem>
             <ComboBoxItem>string</ComboBoxItem>

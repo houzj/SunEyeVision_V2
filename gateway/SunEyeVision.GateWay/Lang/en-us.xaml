@@ -10786,4 +10786,5 @@ Steps:
   <sys:String x:Key="RunParam_OpcAccessWrite">Write only</sys:String>
   <sys:String x:Key="RunParam_OpcAccessReadWrite">Read / Write</sys:String>
   <sys:String x:Key="RunParam_OpcAccessNone">None</sys:String>
+  <sys:String x:Key="RunParam_OpcTypeAuto">Auto (from node)</sys:String>
 </ResourceDictionary>

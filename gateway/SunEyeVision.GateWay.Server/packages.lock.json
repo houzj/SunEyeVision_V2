@@ -22,6 +22,12 @@
           "OPCFoundation.NetStandard.Opc.Ua.Core": "1.5.378.176"
         }
       },
+      "pythonnet": {
+        "type": "Direct",
+        "requested": "[3.2.1, )",
+        "resolved": "3.2.1",
+        "contentHash": "pipKytLDrYD/PyA+QdfB2Q3ysziIOQAc6QFJbqBZP/CW1mZDHNoo1nIOgA4DFHJtUGUzUVp59ZzwRDWXrfJvyA=="
+      },
       "System.IO.Ports": {
         "type": "Direct",
         "requested": "[9.0.0, )",

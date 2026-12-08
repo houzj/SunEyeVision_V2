@@ -29,8 +29,9 @@ namespace SunEyeVision.GateWay.Server;
 /// <item><c>RuleDataBytes</c> vftable <c>0x18006b490</c>：槽 4/5 同为 <c>FUN_180001110</c>；
 /// 槽 6 变化 <c>FUN_18002ccd0</c>（先按槽 2 判定命中限值，再与上次长度/字节比较）。</item>
 /// </list>
-/// 未迁移项：脚本型接收事件（原厂内嵌 Python，<c>FUN_18002f260</c> 调 <c>handleMessage</c>），
-/// 遇到时显式拒绝并记录，不按推断执行。
+/// 未迁移项：脚本型事件的发送侧（<c>CSendEventNode::SetSendEventSrciptPath@0x1800324c0</c>、
+/// <c>CSendEventNode::HandleOutputByPython</c>）与事件回发（<c>FUN_18002c850</c>），遇到时显式记录，不按推断执行。
+/// 接收侧脚本（<c>HandleType=2</c>）已按 <c>FUN_18002f260</c> 口径接入 <see cref="SevRecvEventScriptHost"/>。
 /// </summary>
 internal static class SevRecvEventProcessor
 {
@@ -49,6 +50,12 @@ internal static class SevRecvEventProcessor
 		internal string ReplySeparator = ";";
 		internal bool AsciiToHex;
 		internal bool LogicOr;
+
+		/// <summary>脚本型事件（<c>HandleType=2</c>）的脚本路径，原厂参数名 <c>SrciptPath</c>。</summary>
+		internal string ScriptPath;
+
+		/// <summary>已加载的脚本模块；null 表示未配置或加载失败。</summary>
+		internal SevRecvEventScriptModule Script;
 
 		/// <summary>沿比较历史（键 <c>规则序号#参数名</c>），由运行时按事件持有；null 表示未提供。</summary>
 		internal Dictionary<string, double> EdgeHistory;
@@ -90,8 +97,9 @@ internal static class SevRecvEventProcessor
 		}
 		if (context.HandleType == 2)
 		{
-			reason = "脚本型接收事件依赖内嵌 Python 运行时（原厂 FUN_18002f260 调脚本 handleMessage），托管侧未迁移";
-			return false;
+			// 原厂 CRecvEventMgr::DoRecvDataWork 的事件类型 2 分支直接调 FUN_18002f260，
+			// 不做 CompareSize 校验（那是文本/字节规则函数内部的事）。
+			return TryProcessScript(context, data, length, out results, out reason);
 		}
 		// 原厂 FUN_18002b200/18002bda0 入口：CompareSize > 0 时数据长度必须与之相等。
 		if (context.CompareSize > 0 && context.CompareSize != length)
@@ -110,6 +118,31 @@ internal static class SevRecvEventProcessor
 		reason = $"未支持的处理方式 HandleType={context.HandleType}";
 		return false;
 	}
+
+	#region 脚本规则
+
+	/// <summary>
+	/// 原厂 <c>FUN_18002f260@0x18002f260</c>：脚本型接收事件把原始字节交给 <c>handleMessage</c>，
+	/// 返回列表按 <c>getOutputParam</c> 声明的顺序与类型写结果；脚本未加载时按原厂 <c>0xE00000FF</c> 口径拒绝。
+	/// </summary>
+	private static bool TryProcessScript(Context context, byte[] data, int length,
+		out GatewaySdkDefine.RECV_EVENT_OUTPUT_RESULT_SINGLE[] results, out string reason)
+	{
+		results = null;
+		reason = null;
+		if (context.Script == null)
+		{
+			reason = "脚本型接收事件未加载脚本（脚本路径："
+				+ (string.IsNullOrEmpty(context.ScriptPath) ? "空" : context.ScriptPath) + "）";
+			return false;
+		}
+		int lengthInData = Math.Min(length, data.Length);
+		byte[] payload = new byte[lengthInData];
+		Array.Copy(data, payload, lengthInData);
+		return context.Script.TryExecute(payload, out results, out reason);
+	}
+
+	#endregion
 
 	#region 文本规则
 

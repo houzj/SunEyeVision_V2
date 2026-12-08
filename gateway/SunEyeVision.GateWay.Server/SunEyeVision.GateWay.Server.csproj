@@ -20,6 +20,12 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../SunEyeVision.GateWay.CommonLib/SunEyeVision.GateWay.CommonLib.csproj" />
+    <!--
+    接收/发送事件脚本（原厂 GateWayFrame.dll 内嵌 CPython 3.7）。
+    pythonnet 运行时由宿主载荷提供（SunEyeVision / SunEyeVision.Server 已引用）；
+    本工程只需编译期资产，避免网关目录重复投放解释器绑定 DLL。
+    -->
+    <PackageReference Include="pythonnet" Version="3.2.1" ExcludeAssets="runtime" />
     <!-- 串口传输（原件 MvSerial.dll 的托管替代）：System.IO.Ports 提供 SerialPort。 -->
     <PackageReference Include="System.IO.Ports" Version="9.0.0" />
     <!--

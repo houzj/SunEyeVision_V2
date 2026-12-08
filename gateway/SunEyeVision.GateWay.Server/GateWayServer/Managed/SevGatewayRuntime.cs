@@ -142,6 +142,7 @@ internal sealed class SevGatewayRuntime
 			}
 			_transports.Clear();
 			_modules.Clear();
+			DisposeRecvScripts();
 			_recvEvents.Clear();
 			_sendEvents.Clear();
 			_hearts.Clear();
@@ -615,12 +616,56 @@ internal sealed class SevGatewayRuntime
 					string name = FixedString(list.stModuleParam[i].strParamName);
 					if (!string.IsNullOrEmpty(name))
 					{
-						_normalParams[eventId + "#" + name] = FixedString(list.stModuleParam[i].strParamValue);
+						string value = FixedString(list.stModuleParam[i].strParamValue);
+						_normalParams[eventId + "#" + name] = value;
+						// 原厂 CRecvEventNode::SetEventParam@0x180031910 对 "SrciptPath" 直接调
+						// SetRecvEventSrciptPath@0x18002e390：编译脚本并把 getOutputParam 写回节点规则表；
+						// 界面随后经 GW_GetRecvEventOutputRule 读到的就是脚本声明的输出参数。
+						if (string.Equals(name, GatewaySdkDefine.SrciptPath, StringComparison.Ordinal)
+							&& _recvEvents.TryGetValue((int)eventId, out SevGatewayRecvEventEntry scriptEntry))
+						{
+							ApplyRecvScript(scriptEntry, value);
+						}
 					}
 				}
 			}
 			return Ok;
 		}
+	}
+
+	/// <summary>
+	/// 加载脚本型接收事件的脚本并回填输出规则。原厂设置脚本路径不因脚本错误返回失败：
+	/// 只记日志（<c>pyModule load is error</c>），规则表保持空。此处同样只记日志并清空规则。
+	/// </summary>
+	private void ApplyRecvScript(SevGatewayRecvEventEntry entry, string scriptPath)
+	{
+		entry.ScriptPath = scriptPath;
+		entry.Script?.Dispose();
+		entry.Script = null;
+		entry.OutputRules = null;
+		string error;
+		SevRecvEventScriptModule script = SevRecvEventScriptHost.Load(scriptPath, out error);
+		if (script == null)
+		{
+			LogHelper.objLog.Error($"[网关托管] 接收事件 {entry.Id} 脚本加载失败：{error}");
+			return;
+		}
+		entry.Script = script;
+		GatewaySdkDefine.RECV_EVENT_OUTPUT_TEXT_RULE[] rules =
+			new GatewaySdkDefine.RECV_EVENT_OUTPUT_TEXT_RULE[script.Outputs.Count];
+		for (int i = 0; i < rules.Length; i++)
+		{
+			rules[i] = new GatewaySdkDefine.RECV_EVENT_OUTPUT_TEXT_RULE
+			{
+				byParamName = FixedBytes(script.Outputs[i].Name, 128),
+				eFieldType = script.Outputs[i].Type,
+				eDataSource = GatewaySdkDefine.GW_PF_eDATA_SOURCE.DATA_SOURCE_INVALID,
+				nValueLen = 0,
+				pOutputValue = new byte[512],
+				byReserve = new byte[64]
+			};
+		}
+		entry.OutputRules = rules;
 	}
 
 	internal int GetNormalParam(int eventId, IntPtr paramList)
@@ -728,12 +773,25 @@ internal sealed class SevGatewayRuntime
 	{
 		lock (_sync)
 		{
-			if (!_recvEvents.Remove((int)eventId))
+			if (!_recvEvents.TryGetValue((int)eventId, out SevGatewayRecvEventEntry entry))
 			{
 				return InvalidParam;
 			}
+			_recvEvents.Remove((int)eventId);
+			entry.Script?.Dispose();
+			entry.Script = null;
 			RemoveEventParams((int)eventId);
 			return Ok;
+		}
+	}
+
+	/// <summary>释放全部接收事件脚本（注销/装载新配置前调用，避免脚本模块跨方案残留）。</summary>
+	private void DisposeRecvScripts()
+	{
+		foreach (SevGatewayRecvEventEntry entry in _recvEvents.Values)
+		{
+			entry.Script?.Dispose();
+			entry.Script = null;
 		}
 	}
 
@@ -1383,6 +1441,9 @@ internal sealed class SevGatewayRuntime
 		context.LogicOr = GetEventIntParam(entry.Id, "Logic", 0) == 1;
 		context.Separator = GetEventStringParam(entry.Id, "AnalysisSeparator", ";");
 		context.ReplySeparator = GetEventStringParam(entry.Id, "ReplySeparator", ";");
+		// 脚本型接收事件（HandleType=2）：脚本在设置 SrciptPath 时已编译并解析输出参数。
+		context.ScriptPath = GetEventStringParam(entry.Id, GatewaySdkDefine.SrciptPath, null);
+		context.Script = entry.Script;
 		// 沿比较（上穿/下穿/变化）需要跨帧历史，随事件条目持有（原厂存在每条规则的常驻缓冲里）。
 		context.EdgeHistory = entry.EdgeHistory;
 		context.RawHistory = entry.RawHistory;
@@ -1773,6 +1834,7 @@ internal sealed class SevGatewayRuntime
 			CloseTransport(id);
 		}
 		_modules.Clear();
+		DisposeRecvScripts();
 		_recvEvents.Clear();
 		_sendEvents.Clear();
 		_hearts.Clear();
@@ -2309,6 +2371,12 @@ internal sealed class SevGatewayRecvEventEntry
 	internal Array InputBytes;
 
 	internal string InputBytesParam;
+
+	/// <summary>脚本型接收事件的脚本路径（原厂参数 <c>SrciptPath</c>）。</summary>
+	internal string ScriptPath;
+
+	/// <summary>已加载的脚本模块（原厂节点 <c>+1000</c> 模块对象与 <c>+0x3f8</c> handleMessage）。</summary>
+	internal SevRecvEventScriptModule Script;
 
 	/// <summary>
 	/// 上穿/下穿/变化的沿比较历史（键 <c>规则序号#参数名</c>）。

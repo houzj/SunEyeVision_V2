@@ -98,5 +98,19 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:.95em}
 <tr><td>区域构造</td><td>HALCON 无 gen_annulus 包装（本产品既有 PixelCount 实现同口径）</td><td>环 = 外圆 − 内圆；扇形环 = 环 ∩ 外径扇形（GenCircleSector，起始角/张角转弧度）</td></tr>
 </table>
 <p><b>实施（8/8 全部接通，2026-12-09）</b>：<br>1) <code>ImageBinarization</code>：<code>RoiSelection</code> 增加 <code>IsAnnulus/InnerRadius/OuterRadius/StartAngleDeg/AngleExtentDeg</code>，算法用 HALCON 构造扇环区域做 ReduceDomain，结果发布到 <code>ROIAnnulus</code> 与 <code>ROIAnnuluss</code> 两组叶子。<br>2) <code>ImageCombineProcess</code>：复用 Binarization 的 <code>RoiSelection</code>（链接编译同一源文件），像素级 <code>BuildMask</code> 增加扇环谓词，结果发布到 <code>ROIAnnulus</code>。<br>3) <code>ImageFilter</code> / <code>ImageMorph</code> / <code>ImageEnhance</code>：各自 <code>RoiRect</code> 增加扇环字段与 <code>CreateAnnulus</code> 工厂，<code>BuildMask</code> 改为「扇环谓词或矩形谓词」，结果发布到 <code>ROIAnnulus</code>。<br>4) <code>ImageSharpness</code> / <code>ShadeCorrect</code>：同结构，改的是 <code>BuildRegionTest</code> 返回的谓词（掩膜与算法共用同一谓词）。<br>5) <code>ImageMath</code>：原厂帮助明确「仅支持全图运算，无法指定 ROI」，扇环输入只回填 <code>ROIAnnulus</code> 检测区域输出、不参与运算（此前扇环输入被静默忽略，现已按端口语义回填）。<br>统一口径：圆心与内/外半径按像素、角度按度；起始角归一到 (-180,180]；张角 |值|≥360 视为整环、缺省 360；内半径缺省 0；外半径必填且必须大于内半径，否则显式报错（不静默退化成整幅图）。</p>
+<h2>9 屏蔽区继承（InputBlindPolygonString）语义取证与实施（2026-12-09 原生反编译）</h2>
+<p>问题：16 个模块声明了 <code>InputBlindPolygonString</code>，但代码从未消费；同时本侧输出的屏蔽区字符串格式与解析口径不一致。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>解析函数</td><td><code>IMVSBinaryModu.dll</code>（sha256 <code>c03bcb19ef456206e3abf4d2a8d5279be37c12eb5662e191f0965029cdabeb48</code>）<code>FUN_18001bb20 @0x18001bb20</code>（引用 <code>InputBlindPolygonString</code> 字符串 <code>0x180029f88</code>）</td><td>专用解析函数，覆盖矩形/扇环/屏蔽区三种输入的读取</td></tr>
+<tr><td>端口形态</td><td>同一函数：<code>VM_M_GetString(handle, "InputBlindPolygonString", index, buf)</code> 按下标循环，首次调用带回数组长度（<code>local_6c8</code>）</td><td>字符串<b>数组</b>，每个元素是一个屏蔽区多边形；上限 64 个</td></tr>
+<tr><td>元素格式</td><td>同一函数：<code>FUN_18001aba0(&amp;str, ",", &amp;vec)</code> 按 <b>逗号</b>切分，再 <code>atof</code> 逐项转换并<b>成对</b>落点（<code>(float)atof(tok[2i])</code> / <code>(float)atof(tok[2i+1])</code>）</td><td>元素内是<b>扁平坐标序列</b> <code>X0,Y0,X1,Y1,...</code>；点位之间也是逗号，<b>没有分号</b></td></tr>
+<tr><td>校验</td><td>同一函数：坐标个数为奇数，或点数 &gt; 0x20，即返回 <code>0xe000030b</code>；</td><td>必须成对、单个多边形最多 32 点；不合法直接失败而不是猜测</td></tr>
+<tr><td>坐标单位</td><td>同一函数：<code>atof</code> 结果直接写入 float 数组，无乘图像宽高的换算</td><td><b>像素坐标</b>（与输出端口 <code>BlindPolygonPointsX/Y</code> 同口径）</td></tr>
+<tr><td>连接状态</td><td>同一函数：<code>VM_M_GetString</code> 返回 <code>-0x1ffffce5</code> → 状态 1、<code>-0x1ffffcec</code> → 状态 4，均视为成功且无屏蔽区</td><td>未连接/空值不是错误，按“无上游屏蔽区”继续</td></tr>
+</table>
+<p><b>本侧原有偏差（已修）</b>：15 个工具的 <code>FormatPolygonString</code> 输出 <code>x,y;x,y</code>（分号分隔点对），与原厂按逗号切分的解析口径不一致——跨工具连接时坐标会被错切成 <code>["x","y;x","y"]</code>，<code>atof("y;x")</code> 只取到 y，导致多边形错位。已统一改为 <code>x,y,x,y</code>，多边形之间由数组元素区分。</p>
+<p><b>实施（16 个模块）</b>：<code>ReadBlindAreas</code>（或 ContourMatch 的 <code>ReadBlindPolygonsPixels</code>）在本地参数页屏蔽区之后追加 <code>ReadInheritedBlindAreas()</code>：按 <code>GetCurValueCount()</code> 取数组长度（端口非数组时回退单值），逐元素按逗号解析、成对、点数 3..32 校验，失败显式报错（不静默跳过）。同时修掉 15 个工具把“全部多边形点”当作每个多边形的点发布的缺陷（<code>xsByPolygon[i] = allXs</code> → <code>= xs</code>）。</p>
+<p><b>验证</b>：新增 <code>tests/SunEyeVision.Tool.ImageBinarization.Tests</code>，6 个用例钉死解析口径（正常/带空格/奇数/不足 3 点/超 32 点/非法数值），6/6 通过；16 个工具 Release 构建 0 错误；宿主构建 0 错误；<code>dotnet restore --locked-mode</code> 通过。</p>
 </body>
 </html>

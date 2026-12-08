@@ -199,29 +199,101 @@ public class ImageSharpnessModule : SevModule
 	/// （ROISelecter.cs:2585-2610 → <c>GetNormalizeParseBytes</c>），按图像尺寸换算为像素。
 	/// 未绘制屏蔽区时参数为 2 字节空头（[0][0]），解析结果为零条多边形。
 	/// </summary>
-	private List<(float[] Xs, float[] Ys)> ReadBlindAreas(int width, int height)
+	/// <summary>
+	/// 读上游屏蔽区（<c>InputBlindPolygonString</c>）。口径来自原厂 IMVSBinaryModu.dll
+	/// <c>FUN_18001bb20 @0x18001bb20</c>：端口按索引取字符串数组（每个元素一个多边形），
+	/// 元素内是逗号分隔的扁平坐标 X0,Y0,X1,Y1,...；坐标必须成对（奇数即返回 0xe000030b）、
+	/// 单个多边形最多 32 点、最多 64 个多边形，坐标为像素值（atof 直接取用，无归一化换算）。
+	/// </summary>
+	private List<(float[] Xs, float[] Ys)> ReadInheritedBlindAreas()
 	{
 		List<(float[] Xs, float[] Ys)> areas = new();
-		if (!TryGetBinaryParam("ExternRoiType", out byte[] data) || data == null || data.Length == 0)
+		SevIO port = Inputs["InputBlindPolygonString"];
+		if (port?.RelateIO == null)
 		{
 			return areas;
 		}
-		foreach (RoiPolygon polygon in SevRoiCodec.ParseBlindAreas(data))
+		int count = port.GetCurValueCount();
+		if (count == 0)
 		{
-			int count = (int)polygon.nVertexNum;
-			if (count < 3)
+			if (port.GetValue(ExecuteCount, 0) is string single && !string.IsNullOrWhiteSpace(single))
 			{
-				continue;
+				areas.Add(ParseInheritedBlindArea(single));
 			}
-			float[] xs = new float[count];
-			float[] ys = new float[count];
-			for (int i = 0; i < count; i++)
-			{
-				xs[i] = polygon.stVertexPoints[i].fX * width;
-				ys[i] = polygon.stVertexPoints[i].fY * height;
-			}
-			areas.Add((xs, ys));
+			return areas;
 		}
+		if (count > 64)
+		{
+			throw new InvalidOperationException($"上游屏蔽区字符串数量 {count} 超过原厂上限 64");
+		}
+		for (int i = 0; i < count; i++)
+		{
+			if (port.GetValue(ExecuteCount, i) is string text && !string.IsNullOrWhiteSpace(text))
+			{
+				areas.Add(ParseInheritedBlindArea(text));
+			}
+		}
+		return areas;
+	}
+
+	private static (float[] Xs, float[] Ys) ParseInheritedBlindArea(string text)
+	{
+		string[] tokens = text.Split(',');
+		if (tokens.Length % 2 != 0)
+		{
+			throw new InvalidOperationException($"上游屏蔽区字符串坐标不成对（{tokens.Length} 个数值）：{text}");
+		}
+		int points = tokens.Length / 2;
+		if (points < 3)
+		{
+			throw new InvalidOperationException($"上游屏蔽区字符串多边形点数不足 3（{points}）：{text}");
+		}
+		if (points > 32)
+		{
+			throw new InvalidOperationException($"上游屏蔽区字符串多边形点数超过原厂上限 32（{points}）：{text}");
+		}
+		float[] xs = new float[points];
+		float[] ys = new float[points];
+		for (int i = 0; i < points; i++)
+		{
+			xs[i] = ParseInheritedCoordinate(tokens[i * 2], text);
+			ys[i] = ParseInheritedCoordinate(tokens[i * 2 + 1], text);
+		}
+		return (xs, ys);
+	}
+
+	private static float ParseInheritedCoordinate(string token, string source)
+	{
+		if (!float.TryParse(token.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float value))
+		{
+			throw new InvalidOperationException($"上游屏蔽区字符串含无法解析的坐标 \"{token}\"：{source}");
+		}
+		return value;
+	}
+
+	private List<(float[] Xs, float[] Ys)> ReadBlindAreas(int width, int height)
+	{
+		List<(float[] Xs, float[] Ys)> areas = new();
+		if (TryGetBinaryParam("ExternRoiType", out byte[] data) && data != null && data.Length > 0)
+		{
+			foreach (RoiPolygon polygon in SevRoiCodec.ParseBlindAreas(data))
+			{
+				int count = (int)polygon.nVertexNum;
+				if (count < 3)
+				{
+					continue;
+				}
+				float[] xs = new float[count];
+				float[] ys = new float[count];
+				for (int i = 0; i < count; i++)
+				{
+					xs[i] = polygon.stVertexPoints[i].fX * width;
+					ys[i] = polygon.stVertexPoints[i].fY * height;
+				}
+				areas.Add((xs, ys));
+			}
+		}
+		areas.AddRange(ReadInheritedBlindAreas());
 		return areas;
 	}
 
@@ -280,8 +352,8 @@ public class ImageSharpnessModule : SevModule
 			Array.Copy(ys, 0, allYs, offset, ys.Length);
 			offset += xs.Length;
 			pointNums[i] = xs.Length;
-			xsByPolygon[i] = allXs;
-			ysByPolygon[i] = allYs;
+			xsByPolygon[i] = xs;
+			ysByPolygon[i] = ys;
 			strings[i] = FormatPolygonString(xs, ys);
 		}
 		PublishOutputValue(polygonPort.Children["BlindPolygonPointNum"], pointNums);
@@ -297,7 +369,7 @@ public class ImageSharpnessModule : SevModule
 		{
 			pairs[i] = xs[i].ToString("0.###", CultureInfo.InvariantCulture) + "," + ys[i].ToString("0.###", CultureInfo.InvariantCulture);
 		}
-		return string.Join(";", pairs);
+		return string.Join(",", pairs);
 	}
 
 	/// <summary>输出掩膜：检测区域内 255、区域外 0（对应原厂“根据检测区域计算出的二值掩膜”）。</summary>

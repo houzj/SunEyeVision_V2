@@ -492,26 +492,95 @@ public class ContourMatchModule : SevModule
 	private List<List<(double X, double Y)>> ReadBlindPolygonsPixels(int imageWidth, int imageHeight)
 	{
 		List<List<(double X, double Y)>> polygons = new List<List<(double X, double Y)>>();
-		if (!TryGetBinaryParam("ExternRoiType", out byte[] data) || data == null || data.Length < 6)
+		if (TryGetBinaryParam("ExternRoiType", out byte[] data) && data != null && data.Length >= 6)
 		{
-			// 未绘制屏蔽区时参数是空头 [0][0]（见 ContourMatchParam.EnsureEmptyExternRoi）。
+			foreach (RoiPolygon polygon in SevRoiCodec.ParseBlindAreas(data))
+			{
+				int count = Math.Min((int)polygon.nVertexNum, polygon.stVertexPoints?.Length ?? 0);
+				if (count < 3)
+				{
+					continue;
+				}
+				List<(double X, double Y)> points = new List<(double X, double Y)>(count);
+				for (int i = 0; i < count; i++)
+				{
+					points.Add((polygon.stVertexPoints[i].fX * imageWidth, polygon.stVertexPoints[i].fY * imageHeight));
+				}
+				polygons.Add(points);
+			}
+		}
+		polygons.AddRange(ReadInheritedBlindPolygons());
+		return polygons;
+	}
+
+	/// <summary>
+	/// 读上游屏蔽区（<c>InputBlindPolygonString</c>）。口径来自原厂 IMVSBinaryModu.dll
+	/// <c>FUN_18001bb20 @0x18001bb20</c>：端口按索引取字符串数组（每个元素一个多边形），
+	/// 元素内是逗号分隔的扁平坐标 X0,Y0,X1,Y1,...；坐标必须成对（奇数即返回 0xe000030b）、
+	/// 单个多边形最多 32 点、最多 64 个多边形，坐标为像素值（atof 直接取用，无归一化换算）。
+	/// </summary>
+	private List<List<(double X, double Y)>> ReadInheritedBlindPolygons()
+	{
+		List<List<(double X, double Y)>> polygons = new List<List<(double X, double Y)>>();
+		SevIO port = Inputs["InputBlindPolygonString"];
+		if (port?.RelateIO == null)
+		{
 			return polygons;
 		}
-		foreach (RoiPolygon polygon in SevRoiCodec.ParseBlindAreas(data))
+		int count = port.GetCurValueCount();
+		if (count == 0)
 		{
-			int count = Math.Min((int)polygon.nVertexNum, polygon.stVertexPoints?.Length ?? 0);
-			if (count < 3)
+			if (port.GetValue(ExecuteCount, 0) is string single && !string.IsNullOrWhiteSpace(single))
 			{
-				continue;
+				polygons.Add(ParseInheritedBlindPolygon(single));
 			}
-			List<(double X, double Y)> points = new List<(double X, double Y)>(count);
-			for (int i = 0; i < count; i++)
+			return polygons;
+		}
+		if (count > 64)
+		{
+			throw new InvalidOperationException($"上游屏蔽区字符串数量 {count} 超过原厂上限 64");
+		}
+		for (int i = 0; i < count; i++)
+		{
+			if (port.GetValue(ExecuteCount, i) is string text && !string.IsNullOrWhiteSpace(text))
 			{
-				points.Add((polygon.stVertexPoints[i].fX * imageWidth, polygon.stVertexPoints[i].fY * imageHeight));
+				polygons.Add(ParseInheritedBlindPolygon(text));
 			}
-			polygons.Add(points);
 		}
 		return polygons;
+	}
+
+	private static List<(double X, double Y)> ParseInheritedBlindPolygon(string text)
+	{
+		string[] tokens = text.Split(',');
+		if (tokens.Length % 2 != 0)
+		{
+			throw new InvalidOperationException($"上游屏蔽区字符串坐标不成对（{tokens.Length} 个数值）：{text}");
+		}
+		int points = tokens.Length / 2;
+		if (points < 3)
+		{
+			throw new InvalidOperationException($"上游屏蔽区字符串多边形点数不足 3（{points}）：{text}");
+		}
+		if (points > 32)
+		{
+			throw new InvalidOperationException($"上游屏蔽区字符串多边形点数超过原厂上限 32（{points}）：{text}");
+		}
+		List<(double X, double Y)> result = new List<(double X, double Y)>(points);
+		for (int i = 0; i < points; i++)
+		{
+			result.Add((ParseInheritedBlindCoordinate(tokens[i * 2], text), ParseInheritedBlindCoordinate(tokens[i * 2 + 1], text)));
+		}
+		return result;
+	}
+
+	private static double ParseInheritedBlindCoordinate(string token, string source)
+	{
+		if (!double.TryParse(token.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
+		{
+			throw new InvalidOperationException($"上游屏蔽区字符串含无法解析的坐标 \"{token}\"：{source}");
+		}
+		return value;
 	}
 
 	/// <summary>汇总全部模型槽位（撤销重做用）；格式为本方格式，不与原厂模型文件互通。</summary>

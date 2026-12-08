@@ -117,6 +117,7 @@
     <Project Path="tools/SunEyeVision.Tool.DataClassificationModule/SunEyeVision.Tool.DataClassificationModule.csproj" />
     <Project Path="tests/SunEyeVision.Tool.DataClassificationModule.Tests/SunEyeVision.Tool.DataClassificationModule.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.ImageBinarization/SunEyeVision.Tool.ImageBinarization.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.ImageBinarization.Tests/SunEyeVision.Tool.ImageBinarization.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.LineFind/SunEyeVision.Tool.LineFind.csproj" />
     <Project Path="tools/SunEyeVision.Tool.CircleFind/SunEyeVision.Tool.CircleFind.csproj" />
     <Project Path="tools/SunEyeVision.Tool.MedianLineFind/SunEyeVision.Tool.MedianLineFind.csproj" />

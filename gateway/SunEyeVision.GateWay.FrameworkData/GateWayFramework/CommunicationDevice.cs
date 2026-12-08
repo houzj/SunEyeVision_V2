@@ -1033,7 +1033,8 @@ public class CommunicationDevice : ModuleTagInfo, ITreeNode
 			}
 			int num = ((EnumEntrysA[i].SoftElementNum > 0) ? EnumEntrysA[i].SoftElementNum : 256);
 			byte[] dataByte = new byte[2 * num];
-			if (GatewaySdkManager.Instance.GW_ReadData((uint)nNodeID, (uint)EnumEntrysA[i].nNodeID, 2 * num, ref dataByte) == 0)
+			int readCode = GatewaySdkManager.Instance.GW_ReadData((uint)nNodeID, (uint)EnumEntrysA[i].nNodeID, 2 * num, ref dataByte);
+			if (readCode == 0)
 			{
 				string text = CommonTool.ByteToCanReadStr(dataByte.ToArray(), dataByte.Length);
 				LogHelper.objLog.Info("DeviceID:" + nNodeID + "  AddressID:" + i + "  获取读写数据成功:" + text);
@@ -1041,6 +1042,13 @@ public class CommunicationDevice : ModuleTagInfo, ITreeNode
 				{
 					EnumEntrysA[i].UpdataAddressInfo(text, isSyn: true);
 				}
+			}
+			else
+			{
+				// 原件只在成功时刷新界面，读失败没有任何反馈，现象就是「点了数据同步没反应」。
+				// 失败必须可见：日志给设备号/地址号/错误码，界面在地址行显示失败原因。
+				LogHelper.objLog.Error($"[通信设备] 数据同步失败 设备={nNodeID} 地址={EnumEntrysA[i].nNodeID} 错误码=0x{readCode:X8}");
+				EnumEntrysA[i].UpdataAddressInfo($"读取失败(0x{readCode:X8})", isSyn: true);
 			}
 		}
 	}

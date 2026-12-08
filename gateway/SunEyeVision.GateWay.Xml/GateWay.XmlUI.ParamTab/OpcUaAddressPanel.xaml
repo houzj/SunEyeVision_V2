@@ -74,20 +74,15 @@
         <!-- 选中节点 NodeId（对应调试助手的 Selected NodeId） -->
         <StackPanel Grid.Row="0" Orientation="Horizontal">
           <TextBlock Style="{StaticResource panelText}" Text="选中节点:" FontWeight="Bold" />
-          <TextBox x:Name="selectedNodeIdBox" Style="{StaticResource panelText}" Margin="8,0,0,0" Width="420" IsReadOnly="True" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center" />
+          <!-- 注意：panelText 的 TargetType 是 TextBlock，不能赋给 TextBox（会抛「设置 Style 时引发异常」），这里直接写属性。 -->
+          <TextBox x:Name="selectedNodeIdBox" Margin="8,0,0,0" Width="420" IsReadOnly="True" BorderThickness="0" Background="Transparent" FontFamily="Microsoft YaHei" FontSize="13" Foreground="#FF666666" VerticalContentAlignment="Center" />
           <!-- 一键复制 NodeId：直接粘贴到「新建地址」的节点ID里，不用手抄 -->
           <Button x:Name="btnCopyNodeId" Height="22" Width="52" Margin="6,0,0,0" Style="{StaticResource ExecuteButtonStyle}" Content="复制" ToolTip="复制选中节点的 NodeId 到剪贴板" Click="OnCopyNodeIdClick" />
           <TextBlock x:Name="accessLevelText" Style="{StaticResource panelText}" Margin="10,0,0,0" Foreground="#FF999999" Text="" />
         </StackPanel>
 
         <!-- 监控列表：Value 可编辑，其余只读 -->
-        <DataGrid x:Name="monitorGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False" HeadersVisibility="Column" GridLinesVisibility="All" RowHeight="26" BorderBrush="#FFDDDDDD" BorderThickness="1" SelectionMode="Single" CellEditEnding="OnMonitorCellEditEnding" SelectionChanged="OnMonitorSelectionChanged">
-          <DataGrid.ColumnHeaderStyle>
-            <StaticResource ResourceKey="monitorColumnHeader" />
-          </DataGrid.ColumnHeaderStyle>
-          <DataGrid.CellStyle>
-            <StaticResource ResourceKey="monitorCell" />
-          </DataGrid.CellStyle>
+        <DataGrid x:Name="monitorGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False" HeadersVisibility="Column" GridLinesVisibility="All" RowHeight="26" BorderBrush="#FFDDDDDD" BorderThickness="1" SelectionMode="Single" ColumnHeaderStyle="{StaticResource monitorColumnHeader}" CellStyle="{StaticResource monitorCell}" CellEditEnding="OnMonitorCellEditEnding" SelectionChanged="OnMonitorSelectionChanged">
           <DataGrid.Columns>
             <DataGridTextColumn Header="Name" Binding="{Binding Name}" IsReadOnly="True" Width="170" />
             <DataGridTextColumn Header="Value" Binding="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=Explicit}" Width="150" />

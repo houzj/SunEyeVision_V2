@@ -1,0 +1,402 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0-windows7.0": {
+      "Microsoft.NET.Test.Sdk": {
+        "type": "Direct",
+        "requested": "[17.14.2, )",
+        "resolved": "17.14.2",
+        "contentHash": "SvwMteSx1nlKYMx2oKAYBFQz4eBjhv82QdruQeybp6OSlhATzW8pK/wtDuAOSlNaf5UnFykaxd/7/eosRN9k0g==",
+        "dependencies": {
+          "Microsoft.CodeCoverage": "17.14.2",
+          "Microsoft.TestPlatform.TestHost": "17.14.2"
+        }
+      },
+      "xunit": {
+        "type": "Direct",
+        "requested": "[2.9.3, )",
+        "resolved": "2.9.3",
+        "contentHash": "TlXQBinK35LpOPKHAqbLY4xlEen9TBafjs0V5KnA4wZsoQLQJiirCR4CbIXvOH8NzkW4YeJKP5P/Bnrodm0h9Q==",
+        "dependencies": {
+          "xunit.analyzers": "1.18.0",
+          "xunit.assert": "2.9.3",
+          "xunit.core": "[2.9.3]"
+        }
+      },
+      "xunit.runner.visualstudio": {
+        "type": "Direct",
+        "requested": "[3.1.5, )",
+        "resolved": "3.1.5",
+        "contentHash": "tKi7dSTwP4m5m9eXPM2Ime4Kn7xNf4x4zT9sdLO/G4hZVnQCRiMTWoSZqI/pYTVeI27oPPqHBKYI/DjJ9GsYgA=="
+      },
+      "Microsoft.CodeAnalysis.Analyzers": {
+        "type": "Transitive",
+        "resolved": "3.3.4",
+        "contentHash": "AxkxcPR+rheX0SmvpLVIGLhOUXAKG56a64kV9VQZ4y9gR9ZmPXnqZvHJnmwLSwzrEP6junUF11vuc+aqo5r68g=="
+      },
+      "Microsoft.CodeAnalysis.Common": {
+        "type": "Transitive",
+        "resolved": "4.12.0",
+        "contentHash": "c1kNYihL2gdcuU1dqm8R8YeA4YkB43TpU3pa2r66Uooh6AAhRtENzj9A4Kj0a+H8JDDyuTjNZql9XlVUzV+UjA==",
+        "dependencies": {
+          "Microsoft.CodeAnalysis.Analyzers": "3.3.4"
+        }
+      },
+      "Microsoft.CodeAnalysis.CSharp": {
+        "type": "Transitive",
+        "resolved": "4.12.0",
+        "contentHash": "30vVQ1MizeC22iEdEvI2w0eTIYG43/L20yBzuQH01xKzJgHAoWehzI2F8u07o4mXh4DGMOjQF7aEm0zzvsG3Mg==",
+        "dependencies": {
+          "Microsoft.CodeAnalysis.Analyzers": "3.3.4",
+          "Microsoft.CodeAnalysis.Common": "[4.12.0]"
+        }
+      },
+      "Microsoft.CodeCoverage": {
+        "type": "Transitive",
+        "resolved": "17.14.2",
+        "contentHash": "ClUZus3UFavgM3ut4t0cfH7WHgrhc9RP1VCduJpmEGdt8Qn8NsF1IxP3GaUb2rnPck1HIO+IYSmIMZxeftCfhA=="
+      },
+      "Microsoft.TestPlatform.ObjectModel": {
+        "type": "Transitive",
+        "resolved": "17.14.2",
+        "contentHash": "Bd6FxwMQlDLwxPoAUTLvLtpkVYZK0zfvdMMtoxgV+4+gzS4u4lag0vd2/hazZI4i/GRd/mGndMrZWTZT5lyIdw=="
+      },
+      "Microsoft.TestPlatform.TestHost": {
+        "type": "Transitive",
+        "resolved": "17.14.2",
+        "contentHash": "caKAaaKcr2Yk3kBMozodubTFEGbCFPbw5tF3rBY0YU6B/nuIvo5vXHMPnjtIw57dYUKYVJmDpSkme/8Eastkzw==",
+        "dependencies": {
+          "Microsoft.TestPlatform.ObjectModel": "17.14.2",
+          "Newtonsoft.Json": "13.0.3"
+        }
+      },
+      "Microsoft.Xaml.Behaviors.Wpf": {
+        "type": "Transitive",
+        "resolved": "1.1.135",
+        "contentHash": "r8qBEXmQfORso2+MVHnt8PSH4761zJ0SIxgQTSEDVLU97EN2FZdG6/ZCYUPhQy+OrPKgnpYBCAs3PS6Bs7wRsg=="
+      },
+      "Newtonsoft.Json": {
+        "type": "Transitive",
+        "resolved": "13.0.4",
+        "contentHash": "pdgNNMai3zv51W5aq268sujXUyx7SNdE2bj1wZcWjAQrKMFZV260lbqYop1d2GM67JI1huLRwxo9ZqnfF/lC6A=="
+      },
+      "OpenCvSharp4": {
+        "type": "Transitive",
+        "resolved": "4.13.0.20260222",
+        "contentHash": "mf5PaHlhU/SnO5kWy7QqJnto4EEBVN0g7vQDMeCs4mkparaMUZKYSsnx22s7yLRsif0f7eYYVnViUqUDLA8Ymw=="
+      },
+      "SharpZipLib": {
+        "type": "Transitive",
+        "resolved": "1.4.2",
+        "contentHash": "yjj+3zgz8zgXpiiC3ZdF/iyTBbz2fFvMxZFEBPUcwZjIvXOf37Ylm+K58hqMfIBt5JgU/Z2uoUS67JmTLe973A=="
+      },
+      "System.CodeDom": {
+        "type": "Transitive",
+        "resolved": "11.0.0",
+        "contentHash": "jhvI5UbF+HuOQ5k8lyNQN+pM6fn7OSWmVK99qK+EvepjY6Ec+lg3039rvgpvXw+cT135xtzfoPpLbqppois5XA=="
+      },
+      "System.Configuration.ConfigurationManager": {
+        "type": "Transitive",
+        "resolved": "11.0.0",
+        "contentHash": "EECIyxAPpkd/qek46ZGH/EyfEJHLS5BUxi627flzzoNsO6e4dpLC68Xj8Nl+YxFcfzBMWLu9/tyRKufbTshBAQ==",
+        "dependencies": {
+          "System.Diagnostics.EventLog": "11.0.0",
+          "System.Security.Cryptography.ProtectedData": "11.0.0"
+        }
+      },
+      "System.Diagnostics.EventLog": {
+        "type": "Transitive",
+        "resolved": "11.0.0",
+        "contentHash": "lKore9DXE1q8o6ss6/M7++xBpn2FMS0axaAypBspYLqY5OT1ZRPLzFGwF18l61aXfXTPpwkx5tYh4zMUHoAv/g=="
+      },
+      "System.Management": {
+        "type": "Transitive",
+        "resolved": "9.0.0",
+        "contentHash": "bVh4xAMI5grY5GZoklKcMBLirhC8Lqzp63Ft3zXJacwGAlLyFdF4k0qz4pnKIlO6HyL2Z4zqmHm9UkzEo6FFsA==",
+        "dependencies": {
+          "System.CodeDom": "9.0.0"
+        }
+      },
+      "System.Security.Cryptography.ProtectedData": {
+        "type": "Transitive",
+        "resolved": "11.0.0",
+        "contentHash": "iS9iyAMwLDPFBzTdcREDkzRBYmwy7aENYl7EXxAvnNJNCbl7+UVRgJfWaVLtVjSeDmT3JIItgGODmuAPljXFww=="
+      },
+      "System.ServiceProcess.ServiceController": {
+        "type": "Transitive",
+        "resolved": "9.0.0",
+        "contentHash": "ciFstNZEWYf40HbwzdQLdgQpgpnjkleC1z0jMqBKRdkEQqQ6I/Aht0x9fTBODnaQTtcF+scvrdimoDbfNap/aQ==",
+        "dependencies": {
+          "System.Diagnostics.EventLog": "9.0.0"
+        }
+      },
+      "xunit.abstractions": {
+        "type": "Transitive",
+        "resolved": "2.0.3",
+        "contentHash": "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg=="
+      },
+      "xunit.analyzers": {
+        "type": "Transitive",
+        "resolved": "1.18.0",
+        "contentHash": "OtFMHN8yqIcYP9wcVIgJrq01AfTxijjAqVDy/WeQVSyrDC1RzBWeQPztL49DN2syXRah8TYnfvk035s7L95EZQ=="
+      },
+      "xunit.assert": {
+        "type": "Transitive",
+        "resolved": "2.9.3",
+        "contentHash": "/Kq28fCE7MjOV42YLVRAJzRF0WmEqsmflm0cfpMjGtzQ2lR5mYVj1/i0Y8uDAOLczkL3/jArrwehfMD0YogMAA=="
+      },
+      "xunit.core": {
+        "type": "Transitive",
+        "resolved": "2.9.3",
+        "contentHash": "BiAEvqGvyme19wE0wTKdADH+NloYqikiU0mcnmiNyXaF9HyHmE6sr/3DC5vnBkgsWaE6yPyWszKSPSApWdRVeQ==",
+        "dependencies": {
+          "xunit.extensibility.core": "[2.9.3]",
+          "xunit.extensibility.execution": "[2.9.3]"
+        }
+      },
+      "xunit.extensibility.core": {
+        "type": "Transitive",
+        "resolved": "2.9.3",
+        "contentHash": "kf3si0YTn2a8J8eZNb+zFpwfoyvIrQ7ivNk5ZYA5yuYk1bEtMe4DxJ2CF/qsRgmEnDr7MnW1mxylBaHTZ4qErA==",
+        "dependencies": {
+          "xunit.abstractions": "2.0.3"
+        }
+      },
+      "xunit.extensibility.execution": {
+        "type": "Transitive",
+        "resolved": "2.9.3",
+        "contentHash": "yMb6vMESlSrE3Wfj7V6cjQ3S4TXdXpRqYeNEI3zsX31uTsGMJjEw6oD5F5u1cHnMptjhEECnmZSsPxB6ChZHDQ==",
+        "dependencies": {
+          "xunit.extensibility.core": "[2.9.3]"
+        }
+      },
+      "StringCompareModuleCs": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Contracts": "[1.0.0, )",
+          "SunEyeVision.Core": "[1.0.0, )",
+          "SunEyeVision.Data": "[1.0.0, )"
+        }
+      },
+      "suneyevision.appinterface": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Xml": "[1.0.0, )"
+        }
+      },
+      "suneyevision.basedata": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
+          "SunEyeVision.Controls.RenderInterface": "[1.0.0, )",
+          "SunEyeVision.ExternalCall": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )"
+        }
+      },
+      "suneyevision.baselog": {
+        "type": "Project",
+        "dependencies": {
+          "System.Configuration.ConfigurationManager": "[9.0.0, )",
+          "System.Diagnostics.EventLog": "[9.0.0, )"
+        }
+      },
+      "suneyevision.colortheme": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.BaseData": "[1.0.0, )",
+          "SunEyeVision.Log": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )"
+        }
+      },
+      "suneyevision.contracts": {
+        "type": "Project"
+      },
+      "suneyevision.controls": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Xaml.Behaviors.Wpf": "[1.1.135, )",
+          "SunEyeVision.ColorTheme": "[1.0.0, )",
+          "SunEyeVision.Localization": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )",
+          "System.Management": "[9.0.0, )"
+        }
+      },
+      "suneyevision.controls.baseinterface": {
+        "type": "Project"
+      },
+      "suneyevision.controls.interface": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
+          "SunEyeVision.Framework.Container": "[1.0.0, )"
+        }
+      },
+      "suneyevision.controls.renderinterface": {
+        "type": "Project"
+      },
+      "suneyevision.core": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Controls": "[1.0.0, )",
+          "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
+          "SunEyeVision.Controls.Interface": "[1.0.0, )",
+          "SunEyeVision.Data": "[1.0.0, )",
+          "SunEyeVision.ErrorCode": "[1.0.0, )",
+          "SunEyeVision.ExternalCall": "[1.0.0, )",
+          "SunEyeVision.GlobalScript": "[1.0.0, )",
+          "SunEyeVision.Identity": "[1.0.0, )",
+          "SunEyeVision.Localization": "[1.0.0, )",
+          "SunEyeVision.Log": "[1.0.0, )",
+          "SunEyeVision.ModuleFrame": "[1.0.0, )",
+          "SunEyeVision.PlatformSDKCS": "[1.0.0, )",
+          "SunEyeVision.UIHelper": "[1.0.0, )",
+          "SunEyeVision.Util": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )",
+          "SunEyeVision.VersionControl": "[1.0.0, )"
+        }
+      },
+      "suneyevision.data": {
+        "type": "Project",
+        "dependencies": {
+          "OpenCvSharp4": "[4.13.0.20260222, )",
+          "SunEyeVision.AppInterface": "[1.0.0, )",
+          "SunEyeVision.Controls.RenderInterface": "[1.0.0, )",
+          "SunEyeVision.ExternalCall": "[1.0.0, )",
+          "SunEyeVision.Localization": "[1.0.0, )",
+          "SunEyeVision.PlatformSDKCS": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )",
+          "SunEyeVision.VisionSdk": "[1.0.0, )",
+          "SunEyeVision.Xml": "[1.0.0, )"
+        }
+      },
+      "suneyevision.errorcode": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Localization": "[1.0.0, )",
+          "SunEyeVision.Log": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )"
+        }
+      },
+      "suneyevision.externalcall": {
+        "type": "Project"
+      },
+      "suneyevision.framework.container": {
+        "type": "Project"
+      },
+      "suneyevision.globalscript": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.CodeAnalysis.CSharp": "[4.12.0, )",
+          "Newtonsoft.Json": "[13.0.4, )",
+          "SunEyeVision.BaseLog": "[1.0.0, )",
+          "SunEyeVision.PlatformSDKCS": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )",
+          "System.CodeDom": "[11.0.0, )",
+          "System.Configuration.ConfigurationManager": "[11.0.0, )"
+        }
+      },
+      "suneyevision.identity": {
+        "type": "Project"
+      },
+      "suneyevision.localization": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.BaseData": "[1.0.0, )",
+          "SunEyeVision.Log": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )"
+        }
+      },
+      "suneyevision.log": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.BaseLog": "[1.0.0, )"
+        }
+      },
+      "suneyevision.moduleframe": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.PlatformSDKCS": "[1.0.0, )"
+        }
+      },
+      "suneyevision.platformsdkcs": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
+          "SunEyeVision.Controls.RenderInterface": "[1.0.0, )",
+          "SunEyeVision.ErrorCode": "[1.0.0, )",
+          "SunEyeVision.ExternalCall": "[1.0.0, )",
+          "SunEyeVision.Localization": "[1.0.0, )",
+          "SunEyeVision.Log": "[1.0.0, )",
+          "SunEyeVision.Util": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )"
+        }
+      },
+      "suneyevision.uihelper": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Xaml.Behaviors.Wpf": "[1.1.135, )",
+          "SunEyeVision.AppInterface": "[1.0.0, )",
+          "SunEyeVision.Controls": "[1.0.0, )",
+          "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
+          "SunEyeVision.ErrorCode": "[1.0.0, )",
+          "SunEyeVision.Localization": "[1.0.0, )",
+          "SunEyeVision.Log": "[1.0.0, )"
+        }
+      },
+      "suneyevision.util": {
+        "type": "Project",
+        "dependencies": {
+          "SharpZipLib": "[1.4.2, )"
+        }
+      },
+      "suneyevision.utility": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Controls.Interface": "[1.0.0, )",
+          "SunEyeVision.Log": "[1.0.0, )",
+          "SunEyeVision.Util": "[1.0.0, )",
+          "System.ServiceProcess.ServiceController": "[9.0.0, )"
+        }
+      },
+      "suneyevision.versioncontrol": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.BaseData": "[1.0.0, )"
+        }
+      },
+      "suneyevision.visionsdk": {
+        "type": "Project"
+      },
+      "suneyevision.xml": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Log": "[1.0.0, )",
+          "SunEyeVision.Util": "[1.0.0, )"
+        }
+      }
+    },
+    "net10.0-windows7.0/win-x64": {
+      "System.Diagnostics.EventLog": {
+        "type": "Transitive",
+        "resolved": "11.0.0",
+        "contentHash": "lKore9DXE1q8o6ss6/M7++xBpn2FMS0axaAypBspYLqY5OT1ZRPLzFGwF18l61aXfXTPpwkx5tYh4zMUHoAv/g=="
+      },
+      "System.Management": {
+        "type": "Transitive",
+        "resolved": "9.0.0",
+        "contentHash": "bVh4xAMI5grY5GZoklKcMBLirhC8Lqzp63Ft3zXJacwGAlLyFdF4k0qz4pnKIlO6HyL2Z4zqmHm9UkzEo6FFsA==",
+        "dependencies": {
+          "System.CodeDom": "9.0.0"
+        }
+      },
+      "System.ServiceProcess.ServiceController": {
+        "type": "Transitive",
+        "resolved": "9.0.0",
+        "contentHash": "ciFstNZEWYf40HbwzdQLdgQpgpnjkleC1z0jMqBKRdkEQqQ6I/Aht0x9fTBODnaQTtcF+scvrdimoDbfNap/aQ==",
+        "dependencies": {
+          "System.Diagnostics.EventLog": "9.0.0"
+        }
+      }
+    }
+  }
+}

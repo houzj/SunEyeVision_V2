@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0-windows7.0": {
+      "Microsoft.Xaml.Behaviors.Wpf": {
+        "type": "Transitive",
+        "resolved": "1.1.135",
+        "contentHash": "r8qBEXmQfORso2+MVHnt8PSH4761zJ0SIxgQTSEDVLU97EN2FZdG6/ZCYUPhQy+OrPKgnpYBCAs3PS6Bs7wRsg=="
+      },
+      "SharpZipLib": {
+        "type": "Transitive",
+        "resolved": "1.4.2",
+        "contentHash": "yjj+3zgz8zgXpiiC3ZdF/iyTBbz2fFvMxZFEBPUcwZjIvXOf37Ylm+K58hqMfIBt5JgU/Z2uoUS67JmTLe973A=="
+      },
+      "System.Management": {
+        "type": "Transitive",
+        "resolved": "9.0.0",
+        "contentHash": "bVh4xAMI5grY5GZoklKcMBLirhC8Lqzp63Ft3zXJacwGAlLyFdF4k0qz4pnKIlO6HyL2Z4zqmHm9UkzEo6FFsA=="
+      },
+      "System.ServiceProcess.ServiceController": {
+        "type": "Transitive",
+        "resolved": "9.0.0",
+        "contentHash": "ciFstNZEWYf40HbwzdQLdgQpgpnjkleC1z0jMqBKRdkEQqQ6I/Aht0x9fTBODnaQTtcF+scvrdimoDbfNap/aQ=="
+      },
+      "suneyevision.basedata": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
+          "SunEyeVision.Controls.RenderInterface": "[1.0.0, )",
+          "SunEyeVision.ExternalCall": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )"
+        }
+      },
+      "suneyevision.baselog": {
+        "type": "Project"
+      },
+      "suneyevision.colortheme": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.BaseData": "[1.0.0, )",
+          "SunEyeVision.Log": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )"
+        }
+      },
+      "suneyevision.controls": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Xaml.Behaviors.Wpf": "[1.1.135, )",
+          "SunEyeVision.ColorTheme": "[1.0.0, )",
+          "SunEyeVision.Localization": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )",
+          "System.Management": "[9.0.0, )"
+        }
+      },
+      "suneyevision.controls.baseinterface": {
+        "type": "Project"
+      },
+      "suneyevision.controls.interface": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
+          "SunEyeVision.Framework.Container": "[1.0.0, )"
+        }
+      },
+      "suneyevision.controls.renderinterface": {
+        "type": "Project"
+      },
+      "suneyevision.externalcall": {
+        "type": "Project"
+      },
+      "suneyevision.framework.container": {
+        "type": "Project"
+      },
+      "suneyevision.localization": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.BaseData": "[1.0.0, )",
+          "SunEyeVision.Log": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )"
+        }
+      },
+      "suneyevision.log": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.BaseLog": "[1.0.0, )"
+        }
+      },
+      "suneyevision.util": {
+        "type": "Project",
+        "dependencies": {
+          "SharpZipLib": "[1.4.2, )"
+        }
+      },
+      "suneyevision.utility": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Controls.Interface": "[1.0.0, )",
+          "SunEyeVision.Log": "[1.0.0, )",
+          "SunEyeVision.Util": "[1.0.0, )",
+          "System.ServiceProcess.ServiceController": "[9.0.0, )"
+        }
+      },
+      "suneyevision.wpfdesign": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.WpfDesign.XamlDom": "[1.0.0, )"
+        }
+      },
+      "suneyevision.wpfdesign.xamldom": {
+        "type": "Project"
+      }
+    },
+    "net10.0-windows7.0/win-x64": {
+      "System.Management": {
+        "type": "Transitive",
+        "resolved": "9.0.0",
+        "contentHash": "bVh4xAMI5grY5GZoklKcMBLirhC8Lqzp63Ft3zXJacwGAlLyFdF4k0qz4pnKIlO6HyL2Z4zqmHm9UkzEo6FFsA=="
+      },
+      "System.ServiceProcess.ServiceController": {
+        "type": "Transitive",
+        "resolved": "9.0.0",
+        "contentHash": "ciFstNZEWYf40HbwzdQLdgQpgpnjkleC1z0jMqBKRdkEQqQ6I/Aht0x9fTBODnaQTtcF+scvrdimoDbfNap/aQ=="
+      }
+    }
+  }
+}

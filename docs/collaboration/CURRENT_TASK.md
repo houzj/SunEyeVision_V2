@@ -1,7 +1,247 @@
-# 当前任务与三线分工（2026-12-06）
+# 当前任务与三线分工（2026-12-08）
 
-> 统一基线：`204b6692e`（main / refactor/layer-restructure / feature/parallel-dev 与远端全部一致）
+> 统一基线：`c78d2fb2a`（`feature/parallel-dev`；本表按此基线盘点，未推送）
 > 原则：**原厂是唯一基准**；平台能力已收口，工具线只消费平台，不自造接缝。
+
+## 工具任务总表（2026-12-08 重建，现行唯一台账）
+
+本节取代此前全部工具卡清单：会话卡 `#1`–`#162`、「五档实施顺序」表、「第 3 档收尾状态」表、「任务计划重排」表。
+编号改用 `T` 前缀（不与旧 `#n` 及会话自动 ID 撞号），旧卡号只在新旧映射表里追溯。
+
+**盘点（2026-12-08 逐包实测，非估算）**
+
+| 项 | 数值 | 口径 |
+|---|---|---|
+| 原厂分类目录 | 16 个有包分类（`GroupTools`/`UserTools` 为空目录，`.CommonControl` 非工具） | `C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64` 目录枚举 |
+| 原厂包目录总数 | 194 | 逐目录计数 |
+| 工具箱可交付包 | **161** | 带 `ToolItemInfo.xml`（`ToolBoxData.cs:100` 判据），逐包 `Test-Path` |
+| 本方已交付 | **59** | `modules/<分类>/<包>/` 实存，逐包与原件对照 |
+| 剩余 | **102** | 161 − 59 |
+
+**五区分布**：A 本线可开工 11（`T01`–`T11`）／B A 线在办 24（`T12`–`T35`）／C 未派工 49（`T36`–`T84`）／
+D 阻塞池 13（`T85`–`T97`）／E 通信归属待定 5（`T98`–`T102`）。
+
+**与批准计划的差异（总数仍是 102，已实测纠正）**：计划写「C 50 / D 12」，实测 `IMVSScaleTransformModu` 的阻塞点是标定文件格式
+（与旧 `#162` 同源，旧表本就列在阻塞登记），故归 D → D 13、C 49。计划里「C = Location 19 + Recognition 12」是按目录数估的；
+按「带 `ToolItemInfo.xml`」口径实测：Location 剩 20（2 已派 A、1 阻塞），Recognition 仅 4 包带声明。
+C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4 + Global 7（零端口系统包，待定）+ 3 项排除。
+
+**通用验收口径（每卡缺一不算完成，下表「验收」列只写附加项）**
+① 工具与宿主 Release 构建 0 错误；② 声明包逐份与原厂 SHA256 一致（回报给前 16 位）；
+③ 部署目录 `<模块>Cs.dll` 与 `artifacts/obj/Release/...` 逐字节一致；④ 自测断言写成「输入 → 期望输出/期望异常类型」；
+⑤ 证据卡含端口/参数表与 `文件:行号` 或反编译地址；⑥ 中文约定式提交经 `git commit -F`，提交后 `U+FFFD` 为 0。
+缺证据的能力写显式 `NotSupportedException` 并登记缺口，不得静默降级。
+
+### A 区：本线可开工（`T01`–`T11`）
+
+「控件」列：`有` = 原厂该包带 `<模块>Control.dll`，参数页需迁专属控件类；`无` = 原件只有 dll/Cs/声明，参数页可用现有控件类型。
+
+| 编号 | 原厂包 | 分类 | 旧卡 | 控件 | 门槛依赖 | 验收（附加） |
+|---|---|---|---|---|---|---|
+| T01 | `IMVSImageCombineProcessModu` | ImageProcessing | #97 | 有 | 本方缺 `ImageCombineProcessData` 控件类；注册表第 92 行已登记 | 控件迁移后参数页实渲染；合成口径取证 |
+| T02 | `IMVSImgStitchCalibModu` | ImageProcessing | #98 | 有（另有 `Librarys.Config`） | 缺 `ImageSourceList`/`ImgStitchInteger`/`Pannel_ImgStitch`；注册表第 103 行已登记 | 控件迁移 + 拼接/标定文件格式取证 |
+| T03 | `ImageCollectModu` | Global | #138 | 无 | 采集运行时与相机线同源，接口对齐后再动 | 采集链单进程冒烟；零端口形态按平台模块交付 |
+| T04 | `ImageCollectDalsaModu` | Global | #139 | 无 | 依赖 Dalsa SDK 适配器（相机线能力） | 同上 + 设备枚举口径 |
+| T05 | `ImageCollectHikModu` | Global | #140 | 有 | **注册表缺行**（`ModulePathGenerate.txt` 无此包；本线只读，需 host 归属线追加） | 注册表 + 控件迁移 |
+| T06 | `ImageCollectIKModu` | Global | #141 | 无 | 注册表第 78 行已登记；依赖 IK SDK 适配器 | 同 T03 |
+| T07 | `SCGlobalCameraModule` | Global | #142 | 有 | **注册表缺行**（同上）；依赖 SC 相机 SDK | 注册表 + 控件迁移 |
+| T08 | `ImageAcquisitionModule` | Collection | #143 | 有 | 注册表第 21 行（形态 `IMAGE`） | 采集设备枚举取证 |
+| T09 | `ImageBufferModule` | Collection | #144 | 无 | 注册表第 22 行 | 缓冲/丢帧口径取证 |
+| T10 | `LightModule` | Collection | #145 | 有 | 注册表第 24 行；光源控制器协议无证据 | 协议取证 + 控件迁移 |
+| T11 | `SaveImage` | Collection | #146 | 有 | 注册表第 25 行；原件带 `Normal.otf`/`Regular.otf` 字体资源 | 存储命名/格式/并发写取证 |
+
+### B 区：A 线在办（`T12`–`T35`）
+
+派工单：`T12`–`T16` 见 [第 4 档测量定位五包](handoff/2026/12/handoff-工具线A-第4档测量定位五包-20261208-100020.md)；
+`T17`–`T35` 见 [逻辑工具整类](handoff/2026/12/handoff-工具线A-逻辑工具整类-20261208-100500.md)。本线不再接逻辑卡，也不再为 A 线补控件。
+
+| 编号 | 原厂包 | 分类 | 旧卡 | 控件 | 门槛依赖 | 验收（附加） |
+|---|---|---|---|---|---|---|
+| T12 | `IMVSLineAlignModu` | Calculation | #96 | 无 | 无（纯线段对几何，参数页控件已具备） | 端口名 `ObjeectLineInput2` 照原样保留 |
+| T13 | `IMVSCaliperEdgeModu` | Location | #94 | 无 | 无 | 复用 `LineEdgeInsp` 卡尺口径 |
+| T14 | `IMVSIntensityMeasureModu` | Measurement | #92 | 无 | 直方图 bins 口径、掩膜与 ROI 交集规则须取证 | 掩膜分支缺证据即 `NotSupportedException` |
+| T15 | `IMVSEdgeWidthFindModu` | Measurement | #95 | 无 | `IdeaWidth` 是否参与宽窄判定须取证 | 同上 |
+| T16 | `IMVSEllipseFindModu` | Location | #93 | 无 | `FitErrorTolerance`/`Ovality` 定义须取证 | 端口名 `EllipseCoutourPointX` 照原样保留 |
+| T17 | `StringCompareModule` | Logic | #79 | 有 | 控件 `ButtonSelecter_StringComp` | 控件由 A 线自行迁 |
+| T18 | `AndModule` | Logic | #80 | 有 | 控件族 6 个（`AddButton_Logic` 等） | 同上 |
+| T19 | `TimeStatisticModule` | Logic | #78 | 有 | `TimeConfig`/`Selecter_TimeStatistic` | 同上 |
+| T20 | `TriggerModule` | Logic | #77 | 无 | **跨流程触发**：平台是否具备该能力未取证；缺则只出缺口记录 | 不得改执行层 |
+| T21 | `DataSortModule` | Logic | #72 | 有 | **注册表缺行**（A 线只追加此行） | — |
+| T22 | `DataClassificationModule` | Logic | #73 | 有 | 控件 2 类 | — |
+| T23 | `DataFilterModule` | Logic | #74 | 有（2 个 `*Control.dll`） | 控件 2 类 | — |
+| T24 | `DataRecordModule` | Logic | #75 | 有 | **注册表缺行**（A 线只追加此行） | — |
+| T25 | `DataSetModule` | Logic | #76 | 有 | `ButtonSelecter_IOVar` | 动态 IO 须有 `文件:行号` |
+| T26 | `FormatModule` | Logic | #71（含 #161） | 有 | `Format`/`CurStatus` 控件族，即旧 `#161` | — |
+| T27 | `BranchModule_STD` | Logic | #152 | 有 | 节点形态 `IFBRANCH`（六边形） | 不得画成矩形 |
+| T28 | `BranchStringCpmL` | Logic | #153 | 有 | 同上 | 同上 |
+| T29 | `GraphicsSetModule` | Logic | #154 | 有（另有 `Librarys.Config`） | 节点形态 `IMAGE` | — |
+| T30 | `IfBranchModule` | Logic | #155 | 有 | 节点形态 `IFBRANCH` | — |
+| T31 | `IfModule` | Logic | #156 | 有 | 4 组条件范围控件族 | — |
+| T32 | `PointSetMODU_STD` | Logic | #157 | 有 | 点集控件 3 类 | — |
+| T33 | `PyShellModule` | Logic | #158 | 有（另有 `Librarys.Config`） | 节点形态 `SHELL`；脚本执行是否走平台能力须取证 | 缺能力只出缺口记录 |
+| T34 | `SaveTextModule` | Logic | #159 | 有 | 写文件落盘口径 | — |
+| T35 | `ShellModule` | Logic | #160 | 有（另有 `Librarys.Config`） | 同 T33 | 同 T33 |
+
+### C 区：未派工（`T36`–`T84`）
+
+39 张待派（`T36`–`T77`）；`T54`–`T60` 是零端口系统包（待定归属）；`T82`–`T84` 为排除项（保留编号备查，不实施）。
+
+| 编号 | 原厂包 | 分类 | 旧卡 | 控件 | 门槛依赖 | 验收（附加） |
+|---|---|---|---|---|---|---|
+| T36 | `CalculatorModule` | Calculation | #81 | 有 | 控件 `ButtonSelecter_CalculatorPro`；表达式语法须取证 | 参数页控件 + 表达式求值证据 |
+| T37 | `CoordinateTransform` | Calculation | #83 | 无 | 坐标/变换口径须取证 | — |
+| T38 | `IMVSSinglePointAlignModu` | Calculation | #82 | 无 | 单点对齐公式与坐标系口径须取证 | — |
+| T39 | `IMVSCalibTransformModu` | Calculation | — | 无 | 与标定矩阵相连，标定文件格式未取（与 D 区同源） | 缺证据即阻塞，不硬做 |
+| T40 | `IMVSMultiPointAlignModu` | Calculation | — | 无 | 多点对齐/拟合口径须取证 | — |
+| T41 | `SinglePointGrabModu` | Calculation | — | 无 | 单点抓取语义须取证 | — |
+| T42 | `SinglePointMapAlignModu` | Calculation | — | 无 | 映射对齐口径须取证 | — |
+| T43 | `SinglePointRectifyModu` | Calculation | — | 无 | 单点校正口径须取证 | — |
+| T44 | `CoordinateModule` | Calibration | — | 无 | **注册表缺行**；坐标系转换口径须取证 | 注册表 + 证据 |
+| T45 | `IMVSCalibBoardCalibModu` | Calibration | — | 无 | 标定板格式/角点提取口径须取证 | — |
+| T46 | `IMVSCameraMapModu` | Calibration | — | 无 | 相机映射模型须取证 | — |
+| T47 | `IMVSImageCalibModu` | Calibration | — | 无 | `.iccal` 格式与畸变模型未取（与 `T87`/`T88` 同源） | 同上 |
+| T48 | `IMVSMapCalibModu` | Calibration | — | 无 | 映射标定模型须取证 | — |
+| T49 | `IMVSNImageCalibModu` | Calibration | — | 有 | 同上 + 控件迁移 | 同上 |
+| T50 | `IMVSNPointCalibModu` | Calibration | — | 有 | 同上 + 控件迁移 | 同上 |
+| T51 | `ReadCalibFileModu` | Calibration | — | 有 | `.iccal`/标定文件二进制格式须取证 | 控件 + 格式证据 |
+| T52 | `RotateCalibModu` | Calibration | — | 无 | 旋转标定模型须取证 | — |
+| T53 | `TranslationCalibModu` | Calibration | — | 有 | 平移标定模型须取证 | — |
+| T54 | `CommDeviceModule` | Global | — | 无 | 零端口系统模块（实测 `CommDeviceModule.xml` 输入/输出均 0）；旧口径归设备网关卡 | 归属先定，不按五件套做 |
+| T55 | `DataQueueModule` | Global | — | 有 | 零端口系统模块（同上）；旧口径归设备网关卡 | 同上 |
+| T56 | `DynamicParamCameraModule` | Global | — | 无 | 零端口 + **注册表缺行** | 同上 |
+| T57 | `GlobalTriggerModule` | Global | — | 无 | 零端口系统模块（旧口径：不可见、非工具箱可执行单元，2026-12-08 未复核可见性） | 归属先定 |
+| T58 | `LightControl` | Global | — | 有 | 零端口系统模块（同 T57） | 归属先定 |
+| T59 | `LocalVariableModule` | Global | — | 无 | 零端口系统模块 | 归属先定 |
+| T60 | `SolutionModule` | Global | — | 有 | 零端口 + **注册表缺行**；系统级方案管理 | 归属先定 |
+| T61 | `IMVSAngleBisectorFindModu` | Location | — | 无 | 角平分线拟合口径须取证 | — |
+| T62 | `IMVSBlobFindLabelsModu` | Location | — | 有 | 标签/Blob 排序口径须取证 | 控件 + 证据 |
+| T63 | `IMVSBlobFindModu` | Location | — | 无 | Blob 分割与筛选口径须取证 | — |
+| T64 | `IMVSCaliperCornerModu` | Location | — | 无 | 角点卡尺排布口径须取证 | — |
+| T65 | `IMVSCaliperModu` | Location | — | 无 | 通用卡尺口径须取证 | — |
+| T66 | `IMVSFastFeatureMatchModu` | Location | — | 有 | 特征匹配模型/训练链须取证 | 控件 + 证据 |
+| T67 | `IMVSGluePathConductModu` | Location | — | 有 | 胶路引导几何口径须取证 | 控件 + 证据 |
+| T68 | `IMVSGrayMatchModuVA` | Location | — | 有 | 灰度匹配模型与 `IMVSGrayMatchModu`（无声明包）关系须先定 | 控件 + 证据 |
+| T69 | `IMVSHPFeatureMatchModu` | Location | — | 有 | HP 特征模型格式须取证 | 控件 + 证据 |
+| T70 | `IMVSMarkFindModu` | Location | — | 有 | 标记模型格式须取证 | 控件 + 证据 |
+| T71 | `IMVSMatrixCircleFindModu` | Location | — | 无 | 阵列圆查找口径须取证 | — |
+| T72 | `IMVSMultiLineFindModu` | Location | — | 无 | 多线查找/分组口径须取证 | — |
+| T73 | `IMVSPairLineModu` | Location | — | 无 | 线对几何口径须取证 | — |
+| T74 | `IMVSPeakFindModu` | Location | — | 无 | 峰值定位口径须取证 | — |
+| T75 | `IMVSQuadrangleFindModu` | Location | — | 无 | 四边形拟合/角点顺序须取证 | — |
+| T76 | `IMVSRectFindModu` | Location | — | 无 | 矩形查找口径须取证 | — |
+| T77 | `IMVSTargetTrackModu` | Location | — | 有 | 跟踪状态机与跨帧语义须取证 | 控件 + 证据 |
+| T78 | `IMVS2dBcrModu` | Recognition | — | 无 | 条码解码库依赖与结果口径须取证 | — |
+| T79 | `IMVSBcrModu` | Recognition | — | 无 | 同上 | — |
+| T80 | `IMVSMachineLearningClassifierModu` | Recognition | — | 有 | 分类器模型格式/训练链未取 | 控件 + 模型证据 |
+| T81 | `IMVSOcrModu` | Recognition | — | 有（另有 `Librarys.Config`） | OCR 模型格式与推理依赖未取 | 控件 + 模型证据 |
+| T82 | `IMVSCnnFlawModu` | DeepLearning | — | 有 | **排除**：原件目录只有 `ToolItemInfo.xml` + dll，无主声明/Algorithm/Tab，无法按五件套交付 | 不实施 |
+| T83 | `IMVSCnnFlawModuC` | DeepLearning | — | 有 | 同上 | 不实施 |
+| T84 | `IMVSPixelCountModu` | Measurement | — | 无 | **排除**：与已交付 `IMVSPixelCountModuVA` 同 GUID，视为别名 | 不实施 |
+
+### D 区：阻塞池（`T85`–`T97`）
+
+进出条件：补齐「已查范围」列指向的证据后转入口实施区，并在本表改状态；未补证不得开工。
+
+| 编号 | 原厂包 | 分类 | 旧卡 | 已查范围 | 缺口 / 解除条件 |
+|---|---|---|---|---|---|
+| T85 | `IMVSColorSegmentModu` | ColorProcessing | #58 | 帮助/声明包/控件序列化已取证（本文件「颜色分割」节） | 类别灰度分配、交集像素归属、伪彩色板、孔洞/杂斑顺序四项无原厂依据 |
+| T86 | `IMVSColorRecognitionModu` | ColorProcessing | #91 | 声明包已读：参数 `KnnK`/`SensitivityMode`/`FeatureType`/`TopTypeName` 等，入 `InputImage`+`InputROI`+屏蔽区，出 `Confidence`/`TopTypeName`；包内 `Librarys.Config` 指向 `ModelCommonHelper.dll` | 颜色样本库加密模型（`.emxml`）、采样与训练流程、kNN 公式、三个枚举语义均无行号级证据 |
+| T87 | `IMVSScaleTransformModu` | Calculation | #86 | 声明包与参数页已读 | 标定文件格式与矩阵分解公式未取证（与旧 `#162` 同源） |
+| T88 | `IMVSImageCorrectCalibModu` | ImageProcessing | #90 | 声明包已读：入 `InputImage`+`RefreshSignal`，出 `OutImageComb`；参数 `CalibPath`(`.iccal`)/`CorrectModel`(Linear/Radial/PersRadial) | `.iccal` 格式与三种畸变模型公式未取证（同 `T87`） |
+| T89 | `IMVSImageCorrectManualModu` | ImageProcessing | 原 #25 族级卡已删 | 帮助 `GUID-C98C44BE` 与导出壳 `MVDImageCorrectManualCpp.dll` 已查，壳只调 `MVD_Algorithm_Process` | 曲张量/缩放量畸变公式在共享 `MVDAlgorithm.dll`，未取证 |
+| T90 | `IMVSImageFixtureModu` | ImageProcessing | 原 #25 族级卡已删 | `SelectWay` + 12 个 `ButtonSelecter` 声明已读 | 按钮绑定值如何进入模块执行的平台口径未确认 |
+| T91 | `IMVSLineFindGroupModu` | Location | #89 | 声明包、导出/导入表、`Process` 0x18000d710 子模块链表、`ProcessAlg` 0x18000bb50 拟合调用已取证（`artifacts/decomp/linefindgroup/native/NOTES.md`） | 组容器：①子模块清单创建/序列化/恢复路径无行号证据（Group 暂停范围）；②`MVDLineFit` 权重重拟合与 `LineFitAlgorithm` 等价性未核；③`MVDPositionFix` 语义未取；④`LimitJudge`/`FuseOutput` 输出顺序未取 |
+| T92 | `IMVSInspectModu` | DefectDetection | #7、#101 | 参数页数据类已迁；训练窗与帮助已查 | 缺陷分割/OCR 训练模型格式与推理依赖无证据 |
+| T93 | `IMVSMarkInspModuVA` | DefectDetection | #7、#103 | 同上（无 `ToolItemInfo.xml` 的 `IMVSMarkInspModu` 由本卡承接其阻塞内容） | 标记训练模型格式与推理依赖无证据 |
+| T94 | `IMVSEdgeFlawInspModu` | DefectDetection | #9、#99 | 帮助 `GUID-57AF3E61` 与自有 `*Control.dll` 已查 | 边缘模型存储格式、训练窗数据流、二次卡尺参数未取证 |
+| T95 | `IMVSEdgePairFlawInspModu` | DefectDetection | #9、#100 | 同上 | 同 T94 |
+| T96 | `IMVSEdgeInspGroupModu` | DefectDetection | #10、#104 | 组容器包已识别；`AddList_EdgeInspGroup`+`SubModuleInfo` 依赖已记 | AGENTS.md 规定 Group 新增迁移暂停，命令码字节级证据未取；需用户批准 + 补证 |
+| T97 | `IMVSEdgePairInspGroupModu` | DefectDetection | #10、#105 | 同上 | 同 T96 |
+
+### E 区：通信归属待定（`T98`–`T102`）
+
+注册表标 `COMMUNCATION`，网关侧已另做托管实现（见本文件「通信网关整块托管化」节）。**先判定是工具卡还是网关卡**，再决定是否实施；
+五包原件均带 `*Control.dll`，若按工具做则同时是控件缺口。
+
+| 编号 | 原厂包 | 分类 | 旧卡 | 控件 | 门槛依赖 | 验收（附加） |
+|---|---|---|---|---|---|---|
+| T98 | `CameraIOModule` | Communication | #147 | 有 | 归属待定（工具 / 网关） | 归属定案前不动 |
+| T99 | `DataAnalysisModule` | Communication | #148 | 有 | 同上 | 同上 |
+| T100 | `DataAssembleModule` | Communication | #149 | 有 | 同上 | 同上 |
+| T101 | `ReadDatasModule` | Communication | #150 | 有 | 同上 | 同上 |
+| T102 | `SendDatasModule` | Communication | #151 | 有 | 同上 | 同上 |
+
+### 已交付记录（59 包，不计入 102）
+
+只做构建 + 算法自测，**均未启动产品**（实机验收见下块）。提交号取自 `git log`，未逐包核对的不列。
+
+| 分类 | 包（提交） |
+|---|---|
+| Calculation 1 | `IMVSRotateCalculateModu`（`05f50a3a5`） |
+| Collection 1 | `ImageSourceModule`（工程名 `ImageSource`） |
+| ColorProcessing 4 | `IMVSColorExtractModu`（`d2803d3ec`）、`IMVSColorImageGenerationModu`、`IMVSColorMeasureModu`（`5a5034dcb`）、`IMVSColorTransformModu`（`2c9772bd3`） |
+| DefectDetection 7 | `IMVSCircleEdgeInspModu`、`IMVSCircleEdgePairInspModu`、`IMVSLineEdgeInspModu`、`IMVSLineEdgePairInspModu`（`2d821c310`）、`IMVSEdgePosTrendAnalyModu`（`e884ef5a7`）、`IMVSEdgePairPosTrendAnalyModu`（`087cb14b2`）、`IMVSSurfaceDefectFilterModu` |
+| Global 4 | `CommManagerModule`、`GlobalCameraModule`、`GlobalVariableModule`、`ProcedureModule` |
+| ImageGeneration 4 | `GeometryCreate`（`0791ee525`）、`IMVSCircleFitModu`、`IMVSEllipseFitModu`、`IMVSLineFitModu`（`5bdae4f99`） |
+| ImageProcessing 16 | `IMVSAffineTransformModu`、`IMVSGeometricTransformModu`、`IMVSInverseAffineTransformModu`、`IMVSPolarUnwarpModu`（`432a88034`/`e4fdd6112`）；`IMVSFrameMeanModu`、`IMVSImageMathModu`（`cccec6fe8`）；`IMVSImageFilterModu`、`IMVSImageEnhanceModu`（`5a4a56c77`）；`IMVSImageMorphModu`、`IMVSImageSharpnessModu`（`4d919b635`）；`IMVSShadeCorrectModu`（`b579557f5`）；`IMVSImageNormlizeModu`、`IMVSRegionCopyModu`（`e4fdd6112`）；`IMVSImageResizeModu`、`IMVSMultiImageFusionModu`、`IMVSBinaryModu` |
+| Location 7 | `IMVSCircleFindModu`（`a8538a305`）、`IMVSLineFindModu`（`08a53bb33`）、`IMVSMedianLineFindModu`（`c86d19bd9`）、`IMVSContourMatchModu`、`IMVSFixtureModu`（`b7a9ae7e0`）、`IMVSParallelCalculateModu`（`85707c926`）、`IMVSVerticalLineFindModu`（`02d3c4d3e`） |
+| Logic 1 | `IMVSGroup`（`a1aa880f4`，Group 暂停，仅声明包） |
+| Measurement 8 | `IMVSP2PMeasureModu`（`3058a3c66`）、`IMVSP2LMeasureModu`（`dbf3cc7a9`）、`IMVSP2CMeasureModu`（`411dbc274`）、`IMVSL2LMeasureModu`（`373d1e5d9`）、`IMVSL2CMeasureModu`（`d24949cbf`）、`IMVSC2CMeasureModu`（`a08964a36`）、`IMVSHistToolModu`（`55f3aaa6a`）、`IMVSPixelCountModuVA`（`f87e67863`） |
+| SplitCombination 6 | `IMVS2dArrayCorrectModu`、`IMVSBoxMergeModu`（`abe75ed5c`）、`IMVSBoxFilterModule`、`IMVSMultiLabelFilterModu`（`ec4514171`）、`IMVSBoxOverlapCalculationModu`（`b579557f5`）、`IMVSDivideImageModu` |
+
+### 实机验收池（构建 + 自测通过，未启动产品）
+
+| 对象 | 待人工验收内容 |
+|---|---|
+| 全部 59 个已交付包 | 参数页显隐、结果线/点/文本绘制、执行状态条、保存重开、工具箱图标与中文名显示 |
+| `ModuStatus`/`ModuRunTime` | 执行引擎在模块返回后按「无异常即 OK」重写端口（平台级缺口，影响全部已交付包） |
+| `IMVSFixtureModu` | `Select`(按点/按坐标) 切换时 `StandPoint` 与 `StandPointX/Y` 显隐；`FixtureInit` 两级提示；重开方案时参数恢复是否弹提示 |
+| Measurement 族（6 个测量包） | `MeasureCalibMatrix` 恒空（物理坐标系未迁）；斜线/水平两种构型的角度与距离绘制 |
+| 趋势分析 2 包 | 参数页实机渲染；剖面方向/振幅口径的实机表现 |
+| 全部包 | 工具工程**未登记** `SunEyeVision.slnx`（共享文件，本阶段不碰），按各自 csproj 构建 |
+
+### 排除登记（33 个原厂目录，不建卡）
+
+统一理由：原厂目录**无 `ToolItemInfo.xml`**，工具箱不可见，不能按五件套交付；证据即逐包 `Test-Path` 实测。
+
+| 分类 | 包 |
+|---|---|
+| DeepLearning 13 | `IMVSCnnClassifyModu`、`IMVSCnnClassifyModuC`、`IMVSCnnDetectModu`、`IMVSCnnDetectModuC`、`IMVSCnnFastFlawModu`、`IMVSCnnInspectModu`、`IMVSCnnInspectModuC`、`IMVSCnnInstanceSegmentModu`、`IMVSCnnInstanceSegmentModuC`、`IMVSCnnRetrievalModu`、`IMVSCnnRetrievalModuC`、`IMVSCnnUnSupervisedClassifyModu`、`IMVSCnnUnSupervisedModu` |
+| Recognition 8 | `IMVSCnnCharDetectModu`、`IMVSCnnCharDetectModuC`、`IMVSCnnCodeRecgModu`、`IMVSCnnCodeRecgModuC`、`IMVSCnnSingleCharDetectModu`、`IMVSCnnSingleCharDetectModuC`、`IMVSOcrDlModu`、`IMVSOcrDlModuC` |
+| RegisterLearning 8 | `IMVSCnnHPRegisterDetectModu`、`IMVSCnnHPRegisterDetectModuC`、`IMVSCnnRegisterClassifyModu`、`IMVSCnnRegisterClassifyModuC`、`IMVSCnnRegisterDetectModu`、`IMVSCnnRegisterDetectModuC`、`IMVSCnnRegisterSegmentModu`、`IMVSCnnRegisterSegmentModuC` |
+| Location 2 | `IMVSGrayMatchModu`（VA 版见 `T68`）、`IMVSStringLocationModu`（原厂目录为空） |
+| Global 1 | `ProcedureComm` |
+| DefectDetection 1 | `IMVSMarkInspModu`（阻塞内容由 `T93` 承接） |
+
+目录总数对照：194 = 59 已交付 + 102 待办 + 33 排除。
+
+### 新旧卡号映射
+
+| 旧卡 | 新卡 / 处置 |
+|---|---|
+| `#66`–`#70` | 已交付：`IMVSP2CMeasureModu`/`IMVSP2LMeasureModu`/`IMVSL2LMeasureModu`/`IMVSC2CMeasureModu`/`IMVSL2CMeasureModu` |
+| `#71`–`#80` | `T26`(#71)、`T21`(#72)、`T22`(#73)、`T23`(#74)、`T24`(#75)、`T25`(#76)、`T20`(#77)、`T19`(#78)、`T17`(#79)、`T18`(#80) |
+| `#81`–`#83` | `T36`(#81)、`T38`(#82)、`T37`(#83) |
+| `#84`–`#88` | 已交付：`IMVSFixtureModu`、`IMVSRotateCalculateModu`、`IMVSScaleTransformModu`→`T87`、`IMVSParallelCalculateModu`、`IMVSVerticalLineFindModu` |
+| `#89`–`#91` | `T91`(#89)、`T88`(#90)、`T86`(#91) |
+| `#92`–`#96` | `T14`(#92)、`T16`(#93)、`T13`(#94)、`T15`(#95)、`T12`(#96) |
+| `#97`–`#98` | `T01`、`T02` |
+| `#99`–`#105` | `T94`(#99)、`T95`(#100)、`T92`(#101)、`T93`(#103)、`T96`(#104)、`T97`(#105)（`#102` 为无声明包 `IMVSMarkInspModu`，见排除登记） |
+| `#106`–`#127` | Location 段 → `T61`–`T77`（按包名重编，逐包对应关系以本表为准） |
+| `#128`–`#137` | Calibration 段 → `T44`–`T53` |
+| `#138`–`#146` | `T03`–`T07`（Global 采集）、`T08`–`T11`（Collection） |
+| `#147`–`#151` | `T98`–`T102`（通信归属待定） |
+| `#152`–`#160` | `T27`–`T35`（逻辑，按包名排序） |
+| `#161` | 并入 `T26`（Format 参数控件族，随逻辑整类派 A 线） |
+| `#162` | 不单独建卡：作为 `T44`–`T53`、`T87`、`T88` 的共同证据门槛（标定文件格式） |
+| `#58` | `T85` |
+| `#7`、`#9`、`#10` | `T92`/`T93`、`T94`/`T95`、`T96`/`T97` |
+
+### 旧卡结清记录（随旧表删除，结论保留）
+
+`#6`（子卡 `#26`–`#28` 完成，未做的图像拼接转 `T02`）、`#18`（子卡 `#29`–`#31` 完成 + `0791ee525`）、
+`#43`/`#52`（被 `#44`–`#48`、`#53`–`#55` 覆盖）均结清；`#11`–`#17`、`#20`–`#25` 族级母卡删除后按包重编；
+`#111`/`#112`/`#118`/`#121` 因已有交付工程删除，对应包进「已交付记录」。
 
 ## 2026-12-07 通信网关整块托管化（本对话，第 1 批）
 
@@ -238,16 +478,20 @@ Int/Float 写入）均已达成；仅 `WriteBySendEvent` 因无托管调用者�
 |---|---|---|---|
 | 菜单/工具栏线（本对话） | `main` + `D:/MyWork/SunEyeVision_V2-dev-refactor`（集成时用） | 菜单栏、工具栏、标题栏、设置窗口弹页、三个未迁子系统、共享层、集成验收 | `tools/**`、`modules/**` 里的工具实现（除菜单接线所需的最小改动） |
 | 工具线 A | `refactor/layer-restructure`（`D:/MyWork/SunEyeVision_V2-dev-refactor`） | 定位/测量/标定/计算/识别类工具 | 菜单/工具栏文件、共享层 Core/公共控件 |
-| 工具线 B | `feature/parallel-dev`（`D:/MyWork/SunEyeVision_V2-dev-parallel`） | 图像处理/检测/逻辑/颜色/生成/拆分/全局类工具 | 同上 |
+| 工具线 B | `feature/parallel-dev`（`D:/MyWork/SunEyeVision_V2-dev-parallel`） | 图像处理/检测/颜色/生成/拆分/全局/采集类工具（逻辑整类已于 2026-12-08 交 A 线） | 同上 |
 
 共享层（`framework/**`、`controls/SunEyeVision.Controls.Wpf/**` 公共控件、`host/SunEyeVision/SunEyeVision.csproj`、`SunEyeVision.slnx`、`Directory.Build.*`）**只有菜单/工具栏线改**；工具线需要新能力时提清单，由本线批量实现并回归，避免三线同时改 Core 产生冲突。
+**2026-12-08 例外（用户批准）**：逻辑工具所需参数页控件在 `framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/`、
+控件模板 `paramusercontroldatatemplate.xaml`（只追加新键）、模块路径注册表（只追加 2 行）由 A 线自行迁移；
+`framework/SunEyeVision.Core/**`、`host` csproj、`slnx`、`Directory.Build.*`、语言资源仍禁改。
 
-## 二、工具线分派（按原厂分类，共 161 包，已迁 8 包，剩 153）
+## 二、工具线分派（现行口径见顶部「工具任务总表」）
 
-| 线 | 原厂分类 | 剩余包数 |
-|---|---|---|
-| A | Location 26 + Measurement 11 + Calibration 10 + Calculation 11 + Recognition 4 + Collection 4 + Communication 5 + DeepLearning 2 | 73 |
-| B | ImageProcessing 20 + DefectDetection 13 + Logic 19 + ColorProcessing 6 + ImageGeneration 4 + SplitCombination 6 + Global 12 | 80 |
+- 原厂工具箱可交付 **161** 包（带 `ToolItemInfo.xml`），本方已交付 **59** 包，剩余 **102** 包（2026-12-08 逐包实测）。
+- 分线现状：A 线在办 24（`T12`–`T35`，测量/定位 5 + 逻辑整类 19）；本线可开工 11（`T01`–`T11`，采集/Collection/图像合成拼接）；
+  未派工 39（Calculation 8 + Calibration 10 + Location 17 + Recognition 4）；零端口系统包待定 7（`T54`–`T60`）；
+  排除 3（`T82`–`T84`）；阻塞 13（`T85`–`T97`）；通信归属待定 5（`T98`–`T102`）。
+- 2026-12-08 用户决定：逻辑工具整类交 A 线并放开 A 线共享层；本线**不再接逻辑工具卡**，也不再为 A 线补控件。
 
 单工具交付口径（平台已提供，工具只需声明 + 实现）：
 
@@ -871,72 +1115,16 @@ MidX/Angle/Dist 判据的越界与边界、物理坐标系与非法枚举拒绝�
 反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/managed/p2p/IMVSP2PMeasureModuCs.dll`
 与 `p2pcs.il.txt`（53 个方法的伪 IL）、`artifacts/decomp/native/p2p/functions/`（`MVDP2PMeasureCpp.dll` 全量函数）。
 
-## 剩余任务按易到难排期（2026-12-08）
+## 剩余任务排期（已并入顶部总表）
 
-本轮**只更新任务计划**，不改工具代码、不提交。排期基线为 `feature/parallel-dev` 提交 `3058a3c66`
-（几何创建 `0791ee525`、直方图 `55f3aaa6a`、点对点测量 `3058a3c66` 均已交付）。
-下一张实施卡为 `#66 IMVSP2CMeasureModu`。
+本节原「五档实施顺序」「阻塞登记」「排除登记」「基线校准记录」四张表已删除，内容并入顶部「工具任务总表」：
+五档顺序 → `T` 号分区；阻塞登记 → D 区（`T85`–`T97`）；排除登记 → 表后「排除登记」块；旧卡结清 → 表后「旧卡结清记录」。
 
-排序按四个可复核成本维度，低→高：①参数/端口数量（原厂 `*Algorithm.xml` 与主 xml）；
-②是否含 image/ROI/mask/fixture/数组/点集；③原厂证据成熟度（原生逐行反编译 > 托管元数据 > 仅 XML/清单）；
-④共享层依赖（是否要改 `framework/**`、公共控件、`ModulePathGenerate.txt`、`SunEyeVision.slnx`）。
-凡缺公式、缺平台口径、缺训练模型链或缺 Group 命令码的包，直接进「阻塞登记」，不按表面参数数当简单包。
+仍有效的排期口径（保留）：
 
-### 五档实施顺序
-
-| 档 | 卡号 | 包 / 顺序 | 规模与证据成熟度 | 下一动作 |
-|---|---|---|---|---|
-| 1 首批 P2P 同族测量 | `#66`–`#70` | `IMVSP2CMeasureModu` → `IMVSP2LMeasureModu` → `IMVSL2LMeasureModu` → `IMVSC2CMeasureModu` → `IMVSL2CMeasureModu` | 14–50 参、4–5 入/10–18 出；无图像/掩膜/HALCON；4 段原生函数同构，直接复用 `SunEyeVision.Tool.P2PMeasure` | 先 REA 取四段伪代码 + 托管 `*Cs.dll` 参数值域；同族第二张起依赖前一张 |
-| 2 纯标量逻辑/计算 | `#71`–`#83` | `FormatModule` → `DataSortModule` → `DataClassificationModule` → `DataFilterModule` → `DataRecordModule` → `DataSetModule` → `TriggerModule` → `TimeStatisticModule` → `StringCompareModule` → `AndModule` → `CalculatorModule` → `IMVSSinglePointAlignModu` → `CoordinateTransform` | ≤2 参数、≤5 端口；托管元数据较全；重点风险是 `1033`（订阅表）与 `DynamicInData`（IO）两次踩坑（`CURRENT_TASK.md:500`） | 凡依赖动态 IO/订阅表的包，开工前必须补 `文件:行号`；取证不到就留卡不实施 |
-| 3 几何/坐标计算 | `#84`–`#90` | `IMVSFixtureModu` → `IMVSRotateCalculateModu` → `IMVSScaleTransformModu` → `IMVSParallelCalculateModu` → `IMVSVerticalLineFindModu` → `IMVSLineFindGroupModu` → `IMVSImageCorrectCalibModu` | 已交付 `#85`/`#87`/`#88`；`#84` 缺专属控件，`#86`/`#162`、`#90` 同依赖标定文件格式，`#89` 经取证实为**组容器**（子模块链表 + `MVDLineFit` 拟合），已转阻塞登记 | 公式取不到时按标准定义实现并标「待原生核对」，不得声称逐位一致；组容器不在本档实施 |
-| 4 图像 + ROI/掩膜 | `#91`–`#98` | `IMVSColorRecognitionModu` → `IMVSIntensityMeasureModu` → `IMVSEllipseFindModu` → `IMVSCaliperEdgeModu` → `IMVSEdgeWidthFindModu` → `IMVSLineAlignModu` → `IMVSImageCombineProcessModu` → `IMVSImgStitchCalibModu` | 需 chunk 还原与 `SevRoiCodec`；复用 `HistTool`/`ColorExtract` 与已落地卡尺 ROI/掩膜口径 | 原厂声明包逐份哈希；ROI/掩膜分支必须有证据或显式 `NotSupportedException` |
-| 5 大参数量/组容器/采集/模型 | `#99`–`#160` | 阻塞登记 `#99`–`#105`；Location `#106`–`#127`；Calibration `#128`–`#137`；Global 采集 `#138`–`#142`；Collection `#143`–`#146`；Communication `#147`–`#151`；Logic 大包 `#152`–`#160` | 参数量大、训练/共享依赖多；按原厂目录逐包建卡，已交付包不重复建卡 | 每包先判定是否需共享层能力；需要则只出交接单，不自行改 `framework/**`、公共控件、`SunEyeVision.slnx`、`ModulePathGenerate.txt` |
-
-第 5 档 Location 口径：`docs/07-工具逆向/native/b-line-packages.tsv` 与本机原厂目录均以 Location 分类列出 29 个包；
-其中 `IMVSFixtureModu`、`IMVSLineFindGroupModu`、`IMVSParallelCalculateModu`、`IMVSVerticalLineFindModu` 已在第 3 档，
-`IMVSEllipseFindModu`、`IMVSCaliperEdgeModu` 已在第 4 档，`IMVSStringLocationModu` 目录为空并列入排除；
-另有 `CircleFind`/`ContourMatch`/`LineFind`/`MedianLineFind` 已有交付工程，不重复建卡，剩余 18 包按包建卡。
-同理，`ImageSource`、`BoxMerge`、`BoxOverlapCalculation`、`Array2dCorrect`、`MultiLabelFilter`、
-`ColorMeasure`、`ColorImageGeneration` 已有 `tools/SunEyeVision.Tool.*` 工程，不再列入第 5 档。
-
-### 阻塞登记（不占实施卡）
-
-| 包 | 卡号 | 已查范围 | 缺口 / 解除条件 |
-|---|---|---|---|
-| `IMVSColorSegmentModu` | `#58`（in_progress，阻塞） | 帮助/声明包/控件序列化已取证，见 `CURRENT_TASK.md:589-604` | 类别灰度分配、交集像素归属、伪彩色板、孔洞/杂斑顺序四项均无原厂依据；补齐 `文件:行号` 或配置原文后转实施卡 |
-| `IMVSImageCorrectManualModu` | 原 `#25` 已删除族级卡，转本表 | 帮助 `GUID-C98C44BE` 与导出壳 `MVDImageCorrectManualCpp.dll` 已查，壳只调 `MVD_Algorithm_Process` | 曲张量/缩放量畸变公式在共享 `MVD_Algorithm.dll`，未取证不实现；取得公式证据后再建卡 |
-| `IMVSImageFixtureModu` | 原 `#25` 已删除族级卡，转本表 | `SelectWay` + 12 个 `ButtonSelecter` 声明已读 | 按钮绑定值如何进入模块执行的平台口径未确认（`CURRENT_TASK.md:519`）；取得上游数据流证据后再建卡 |
-| `IMVSInspectModu` / `IMVSMarkInspModu` / `IMVSMarkInspModuVA` | `#7`、`#101`–`#103` | 参数页数据类已迁；训练窗与帮助已查 | 缺陷分割/OCR 训练模型格式与推理依赖无证据（`CURRENT_TASK.md:512-519、559-561`）；补证后转实施卡 |
-| `IMVSEdgeFlawInspModu` / `IMVSEdgePairFlawInspModu` | `#9`、`#99`–`#100` | 帮助 `GUID-57AF3E61-48C9-46D4-B1AD-7514A85D11E3` 与自有 `*Control.dll` 已查 | 边缘模型存储格式、训练窗数据流、二次卡尺参数未取证；补证后转实施卡 |
-| `IMVSEdgeInspGroupModu` / `IMVSEdgePairInspGroupModu` | `#10`、`#104`–`#105` | 两个组容器包已识别；`AddList_EdgeInspGroup` + `SubModuleInfo` 依赖已记 | AGENTS.md 规定 Group 新增迁移暂停，且命令码字节级证据未取；用户批准并补证后再建卡 |
-| `IMVSLineFindGroupModu` | `#89`（原第 3 档 6/7，转本表） | 声明包、导出表（`Process`/`ProcessAlg`/`FuseOutput`/`LimitJudge`）、导入表（`MVDLineFindCpp`/`MVDLineFitCpp`/`MVDPositionFixCpp`）、`Process` 0x18000d710 子模块链表编排与 `ProcessAlg` 0x18000bb50 拟合调用已取证，见 `artifacts/decomp/linefindgroup/native/NOTES.md` | 属实为**组容器**：`this+0x88` 链表的子模块经 `FUN_180015940` 逐个执行、`FuseOutput` 融合后再 `ProcessAlg` 拟合。缺口：①子模块清单创建/序列化/恢复路径（`LoadModuleData`/`SetParam`/参数页 `AddList_EdgeInspGroup` 落盘）无行号级证据，属 Group 暂停范围；②`MVDLineFit` 的 Global/Exhaustion + LS/Huber/Tukey 权重重拟合与本方 `LineFitAlgorithm` HALCON 近似的等价性未核对；③`MVDPositionFix` 语义未取证；④`LimitJudge`/`FuseOutput` 与 `FitDist`/`FitUsedPoint`/`MinBoudingRect`/`DetectCaliperBox` 元素数顺序未取证 |
-| `IMVSImageCorrectCalibModu` | `#90`（第 3 档 7/7，阻塞） | 声明包已读：入 `InputImage` + `RefreshSignal`，出 `OutImageComb`；参数页 `OpenFileForCalibDialog CalibPath`（`%.iccal`）+ `CorrectModel`（Linear/Radial/PersRadial）+ `ImageViewConfig CalibPoint` | 需 `.iccal` 标定文件格式与三种畸变模型公式（与 `#86` 同源），由 `#162` 统一补证；取得行号级证据后再实施 |
-| `IMVSColorRecognitionModu` | `#91`（第 4 档 1/8，阻塞） | 声明包已读：参数 `KnnK`/`KnnDistance`/`SensitivityMode`/`FeatureType`/`Intensity`/`TimeOut`/`ColorType`/`TopTypeName`；入 `InputImage` + `InputROI`(ROI 框) + 位置修正 + `InputBlindPolygonString`，出 `Confidence`/`TopTypeName` 等；包内 `Librarys.Config` 指向 `../.CommonControl/ModelCommonHelper.dll`（本方 `ModelLibCrypto` 已迁，仅加解密），另有 `IMVSColorRecognitionModuControl.dll`（训练/配置界面） | 颜色样本库模型格式（加密 `.emxml`）、采样与训练流程、kNN 分类公式、`SensitivityMode`(3)/`FeatureType`(1)/`Intensity`/`TopTypeName` 语义均无行号级证据；补齐后再转实施卡，不按标准 kNN 猜测实现 |
-
-### 排除登记（不建实施卡）
-
-| 包 | 排除理由 |
-|---|---|
-| `GlobalTriggerModule` / `LightControl` | 不可见且零端口，非工具箱可执行单元 |
-| `CommDeviceModule` / `DataQueueModule` / `ProcedureComm` / `SolutionModule` | 系统级零端口或通信设备侧，与设备网关批次合并，不在工具线 B 重复实现 |
-| `IMVSStringLocationModu` | 原厂目录为空，无声明包 |
-| DeepLearning / RegisterLearning / OCR 纯 DLL | 无 XML 声明，不能按五件套交付 |
-| `IMVSPixelCountModu` | 与已迁 VA 版同 GUID，视为别名，不重复实现 |
-
-### 基线校准记录（2026-12-08）
-
-| 旧卡 | 处理 | 依据 / 验证结果 |
-|---|---|---|
-| `#6 B-IP-5` | 结清 | 子卡 `#26`/`#27`/`#28` 均 completed；未做的图像拼接转 `#98 IMVSImgStitchCalibModu` |
-| `#18 B-IG-1` | 结清 | 子卡 `#29`/`#30`/`#31` 均 completed + 提交 `0791ee525`；`geometrycreate.*` 25 项通过 |
-| `#43`、`#52` | 结清 | 被 `#44`–`#48`、`#53`–`#55` 覆盖；ROI/掩膜用例已落地，未取证分支保持 `NotSupportedException` |
-| `#7` | 改为标记检测训练模型链阻塞登记 | 表面缺陷过滤子项已由 `#35`–`#38` + `SurfaceDefectFilter` 交付；剩余三项进阻塞表 |
-| `#9`、`#10` | 改为阻塞登记 | 边缘模型训练链、Group 暂停口径均无证据 |
-| `#11`–`#17`、`#20`–`#25` | 删除族级母卡 | 按 rule-025 拆成逐包卡；`ImageCorrectManual`/`ImageFixture` 阻塞项转阻塞表 |
-| `#58` | 保持 in_progress（阻塞） | 四项证据缺口未解除 |
-| 新建 `#66`–`#160` | 逐包实施卡；`#111`/`#112`/`#118`/`#121` 因已有交付工程删除 | 每卡含目标、涉及面、产出物、验收、依赖与状态；同档第二张起依赖前一张 |
-
-本轮未运行构建（无代码改动），未提交、未推送；任务列表与本文档为唯一变更。
+1. 排序按四个可复核成本维度，低→高：①参数/端口数量（原厂 `*Algorithm.xml` 与主 xml）；②是否含 image/ROI/mask/fixture/数组/点集；
+   ③证据成熟度（原生逐行反编译 > 托管元数据 > 仅 XML/清单）；④共享层依赖。
+2. 凡缺公式、缺平台口径、缺训练模型链或缺 Group 命令码的包，直接进 D 区，不按表面参数数当简单包。
 
 ## 点圆测量工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
 
@@ -1201,31 +1389,12 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 `artifacts/l2cprobe/probe.cpp` + `artifacts/l2cprobe/out/probe.exe`（直接链接原厂 `MVDL2CMeasureCpp.lib`/`MVDShapeCpp.lib`，
 运行时仅用原厂 `Runtime\x64` 下 DLL；24 个用例覆盖正反向、相切、无交点、边界错误码）。
 
-## 任务计划重排（2026-12-08，按控件基础缺口）
+## 任务计划重排（2026-12-08，按控件基础缺口）——已并入总表
 
-第 2 档原定 `#71 FormatModule` 开工即被共享层挡住：原厂 `FormatModuleControl.dll` 的
-`Apps.XmlParser.ParamTab.Format` 控件（`DisplayType "FormatConfig"`）在本方参数页框架里**没有对应参数类型**，
-只有一份孤立模板 `controls/SunEyeVision.Frontend.Controls/utilitystyles/appxmlui/paramusercontroldatatable.xaml:1711`
-（`x:Key="Format"`，无解析类）。节点创建走 `framework/SunEyeVision.Xml/Sev.Xml/BaseNode.cs:132,319,412,493`
-的 `ActivatorWrap.CreateInstance`（按 XML 标签 + `defaultNameSpace` 反射），`<Format Name="StringInput">`
-无对应类型即无法实例化，本工作区改不动（共享层 + 公共控件），故：
-`#71` 置 `blocked by #161`；`#161`（Format 参数控件族，共享层交付）新建，交共享控件负责人。
-
-据此重扫第 2–4 档的**专属控件缺口**（清单留档 `artifacts/known-controls.txt`，gitignore 不入库）：
-
-| 档 | 扫到的控件缺口 | 处理 |
-|---|---|---|
-| 2 纯标量逻辑/计算 | 11 包中 10 包缺专属控件：`DataSortConfig`/`DataSortParam`、`DataClassification*`、`DataFilter*`、`ButtonSelecter_IOVar`、`ButtonSelecter_IOVar_Record`、`ButtonSelecter_StringComp`、`ButtonSelecter_LogicItem`、`EnumerationLogicType`、`TimeConfig`、`ButtonSelecter_CalculatorPro`，加 `Format` | 第 2 档整体推后，等 `#161` 同族控件；不按参数少当简单包 |
-| 3 几何/坐标计算 | 仅 `#84 IMVSFixtureModu` 缺 `Command_FixtureModule`；`#85`/`#86`/`#87`/`#88`/`#89`/`#90` 声明包与控件齐备 | 第 3 档提前，`#84` 因控件缺口暂缓，先做 `#85` |
-| 4 图像 + ROI/掩膜 | `ColorRecognitionData`、`ImageCombineProcessData`、`ImageSourceList`/`ImgStitchInteger`/`Pannel_ImgStitch` 缺 | 留在第 4 档，逐包再判 |
-
-顺序变化：原第 3 档第 2 张 `#85 IMVSRotateCalculateModu` 提前为本轮首卡；`#84` 保持 `pending`
-并在描述中记录控件缺口。任务卡的 `blockedBy` 链仍按原编号保留（`#85 blocked by #84`），
-实际情况是「`#84` 等共享控件、`#85` 不依赖 `#84`」，以本节为准。
-
-> **2026-12-08 后续**：本表"第 2 档整体推后、等 `#161` 同族控件"的结论已被
-> 下文「工具线 A 派工（第 2 批：逻辑工具整类）」取代——用户批准 A 线全包并放开共享层，
-> 逻辑控件由 A 线自行迁移。本表作为当时的判断依据保留，不再作为现行口径。
+原表已删除，保留唯一仍有用的证据：`FormatModuleControl.dll` 的 `Apps.XmlParser.ParamTab.Format` 控件
+（`DisplayType "FormatConfig"`）在本方参数页框架内没有解析类，节点创建走 `BaseNode.cs` 的 `ActivatorWrap.CreateInstance`
+反射实例化，缺类型即无法构建参数页。该缺口随逻辑工具整类派给 A 线（`T26 FormatModule`）。
+「第 2 档整体推后等控件」的结论已被「逻辑工具整类派工 + 放开 A 线共享层」取代。
 
 ## 旋转计算工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
 
@@ -1424,22 +1593,12 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 
 本节各行的函数地址与声明包哈希即本轮取证记录（`artifacts/` 已被 gitignore，不入库）。
 
-## 第 3 档（几何/坐标计算）收尾状态（2026-12-08）
+## 第 3 档（几何/坐标计算）收尾（已并入顶部总表）
 
-| 卡 | 包 | 状态 | 依据 |
-|---|---|---|---|
-| `#84` | `IMVSFixtureModu` | 已交付 | 控件提交 `122e8adbd`、工具提交 `b7a9ae7e0`；`fixture.*` 18 项通过；工具/宿主构建 0 错误 |
-| `#85` | `IMVSRotateCalculateModu` | 已交付 | 提交 `05f50a3a5`；`rotatecalculate.*` 11 项通过 |
-| `#86` | `IMVSScaleTransformModu` | 阻塞（`#162`） | 标定文件格式与矩阵分解未取证 |
-| `#87` | `IMVSParallelCalculateModu` | 已交付 | 提交 `85707c926`；`parallelcalculate.*` 18 项通过 |
-| `#88` | `IMVSVerticalLineFindModu` | 已交付 | 提交 `02d3c4d3e`；`verticallinefind.*` 16 项通过；工具/宿主构建 0 错误 |
-| `#89` | `IMVSLineFindGroupModu` | 阻塞（组容器） | 见上表阻塞登记与 `artifacts/decomp/linefindgroup/native/NOTES.md` |
-| `#90` | `IMVSImageCorrectCalibModu` | 阻塞（`#162`） | `.iccal` 格式与畸变模型公式未取证 |
-
-本档结论：几何计算类包（旋转/平行线/垂线/位置修正）已全部交付；剩余两包分别卡在
-标定格式与组容器语义。
-下一档进入第 4 档 `#91 IMVSColorRecognitionModu`（图像 + ROI/掩膜），当前阻塞在颜色样本库模型链，
-已单独登记。
+`IMVSRotateCalculateModu`（`05f50a3a5`）、`IMVSParallelCalculateModu`（`85707c926`）、
+`IMVSVerticalLineFindModu`（`02d3c4d3e`）、`IMVSFixtureModu`（`b7a9ae7e0`）已交付；
+`IMVSScaleTransformModu`（`T87`）与 `IMVSImageCorrectCalibModu`（`T88`）卡标定文件格式，
+`IMVSLineFindGroupModu`（`T91`）属组容器。几何计算类的公式口径仍有「待原生核对」项，见各包证据卡。
 
 ## 工具线 A 派工（2026-12-08）
 
@@ -1447,7 +1606,7 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 [`handoff/2026/12/handoff-工具线A-第4档测量定位五包-20261208-100020.md`](handoff/2026/12/handoff-工具线A-第4档测量定位五包-20261208-100020.md)，
 基线 `feature/parallel-dev @ a65e1a518`。
 
-派工范围：第 4 档 `#92`–`#96` 五包（Measurement / Location / Calculation，属 A 线职责）。
+派工范围：`T12`–`T16` 五包（旧 `#92`–`#96`；Measurement / Location / Calculation，属 A 线职责）。
 派工前已核对四项门槛，**均无共享层依赖**：
 
 | 门槛 | 结论 |
@@ -1457,11 +1616,11 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 | 控件模板键 | `paramusercontroldatatemplate.xaml` 已含 `ROISelecter`/`RadioSelecter3`/`AddButton_LinePair` |
 | 路径注册表 | `ModulePathGenerate.txt` 第 4/113/118/164/166 行已含对应模块 |
 
-建议顺序：`#96 IMVSLineAlignModu`（无图像纯几何，3 参数）→ `#94 IMVSCaliperEdgeModu` →
-`#95 IMVSEdgeWidthFindModu` → `#92 IMVSIntensityMeasureModu` → `#93 IMVSEllipseFindModu`（椭圆拟合最重）。
+建议顺序：`T12 IMVSLineAlignModu`（无图像纯几何，3 参数）→ `T13 IMVSCaliperEdgeModu` →
+`T15 IMVSEdgeWidthFindModu` → `T14 IMVSIntensityMeasureModu` → `T16 IMVSEllipseFindModu`（椭圆拟合最重）。
 
-不派工：`#91`（模型链阻塞）、`#86`/`#90`（`#162`）、`#89`（组容器）、`#98`（缺
-`IMVSImgStitchCalibModuControl.dll`，属共享控件缺口）、`#97`（图像处理，本工作区）。
+不派工：`T86`（模型链阻塞）、`T87`/`T88`（标定格式）、`T91`（组容器）、`T02`（缺
+`IMVSImgStitchCalibModuControl.dll`，属共享控件缺口）、`T01`（图像处理，本工作区）。
 
 本条只派工，未改任何代码；A 线回报后由本线统一合并与集成回归。
 
@@ -1470,8 +1629,8 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 用户决定：逻辑工具整类交给工具线 A，并**放开 A 线共享层**（参数页控件、控件模板、模块路径注册表由 A 线自行迁移）。
 派工单：[`handoff/2026/12/handoff-工具线A-逻辑工具整类-20261208-100500.md`](handoff/2026/12/handoff-工具线A-逻辑工具整类-20261208-100500.md)，基线 `8172a35d1`。
 
-派工范围：原厂 `Logic/` 分类 **19 包** = 第 2 档 `#71`–`#80` + 第 5 档 `#152`–`#160`（本单为该段卡号权威定义，
-按包名排序）。`IMVSGroup` 不派（Group 新增迁移暂停）。
+派工范围：原厂 `Logic/` 分类 **19 包** = `T17`–`T35`（旧 `#71`–`#80` + `#152`–`#160`；本单为该段卡号权威定义，
+按包名排序）。`IMVSGroup` 不派（Group 新增迁移暂停，已交付声明包）。
 
 派工前实测（名级核对，非最终清单）：
 
@@ -1480,13 +1639,13 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 | 专属控件 dll | 19 包中 18 包带 `*Control.dll`（`DataFilterModule` 两个），仅 `TriggerModule` 无 |
 | 参数页控件缺口 | 约 37 个控件/节点类型在本方缺类（`Format`、`CurStatus`、`DataSortConfig/Param`、`DataClassificationConfig/Param`、`DataFilterConfig/Param`、`ButtonSelecter_IOVar(_Record)`、`ButtonSelecter_StringComp`、`ButtonSelecter_LogicItem`、`EnumerationLogicType`、`TimeConfig`、`Selecter_TimeStatistic`、`AddButton_Logic/If/PointSet/SaveText`、`RangeConditionF`、`ButtonSelecter_RangeConF/IfBranch/PyShell/Shell`、`ListParam(Str)`、`Textinshell`、`SaveTextItem`、`XCoord/YCoordButtonSelecter`、`GroupDisplayParamForGraphicsSet`、`Enumeration_IfModule`、`LogicOperationItem`、`EnumEntry_LogicType`、`InnerButtonSelecter`、`RelatedItems`、`DisplayTitle` 等） |
 | 路径注册表 | 17 包已注册；**缺 `DataSortModule` 与 `DataRecordModule` 两行**（表内 `SortModule`/`DataStatisticsModule` 在 4.4 安装目录无对应包），按派工单只追加这两行 |
-| 需平台能力 | `#77 TriggerModule` 是跨流程触发（`TriggerProcedureID`），`#158`/`#160` 是脚本执行；三者先取证，缺能力只出缺口记录，不改执行层 |
+| 需平台能力 | `T20 TriggerModule` 是跨流程触发（`TriggerProcedureID`），`T33`/`T35` 是脚本执行；三者先取证，缺能力只出缺口记录，不改执行层 |
 
 碰撞规则（本批新增）：A 线新增控件类各写各文件；`paramusercontroldatatemplate.xaml` 只追加新键、不改既有块；
 `ModulePathGenerate.txt` 只追加两行；`framework/SunEyeVision.Core/**`、`host` csproj、`slnx`、
 `Directory.Build.*`、语言资源、本线已交付工具与 `modules/**` 既有包仍为禁区。
 
-可选扩展：`#81 CalculatorModule` 的 `ButtonSelecter_CalculatorPro` 与本次控件族同源，A 线控件批次顺手可一并接；
-`#82`/`#83` 仍待证据。
+可选扩展：`T36 CalculatorModule` 的 `ButtonSelecter_CalculatorPro` 与本次控件族同源，A 线控件批次顺手可一并接；
+`T38`/`T37`（`IMVSSinglePointAlignModu`/`CoordinateTransform`）仍待证据，留在 C 区。
 
 本条只派工，未改任何代码；本线**不再接逻辑工具卡**。

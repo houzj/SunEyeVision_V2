@@ -1,0 +1,154 @@
+﻿<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>DataSortModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:DataSortModuleCs.DataSortModuleTool">
+            \addtogroup 数据排序
+            @{
+            <summary>
+            @~chinese 数据排序工具 @~english Data Sort Tool
+            </summary>
+        </member>
+        <member name="M:DataSortModuleCs.DataSortModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:DataSortModuleCs.DataSortModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:DataSortModuleCs.DataSortModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:DataSortModuleCs.DataSortModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+            <remarks><b>备注</b></remarks>
+            <remarks> 禁止使用参数基类方法 </remarks>
+        </member>
+        <member name="M:DataSortModuleCs.DataSortModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:DataSortModuleCs.DataSortParam">
+            \addtogroup 数据排序
+            @{
+            <summary>
+            @~chinese 数据排序参数 @~english Data Sort Param
+            </summary>
+        </member>
+        <member name="M:DataSortModuleCs.DataSortParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:DataSortModuleCs.DataSortResult">
+            \addtogroup 数据排序
+            @{
+            <summary>
+            @~chinese 数据排序结果 @~english Data Sort Result
+            </summary>
+        </member>
+        <member name="M:DataSortModuleCs.DataSortResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="M:DataSortModuleCs.DataSortResult.#ctor(System.UInt32)">
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:DataSortModuleCs.DataSortResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="F:DataSortModuleCs.DataSortResult.dynamicOutput">
+            @cond
+        </member>
+        <member name="F:DataSortModuleCs.DataSortResult.m_nModuleId">
+            <summary>
+            模块ID
+            </summary>
+        </member>
+        <member name="M:DataSortModuleCs.DataSortResult.GetOutputInt(System.String)">
+            @endcond
+            <summary>
+            获取整型输出
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataSortModuleCs.DataSortResult.GetOutputFloat(System.String)">
+            <summary>
+            获取浮点型输出
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataSortModuleCs.DataSortResult.GetOutputPointArray(System.String)">
+            <summary>
+            获取点输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataSortModuleCs.DataSortResult.GetOutputLineArray(System.String)">
+            <summary>
+            获取直线输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataSortModuleCs.DataSortResult.GetOutputBoxArray(System.String)">
+            <summary>
+            获取带角度矩形输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataSortModuleCs.DataSortResult.GetOutputRectArray(System.String)">
+            <summary>
+            获取无角度矩形(浮点型)输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataSortModuleCs.DataSortResult.GetOutputFixtureArray(System.String)">
+            <summary>
+            获取位置修正输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataSortModuleCs.DataSortResult.GetOutputAnnulusArray(System.String)">
+            <summary>
+            获取圆环输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataSortModuleCs.DataSortResult.GetOutputPolygonArray(System.String)">
+            <summary>
+            获取多边形输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataSortModuleCs.DataSortResult.GetOutputEllipseArray(System.String)">
+            <summary>
+            获取椭圆输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+    </members>
+</doc>

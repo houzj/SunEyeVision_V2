@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：分支字符（原厂 Logic/BranchStringCpmL）。
+    输入：StringA（string，IsForce）。
+    参数：ModuleInfoList（"{模块ID}#{条件字符}#{调试模式}$"）。
+    输出：BranchMatch（可执行分支模块ID列表）、StringMatch（分支条件字符）、ModuStatus、ModuRunTime。
+  注意：分支路由由执行层消费（原厂 VM_M_SetNextModuleListEx）；本平台无 IFBRANCH 路由通道，
+  本包只按原厂证据计算并发布结果，不伪造路由。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>BranchStringCpmLCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.BranchStringCpmL</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Logic\BranchStringCpmL\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SunEyeVision.Tool.BranchStringCpmL.Tests" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

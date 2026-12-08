@@ -144,6 +144,7 @@ AndModule # Module(sp)\x64\Logic\AndModule # NORMAL
 BranchModule_STD # Module(sp)\x64\Logic\BranchModule_STD # IFBRANCH
 BranchStringCpmL # Module(sp)\x64\Logic\BranchStringCpmL # IFBRANCH
 DataClassificationModule # Module(sp)\x64\Logic\DataClassificationModule # NORMAL
+DataSortModule # Module(sp)\x64\Logic\DataSortModule # NORMAL
 DataFilterModule # Module(sp)\x64\Logic\DataFilterModule # NORMAL
 DataSetModule # Module(sp)\x64\Logic\DataSetModule # NORMAL
 DataRecordModule # Module(sp)\x64\Logic\DataRecordModule # NORMAL

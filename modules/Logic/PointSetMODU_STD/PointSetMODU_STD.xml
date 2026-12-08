@@ -1,0 +1,236 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>PointSetMODU_STD</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>PointSetMODU_STD</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="Point1" Style="POINT">
+          <Filters>
+            <Filter Name="PointX1" ValueType="float" IsForce="true" Visible="false"></Filter>
+            <Filter Name="PointY1" ValueType="float" IsForce="true" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Point2" Style="POINT">
+          <Filters>
+            <Filter Name="PointX2" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="PointY2" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Point3" Style="POINT">
+          <Filters>
+            <Filter Name="PointX3" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="PointY3" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Point4" Style="POINT">
+          <Filters>
+            <Filter Name="PointX4" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="PointY4" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Point5" Style="POINT">
+          <Filters>
+            <Filter Name="PointX5" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="PointY5" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Point6" Style="POINT">
+          <Filters>
+            <Filter Name="PointX6" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="PointY6" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Point7" Style="POINT">
+          <Filters>
+            <Filter Name="PointX7" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="PointY7" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Point8" Style="POINT">
+          <Filters>
+            <Filter Name="PointX8" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="PointY8" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Point9" Style="POINT">
+          <Filters>
+            <Filter Name="PointX9" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="PointY9" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Point10" Style="POINT">
+          <Filters>
+            <Filter Name="PointX10" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="PointY10" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Point11" Style="POINT">
+          <Filters>
+            <Filter Name="PointX11" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="PointY11" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Point12" Style="POINT">
+          <Filters>
+            <Filter Name="PointX12" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="PointY12" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Point13" Style="POINT">
+          <Filters>
+            <Filter Name="PointX13" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="PointY13" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Point14" Style="POINT">
+          <Filters>
+            <Filter Name="PointX14" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="PointY14" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Point15" Style="POINT">
+          <Filters>
+            <Filter Name="PointX15" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="PointY15" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Point16" Style="POINT">
+          <Filters>
+            <Filter Name="PointX16" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="PointY16" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+        <!--<Combination Name="Point17" Style="POINT" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="PointX17" StructName="PointX17" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                        <Filter Name="PointY17" StructName="PointY17" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                    </Filters>
+                </Combination>
+                <Combination Name="Point18" Style="POINT" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="PointX18" StructName="PointX18" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                        <Filter Name="PointY18" StructName="PointY18" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                    </Filters>
+                </Combination>
+                <Combination Name="Point19" Style="POINT" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="PointX19" StructName="PointX19" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                        <Filter Name="PointY19" StructName="PointY19" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                    </Filters>
+                </Combination>
+                <Combination Name="Point20" Style="POINT" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="PointX20" StructName="PointX20" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                        <Filter Name="PointY20" StructName="PointY20" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                    </Filters>
+                </Combination>
+                <Combination Name="Point21" Style="POINT" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="PointX21" StructName="PointX21" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                        <Filter Name="PointY21" StructName="PointY21" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                    </Filters>
+                </Combination>
+                <Combination Name="Point22" Style="POINT" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="PointX22" StructName="PointX22" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                        <Filter Name="PointY22" StructName="PointY22" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                    </Filters>
+                </Combination>
+                <Combination Name="Point23" Style="POINT" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="PointX23" StructName="PointX23" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                        <Filter Name="PointY23" StructName="PointY23" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                    </Filters>
+                </Combination>
+                <Combination Name="Point24" Style="POINT" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="PointX24" StructName="PointX24" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                        <Filter Name="PointY24" StructName="PointY24" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                    </Filters>
+                </Combination>
+                <Combination Name="Point25" Style="POINT" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="PointX25" StructName="PointX25" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                        <Filter Name="PointY25" StructName="PointY25" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                    </Filters>
+                </Combination>
+                <Combination Name="Point26" Style="POINT" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="PointX26" StructName="PointX26" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                        <Filter Name="PointY26" StructName="PointY26" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                    </Filters>
+                </Combination>
+                <Combination Name="Point27" Style="POINT" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="PointX27" StructName="PointX27" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                        <Filter Name="PointY27" StructName="PointY27" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                    </Filters>
+                </Combination>
+                <Combination Name="Point28" Style="POINT" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="PointX28" StructName="PointX28" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                        <Filter Name="PointY28" StructName="PointY28" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                    </Filters>
+                </Combination>
+                <Combination Name="Point29" Style="POINT" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="PointX29" StructName="PointX29" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                        <Filter Name="PointY29" StructName="PointY29" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                    </Filters>
+                </Combination>
+                <Combination Name="Point30" Style="POINT" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="PointX30" StructName="PointX30" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                        <Filter Name="PointY30" StructName="PointY30" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                    </Filters>
+                </Combination>
+                <Combination Name="Point31" Style="POINT" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="PointX31" StructName="PointX31" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                        <Filter Name="PointY31" StructName="PointY31" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                    </Filters>
+                </Combination>
+                <Combination Name="Point32" Style="POINT" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="PointX32" StructName="PointX32" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                        <Filter Name="PointY32" StructName="PointY32" ValueType ="float" IsForce="false" IsShow="true" AccessMode="RW" Visible="false"></Filter>
+                    </Filters>
+                </Combination>-->
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Combination Name="Points Assemble" Style="POINT" IsArray="true">
+          <Filters>
+            <Filter Name="PointX" ValueType="float" IsForce="false" IsArray="true"></Filter>
+            <Filter Name="PointY" ValueType="float" IsForce="false" IsArray="true"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="false" IsArray="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

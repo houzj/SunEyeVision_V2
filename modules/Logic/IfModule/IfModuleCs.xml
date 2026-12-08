@@ -1,0 +1,152 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IfModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:IfModuleCs.IfModuleTool">
+            \addtogroup 条件检测
+            @{
+            <summary>
+            @~chinese 条件检测工具 @~english Condition Detection Tool
+            </summary>
+        </member>
+        <member name="M:IfModuleCs.IfModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IfModuleCs.IfModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:IfModuleCs.IfModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IfModuleCs.IfModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IfModuleCs.IfModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="P:IfModuleCs.IfModuleTool.IsDynamicModu">
+            @cond
+        </member>
+        <member name="T:IfModuleCs.IfParam">
+            \addtogroup 条件检测
+            @{
+            <summary>
+            @~chinese 条件检测参数 @~english Condition Detection Param
+            </summary>
+        </member>
+        <member name="P:IfModuleCs.IfParam.LogicalMode">
+            <summary>
+            @~chinese 逻辑处理模式 @~english Logic Processing Mode
+            </summary>
+        </member>
+        <member name="T:IfModuleCs.IfParam.LogicalModeEnum">
+            <summary>
+            @~chinese 逻辑处理模式 @~english Logic Processing Mode
+            </summary>
+        </member>
+        <member name="F:IfModuleCs.IfParam.LogicalModeEnum.And">
+            <summary>
+            @~chinese 全部 @~english All
+            </summary>
+        </member>
+        <member name="F:IfModuleCs.IfParam.LogicalModeEnum.Or">
+            <summary>
+            @~chinese 任意 @~english Any
+            </summary>
+        </member>
+        <member name="M:IfModuleCs.IfParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IfModuleCs.IfParam.DynamicParams">
+            @cond
+            <summary>
+            CH: 动态参数集合 | EN: Dynamic Parameters Set
+            </summary>
+        </member>
+        <!-- 对于成员“M:IfModuleCs.IfParam.GetIfItemParam(System.String)”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“M:IfModuleCs.IfParam.GetDynamicParam(System.String)”忽略有格式错误的 XML 注释 -->
+        <member name="T:IfModuleCs.IfItemParam">
+            @cond
+            @endcond
+            <summary>
+            @~chinese 条件项参数 @~english Condition Item Param
+            </summary>
+        </member>
+        <member name="P:IfModuleCs.IfItemParam.MaxValue">
+            <summary>
+            @~chinese 最大值 @~english Max Value
+            </summary>
+        </member>
+        <member name="P:IfModuleCs.IfItemParam.MinValue">
+            <summary>
+            @~chinese 最小值 @~english Min Value
+            </summary>
+        </member>
+        <member name="P:IfModuleCs.IfItemParam.ReMarkValue">
+            <summary>
+            @~chinese 注释 @~english ReMark
+            </summary>
+        </member>
+        <member name="M:IfModuleCs.IfItemParam.#ctor">
+            @cond
+            <summary>
+            CH: 构造函数 | EN: Constructor
+            </summary>
+        </member>
+        <member name="M:IfModuleCs.IfItemParam.#ctor(SunEyeVision.PlatformSDKCS.ParamItem,SunEyeVision.PlatformSDKCS.ParamItem,SunEyeVision.PlatformSDKCS.ParamItem)">
+            <summary>
+            CH: 构造函数 | EN: Constructor
+            </summary>
+        </member>
+        <member name="T:IfModuleCs.IfResult">
+            \addtogroup 条件检测
+            @{
+            <summary>
+            @~chinese 条件检测结果 @~english Condition Detection Result
+            </summary>
+        </member>
+        <member name="M:IfModuleCs.IfResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IfModuleCs.IfResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IfModuleCs.IfResult.StrResult">
+            <summary>
+            @~chinese 结果（STRING） @~english StrResult
+            </summary>
+        </member>
+        <member name="P:IfModuleCs.IfResult.NIfResult">
+            <summary>
+            @~chinese 结果（INT） @~english nIfResult
+            </summary>
+        </member>
+        <member name="P:IfModuleCs.IfResult.IfItemResult">
+            <summary>
+            @~chinese 条件项结果 @~english If Item Result
+            </summary>
+        </member>
+        <member name="P:IfModuleCs.IfResult.IfItemStatus">
+            <summary>
+            @~chinese 条件项状态 @~english If Item Status
+            </summary>
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,157 @@
+﻿<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>DataClassificationModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:DataClassificationModuleCs.DataClassificationModuleTool">
+            \addtogroup 数据分类
+            @{
+            <summary>
+            @~chinese 数据分类工具 @~english Data Classification Tool
+            </summary>
+        </member>
+        <member name="M:DataClassificationModuleCs.DataClassificationModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:DataClassificationModuleCs.DataClassificationModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:DataClassificationModuleCs.DataClassificationModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:DataClassificationModuleCs.DataClassificationModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+            <remarks><b>备注</b></remarks>
+            <remarks> 禁止使用参数基类方法 </remarks>
+        </member>
+        <member name="M:DataClassificationModuleCs.DataClassificationModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="P:DataClassificationModuleCs.DataClassificationModuleTool.BettweenSubData">
+            @cond
+        </member>
+        <member name="T:DataClassificationModuleCs.DataClassificationParam">
+            \addtogroup 数据分类
+            @{
+            <summary>
+            @~chinese 数据分类参数 @~english Data Classification Param
+            </summary>
+        </member>
+        <member name="M:DataClassificationModuleCs.DataClassificationParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:DataClassificationModuleCs.DataClassificationResult">
+            \addtogroup 数据分类
+            @{
+            <summary>
+            @~chinese 数据分类结果 @~english Data Classification Result
+            </summary>
+        </member>
+        <member name="M:DataClassificationModuleCs.DataClassificationResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="M:DataClassificationModuleCs.DataClassificationResult.#ctor(System.UInt32)">
+            <summary>
+            CH: 构造函数 | EN: Constructor
+            </summary>
+        </member>
+        <member name="P:DataClassificationModuleCs.DataClassificationResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="F:DataClassificationModuleCs.DataClassificationResult.dynamicOutput">
+            @cond
+        </member>
+        <member name="F:DataClassificationModuleCs.DataClassificationResult.m_nModuleId">
+            <summary>
+            模块ID
+            </summary>
+        </member>
+        <member name="M:DataClassificationModuleCs.DataClassificationResult.GetOutputInt(System.String)">
+            @endcond
+            <summary>
+            获取整型输出
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataClassificationModuleCs.DataClassificationResult.GetOutputFloat(System.String)">
+            <summary>
+            获取浮点型输出
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataClassificationModuleCs.DataClassificationResult.GetOutputPointArray(System.String)">
+            <summary>
+            获取点输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataClassificationModuleCs.DataClassificationResult.GetOutputLineArray(System.String)">
+            <summary>
+            获取直线输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataClassificationModuleCs.DataClassificationResult.GetOutputBoxArray(System.String)">
+            <summary>
+            获取带角度矩形输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataClassificationModuleCs.DataClassificationResult.GetOutputRectArray(System.String)">
+            <summary>
+            获取无角度矩形(浮点型)输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataClassificationModuleCs.DataClassificationResult.GetOutputFixtureArray(System.String)">
+            <summary>
+            获取位置修正输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataClassificationModuleCs.DataClassificationResult.GetOutputAnnulusArray(System.String)">
+            <summary>
+            获取圆环输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataClassificationModuleCs.DataClassificationResult.GetOutputPolygonArray(System.String)">
+            <summary>
+            获取多边形输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataClassificationModuleCs.DataClassificationResult.GetOutputEllipseArray(System.String)">
+            <summary>
+            获取椭圆输出集合
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+    </members>
+</doc>

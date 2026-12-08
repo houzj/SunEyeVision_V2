@@ -1,0 +1,143 @@
+﻿<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>GraphicsSetModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:GraphicsSetModuleCs.GraphicsSetModuleTool">
+            \addtogroup 图形收集
+            @{
+            <summary>
+            @~chinese 图形收集工具 @~english Graphics Set Tool
+            </summary>
+        </member>
+        <member name="M:GraphicsSetModuleCs.GraphicsSetModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:GraphicsSetModuleCs.GraphicsSetModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:GraphicsSetModuleCs.GraphicsSetModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:GraphicsSetModuleCs.GraphicsSetModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:GraphicsSetModuleCs.GraphicsSetModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="P:GraphicsSetModuleCs.GraphicsSetModuleTool.IsDynamicModu">
+            @cond
+        </member>
+        <member name="T:GraphicsSetModuleCs.GraphicsSetParam">
+            \addtogroup 图形收集
+            @{
+            <summary>
+            @~chinese 图形收集参数 @~english Graphics Set Param
+            </summary>
+        </member>
+        <member name="M:GraphicsSetModuleCs.GraphicsSetParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:GraphicsSetModuleCs.GraphicsSetResult">
+            \addtogroup 图形收集
+            @{
+            <summary>
+            @~chinese 图形收集结果 @~english Graphics Set Result
+            </summary>
+        </member>
+        <member name="M:GraphicsSetModuleCs.GraphicsSetResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="M:GraphicsSetModuleCs.GraphicsSetResult.#ctor(System.UInt32)">
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="M:GraphicsSetModuleCs.GraphicsSetResult.#ctor(SunEyeVision.Core.SevModule)">
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:GraphicsSetModuleCs.GraphicsSetResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="F:GraphicsSetModuleCs.GraphicsSetResult.dynamicOutput">
+            @cond
+        </member>
+        <member name="F:GraphicsSetModuleCs.GraphicsSetResult.m_nModuleId">
+            <summary>
+            模块ID
+            </summary>
+        </member>
+        <member name="M:GraphicsSetModuleCs.GraphicsSetResult.GetOutputPointArray(System.String)">
+            @endcond
+            <summary>
+            获取点数据
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:GraphicsSetModuleCs.GraphicsSetResult.GetOutputLineArray(System.String)">
+            <summary>
+            获取线数据
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:GraphicsSetModuleCs.GraphicsSetResult.GetOutputBoxArray(System.String)">
+            <summary>
+            获取矩形数据
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:GraphicsSetModuleCs.GraphicsSetResult.GetOutputAnnulusArray(System.String)">
+            <summary>
+            获取圆弧数据
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:GraphicsSetModuleCs.GraphicsSetResult.GetOutputEllipseArray(System.String)">
+            <summary>
+            获取椭圆数据
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:GraphicsSetModuleCs.GraphicsSetResult.GetOutputInt(System.String)">
+            <summary>
+            获取输出状态
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+            <remarks><b>备注</b></remarks>
+            <remarks> 结果为空时nValueNum为0且pIntVal和nReserved为null </remarks>
+        </member>
+        <member name="M:GraphicsSetModuleCs.GraphicsSetResult.GetOutputString(System.String)">
+            <summary>
+            获取字符串型结果
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+            <remarks><b>备注</b></remarks>
+            <remarks> 结果为空时nValueNum为0且astStringVal和nReserved为null </remarks>
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  分支类工具的参数页数据模板（原厂 BranchModule_STD / BranchStringCpmL / IfBranchModule / IfModule
+  四个 Control 包的 datatemplate/paramusercontroldatatemplate.xaml）。
+
+  键 = AlgorithmTab 元素名：
+    ListParam                 → modules/Logic/BranchModule_STD/BranchModule_STDAlgorithmTab.xml
+                                 （行：模块 ID + 条件输入值；落库 ModuleInfoList = "{ID}#{值}$"）
+    ListParamStr              → modules/Logic/BranchStringCpmL/BranchStringCpmLAlgorithmTab.xml
+                                 （行：模块 ID + 条件字符 + 调试；落库 ModuleInfoList = "{ID}#{文本}#{0|1}$"）
+    IfBranchModuleDynamicIO   → modules/Logic/IfBranchModule/IfBranchModuleAlgorithmTab.xml
+                                 （ButtonSelecter_IfBranch 桥接到本控件；落库 IfBranchText）
+    IfModuleDynamicIO         → modules/Logic/IfModule/IfModuleAlgorithmTab.xml
+                                 （ButtonSelecter_RangeConF 桥接到本控件；落库 IFText）
+
+  绑定对象（framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/）：
+    ListParam.cs / BranchRouteItem.cs          Routes、ModuleId、IndexValue、DisplayIndex、Commit/Delete/AddRoute
+    ListParamStr.cs / BranchStringRouteItem.cs Routes、ModuleId、InputValue、DebugMode、DisplayIndex、Commit/Delete/AddRoute
+    IfBranchModuleDynamicIO.cs / IfBranchDynamicIO.cs
+                                               ItemsA、DisplayIndex、Min、Max、StateText、StateOptions、
+                                               RunModuleId、RunModuleChoices、DeleteCommand、AddCommand
+    IfModuleDynamicIO.cs / IfDynamicIO.cs      ItemsA、DisplayIndex、Min、Max、Remark、DeleteCommand、AddCommand
+
+  合并点（主线需补）：本字典目前未被任何地方合并。参数页模板由
+  controls/SunEyeVision.XmlUi/Apps.XmlUI/UserTempConverter.cs:22 加载
+  styles/paramusercontroldatatemplate.xaml，需在该字典（或其加载处）追加本文件的合并，
+  否则控件会回落到 Default 模板、页签空白。
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:i="http://schemas.microsoft.com/xaml/behaviors">
+
+  <!-- ───────── 分支（BranchModule_STD） ───────── -->
+
+  <!-- 一行：序号 + 模块 ID + 条件输入值 + 删除 -->
+  <DataTemplate x:Key="BranchRouteItem">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="24" />
+        <ColumnDefinition Width="130" />
+        <ColumnDefinition Width="165" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding DisplayIndex}" />
+      <TextBox Grid.Column="1" Height="26" Margin="0,0,6,0"
+               Text="{Binding ModuleId, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="LostFocus">
+            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </TextBox>
+      <TextBox Grid.Column="2" Height="26" Margin="0,0,6,0"
+               Text="{Binding IndexValue, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="LostFocus">
+            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </TextBox>
+      <Button Grid.Column="3" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
+    </Grid>
+  </DataTemplate>
+
+  <DataTemplate x:Key="ListParam">
+    <StackPanel Margin="8,6,8,6">
+      <TextBlock Text="分支路线（模块 ID 取本模块后置模块；按位索引时输入值可留空）" TextWrapping="Wrap" />
+      <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding Routes}" ItemTemplate="{StaticResource BranchRouteItem}" />
+      <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding AddRouteCommand}" />
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- ───────── 分支字符（BranchStringCpmL） ───────── -->
+
+  <!-- 一行：序号 + 模块 ID + 条件字符 + 调试模式 + 删除 -->
+  <DataTemplate x:Key="BranchStringRouteItem">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="24" />
+        <ColumnDefinition Width="80" />
+        <ColumnDefinition Width="165" />
+        <ColumnDefinition Width="105" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding DisplayIndex}" />
+      <TextBox Grid.Column="1" Height="26" Margin="0,0,6,0"
+               Text="{Binding ModuleId, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="LostFocus">
+            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </TextBox>
+      <TextBox Grid.Column="2" Height="26" Margin="0,0,6,0"
+               Text="{Binding InputValue, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="LostFocus">
+            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </TextBox>
+      <CheckBox Grid.Column="3" VerticalAlignment="Center" Content="调试模式"
+                IsChecked="{Binding DebugMode, Mode=TwoWay}" />
+      <Button Grid.Column="4" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
+    </Grid>
+  </DataTemplate>
+
+  <DataTemplate x:Key="ListParamStr">
+    <StackPanel Margin="8,6,8,6">
+      <TextBlock Text="分支路线（条件字符如 OK/NG；调试模式使能后不论是否匹配均执行）" TextWrapping="Wrap" />
+      <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding Routes}" ItemTemplate="{StaticResource BranchStringRouteItem}" />
+      <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding AddRouteCommand}" />
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- ───────── 条件分支（IfBranchModule） ───────── -->
+
+  <!-- 一行：序号 + 条件名（输入端口） + 下限 + 上限 + 判断 + 执行模块 ID + 删除 -->
+  <DataTemplate x:Key="IfBranchConditionRow">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="24" />
+        <ColumnDefinition Width="70" />
+        <ColumnDefinition Width="145" />
+        <ColumnDefinition Width="70" />
+        <ColumnDefinition Width="70" />
+        <ColumnDefinition Width="80" />
+        <ColumnDefinition Width="110" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding DisplayIndex}" />
+      <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding NameA}" />
+      <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="有效值范围" Foreground="#808080" />
+      <TextBox Grid.Column="3" Height="26" Margin="0,0,4,0"
+               Text="{Binding Min, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+      <TextBox Grid.Column="4" Height="26" Margin="0,0,6,0"
+               Text="{Binding Max, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+      <ComboBox Grid.Column="5" Height="26" Margin="0,0,6,0"
+                ItemsSource="{Binding StateOptions}" SelectedItem="{Binding StateText, Mode=TwoWay}" />
+      <TextBox Grid.Column="6" Height="26" Margin="0,0,6,0"
+               Text="{Binding RunModuleId, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+      <Button Grid.Column="7" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
+    </Grid>
+  </DataTemplate>
+
+  <DataTemplate x:Key="IfBranchModuleDynamicIO">
+    <StackPanel Margin="8,6,8,6">
+      <TextBlock Text="判断条件（条件名为动态输入端口；范围内为 OK，否则 NG；判断选择 OK/NG 决定执行模块）"
+                 TextWrapping="Wrap" />
+      <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding ItemsA}" ItemTemplate="{StaticResource IfBranchConditionRow}" />
+      <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding AddCommand}" />
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- ───────── 条件检测（IfModule） ───────── -->
+
+  <!-- 一行：序号 + 条件名（输入端口） + 下限 + 上限 + 注释 + 删除 -->
+  <DataTemplate x:Key="IfConditionRow">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="24" />
+        <ColumnDefinition Width="67" />
+        <ColumnDefinition Width="237" />
+        <ColumnDefinition Width="70" />
+        <ColumnDefinition Width="70" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding DisplayIndex}" />
+      <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding NameA}" />
+      <TextBox Grid.Column="2" Height="26" Margin="0,0,6,0"
+               Text="{Binding Remark, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+      <TextBox Grid.Column="3" Height="26" Margin="0,0,4,0"
+               Text="{Binding Min, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+      <TextBox Grid.Column="4" Height="26" Margin="0,0,6,0"
+               Text="{Binding Max, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+      <Button Grid.Column="5" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
+    </Grid>
+  </DataTemplate>
+
+  <DataTemplate x:Key="IfModuleDynamicIO">
+    <StackPanel Margin="8,6,8,6">
+      <TextBlock Text="判断条件（条件名为动态输入端口；每行有效值范围，全部/任意按 LogicalMode 汇总）"
+                 TextWrapping="Wrap" />
+      <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding ItemsA}" ItemTemplate="{StaticResource IfConditionRow}" />
+      <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding AddCommand}" />
+    </StackPanel>
+  </DataTemplate>
+
+</ResourceDictionary>

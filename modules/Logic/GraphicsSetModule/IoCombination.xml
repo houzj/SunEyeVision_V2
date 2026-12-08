@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CombinRoot>
+  <Items>
+    <Combination Name="Point" Style="POINT" AccessMode="RW">
+      <Filters>
+        <Filter Name="CenterX" ValueType="float" AutoSubscribe="false" IsForce="false" IsShow="true" AccessMode="RW">
+        </Filter>
+        <Filter Name="CenterY" ValueType="float" AutoSubscribe="false" IsForce="false" IsShow="true" AccessMode="RW">
+        </Filter>
+      </Filters>
+    </Combination>
+
+    <Combination Name="Line" Style="LINE" AccessMode="RW">
+      <Filters>
+        <Combination Name="LineStartPoint" Style="POINT" AccessMode="RW">
+          <Filters>
+            <Filter Name="StartLineX" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+            </Filter>
+            <Filter Name="StartLineY" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+            </Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="LineEndPoint" Style="POINT" AccessMode="RW">
+          <Filters>
+            <Filter Name="EndLineX" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+            </Filter>
+            <Filter Name="EndLineY" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+            </Filter>
+          </Filters>
+        </Combination>
+      </Filters>
+    </Combination>
+
+    <Combination Name="Box" Style="ROIBOX" AccessMode="RW">
+      <Filters>
+        <Combination Name="CenterPoint" Style="POINT" AccessMode="RW">
+          <Filters>
+            <Filter Name="CenterX" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+            </Filter>
+            <Filter Name="CenterY" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+            </Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="Width" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+        </Filter>
+        <Filter Name="Height" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+        </Filter>
+        <Filter Name="Angle" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+        </Filter>
+      </Filters>
+    </Combination>
+
+    <Combination Name="Circle" Style="CIRCLE" AccessMode="RW">
+      <Filters>
+        <Filter Name="Radius" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW"/>
+        <Combination Name="CenterPoint" Style="POINT" AccessMode="RW">
+          <Filters>
+            <Filter Name="CenterX" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+            </Filter>
+            <Filter Name="CenterY" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+            </Filter>
+          </Filters>
+        </Combination>
+      </Filters>
+    </Combination>
+	<Combination Name="Annulus" Style="ROIANNULUS" AccessMode="RW">
+      <Filters>
+        
+        <Combination Name="CenterPoint" Style="POINT" AccessMode="RW">
+          <Filters>
+            <Filter Name="CenterX" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+            </Filter>
+            <Filter Name="CenterY" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+            </Filter>
+          </Filters>
+        </Combination>
+		<Filter Name="InnerRadius" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW"/>
+		<Filter Name="OuterRadius" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW"/>
+		<Filter Name="StartAngle" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW"/>
+		<Filter Name="AngleRange" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW"/>
+      </Filters>
+    </Combination>
+	<Combination Name="Text" Style="TEXT" AccessMode="RW">
+      <Filters>
+		<Combination Name="Position" Style="POINT" AccessMode="RW">
+          <Filters>
+            <Filter Name="PositionX" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+            </Filter>
+            <Filter Name="PositionY" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+            </Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="Content" ValueType="string" IsForce="false" IsShow="true" AccessMode="RW"/>
+      </Filters>
+    </Combination>
+	<Combination Name="Ellipse" Style="ELLIPSE" AccessMode="RW">
+      <Filters>
+        <Combination Name="CenterPoint" Style="POINT" AccessMode="RW">
+          <Filters>
+            <Filter Name="CenterX" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+            </Filter>
+            <Filter Name="CenterY" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+            </Filter>
+          </Filters>
+        </Combination>
+		<Filter Name="MajorRadius" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW"/>
+		<Filter Name="MinorRadius" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW"/>
+	    <Filter Name="Angle"       ValueType="float" IsForce="true" IsShow="true" AccessMode="RW"/>
+      </Filters>
+    </Combination>
+  </Items>
+</CombinRoot>

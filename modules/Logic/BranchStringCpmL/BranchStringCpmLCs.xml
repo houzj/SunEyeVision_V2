@@ -1,0 +1,113 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>BranchStringCpmLCs</name>
+    </assembly>
+    <members>
+        <member name="T:BranchStringCpmLCs.BranchStringCpmLTool">
+            \addtogroup 分支字符
+            @{
+            <summary>
+            @~chinese 分支字符工具 @~english Branch String Tool
+            </summary>
+        </member>
+        <member name="M:BranchStringCpmLCs.BranchStringCpmLTool.#ctor">
+            @cond
+        </member>
+        <member name="F:BranchStringCpmLCs.BranchStringCpmLTool._result">
+            @endcond
+        </member>
+        <member name="P:BranchStringCpmLCs.BranchStringCpmLTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:BranchStringCpmLCs.BranchStringCpmLTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:BranchStringCpmLCs.BranchStringCpmLTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="M:BranchStringCpmLCs.BranchStringCpmLTool.ModuleOperate(System.Object)">
+            @cond
+        </member>
+        <member name="T:BranchStringCpmLCs.BranchStringParam">
+            \addtogroup 分支字符
+            @{
+            <summary>
+            @~chinese 分支字符参数 @~english Branch String Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:BranchStringCpmLCs.BranchStringParam.StringA”忽略有格式错误的 XML 注释 -->
+        <member name="M:BranchStringCpmLCs.BranchStringParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="F:BranchStringCpmLCs.BranchStringParam.dynamicParams">
+            @cond
+        </member>
+        <!-- 对于成员“M:BranchStringCpmLCs.BranchStringParam.GetBranchStrItemParam(System.Int32)”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“M:BranchStringCpmLCs.BranchStringParam.GetBranchStrItemParamList”忽略有格式错误的 XML 注释 -->
+        <member name="T:BranchStringCpmLCs.BranchStringItemParam">
+            @cond
+            @endcond
+            <summary>
+            @~chinese 分支字符单项参数 @~english Branch String Single Item
+            </summary>
+        </member>
+        <member name="M:BranchStringCpmLCs.BranchStringItemParam.#ctor(SunEyeVision.PlatformSDKCS.CModuleParamBase,System.String,System.String,System.Boolean)">
+            @cond
+        </member>
+        <member name="P:BranchStringCpmLCs.BranchStringItemParam.BranchID">
+            @endcond
+            <summary>
+            @~chinese 分支id @~english branch id
+            </summary>
+        </member>
+        <member name="P:BranchStringCpmLCs.BranchStringItemParam.InputValue">
+            <summary>
+            @~chinese 分支输入字符 @~english branch input value
+            </summary>
+        </member>
+        <member name="P:BranchStringCpmLCs.BranchStringItemParam.IsDebugMode">
+             <summary>
+            @~chinese 调试模式 @~english Debug mode
+             </summary>
+        </member>
+        <member name="T:BranchStringCpmLCs.BranchStringResult">
+            \addtogroup 分支字符
+            @{
+            <summary>
+            @~chinese 分支字符结果 @~english Branch String Result
+            </summary>
+        </member>
+        <member name="M:BranchStringCpmLCs.BranchStringResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:BranchStringCpmLCs.BranchStringResult.BranchMatch">
+            @endcond
+            <summary>
+            @~chinese 分支路线 @~english BranchMatch
+            </summary>
+        </member>
+        <member name="P:BranchStringCpmLCs.BranchStringResult.StringMatch">
+            <summary>
+            @~chinese 分支条件字符 @~english StringMatch
+            </summary>
+        </member>
+        <member name="P:BranchStringCpmLCs.BranchStringResult.ModuStatus">
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+    </members>
+</doc>

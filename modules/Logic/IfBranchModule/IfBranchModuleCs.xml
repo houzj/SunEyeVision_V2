@@ -1,0 +1,165 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IfBranchModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:IfBranchModuleCs.IfBranchModuleTool">
+            \addtogroup 条件分支
+            @{
+            <summary>
+            @~chinese 条件分支工具 @~english Condition-Branch Tool
+            </summary>
+        </member>
+        <member name="M:IfBranchModuleCs.IfBranchModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IfBranchModuleCs.IfBranchModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:IfBranchModuleCs.IfBranchModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IfBranchModuleCs.IfBranchModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IfBranchModuleCs.IfBranchModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="P:IfBranchModuleCs.IfBranchModuleTool.IsDynamicModu">
+            @cond
+        </member>
+        <member name="T:IfBranchModuleCs.IfBranchParam">
+            \addtogroup 条件分支
+            @{
+            <summary>
+            @~chinese 条件分支参数 @~english Condition-Branch Param
+            </summary>
+        </member>
+        <member name="M:IfBranchModuleCs.IfBranchParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="F:IfBranchModuleCs.IfBranchParam.MIN_NAME">
+            @cond
+        </member>
+        <member name="T:IfBranchModuleCs.IfBranchParam.BranchStateEnum">
+            @endcond
+            <summary>
+            @~chinese 条件判断 @~english Branch State
+            </summary>
+        </member>
+        <member name="F:IfBranchModuleCs.IfBranchParam.BranchStateEnum.BranchState_OK">
+            <summary>
+            @~chinese OK @~english OK
+            </summary>
+        </member>
+        <member name="F:IfBranchModuleCs.IfBranchParam.BranchStateEnum.BranchState_NG">
+            <summary>
+            @~chinese NG @~english NG
+            </summary>
+        </member>
+        <member name="M:IfBranchModuleCs.IfBranchParam.GetIntMinValue(System.String)">
+            <summary>
+            获取整型条件项的最小值
+            </summary>
+            <param name="strName">条件项名称</param>
+            <returns>条件项最小值</returns>
+        </member>
+        <member name="M:IfBranchModuleCs.IfBranchParam.SetIntMinValue(System.String,System.Int32)">
+            <summary>
+            设置整型条件项的最小值
+            </summary>
+            <param name="strName"> 条件项名称 </param>
+            <param name="nMin"> 条件项值 </param>
+        </member>
+        <member name="M:IfBranchModuleCs.IfBranchParam.GetFloatMinValue(System.String)">
+            <summary>
+            获取浮点条件项的最小值
+            </summary>
+            <param name="strName"> 条件项名称 </param>
+            <returns> 条件项最小值 </returns>
+        </member>
+        <member name="M:IfBranchModuleCs.IfBranchParam.SetFloatMinValue(System.String,System.Double)">
+            <summary>
+            设置浮点条件项的最小值
+            </summary>
+            <param name="strName"> 条件项名称 </param>
+            <param name="dMin"> 条件项值 </param>
+        </member>
+        <member name="M:IfBranchModuleCs.IfBranchParam.GetIntMaxValue(System.String)">
+            <summary>
+            获取整型条件项的最大值
+            </summary>
+            <param name="strName"> 条件项名称 </param>
+            <returns> 条件项最大值 </returns>
+        </member>
+        <member name="M:IfBranchModuleCs.IfBranchParam.SetIntMaxValue(System.String,System.Int32)">
+            <summary>
+            设置整型条件项的最大值
+            </summary>
+            <param name="strName"> 条件项名称 </param>
+            <param name="nMax"> 条件项值 </param>
+        </member>
+        <member name="M:IfBranchModuleCs.IfBranchParam.GetFloatMaxValue(System.String)">
+            <summary>
+            获取浮点条件项的最大值
+            </summary>
+            <param name="strName"> 条件项名称 </param>
+            <returns> 条件项最大值 </returns>
+        </member>
+        <member name="M:IfBranchModuleCs.IfBranchParam.SetFloatMaxValue(System.String,System.Double)">
+            <summary>
+            设置浮点条件项的最大值
+            </summary>
+            <param name="strName"> 条件项名称 </param>
+            <param name="dMax"> 条件项值 </param>
+        </member>
+        <member name="M:IfBranchModuleCs.IfBranchParam.GetStateValue(System.String)">
+            <summary>
+            获取条件项判断选项
+            </summary>
+            <param name="strName"> 条件项名称 </param>
+            <returns> 条件项判断选项 </returns>
+        </member>
+        <member name="M:IfBranchModuleCs.IfBranchParam.SetStateValue(System.String,IfBranchModuleCs.IfBranchParam.BranchStateEnum)">
+            <summary>
+            设置条件项判断选项
+            </summary>
+            <param name="strName"> 条件项名称 </param>
+            <param name="eState"> 条件项中的判断项 </param>
+        </member>
+        <member name="T:IfBranchModuleCs.IfBranchResult">
+            \addtogroup 条件分支
+            @{
+            <summary>
+            @~chinese 条件分支结果 @~english Condition-Branch Result
+            </summary>
+        </member>
+        <member name="M:IfBranchModuleCs.IfBranchResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IfBranchModuleCs.IfBranchResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IfBranchModuleCs.IfBranchResult.BranchMatch">
+            <summary>
+            @~chinese 分支路线 @~english BranchMatch
+            </summary>
+        </member>
+    </members>
+</doc>

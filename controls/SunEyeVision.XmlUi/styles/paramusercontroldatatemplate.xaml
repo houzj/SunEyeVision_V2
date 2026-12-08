@@ -13,6 +13,9 @@
     <ResourceDictionary Source="/SunEyeVision.PcUi.App;component/Styles/PcUIStyle.xaml" />
     <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamTemplates.Shell.xaml" />
     <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamTemplates.FormatSaveText.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamTemplates.Branch.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamTemplates.GraphicsPoint.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamTemplates.DataSortClassify.xaml" />
   </ResourceDictionary.MergedDictionaries>
   <local:IsCaliperRoiConverter x:Key="caliperConverter" />
   <local:FgConverter x:Key="FgConverter" />

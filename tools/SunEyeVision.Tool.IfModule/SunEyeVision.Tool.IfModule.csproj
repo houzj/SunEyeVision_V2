@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：条件检测（原厂 Logic/IfModule）。
+    参数：LogicalMode（1=全部/2=任意）+ IFText（"{条件名}:{下限}:{上限}:{注释};"，UTF-8 带尾 0）。
+    输出：ModuStatus、StrResult（"OK"/"NG"）、NIfResult（1/0）、IfItemResult（逐项 "OK"/"NG" 数组）、
+          IfItemStatus（逐项 1/0 数组）、ModuRunTime。
+  条件数据来源为动态输入端口（条件名即端口名）；本平台无服务端动态 IO 声明时该行按 NG 处理。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>IfModuleCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.IfModule</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Logic\IfModule\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SunEyeVision.Tool.IfModule.Tests" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <ZHCustomTabWidth>770</ZHCustomTabWidth>
+  <ENCustomTabWidth>794</ENCustomTabWidth>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <CategoryNoHead Name="Tab_Judge Condition">
+          <Items>
+            <HeadBar Name="ListHead">
+              <AccessMode>O</AccessMode>
+              <EnumEntrys>
+                <HeadItem>
+                  <DisplayName>Lang_Name</DisplayName>
+                  <Width>70</Width>
+                </HeadItem>
+                <HeadItem>
+                  <DisplayName>RunParam_Conditioned</DisplayName>
+                  <Width>145</Width>
+                </HeadItem>
+                <HeadItem>
+                  <DisplayName>RunParam_Valid Value Range</DisplayName>
+                  <Width>314</Width>
+                </HeadItem>
+                <HeadItem>
+                  <DisplayName>判断</DisplayName>
+                  <Width>80</Width>
+                </HeadItem>
+                <HeadItem>
+                  <DisplayName>执行模块ID</DisplayName>
+                  <Width>98</Width>
+                </HeadItem>
+                <HeadItem>
+                  <DisplayName>Lang_Operate</DisplayName>
+                  <Width>80</Width>
+                </HeadItem>
+              </EnumEntrys>
+            </HeadBar>
+            <ButtonSelecter_IfBranch Name="RangeConFFields">
+              <Description>Data Set Field List</Description>
+              <DisplayName>Data Set Field List</DisplayName>
+              <AccessMode>O</AccessMode>
+              <DecimalDigits>2</DecimalDigits>
+              <CustomVisible>True</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetCategoryOperation</OperationName>
+                <OperationParams>input</OperationParams>
+              </BrigdgeSetter>
+            </ButtonSelecter_IfBranch>
+          </Items>
+        </CategoryNoHead>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

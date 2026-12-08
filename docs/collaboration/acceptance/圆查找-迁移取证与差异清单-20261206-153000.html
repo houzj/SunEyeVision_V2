@@ -551,5 +551,17 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>与原件差异（已登记）</b>：①「显示参数」页签未挂载——原厂 Shell 的 <code>[Display]</code> 只声明 datarecord，<code>GroupDisplayParam.DisplayItemsA</code> 过滤该类型后为空列表，且该类在 DynamicObjectConfigControl，XmlParser 不能引用，需跨层注入。②「导出工程」按钮未实现（原厂导出整方案，属另一定义）。③加密后的锁定态用底部「解锁编辑」按钮，未实现原厂整栏覆盖的「编辑脚本」入口。</p>
 <p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（31 个既有警告）；<code>ShellModule.Tests</code> 45/45、<code>PyShellModule.Tests</code> 74/74 通过。</p>
-<p><b>未验证</b>：参数页实机外观——分栏比例、分隔条拖动、编辑器随窗口拉伸、工具栏两组按钮是否重叠（窗口很窄时右对齐组会压到左侧组），需真实方案走查。</p></body>
+<p><b>未验证</b>：参数页实机外观——分栏比例、分隔条拖动、编辑器随窗口拉伸、工具栏两组按钮是否重叠（窗口很窄时右对齐组会压到左侧组），需真实方案走查。</p><h2>38 引用程序集文件选择与引用库目录（2026-12-09 实施）</h2>
+<p>问题：第 36 节把引用编辑改成对话框后，只能手填程序集名，不能选文件；原厂「添加」是文件选择 + 托管校验 + 按来源目录归类 + 拷进产品目录。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>本侧实现</th></tr>
+<tr><td>添加流程</td><td><code>RefrenceEditUI.xaml.cs:57-83</code>：<code>OpenFileDialog</code> 多选 <code>*.dll</code>，<code>InitialDirectory = RefrencesAssemblyManager.SyetemPath</code></td><td><code>SevScriptReferenceWindow.OnAdd</code>：<code>Microsoft.Win32.OpenFileDialog</code> 多选 <code>*.dll</code>，逐个校验后加入</td></tr>
+<tr><td>托管校验</td><td><code>:238-250</code> <code>IsCsharp</code>：<code>AssemblyName.GetAssemblyName</code> 抛异常即非托管，提示 <code>Lang_AssemblyFailed</code></td><td><code>TryArchive</code>：<code>BadImageFormatException</code>/<code>FileLoadException</code>/<code>IOException</code> → 提示「不是可引用的托管程序集」并跳过</td></tr>
+<tr><td>按目录归类</td><td><code>:153-219</code>：系统目录→System(0)、脚本目录→ShellScript(3)、脚本自定义目录→ShellScriptCustom(4)、平台清单→Core(6)、平台 SDK→Platform(7)；外部文件先拷进脚本自定义目录</td><td>程序目录/引用库目录内的文件按「模块脚本」(3)，外部文件拷贝后按「模块脚本自定义」(4)；系统目录（.NET Framework）不参与判定，用户可在行内改类型</td></tr>
+<tr><td>文件落点</td><td>原厂 <code>RefrencesAssemblyManager.ShellScriptCusotmPath</code> = <code>&lt;安装目录&gt;\Module(sp)\x64\Logic\ShellModule\DLL</code></td><td>本产品 <code>&lt;程序目录&gt;\data\ScriptRefs</code>（<code>SevScriptReferencePaths.Directory</code>，首次写入时创建）；参数仍只存文件名，与原厂一致</td></tr>
+<tr><td>编译解析</td><td>原厂 <code>/lib:</code> 指向模块 DLL 目录（<code>Script.Support.decompiled.cs:167-176</code>）</td><td><code>ShellScriptHost.FindReferencePath</code> 候选目录加入 <code>data\ScriptRefs</code></td></tr>
+</table>
+<p><b>与原件差异（已登记）</b>：①落点目录换成程序目录下 <code>data\ScriptRefs</code>——原厂模块目录在本产品没有对应布局，且安装目录写权限口径未定；选 <code>data</code> 是为了与原厂「产品目录承载、参数只存名」的语义一致。②不自动补原厂默认清单（<code>Script.Methods.dll</code> 在本产品不存在）。③系统目录（.NET Framework 路径）不再作为类型判定依据——.NET 10 无该目录，类型由用户在行内选择。</p>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告，改动文件无新增警告）；<code>ShellModule.Tests</code> 45/45、<code>PyShellModule.Tests</code> 74/74 通过。</p>
+<p><b>未验证</b>：实机新增引用（选文件、拷贝到 <code>data\ScriptRefs</code>、脚本调用该程序集类型、重启后仍可编译）；安装目录不可写时的提示是否出现。</p></body>
 </html>

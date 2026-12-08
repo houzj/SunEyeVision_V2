@@ -1,9 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using SunEyeVision.Controls;
+using SunEyeVision.Core;
 
 namespace SunEyeVision.XmlParser.ParamTab;
 
@@ -12,9 +16,9 @@ namespace SunEyeVision.XmlParser.ParamTab;
 /// <c>ShellRun.xaml:121</c> <c>btnEditRefrences</c> + <c>ShellRun.xaml.cs:524-608</c> <c>EditRefrences_OnClick</c>）。
 ///
 /// 原厂行为：对话框持有引用行副本，可增删；点「确定」后才回写参数 <c>ScriptRefrence</c>，
-/// 取消不改动参数。新增时按程序集所在目录判定类型（System / ShellScript / ShellScriptCustom / Core / Platform）。
-/// 本实现沿用同一交互，行内直接编辑名称与类型；文件选择与拷贝入库（原厂 <c>CheckRefrence</c>）
-/// 依赖产品引用目录口径，尚未落地，故此处不提供文件选择。
+/// 取消不改动参数。新增时校验托管程序集并按所在目录判定类型（System / ShellScript / ShellScriptCustom / Core / Platform），
+/// 外部 DLL 拷进产品引用库目录后只按文件名引用。
+/// 本实现沿用同一交互；但打开时<b>不</b>自动补原厂默认清单（<c>Script.Methods.dll</c> 在本产品不存在）。
 /// </summary>
 internal sealed class SevScriptReferenceWindow : Window
 {
@@ -72,7 +76,7 @@ internal sealed class SevScriptReferenceWindow : Window
 		Button add = new Button { Content = "添加", Width = 70 };
 		Button ok = new Button { Content = "确定", Width = 70, Margin = new Thickness(8, 0, 0, 0), IsDefault = true };
 		Button cancel = new Button { Content = "取消", Width = 70, Margin = new Thickness(8, 0, 0, 0), IsCancel = true };
-		add.Click += (_, _) => _rows.Add(new ScriptReferenceRow());
+		add.Click += OnAdd;
 		ok.Click += OnOk;
 		buttons.Children.Add(add);
 		buttons.Children.Add(ok);
@@ -96,6 +100,84 @@ internal sealed class SevScriptReferenceWindow : Window
 			Owner = owner
 		};
 		return window.ShowDialog() == true ? window.Result : null;
+	}
+
+	/// <summary>
+	/// 「添加」：选托管程序集（原厂 <c>RefrenceEditUI.BtnAdd_Click</c> 的 OpenFileDialog + *.dll）。
+	/// 已在程序目录/引用库目录里的直接按文件名引用；外部 DLL 先拷进引用库再按文件名引用
+	/// （原厂 CheckRefrence 同语义：参数只存名称，文件由产品目录承载）。
+	/// 非托管或拷贝失败都显式提示，不加入清单。
+	/// </summary>
+	private void OnAdd(object sender, RoutedEventArgs e)
+	{
+		Microsoft.Win32.OpenFileDialog dialog = new Microsoft.Win32.OpenFileDialog
+		{
+			Filter = "程序集 (*.dll)|*.dll",
+			Multiselect = true,
+			CheckFileExists = true
+		};
+		if (Owner == null)
+		{
+			dialog.ShowDialog();
+		}
+		else
+		{
+			dialog.ShowDialog(Owner);
+		}
+		string[] files = dialog.FileNames;
+		if (files == null || files.Length == 0)
+		{
+			return;
+		}
+		foreach (string file in files)
+		{
+			if (!TryArchive(file, out string name, out int typeIndex))
+			{
+				continue;
+			}
+			if (_rows.Any(row => string.Equals(row.NameA, name, StringComparison.OrdinalIgnoreCase)))
+			{
+				continue;
+			}
+			_rows.Add(new ScriptReferenceRow { NameA = name, TypeIndexA = typeIndex });
+		}
+	}
+
+	/// <summary>校验托管程序集并归档到引用库；返回参数里要写的文件名与类型索引。</summary>
+	private static bool TryArchive(string sourcePath, out string name, out int typeIndex)
+	{
+		name = Path.GetFileName(sourcePath);
+		typeIndex = 4;
+		try
+		{
+			AssemblyName.GetAssemblyName(sourcePath);
+		}
+		catch (Exception ex) when (ex is BadImageFormatException || ex is FileLoadException || ex is IOException)
+		{
+			SevMessageBox.Show($"不是可引用的托管程序集：{name}", MessageIcons.Error);
+			return false;
+		}
+		string appDirectory = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
+		string referenceDirectory = SevScriptReferencePaths.Directory;
+		string sourceDirectory = Path.GetDirectoryName(sourcePath) ?? string.Empty;
+		if (string.Equals(sourceDirectory.TrimEnd(Path.DirectorySeparatorChar), appDirectory, StringComparison.OrdinalIgnoreCase)
+			|| string.Equals(sourceDirectory.TrimEnd(Path.DirectorySeparatorChar), referenceDirectory.TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
+		{
+			// 已在产品目录内：原厂对脚本目录下的程序集按「模块脚本」归类。
+			typeIndex = 3;
+			return true;
+		}
+		try
+		{
+			System.IO.Directory.CreateDirectory(referenceDirectory);
+			File.Copy(sourcePath, Path.Combine(referenceDirectory, name), overwrite: true);
+			return true;
+		}
+		catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+		{
+			SevMessageBox.Show($"复制引用程序集失败：{name}\r\n{ex.Message}", MessageIcons.Error);
+			return false;
+		}
 	}
 
 	private void OnOk(object sender, RoutedEventArgs e)

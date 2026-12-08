@@ -294,6 +294,7 @@ internal static class ShellScriptHost
 		List<string> directories = new List<string>
 		{
 			AppContext.BaseDirectory,
+			SunEyeVision.Core.SevScriptReferencePaths.Directory,
 			Path.GetDirectoryName(typeof(ShellScriptHost).Assembly.Location),
 			Path.GetDirectoryName(typeof(object).Assembly.Location)
 		};

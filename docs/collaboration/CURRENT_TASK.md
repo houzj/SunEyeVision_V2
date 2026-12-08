@@ -234,6 +234,33 @@ System.AccessViolationException
 2. 或脚本读写全局变量时优先读本进程已发布的参数（脚本引擎与变量模块同在客户端）。
 选哪条取决于"变量模块工具实例应属于哪一侧"的原厂证据，未确认前不实施。
 
+## 2026-12-08 服务端崩溃 #37（用户实测发现）
+
+现象：用户在新方案里加变量并保存/修改后，客户端弹
+「Unable to write data to the transport connection: 远程主机强迫关闭了一个现有的连接」；
+事件日志 08:31:21 显示 `SunEyeVision.Server.exe` 崩溃（c0000005 / AccessViolation）。
+
+栈（.NET Runtime 事件原文）：
+
+```
+AccessViolationException at Marshal.Copy
+ ← GlobalVariableStore.CopyBytes(IntPtr, int)
+ ← GlobalVariableStore.SetValue(VariableEntry, string, IntPtr, int)
+ ← GlobalVariableStore.ModifyVariable(byte[])
+ ← GlobalVariableModuleTool.OnBinaryParamChanged(string)
+ ← SevModule.NotifyBinaryParamChanged ← SevCorePlatformBackend.SetBinaryParam
+ ← SevPlatformHost.HandleServerCommand
+```
+
+根因：`ModifyVar` 二进制载荷在 `0x304` 放元素个数、`0x308` 放 8 字节**指针**，
+服务端 `ModifyVariable` 直接把它当本地指针解引用（`ReadSubItems`/`SetValue`）；
+跨进程时该地址属于客户端进程 → 解引用即 AV。与 #36 同族（跨进程指针），
+但这次崩的是服务端，影响面更大（通信/参数通道整体中断）。
+
+待办：找客户端 `ModifyVar` 载荷构造处，把「值数据本体」随载荷携带（或在服务端不支持该数组值路径时
+明确返回错误而不是解引用）；验收：保存/修改变量不崩服务端、值往返一致。
+
+
 
 ## 2026-12-08 通信整链收发（#32，提交见下）
 

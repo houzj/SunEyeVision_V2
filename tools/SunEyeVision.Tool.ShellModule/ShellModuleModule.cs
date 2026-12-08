@@ -19,6 +19,12 @@ namespace SunEyeVision.Tool.ShellModule;
 /// </summary>
 public class ShellModuleModule : SevModule
 {
+	/// <summary>
+	/// 点集输出缓冲：脚本 pointset 变量是 byte[]，端口承载是 chunk（GetData 直接读指针），
+	/// 指针要活到结果上报完成；保留到下一轮执行开始或模块销毁时释放。
+	/// </summary>
+	private readonly List<IntPtr> _pointSetBuffers = new List<IntPtr>();
+
 	public ShellModuleModule(object param)
 		: base(param, "ShellModule")
 	{
@@ -26,6 +32,7 @@ public class ShellModuleModule : SevModule
 
 	public override void ExecuteModule()
 	{
+		ReleasePointSetBuffers();
 		List<ShellScriptIoRow> inputs = ShellScriptIoTable.Parse(ReadBinaryParamOrNull(ShellScriptIoTable.InputParamKey));
 		List<ShellScriptIoRow> outputs = ShellScriptIoTable.Parse(ReadBinaryParamOrNull(ShellScriptIoTable.OutputParamKey));
 		outputs.RemoveAll(row => ShellScriptIoTable.IsReservedOutput(row.Name));
@@ -80,6 +87,10 @@ public class ShellModuleModule : SevModule
 		{
 			return SunEyeVision.Tool.ShellModule.Scripting.ShellScriptRoiBridge.Read(port, row.ValueType, ExecuteCount);
 		}
+		if (string.Equals(row.ValueType, "pointset", StringComparison.Ordinal))
+		{
+			return SunEyeVision.Tool.ShellModule.Scripting.ShellScriptPointSetBridge.Read(port, ExecuteCount);
+		}
 		int count = port.GetValueCount();
 		if (row.ValueType.EndsWith("[]", StringComparison.Ordinal) || count > 1)
 		{
@@ -104,6 +115,19 @@ public class ShellModuleModule : SevModule
 		if (SunEyeVision.Tool.ShellModule.Scripting.ShellScriptRoiBridge.IsRoi(row.ValueType))
 		{
 			SunEyeVision.Tool.ShellModule.Scripting.ShellScriptRoiBridge.Write(Outputs[name], row.ValueType, value, PublishOutputValue);
+			return;
+		}
+		if (string.Equals(row.ValueType, "pointset", StringComparison.Ordinal))
+		{
+			byte[] buffer = value switch
+			{
+				byte[] bytes => bytes,
+				object[] byteItems => ToBytes(byteItems, name),
+				_ => throw new InvalidOperationException(
+					$"点集输出变量 {name} 需要 byte[]，实际 {value?.GetType().Name ?? "null"}")
+			};
+			_pointSetBuffers.Add(
+				SunEyeVision.Tool.ShellModule.Scripting.ShellScriptPointSetBridge.Write(Outputs[name], buffer, PublishOutputValue));
 			return;
 		}
 		if (value is object[] items)
@@ -155,6 +179,40 @@ public class ShellModuleModule : SevModule
 				return output.GetValue(module.ExecuteCount, 0);
 			},
 			(param, value) => module.Params[param] = value);
+	}
+
+	/// <summary>把脚本侧字节列表转成 byte[]（属性/方法写值可能来自 object[]）。</summary>
+	private static byte[] ToBytes(object[] items, string name)
+	{
+		byte[] bytes = new byte[items.Length];
+		for (int i = 0; i < items.Length; i++)
+		{
+			if (items[i] is null)
+			{
+				throw new InvalidOperationException($"点集输出变量 {name} 的第 {i} 个字节为空");
+			}
+			bytes[i] = Convert.ToByte(items[i], System.Globalization.CultureInfo.InvariantCulture);
+		}
+		return bytes;
+	}
+
+	/// <summary>释放上一轮点集输出缓冲（chunk 指针的生命周期到此结束）。</summary>
+	private void ReleasePointSetBuffers()
+	{
+		foreach (IntPtr pointer in _pointSetBuffers)
+		{
+			if (pointer != IntPtr.Zero)
+			{
+				System.Runtime.InteropServices.Marshal.FreeHGlobal(pointer);
+			}
+		}
+		_pointSetBuffers.Clear();
+	}
+
+	public override void Dispose()
+	{
+		ReleasePointSetBuffers();
+		base.Dispose();
 	}
 
 	/// <summary>读二进制参数；未写过时返回 null（等价原厂参数缺省，不当作读取失败）。</summary>

@@ -343,5 +343,20 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；<code>ShellModule.Tests</code> 39/39（新增 CurrentProcess 取模块读数+设参、未注入服务时报错、GlobalVariableModule 报错 3 项）；声明包校验 84 identical / content-diff 0。</p>
 <p><b>未验证</b>：<code>SevSolution.Instance</code> 与 <code>GetFullModuleList</code> 在服务端执行进程内的可用性（本侧工具跑在服务端，需实机脚本节点验证取模块与设参生效）。</p>
-<p><b>未做（已拆卡）</b>：全局/局部变量通道（T86）、通信发送通道（T87）、<code>ShowImage/DrawShape</code> 与 <code>ShapeConfig/ShapeColor</code>（T88）。这些入口目前调用即抛 <code>NotSupportedException</code> 并写明依赖，不返回伪造成功值。</p></body>
+<p><b>未做（已拆卡）</b>：全局/局部变量通道（T86）、通信发送通道（T87）、<code>ShowImage/DrawShape</code> 与 <code>ShapeConfig/ShapeColor</code>（T88）。这些入口目前调用即抛 <code>NotSupportedException</code> 并写明依赖，不返回伪造成功值。</p><h2>25 C# 脚本 pointset 变量桥（2026-12-09）</h2>
+<p>问题：原厂把 <code>pointset</code> 脚本属性生成为 <code>byte[]</code>，本侧 <code>ClrTypeOf</code> 已按此映射，但执行侧 <code>ReadInputValue</code> 直接返回端口原值（chunk），属性 getter 会因类型不符报错；输出写 <code>byte[]</code> 也会被 <code>PublishOutputValue</code> 当裸值发布，消费侧不认。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>属性类型</td><td><code>Script.Support.decompiled.cs:790</code>：<code>pointset</code> → <code>byte[]</code>（<code>newValue = "new byte[]{}"</code>）</td><td>脚本侧就是字节块</td></tr>
+<tr><td>取值方法</td><td><code>Script.Methods.dll</code> 反射 <code>Conceal.InternalMethods.Get/SetContourPointArrayValue(String, Byte[]&amp;/Byte[])</code></td><td>字节块与点集互转由内部方法完成</td></tr>
+<tr><td>端口承载</td><td>本侧点集端口值承载为 <code>IMVS_MODULE_CHUNK_VALUE_EX_Data</code>（与 <code>MatchOutline</code>、PyShell 点集同形态）</td><td>执行侧需显式转换</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>点集转换</td><td><code>Scripting/ShellScriptPointSetBridge.cs</code>（新增）</td><td>读：chunk.<code>GetData()</code> 或已是 byte[] 时原样返回；写：字节块装入 chunk，返回非托管指针</td></tr>
+<tr><td>输入分派</td><td><code>ShellModuleModule.ReadInputValue</code></td><td><code>pointset</code> 行走桥，返回 byte[]</td></tr>
+<tr><td>输出分派与生命周期</td><td><code>ShellModuleModule.WriteOutputValue</code> + <code>ReleasePointSetBuffers</code></td><td><code>byte[]</code>/<code>object[]</code> 转字节后写 chunk；指针在下一轮执行开始与模块销毁时释放</td></tr>
+</table>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；<code>ShellModule.Tests</code> 39/39、<code>PyShellModule.Tests</code> 57/57。</p>
+<p><b>未验证</b>：点集输入/输出没有端口级单元夹具（需真实 SevModule），本轮为编译级与现有用例回归，需实机脚本节点验证。</p></body>
 </html>

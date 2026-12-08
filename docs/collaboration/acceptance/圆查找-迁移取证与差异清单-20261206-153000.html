@@ -533,5 +533,23 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>与原件差异（已登记）</b>：①对话框暂不提供「文件选择 + 校验 + 拷贝入库」，只能手填程序集名并选类型；原因是原厂把外部 DLL 拷进安装目录下的脚本自定义目录（<code>Module(sp)\x64\Logic\ShellModule\DLL</code>），本产品安装布局与写权限口径未定，需先决定引用库目录再补。②打开对话框时<b>不</b>自动补原厂默认清单（<code>Script.Methods.dll</code> 在本产品不存在，本产品脚本 API 程序集名不同），默认清单口径同样待定。</p>
 <p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（31 个既有警告）；<code>ShellModule.Tests</code> 45/45、<code>PyShellModule.Tests</code> 74/74 通过（本轮为 UI/枚举改动，无新增用例；引用行映射无测试工程覆盖）。</p>
-<p><b>未验证</b>：对话框实机外观与交互（打开/添加/删除/取消/确定回写参数），以及参数页底栏新增按钮的排版。</p></body>
+<p><b>未验证</b>：对话框实机外观与交互（打开/添加/删除/取消/确定回写参数），以及参数页底栏新增按钮的排版。</p><h2>37 脚本参数页左右分栏（2026-12-09 实施）</h2>
+<p>问题：本侧参数页是一个「脚本正文 / 输入变量 / 输出变量」的页签组；原厂是左右分栏——左栏变量页签、右栏编辑器，底部三个命令。</p>
+<table>
+<tr><th>项</th><th>证据（<code>ShellRun.xaml</code>）</th><th>结论</th></tr>
+<tr><td>分栏</td><td><code>:61-65</code>：<code>ColumnDefinition Width="350*" MinWidth="300"</code> / 1px / <code>MinWidth="400" Width={CodeImageControlWidth}</code>；<code>:94</code> <code>GridSplitter</code></td><td>左变量、右编辑器，可拖动分隔</td></tr>
+<tr><td>左栏页签</td><td><code>:67-92</code>：输入参数（<code>InputParam</code>）/ 输出参数（<code>OutParam</code>）/ 显示参数（<code>DisplayConfig</code>）</td><td>变量只有两个页是用户可编辑的列表</td></tr>
+<tr><td>右栏</td><td><code>:112-129</code> 工具栏（导入 / 导出 / 编辑引用程序集 / 导出工程 + 权限按钮）；<code>:130-134</code> 代码编辑器；<code>:141-149</code> 编译结果文本框</td><td>工具栏在编辑器上方</td></tr>
+<tr><td>锁定态</td><td><code>:151-163</code>：<code>IsEditCode=False</code> 时整个右栏被一个「编辑脚本」按钮覆盖</td><td>加密后不是只读正文，而是覆盖入口</td></tr>
+<tr><td>底部</td><td><code>ShellModuleAlgorithmTab.xml:66-91</code>：预编译 / 执行 / 确认</td><td>三个命令居中底部</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>布局</td><td><code>controls/SunEyeVision.XmlUi/styles/ParamTemplates.Shell.xaml</code></td><td>改为「左 300px 页签（输入参数 / 输出参数）+ 5px 分隔条 + 右栏」；右栏 = 工具栏（导入 / 导出 / 编辑引用程序集；右侧 加密 / 解密 / 解锁编辑）+ 拉伸的脚本编辑器 + 72px 编译结果区；底部 预编译 / 执行 / 确认 + 密码状态文本</td></tr>
+<tr><td>编辑器尺寸</td><td>同文件</td><td>去掉固定 <code>Height=320</code>，改为星号行 + <code>MinHeight=120</code>，与原件一样随窗口拉伸</td></tr>
+<tr><td>清理</td><td><code>ShellScriptVarItem</code></td><td>页签去掉后 <code>AddRefrenceCommand</code>/<code>AddRefrenceExecute</code>/<code>AddRefrence</code> 无消费方，按零兼容原则删除；<code>RemoveRefrence</code> 仍被行的删除回调使用</td></tr>
+</table>
+<p><b>与原件差异（已登记）</b>：①「显示参数」页签未挂载——原厂 Shell 的 <code>[Display]</code> 只声明 datarecord，<code>GroupDisplayParam.DisplayItemsA</code> 过滤该类型后为空列表，且该类在 DynamicObjectConfigControl，XmlParser 不能引用，需跨层注入。②「导出工程」按钮未实现（原厂导出整方案，属另一定义）。③加密后的锁定态用底部「解锁编辑」按钮，未实现原厂整栏覆盖的「编辑脚本」入口。</p>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（31 个既有警告）；<code>ShellModule.Tests</code> 45/45、<code>PyShellModule.Tests</code> 74/74 通过。</p>
+<p><b>未验证</b>：参数页实机外观——分栏比例、分隔条拖动、编辑器随窗口拉伸、工具栏两组按钮是否重叠（窗口很窄时右对齐组会压到左侧组），需真实方案走查。</p></body>
 </html>

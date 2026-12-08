@@ -46,55 +46,86 @@
     </Grid>
   </DataTemplate>
 
-  <!-- 脚本页正文（Shell 与 Python 共用；两者差异只在变量类型白名单与落库补 0 字节） -->
+  <!-- 脚本页正文（Shell 与 Python 共用；两者差异只在变量类型白名单与落库补 0 字节）。
+       布局按原厂 ShellRun.xaml:61-149：左栏变量页签（输入参数/输出参数）+ 右栏编辑器
+       （上方 导入/导出/编辑引用程序集/权限 工具栏，下方编译结果区），底部 预编译/执行/确认。
+       原厂第三个页签「显示参数」在 Shell 上为空列表（[Display] 只有 datarecord，
+       GroupDisplayParam.DisplayItemsA 显式过滤该类型），暂未挂载。 -->
   <DataTemplate x:Key="ShellScriptParamPane">
     <Grid Margin="8,6,8,6">
       <Grid.RowDefinitions>
-        <RowDefinition Height="Auto" />
-        <RowDefinition Height="*" />
+        <RowDefinition Height="*" MinHeight="240" />
         <RowDefinition Height="Auto" />
       </Grid.RowDefinitions>
 
-      <!-- 编译结果区（原厂 ShellRun.xaml:141-149 的 CompileResult 文本框）：预编译结果与执行期
-           编译错误、未解析引用都回写到该参数，参数页重开即可看到。 -->
-      <Border Grid.Row="0" BorderBrush="#A5D1D5DA" BorderThickness="1" Background="#FFFFFFFF">
-        <TextBox Height="72" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0"
-                 Padding="8,6,8,6" Foreground="#666666"
-                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                 Text="{Binding EngineStateA, Mode=OneWay}" />
-      </Border>
+      <Grid Grid.Row="0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="300" MinWidth="200" />
+          <ColumnDefinition Width="5" />
+          <ColumnDefinition Width="*" MinWidth="320" />
+        </Grid.ColumnDefinitions>
 
-      <TabControl Grid.Row="1" Margin="0,8,0,0">
-        <TabItem Header="脚本正文">
-          <cc:ScriptTextEditor Language="{Binding ScriptEditorLanguage}" Height="320"
-                               ScriptReadOnly="{Binding IsScriptReadOnly}"
-                               Text="{Binding ShellContentA, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-        </TabItem>
-        <TabItem Header="输入变量">
-          <DockPanel>
-            <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,6,0,0" Width="60" Content="添加" Command="{Binding AddInputCommand}" />
-            <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding InputVars}" ItemTemplate="{StaticResource ShellScriptVarItem}" />
-          </DockPanel>
-        </TabItem>
-        <TabItem Header="输出变量">
-          <DockPanel>
-            <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,6,0,0" Width="60" Content="添加" Command="{Binding AddOutputCommand}" />
-            <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding OutputVars}" ItemTemplate="{StaticResource ShellScriptVarItem}" />
-          </DockPanel>
-        </TabItem>
-      </TabControl>
+        <TabControl Grid.Column="0">
+          <TabItem Header="输入参数">
+            <DockPanel>
+              <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,6,0,0" Width="60" Content="添加" Command="{Binding AddInputCommand}" />
+              <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding InputVars}" ItemTemplate="{StaticResource ShellScriptVarItem}" />
+            </DockPanel>
+          </TabItem>
+          <TabItem Header="输出参数">
+            <DockPanel>
+              <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,6,0,0" Width="60" Content="添加" Command="{Binding AddOutputCommand}" />
+              <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding OutputVars}" ItemTemplate="{StaticResource ShellScriptVarItem}" />
+            </DockPanel>
+          </TabItem>
+        </TabControl>
 
-      <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0">
+        <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="#FFE0DFDE" ResizeBehavior="PreviousAndNext" />
+
+        <Grid Grid.Column="2">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" MinHeight="120" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+
+          <Grid Grid.Row="0" Margin="0,0,0,4">
+            <StackPanel Orientation="Horizontal">
+              <Button Width="70" Content="导入" Command="{Binding ImportScriptCommand}" />
+              <Button Width="70" Margin="8,0,0,0" Content="导出" Command="{Binding ExportScriptCommand}" />
+              <Button Width="100" Margin="8,0,0,0" Content="编辑引用程序集" Command="{Binding EditRefrencesCommand}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+              <Button Width="70" Content="加密" Command="{Binding EnablePasswordCommand}" />
+              <Button Width="70" Margin="8,0,0,0" Content="解密" Command="{Binding DisablePasswordCommand}" />
+              <Button Width="78" Margin="8,0,0,0" Content="解锁编辑" Command="{Binding UnlockScriptCommand}" />
+            </StackPanel>
+          </Grid>
+
+          <Border Grid.Row="1" BorderBrush="#A5D1D5DA" BorderThickness="1" Background="#FFFFFFFF">
+            <cc:ScriptTextEditor Language="{Binding ScriptEditorLanguage}"
+                                 MinHeight="120" VerticalAlignment="Stretch"
+                                 ScriptReadOnly="{Binding IsScriptReadOnly}"
+                                 Text="{Binding ShellContentA, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+          </Border>
+
+          <!-- 编译结果区（原厂 ShellRun.xaml:141-149 的 CompileResult 文本框）：预编译结果与执行期
+               编译错误、未解析引用都回写到该参数，参数页重开即可看到。 -->
+          <Border Grid.Row="2" Height="72" Margin="0,4,0,0" BorderBrush="#A5D1D5DA" BorderThickness="1" Background="#FFFFFFFF">
+            <TextBox IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0"
+                     Padding="8,6,8,6" Foreground="#666666"
+                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                     Text="{Binding EngineStateA, Mode=OneWay}" />
+          </Border>
+        </Grid>
+      </Grid>
+
+      <!-- 底栏（原厂 AlgorithmTab BottomExcuteButtons）：预编译 / 执行 / 确认 -->
+      <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,8,0,0">
         <Button Width="70" Content="预编译" Command="{Binding CompileScriptCommand}" />
         <Button Width="70" Margin="8,0,0,0" Content="执行" Command="{Binding ExecuteScriptCommand}" />
         <Button Width="70" Margin="8,0,0,0" Content="确认" Command="{Binding ConfirmScriptCommand}" />
-        <Button Width="70" Margin="16,0,0,0" Content="导入" Command="{Binding ImportScriptCommand}" />
-        <Button Width="70" Margin="8,0,0,0" Content="导出" Command="{Binding ExportScriptCommand}" />
-        <Button Width="100" Margin="8,0,0,0" Content="编辑引用程序集" Command="{Binding EditRefrencesCommand}" />
-        <Button Width="70" Margin="8,0,0,0" Content="加密" Command="{Binding EnablePasswordCommand}" />
-        <Button Width="70" Margin="8,0,0,0" Content="解密" Command="{Binding DisablePasswordCommand}" />
-        <Button Width="78" Margin="8,0,0,0" Content="解锁编辑" Command="{Binding UnlockScriptCommand}" />
-        <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" Foreground="#808080" Text="{Binding PasswordStateA}" />
+        <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" Foreground="#808080" Text="{Binding PasswordStateA}" />
       </StackPanel>
     </Grid>
   </DataTemplate>

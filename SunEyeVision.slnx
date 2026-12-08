@@ -90,6 +90,8 @@
     <Project Path="tests/SunEyeVision.Tool.DataRecordModule.Tests/SunEyeVision.Tool.DataRecordModule.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.DataFilterModule/SunEyeVision.Tool.DataFilterModule.csproj" />
     <Project Path="tests/SunEyeVision.Tool.DataFilterModule.Tests/SunEyeVision.Tool.DataFilterModule.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.TriggerModule/SunEyeVision.Tool.TriggerModule.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.TriggerModule.Tests/SunEyeVision.Tool.TriggerModule.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.ImageBinarization/SunEyeVision.Tool.ImageBinarization.csproj" />
     <Project Path="tools/SunEyeVision.Tool.LineFind/SunEyeVision.Tool.LineFind.csproj" />
     <Project Path="tools/SunEyeVision.Tool.CircleFind/SunEyeVision.Tool.CircleFind.csproj" />

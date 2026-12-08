@@ -1,0 +1,73 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>TriggerModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:TriggerModuleCs.TriggerModuleTool">
+            \addtogroup 触发模块
+            @{
+            <summary>
+            @~chinese 触发模块工具 @~english Trigger Module Tool
+            </summary>
+        </member>
+        <member name="M:TriggerModuleCs.TriggerModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:TriggerModuleCs.TriggerModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:TriggerModuleCs.TriggerModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:TriggerModuleCs.TriggerModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:TriggerModuleCs.TriggerModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:TriggerModuleCs.TriggerParam">
+            \addtogroup 触发模块
+            @{
+            <summary>
+            @~chinese 触发模块参数 @~english Trigger Module Param
+            </summary>
+        </member>
+        <member name="M:TriggerModuleCs.TriggerParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:TriggerModuleCs.TriggerResult">
+            \addtogroup 触发模块
+            @{
+            <summary>
+            @~chinese 触发模块结果 @~english Trigger Module Result
+            </summary>
+        </member>
+        <member name="M:TriggerModuleCs.TriggerResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:TriggerModuleCs.TriggerResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:TriggerModuleCs.TriggerResult.StrResult">
+            <summary>
+            @~chinese 结果（STRING） @~english StrResult
+            </summary>
+        </member>
+    </members>
+</doc>

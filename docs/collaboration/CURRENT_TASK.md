@@ -1370,11 +1370,61 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 反编译取证索引（`artifacts/` 已被 gitignore，不入库）：
 `artifacts/decomp/vertical/native/NOTES.md`（各函数地址与 evidence_id、调用约定、闸门复验、实现口径与差异）。
 
+## 位置修正工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Location/IMVSFixtureModu` 按「基准点/位置修正」迁移：工具工程
+`tools/SunEyeVision.Tool.Fixture/`（`AssemblyName=IMVSFixtureModuCs`），声明包复制到
+`modules/Location/IMVSFixtureModu/`（9 份文件与原厂逐份 SHA256 一致）。纯状态计算，
+不依赖 HALCON / WPF / 宿主，仅 Core / Contracts。
+
+提交：控件 `122e8adbd`（`Command_FixtureModule` 控件 + 模板），工具 `b7a9ae7e0`。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 5 份 xml + `ToolItemInfo.xml` + 3 张 png 与原厂同目录逐份哈希一致；`ToolItemInfo.xml` 无 `displayType`，按默认矩形节点、`priority=5` | `…Modu.xml` `577a67c5bc661a4c`、`…Algorithm.xml` `604234628908f330`、`…AlgorithmTab.xml` `d02fce808ef14b2b`、`…Cs.xml` `358c3f51111f74bf`、`…Display.xml` `b004c659464b0021`、`ToolItemInfo.xml` `37e25c62a5b551f6`；图标 `b5a6648770206022`/`2efe5b4f2901ca3b`/`2bb367d10a08faa3` |
+| 端口结构 | 入：`Origin`(POINT，`InPointX`/`InPointY` 强制)、`InAngle`(强制)、`MatchScaleX`/`MatchScaleY`(非强制、`IsPrefer=True`)；出：`ModuRunTime`、`ModuStatus`、`Position Correction Info`(FIXTURE：`Fixtured Point`=`FixtureInitPointX/Y`、`FixtureInitAngle`、`FixtureInitScaleX/Y`；`Unfixtured Point`=`FixtureRunPointX/Y`、`FixtureRunAngle`、`FixtureRunScaleX/Y`) | `IMVSFixtureModu.xml` Input/Output 段 |
+| 执行链 | `Process` 0x180009a80：空句柄 → `0xE0000001`；依次 `VM_M_GetFloat` 读 5 项（`0xE000031B`→状态 3、`0xE000031C`→状态 2、0→状态 1，其余→`0xE0000001`）；5 项全 1 才置 `this+0x6c=1`、写运行组 `+0x3c..+0x4c`，`this+0x68==0` 时同时写基准组 `+0x10..+0x20`、`ModuStatus=1` 并存两组结果；否则 `this+0x6c=0`、只写 `ModuStatus=0` | `IMVSFixtureModu.dll`（SHA256 `c52e691e2f7266f8d2b2cf0bf805ad1915368c594deb231bc009288efb70b37a`，75776 B，17 导出） |
+| 可选缩放默认值 | `MatchScaleX/Y` 是 `IsForce=false` 可选端口：未连接（`0xE000031B`）取默认 1.0 且视为就绪；已连接但本次无值（`0xE000031C`）不套默认、仍算未就绪 | 同上 `Process` 0x180009a80；`IMVSFixtureModu.xml` 两个 Filter 的 `IsForce="false"` |
+| 缩放范围 | `>10000.0` 或 `<0.0` → `0xE000032E`；**且只在 5 项都就绪后才判**（未就绪时越界值也只回 `ModuStatus=0`） | 同上 `Process` 0x180009a80 |
+| FixtureInit 命令 | `SetParam` 0x18000a6e0：`this+0x6c!=0` 时，已锁定则用运行组重建基准组、置锁定、返回 0；未锁定则先置锁定再返回 0；`this+0x6c==0` 时置锁定 0 并返回 `0xA0000002`；`AlogrithmVersion`→`0xE0000007`；`BasisInitDataFlag`/`InitFlag`/`FixInitPointX|Y`/`FixInitAngle`/`FixRunPointX|Y`/`FixRunAngle` 仅 `sscanf` 解析不使用；未知名→`0xE000030D` | `SetParam` 0x18000a6e0 |
+| 基准不落盘 | `SaveModuleData` 0x18000ab60 只存参数表 + 动态 IO；`LoadModuleData` 0x18000aa70 → `SetAllParamList` 0x18000ad10 逐项转 `SetParam`（上限 0x100 项）。故基准组/运行组仅在模块内存，重开方案为空 | 0x18000ab60、0x18000aa70、0x18000ad10 |
+| 控件归属 | 原厂 `Command_FixtureModule` 由工具自带 `IMVSFixtureModuControl.dll`（SHA256 `86227df2fc93522cb746fb19c12bc4bcfd1fbf791e58faba8088d0a6e457e4b0`）提供；本方按 `LocalImageList` 先例统一放进参数页程序集，模板按 `DisplayType` 键匹配 | `controls/SunEyeVision.XmlUi/styles/paramusercontroldatatemplate.xaml:1328`、`framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/Command_FixtureModule.cs` |
+| 命令回传通道 | 控件经 `SetParamUnit` → `ModuleParam` setter → `NotifyParamChanged`；模块在 `OnParamChanged` 抛 `SevCoreException(0xA0000002)`，`NameValueItem.SetParamUnitByZmq` 按 `errorCode` 提示（`-1610612734` 走 `Lang_FdPCreateErrtoParam`），口径同全局变量模块命令处理 | `NameValueItem.cs:927-973`、`SevModule.cs:3971-3979`、`ModuleParam.cs:39-52,155-166` |
+| 参数页 | `RadioSelecter Select`(0 按点 / 1 按坐标)、`ButtonSelecter StandPoint/StandPointX/StandPointY/StandAngle/ScaleX/ScaleY`、`Command_FixtureModule FixtureInit`；`Algorithm.xml` 含 `FixInit*`/`FixRun*`/`BasisInitDataFlag`/`InitFlag` 八项默认 0 | `…AlgorithmTab.xml:8-243`、`…Algorithm.xml` |
+| 实现口径 | 就绪判定、可选缩放默认 1.0、范围判定三件事集中在 `FixtureAlgorithm.Run`，顺序照原件；模块只读端口（未连接→Absent、连接无值→NoValue、取到值→Ok）与发布结果；`Status!=1` 时只发布 `ModuRunTime`/`ModuStatus`，不写 Fixture* 端口 | `tools/SunEyeVision.Tool.Fixture/FixtureAlgorithm.cs`、`FixtureModule.cs` |
+| 与原件差异（有意收口） | 原件 `Process` 对"其他错误码"回 `0xE0000001`、`SetParam` 对 `AlogrithmVersion` 回 `0xE0000007`、未知名回 `0xE000030D`：本工具无对应输入通道（平台只给有值/无值），这三条不另造伪分支；范围越界在原件是返回码，本方按平台口径抛 `InvalidOperationException` 并保留 `0xE000032E` 证据串 | `Process` 0x180009a80、`SetParam` 0x18000a6e0 |
+
+验证：工具 `dotnet build tools/SunEyeVision.Tool.Fixture/SunEyeVision.Tool.Fixture.csproj -c Release`
+0 错误 0 警告；宿主 `dotnet build host/SunEyeVision/SunEyeVision.csproj -c Release`
+0 错误（2 条既有 NU1701）；产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Location/IMVSFixtureModu/`
+部署 10 个文件，`IMVSFixtureModuCs.dll` SHA256
+`958BDA6EE091D7497847DE1159AF068931AABE34FAF5E1AE95DB69854194DF5A`，
+与 `artifacts/obj/Release/SunEyeVision.Tool.Fixture/` 构建输出逐字节一致；
+`host/SunEyeVision/ModulePathGenerate.txt:120` 已含该模块；
+`artifacts/calipertest` ALL PASS，新增 `fixture.*` 18 项（首次执行双组同写、锁定后只更新运行组、
+锁定后重建基准、缺输入只 Status=0、连接无值不套默认、可选缩放缺失取 1.0、缩放边界 0 与 10000 合法、
+越界正负两例、未就绪不判范围、未成功建基准回 `0xA0000002`、成功后缺输入再建基准清锁定、
+空状态/空输入/空来源四例）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页 `Select`(按点/按坐标) 切换时 `StandPoint` 与
+  `StandPointX/Y` 的显隐、`FixtureInit` 按钮点击后的两级提示（`Lang_FdPCreateErrtoParam` 通用提示
+  叠加控件自身 `Lang_FdPCreateErr`）、执行状态条与两组结果端口显示均未实机走查；
+- 控件判据依赖 `SevModule.IsReady`，其取值时机（模块何时算"已配置"）未实机核对，
+  若该状态在连接输入后仍为假，按钮会提示"未配置"并中止；
+- `FixtureInit` 参数是正常持久化参数（原件 `SaveModuleData` 存整张参数表），重开方案时
+  参数恢复会按原值重放 `OnParamChanged`；此时模块状态为"上次执行未成功"，`InitBasis` 回
+  `0xA0000002`。该重放路径未实机验证是否会在加载时弹提示；
+- `ModuRunTime` 同一平台级覆盖缺口（同 #85/#87/#88），本工具照既有口径自行发布；
+- `TransmitInfo` 空节点随原件整包复制，本工具未产出内容。
+
+本节各行的函数地址与声明包哈希即本轮取证记录（`artifacts/` 已被 gitignore，不入库）。
+
 ## 第 3 档（几何/坐标计算）收尾状态（2026-12-08）
 
 | 卡 | 包 | 状态 | 依据 |
 |---|---|---|---|
-| `#84` | `IMVSFixtureModu` | 待办（缺基础） | 缺 `Command_FixtureModule` 专属控件，需共享控件负责人交付；不自造控件 |
+| `#84` | `IMVSFixtureModu` | 已交付 | 控件提交 `122e8adbd`、工具提交 `b7a9ae7e0`；`fixture.*` 18 项通过；工具/宿主构建 0 错误 |
 | `#85` | `IMVSRotateCalculateModu` | 已交付 | 提交 `05f50a3a5`；`rotatecalculate.*` 11 项通过 |
 | `#86` | `IMVSScaleTransformModu` | 阻塞（`#162`） | 标定文件格式与矩阵分解未取证 |
 | `#87` | `IMVSParallelCalculateModu` | 已交付 | 提交 `85707c926`；`parallelcalculate.*` 18 项通过 |
@@ -1382,5 +1432,7 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 | `#89` | `IMVSLineFindGroupModu` | 阻塞（组容器） | 见上表阻塞登记与 `artifacts/decomp/linefindgroup/native/NOTES.md` |
 | `#90` | `IMVSImageCorrectCalibModu` | 阻塞（`#162`） | `.iccal` 格式与畸变模型公式未取证 |
 
-本档结论：几何计算类包（旋转/平行线/垂线）已全部交付；剩余三包分别卡在共享控件、标定格式与组容器语义。
-下一档进入第 4 档 `#91 IMVSColorRecognitionModu`（图像 + ROI/掩膜），开工前先取该包声明包与原生导出/参数页证据。
+本档结论：几何计算类包（旋转/平行线/垂线/位置修正）已全部交付；剩余两包分别卡在
+标定格式与组容器语义。
+下一档进入第 4 档 `#91 IMVSColorRecognitionModu`（图像 + ROI/掩膜），当前阻塞在颜色样本库模型链，
+已单独登记。

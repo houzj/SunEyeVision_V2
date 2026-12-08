@@ -1,8 +1,17 @@
 ﻿[CmdletBinding()]
-param([Parameter(Mandatory)][string]$SetupPath, [Parameter(Mandatory)][string]$EvidencePath, [string]$ExpectedVersion)
+param([Parameter(Mandatory)][string]$SetupPath, [Parameter(Mandatory)][string]$EvidencePath, [string]$ExpectedVersion, [switch]$Force)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 if ($env:SUNEYEVISION_ACCEPTANCE_VM -ne '1') { throw '仅可在隔离验收 VM 使用；在 VM 设置 SUNEYEVISION_ACCEPTANCE_VM=1。' }
+
+# 验收会安装同一个 AppId 的副本再卸载，卸载会移除该 AppId 的快捷方式与卸载登记。
+# 因此本机若已有正式安装，必须先卸载或加 -Force 明确接受影响，避免把在用安装的入口清掉。
+$existing = @(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
+    'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+    Where-Object { $_.DisplayName -like 'SunEyeVision*' })
+if ($existing.Count -and !$Force) {
+    throw ("本机已有 SunEyeVision 安装（{0}），验收卸载会移除其快捷方式与卸载登记。请先卸载，或加 -Force 明确接受。" -f ($existing[0].DisplayName))
+}
 
 # v2 安装验收：产品是多进程形态，安装后必须同时满足
 #   1) 主程序目录含 SunEyeVision.exe 与双进程服务端 SunEyeVision.Server.exe、Module(sp)

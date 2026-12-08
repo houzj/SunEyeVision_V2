@@ -3991,4 +3991,30 @@
       </localParamTab:RangeConfigListPanel.ItemTemplate>
     </localParamTab:RangeConfigListPanel>
   </DataTemplate>
+  <!-- 字符比较（原厂 StringCompareModuleControl/datatemplate）：行 = 真实索引 + 绑定选择器 + 上移/下移/删除 -->
+  <DataTemplate x:Key="StringCompareItem">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="40" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBox Grid.Column="0" Height="26" FontSize="13" Text="{Binding RealIndex, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+      <ContentControl Grid.Column="1" Height="26" Margin="4,0,0,0" ContentTemplate="{StaticResource ButtonSelecter_sub}" Content="{Binding FilterSelecter}" />
+      <StackPanel Grid.Column="2" Orientation="Horizontal">
+        <Button Width="22" Height="22" Content="↑" Command="{Binding MoveUpCommand}" IsEnabled="{Binding UpEnable}" />
+        <Button Width="22" Height="22" Content="↓" Command="{Binding MoveDownCommand}" IsEnabled="{Binding DownEnable}" />
+        <Button Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
+      </StackPanel>
+    </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="ButtonSelecter_StringComp">
+    <StackPanel>
+      <ItemsControl ItemsSource="{Binding BridgeObjA.ItemsA}" ItemTemplate="{StaticResource StringCompareItem}" />
+      <Button Margin="30,4,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding BridgeObjA.AddCommand}" />
+    </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="AddButtonStringCompare">
+    <Button Margin="30,4,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding ClickCommand}" />
+  </DataTemplate>
 </ResourceDictionary>

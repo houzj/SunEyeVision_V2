@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <Category Name="Input Text">
+          <Items>
+            <ButtonSelecter Name="TextInput">
+              <Description>Input Text</Description>
+              <DisplayName>Input Text</DisplayName>
+              <AccessMode>O</AccessMode>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>string</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>StringA</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>StringA</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+          </Items>
+        </Category>
+        <Category Name="Tab_Text Table">
+          <Items>
+            <HeadBar Name="ListHead">
+              <AccessMode>O</AccessMode>
+              <EnumEntrys>
+                <HeadItem>
+                  <DisplayName>Index</DisplayName>
+                  <Width>100</Width>
+                </HeadItem>
+                <HeadItem>
+                  <DisplayName>RunParam_Text</DisplayName>
+                  <Width>70</Width>
+                </HeadItem>
+              </EnumEntrys>
+            </HeadBar>
+            <ButtonSelecter_StringComp Name="StringCompareFields">
+              <Description>Data Set Field List</Description>
+              <DisplayName>Data Set Field List</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>True</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetCategoryOperation</OperationName>
+                <OperationParams>Input</OperationParams>
+              </BrigdgeSetter>
+            </ButtonSelecter_StringComp>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtons>
+    <BottomCommand>
+      <Description>Confirm</Description>
+      <DisplayName>Confirm</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>CloseParamsTabControl</OperationParams>
+      </CommandSetter>
+    </BottomCommand>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

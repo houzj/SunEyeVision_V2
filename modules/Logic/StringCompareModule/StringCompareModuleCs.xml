@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>StringCompareModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:StringCompareModuleCs.StringCompareModuleTool">
+            \addtogroup 字符比较
+            @{
+            <summary>
+            @~chinese 字符比较工具 @~english String Comparison Tool
+            </summary>
+        </member>
+        <member name="M:StringCompareModuleCs.StringCompareModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:StringCompareModuleCs.StringCompareModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:StringCompareModuleCs.StringCompareModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:StringCompareModuleCs.StringCompareModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:StringCompareModuleCs.StringCompareModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="P:StringCompareModuleCs.StringCompareModuleTool.IsDynamicModu">
+            @cond
+        </member>
+        <member name="T:StringCompareModuleCs.StringCompareParam">
+            \addtogroup 字符比较
+            @{
+            <summary>
+            @~chinese 字符比较参数 @~english String Comparison Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:StringCompareModuleCs.StringCompareParam.StringA”忽略有格式错误的 XML 注释 -->
+        <member name="M:StringCompareModuleCs.StringCompareParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:StringCompareModuleCs.StringCompareResult">
+            \addtogroup 字符比较
+            @{
+            <summary>
+            @~chinese 字符比较结果 @~english String Comparison Result
+            </summary>
+        </member>
+        <member name="M:StringCompareModuleCs.StringCompareResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:StringCompareModuleCs.StringCompareResult.StringMatch">
+            @endcond
+            <summary>
+            @~chinese 分支条件字符 @~english StringMatch
+            </summary>
+        </member>
+        <member name="P:StringCompareModuleCs.StringCompareResult.Index">
+            <summary>
+            @~chinese 索引 @~english Index
+            </summary>
+        </member>
+        <member name="P:StringCompareModuleCs.StringCompareResult.ModuStatus">
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+    </members>
+</doc>

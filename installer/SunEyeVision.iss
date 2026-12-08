@@ -174,35 +174,47 @@ end;
 function ApplicationRunningState: Integer;
 var
   Locator, Services, Processes: Variant;
-  Index: Integer;
+  Index, Total: Integer;
   ExePath, TargetPath: String;
 begin
+  { 主判据：运行中的实例会持有该全局互斥量（[Setup] AppMutex 同源）。 }
   if CheckForMutexes('Global\SunEyeVision.Running') then
   begin
     Result := 1;
     Exit;
   end;
+  Result := 0;
+  { 兼容不持有互斥量的旧版本：按可执行文件路径比对，只拦本次安装目录里的实例。
+    已退出但句柄未释放的僵尸进程在 WMI 里仍可见且取属性会抛异常，
+    因此逐项容错；WMI 整体失败时以互斥量结论为准，不阻断卸载。 }
   try
     Locator := CreateOleObject('WbemScripting.SWbemLocator');
     Services := Locator.ConnectServer('', 'root\CIMV2');
-    { 只拦「本次安装目录里的实例」：按可执行文件路径比对。
-      已退出但句柄未释放的僵尸进程在 WMI 里仍可见且 ExecutablePath 为空，
-      按进程名一刀切会误判，导致无法卸载。 }
-    TargetPath := ExpandConstant('{app}\SunEyeVision.exe');
     Processes := Services.ExecQuery('SELECT ProcessId, ExecutablePath FROM Win32_Process WHERE Name = ''SunEyeVision.exe''');
-    Result := 0;
-    for Index := 0 to Processes.Count - 1 do
-    begin
-      ExePath := Processes.Item(Index).ExecutablePath;
-      if (ExePath <> '') and (CompareText(ExePath, TargetPath) = 0) then
-      begin
-        Result := 1;
-        Exit;
-      end;
-    end;
   except
-    Log('Cannot verify SunEyeVision process state: ' + GetExceptionMessage);
-    Result := 2;
+    Log('Cannot query SunEyeVision processes: ' + GetExceptionMessage);
+    Exit;
+  end;
+  try
+    Total := Processes.Count;
+  except
+    Log('Cannot count SunEyeVision processes: ' + GetExceptionMessage);
+    Exit;
+  end;
+  TargetPath := ExpandConstant('{app}\SunEyeVision.exe');
+  for Index := 0 to Total - 1 do
+  begin
+    ExePath := '';
+    try
+      ExePath := Processes.Item(Index).ExecutablePath;
+    except
+      ExePath := '';
+    end;
+    if (ExePath <> '') and (CompareText(ExePath, TargetPath) = 0) then
+    begin
+      Result := 1;
+      Exit;
+    end;
   end;
 end;
 

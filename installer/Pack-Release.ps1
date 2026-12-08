@@ -142,10 +142,11 @@ try {
         }
     }
 
-    # 双进程服务端与控制台同目录部署（host csproj OutDir 平铺），publish 不含它，从构建输出合并
-    foreach ($serverFile in Get-ChildItem $buildOutput -File | Where-Object { $_.Name -like 'SunEyeVision.Server.*' }) {
-        Copy-Item -LiteralPath $serverFile.FullName -Destination $app -Force
-    }
+    # 双进程服务端：与控制台同目录，必须自包含发布。此前从构建输出直接拷 exe 得到的是框架依赖版，
+    # 在未安装 Windows Desktop 运行时的机器上会弹「You must install or update .NET」。
+    $serverProject = Join-Path $root 'host/SunEyeVision.Server/SunEyeVision.Server.csproj'
+    Invoke-ReleaseNative dotnet (@('publish', $serverProject, '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
+        '--no-restore', "-p:PublishDir=$app/", '-p:PublishSingleFile=false') + $buildArgs)
 
     foreach ($dir in $dataDirs) {
         $from = Join-Path $buildOutput $dir

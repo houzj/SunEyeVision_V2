@@ -176,5 +176,13 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:.95em}
 修正了 <code>ColorMeasure</code> 的 <code>C1Hist</code>/<code>C2Hist</code>/<code>C3Hist</code> 三处误报（这三是真实已发布，只是端口名由变量拼接）。</p>
 <p><b>仍缺（ContourMatch）</b>：<code>InputMask</code>（输入掩膜）、<code>SkewX</code>（倾斜角）、<code>ContourPoints</code>/<code>ContourIndex</code>（轮廓点与索引）、<code>OutputMask</code>（输出掩膜）。
 其中 <code>OutputMask</code> 可用既有检测域 region 栅格化实现；<code>SkewX</code> 与轮廓点需先取原厂语义（当前算法结果结构里没有这两类数据）。</p>
+<h2>15 轮廓匹配输出掩膜（OutputMask）落地（2026-12-09）</h2>
+<p>实现：把检测域构造抽成 <code>ContourMatchAlgorithm.BuildDetectRegion</code>（检测区域 − 屏蔽区，返回 region 或 null=整幅），
+<code>ApplyDetectRegion</code> 与新增的 <code>BuildDetectMask</code> 共用它——保证「匹配所用检测域」与「输出掩膜」完全一致。</p>
+<p>掩膜口径：域内 255、域外 0（手册「输出掩膜根据检测区域和屏蔽区域计算」）；未绘制 ROI 且无屏蔽区时整幅 255。
+HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <code>Mono8</code>，经 <code>get_image_pointer1</code> 拷贝到 <code>ImageData</code>。
+发布到 <code>OutputMask.OutMask/OutMaskWidth/OutMaskHeight/OutMaskPixelFormat</code>，成功轮与 NG 轮都写。</p>
+<p><b>验证</b>：ContourMatch Release 构建 0 错误；基线重跑后该工具缺口 5 → 4（剩 <code>InputMask</code>、<code>SkewX</code>、<code>ContourPoints</code>、<code>ContourIndex</code>）。
+<b>未验证</b>：未实机对比原厂掩膜的边缘像素（区域二值化边界与像素中心口径可能差半像素）。</p>
 </body>
 </html>

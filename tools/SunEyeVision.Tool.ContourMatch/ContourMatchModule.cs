@@ -237,6 +237,7 @@ public class ContourMatchModule : SevModule
 
 			PublishMatchResults(results);
 			PublishBlindAreas(blindPolygons);
+			PublishMask(image, roiX, roiY, roiW, roiH, roiAngleDeg, roiPolygons, blindPolygons);
 		}
 		catch
 		{
@@ -244,6 +245,7 @@ public class ContourMatchModule : SevModule
 			// 检测区域已在上面写入，因此结果区仍有 ROI、状态为 NG。
 			PublishMatchResults(new List<ContourMatchResult>());
 			PublishBlindAreas(blindPolygons);
+			PublishMask(image, roiX, roiY, roiW, roiH, roiAngleDeg, roiPolygons, blindPolygons);
 			throw;
 		}
 	
@@ -566,6 +568,27 @@ public class ContourMatchModule : SevModule
 	/// （<c>SevRoiCodec.ParseBlindAreas</c>，归一化顶点），运行期用它把检测区域挖空：
 	/// 手册「模块运行时不检测 ROI 区域中的屏蔽区域」。
 	/// </summary>
+	/// <summary>
+	/// 发布输出掩膜（<c>OutputMask</c>）：检测域内 255、域外 0，区域与匹配所用检测域完全一致
+	/// （<see cref="ContourMatchAlgorithm.BuildDetectMask"/> 复用同一个 <c>BuildDetectRegion</c>）。
+	/// 手册「输出掩膜根据检测区域和屏蔽区域计算」；未绘制 ROI 且无屏蔽区时为整幅 255。
+	/// </summary>
+	private void PublishMask(ImageData image, double centerX, double centerY, double roiWidth, double roiHeight,
+		double angleDeg, List<List<(double X, double Y)>> roiPolygons, List<List<(double X, double Y)>> blindPolygons)
+	{
+		SevIO port = Outputs["OutputMask"];
+		if (port == null)
+		{
+			throw new InvalidOperationException("轮廓匹配缺少输出端口 OutputMask");
+		}
+		ImageData mask = ContourMatchAlgorithm.BuildDetectMask(image.Width, image.Height, centerX, centerY,
+			roiWidth, roiHeight, angleDeg, roiPolygons, blindPolygons);
+		PublishOutputValue(port.Children["OutMask"], new object[] { mask });
+		PublishOutputValue(port.Children["OutMaskWidth"], new object[] { mask.Width });
+		PublishOutputValue(port.Children["OutMaskHeight"], new object[] { mask.Height });
+		PublishOutputValue(port.Children["OutMaskPixelFormat"], new object[] { 17301505 });
+	}
+
 	/// <summary>
 	/// 发布屏蔽区结果（BlindPolygon 点数/点集 + BlindPolygonString 数组），本模块屏蔽区 = 参数页绘制 + 上游继承。
 	/// 字符串口径与其它工具一致：每个数组元素是一个多边形，元素内为逗号分隔的扁平像素坐标 X0,Y0,X1,Y1；

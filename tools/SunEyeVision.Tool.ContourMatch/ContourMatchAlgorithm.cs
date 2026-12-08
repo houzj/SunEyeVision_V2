@@ -305,6 +305,84 @@ internal sealed class ContourMatchAlgorithm
 		List<List<(double X, double Y)>> roiPolygons,
 		List<List<(double X, double Y)>> blindPolygons)
 	{
+		HObject region = BuildDetectRegion(imageWidth, imageHeight, centerX, centerY, roiWidth, roiHeight,
+			angleDeg, roiPolygons, blindPolygons);
+		if (region == null)
+		{
+			return null;
+		}
+		try
+		{
+			HOperatorSet.ReduceDomain(image, region, out HObject reduced);
+			return reduced;
+		}
+		finally
+		{
+			region.Dispose();
+		}
+	}
+
+	/// <summary>
+	/// 输出掩膜（<c>OutputMask.OutMask</c>）：检测域内 255、域外 0。
+	/// 手册「输出掩膜根据检测区域和屏蔽区域计算」；未绘制 ROI 且无屏蔽区时为整幅 255。
+	/// 区域来自同一 <see cref="BuildDetectRegion"/>，与匹配所用检测域完全一致。
+	/// </summary>
+	public static ImageData BuildDetectMask(int imageWidth, int imageHeight,
+		double centerX, double centerY, double roiWidth, double roiHeight, double angleDeg,
+		List<List<(double X, double Y)>> roiPolygons,
+		List<List<(double X, double Y)>> blindPolygons)
+	{
+		HObject region = BuildDetectRegion(imageWidth, imageHeight, centerX, centerY, roiWidth, roiHeight,
+			angleDeg, roiPolygons, blindPolygons);
+		byte[] buffer = new byte[imageWidth * imageHeight];
+		if (region == null)
+		{
+			for (int i = 0; i < buffer.Length; i++)
+			{
+				buffer[i] = 255;
+			}
+		}
+		else
+		{
+			try
+			{
+				HOperatorSet.RegionToBin(region, out HObject binary, 255, 0, imageWidth, imageHeight);
+				try
+				{
+					HOperatorSet.GetImagePointer1(binary, out HTuple pointer, out HTuple type, out HTuple width, out HTuple height);
+					Marshal.Copy(new IntPtr(pointer.L), buffer, 0, buffer.Length);
+				}
+				finally
+				{
+					binary.Dispose();
+				}
+			}
+			finally
+			{
+				region.Dispose();
+			}
+		}
+		return new ImageData
+		{
+			Width = imageWidth,
+			Height = imageHeight,
+			ImageBuffer = buffer,
+			Size = buffer.Length,
+			PixelFormat = System.Windows.Media.PixelFormats.Gray8,
+			DetailedPixelFormat = 17301505u
+		};
+	}
+
+	/// <summary>
+	/// 构造检测域 region（检测区域 − 屏蔽区）；返回 null 表示整幅图（未绘制 ROI 且无屏蔽区）。
+	/// 调用方负责 Dispose 返回的 region。四角按图像坐标「顺时针为正」的角度算出，
+	/// 与参数页绘制/显示同一口径，不依赖 HALCON 的角度方向。
+	/// </summary>
+	private static HObject BuildDetectRegion(int imageWidth, int imageHeight,
+		double centerX, double centerY, double roiWidth, double roiHeight, double angleDeg,
+		List<List<(double X, double Y)>> roiPolygons,
+		List<List<(double X, double Y)>> blindPolygons)
+	{
 		bool fullImage = roiPolygons.Count == 0
 			&& roiWidth >= imageWidth - 0.5 && roiHeight >= imageHeight - 0.5
 			&& Math.Abs(angleDeg) < 1e-6;
@@ -362,12 +440,12 @@ internal sealed class ContourMatchAlgorithm
 					blindRegion.Dispose();
 				}
 			}
-			HOperatorSet.ReduceDomain(image, region, out HObject reduced);
-			return reduced;
+			return region;
 		}
-		finally
+		catch
 		{
 			region.Dispose();
+			throw;
 		}
 	}
 

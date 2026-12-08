@@ -11,11 +11,11 @@
     ShellContentA  脚本正文（落到参数 ShellContent）
     InputVars / OutputVars 变量行（落到参数 AddInputParam / AddOutputParam）
     AddInputCommand / AddOutputCommand 增行；行内 CommitCommand 整表回写；DeleteCommand 删行
+    CompileResultA（经 EngineStateA）编译结果区
+    CompileScriptCommand / ExecuteScriptCommand / ConfirmScriptCommand 底栏三命令
+    ImportScriptCommand / ExportScriptCommand / EditRefrencesCommand 导入、导出、编辑引用程序集
 
-  合并点（主线需补）：本字典目前未被任何地方合并。参数页模板由
-  controls/SunEyeVision.XmlUi/Apps.XmlUI/UserTempConverter.cs:22 加载
-  styles/paramusercontroldatatemplate.xaml，需在该字典（或其加载处）追加本文件的合并，
-  否则控件会回落到 Default 模板、页签空白。
+  本字典由 controls/SunEyeVision.XmlUi/styles/paramusercontroldatatemplate.xaml 合并。
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -43,22 +43,6 @@
                 ItemsSource="{Binding SelectValueTypes}"
                 SelectedItem="{Binding ValueTypeA, Mode=TwoWay}" />
       <Button Grid.Column="3" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
-    </Grid>
-  </DataTemplate>
-
-  <!-- 引用程序集一行：名称 + 类型 + 删除（原厂 ShellRefrences） -->
-  <DataTemplate x:Key="ShellScriptRefrenceItem">
-    <Grid Margin="5,4,0,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="130" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <TextBox Grid.Column="0" Height="26" Margin="0,0,6,0" Text="{Binding NameA, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
-      <ComboBox Grid.Column="1" Height="26" Margin="0,0,6,0"
-                ItemsSource="{Binding TypeNames}"
-                SelectedIndex="{Binding TypeIndexA, Mode=TwoWay}" />
-      <Button Grid.Column="2" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
     </Grid>
   </DataTemplate>
 
@@ -98,12 +82,6 @@
             <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding OutputVars}" ItemTemplate="{StaticResource ShellScriptVarItem}" />
           </DockPanel>
         </TabItem>
-        <TabItem Header="引用">
-          <DockPanel>
-            <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,6,0,0" Width="60" Content="添加" Command="{Binding AddRefrenceCommand}" />
-            <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding RefrenceItems}" ItemTemplate="{StaticResource ShellScriptRefrenceItem}" />
-          </DockPanel>
-        </TabItem>
       </TabControl>
 
       <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0">
@@ -112,6 +90,7 @@
         <Button Width="70" Margin="8,0,0,0" Content="确认" Command="{Binding ConfirmScriptCommand}" />
         <Button Width="70" Margin="16,0,0,0" Content="导入" Command="{Binding ImportScriptCommand}" />
         <Button Width="70" Margin="8,0,0,0" Content="导出" Command="{Binding ExportScriptCommand}" />
+        <Button Width="100" Margin="8,0,0,0" Content="编辑引用程序集" Command="{Binding EditRefrencesCommand}" />
         <Button Width="70" Margin="8,0,0,0" Content="加密" Command="{Binding EnablePasswordCommand}" />
         <Button Width="70" Margin="8,0,0,0" Content="解密" Command="{Binding DisablePasswordCommand}" />
         <Button Width="78" Margin="8,0,0,0" Content="解锁编辑" Command="{Binding UnlockScriptCommand}" />

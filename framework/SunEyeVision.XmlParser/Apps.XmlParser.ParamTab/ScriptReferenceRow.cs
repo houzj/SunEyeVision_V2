@@ -12,18 +12,23 @@ namespace SunEyeVision.XmlParser.ParamTab;
 ///
 /// 取证（反编译 ShellModuleControl.decompiled.cs）：
 /// :494-498 按 <c>名称\n类型\r</c> 逐条解析，:349 按同一格式写回参数 <c>ScriptRefrence</c>；
-/// 类型取值见原厂 <c>RefrencesType</c>：System=0 / GlobalScript=1 / GlobalScriptCustom=2 / VM=6 / VmPlatfrom=7。
+/// 类型取值见原厂 <c>RefrencesType</c>（GlobalScriptUI/RefrencesType.cs）：
+/// System=0 / GlobalScript=1 / GlobalScriptCustom=2 / ShellScript=3 / ShellScriptCustom=4 / Unknow=5 /
+/// Core=6（原厂 VM）/ Platform=7（原厂 VmPlatfrom）。
+/// 原厂脚本引用对话框新增 <c>Script.Methods.dll</c> 时用的就是 ShellScript(3)（ShellRun.xaml.cs:572-576）。
 /// </summary>
 public sealed class ScriptReferenceRow : BaseNode, INotifyPropertyChanged
 {
-	/// <summary>原厂 RefrencesType 的显示名与取值（顺序即下拉顺序）。</summary>
+	/// <summary>原厂 RefrencesType 的显示名与取值（顺序即下拉顺序；Unknow=5 不提供选择）。</summary>
 	private static readonly (string Display, int Value)[] TypeTable = new[]
 	{
 		("系统程序集", 0),
 		("全局脚本", 1),
 		("全局脚本自定义", 2),
-		("平台模块", 6),
-		("平台服务", 7)
+		("模块脚本", 3),
+		("模块脚本自定义", 4),
+		("产品核心程序集", 6),
+		("平台程序集", 7)
 	};
 
 	private string _name = string.Empty;

@@ -516,5 +516,22 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（31 个既有警告）；<code>ShellModule.Tests</code> 45/45、<code>PyShellModule.Tests</code> 74/74 通过。</p>
 <p><b>未验证</b>：参数页实机外观（文本框高度、底栏排布、确认按钮行为），需真实方案走查。</p>
-<p><b>未做（仍登记在 B5）</b>：引用页签改「编辑引用程序集」按钮 + 模态对话框；左右分栏（左三页签 / 右编辑器）；显示参数页签挂载。</p></body>
+<p><b>未做（仍登记在 B5）</b>：引用页签改「编辑引用程序集」按钮 + 模态对话框；左右分栏（左三页签 / 右编辑器）；显示参数页签挂载。</p><h2>36 脚本引用编辑改「编辑引用程序集」按钮 + 对话框（2026-12-09 取证与实施）</h2>
+<p>问题：本侧把引用清单做成参数页的第四个页签；原厂是编辑器工具栏按钮 + 模态对话框。同时引用类型下拉缺 <code>ShellScript</code>(3)/<code>ShellScriptCustom</code>(4) 两项，而原厂自己的默认项 <code>Script.Methods.dll</code> 用的正是类型 3。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>入口位置</td><td><code>ShellRun.xaml:121</code>：<code>btnEditRefrences</code>（<code>Lang_EditAssembly</code>），与导入、导出、导出工程同排；参数页三页签只有 输入参数/输出参数/显示参数（同文件 68-91）</td><td>引用不是页签</td></tr>
+<tr><td>对话框行为</td><td><code>ShellRun.xaml.cs:548-608</code>：列表为空时补 <code>mscorlib.dll</code>/<code>System.dll</code>/<code>System.Core.dll</code>/<code>System.Windows.Forms.dll</code>（类型 0）+ <code>Script.Methods.dll</code>（类型 3）；<code>RefrenceEditUI</code> 确定后写回 <code>Refrences</code> 并调 <code>SetListAssembly</code>，无法加载的程序集弹出 <code>Lang_AssemblyEmpty</code> 警告</td><td>对话框持副本，确定才回写</td></tr>
+<tr><td>类型枚举</td><td><code>controls/SunEyeVision.GlobalScriptUI/SunEyeVision.GlobalScriptUI/RefrencesType.cs</code>：System=0 / GlobalScript=1 / GlobalScriptCustom=2 / ShellScript=3 / ShellScriptCustom=4 / Unknow=5 / Core=6 / Platform=7</td><td>本侧下拉此前缺 3、4</td></tr>
+<tr><td>新增流程</td><td><code>RefrenceEditUI.xaml.cs:57-236</code>：<code>OpenFileDialog</code> 多选 <code>*.dll</code>，<code>AssemblyName.GetAssemblyName</code> 校验托管程序集，按所在目录归类（系统目录=0、脚本目录=3、自定义目录=4、平台清单=6、平台 SDK=7），自定义的外部 DLL 拷进脚本自定义目录</td><td>文件选择 + 拷贝入库属于产品目录口径，未落地</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>引用行类型表</td><td><code>framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/ScriptReferenceRow.cs</code></td><td>补 <code>模块脚本=3</code>、<code>模块脚本自定义=4</code>；6/7 显示名改为「产品核心程序集 / 平台程序集」；按值映射，已有方案的类型值不受影响</td></tr>
+<tr><td>对话框</td><td><code>framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/SevScriptReferenceWindow.cs</code>（新增）</td><td>行副本编辑（名称 + 类型 + 删除 + 添加），确定才回写；取消不改参数；与密码窗同风格（代码构建，不复制原厂私有资源）</td></tr>
+<tr><td>命令与模板</td><td><code>ShellScriptVarItem.EditRefrencesCommand</code> / <code>EditRefrences</code>；<code>ParamTemplates.Shell.xaml</code></td><td>去掉「引用」页签与 <code>ShellScriptRefrenceItem</code> 模板，底栏导入/导出后加「编辑引用程序集」按钮</td></tr>
+</table>
+<p><b>与原件差异（已登记）</b>：①对话框暂不提供「文件选择 + 校验 + 拷贝入库」，只能手填程序集名并选类型；原因是原厂把外部 DLL 拷进安装目录下的脚本自定义目录（<code>Module(sp)\x64\Logic\ShellModule\DLL</code>），本产品安装布局与写权限口径未定，需先决定引用库目录再补。②打开对话框时<b>不</b>自动补原厂默认清单（<code>Script.Methods.dll</code> 在本产品不存在，本产品脚本 API 程序集名不同），默认清单口径同样待定。</p>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（31 个既有警告）；<code>ShellModule.Tests</code> 45/45、<code>PyShellModule.Tests</code> 74/74 通过（本轮为 UI/枚举改动，无新增用例；引用行映射无测试工程覆盖）。</p>
+<p><b>未验证</b>：对话框实机外观与交互（打开/添加/删除/取消/确定回写参数），以及参数页底栏新增按钮的排版。</p></body>
 </html>

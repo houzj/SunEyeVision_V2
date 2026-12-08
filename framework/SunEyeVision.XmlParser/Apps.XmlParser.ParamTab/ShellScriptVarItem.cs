@@ -213,6 +213,8 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 
 	private DelegateCommand _addRefrenceCommand;
 
+	private DelegateCommand _editRefrencesCommand;
+
 	private DelegateCommand _importScriptCommand;
 
 	private DelegateCommand _exportScriptCommand;
@@ -369,6 +371,12 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	/// <summary>引用列表「添加」。</summary>
 	public ICommand AddRefrenceCommand => _addRefrenceCommand ?? (_addRefrenceCommand = new DelegateCommand(AddRefrenceExecute));
 
+	/// <summary>
+	/// 工具栏「编辑引用程序集」（原厂 ShellRun.xaml:121 btnEditRefrences）：
+	/// 打开模态对话框编辑引用行，确定后整表回写参数（原厂 EditRefrences_OnClick:524-608）。
+	/// </summary>
+	public ICommand EditRefrencesCommand => _editRefrencesCommand ?? (_editRefrencesCommand = new DelegateCommand(EditRefrences));
+
 	/// <summary>导入脚本文件（原厂 btnInportCode_Click，Shell=*.cs / PyShell=*.py，限 20MB）。</summary>
 	public ICommand ImportScriptCommand => _importScriptCommand ?? (_importScriptCommand = new DelegateCommand(ImportScript));
 
@@ -483,6 +491,29 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	private void AddRefrenceExecute()
 	{
 		AddRefrence(new ScriptReferenceRow());
+	}
+
+	/// <summary>
+	/// 打开引用程序集对话框（原厂 btnEditRefrences + RefrenceEditUI）：确定后整表替换并回写参数，
+	/// 取消时保持原表不变，不改动参数。
+	/// </summary>
+	public void EditRefrences()
+	{
+		Window owner = Application.Current == null
+			? null
+			: Application.Current.Windows.Cast<Window>().FirstOrDefault(w => w.IsActive);
+		IReadOnlyList<ScriptReferenceRow> result = SevScriptReferenceWindow.Edit(owner, RefrenceItems);
+		if (result == null)
+		{
+			return;
+		}
+		RefrenceItems.Clear();
+		foreach (ScriptReferenceRow row in result)
+		{
+			row.RemoveRequested = RemoveRefrence;
+			RefrenceItems.Add(row);
+		}
+		SetParamUnit();
 	}
 
 	/// <summary>追加引用行并接管其删除回调。</summary>

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：逻辑运算（原厂 Logic/AndModule）。
+    输入 AndInput0..AndInput31（int，按参数 AndText 选中的行依次参与），
+    输出 IAndResult / StrAndResult / ModuStatus / ModuRunTime。
+    模式 LogicalMode：1 AND / 2 OR / 3 NAND / 4 NOR / 5 NOT。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>AndModuleCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.AndModule</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Logic\AndModule\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SunEyeVision.Tool.AndModule.Tests" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

@@ -1,0 +1,104 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>AndModule</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>AndModule</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <!-- <Filter Name="AndInput0" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput1" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput2" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput3" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput4" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput5" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput6" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput7" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput8" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput9" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput10" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput11" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput12" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput13" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput14" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput15" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput16" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput17" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput18" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput19" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput20" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput21" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput22" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput23" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput24" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput25" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput26" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput27" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput28" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput29" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput30" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter>
+        <Filter Name="AndInput31" ValueType="int" IsForce="false" IsShow="true" AutoSubscribe="false">
+        </Filter> -->
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="IAndResult" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="StrAndResult" ValueType="string" IsForce="true" IsArray="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

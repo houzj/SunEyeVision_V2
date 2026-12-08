@@ -80,6 +80,8 @@
     <Project Path="tools/SunEyeVision.Tool.ImageCombineProcess/SunEyeVision.Tool.ImageCombineProcess.csproj" />
     <Project Path="tools/SunEyeVision.Tool.StringCompareModule/SunEyeVision.Tool.StringCompareModule.csproj" />
     <Project Path="tests/SunEyeVision.Tool.StringCompareModule.Tests/SunEyeVision.Tool.StringCompareModule.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.AndModule/SunEyeVision.Tool.AndModule.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.AndModule.Tests/SunEyeVision.Tool.AndModule.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.ImageBinarization/SunEyeVision.Tool.ImageBinarization.csproj" />
     <Project Path="tools/SunEyeVision.Tool.LineFind/SunEyeVision.Tool.LineFind.csproj" />
     <Project Path="tools/SunEyeVision.Tool.CircleFind/SunEyeVision.Tool.CircleFind.csproj" />

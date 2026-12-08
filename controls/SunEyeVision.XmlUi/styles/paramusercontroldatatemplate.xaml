@@ -4017,4 +4017,70 @@
   <DataTemplate x:Key="AddButtonStringCompare">
     <Button Margin="30,4,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding ClickCommand}" />
   </DataTemplate>
+  <!-- 逻辑运算（原厂 AndModuleControl/datatemplate）：模式单选 + 数据行（绑定选择器 + 删除） -->
+  <DataTemplate x:Key="EnumerationLogicType">
+    <ItemsControl ItemsSource="{Binding EnumEntrysA, Mode=OneWay}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <StackPanel Width="50" Margin="5,3,5,0">
+            <RadioButton Height="28" IsThreeState="False" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                         Content="{Binding DisplayTitleA}" IsEnabled="{Binding IsEnableA}"
+                         IsChecked="{Binding IsSelectedA, Mode=OneWay}">
+              <i:Interaction.Triggers>
+                <i:EventTrigger EventName="Checked">
+                  <i:InvokeCommandAction Command="{Binding CheckedCommand}" />
+                </i:EventTrigger>
+              </i:Interaction.Triggers>
+            </RadioButton>
+            <TextBlock Margin="0,3,0,0" HorizontalAlignment="Center" Text="{Binding DisplayNameA}" ToolTip="{Binding DescriptionA}" />
+          </StackPanel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </DataTemplate>
+  <DataTemplate x:Key="AndLogicRow">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="60" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding DisplayIndexA}" />
+      <ContentControl Grid.Column="1" Height="26" ContentTemplate="{StaticResource ButtonSelecter_sub}" Content="{Binding FilterSelecter}" />
+      <Button Grid.Column="2" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}">
+        <Button.Style>
+          <Style TargetType="Button">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding CanDeleteA}" Value="True">
+                <Setter Property="Visibility" Value="Visible" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Button.Style>
+      </Button>
+    </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="ButtonSelecter_LogicItem">
+    <StackPanel>
+      <ItemsControl ItemsSource="{Binding BridgeObjA.ItemsA}" ItemTemplate="{StaticResource AndLogicRow}" />
+      <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding BridgeObjA.AddCommand}">
+        <Button.Style>
+          <Style TargetType="Button">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding BridgeObjA.IsAllowAdd}" Value="True">
+                <Setter Property="Visibility" Value="Visible" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Button.Style>
+      </Button>
+    </StackPanel>
+  </DataTemplate>
 </ResourceDictionary>

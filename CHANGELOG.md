@@ -8,6 +8,37 @@
 
 ## [Unreleased]
 
+## [2.0.0.12] - 2026-12-08
+
+> 渠道：alpha（内测版）　|　版本真源：`version.json`（version=2.0.0，fileRevision 自增到 12）
+
+### Added
+
+- **Python 脚本模块可用**（PyShellModule）：进程内嵌 CPython（pythonnet 3.2.1），脚本写法与原厂一致
+  ——`def Process(data) -> int` + `from ioHelper import *` + `IoHelper(data, INIT_MODULE_VAR)`；
+  输入/输出变量在 `data[4]`/`data[5]` 元数据驱动下按属性访问，输出在脚本结束时回填端口，
+  `PrintMsg` 输出与异常写入 `CompileResult` 参数，`Process` 返回非 0 判失败。
+- **随包 CPython 运行时**：`libs/python/runtime`（python3*.dll + Lib + DLLs，29.7 MB / 691 文件）
+  部署到应用目录 `python\`，用户无需自装 Python；部署源缺失时构建即失败，不会出缺运行时的包。
+- **脚本资产随模块目录部署**：`libShTool.py`、`ShellOperate.py`、`ioHelper.py`、
+  `组合数据类型字段定义.py`，与原厂 `Logic/PyShellModule` 目录结构一致。
+- **脚本组合类型桥**：ROIBOX / CIRCLE / POINT / LINE / ROIANNULUS / ANNULUS / RECT / ELLIPSE /
+  FIXTURE 的字段 ↔ 端口叶子双向映射（叶子名取自原厂 `libShTool.pyd` 内置字段表，
+  坐标为像素口径，FIXTURE 保留原厂拼写 `runalgle`）；IMAGE 输入返回
+  width / height / pixel_format / buffer / dataLen。
+- 脚本参数页改为页签结构（脚本正文 / 输入变量 / 输出变量）+ 底栏「预编译 / 执行」，
+  正文使用 AvalonEdit 编辑器并按脚本类型切换 C# / Python 高亮。
+
+### Fixed
+
+- **依赖锁不一致导致打包失败**：B4 为 `XmlUi` 引入 `SunEyeVision.CodeCompletion` 后，
+  `PropertyGrid` 等工程锁文件未同步，`--locked-mode` 还原报 NU1004；已重建锁。
+
+### Known limitations
+
+- 脚本的 IMAGE 输出、POLYGON / pointset、全局变量与局部变量通道尚未接通，使用时显式报错，不伪造结果。
+- 脚本参数页的引用程序集列表、脚本加密开关、脚本导入导出尚未实现。
+
 ## [2.0.0.11] - 2026-12-08
 
 > 渠道：alpha（内测版）　|　版本真源：`version.json`（version=2.0.0，fileRevision 自增到 11）

@@ -8,6 +8,38 @@
 
 ## [Unreleased]
 
+## [2.0.0.9] - 2026-12-08
+
+> 渠道：alpha（内测版）　|　版本真源：`version.json`（version=2.0.0，fileRevision 自增到 9）
+
+本次覆盖自 `v2.0.0.1-alpha` 以来的 v2 结构化重构成果（3174 个提交），要点：
+
+### Added
+
+- **工具工程全部进入解决方案**：`tools/` 下 80 个工具工程此前仅 29 个挂载，其余 51 个补齐，
+  `SunEyeVision.slnx` 现共 181 个工程；整解决方案构建可覆盖全部工具。
+- **网关 OPC UA 客户端能力**（新增能力，非原厂对标项）：设备页（端点/安全策略/安全模式/身份/超时）、
+  地址空间浏览树、节点监控列表与写回、按地址类型自动识别、调试面板与地址列表分离。
+- **网关通信协议驱动**：S7（TPKT+COTP+S7comm）、欧姆龙 FINS/HostLink、三菱 MC 3E/FX/MewTocol/PClink、
+  基恩士/汇川、灯控 IO（缺帧定义的设备一律显式拒绝，不伪造应答）。
+- **网关接收事件**：文本/字节规则、等于/不等于/上穿/下穿/变化、解析与组装模式、回调上报。
+
+### Changed
+
+- **统一开发基线**：`main`、`feature/parallel-dev`、`refactor/layer-restructure` 合并到同一提交，
+  两线工具与框架改动并入主线；`ImageCombineProcess` 两套重复实现收敛为一份（链接复用已交付子算法）。
+- **写入边界全部解禁**：不再在 Codex 开发，原禁区文件（构建属性/解决方案/SDK/主题/发布规则）可直接修改（rule-021 v2.0）。
+- **依赖锁重建**：v2 目录重构后 `packages.lock.json` 缺失，本次为全部 181 个工程重建（含 win-x64 发布目标）。
+
+### Fixed
+
+- **双击任意节点闪退**：参数页资源字典 `paramusercontroldatatemplate.xaml` 与
+  `ParamTemplates.FormatSaveText.xaml` 互相包含，加载时无限递归导致栈溢出（0xc00000fd）；
+  已断开回含并改用 `DynamicResource` 解析。
+- **调试监控列表不居中**：`DataGridCell` 的垂直对齐不传递到生成的 `TextBlock`，改为在单元格文本样式上设置。
+- **OPC UA 地址点击崩溃**：服务端无该参数时返回空串被直接赋给整型参数抛 `FormatException`，
+  改为取不到即保留界面默认值并记日志；同时修正部署目录中三份参数文件新旧不一致。
+
 ## [1.0.0.1] - 2026-09-18
 
 > 渠道：alpha　|　提交：1eb5aad　|　版本号由 `installer/Pack-Release.ps1 -AutoVersion` 依据提交历史自动推导

@@ -1,0 +1,449 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>OPC UA 客户端接入方案（2026-12-08）</title>
+<style>
+body{font-family:"Microsoft YaHei",Segoe UI,sans-serif;margin:24px auto;max-width:1180px;padding:0 18px;color:#1f2937;line-height:1.75}
+h1{font-size:25px;border-bottom:3px solid #2563eb;padding-bottom:8px}
+h2{font-size:19px;margin-top:36px;color:#1e3a8a;border-left:4px solid #2563eb;padding-left:10px}
+h3{font-size:15.5px;margin-top:24px;color:#111827}
+h4{font-size:14px;margin-top:18px;color:#374151}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:12.5px}
+th,td{border:1px solid #d1d5db;padding:6px 8px;vertical-align:top;text-align:left}
+th{background:#eff6ff;font-weight:600}
+code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:11.5px;font-family:Consolas,monospace}
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:6px;font-size:12px;overflow:auto;line-height:1.55}
+.ok{color:#1b7f3b;font-weight:600}.warn{color:#b45309;font-weight:600}
+.bad{color:#b91c1c;font-weight:600}.neutral{color:#6b7280;font-weight:600}
+.box{background:#f9fafb;border-left:4px solid #2563eb;padding:10px 14px;margin:14px 0}
+.box.warnbox{border-left-color:#d97706;background:#fffbeb}
+.box.badbox{border-left-color:#dc2626;background:#fef2f2}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.card{border:1px solid #d1d5db;border-radius:8px;padding:10px 16px;min-width:150px;background:#fff}
+.card .num{font-size:19px;font-weight:700}.card .lab{font-size:12px;color:#4b5563}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:#e0e7ff;color:#3730a3;margin-right:6px}
+.tag.new{background:#dcfce7;color:#166534}.tag.mod{background:#fef3c7;color:#92400e}
+.small{font-size:12px;color:#4b5563}
+ul,ol{margin:6px 0 10px 20px;padding:0}
+li{margin:3px 0}
+</style></head><body>
+
+<h1>OPC UA 客户端接入方案（设备声明 + 驱动 + 取数链路）</h1>
+<p class="small">生成时间：2026-12-08 13:22　基线：<code>cf30727bd</code>（工作区干净）　范围：SunEyeVision_V2 通信网关（GateWay）　状态：<b>方案设计，未实施</b></p>
+
+<div class="box">
+<p><b>一句话结论</b>：OPC UA 客户端不需要新的架构接缝——把它做成 <code>SevGatewayDeviceDriver</code> 的第 8 个实现（新增 <code>SevOpcUaDeviceDriver.cs</code>），再新增一个“会话载体”传输 <code>SevOpcUaTransport</code>（因为运行时在分派驱动前必然先取 <code>Transport</code>），运行时只需 2 处分支 + 驱动工厂 1 处 case；取数走“订阅缓存最近值 + 单点 Read 服务兜底”，编码口径与现有字节事件解码（大端、定长）保持完全一致。库选 <b>OPCFoundation.NetStandard.Opc.Ua.Client 2.0.3</b>（MIT，原生 net10.0 目标，纯托管无原生库）。</p>
+</div>
+
+<div class="box badbox">
+<p><b>能力定位</b>：<b>本方案为新增能力，原厂（VisionMaster / GW-PlatformSDK）没有 OPC UA 设备，不属于逆向对标项</b>，因此没有“原厂证据”，只有本仓现状证据 + 库官方文档证据。凡涉及本仓代码的结论均给 <code>文件:行号</code>；凡属设计选择的地方标注“取舍”，不用“原厂如此”包装。</p>
+</div>
+
+<div class="cards">
+<div class="card"><div class="num">1</div><div class="lab">新增设备声明目录</div></div>
+<div class="card"><div class="num">2</div><div class="lab">新增运行时代码文件<br>（驱动 + 会话传输）</div></div>
+<div class="card"><div class="num">3</div><div class="lab">运行时最小改动点<br>（IsTransportModule / GetTransport / Create）</div></div>
+<div class="card"><div class="num">8.1 MB</div><div class="lab">NuGet 包体积（4 个包合计）</div></div>
+<div class="card"><div class="num">0</div><div class="lab">原生库依赖（net10.0 组）</div></div>
+</div>
+
+<h2>二、需求与边界</h2>
+
+<h3>2.1 目标（本批）</h3>
+<ol>
+<li>通信管理「协议类型」下拉出现 <b>OPC UA</b> 设备；可选端点、安全策略/模式、匿名或用户名、会话超时、重连间隔。</li>
+<li>地址按 <b>NodeId</b> 配置，支持标量与定长数组；可按地址读（<code>GW_PF_ReadData</code> 语义）。</li>
+<li>订阅推送的值能进入现有两条消费链路：界面「接收数据」列表（结果回调）与「接收事件」规则（按 模块/地址 匹配）。</li>
+<li>断线不崩、能重连；无缓存值时不伪造 0，返回失败码并写日志。</li>
+</ol>
+
+<h3>2.2 明确不做（避免范围蔓延）</h3>
+<table>
+<tr><th>不做</th><th>原因 / 证据</th></tr>
+<tr><td>地址级写入（UA Write 服务）</td><td>现有写路径只有 <code>WriteBytes → transport.Send(原始字节)</code>（<code>SevGatewayRuntime.cs:1065-1086</code>），UA 是结构化服务调用，没有“发原始字节”的语义；本批不新增写接缝。</td></tr>
+<tr><td>节点浏览树 / 地址自动发现 UI</td><td>地址来源只有手填 XML 参数（<code>AddCommunicationAddressDlg.xaml:40</code> 渲染 <code>AddressAlgorithmTab.xml</code>），浏览需要新窗口，属独立需求。</td></tr>
+<tr><td>证书管理界面</td><td>现有设备参数页只有声明式控件（<code>Styles/ParamUserControlDataTemplate.xaml:12-35</code> 的模板表），无列表/文件选择类控件可用。</td></tr>
+<tr><td>历史数据（HDA）、方法调用、Alarms &amp; Conditions</td><td>与本批“按地址读”语义无关。</td></tr>
+</table>
+
+<h2>三、现状调研（决定方案能不能落地的硬约束）</h2>
+
+<h3>3.1 驱动接缝：签名够用，但 transport 必须先存在</h3>
+<table>
+<tr><th>事实</th><th>证据</th><th>对方案的含义</th></tr>
+<tr><td>驱动是抽象类 + 静态工厂按设备名分派，共 7 个实现</td><td><code>SevGatewayDeviceDriver.cs:20-34</code>（实例字段）、<code>:66-102</code>（Create 的 switch）、<code>:40-59</code>（灯控名单）</td><td>新增 UA 驱动 = 加 1 个静态实例 + 1 个 case，不动基类</td></tr>
+<tr><td>驱动唯一入口是 <code>Read(entry, transport, addressId, dataSize, out data)</code></td><td><code>SevGatewayDeviceDriver.cs:108</code></td><td>UA 读只能走这个签名</td></tr>
+<tr><td>运行时分派前 <b>无条件</b> 取 transport，并把它传给驱动</td><td><code>SevGatewayRuntime.cs:1042</code> <code>GetTransport(...)</code> → <code>:1049</code> <code>driver.Read(entry, transport, ...)</code></td><td>即使 UA 不需要 socket，也必须有一个非 null 的 transport 实例（否则 <code>GetTransport</code> 抛 <code>NotSupportedException</code>，见 <code>:1892-1895</code>）</td></tr>
+<tr><td>调用方给驱动的 <code>dataSize</code> 是 10 倍缓冲</td><td><code>GatewaySdkManager.cs:549-553</code>（<code>AllocHGlobal(10*nSize)</code>、<code>nDataSize = 10*nSize</code>）；<code>:565-568</code> 按返回长度重建数组</td><td>驱动可按真实长度返回，不必补零；上限 = 20×<code>SoftElementNum</code></td></tr>
+<tr><td>运行时把结果截断到 <code>dataSize</code></td><td><code>SevGatewayRuntime.cs:1055</code></td><td>编码长度必须 ≤ 20×SoftElementNum，超出即截断（数组配置需自检）</td></tr>
+<tr><td>每次按地址读都在全局锁内</td><td><code>SevGatewayRuntime.cs:1036</code>（<code>lock(_sync)</code> 包住整个 ReadData）</td><td>驱动读必须便宜：命中缓存，不要每次走网络</td></tr>
+</table>
+
+<h3>3.2 传输抽象：本质是“连接 + 接收队列 + 两个事件”</h3>
+<table>
+<tr><th>事实</th><th>证据</th></tr>
+<tr><td>抽象成员只有 <code>Open()</code> / <code>Close()</code>；其余是具体实现</td><td><code>SevGatewayTransport.cs:42</code>、<code>:45</code>、<code>:50</code>(Send)、<code>:85</code>(TakeReceived)、<code>:162</code>(DataReceived)、<code>:164-180</code>(Enqueue)</td></tr>
+<tr><td><code>IsOpen</code> + <code>ConnectionChanged</code> 由 <code>SetOpen</code> 统一触发（状态不变不重复发）</td><td><code>SevGatewayTransport.cs:182-190</code></td></tr>
+<tr><td><code>Enqueue</code> 既入接收队列，也触发 <code>DataReceived</code></td><td><code>SevGatewayTransport.cs:164-180</code></td></tr>
+<tr><td>运行时把 <code>DataReceived</code> 接到结果回调与接收事件，用的地址号是 transport 的 <code>CurrentAddressId</code></td><td><code>SevGatewayRuntime.cs:1899-1904</code>；字段定义 <code>SevGatewayTransport.cs:36</code></td></tr>
+<tr><td>接收事件按 <b>模块号 + 地址号</b> 精确匹配才处理</td><td><code>SevGatewayRuntime.cs:1160-1168</code></td></tr>
+</table>
+<p class="small">结论：transport 已经是“连接载体 + 数据上报通道”，UA 复用它比自己造一条通道更省改动——但必须<b>重定义语义</b>：<code>Send</code> 不适用、<code>TakeReceived</code> 不作为按地址读的数据源（队列没有地址维度，见 <code>SevGatewayTransport.cs:14-19</code> 的注释与 <code>SevGatewayDeviceDriver.cs:10-18</code>）。</p>
+
+<h3>3.3 设备声明三件套：下拉 / 参数页 / 地址页分别由谁驱动</h3>
+<table>
+<tr><th>界面元素</th><th>数据来源</th><th>证据</th></tr>
+<tr><td>「协议类型」下拉</td><td>扫 <code>Module\DeviceItemInfo.xml</code> 的 <code>Items</code>，<code>Type</code> 区分通信设备(0)/控制器(1)；显示名走 <code>AppLocalizationService.GetLang(名字)</code>，缺 key 时回退显示 key 本身</td><td><code>AddComunicateDevice.cs:286-328</code>（扫目录/读 XML）、<code>:46-48</code>（按 Type 过滤）、<code>AppLocalizationService.cs:109-127</code>（缺 key 回退）</td></tr>
+<tr><td>设备参数页</td><td><code>&lt;设备名&gt;\&lt;设备名&gt;AlgorithmTab.xml</code></td><td><code>AddComunicateDevice.cs:323</code>（拼路径）、<code>:212-220</code>（加载）</td></tr>
+<tr><td>“是否有地址”判定</td><td>存在 <code>&lt;设备名&gt;AddressParam.xml</code> 即 <code>IsAddAddress=true</code></td><td><code>AddComunicateDevice.cs:150-158</code></td></tr>
+<tr><td>地址新增/编辑对话框</td><td><code>&lt;设备名&gt;AddressAlgorithmTab.xml</code>，整页是通用参数控件</td><td><code>CommunicationDevice.cs:898-910</code>、<code>AddCommunicationAddressDlg.xaml:40</code>（<code>ComTypeParamsControl</code>）</td></tr>
+<tr><td>地址列表（左树）</td><td>只显示 <code>DisplayName</code>，不是表格</td><td><code>CommunicateMainUI.xaml:16-24</code></td></tr>
+<tr><td>Modbus 的“地址表”网格</td><td><code>AddressDataSet</code> 是寄存器网格（<code>ResetAddressInfo</code> 用 <code>RegisterAddress/HeadAddress</code> 排 0-9 列）</td><td><code>AddressDataSet.cs:12-51</code>、<code>AddressGridControl.xaml:50-73</code>（固定 10 列 0-9）</td></tr>
+<tr><td>参数是否真正下发到服务端</td><td>只有带<b>数字 AlgorithmIndex</b> 的项才会被收集下发</td><td><code>AlgorithmTabRoot.cs:292-295</code>（<code>int.TryParse(AlgorithmIndex)</code> 才加入）</td></tr>
+<tr><td>参数默认值注入</td><td>服务端建模块时读 <code>&lt;网关根&gt;/SunEyeVision.GateWay/Module/&lt;名字&gt;/&lt;名字&gt;AlgorithmTab.xml</code>，优先 <code>CurValue</code>，回退 <code>DefaultValue</code></td><td><code>SevGatewayRuntime.cs:1762-1793</code></td></tr>
+<tr><td>未知控件类型的表现</td><td>模板表按 key 取模板，取不到落到 <code>Default</code>（显示一个占位文本框），不崩溃</td><td><code>UserTempConverter.cs:31-35</code>、<code>ParamUserControlDataTemplate.xaml:12-16</code></td></tr>
+<tr><td>模块声明无需改 csproj</td><td>host 以通配符复制 <code>modules\GateWay\Module\**\*.xml</code> 到 <code>SunEyeVision.GateWay\Module\</code></td><td><code>host/SunEyeVision/SunEyeVision.csproj:148-151</code></td></tr>
+</table>
+
+<h3>3.4 取数链路的既有事实（决定“订阅 vs 轮询”）</h3>
+<table>
+<tr><th>事实</th><th>证据</th></tr>
+<tr><td>“数据同步”是<b>单次遍历</b>所有 <code>PollEnable=true</code> 的地址并读一次，不是常驻轮询线程</td><td><code>CommunicationDevice.cs:1020-1046</code>（for 循环 + <code>GW_ReadData</code>，无 Timer）</td></tr>
+<tr><td>单次读取申请的缓冲 = <code>2 × SoftElementNum</code>（<code>SoftElementNum≤0</code> 时按 256）</td><td><code>CommunicationDevice.cs:1034-1036</code></td></tr>
+<tr><td><code>SoftElementNum</code> 来自地址页里名为 <code>SoftElementNum</code> / <code>RegisterNum</code> / <code>DataLen</code> 的整数项</td><td><code>AddCommunicateAddress.cs:205-232</code></td></tr>
+<tr><td>界面不做实时轮询，实时刷新只能靠结果回调/接收事件推送</td><td><code>CommunicationDevice.cs:1020-1046</code>（仅单次）+ <code>SevGatewayRuntime.cs:1899-1904</code>（回调入口）</td></tr>
+<tr><td>字节事件的解码口径：先按 <code>GW_ORDER_TYPE</code> 归一为 ABCD，再按大端解释；int 支持 4/2/1 字节，float 固定读 4 字节大端，string 用 UTF-8，byte 显示 hex</td><td><code>SevRecvEventProcessor.cs:376-386</code>(归一)、<code>:426-445</code>(int)、<code>:416-424</code>(float)、<code>:350-364</code>(string/byte)</td></tr>
+<tr><td>事件字段类型只有 int / float / string / byte 四种</td><td><code>EventDataItem.cs:48-66</code></td></tr>
+</table>
+<div class="box warnbox">
+<p><b>由此得到两条硬约束</b>：① <code>GW_PF_ReadData</code> 只被“数据同步”按需调用，UA 想“值一直新”必须自己推（订阅）；② 编码必须让现有 4 种字段类型能解出正确数值，否则“接收事件”配不起来。</p>
+</div>
+
+<h3>3.5 参数声明包：Param.xml 与 AlgorithmTab.xml 谁是真源</h3>
+<p>两处并存，但 <b>运行时与界面都只读 AlgorithmTab</b>：<code>SevGatewayRuntime.SeedDefaultParams</code> 只读 AlgorithmTab（<code>:1762-1793</code>），地址对话框只读 AddressAlgorithmTab（<code>CommunicationDevice.cs:900/910</code>）；<code>AddressParam.xml</code> 的作用仅是让 <code>IsAddAddress</code> 判定为真（<code>AddComunicateDevice.cs:150-152</code>）。S7 驱动的注释也明确“AlgorithmTab 才是界面/运行时实际取值来源”（<code>SevS7DeviceDriver.cs:28-36</code>）。<br>
+<span class="small">结论：<code>OpcUaModuleParam.xml</code> / <code>OpcUaModuleAddressParam.xml</code> 必须写（承担“文档 + 地址能力开关”），但真正生效的默认值、范围、显隐、枚举项必须落在两个 AlgorithmTab 上；两处数值必须一致。</span></p>
+
+<h2>四、库选型对比</h2>
+
+<table>
+<tr><th>维度</th><th>OPCFoundation.NetStandard.Opc.Ua.Client <b>2.0.3</b></th><th>Workstation.UaClient <b>3.2.3</b></th><th>Opc.UaFx.Client <b>2.59.0</b></th></tr>
+<tr><td>性质</td><td>OPC 基金会官方参考栈（Client 包，自动带 Core/Configuration/Core.Schema）</td><td>第三方轻量客户端（Convertersystems）</td><td>商业 SDK（Traeger，德国）</td></tr>
+<tr><td>NuGet 最新稳定版</td><td>2.0.3（页面显示 4 天前发布）</td><td>3.2.3（2024-02-14 发布，无更新）</td><td>2.59.0（约 1 个月前更新）</td></tr>
+<tr><td>许可证</td><td><b>MIT</b>（nuspec <code>&lt;license type="expression"&gt;MIT&lt;/license&gt;</code>；仓库 README 同）</td><td><b>MIT</b>（GitHub API license.spdx_id=MIT）</td><td>商业授权；“Unlimited free evaluation &amp; royalty free licensing”，正式使用需采购开发授权</td></tr>
+<tr><td>目标框架</td><td><b>net48 / net10.0 / net11.0</b>（与本仓 <code>net10.0-windows</code> 直接匹配）</td><td>net6.0 / netstandard2.0（net10 属“兼容”，非原生目标）</td><td>netcoreapp3.1 / netstandard2.0 / net472（net10 属兼容）</td></tr>
+<tr><td>原生库依赖</td><td><b>无</b>。net10.0 依赖组不含 BouncyCastle（仅 net48 组带 BouncyCastle.Cryptography）；TLS/证书走 .NET X509</td><td>无原生库，但带 <code>Portable.BouncyCastle</code>（托管实现）</td><td>带 <code>BouncyCastle.Cryptography</code>（托管）+ <code>System.ServiceModel.Primitives</code> + <code>Newtonsoft.Json</code></td></tr>
+<tr><td>间接依赖规模</td><td>大：约 20 个 <code>Microsoft.Extensions.* 11.0.0</code> + <code>BitFaster.Caching 2.6.1</code>；依赖 DI/Hosting 模型</td><td>小：<code>System.Reactive 5</code>、<code>M.E.Configuration.Abstractions 7</code>、<code>RecyclableMemoryStream 3</code></td><td>中：BouncyCastle / Newtonsoft / WCF Primitives / System.Memory</td></tr>
+<tr><td>包体积（nupkg）</td><td>Client 3.87 MB + Core 3.80 MB + Configuration 0.22 MB + Core.Schema 0.25 MB ≈ <b>8.1 MB</b>；落盘 DLL 另计</td><td><b>0.76 MB</b>（单包）</td><td>未测（量级介于两者之间）</td></tr>
+<tr><td>维护活跃度</td><td>仓库 2026-12-07 有推送，2451 star；1.5.x 线已被 nuget 标记 deprecated，2.0 是唯一在维护主线</td><td>仓库 2025-09-01 最后推送，包停在 2024-02；469 star</td><td>持续发布（每月级），商业支持</td></tr>
+<tr><td>安全策略/证书能力</td><td>全：None / Basic256Sha256 / Aes128 / Aes256，证书链、信任列表、吊销检查（可配）；2.0 提供 <code>ManagedSession</code>（内置断线重连）与 <code>ReadValueAsync</code>、<code>DefaultStreaming.SubscribeDataChangesAsync</code></td><td>支持 None/Basic256Sha256 等，API 精简（<code>ClientSessionChannel.OpenAsync/ReadAsync</code>，订阅需自建 <code>Subscription</code>）</td><td>支持，且号称“证书自动化管理”</td></tr>
+<tr><td>离线/内网可用性</td><td>包可从 nuget.org 预下载后离线还原，但本仓 <code>nuget.config</code> 的 <code>packageSourceMapping</code> 把非 <code>SunEyeVision.*</code> 全部绑定到 nuget.org，<code>./nupkg</code> 目录为空 → <b>当前状态下内网无法还原</b>（见风险 R1）</td><td>同上（依赖更少，离线搬运成本更低）</td><td>同上，且需处理商业授权文件</td></tr>
+<tr><td>来源</td><td><a href="https://www.nuget.org/packages/OPCFoundation.NetStandard.Opc.Ua.Client">nuget.org 包页</a>、<a href="https://github.com/OPCFoundation/UA-.NETStandard">GitHub README（MIT / 目标框架 / 2.0 迁移说明）</a>、<a href="https://raw.githubusercontent.com/OPCFoundation/UA-.NETStandard/release/2.0/docs/GettingStarted.md">2.0 GettingStarted（ManagedSession / ReadValueAsync / SubscribeDataChangesAsync）</a></td>
+<td><a href="https://www.nuget.org/packages/Workstation.UaClient">nuget.org 包页（依赖/更新时间）</a>、<a href="https://github.com/convertersystems/opc-ua-client">GitHub（README / MIT）</a></td>
+<td><a href="https://www.nuget.org/packages/Opc.UaFx.Client">nuget.org 包页（授权与依赖）</a></td></tr>
+</table>
+
+<h3>4.1 推荐与理由</h3>
+<div class="box">
+<p><b>推荐：OPCFoundation.NetStandard.Opc.Ua.Client 2.0.3（MIT）</b>，其余三个包由依赖自动带入，显式锁定版本即可。</p>
+<ol>
+<li><b>本仓目标是 net10.0-windows</b>（<code>gateway/SunEyeVision.GateWay.Server/*.csproj:12</code> 的 <code>&lt;TargetFramework&gt;net10.0-windows&lt;/TargetFramework&gt;</code>），只有它提供 <b>原生 net10.0 资产</b>；另外两个是 net6/netstandard2.0 兼容运行，出问题时要自己判断“是库 bug 还是跨框架行为差异”。</li>
+<li><b>MIT + 官方维护</b>：许可证与仓库内既有依赖（System.IO.Ports 等）同族，无采购流程；1.5.x 已被标记 deprecated，选 2.0.3 才不会一上线就背弃维护线。</li>
+<li><b>内置重连</b>（<code>ManagedSession</code> + ReconnectPolicy）正好对上设备参数里的“重连间隔”，不用自己写重连状态机；<code>DefaultStreaming.SubscribeDataChangesAsync</code> 直接满足“订阅缓存”方案。</li>
+<li><b>纯托管、无原生 DLL</b>，与仓库“不引入原生依赖”的既有形态一致（<code>SevGatewayTransport.cs</code> 全托管替代原生 MvTcpClient 等）。</li>
+</ol>
+<p class="warn"><b>已知代价（须在设计里承担）</b>：① 依赖扇入大（约 20 个 Microsoft.Extensions 包），输出目录明显变大，且与未来引入的其它 M.E 包存在版本耦合；② 2.0 的主推用法是 DI（<code>AddOpcUa()/AddClient()</code>），若不想在网关进程里搭 Host，需要在 <code>SevOpcUaTransport</code> 内部建一个私有 <code>ServiceProvider</code>（封装在一个类里，不外溢）；③ 官方 API 在 2.0 有重命名，实施时须以 2.0 GettingStarted / 迁移指南为准，不能照 1.5 的老样例抄。</p>
+</div>
+<p class="small"><b>不推荐 Workstation.UaClient</b>：包 2 年半未更新、非原生 net10 目标，一旦遇到 .NET 10 的 TLS/证书差异只能自己改源码；<b>不推荐 Opc.UaFx</b>：商业授权需采购与法务确认，与“内网离线交付”叠加成本更高。</p>
+
+<h2>五、方案设计</h2>
+
+<h3>5.1 落层：驱动实现 + 会话型 transport（不改 Read 签名）</h3>
+
+<h4>结论</h4>
+<p><b>复用 <code>SevGatewayDeviceDriver</code>，新增 <code>SevOpcUaDeviceDriver.cs</code>；同时新增 <code>SevOpcUaTransport.cs</code> 承担“会话 + 订阅”生命周期。</b><code>Read(entry, transport, addressId, dataSize, out data)</code> 签名<b>够用</b>，不需要改基类；但必须接受一个语义修正：<code>transport</code> 在这里不是“字节管道”，而是“已建立的 UA 会话句柄”。</p>
+
+<h4>为什么不是“新接缝”</h4>
+<ul>
+<li>运行时的分派点只有一个（<code>SevGatewayRuntime.cs:1045-1049</code>），加一个驱动实现就是最小侵入；新接缝意味着要改 <code>ReadData</code>、连接管理、连接事件三处，收益为零。</li>
+<li>但“直接把 UA 塞进 Modbus 式驱动、transport 传 null”不可行：<code>GetTransport</code> 在 <code>ReadData</code> 里先执行（<code>:1042</code>），拿不到 transport 会先在 <code>:1892-1895</code> 抛异常，连驱动都到不了。</li>
+<li>也不能把 <code>OpcUaModule</code> 塞进 <code>ProtocolDeviceNames</code>（<code>:1618-1655</code>）：那条路会走 <code>CreateProtocolDeviceTransport</code>（<code>:1702-1727</code>），强制要求 <code>Communicationmode</code> 与 <code>TargetIP/TargetPort</code>，等于用“裸 TCP 连接 UA 端口”，既连不上（UA 需要 Hello/Acknowledge 握手）也污染参数模型。</li>
+</ul>
+
+<h4>运行时最小改动（3 处）</h4>
+<table>
+<tr><th>#</th><th>文件</th><th>位置</th><th>改动</th><th>不改会怎样</th></tr>
+<tr><td>1</td><td><code>SevGatewayRuntime.cs</code></td><td><code>IsTransportModule</code>（<code>:1607-1611</code>）</td><td><code>|| name == "OpcUaModule"</code></td><td><code>OpenTransportCore</code> 直接返回 false（<code>:1822-1825</code>），ConnectState 永远开不起来</td></tr>
+<tr><td>2</td><td><code>SevGatewayRuntime.cs</code></td><td><code>GetTransport</code> 的 switch（<code>:1877-1896</code>）</td><td>加 <code>"OpcUaModule" =&gt; new SevOpcUaTransport(entry, operation)</code></td><td>落到 default 抛“传输类型未迁移”</td></tr>
+<tr><td>3</td><td><code>SevGatewayDeviceDriver.cs</code></td><td><code>Create</code>（<code>:66-102</code>）</td><td>加静态实例 + <code>case "OpcUaModule": return OpcUaDriver;</code></td><td>落到 <code>SevGenericPipeDriver</code>，读的是空接收队列</td></tr>
+</table>
+<p class="small">可选第 4 处（建议做但不阻塞）：<code>SevOpcUaTransport</code> 内部把订阅通知通过 <code>Enqueue()</code>（<code>SevGatewayTransport.cs:164-180</code>）上报，从而自动复用 <code>SevGatewayRuntime.cs:1899-1904</code> 的两条回调链路——这是<b>零运行时改动</b>拿到“接收数据 + 接收事件”的唯一办法。</p>
+
+<h4>两个新文件的职责边界</h4>
+<table>
+<tr><th>文件</th><th>职责</th><th>不做什么</th></tr>
+<tr><td><code>SevOpcUaTransport.cs</code>（&lt;300 行）<br><span class="tag new">新增</span></td><td>读设备参数建配置/证书/会话；<code>Open()</code> 连接并按已配置地址建订阅；<code>Close()</code> 释放；订阅回调里“编码 → 设 <code>CurrentAddressId</code> → <code>Enqueue</code>”；维护 <code>NodeId → (addressId, 编码器)</code> 映射与最近值缓存</td><td>不做寄存器/帧解析；不实现 <code>SendCore</code> 的协议语义（显式抛 <code>NotSupportedException</code>）；不写 UI</td></tr>
+<tr><td><code>SevOpcUaDeviceDriver.cs</code>（&lt;200 行）<br><span class="tag new">新增</span></td><td><code>Read</code>：地址参数解析 → 命中缓存则编码返回；未命中走一次 Read 服务（受 <code>OverTime</code> 限制）；地址级参数缺失/非法给出 <code>InvalidParam</code> + 明确日志</td><td>不建连、不管重连（属 transport）；不缓存“伪造值”</td></tr>
+<tr><td><code>SevOpcUaValueCodec.cs</code>（可选，&lt;150 行）<br><span class="tag new">新增</span></td><td>UA Variant → 字节（5.4 的编码表），驱动与 transport 共用，避免两处编码口径漂移</td><td>不依赖 transport / 不持有状态</td></tr>
+</table>
+
+<h3>5.2 参数设计（可直接落成 2 个 Param.xml + 2 个 AlgorithmTab）</h3>
+
+<h4>设备级（<code>OpcUaModuleParam.xml</code> / <code>OpcUaModuleAlgorithmTab.xml</code>，键前缀 <code>-1#</code>）</h4>
+<table>
+<tr><th>参数名</th><th>控件类型</th><th>默认值</th><th>范围/枚举</th><th>说明</th><th>驱动/传输是否消费</th></tr>
+<tr><td><code>DisplayName</code></td><td>String</td><td>OPC UA</td><td>≤128</td><td>显示名称</td><td>种子参数（<code>SevGatewayRuntime.cs:1789</code>）</td></tr>
+<tr><td><code>EndpointUrl</code></td><td>String</td><td>opc.tcp://127.0.0.1:4840</td><td>非空</td><td>服务端点（<b>不能用 IPString</b>，它只收 IP）</td><td>transport.Open</td></tr>
+<tr><td><code>SecurityPolicy</code></td><td>Enumeration</td><td>1</td><td>1=None / 2=Basic256Sha256 / 3=Aes128_Sha256_RsaOaep / 4=Aes256_Sha256_RsaPss</td><td>安全策略</td><td>transport.Open</td></tr>
+<tr><td><code>SecurityMode</code></td><td>Enumeration</td><td>1</td><td>1=None / 2=Sign / 3=SignAndEncrypt</td><td>消息安全模式（Policy=None 时必须 Mode=None）</td><td>transport.Open</td></tr>
+<tr><td><code>UserIdentity</code></td><td>Enumeration</td><td>1</td><td>1=Anonymous / 2=UserName</td><td>身份类型</td><td>transport.Open</td></tr>
+<tr><td><code>UserName</code></td><td>String</td><td>（空）</td><td>≤128</td><td>用户名</td><td>transport.Open</td></tr>
+<tr><td><code>Password</code></td><td>String</td><td>（空）</td><td>≤128</td><td>密码；<b>明文存方案文件</b>（风险 R7）</td><td>transport.Open</td></tr>
+<tr><td><code>SessionTimeout</code></td><td>Integer</td><td>60000</td><td>1000..3600000（ms）</td><td>会话超时</td><td>transport.Open</td></tr>
+<tr><td><code>ReconnectInterval</code></td><td>Integer</td><td>5000</td><td>500..600000（ms）</td><td>重连退避间隔</td><td>transport（重连策略）</td></tr>
+<tr><td><code>RequestTimeout</code></td><td>Integer</td><td>5000</td><td>200..60000（ms）</td><td>单次 Read 服务超时</td><td>driver.Read 兜底</td></tr>
+<tr><td><code>PublishingInterval</code></td><td>Integer</td><td>500</td><td>50..60000（ms）</td><td>订阅发布间隔</td><td>transport 订阅</td></tr>
+<tr><td><code>UseSubscription</code></td><td>Boolean</td><td>True</td><td>true/false</td><td>true=订阅缓存优先；false=每次走 Read 服务（调试用）</td><td>driver/transport</td></tr>
+<tr><td><code>AutoAcceptUntrustedCertificate</code></td><td>Boolean</td><td>False</td><td>true/false</td><td>调试开关；生产应为 false</td><td>transport.Open</td></tr>
+<tr><td><code>ConnectState</code></td><td>Boolean</td><td>False</td><td>true/false</td><td><b>框架语义</b>：true 才建连接（<code>SevGatewayRuntime.cs:1809-1817</code>），必须存在</td><td>运行时</td></tr>
+<tr><td><code>ReConnectState</code></td><td>Boolean</td><td>True</td><td>true/false</td><td>与其它设备一致；<code>AlgorithmTabRoot.cs:298-304</code> 会校验该参数可解析</td><td>transport（重连使能）</td></tr>
+<tr><td><code>PollTime</code></td><td>Integer</td><td>1000</td><td>0..65535（ms）</td><td>与其它设备保持同名字段，UA 不靠它轮询</td><td>框架/界面</td></tr>
+<tr><td><code>ApplicationName</code></td><td>String</td><td>SunEyeVisionOpcUaClient</td><td>≤64</td><td>客户端应用名（证书/会话标识）</td><td>transport.Open</td></tr>
+</table>
+<p class="small">注意：每个控件必须给 <b>唯一数字 <code>AlgorithmIndex</code></b>（<code>AlgorithmTabRoot.cs:292-295</code> 只收数字索引的项，缺了就永远不会下发）；<code>Description/DisplayName</code> 用 Lang key（如 <code>RunParam_EndpointUrl</code>），并同步补 3 份语言包（<code>gateway/SunEyeVision.GateWay/Lang/{zh-cn,zh-tw,en-us}.xaml</code>，参照 <code>ModbusModule</code> 的写法 <code>zh-cn.xaml:8207</code>）。</p>
+
+<h4>地址级（<code>OpcUaModuleAddressParam.xml</code> / <code>OpcUaModuleAddressAlgorithmTab.xml</code>，键前缀 <code>{addressId}#</code>）</h4>
+<table>
+<tr><th>参数名</th><th>控件类型</th><th>默认值</th><th>范围/枚举</th><th>说明</th></tr>
+<tr><td><code>NodeId</code></td><td>String</td><td>ns=2;s=Demo.Static.Scalar.Double</td><td>非空</td><td>UA NodeId 文本；为空时该地址读取返回失败码</td></tr>
+<tr><td><code>ValueType</code></td><td>Enumeration</td><td>4</td><td>1=Bool / 2=Int16 / 3=UInt16 / 4=Int32 / 5=UInt32 / 6=Float / 7=Double / 8=String / 9=ByteString</td><td>编码类型，决定字节宽度（见 5.4）</td></tr>
+<tr><td><code>ArrayLength</code></td><td>Integer</td><td>1</td><td>1..256</td><td>数组元素个数；&gt;1 仅允许定长类型（2/3/4/5/7）</td></tr>
+<tr><td><code>SamplingInterval</code></td><td>Integer</td><td>1000</td><td>100..60000（ms）</td><td>监控项采样间隔</td></tr>
+<tr><td><code>Deadband</code></td><td>Float</td><td>0</td><td>0..1e9</td><td>死区（绝对值）；0=任意变化都上报</td></tr>
+<tr><td><code>SoftElementNum</code></td><td>Integer</td><td>8</td><td>1..2048</td><td><b>框架缓冲单位</b>：界面按 2×N 申请、运行时按 10×（=20×N 字节）上限；兼作地址列表的“数据长度”显示（<code>AddCommunicateAddress.cs:212-228</code>）</td></tr>
+<tr><td><code>OverTime</code></td><td>Integer</td><td>2000</td><td>50..60000（ms）</td><td>单次读超时（仅 Read 兜底使用）</td></tr>
+<tr><td><code>PollEnable</code></td><td>Boolean</td><td>False</td><td>true/false</td><td>「数据同步」是否包含该地址（<code>CommunicationDevice.cs:1030</code>）</td></tr>
+<tr><td><code>Upload</code></td><td>Boolean</td><td>True</td><td>true/false</td><td>与其它设备一致，供事件/上传链路判断</td></tr>
+</table>
+<p class="small"><b>为什么必须有 <code>SoftElementNum</code></b>：框架只认这个字段名来申请缓冲（<code>AddCommunicateAddress.cs:216-227</code>），而 <code>dataSize</code> 最终是 20×N（<code>CommunicationDevice.cs:1034-1036</code> + <code>GatewaySdkManager.cs:549-553</code>）。若默认 1，则只有 20 字节可用（Float 数组 5 点就满），所以默认给 8（160 字节），并在验收里校验“ArrayLength × 元素字节 ≤ 20 × SoftElementNum”。</p>
+
+<h4>AlgorithmTab 骨架（与 Modbus 同构，只列关键节点）</h4>
+<pre>&lt;Tab Name="通信配置"&gt;
+  &lt;CategoryNoHead Name="Tab_Com Param"&gt;
+    &lt;Items&gt;
+      &lt;String Name="EndpointUrl"&gt;
+        &lt;AlgorithmIndex&gt;0&lt;/AlgorithmIndex&gt;
+        &lt;CurValue&gt;opc.tcp://127.0.0.1:4840&lt;/CurValue&gt;
+        &lt;DefaultValue&gt;opc.tcp://127.0.0.1:4840&lt;/DefaultValue&gt;
+        &lt;Description&gt;RunParam_EndpointUrl&lt;/Description&gt;
+        &lt;DisplayName&gt;RunParam_EndpointUrl&lt;/DisplayName&gt;
+        &lt;Visibility&gt;Beginner&lt;/Visibility&gt;&lt;AccessMode&gt;RW&lt;/AccessMode&gt;
+        &lt;SupportChangeEnable&gt;True&lt;/SupportChangeEnable&gt;
+      &lt;/String&gt;
+      &lt;Enumeration Name="SecurityPolicy"&gt; ... &lt;/Enumeration&gt;
+      &lt;Enumeration Name="SecurityMode"&gt; ... &lt;/Enumeration&gt;
+      &lt;Boolean Name="ConnectState"&gt; ... &lt;/Boolean&gt;
+      &lt;!-- 其余同 5.2 表格，每个一项 --&gt;
+    &lt;/Items&gt;
+  &lt;/CategoryNoHead&gt;
+&lt;/Tab&gt;</pre>
+<p class="small">设备页<b>不要</b>放 <code>AddressDataSet</code>：它是按 <code>RegisterAddress</code> 排 0-9 列的寄存器网格（<code>AddressDataSet.cs:12-51</code>），对 NodeId 无意义；地址通过“添加地址”按钮走独立对话框（<code>CommunicationDevice.cs:928-946</code>）。</p>
+
+<h3>5.3 取数路径：订阅缓存为主，Read 服务兜底</h3>
+
+<h4>时序（按地址读一次）</h4>
+<pre>[界面 数据同步] → GW_ReadData(module, address, 2*N)
+  → Runtime.ReadData  (lock _sync)                       SevGatewayRuntime.cs:1036
+    → GetTransport → SevOpcUaTransport                    :1042
+    → driver.Read(entry, transport, addressId, dataSize)  :1049
+      ├─ 命中缓存：codec.Encode(lastValue) → 返回         (O(1)，不触网)
+      ├─ 未命中且 UseSubscription=false：Session.ReadValueAsync(nodeId)
+      │    超时 = min(address#OverTime, device#RequestTimeout)
+      └─ Bad 状态/无值：返回 InvalidParam + 日志（不伪造 0）
+  → 截断到 dataSize → Marshal.Copy 给调用方                :1055-1058</pre>
+
+<h4>时序（订阅推送 → 界面/事件）</h4>
+<pre>[库回调线程] MonitoredItem 通知
+  → codec.Encode(value)（按 addressId 的 ValueType）
+  → lock(transport.Sync){ CurrentAddressId = addressId; }   SevGatewayTransport.cs:36
+  → Enqueue(bytes, len)                                     :164-180
+      → DataReceived → Runtime 的 lambda                    SevGatewayRuntime.cs:1899-1904
+          → FireResultCallback(moduleId, addressId, ...)    :1121-1142  （界面“接收数据”）
+          → FireRecvEvents(moduleId, addressId, ...)        :1150-1187  （按 模块/地址 匹配事件）
+  → 同时写入节点缓存（供 Read 返回“最近值 + 状态 + 时间戳”）</pre>
+
+<h4>两条路线的取舍（写清楚，别含糊）</h4>
+<table>
+<tr><th>维度</th><th>订阅缓存（默认）</th><th>纯 Read 服务（兜底/调试）</th></tr>
+<tr><td>数据新鲜度</td><td>由 SamplingInterval + PublishingInterval + Deadband 决定，服务端主动推</td><td>只在“数据同步”被点一次时刷新</td></tr>
+<tr><td>与现有界面的契合</td><td>能填满“接收数据/接收事件”，因为走了 <code>Enqueue</code> 的既有链路</td><td>只更新被点的那一列，事件不触发（ReadData 本身不回调，<code>:1049-1061</code>）</td></tr>
+<tr><td>阻塞风险</td><td>Read 命中缓存，毫秒级，不占全局锁</td><td>每次调用在 <code>_sync</code> 内等网络（<code>:1036</code>），点位多时界面卡</td></tr>
+<tr><td>资源占用</td><td>每点一个 MonitoredItem，一条会话；适合 100~2000 点</td><td>无额外会话资源，但 N 次往返</td></tr>
+<tr><td>故障表现</td><td>断线时缓存变旧，必须用“值时间戳 + 状态”标记，不能假装新</td><td>断线立即失败，语义直观</td></tr>
+<tr><td>本方案定位</td><td><b>默认（UseSubscription=true）</b></td><td>仅缓存未建立（首次/新建地址）或 UseSubscription=false 时使用</td></tr>
+</table>
+<p class="small">缓存键用 <code>addressId</code>（不是 NodeId 字符串），因为一个 NodeId 允许被两个地址复用（不同 ValueType）；缓存值带 <code>SourceTimestamp</code> 与 <code>StatusCode</code>，读取时若缓存超过 <code>3×PublishingInterval</code> 仍未更新，日志降级提示但不阻断返回（“旧值 + 新时间戳”这种假数据不做）。</p>
+
+<h3>5.4 类型映射：UA Variant → 字节（与现有解码口径对齐）</h3>
+<p>现有字节事件的解码约定是：先按 <code>GW_ORDER_TYPE</code> 归一到 ABCD（<code>SevRecvEventProcessor.cs:376-386</code>），再按<b>大端</b>取数；int 支持 4/2/1 字节，float 固定 4 字节大端（<code>:416-445</code>）。OPC UA 侧我们<b>主动按同一约定编码</b>，用户配事件时字段类型只需选 int/float/string/byte。</p>
+<table>
+<tr><th>ValueType</th><th>接受的 UA 值</th><th>编码</th><th>字节数</th><th>接收事件里怎么配</th><th>备注</th></tr>
+<tr><td>1 = Bool</td><td>Boolean</td><td>0x00 / 0x01</td><td>1</td><td>字段类型 int（1 字节分支 <code>:439-442</code>）或 byte</td><td>不用 0xFF 表示 true，避免与 byte 比较混淆</td></tr>
+<tr><td>2 = Int16</td><td>SByte / Int16</td><td>大端补码</td><td>2</td><td>int（2 字节分支 <code>:434-437</code>）</td><td>—</td></tr>
+<tr><td>3 = UInt16</td><td>Byte / UInt16</td><td>大端无符号</td><td>2</td><td>int</td><td>&gt;32767 时按现有解码会显示负数（<b>已知限制</b>，需在参数说明里写）</td></tr>
+<tr><td>4 = Int32</td><td>Int32</td><td>大端补码</td><td>4</td><td>int（4 字节分支 <code>:428-433</code>）</td><td>默认类型</td></tr>
+<tr><td>5 = UInt32</td><td>UInt32</td><td>大端无符号</td><td>4</td><td>int</td><td>同上，超过 <code>int.MaxValue</code> 会显示负数</td></tr>
+<tr><td>6 = Float</td><td>Float</td><td>IEEE754 大端</td><td>4</td><td>float（<code>ReadSingleBigEndian</code> <code>:416-424</code>）</td><td>推荐用于模拟量</td></tr>
+<tr><td>7 = Double</td><td>Double</td><td>IEEE754 大端</td><td>8</td><td><b>不要用 float</b>（只读前 4 字节 <code>:337-347</code>）→ 用 byte 看 hex</td><td>本批不做 double→float 有损转换，避免静默精度丢失</td></tr>
+<tr><td>8 = String</td><td>String / LocalizedText.Text</td><td>UTF-8，无 BOM、无 <code>\0</code> 终止</td><td>变长（≤dataSize）</td><td>string（<code>:350-356</code>）</td><td>超长直接失败并记日志，不静默截断</td></tr>
+<tr><td>9 = ByteString</td><td>ByteString / Byte[]</td><td>原样</td><td>变长</td><td>byte（hex <code>:358-364</code>）</td><td>适合结构体/透传块</td></tr>
+</table>
+<p><b>数组规则</b>：<code>ArrayLength = N</code> 时按元素顺序拼接（不写元素个数、不写长度前缀），字节数 = <code>N × 单元宽度</code>；<code>ArrayLength &gt; 1</code> 仅允许 2/3/4/5/7 这些定长类型，String/ByteString 数组在 <code>Read</code> 里显式返回 <code>InvalidParam</code>（带原因），避免“长度前缀”把既有解码全打乱。<br>
+<b>状态规则</b>：<code>StatusCode.IsBad</code> → 失败（<code>InvalidParam</code> + 日志含 NodeId/状态码），<code>Uncertain</code> → 允许返回但日志 warn；用 <code>SourceTimestamp</code> 判断缓存是否过期。</p>
+
+<h3>5.5 设备声明落地（清单 + 登记点）</h3>
+
+<h4>新增目录与文件</h4>
+<table>
+<tr><th>文件（相对 <code>modules/GateWay/Module/OpcUaModule/</code>）</th><th>作用</th><th>是否可缺</th></tr>
+<tr><td><code>OpcUaModuleParam.xml</code></td><td>设备参数说明表（文档 + 与 AlgorithmTab 对齐）</td><td>建议必有（与其它设备一致）</td></tr>
+<tr><td><code>OpcUaModuleAlgorithmTab.xml</code></td><td><b>设备参数页真源</b>（控件/默认值/范围/AlgorithmIndex）</td><td>不可缺（缺失时 <code>SeedDefaultParams</code> 记“缺少声明包”并返回，<code>:1766-1770</code>）</td></tr>
+<tr><td><code>OpcUaModuleAddressParam.xml</code></td><td>地址参数说明 + <b>地址能力开关</b>（<code>AddComunicateDevice.cs:150-152</code>）</td><td><b>不可缺</b>，缺了就没有“添加地址”入口</td></tr>
+<tr><td><code>OpcUaModuleAddressAlgorithmTab.xml</code></td><td><b>地址对话框真源</b>（NodeId/ValueType/...）</td><td>不可缺（缺了对话框直接 return，<code>CommunicationDevice.cs:937-944</code>）</td></tr>
+</table>
+
+<h4>登记点（4 处声明 + 3 处代码）</h4>
+<table>
+<tr><th>#</th><th>位置</th><th>动作</th><th>证据/说明</th></tr>
+<tr><td>1</td><td><code>modules/GateWay/Module/DeviceItemInfo.xml</code></td><td>在通信设备区（Type=0）加一组 <code>&lt;Items&gt;&lt;Name&gt;OpcUaModule&lt;/Name&gt;&lt;/Items&gt;</code></td><td>下拉即由此生成（<code>AddComunicateDevice.cs:302-308</code>）；建议放在 Modbus 之后</td></tr>
+<tr><td>2</td><td><code>gateway/SunEyeVision.GateWay/Lang/zh-cn.xaml</code>（及 zh-tw / en-us）</td><td>加 <code>&lt;sys:String x:Key="OpcUaModule"&gt;OPC UA 客户端&lt;/sys:String&gt;</code> 与全部 <code>RunParam_*</code> 新 key</td><td>缺 key 会直接显示 key 名（<code>AppLocalizationService.cs:121-127</code>）</td></tr>
+<tr><td>3</td><td><code>SevGatewayRuntime.IsTransportModule</code></td><td><code>|| name == "OpcUaModule"</code></td><td><code>:1607-1611</code></td></tr>
+<tr><td>4</td><td><code>SevGatewayRuntime.GetTransport</code></td><td><code>"OpcUaModule" =&gt; new SevOpcUaTransport(entry, operation)</code></td><td><code>:1877-1896</code></td></tr>
+<tr><td>5</td><td><code>SevGatewayDeviceDriver.Create</code></td><td>静态实例 + <code>case "OpcUaModule"</code></td><td><code>:66-102</code></td></tr>
+<tr><td>6</td><td><code>SevGatewayRuntime.ProtocolDeviceNames</code></td><td><b>不要加</b></td><td>加了会走 <code>CreateProtocolDeviceTransport</code>（<code>:1702-1727</code>），强依赖 <code>Communicationmode/TargetIP</code></td></tr>
+<tr><td>7</td><td><code>SevGatewayRuntime.ResolveDeviceType</code></td><td><b>不改</b>：命中 default 返回 <code>DEVICE_TYPE_INVALID</code></td><td><code>:1662-1695</code>；<code>MODULE_DEVICE_TYPE</code> 无 OPC UA 值（<code>GatewaySdkDefine.cs:89-111</code>），且全仓只写不读该枚举（grep <code>eModuleType|eDeviceType</code> 仅命中定义与赋值 <code>:160/217/247/290</code>），复用 INVALID 不影响界面与分派（灯控族同样 INVALID，<code>:1691-1694</code>）</td></tr>
+<tr><td>8</td><td><code>host/SunEyeVision/SunEyeVision.csproj</code></td><td><b>不改</b></td><td>通配符已覆盖新目录（<code>:148-151</code>）</td></tr>
+</table>
+<div class="box warnbox"><p>若后续要让界面按协议分组/换图标而必须用独立枚举值，再追加 <code>DEVICE_TYPE_OPC_UA = 8</code>（追加值不改既有值，属最小风险），但那是<b>独立需求</b>，不在本批；本批用 <code>DEVICE_TYPE_INVALID</code> 不会导致功能缺失，也不能据此声称“已对齐原厂”。</p></div>
+
+<h3>5.6 界面呈现</h3>
+<table>
+<tr><th>界面元素</th><th>受控文件</th><th>本方案要做的事</th><th>风险</th></tr>
+<tr><td>协议类型下拉项</td><td><code>DeviceItemInfo.xml</code> + Lang key</td><td>加 1 项 + 3 语言显示名</td><td>无（扫目录/读 XML 驱动）</td></tr>
+<tr><td>设备参数页</td><td><code>OpcUaModuleAlgorithmTab.xml</code></td><td>只用已迁移控件：String / Integer / Boolean / Enumeration / IPString（不用 <code>EnumEntryCOM</code>、<code>EnumEntryLight</code>、<code>AddressDataSet</code>）</td><td>未知控件会落到 <code>Default</code> 占位（<code>UserTempConverter.cs:31-35</code>），点了也存不下来 → 必须用模板表里已有的 key（<code>ParamUserControlDataTemplate.xaml:20/35/267/397/493/644/662/757</code>）</td></tr>
+<tr><td>地址对话框</td><td><code>OpcUaModuleAddressAlgorithmTab.xml</code></td><td>String(NodeId) + Enumeration(ValueType) + Integer(其余) + Boolean</td><td>NodeId 没有“浏览”按钮，只能手填（本批接受）</td></tr>
+<tr><td>地址列表</td><td>框架左树</td><td>无需改：只显示地址名（<code>CommunicateMainUI.xaml:16-24</code>）</td><td>用户看不到 NodeId，只能点名进去改；文档里要写清楚命名建议（如 <code>ns=2;s=Temp</code> 的短名）</td></tr>
+<tr><td>连接开关</td><td><code>ConnectState</code></td><td>必须声明，否则开关写不进连接（<code>SevGatewayRuntime.cs:1809-1817</code>）</td><td>无</td></tr>
+<tr><td>“数据同步”</td><td>地址 <code>PollEnable</code></td><td>默认 false，避免一次点全量读拖慢</td><td>UA 依赖订阅刷新，用户可能误以为不刷新（文档说明）</td></tr>
+</table>
+
+<h2>六、实施步骤与文件清单</h2>
+
+<h3>6.1 分阶段（每阶段可独立验收）</h3>
+<table>
+<tr><th>阶段</th><th>内容</th><th>产出</th><th>验收点</th></tr>
+<tr><td>P0 依赖与连通性探针</td><td>加 PackageReference（锁 2.0.3 / Configuration / Core / Core.Schema），写一次性控制台探针：连端点、读 <code>Server_ServerStatus_CurrentTime</code></td><td>能构建（不跑 <code>dotnet build</code> 于本方案阶段；实施阶段由构建窗口执行）、探针日志</td><td>连接成功、证书首连行为明确（None 无证书）</td></tr>
+<tr><td>P1 声明包与分派</td><td>4 个 XML + <code>DeviceItemInfo.xml</code> + Lang + 3 处运行时/工厂登记</td><td>下拉出现 OPC UA；参数页可存；地址可加；ConnectState 可开</td><td>建模块无异常；<code>SeedDefaultParams</code> 日志显示注入 N 项</td></tr>
+<tr><td>P2 会话与订阅</td><td><code>SevOpcUaTransport</code>：建配置/证书/会话、Open/Close、断线通知、订阅创建</td><td>连接事件能到界面；拔网线 5s 内断开、恢复后重连</td><td>连接状态灯正确；日志有明确失败原因</td></tr>
+<tr><td>P3 缓存与编码</td><td><code>SevOpcUaValueCodec</code> + 驱动的缓存命中/兜底路径</td><td>“数据同步”能读到正确字节；未连时不返 0</td><td>5.4 表中 9 种类型逐项对齐 hex</td></tr>
+<tr><td>P4 事件链路</td><td>订阅回调 <code>Enqueue</code> + <code>CurrentAddressId</code> 绑定</td><td>“接收数据”列表有 UA 数据；接收事件能按地址触发</td><td>事件按 int/float 比较生效</td></tr>
+<tr><td>P5 回归与文档</td><td>与 Modbus/S7 设备共存测试；本方案文档回填“实施后差异”</td><td>测试报告（另立任务）</td><td>老设备行为不变</td></tr>
+</table>
+
+<h3>6.2 文件清单（实施阶段要动的，全部列出）</h3>
+<table>
+<tr><th>类型</th><th>路径</th><th>说明</th></tr>
+<tr><td><span class="tag new">新增</span></td><td><code>modules/GateWay/Module/OpcUaModule/OpcUaModuleParam.xml</code></td><td>设备参数说明（5.2 表）</td></tr>
+<tr><td><span class="tag new">新增</span></td><td><code>modules/GateWay/Module/OpcUaModule/OpcUaModuleAlgorithmTab.xml</code></td><td>设备参数页（5.2 表 + AlgorithmIndex）</td></tr>
+<tr><td><span class="tag new">新增</span></td><td><code>modules/GateWay/Module/OpcUaModule/OpcUaModuleAddressParam.xml</code></td><td>地址参数说明（同时开启“添加地址”）</td></tr>
+<tr><td><span class="tag new">新增</span></td><td><code>modules/GateWay/Module/OpcUaModule/OpcUaModuleAddressAlgorithmTab.xml</code></td><td>地址对话框（NodeId/ValueType/...）</td></tr>
+<tr><td><span class="tag new">新增</span></td><td><code>gateway/SunEyeVision.GateWay.Server/GateWayServer/Managed/SevOpcUaTransport.cs</code></td><td>会话 + 订阅 + 上报（继承 <code>SevGatewayTransport</code>）</td></tr>
+<tr><td><span class="tag new">新增</span></td><td><code>gateway/SunEyeVision.GateWay.Server/GateWayServer/Managed/SevOpcUaDeviceDriver.cs</code></td><td><code>Read</code> 实现（缓存优先 + 兜底）</td></tr>
+<tr><td><span class="tag new">可选</span></td><td><code>gateway/SunEyeVision.GateWay.Server/GateWayServer/Managed/SevOpcUaValueCodec.cs</code></td><td>编码表（驱动/传输共用）</td></tr>
+<tr><td><span class="tag mod">修改</span></td><td><code>gateway/SunEyeVision.GateWay.Server/SunEyeVision.GateWay.Server.csproj</code></td><td>3 个 PackageReference（Client/Configuration/Core 锁 2.0.3）</td></tr>
+<tr><td><span class="tag mod">修改</span></td><td><code>gateway/SunEyeVision.GateWay.Server/GateWayServer/Managed/SevGatewayDeviceDriver.cs</code></td><td><code>Create</code> 加 case + 静态实例</td></tr>
+<tr><td><span class="tag mod">修改</span></td><td><code>gateway/SunEyeVision.GateWay.Server/GateWayServer/Managed/SevGatewayRuntime.cs</code></td><td><code>IsTransportModule</code>、<code>GetTransport</code> 各 1 行</td></tr>
+<tr><td><span class="tag mod">修改</span></td><td><code>modules/GateWay/Module/DeviceItemInfo.xml</code></td><td>加 1 组 <code>&lt;Items&gt;</code></td></tr>
+<tr><td><span class="tag mod">修改</span></td><td><code>gateway/SunEyeVision.GateWay/Lang/zh-cn.xaml</code>、<code>zh-tw.xaml</code>、<code>en-us.xaml</code></td><td>设备名 + 参数显示名 key</td></tr>
+<tr><td><span class="tag mod">可能需要</span></td><td><code>nuget.config</code></td><td>仅当要支持内网离线还原（见 R1）；否则不动</td></tr>
+</table>
+
+<h2>七、验收标准（无真实 UA Server 时的自验方案）</h2>
+
+<h3>7.1 测试服务器（任选其一，均在独立目录/独立进程，不进产品）</h3>
+<table>
+<tr><th>方案</th><th>获取方式</th><th>优点</th><th>适用验收项</th></tr>
+<tr><td>OPC Foundation 官方样例服务器 <code>Quickstarts.ReferenceServer</code></td><td>仓库 <a href="https://github.com/OPCFoundation/UA-.NETStandard-Samples">UA-.NETStandard-Samples</a>，net10 直接跑</td><td>节点树标准、支持安全策略、可造 Bad 状态</td><td>全部（含 Basic256Sha256）</td></tr>
+<tr><td>open62541 示例 server</td><td>C 单文件二进制，无需运行时</td><td>零依赖、启动快</td><td>连接/读标量/读数组/断线重连</td></tr>
+<tr><td>Python <code>asyncua</code> 示例（<code>examples/server-minimal.py</code>）</td><td><code>pip install asyncua</code>（离线可预装 wheel）</td><td>改节点值/造假数据最快</td><td>类型转换、死区、大点位压测</td></tr>
+</table>
+
+<h3>7.2 验收口径（逐条可执行、可判定）</h3>
+<table>
+<tr><th>#</th><th>场景</th><th>操作</th><th>通过标准</th></tr>
+<tr><td>A1</td><td>连接</td><td>填 EndpointUrl，ConnectState=true</td><td>模块连接事件到达界面（<code>EVENT_CONNECT</code> 走 <code>FireConnectionEvent</code> <code>SevGatewayRuntime.cs:1845-1869</code>）；日志无异常；服务端 session 计数 +1</td></tr>
+<tr><td>A2</td><td>读单点（Int32）</td><td>地址 NodeId=ns=2;s=Int32，ValueType=4，点“数据同步”</td><td>“接收数据”hex 为服务端值的 4 字节大端；地址回显数值与服务器 UI 一致</td></tr>
+<tr><td>A3</td><td>读单点（Float）</td><td>ValueType=6</td><td>4 字节大端 IEEE754；接收事件 float 比较能过</td></tr>
+<tr><td>A4</td><td>读数组</td><td>ArrayLength=5，ValueType=4，SoftElementNum=8</td><td>返回 20 字节，顺序为元素 0..4；不截断（&lt;160 上限）</td></tr>
+<tr><td>A5</td><td>Bool / Int16 / UInt16 / String / ByteString</td><td>逐类型配 1 个地址</td><td>字节宽度与 5.4 表一致；string 无 <code>\0</code>；byte 显示 hex 且与服务器字节一致</td></tr>
+<tr><td>A6</td><td>订阅推送</td><td>改服务器节点值，不点“数据同步”</td><td>“接收数据”列表在 ≤ PublishingInterval+SamplingInterval+1s 内出现新值；对应地址缓存更新</td></tr>
+<tr><td>A7</td><td>断线重连</td><td>停服务器 10s，再启动</td><td>断开事件先到（连接灯灭），≤ ReconnectInterval+5s 恢复；恢复后订阅自动重建，A6 仍通过</td></tr>
+<tr><td>A8</td><td>坏节点 / 无权限</td><td>NodeId 填不存在；或服务端返回 Bad</td><td>“数据同步”该列不变且日志含 NodeId/状态码；<b>不出现全 0 数据</b>；其它地址不受影响</td></tr>
+<tr><td>A9</td><td>参数自检</td><td>ArrayLength=10 且 SoftElementNum=1（20 字节不够 40 字节）</td><td>读取失败并日志提示“所需 40 字节 &gt; 可用 20 字节”，或驱动显式拒绝；不允许静默截断</td></tr>
+<tr><td>A10</td><td>安全策略</td><td>SecurityPolicy=Basic256Sha256 + Mode=SignAndEncrypt</td><td>默认拒绝未受信证书（AutoAccept=false），日志指明证书路径；信任后连接成功</td></tr>
+<tr><td>A11</td><td>共存回归</td><td>同一方案里再加 Modbus 设备并跑通原有用例</td><td>Modbus 行为不变（读/写/事件）</td></tr>
+<tr><td>A12</td><td>规模</td><td>200 个地址（标量）同时订阅</td><td>连接时间 &lt; 5s；CPU 增量可接受；无异常日志刷屏（每点只建 1 个 MonitoredItem）</td></tr>
+</table>
+
+<h2>八、风险与未决项</h2>
+
+<table>
+<tr><th>#</th><th>风险</th><th>证据/原因</th><th>影响</th><th>建议处置</th></tr>
+<tr><td>R1</td><td><b>离线/内网还原不可用</b></td><td><code>nuget.config:4-14</code> 把非 <code>SunEyeVision.*</code> 全部 source-mapping 到 nuget.org；本地源 <code>./nupkg</code> 为空（已 <code>ls</code> 确认 0 个包）</td><td>交付现场无外网时构建/还原直接失败</td><td>实施前先把 4 个 OPC UA 包 + 全部传递依赖 <code>nuget pack</code>/<code>nuget add</code> 到 <code>./nupkg</code>，并在 <code>packageSourceMapping</code> 增加 <code>OPCFoundation.*</code>/<code>Microsoft.Extensions.*</code>/<code>BitFaster.*</code> 到本地源；否则明确“需联网构建”</td></tr>
+<tr><td>R2</td><td><b>证书信任运维成本</b></td><td>Basic256Sha256 需要客户端应用证书 + 服务端信任；本批无证书 UI（参数页只有声明式控件）</td><td>首连 SignAndEncrypt 大概率失败，现场认为是“连不上”</td><td>默认 Policy=None/Mode=None 用于内网首版；文档写明 <code>PkiRoot</code> 目录与手工导入步骤；AutoAccept 只作为调试开关并写进告警</td></tr>
+<tr><td>R3</td><td><b>全局锁内读网络</b></td><td><code>SevGatewayRuntime.cs:1036</code> 的 <code>lock(_sync)</code> 包住 <code>driver.Read</code></td><td>若走 Read 服务，一次 5s 超时会冻结所有网关 API（含模块列表/事件配置）</td><td>缓存优先（默认）；兜底读超时上限 ≤2s；日志记录慢读；把“移出全局锁”列为独立优化项（不在本批）</td></tr>
+<tr><td>R4</td><td><b>订阅回调线程与共享字段竞态</b></td><td><code>CurrentAddressId</code> 是单实例字段（<code>SevGatewayTransport.cs:36</code>），被所有地址共用；<code>FireRecvEvents</code> 内部又取 <code>_sync</code>（<code>SevGatewayRuntime.cs:1158</code>）</td><td>并发发布时地址号可能串台，事件匹配到错误地址</td><td>“设 CurrentAddressId + Enqueue”放进同一把锁（<code>transport.Sync</code>）；串行化通知；验收 A12 加并发校验</td></tr>
+<tr><td>R5</td><td><b>依赖扇入</b></td><td>2.0.3 的 net10.0 依赖组含约 20 个 <code>Microsoft.Extensions.* 11.0.0</code> + <code>BitFaster.Caching</code>；当前网关工程无任何 M.E 引用</td><td>输出体积膨胀；未来引入其它 M.E 包时可能版本打架；DI 模型与现有“静态 Instance”风格不一致</td><td>锁定版本；把 DI 容器封在 <code>SevOpcUaTransport</code> 内部；禁止把 <code>IHost</code> 扩散到运行时</td></tr>
+<tr><td>R6</td><td><b>大点位性能</b></td><td>每点 1 个 MonitoredItem；每条通知都走 <code>FireRecvEvents</code> 全量扫事件表（<code>:1160-1168</code>）</td><td>1000 点 × 1s 发布 = 1000 次/秒的扫描</td><td>本批验收上限 200 点；总量上限写成 <code>MaxAddressCount</code> 参数（如 500）并在超出时拒绝；后续把事件索引按 module/address 建字典（独立优化）</td></tr>
+<tr><td>R7</td><td><b>密码明文</b></td><td><code>Params</code> 直接进 <code>Solution.xml</code>（<code>SevGatewayRuntime.cs:1413-1416</code> 写、<code>:1502-1504</code> 读），无加密</td><td>方案文件泄露即泄露账号</td><td>首版在参数说明里标注；后续用 DPAPI 存储（需新参数编码机制，独立需求）</td></tr>
+<tr><td>R8</td><td><b>类型精度/范围限制</b></td><td>现有解码 int 为有符号、float 仅 4 字节（<code>SevRecvEventProcessor.cs:416-445</code>）</td><td>UInt32 &gt;2^31 显示为负；Double 无法按 float 解码</td><td>参数说明写明；ValueType=Double 只建议配 byte；不做“隐式降精度”</td></tr>
+<tr><td>R9</td><td><b>写入与“设备模型”语义差异</b></td><td>写路径只有 <code>transport.Send</code>（<code>:1065-1086</code>）；UA 无“原始字节发送”；原厂无 OPC UA 设备</td><td>用户会问“为什么不能写值”；与原厂其它设备能力不对等</td><td>文档明示“本批只读”；写能力另立方案（需要新增 <code>Write(entry, addressId, bytes)</code> 接缝），且不得声称是逆向缺口</td></tr>
+<tr><td>R10</td><td><b>2.0 API 面与文档差异</b></td><td>2.0 主推 DI（<code>AddOpcUa/AddClient/ManagedSession</code>），经典 <code>Session.Create</code> 在 GettingStarted 中已不出现</td><td>实施时若照 1.5 样例写会编译不过</td><td>P0 探针先跑通一条最小路径，再定 transport 内部构造方式；保留“私有 ServiceProvider”兜底方案</td></tr>
+<tr><td>R11</td><td><b>SoftElementNum 语义外泄</b></td><td>框架用 2×N 申请、10×N 传给运行时（<code>CommunicationDevice.cs:1034-1036</code> + <code>GatewaySdkManager.cs:549-553</code>）</td><td>用户不理解“为什么还要填一个字数”</td><td>参数说明写成“数据长度（2 字节字）”；默认 8；驱动做 A9 自检给出可读错误</td></tr>
+</table>
+
+<h3>8.1 未决项（实施前需要拍板）</h3>
+<ol>
+<li><b>重连归属</b>：用 2.0 的 <code>ManagedSession</code> 内置重连，还是 transport 自己起循环？前者代码少但重连策略可调项受库限制；后者可控但要自己处理订阅重建。<span class="neutral">倾向前者，P0 探针确认可配置粒度后定。</span></li>
+<li><b>地址上限</b>：<code>MaxAddressCount</code> 是硬拒还是仅告警？影响 R6 的兜底策略。</li>
+<li><b>默认安全策略</b>：内网首版默认 None（易用）还是 Basic256Sha256（安全但需证书运维）？本方案默认 None + 文档警示，需产品确认。</li>
+<li><b>数组编码</b>：是否需要在后续版本加“长度前缀”模式以支持 String 数组？一旦加，事件规则要跟着变，属破坏性变更，本批不做。</li>
+<li><b>枚举值</b>：是否要在 <code>GatewaySdkDefine.MODULE_DEVICE_TYPE</code> 追加 <code>DEVICE_TYPE_OPC_UA=8</code>（为将来按协议分组/图标）？本批不改。</li>
+</ol>
+
+<h2>九、证据索引（本方案引用到的本仓位置）</h2>
+<table>
+<tr><th>主题</th><th>位置</th></tr>
+<tr><td>驱动抽象 / 分派 / Read 签名</td><td><code>gateway/SunEyeVision.GateWay.Server/GateWayServer/Managed/SevGatewayDeviceDriver.cs:20-34, 66-102, 108</code></td></tr>
+<tr><td>Modbus 驱动样板（按地址读、参数读取、发一收一、超时）</td><td><code>.../SevModbusDeviceDriver.cs:130-241</code></td></tr>
+<tr><td>ReadData / 分派 / 截断 / 全局锁 / 回调</td><td><code>.../SevGatewayRuntime.cs:1034-1063, 1121-1142, 1150-1187, 1899-1904</code></td></tr>
+<tr><td>传输抽象 / 事件 / Enqueue / SetOpen</td><td><code>.../SevGatewayTransport.cs:21-208</code></td></tr>
+<tr><td>传输创建与设备名白名单</td><td><code>.../SevGatewayRuntime.cs:1607-1611, 1618-1655, 1662-1696, 1702-1727, 1871-1907</code></td></tr>
+<tr><td>默认参数注入路径</td><td><code>.../SevGatewayRuntime.cs:1762-1793</code>；<code>host/SunEyeVision/SunEyeVision.csproj:148-151</code></td></tr>
+<tr><td>设备类型枚举</td><td><code>gateway/SunEyeVision.GateWay.Server/GateWayServer/GatewaySdkDefine.cs:89-111</code></td></tr>
+<tr><td>下拉/参数页/地址页驱动方式</td><td><code>gateway/SunEyeVision.GateWay.FrameworkData/GateWayFramework/AddComunicateDevice.cs:46-48, 150-158, 212-220, 286-328</code></td></tr>
+<tr><td>地址对话框与地址页加载</td><td><code>.../CommunicationDevice.cs:898-910, 928-946</code>；<code>gateway/SunEyeVision.GateWay.FrameworkMain/GateWayFramework/AddCommunicationAddressDlg.xaml:40</code></td></tr>
+<tr><td>“数据同步”单次读 + 缓冲倍数</td><td><code>.../CommunicationDevice.cs:1020-1046</code>；<code>gateway/SunEyeVision.GateWay.Server/GateWayServer/GatewaySdkManager.cs:542-569</code></td></tr>
+<tr><td>SoftElementNum 来源</td><td><code>gateway/SunEyeVision.GateWay.FrameworkData/GateWayFramework/AddCommunicateAddress.cs:205-232</code></td></tr>
+<tr><td>AlgorithmIndex 下发条件 / ReConnectState 校验</td><td><code>gateway/SunEyeVision.GateWay.Xml/GateWay.XmlParser.ParamTab/AlgorithmTabRoot.cs:280-330</code></td></tr>
+<tr><td>模板表（可用控件类型）/ 未知类型回退</td><td><code>gateway/SunEyeVision.GateWay.Xml/Styles/ParamUserControlDataTemplate.xaml:12-16, 20/35/267/397/493/644/662/757</code>；<code>.../GateWay.XmlUI/UserTempConverter.cs:25-36</code></td></tr>
+<tr><td>字节解码口径（大端 / 宽度）</td><td><code>.../Managed/SevRecvEventProcessor.cs:376-386, 416-445</code></td></tr>
+<tr><td>事件字段类型集合</td><td><code>gateway/SunEyeVision.GateWay.FrameworkData/GateWayFramework/EventDataItem.cs:48-66</code></td></tr>
+<tr><td>地址列表只显示名称</td><td><code>gateway/SunEyeVision.GateWay.FrameworkMain/GateWayFramework/CommunicateMainUI.xaml:16-24</code></td></tr>
+<tr><td>AddressDataSet 是寄存器网格</td><td><code>gateway/SunEyeVision.GateWay.Xml/GateWay.XmlParser.ParamTab/AddressDataSet.cs:12-51</code>；<code>.../GateWay.XmlUI.ParamTab/AddressGridControl.xaml:50-73</code></td></tr>
+<tr><td>声明包现状（Param vs AlgorithmTab）</td><td><code>modules/GateWay/Module/ModbusModule/ModbusModuleParam.xml:1-92</code>、<code>ModbusModuleAlgorithmTab.xml:1-516</code>、<code>ModbusModuleAddressParam.xml:1-65</code>、<code>ModbusModuleAddressAlgorithmTab.xml:1-229</code></td></tr>
+<tr><td>设备清单现状</td><td><code>modules/GateWay/Module/DeviceItemInfo.xml:3-121</code></td></tr>
+<tr><td>语言包 key 形态</td><td><code>gateway/SunEyeVision.GateWay/Lang/zh-cn.xaml:8207</code>（模块名）、<code>:10743-10744</code>（地址参数名）</td></tr>
+<tr><td>NuGet 源与映射</td><td><code>nuget.config:4-14</code></td></tr>
+</table>
+
+<p class="small" style="margin-top:28px;border-top:1px solid #e5e7eb;padding-top:10px">本文件为设计文档：文中所有“应/建议/拟”均未落地；未执行 <code>dotnet build</code>、未修改任何产品源码/工程文件/设备声明，未做 git 提交。</p>
+
+</body></html>

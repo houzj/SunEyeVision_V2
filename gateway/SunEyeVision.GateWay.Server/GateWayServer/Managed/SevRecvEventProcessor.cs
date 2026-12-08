@@ -29,9 +29,10 @@ namespace SunEyeVision.GateWay.Server;
 /// <item><c>RuleDataBytes</c> vftable <c>0x18006b490</c>：槽 4/5 同为 <c>FUN_180001110</c>；
 /// 槽 6 变化 <c>FUN_18002ccd0</c>（先按槽 2 判定命中限值，再与上次长度/字节比较）。</item>
 /// </list>
-/// 未迁移项：脚本型事件的发送侧（<c>CSendEventNode::SetSendEventSrciptPath@0x1800324c0</c>、
-/// <c>CSendEventNode::HandleOutputByPython</c>）与事件回发（<c>FUN_18002c850</c>），遇到时显式记录，不按推断执行。
-/// 接收侧脚本（<c>HandleType=2</c>）已按 <c>FUN_18002f260</c> 口径接入 <see cref="SevRecvEventScriptHost"/>。
+/// 未迁移项：脚本型事件的发送执行（<c>CSendEventNode::HandleOutputByPython@0x180033a30</c> 的
+/// <c>handleMessage(list)</c> 与写设备 <c>vtable+0x40/+0x48</c>）与事件回发（<c>FUN_18002c850</c>），
+/// 遇到时显式记录，不按推断执行。接收侧脚本（<c>HandleType=2</c>）已按 <c>FUN_18002f260</c> 口径接入
+/// <see cref="SevEventScriptHost"/>。
 /// </summary>
 internal static class SevRecvEventProcessor
 {
@@ -55,7 +56,7 @@ internal static class SevRecvEventProcessor
 		internal string ScriptPath;
 
 		/// <summary>已加载的脚本模块；null 表示未配置或加载失败。</summary>
-		internal SevRecvEventScriptModule Script;
+		internal SevEventScriptModule Script;
 
 		/// <summary>沿比较历史（键 <c>规则序号#参数名</c>），由运行时按事件持有；null 表示未提供。</summary>
 		internal Dictionary<string, double> EdgeHistory;

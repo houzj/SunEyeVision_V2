@@ -8,37 +8,50 @@ using Def = SunEyeVision.GateWay.Server.GatewaySdkDefine;
 
 namespace SunEyeVision.GateWay.Server;
 
+/// <summary>脚本型事件的方向（原厂接收/发送两个节点各有一套同名但不同契约的脚本接口）。</summary>
+internal enum SevEventScriptDirection
+{
+	/// <summary>接收事件：<c>getOutputParam</c> + <c>handleMessage(bytes)</c>。</summary>
+	Receive,
+
+	/// <summary>发送事件：<c>getInputParam</c> + <c>handleMessage(list)</c>。</summary>
+	Send
+}
+
 /// <summary>
-/// 接收事件脚本宿主。逐项对照原厂 <c>GateWayFrame.dll</c>（sha256 <c>317e638d…</c>）的内嵌 CPython 3.7 链路：
+/// 脚本型事件宿主。逐项对照原厂 <c>GateWayFrame.dll</c>（sha256 <c>317e638d…</c>）的内嵌 CPython 3.7 链路：
 /// <list type="bullet">
-/// <item><c>CRecvEventNode::SetRecvEventSrciptPath@0x18002e390</c>：脚本路径设置时读文件正文，
+/// <item>接收侧 <c>CRecvEventNode::SetRecvEventSrciptPath@0x18002e390</c>：脚本路径设置时读文件正文，
 /// 以「文件名去 .py」为模块名执行（<c>Py_CompileStringExFlags</c> 的 <c>Py_file_input</c> + <c>PyImport_ExecCodeModule</c>），
-/// 随后取 <c>getOutputParam</c>、<c>handleMessage</c> 两个可调用对象；缺失时记录
-/// <c>pyModule load is error</c> / <c>could not find function,name:handleMessage</c> 并返回失败。</item>
-/// <item><c>CRecvEventNode::GetOutputParam@0x18002edc0</c>：调用 <c>getOutputParam()</c>，结果必须是 <c>dict</c>；
-/// 逐键取值：键与值都必须是字符串，键名 UTF-8 长度 &lt; 0x80，值映射
-/// <c>int</c>→1、<c>float</c>→2、<c>string</c>→3、<c>byte</c>→4（枚举值见
-/// <c>GW_PF_eFIELD_TYPE</c>）；其它类型值在原厂会中止整轮解析。</item>
-/// <item><c>FUN_18002f260@0x18002f260</c>：<c>Py_BuildValue("y#", 数据, 长度)</c> 传入原始字节，
-/// 调 <c>handleMessage</c>；返回列表长度必须等于输出规则条数，否则返回 <c>0xE0000018</c>；
-/// 元素按 <c>"s#"</c> 取字节（长度上限 <c>0x1ff</c>）：类型 1/2 取前 4 字节，
-/// 类型 3 拷字节不写长度，类型 4 写长度再拷字节。</item>
+/// 随后取 <c>getOutputParam</c>、<c>handleMessage</c>。</item>
+/// <item>发送侧 <c>CSendEventNode::SetSendEventSrciptPath@0x1800324c0</c>：同样的编译链路，但取
+/// <c>getInputParam</c>、<c>handleMessage</c>；<c>CSendEventNode::GetOutputParam@0x180032cc0</c> 负责解析
+/// <c>getInputParam()</c> 的字典并写节点输入规则表（<c>+0x338</c>，每条 0xc4，类型在 +0x80）。</item>
+/// <item>接收输出声明 <c>CRecvEventNode::GetOutputParam@0x18002edc0</c>：键/值必须为字符串，键名 UTF-8 长度 &lt; 0x80；
+/// 值映射 <c>int</c>→1、<c>float</c>→2、<c>string</c>→3、<c>byte</c>→4；非字符串键/值跳过，
+/// 空值或未知类型中止整轮解析。</item>
+/// <item>接收执行 <c>FUN_18002f260@0x18002f260</c>：<c>Py_BuildValue("y#", 数据, 长度)</c> 传入原始字节，
+/// 返回列表长度必须等于输出规则条数，元素按 <c>"s#"</c> 取字节（上限 <c>0x1ff</c>）。</item>
+/// <item>发送执行 <c>CSendEventNode::HandleOutputByPython@0x180033a30</c>：把输入值按声明类型转成
+/// Python 对象列表（int→PyLong、float→PyFloat、string→PyUnicode、byte→bytes），调 <c>handleMessage(list)</c>，
+/// 返回值按 <c>"s#"</c> 取字节后交模块写设备——该落点依赖设备驱动多地址写（模块虚表 <c>+0x40</c>），
+/// 本侧未迁移，执行时显式拒绝。</item>
 /// </list>
-/// 原厂脚本模板见 <c>C:\Program Files\VisionMaster4.4.0\Applications\ModuleProxy\x64\RecvEventTest.py</c>。
+/// 原厂脚本模板：接收 <c>ModuleProxy\x64\RecvEventTest.py</c>、发送 <c>ModuleProxy\x64\SendEventTest.py</c>。
 /// 解释器按以下顺序定位，找不到时给出明确错误，不做静默降级：
 ///   1) 环境变量 <c>SUNEYEVISION_PYTHON_DLL</c>
 ///   2) 应用目录 <c>python\python3*.dll</c>
 ///   3) 应用目录 <c>ModuleProxy\x64\python3*.dll</c>
 ///   4) 应用目录根 <c>python3*.dll</c>
 /// </summary>
-internal static class SevRecvEventScriptHost
+internal static class SevEventScriptHost
 {
 	private const string PythonDllEnvironmentVariable = "SUNEYEVISION_PYTHON_DLL";
 
 	/// <summary>原厂 <c>FUN_18002f260</c> 的单个输出值长度上限（<c>0x1ff</c>）。</summary>
 	internal const int MaxValueLength = 0x1ff;
 
-	/// <summary>原厂 <c>GetOutputParam</c> 只接受长度 &lt; 0x80 的输出参数名。</summary>
+	/// <summary>原厂两个声明解析函数都只接受长度 &lt; 0x80 的参数名。</summary>
 	internal const int MaxNameLength = 0x7f;
 
 	/// <summary>解释器与脚本模块共用锁（原厂用命名互斥体 <c>VM_Python_Mutex</c> 串行化 GIL 之外的调用）。</summary>
@@ -81,10 +94,10 @@ internal static class SevRecvEventScriptHost
 	}
 
 	/// <summary>
-	/// 加载脚本：读正文、按原厂方式执行模块、解析输出参数并取 <c>handleMessage</c>。
+	/// 加载脚本：读正文、按原厂方式执行模块、解析声明参数并取 <c>handleMessage</c>。
 	/// 失败返回 <c>null</c> 并给出原因，不抛异常（调用方按原厂打日志、保留空规则）。
 	/// </summary>
-	internal static SevRecvEventScriptModule Load(string scriptPath, out string error)
+	internal static SevEventScriptModule Load(string scriptPath, SevEventScriptDirection direction, out string error)
 	{
 		error = null;
 		EnsureInitialized();
@@ -116,6 +129,7 @@ internal static class SevRecvEventScriptHost
 			return null;
 		}
 
+		string declareFunction = direction == SevEventScriptDirection.Receive ? "getOutputParam" : "getInputParam";
 		string moduleName = Path.GetFileNameWithoutExtension(scriptPath);
 		lock (SyncRoot)
 		{
@@ -128,18 +142,18 @@ internal static class SevRecvEventScriptHost
 					try
 					{
 						scope.Exec(source);
-						if (!scope.HasAttr("getOutputParam"))
+						if (!scope.HasAttr(declareFunction))
 						{
-							throw new InvalidOperationException("脚本未定义 getOutputParam（原厂错误码 0xE0000018）");
+							throw new InvalidOperationException("脚本未定义 " + declareFunction + "（原厂错误码 0xE0000018）");
 						}
-						using (PyObject getOutputParam = scope.GetAttr("getOutputParam"))
+						using (PyObject declare = scope.GetAttr(declareFunction))
 						{
-							if (!getOutputParam.IsCallable())
+							if (!declare.IsCallable())
 							{
-								throw new InvalidOperationException("脚本的 getOutputParam 不可调用");
+								throw new InvalidOperationException("脚本的 " + declareFunction + " 不可调用");
 							}
-							using PyObject declared = getOutputParam.Invoke();
-							List<SevRecvEventScriptOutput> outputs = ReadOutputParam(declared);
+							using PyObject declared = declare.Invoke();
+							List<SevEventScriptParam> parameters = ReadDeclaredParams(declared, direction);
 							if (!scope.HasAttr("handleMessage"))
 							{
 								throw new InvalidOperationException("脚本未定义 handleMessage（原厂错误码 0xE0000018）");
@@ -151,7 +165,7 @@ internal static class SevRecvEventScriptHost
 								handleMessage = null;
 								throw new InvalidOperationException("脚本的 handleMessage 不可调用");
 							}
-							return new SevRecvEventScriptModule(scriptPath, scope, handleMessage, outputs);
+							return new SevEventScriptModule(scriptPath, direction, scope, handleMessage, parameters);
 						}
 					}
 					catch
@@ -171,25 +185,28 @@ internal static class SevRecvEventScriptHost
 	}
 
 	/// <summary>
-	/// 原厂 <c>CRecvEventNode::GetOutputParam</c> 的解析口径：
-	/// 非字符串键/值跳过；空键、键名长度 &gt;= 0x80 跳过；
-	/// 空值或未知类型值中止整轮解析（原厂从循环里直接跳出口）。
+	/// 声明参数解析。两个方向口径不同（均以原厂函数为准）：
+	/// <list type="bullet">
+	/// <item>接收 <c>GetOutputParam@0x18002edc0</c>：非字符串键/值跳过；空键、键名 &gt;= 0x80、空值或未知类型中止整轮解析。</item>
+	/// <item>发送 <c>GetOutputParam@0x180032cc0</c>：非字符串键/值跳过；空键、键名 &gt;= 0x80、空值返回 <c>0xE0000001</c>；
+	/// 未知类型返回 <c>0xE0000018</c>。</item>
+	/// </list>
 	/// </summary>
-	private static List<SevRecvEventScriptOutput> ReadOutputParam(PyObject value)
+	private static List<SevEventScriptParam> ReadDeclaredParams(PyObject value, SevEventScriptDirection direction)
 	{
 		if (value == null || value.IsNone())
 		{
-			throw new InvalidOperationException("getOutputParam 未返回字典（原厂 get dict is error）");
+			throw new InvalidOperationException("声明函数未返回字典（原厂 get dict is error）");
 		}
 		using (PyType valueType = value.GetPythonType())
 		{
 			if (valueType.Name != "dict")
 			{
-				throw new InvalidOperationException("getOutputParam 返回值不是字典（原厂 get dict is error）");
+				throw new InvalidOperationException("声明函数返回值不是字典（原厂 get dict is error）");
 			}
 		}
 
-		List<SevRecvEventScriptOutput> outputs = new List<SevRecvEventScriptOutput>();
+		List<SevEventScriptParam> parameters = new List<SevEventScriptParam>();
 		using (PyDict declared = value.As<PyDict>())
 		using (PyObject keysObject = declared.Keys())
 		using (PyList keys = keysObject.As<PyList>())
@@ -205,10 +222,18 @@ internal static class SevRecvEventScriptHost
 				string name = key.As<string>();
 				if (string.IsNullOrEmpty(name))
 				{
+					if (direction == SevEventScriptDirection.Send)
+					{
+						throw new InvalidOperationException("参数名为空（原厂错误码 0xE0000001）");
+					}
 					continue;
 				}
 				if (Encoding.UTF8.GetByteCount(name) >= MaxNameLength + 1)
 				{
+					if (direction == SevEventScriptDirection.Send)
+					{
+						throw new InvalidOperationException("参数名 [" + name + "] 超过 127 字节（原厂错误码 0xE0000001）");
+					}
 					continue;
 				}
 				using PyObject item = declared.GetItem(name);
@@ -219,7 +244,11 @@ internal static class SevRecvEventScriptHost
 				string typeName = item.As<string>();
 				if (string.IsNullOrEmpty(typeName))
 				{
-					throw new InvalidOperationException("getOutputParam 的 [" + name + "] 类型为空，原厂在此中止解析");
+					if (direction == SevEventScriptDirection.Send)
+					{
+						throw new InvalidOperationException("参数 [" + name + "] 类型为空（原厂错误码 0xE0000001）");
+					}
+					throw new InvalidOperationException("参数 [" + name + "] 类型为空，原厂在此中止解析");
 				}
 				Def.GW_PF_eFIELD_TYPE fieldType;
 				switch (typeName)
@@ -237,15 +266,16 @@ internal static class SevRecvEventScriptHost
 						fieldType = Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_BYTE;
 						break;
 					default:
-						// 原厂：值不是四种类型之一时直接跳出遍历，已写名字但未递增计数。
+						// 原厂：值不是四种类型之一时中止解析（接收侧跳出遍历，发送侧返回 0xE0000018）。
 						throw new InvalidOperationException(
-							"getOutputParam 的 [" + name + "] 类型为 " + typeName
-							+ "，原厂只接受 int/float/string/byte 并在遇到其它类型时中止解析");
+							"参数 [" + name + "] 类型为 " + typeName
+							+ "，原厂只接受 int/float/string/byte"
+							+ (direction == SevEventScriptDirection.Send ? "（原厂错误码 0xE0000018）" : "并在遇到其它类型时中止解析"));
 				}
-				outputs.Add(new SevRecvEventScriptOutput(name, fieldType));
+				parameters.Add(new SevEventScriptParam(name, fieldType));
 			}
 		}
-		return outputs;
+		return parameters;
 	}
 
 	private static void EnsureInitialized()
@@ -359,10 +389,10 @@ internal static class SevRecvEventScriptHost
 	}
 }
 
-/// <summary>脚本声明的单个输出参数（名字 + 原厂类型枚举）。</summary>
-internal sealed class SevRecvEventScriptOutput
+/// <summary>脚本声明的单个参数（名字 + 原厂类型枚举）。</summary>
+internal sealed class SevEventScriptParam
 {
-	internal SevRecvEventScriptOutput(string name, Def.GW_PF_eFIELD_TYPE type)
+	internal SevEventScriptParam(string name, Def.GW_PF_eFIELD_TYPE type)
 	{
 		Name = name;
 		Type = type;
@@ -374,40 +404,48 @@ internal sealed class SevRecvEventScriptOutput
 }
 
 /// <summary>
-/// 已加载的接收事件脚本模块。持有脚本作用域与 <c>handleMessage</c>，等价于原厂节点在设置脚本路径时
-/// 常驻的 <c>+0x3f8</c>（handleMessage）与 <c>+1000</c>（pyModule）引用。
+/// 已加载的脚本事件模块。持有脚本作用域与 <c>handleMessage</c>，等价于原厂节点在设置脚本路径时
+/// 常驻的 <c>+0x3f8</c>（接收 handleMessage）/ <c>+0x3e0</c>（发送 handleMessage）与 <c>+1000</c>（pyModule）引用。
 /// </summary>
-internal sealed class SevRecvEventScriptModule : IDisposable
+internal sealed class SevEventScriptModule : IDisposable
 {
 	private readonly PyObject _scope;
 
 	private readonly PyObject _handleMessage;
 
-	private readonly List<SevRecvEventScriptOutput> _outputs;
+	private readonly List<SevEventScriptParam> _parameters;
 
 	private bool _disposed;
 
-	internal SevRecvEventScriptModule(string scriptPath, PyObject scope, PyObject handleMessage,
-		List<SevRecvEventScriptOutput> outputs)
+	internal SevEventScriptModule(string scriptPath, SevEventScriptDirection direction,
+		PyObject scope, PyObject handleMessage, List<SevEventScriptParam> parameters)
 	{
 		ScriptPath = scriptPath;
+		Direction = direction;
 		_scope = scope;
 		_handleMessage = handleMessage;
-		_outputs = outputs;
+		_parameters = parameters;
 	}
 
 	internal string ScriptPath { get; }
 
-	internal IReadOnlyList<SevRecvEventScriptOutput> Outputs => _outputs;
+	internal SevEventScriptDirection Direction { get; }
+
+	internal IReadOnlyList<SevEventScriptParam> Parameters => _parameters;
 
 	/// <summary>
-	/// 原厂 <c>FUN_18002f260</c>：把原始接收字节交给 <c>handleMessage</c>，按输出规则逐项取列表元素。
-	/// 返回 <c>false</c> 表示本次不产生回调（脚本异常、返回结构不符或输出个数不一致）。
+	/// 接收事件执行，逐项对照原厂 <c>FUN_18002f260</c>：把原始接收字节交给 <c>handleMessage</c>，
+	/// 按声明顺序逐项取列表元素。发送事件执行依赖设备写（模块虚表 <c>+0x40</c>），本侧显式拒绝。
 	/// </summary>
 	internal bool TryExecute(byte[] data, out Def.RECV_EVENT_OUTPUT_RESULT_SINGLE[] results, out string reason)
 	{
 		results = null;
 		reason = null;
+		if (Direction != SevEventScriptDirection.Receive)
+		{
+			reason = "发送事件脚本执行依赖设备驱动多地址写（原厂 CSendEventNode::WriteSendEvent 的模块虚表 +0x48），本侧未迁移";
+			return false;
+		}
 		if (_disposed)
 		{
 			reason = "脚本模块已释放";
@@ -425,7 +463,7 @@ internal sealed class SevRecvEventScriptModule : IDisposable
 			return false;
 		}
 
-		lock (SevRecvEventScriptHost.SyncRoot)
+		lock (SevEventScriptHost.SyncRoot)
 		{
 			using (Py.GIL())
 			{
@@ -451,9 +489,9 @@ internal sealed class SevRecvEventScriptModule : IDisposable
 					}
 					using PyList list = returned.As<PyList>();
 					int count = (int)list.Length();
-					if (count != _outputs.Count)
+					if (count != _parameters.Count)
 					{
-						reason = "脚本返回 " + count + " 项，与 getOutputParam 声明的 " + _outputs.Count
+						reason = "脚本返回 " + count + " 项，与 getOutputParam 声明的 " + _parameters.Count
 							+ " 项不一致（原厂错误码 0xE0000018）";
 						return false;
 					}
@@ -461,13 +499,13 @@ internal sealed class SevRecvEventScriptModule : IDisposable
 					for (int i = 0; i < count; i++)
 					{
 						using PyObject element = list[i];
-						byte[] raw = ReadElementBytes(element, _outputs[i].Name);
-						if (raw.Length > SevRecvEventScriptHost.MaxValueLength)
+						byte[] raw = ReadElementBytes(element, _parameters[i].Name);
+						if (raw.Length > SevEventScriptHost.MaxValueLength)
 						{
 							// 原厂 local_70[0] 上限 0x1ff，超出部分截断。
-							Array.Resize(ref raw, SevRecvEventScriptHost.MaxValueLength);
+							Array.Resize(ref raw, SevEventScriptHost.MaxValueLength);
 						}
-						items[i] = BuildResult(_outputs[i], raw, out string itemError);
+						items[i] = BuildResult(_parameters[i], raw, out string itemError);
 						if (itemError != null)
 						{
 							reason = itemError;
@@ -517,24 +555,24 @@ internal sealed class SevRecvEventScriptModule : IDisposable
 		throw new InvalidOperationException("输出 [" + name + "] 的值不是字符串或字节串（原厂 PyArg_Parse \"s#\" 失败）");
 	}
 
-	private static Def.RECV_EVENT_OUTPUT_RESULT_SINGLE BuildResult(SevRecvEventScriptOutput output,
+	private static Def.RECV_EVENT_OUTPUT_RESULT_SINGLE BuildResult(SevEventScriptParam parameter,
 		byte[] raw, out string error)
 	{
 		error = null;
 		Def.RECV_EVENT_OUTPUT_RESULT_SINGLE item = default;
-		item.byParamName = SevGatewayRuntime.FixedBytes(output.Name, 128);
-		item.eFieldType = output.Type;
+		item.byParamName = SevGatewayRuntime.FixedBytes(parameter.Name, 128);
+		item.eFieldType = parameter.Type;
 		item.uOutPutValue = new byte[512];
 		item.byReserve = new byte[64];
 
-		if (output.Type == Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_INT
-			|| output.Type == Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_FLOAT)
+		if (parameter.Type == Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_INT
+			|| parameter.Type == Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_FLOAT)
 		{
 			// 原厂类型 1/2：直接把脚本给的前 4 字节写进输出值。
 			if (raw.Length < 4)
 			{
-				error = "输出 [" + output.Name + "] 的脚本返回值不足 4 字节（" + raw.Length + "），无法按"
-					+ (output.Type == Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_INT ? "整数" : "浮点") + "读取";
+				error = "输出 [" + parameter.Name + "] 的脚本返回值不足 4 字节（" + raw.Length + "），无法按"
+					+ (parameter.Type == Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_INT ? "整数" : "浮点") + "读取";
 				return item;
 			}
 			Array.Copy(raw, item.uOutPutValue, 4);
@@ -542,7 +580,7 @@ internal sealed class SevRecvEventScriptModule : IDisposable
 			return item;
 		}
 
-		if (output.Type == Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_STRING)
+		if (parameter.Type == Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_STRING)
 		{
 			// 原厂类型 3：拷字节、不写长度（读取方按 NUL 结尾）。
 			int copy = Math.Min(raw.Length, item.uOutPutValue.Length - 1);
@@ -566,7 +604,7 @@ internal sealed class SevRecvEventScriptModule : IDisposable
 			{
 				// 与执行共用宿主锁：原厂设置脚本路径与接收数据在同一节点临界区内，
 				// 避免「执行线程仍在使用 handleMessage 时被重新加载释放」。
-				lock (SevRecvEventScriptHost.SyncRoot)
+				lock (SevEventScriptHost.SyncRoot)
 				{
 					if (_disposed)
 					{
@@ -583,7 +621,7 @@ internal sealed class SevRecvEventScriptModule : IDisposable
 			catch (Exception ex)
 			{
 				// 释放失败不改变业务结论，但要留痕（不静默吞掉）。
-				SunEyeVision.GateWay.CommonLib.LogHelper.objLog?.Error("[网关托管] 释放接收事件脚本失败：" + ex.Message);
+				SunEyeVision.GateWay.CommonLib.LogHelper.objLog?.Error("[网关托管] 释放事件脚本失败：" + ex.Message);
 			}
 			return;
 		}

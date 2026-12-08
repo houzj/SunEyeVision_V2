@@ -33,7 +33,7 @@ public class SevRecvEventScriptTests
 			+ "def handleMessage(info):\n"
 			+ "    return [struct.pack('i', 42), struct.pack('f', 1.5), 'hello', b'\\x01\\x02']\n");
 
-		SevRecvEventScriptModule module = Load(script.Path);
+		SevEventScriptModule module = Load(script.Path);
 		try
 		{
 			byte[] data = Encoding.UTF8.GetBytes("ignored");
@@ -70,7 +70,7 @@ public class SevRecvEventScriptTests
 			+ "def handleMessage(info):\n"
 			+ "    return []\n");
 
-		SevRecvEventScriptModule module = Load(script.Path);
+		SevEventScriptModule module = Load(script.Path);
 		try
 		{
 			bool ok = module.TryExecute(new byte[] { 1 }, out _, out string reason);
@@ -97,7 +97,7 @@ public class SevRecvEventScriptTests
 			+ "    return []\n");
 
 		string error;
-		SevRecvEventScriptModule module = SevRecvEventScriptHost.Load(script.Path, out error);
+		SevEventScriptModule module = SevEventScriptHost.Load(script.Path, SevEventScriptDirection.Receive, out error);
 
 		Assert.Null(module);
 		Assert.Contains("中止解析", error);
@@ -113,7 +113,7 @@ public class SevRecvEventScriptTests
 			+ "    return {'a': 'int'}\n");
 
 		string error;
-		SevRecvEventScriptModule module = SevRecvEventScriptHost.Load(script.Path, out error);
+		SevEventScriptModule module = SevEventScriptHost.Load(script.Path, SevEventScriptDirection.Receive, out error);
 
 		Assert.Null(module);
 		Assert.Contains("handleMessage", error);
@@ -147,7 +147,7 @@ public class SevRecvEventScriptTests
 			+ "    return {'value': 'int'}\n"
 			+ "def handleMessage(info):\n"
 			+ "    return [info]\n");
-		SevRecvEventScriptModule module = Load(script.Path);
+		SevEventScriptModule module = Load(script.Path);
 		try
 		{
 			SevRecvEventProcessor.Context context = new SevRecvEventProcessor.Context
@@ -166,6 +166,138 @@ public class SevRecvEventScriptTests
 			Assert.True(ok, reason);
 			Assert.Single(results);
 			Assert.Equal(7, BitConverter.ToInt32(results[0].uOutPutValue, 0));
+		}
+		finally
+		{
+			module.Dispose();
+		}
+	}
+
+	[Fact]
+	public void SendScript_SetScriptPath_FillsInputRules()
+	{
+		// 原厂 CSendEventNode::SetSendEventSrciptPath@0x1800324c0 编译脚本后取 getInputParam，
+		// 由 GetOutputParam@0x180032cc0 解析并写输入规则表；界面经 GW_GetSendEventInputRule 读到。
+		PreparePython();
+		using TempScript script = TempScript.Create(
+			"send_rule_fill",
+			"def getInputParam():\n"
+			+ "    return {'first': 'int', 'second': 'string'}\n"
+			+ "def handleMessage(values):\n"
+			+ "    return b''\n");
+
+		SevGatewayRuntime runtime = SevGatewayRuntime.Instance;
+		runtime.DeInit();
+		runtime.Init(false, "127.0.0.1", 0);
+		uint eventId = 0;
+		Assert.Equal(0, runtime.AddSendEvent("event", ref eventId));
+		try
+		{
+			Assert.Equal(0, runtime.SetNormalParam(eventId, BuildParamList(GatewaySdkDefine.SrciptPath, script.Path)));
+
+			IntPtr buffer = Marshal.AllocHGlobal(Marshal.SizeOf<Def.SEND_EVENT_INPUT_RULE>() * 4);
+			try
+			{
+				int realNum = 0;
+				int code = runtime.GetSendEventInputRule(eventId, buffer, 4, ref realNum);
+
+				Assert.Equal(0, code);
+				Assert.Equal(2, realNum);
+				Def.SEND_EVENT_INPUT_RULE first = Marshal.PtrToStructure<Def.SEND_EVENT_INPUT_RULE>(buffer);
+				Def.SEND_EVENT_INPUT_RULE second = Marshal.PtrToStructure<Def.SEND_EVENT_INPUT_RULE>(
+					new IntPtr(buffer.ToInt64() + Marshal.SizeOf<Def.SEND_EVENT_INPUT_RULE>()));
+				Assert.Equal("first", ReadFixed(first.strParamName));
+				Assert.Equal(Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_INT, first.eFieldType);
+				Assert.Equal("second", ReadFixed(second.strParamName));
+				Assert.Equal(Def.GW_PF_eFIELD_TYPE.FIELD_TYPE_STRING, second.eFieldType);
+			}
+			finally
+			{
+				Marshal.FreeHGlobal(buffer);
+			}
+		}
+		finally
+		{
+			runtime.DeleteSendEvent(eventId);
+			runtime.DeInit();
+		}
+	}
+
+	[Fact]
+	public void SendScript_NameTooLong_LoadFailsWithOriginalCode()
+	{
+		PreparePython();
+		string longName = new string('a', 128);
+		using TempScript script = TempScript.Create(
+			"send_name_too_long",
+			"def getInputParam():\n"
+			+ "    return {'" + longName + "': 'int'}\n"
+			+ "def handleMessage(values):\n"
+			+ "    return b''\n");
+
+		string error;
+		SevEventScriptModule module = SevEventScriptHost.Load(script.Path, SevEventScriptDirection.Send, out error);
+
+		Assert.Null(module);
+		Assert.Contains("0xE0000001", error);
+	}
+
+	[Fact]
+	public void SendScript_UnknownType_LoadFailsWithOriginalCode()
+	{
+		PreparePython();
+		using TempScript script = TempScript.Create(
+			"send_bad_type",
+			"def getInputParam():\n"
+			+ "    return {'a': 'double'}\n"
+			+ "def handleMessage(values):\n"
+			+ "    return b''\n");
+
+		string error;
+		SevEventScriptModule module = SevEventScriptHost.Load(script.Path, SevEventScriptDirection.Send, out error);
+
+		Assert.Null(module);
+		Assert.Contains("0xE0000018", error);
+	}
+
+	[Fact]
+	public void SendScript_MissingGetInputParam_LoadFails()
+	{
+		PreparePython();
+		using TempScript script = TempScript.Create(
+			"send_no_declare",
+			"def getOutputParam():\n"
+			+ "    return {'a': 'int'}\n"
+			+ "def handleMessage(values):\n"
+			+ "    return b''\n");
+
+		string error;
+		SevEventScriptModule module = SevEventScriptHost.Load(script.Path, SevEventScriptDirection.Send, out error);
+
+		Assert.Null(module);
+		Assert.Contains("getInputParam", error);
+	}
+
+	[Fact]
+	public void SendScript_ExecuteIsRejectedAsUnmigrated()
+	{
+		// 发送脚本执行依赖模块多地址写（原厂 vtable+0x48），本侧未迁移，必须显式拒绝。
+		PreparePython();
+		using TempScript script = TempScript.Create(
+			"send_execute",
+			"def getInputParam():\n"
+			+ "    return {'a': 'int'}\n"
+			+ "def handleMessage(values):\n"
+			+ "    return b''\n");
+
+		SevEventScriptModule module = SevEventScriptHost.Load(script.Path, SevEventScriptDirection.Send, out string error);
+		Assert.True(module != null, error);
+		try
+		{
+			bool ok = module.TryExecute(new byte[] { 1 }, out _, out string reason);
+
+			Assert.False(ok);
+			Assert.Contains("未迁移", reason);
 		}
 		finally
 		{
@@ -223,10 +355,10 @@ public class SevRecvEventScriptTests
 		}
 	}
 
-	private static SevRecvEventScriptModule Load(string path)
+	private static SevEventScriptModule Load(string path)
 	{
 		string error;
-		SevRecvEventScriptModule module = SevRecvEventScriptHost.Load(path, out error);
+		SevEventScriptModule module = SevEventScriptHost.Load(path, SevEventScriptDirection.Receive, out error);
 		Assert.True(module != null, error);
 		return module;
 	}
@@ -240,7 +372,7 @@ public class SevRecvEventScriptTests
 				+ "或设置环境变量 " + PythonDllVariable + " 指向 python3*.dll。");
 		}
 		Environment.SetEnvironmentVariable(PythonDllVariable, pythonDll);
-		Assert.True(SevRecvEventScriptHost.IsAvailable, SevRecvEventScriptHost.InitError);
+		Assert.True(SevEventScriptHost.IsAvailable, SevEventScriptHost.InitError);
 	}
 
 	private static string ResolvePythonDll()

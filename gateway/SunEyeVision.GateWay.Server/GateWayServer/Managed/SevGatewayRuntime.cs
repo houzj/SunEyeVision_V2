@@ -142,7 +142,7 @@ internal sealed class SevGatewayRuntime
 			}
 			_transports.Clear();
 			_modules.Clear();
-			DisposeRecvScripts();
+			DisposeEventScripts();
 			_recvEvents.Clear();
 			_sendEvents.Clear();
 			_hearts.Clear();
@@ -621,10 +621,18 @@ internal sealed class SevGatewayRuntime
 						// 原厂 CRecvEventNode::SetEventParam@0x180031910 对 "SrciptPath" 直接调
 						// SetRecvEventSrciptPath@0x18002e390：编译脚本并把 getOutputParam 写回节点规则表；
 						// 界面随后经 GW_GetRecvEventOutputRule 读到的就是脚本声明的输出参数。
-						if (string.Equals(name, GatewaySdkDefine.SrciptPath, StringComparison.Ordinal)
-							&& _recvEvents.TryGetValue((int)eventId, out SevGatewayRecvEventEntry scriptEntry))
+						// 发送事件的参数设置走同一个入口（SetSendEventSrciptPath@0x1800324c0），
+						// 编译后取 getInputParam 回填输入规则表（CSendEventNode::GetOutputParam@0x180032cc0）。
+						if (string.Equals(name, GatewaySdkDefine.SrciptPath, StringComparison.Ordinal))
 						{
-							ApplyRecvScript(scriptEntry, value);
+							if (_recvEvents.TryGetValue((int)eventId, out SevGatewayRecvEventEntry recvEntry))
+							{
+								ApplyRecvScript(recvEntry, value);
+							}
+							else if (_sendEvents.TryGetValue((int)eventId, out SevGatewaySendEventEntry sendEntry))
+							{
+								ApplySendScript(sendEntry, value);
+							}
 						}
 					}
 				}
@@ -644,7 +652,7 @@ internal sealed class SevGatewayRuntime
 		entry.Script = null;
 		entry.OutputRules = null;
 		string error;
-		SevRecvEventScriptModule script = SevRecvEventScriptHost.Load(scriptPath, out error);
+		SevEventScriptModule script = SevEventScriptHost.Load(scriptPath, SevEventScriptDirection.Receive, out error);
 		if (script == null)
 		{
 			LogHelper.objLog.Error($"[网关托管] 接收事件 {entry.Id} 脚本加载失败：{error}");
@@ -652,13 +660,13 @@ internal sealed class SevGatewayRuntime
 		}
 		entry.Script = script;
 		GatewaySdkDefine.RECV_EVENT_OUTPUT_TEXT_RULE[] rules =
-			new GatewaySdkDefine.RECV_EVENT_OUTPUT_TEXT_RULE[script.Outputs.Count];
+			new GatewaySdkDefine.RECV_EVENT_OUTPUT_TEXT_RULE[script.Parameters.Count];
 		for (int i = 0; i < rules.Length; i++)
 		{
 			rules[i] = new GatewaySdkDefine.RECV_EVENT_OUTPUT_TEXT_RULE
 			{
-				byParamName = FixedBytes(script.Outputs[i].Name, 128),
-				eFieldType = script.Outputs[i].Type,
+				byParamName = FixedBytes(script.Parameters[i].Name, 128),
+				eFieldType = script.Parameters[i].Type,
 				eDataSource = GatewaySdkDefine.GW_PF_eDATA_SOURCE.DATA_SOURCE_INVALID,
 				nValueLen = 0,
 				pOutputValue = new byte[512],
@@ -666,6 +674,38 @@ internal sealed class SevGatewayRuntime
 			};
 		}
 		entry.OutputRules = rules;
+	}
+
+	/// <summary>
+	/// 加载脚本型发送事件的脚本并回填输入规则。对照原厂 <c>SetSendEventSrciptPath@0x1800324c0</c>
+	/// 与 <c>GetOutputParam@0x180032cc0</c>：脚本错误同样只记日志（<c>pyModule load is error</c>），规则表保持空。
+	/// </summary>
+	private void ApplySendScript(SevGatewaySendEventEntry entry, string scriptPath)
+	{
+		entry.ScriptPath = scriptPath;
+		entry.Script?.Dispose();
+		entry.Script = null;
+		entry.InputRules = null;
+		string error;
+		SevEventScriptModule script = SevEventScriptHost.Load(scriptPath, SevEventScriptDirection.Send, out error);
+		if (script == null)
+		{
+			LogHelper.objLog.Error($"[网关托管] 发送事件 {entry.Id} 脚本加载失败：{error}");
+			return;
+		}
+		entry.Script = script;
+		GatewaySdkDefine.SEND_EVENT_INPUT_RULE[] rules =
+			new GatewaySdkDefine.SEND_EVENT_INPUT_RULE[script.Parameters.Count];
+		for (int i = 0; i < rules.Length; i++)
+		{
+			rules[i] = new GatewaySdkDefine.SEND_EVENT_INPUT_RULE
+			{
+				strParamName = FixedBytes(script.Parameters[i].Name, 128),
+				eFieldType = script.Parameters[i].Type,
+				byReserve = new byte[64]
+			};
+		}
+		entry.InputRules = rules;
 	}
 
 	internal int GetNormalParam(int eventId, IntPtr paramList)
@@ -785,10 +825,15 @@ internal sealed class SevGatewayRuntime
 		}
 	}
 
-	/// <summary>释放全部接收事件脚本（注销/装载新配置前调用，避免脚本模块跨方案残留）。</summary>
-	private void DisposeRecvScripts()
+	/// <summary>释放全部事件脚本（注销/装载新配置前调用，避免脚本模块跨方案残留）。</summary>
+	private void DisposeEventScripts()
 	{
 		foreach (SevGatewayRecvEventEntry entry in _recvEvents.Values)
+		{
+			entry.Script?.Dispose();
+			entry.Script = null;
+		}
+		foreach (SevGatewaySendEventEntry entry in _sendEvents.Values)
 		{
 			entry.Script?.Dispose();
 			entry.Script = null;
@@ -869,10 +914,13 @@ internal sealed class SevGatewayRuntime
 	{
 		lock (_sync)
 		{
-			if (!_sendEvents.Remove((int)eventId))
+			if (!_sendEvents.TryGetValue((int)eventId, out SevGatewaySendEventEntry entry))
 			{
 				return InvalidParam;
 			}
+			_sendEvents.Remove((int)eventId);
+			entry.Script?.Dispose();
+			entry.Script = null;
 			RemoveEventParams((int)eventId);
 			return Ok;
 		}
@@ -1834,7 +1882,7 @@ internal sealed class SevGatewayRuntime
 			CloseTransport(id);
 		}
 		_modules.Clear();
-		DisposeRecvScripts();
+		DisposeEventScripts();
 		_recvEvents.Clear();
 		_sendEvents.Clear();
 		_hearts.Clear();
@@ -2323,6 +2371,12 @@ internal sealed class SevGatewayRuntime
 			+ "托管数据面与传输层尚未落地，见任务板 T3/T4/T5（#26/#27/#28）。");
 	}
 
+	/// <summary>带具体依赖的未迁移抛错，用于说明缺的是哪一环（不泛泛写「未迁移」）。</summary>
+	internal static void ThrowNotMigrated(string api, string detail)
+	{
+		throw new NotSupportedException($"网关托管迁移未完成：{api}。{detail}");
+	}
+
 	#endregion
 }
 
@@ -2376,7 +2430,7 @@ internal sealed class SevGatewayRecvEventEntry
 	internal string ScriptPath;
 
 	/// <summary>已加载的脚本模块（原厂节点 <c>+1000</c> 模块对象与 <c>+0x3f8</c> handleMessage）。</summary>
-	internal SevRecvEventScriptModule Script;
+	internal SevEventScriptModule Script;
 
 	/// <summary>
 	/// 上穿/下穿/变化的沿比较历史（键 <c>规则序号#参数名</c>）。
@@ -2404,4 +2458,10 @@ internal sealed class SevGatewaySendEventEntry
 	internal Array InputRules;
 
 	internal Array OutputRules;
+
+	/// <summary>脚本型发送事件的脚本路径（原厂参数 <c>SrciptPath</c>）。</summary>
+	internal string ScriptPath;
+
+	/// <summary>已加载的发送脚本模块（原厂节点 <c>+0x3d0</c> 模块与 <c>+0x3e0</c> handleMessage）。</summary>
+	internal SevEventScriptModule Script;
 }

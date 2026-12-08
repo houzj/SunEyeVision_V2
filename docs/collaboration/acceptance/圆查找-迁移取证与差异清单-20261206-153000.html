@@ -720,5 +720,28 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：<code>SunEyeVision.GateWay.Server</code> 单工程构建 0 错误 0 警告；全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（39 个既有警告）；<code>RecvEvent.Tests</code> 19/19 通过（原 12 项 + 新增 7 项）。</p>
 <p><b>未做</b>：发送事件脚本（<code>getInputParam</code> + <code>handleMessage</code> 发送、<code>HandleOutputByPython</code>）未实现；事件回发（<code>FUN_18002c850</code>）与 <code>ReportRecvEventResult</code> 整链仍未有单元/实机验证；脚本型事件的实机往返（选脚本 → 界面显示输出参数 → 收数据触发回调）需在 Release 程序人工验证。</p>
+<h2>48 发送事件脚本取证与声明落地（2026-12-09 原生反编译）</h2>
+<p>问题：发送事件（发送脚本/文本直出/文本组装）在本侧只有参数与规则存储，执行入口 <code>GW_PF_WriteBySendEvent</code> 一直整体抛「未迁移」，连设置脚本后的输入参数都无法在界面显示。本轮反编译 <code>GateWayFrame.dll</code>（sha256 <code>317e638d…</code>）补齐发送侧分派、脚本契约与声明解析，并把不缺基础的部分（脚本声明回填输入规则）落地；写设备部分因缺驱动能力保持显式拒绝。</p>
+<table>
+<tr><th>项</th><th>原厂证据</th><th>结论</th></tr>
+<tr><td>发送分派</td><td><code>CSendEventNode::WriteSendEvent@0x180033150</code>：<code>*(int*)(节点+0x10)</code>=1 时按 <code>+0x14</code> 走 <code>FUN_180034130</code>（=1）或 <code>FUN_180033580</code>（=2）；<code>+0x10</code>=2 走 <code>FUN_180033a30</code>（脚本）</td><td>与界面参数表一致：<code>HandleType</code> 1=文本、2=脚本；<code>EventType</code> 1=直出、2=组装</td></tr>
+<tr><td>文本直出</td><td><code>FUN_180034130</code>：入参个数必须等于输入规则数（<code>+0x340</code>），逐项类型必须与声明一致，否则 <code>0xE0000018</code>；结果写节点发送缓冲（每项 <code>0x248</code>：类型 +0、长度 +4、值 +8），数量写 <code>+0x350</code></td><td>直出模式按输入规则顺序把值转成发送项</td></tr>
+<tr><td>文本组装</td><td><code>FUN_180033580</code>：遍历输出规则（<code>+0x348</code>，每条 <code>0x2cc</code>，数量 <code>+0x350</code>）；数据源 <code>+0x84</code>=1 常量按类型转（int/float 校验失败则跳过该条）、=2 按名字（规则 <code>+0x8c</code>）在输入值里查找并使用其值；成功条数不等于规则数 → <code>0xE0000018</code></td><td>组装模式 = 常量或引用输入，按输出规则逐条生成发送项</td></tr>
+<tr><td>脚本执行</td><td><code>CSendEventNode::HandleOutputByPython@0x180033a30</code>：前置 <code>+0x3d0</code>（pyModule）、<code>+0x3e0</code>（handleMessage）非空；<code>PyList_New(个数)</code>，个数必须等于 <code>+0x340</code>，逐项类型必须等于 <code>+0x338</code> 声明类型；int→<code>PyLong_FromLong</code>、float→<code>PyFloat_FromDouble</code>、string→<code>PyUnicode_FromFormat</code>、byte→<code>Py_BuildValue("y#", 值, 长度)</code>；<code>PyObject_CallObject(handleMessage, tuple)</code> 返回后按 <code>"s#"</code> 取字节</td><td>脚本收到的是「输入值列表」，元素类型与 <code>getInputParam</code> 声明一致</td></tr>
+<tr><td>脚本写设备</td><td>同函数：返回值非空时找模块节点，调模块虚表 <code>+0x40</code>（模块、数据、长度、地址 <code>+0x1c</code>）；非脚本模式在 <code>WriteSendEvent</code> 尾部调 <code>+0x48</code>（模块、地址数组 <code>+0x354</code>、发送缓冲 <code>+0x398</code>、条数 <code>+0x350</code>）</td><td><b>脚本单地址写、文本多地址批量写</b>；本侧设备驱动只有单地址 <code>WriteXxx</code>，批量写未迁移</td></tr>
+<tr><td>声明解析</td><td><code>CSendEventNode::GetOutputParam@0x180032cc0</code>：调用 <code>getInputParam()</code>，<code>PyArg_Parse(…,"O",…)</code> 取 dict；键/值非字符串跳过；键名长度 &gt; 0x7f 或空键/空值返回 <code>0xE0000001</code>；未知类型返回 <code>0xE0000018</code>；成功项写 <code>+0x338</code>（每条 <code>0xc4</code>，类型 +0x80），数量写 <code>+0x340</code></td><td>发送侧声明错误直接返回错误码，不像接收侧那样「跳过/中止」混合</td></tr>
+<tr><td>脚本加载</td><td><code>CSendEventNode::SetSendEventSrciptPath@0x1800324c0</code>：编译模块、取 <code>getInputParam</code> 与 <code>handleMessage</code>（缺失打印 <code>not find function</code>/<code>could not find function,name:handleMessage</code>），路径写入节点 <code>+0x68</code></td><td>与接收侧同一套编译链，只有声明函数名与后续用途不同</td></tr>
+<tr><td>脚本模板</td><td><code>C:\Program Files\VisionMaster4.4.0\Applications\ModuleProxyd\SendEventTest.py</code>：<code>getInputParam</code> 返回 dict（int/float/string/byte），<code>handleMessage(list)</code> 按输入顺序取列表元素、返回一个 <code>bytes</code> 数据块</td><td>发送脚本契约以模板为准，与反编译一致</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>脚本宿主参数化</td><td><code>gateway/SunEyeVision.GateWay.Server/GateWayServer/Managed/SevEventScriptHost.cs</code>（原 <code>SevRecvEventScriptHost.cs</code> 改名）</td><td>方向参数化：接收取 <code>getOutputParam</code>、发送取 <code>getInputParam</code>；两侧声明解析的错误码按原厂区分（接收跳过/中止，发送返回 <code>0xE0000001</code>/<code>0xE0000018</code>）</td></tr>
+<tr><td>发送声明回填</td><td><code>SevGatewayRuntime.SetNormalParam</code> → <code>ApplySendScript</code></td><td>发送事件设置 <code>SrciptPath</code> 时编译脚本，把 <code>getInputParam</code> 转成 <code>SEND_EVENT_INPUT_RULE[]</code> 回填 <code>InputRules</code>（界面 <code>GW_GetSendEventInputRule</code> 可见）</td></tr>
+<tr><td>生命周期</td><td><code>SevGatewaySendEventEntry.Script</code>；<code>DeleteSendEvent</code> / <code>DeInit</code> / <code>ResetState</code></td><td>与接收脚本一致：删除与注销时释放，方案重载不残留模块</td></tr>
+<tr><td>执行拒绝</td><td><code>NativeMethods.GW_PF_WriteBySendEvent</code></td><td>仍显式拒绝，但文案改为精确依赖：<code>CSendEventNode::WriteSendEvent</code> 的模块虚表 <code>+0x48</code>（文本多地址批量写）/ <code>+0x40</code>（脚本单地址写），本侧驱动层未实现批量写</td></tr>
+<tr><td>测试</td><td><code>SevRecvEventScriptTests</code> 追加 5 项</td><td>发送声明回填输入规则、名字超长 <code>0xE0000001</code>、未知类型 <code>0xE0000018</code>、缺 <code>getInputParam</code>、发送脚本执行显式拒绝</td></tr>
+</table>
+<p><b>验证</b>：<code>SunEyeVision.GateWay.Server</code> 单工程构建 0 错误 0 警告；<code>RecvEvent.Tests</code> 24/24 通过（接收 19 + 发送 5）。</p>
+<p><b>未做</b>：发送事件执行（<code>WriteBySendEvent</code>）依赖设备驱动批量写，未实现，调用时抛 <code>NotSupportedException</code> 并注明依赖；事件回发（<code>FUN_18002c850</code>）未迁移；发送/接收脚本的实机往返（选脚本 → 界面显示参数 → 收数据回调 / 写设备）需在 Release 程序人工验证。</p>
 </body>
 </html>

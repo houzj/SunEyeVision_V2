@@ -28,7 +28,7 @@ public class GlobalVarExtern
 	/// </summary>
 	/// <param name="value"></param>
 	/// <returns></returns>
-	public static GlobalVariableItem StructToGlobalVarItem(VariableManager.IMVS_VARIABLE value)
+	public static GlobalVariableItem StructToGlobalVarItem(ImvsSdkDefine.IMVS_VARIABLE value)
 	{
 		GlobalVariableItem globalVariableItem = new GlobalVariableItem
 		{

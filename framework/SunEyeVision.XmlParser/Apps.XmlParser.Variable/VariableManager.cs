@@ -12,6 +12,8 @@ using SunEyeVision.Core;
 using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Controls.BaseInterface;
 using SunEyeVision.Controls.Interface;
+using IMVS_VARIABLE = SunEyeVision.PlatformSDKCS.ImvsSdkDefine.IMVS_VARIABLE;
+using IMVS_VARIABLE_VALUE = SunEyeVision.PlatformSDKCS.ImvsSdkDefine.IMVS_VARIABLE_VALUE;
 
 namespace SunEyeVision.XmlParser.Variable;
 
@@ -103,60 +105,6 @@ public class VariableManager
 
 		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 128, ArraySubType = UnmanagedType.I1)]
 		public byte[] chszRunParamName;
-	}
-
-	public struct IMVS_VARIABLE_VALUE
-	{
-		public uint nValueNum;
-
-		public IntPtr pIntValue;
-
-		public IntPtr pFloatValue;
-
-		public IntPtr pByteValue;
-
-		public IntPtr pIoValue;
-
-		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 4)]
-		public int[] nReserved;
-	}
-
-	public struct IMVS_VARIABLE
-	{
-		public int nIndex;
-
-		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 36)]
-		public byte[] chszGuid;
-
-		[MarshalAs(UnmanagedType.I1)]
-		public bool bCommEnable;
-
-		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 256)]
-		public byte[] chszValueName;
-
-		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 16)]
-		public byte[] chszValueType;
-
-		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 256)]
-		public byte[] chszValue;
-
-		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 256)]
-		public byte[] chszRemark;
-
-		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 256)]
-		public byte[] chsGroupInfo;
-
-		public int nLinkCount;
-
-		public IntPtr pLinkModuleList;
-
-		[MarshalAs(UnmanagedType.I1)]
-		public bool bCombination;
-
-		public IMVS_VARIABLE_VALUE stVarValue;
-
-		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 4)]
-		public int[] nReserved;
 	}
 
 	private const int IMVS_MAX_SHARE_MEMORY_ADDR_LENGTH = 64;

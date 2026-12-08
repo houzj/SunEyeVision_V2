@@ -67,7 +67,7 @@ public class GlobalVarHelper
 		try
 		{
 			VariableManager variableManager = new VariableManager(sevModule);
-			VariableManager.IMVS_VARIABLE[] vARIABLEs = new VariableManager.IMVS_VARIABLE[0];
+			ImvsSdkDefine.IMVS_VARIABLE[] vARIABLEs = new ImvsSdkDefine.IMVS_VARIABLE[0];
 			variableManager.GetAllVar(ref vARIABLEs);
 			List<string> list = new List<string>();
 			if (vARIABLEs.Length != 0)
@@ -76,7 +76,7 @@ public class GlobalVarHelper
 				{
 					for (int i = 0; i < vARIABLEs.Length; i++)
 					{
-						VariableManager.IMVS_VARIABLE iMVS_VARIABLE = vARIABLEs[i];
+						ImvsSdkDefine.IMVS_VARIABLE iMVS_VARIABLE = vARIABLEs[i];
 						string text = StringUtil.UTF8GetString(iMVS_VARIABLE.chszValueName);
 						string varType = StringUtil.UTF8GetString(iMVS_VARIABLE.chszValueType);
 						if (sevModule.Outputs.GetIO(text) == null)

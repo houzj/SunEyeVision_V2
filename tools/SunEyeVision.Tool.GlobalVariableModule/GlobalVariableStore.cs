@@ -27,7 +27,7 @@ namespace SunEyeVision.Tool.GlobalVariableModule;
 /// <item><c>0x180030470.c</c> 文本清单字段偏移与节点（Root/Version=V440/VarItem/Value/LinkItem/SubIOInfo）</item>
 /// </list>
 /// 指针类字段（<c>stVarValue</c> 与链接数组）在模块侧持有的非托管内存中构造，
-/// 供 <see cref="VariableManager.GetAllVar(ref VariableManager.IMVS_VARIABLE[])"/> 直接读取。
+/// 供 <see cref="VariableManager.GetAllVar(ref ImvsSdkDefine.IMVS_VARIABLE[])"/> 直接读取。
 /// </remarks>
 internal sealed class GlobalVariableStore : IDisposable
 {
@@ -172,14 +172,14 @@ internal sealed class GlobalVariableStore : IDisposable
 	/// <summary>
 	/// <c>GlobalValueList</c>：每项 <c>0x498</c> 字节的连续变量结构。
 	/// 结构内 <c>stVarValue</c> 各指针指向本对象持有的非托管缓冲，
-	/// 调用方（<see cref="VariableManager.GetAllVar(ref VariableManager.IMVS_VARIABLE[])"/>）
+	/// 调用方（<see cref="VariableManager.GetAllVar(ref ImvsSdkDefine.IMVS_VARIABLE[])"/>）
 	/// 在返回后立即解引用。
 	/// </summary>
 	public byte[] BuildVariableBuffer()
 	{
 		ThrowIfDisposed();
 		ReleaseValueAllocations();
-		int size = Marshal.SizeOf(typeof(VariableManager.IMVS_VARIABLE));
+		int size = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_VARIABLE));
 		if (size != VariableSize)
 		{
 			throw new InvalidOperationException(
@@ -191,12 +191,12 @@ internal sealed class GlobalVariableStore : IDisposable
 		{
 			for (int i = 0; i < entries.Count; i++)
 			{
-				VariableManager.IMVS_VARIABLE variable = BuildVariable(entries[i]);
+				ImvsSdkDefine.IMVS_VARIABLE variable = BuildVariable(entries[i]);
 				// GlobalValueList 是跨进程参数（模式 2 下客户端从服务端读同一份字节）。
 				// 进程内指针在另一进程里无效，客户端解引用会直接 AccessViolation；
 				// 因此写参数表前把指针与数组计数清零，数组/组合值统一由 chszValue 文本与
 				// GlobalValueList-str（XML，含 LinkInfo）携带。
-				variable.stVarValue = new VariableManager.IMVS_VARIABLE_VALUE
+				variable.stVarValue = new ImvsSdkDefine.IMVS_VARIABLE_VALUE
 				{
 					nReserved = new int[4]
 				};
@@ -584,7 +584,7 @@ internal sealed class GlobalVariableStore : IDisposable
 		{
 			return ImvsSdkDefine.IMVS_EC_PARAM;
 		}
-		VariableManager.IMVS_VARIABLE variable = ReadVariable(payload);
+		ImvsSdkDefine.IMVS_VARIABLE variable = ReadVariable(payload);
 		string name = StringUtil.UTF8GetString(variable.chszValueName);
 		if (string.IsNullOrEmpty(name))
 		{
@@ -876,12 +876,12 @@ internal sealed class GlobalVariableStore : IDisposable
 		return null;
 	}
 
-	private static VariableManager.IMVS_VARIABLE ReadVariable(byte[] payload)
+	private static ImvsSdkDefine.IMVS_VARIABLE ReadVariable(byte[] payload)
 	{
 		GCHandle handle = GCHandle.Alloc(payload, GCHandleType.Pinned);
 		try
 		{
-			return Marshal.PtrToStructure<VariableManager.IMVS_VARIABLE>(handle.AddrOfPinnedObject());
+			return Marshal.PtrToStructure<ImvsSdkDefine.IMVS_VARIABLE>(handle.AddrOfPinnedObject());
 		}
 		finally
 		{
@@ -1049,9 +1049,9 @@ internal sealed class GlobalVariableStore : IDisposable
 		return 0;
 	}
 
-	private VariableManager.IMVS_VARIABLE BuildVariable(VariableEntry entry)
+	private ImvsSdkDefine.IMVS_VARIABLE BuildVariable(VariableEntry entry)
 	{
-		VariableManager.IMVS_VARIABLE variable = new VariableManager.IMVS_VARIABLE
+		ImvsSdkDefine.IMVS_VARIABLE variable = new ImvsSdkDefine.IMVS_VARIABLE
 		{
 			nIndex = entry.Index,
 			chszGuid = FixedBytes(entry.Guid, GuidLength),

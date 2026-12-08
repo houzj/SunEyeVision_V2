@@ -431,5 +431,23 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>本侧现状</b>：全树检索无 <code>RenderManager</code> 类；工具插件按架构边界不得依赖 UI 宿主，且脚本模块在服务端进程执行、结果显示在客户端进程。直接实现需要一个跨进程的显示/绘制通道，属框架接口设计，不能由工具层自建。</p>
 <p><b>本轮结论</b>：不实施。脚本 API 暂不提供 <code>ShowImage</code> / <code>DrawShape</code>（缺失即编译失败，不会产生错误结果），保留 T88。<b>后续方向</b>：先定「工具 → 结果显示」的渲染通道（服务端发图像/图形数据、客户端渲染），再在脚本 API 按上表语义转调；<code>CheckVersion</code> 失败与空数据都要显式返回 false，不能静默成功。</p>
-<p><b>本轮验证</b>：仅取证与全树检索，未改代码。</p></body>
+<p><b>本轮验证</b>：仅取证与全树检索，未改代码。</p><h2>31 变量表结构下沉与 PyShell 简单变量读取（2026-12-09 实施）</h2>
+<p>问题：PyShell 的 <code>GetGlobalSimpleVar</code> 要按变量声明类型返回 int/float/string/bytes，但本侧 <code>SevScriptVariableChannel</code> 只有字符串值通道，类型串在 <code>XmlParser</code> 的 <code>VariableManager.IMVS_VARIABLE</code> 定义里，工具与 Core 都拿不到。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>原厂数组变量样本</td><td><code>.testdata</code> 的 5 个方案（vm-full / gv-mod-var / vm-comm / vm-comm2 / linefind-fresh）按 UTF-8 检索 <code>int[]</code> / <code>float[]</code> / <code>string[]</code> / <code>Type="byte"</code>，命中数全部为 0</td><td>样本只有标量；数组值表示无证据，不能猜</td></tr>
+<tr><td>变量表条目</td><td><code>vm-full.sol</code> 的 <code>V440VarData</code> 段（偏移 4482970）：<code>&lt;VarItem Index="1" Name="%var0%" Type="int" ...&gt;&lt;Value&gt;0&lt;/Value&gt;</code>，无数组写法</td><td>XML 段单值文本；类型串单独给出</td></tr>
+<tr><td>运行时结构</td><td><code>IMVS_VARIABLE</code> 单条 1176 字节（<code>SevGlobalVariableModule.cs:336/448/597</code> 用 <code>Marshal.SizeOf</code>），<code>chszValueType</code> 为声明类型串、<code>chszValue</code> 为文本值</td><td>类型可直接从结构读取</td></tr>
+<tr><td>pyd 类型分支</td><td>第 28 节已证：类型 0 → <code>"i"</code>、1 → <code>PyFloat_FromDouble</code>、2 → <code>"s#"</code>、3 → <code>"y#"</code></td><td>int / float / string / bytes</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>结构下沉</td><td><code>framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/ImvsSdkDefine.cs</code></td><td>新增 <code>IMVS_VARIABLE</code> / <code>IMVS_VARIABLE_VALUE</code>（原 <code>VariableManager</code> 嵌套定义删除，字段逐项照搬）</td></tr>
+<tr><td>引用改位</td><td><code>VariableManager.cs</code>（类型别名）、<code>GlobalVarHelper.cs</code>、<code>SevGlobalVariableModule.cs</code>、<code>GlobalVarExtern.cs</code>、<code>GlobalVariableDialog.xaml.cs</code>、<code>GlobalVariableStore.cs</code></td><td><code>VariableManager.IMVS_VARIABLE</code> → <code>ImvsSdkDefine.IMVS_VARIABLE</code>，不留旧别名转发</td></tr>
+<tr><td>参数名单一来源</td><td><code>SevScriptVariableChannel.ValueListParam</code> + <code>SevGlobalVariableModule.GlobalValueListParam</code></td><td>后者引用前者常量，避免两处字符串漂移</td></tr>
+<tr><td>类型化读取</td><td><code>SevScriptVariableChannel.TryReadTypeName</code></td><td>按 <code>GlobalValueList</code> 逐条解析，<code>chszValueName</code> 匹配后返回 <code>chszValueType</code>；表长度不是 1176 的整数倍直接抛 <code>InvalidDataException</code></td></tr>
+<tr><td>PyShell 读取</td><td><code>tools/SunEyeVision.Tool.PyShellModule/PyGlobalVariableBridge.cs</code>（新增）+ <code>PyShellModuleModule.ReadGlobal</code></td><td>int/float/string 转脚本值；<code>int[]</code>/<code>float[]</code>/<code>string[]</code>/<code>byte</code> 与组合类型显式报错，不返回字符串冒充</td></tr>
+</table>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；<code>PyShellModule.Tests</code> 66/66（新增 int/float/string 转换、四类不支持类型报错、非数字 int 报错、非法模块 ID 报错）、<code>ShellModule.Tests</code> 42/42、<code>ImageBinarization.Tests</code> 6/6 通过。</p>
+<p><b>未验证</b>：实机脚本节点（变量类型串是否随变量表落库、<code>GlobalValueList</code> 在服务端可读）；<b>未做</b>：变量写入（原厂 <code>SetGlobalSimpleVar</code> 的按类型写入未取证）、byte/数组值、组合类型子值。</p></body>
 </html>

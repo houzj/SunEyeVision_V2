@@ -964,7 +964,7 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 				else
 				{
 					varManager.SetReportState(isEnable: true);
-					VariableManager.IMVS_VARIABLE[] vARIABLEs = new VariableManager.IMVS_VARIABLE[0];
+					ImvsSdkDefine.IMVS_VARIABLE[] vARIABLEs = new ImvsSdkDefine.IMVS_VARIABLE[0];
 					varManager.GetAllVar(ref vARIABLEs);
 					if (IsLoading)
 					{
@@ -1024,7 +1024,7 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 	/// <summary>
 	/// 初始化对象
 	/// </summary>
-	private void GetData(VariableManager.IMVS_VARIABLE[] vARIABLEs)
+	private void GetData(ImvsSdkDefine.IMVS_VARIABLE[] vARIABLEs)
 	{
 		try
 		{
@@ -1113,7 +1113,7 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 			{
 				return;
 			}
-			VariableManager.IMVS_VARIABLE[] vARIABLEs = new VariableManager.IMVS_VARIABLE[0];
+			ImvsSdkDefine.IMVS_VARIABLE[] vARIABLEs = new ImvsSdkDefine.IMVS_VARIABLE[0];
 			varManager?.GetAllVar(ref vARIABLEs);
 			if (vARIABLEs.Length == 0)
 			{
@@ -1664,7 +1664,7 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 					UpdateBtnEnable();
 					bFirstGetData = true;
 					GetVarGroupMsg();
-					VariableManager.IMVS_VARIABLE[] vARIABLEs = new VariableManager.IMVS_VARIABLE[0];
+					ImvsSdkDefine.IMVS_VARIABLE[] vARIABLEs = new ImvsSdkDefine.IMVS_VARIABLE[0];
 					varManager.GetAllVar(ref vARIABLEs);
 					GetData(vARIABLEs);
 				});

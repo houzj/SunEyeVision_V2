@@ -235,24 +235,31 @@ public class PyShellModuleModule : SevModule
 		return row;
 	}
 
+	/// <summary>
+	/// 读简单变量（原厂 <c>GetGlobalSimpleVar</c>，<c>libShTool.pyd</c> 按声明类型返回
+	/// int/float/string/byte 及数组；本侧先实现标量三类，其余在桥内显式报错）。
+	/// </summary>
 	private object ReadGlobal(int moduleId, string name)
 	{
-		return ReadGlobalFields(moduleId, name);
+		return PyGlobalVariableBridge.Read(moduleId, name);
 	}
 
 	private void WriteGlobal(int moduleId, string name, object value)
 	{
-		throw new NotSupportedException($"全局变量读写通道尚未接通：{name}（模块 {moduleId}）");
+		throw new NotSupportedException(
+			$"脚本写变量尚未接通：{name}（模块 {moduleId}）；原厂 SetGlobalSimpleVar 的按类型写入语义未取证。");
 	}
 
 	private IReadOnlyDictionary<string, object> ReadGlobalFields(int moduleId, string name)
 	{
-		throw new NotSupportedException($"全局变量读写通道尚未接通：{name}（模块 {moduleId}）");
+		throw new NotSupportedException(
+			$"脚本读取组合类型变量尚未接通：{name}（模块 {moduleId}）；原厂按类型走 GetGlobalPointSet/ImageData/RoiBox 等子值接口。");
 	}
 
 	private void WriteGlobalFields(int moduleId, string name, IReadOnlyDictionary<string, object> fields)
 	{
-		throw new NotSupportedException($"全局变量读写通道尚未接通：{name}（模块 {moduleId}）");
+		throw new NotSupportedException(
+			$"脚本写组合类型变量尚未接通：{name}（模块 {moduleId}）；原厂按类型走 SetGlobalPointSet/ImageData/RoiBox 等子值接口。");
 	}
 
 	/// <summary>脚本资产目录（与模块程序集同目录，包含 ioHelper.py / libShTool.py / 组合数据类型字段定义.py）。</summary>

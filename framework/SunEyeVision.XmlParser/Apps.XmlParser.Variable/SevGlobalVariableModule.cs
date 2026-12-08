@@ -77,8 +77,11 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 	/// <summary>重置分组清单（VariableManager.cs:1669）。</summary>
 	public const string InitGroupInfoParam = "InitGroupInfo";
 
-	/// <summary>变量表（<c>IMVS_VARIABLE[]</c> 连续字节，VariableManager.cs:1030）。</summary>
-	public const string GlobalValueListParam = "GlobalValueList";
+	/// <summary>
+	/// 变量表（<c>IMVS_VARIABLE[]</c> 连续字节，VariableManager.cs:1030）；
+	/// 参数名以 <see cref="SevScriptVariableChannel.ValueListParam"/> 为唯一来源（脚本侧按同一键读取类型）。
+	/// </summary>
+	public const string GlobalValueListParam = SevScriptVariableChannel.ValueListParam;
 
 	/// <summary>导出变量表到 .gvar（VariableManager.cs:1572）。</summary>
 	public const string ExportParam = "GlobalValueExport";
@@ -333,7 +336,7 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 				throw new InvalidDataException($"全局变量模块参数 {VarCountParam} 为负数：{count}");
 			}
 			byte[] list = ReadBinaryParam(GlobalValueListParam);
-			int size = Marshal.SizeOf(typeof(VariableManager.IMVS_VARIABLE));
+			int size = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_VARIABLE));
 			if (count == 0)
 			{
 				if (list != null && list.Length != 0)
@@ -348,10 +351,10 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 					throw new InvalidDataException(
 						$"全局变量模块参数 {GlobalValueListParam} 与条数不符：条数={count}，表={(list == null ? 0 : list.Length)} 字节（单条 {size} 字节）。");
 				}
-				List<VariableManager.IMVS_VARIABLE> variables = ExternalCallHelper.BytesToStructs<VariableManager.IMVS_VARIABLE>(list);
+				List<ImvsSdkDefine.IMVS_VARIABLE> variables = ExternalCallHelper.BytesToStructs<ImvsSdkDefine.IMVS_VARIABLE>(list);
 				for (int i = 0; i < variables.Count; i++)
 				{
-					VariableManager.IMVS_VARIABLE variable = variables[i];
+					ImvsSdkDefine.IMVS_VARIABLE variable = variables[i];
 					VariableEntry entry = new VariableEntry
 					{
 						Index = i,
@@ -445,7 +448,7 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 
 	private byte[] BuildVariableListBytes()
 	{
-		int size = Marshal.SizeOf(typeof(VariableManager.IMVS_VARIABLE));
+		int size = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_VARIABLE));
 		if (entries.Count == 0)
 		{
 			return Array.Empty<byte>();
@@ -454,7 +457,7 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 		for (int i = 0; i < entries.Count; i++)
 		{
 			VariableEntry entry = entries[i];
-			VariableManager.IMVS_VARIABLE variable = new VariableManager.IMVS_VARIABLE
+			ImvsSdkDefine.IMVS_VARIABLE variable = new ImvsSdkDefine.IMVS_VARIABLE
 			{
 				nIndex = i,
 				chszGuid = StringUtil.UTF8GetFixLenBytes(string.IsNullOrEmpty(entry.Guid) ? Guid.NewGuid().ToString("D") : entry.Guid, 36),
@@ -467,7 +470,7 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 				nLinkCount = 0,
 				pLinkModuleList = IntPtr.Zero,
 				bCombination = entry.Combination,
-				stVarValue = new VariableManager.IMVS_VARIABLE_VALUE
+				stVarValue = new ImvsSdkDefine.IMVS_VARIABLE_VALUE
 				{
 					nReserved = new int[4]
 				},
@@ -594,12 +597,12 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 	/// <summary>新增变量（载荷为单个 <c>IMVS_VARIABLE</c>，VariableManager.AddVar:949-975）。</summary>
 	private void HandleAddVar(byte[] payload)
 	{
-		int size = Marshal.SizeOf(typeof(VariableManager.IMVS_VARIABLE));
+		int size = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_VARIABLE));
 		if (payload == null || payload.Length != size)
 		{
 			throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
 		}
-		VariableManager.IMVS_VARIABLE variable = ExternalCallHelper.BytesToStruct<VariableManager.IMVS_VARIABLE>(payload, 0, size);
+		ImvsSdkDefine.IMVS_VARIABLE variable = ExternalCallHelper.BytesToStruct<ImvsSdkDefine.IMVS_VARIABLE>(payload, 0, size);
 		string name = StringUtil.UTF8GetString(variable.chszValueName);
 		string type = StringUtil.UTF8GetString(variable.chszValueType);
 		if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(type))

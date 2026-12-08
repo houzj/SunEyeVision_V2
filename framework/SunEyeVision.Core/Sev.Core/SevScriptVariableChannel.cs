@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 using SunEyeVision.Controls.Interface;
 using SunEyeVision.PlatformSDKCS;
@@ -27,6 +29,12 @@ public static class SevScriptVariableChannel
 
 	/// <summary>通道不可用时的错误码（原厂 <c>VarAlgorithm</c> 空名/空值同样返回该值，:5684）。</summary>
 	public const int NotAvailable = -536870911;
+
+	/// <summary>
+	/// 变量表派生参数名（变量模块输出的 <c>IMVS_VARIABLE[]</c> 连续字节；
+	/// <c>SevGlobalVariableModule.cs:81</c> 定义同名常量并引用本字段，保持单一来源）。
+	/// </summary>
+	public const string ValueListParam = "GlobalValueList";
 
 	private const string ScriptValuePrefix = "GlobalScipt-";
 
@@ -81,6 +89,55 @@ public static class SevScriptVariableChannel
 			return exception.errorCode != 0 ? exception.errorCode : NotAvailable;
 		}
 		return 0;
+	}
+
+	/// <summary>
+	/// 读变量声明类型串（int / float / string / byte 及数组形式），供脚本按类型构造返回值
+	/// （原厂 <c>libShTool.pyd</c> 的 <c>GetGlobalSimpleVar</c> 按变量对象类型号分派，
+	/// <c>FUN_1800095d0</c>；本侧按变量表 <c>chszValueType</c> 分派，语义一致）。
+	/// 变量或变量表不存在返回 false；表长度不是单条大小的整数倍直接报错（不猜偏移）。
+	/// </summary>
+	public static bool TryReadTypeName(uint varModuleId, string name, out string typeName)
+	{
+		typeName = null;
+		if (varModuleId == 0u || string.IsNullOrEmpty(name))
+		{
+			return false;
+		}
+		SevModule module = FindModule(varModuleId);
+		if (module == null
+			|| !module.ParamBinary.TryGetValue(ValueListParam, out byte[] bytes)
+			|| bytes == null
+			|| bytes.Length == 0)
+		{
+			return false;
+		}
+		int size = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_VARIABLE));
+		if (bytes.Length % size != 0)
+		{
+			throw new InvalidDataException(
+				$"变量表长度 {bytes.Length} 不是单条大小 {size} 的整数倍（模块 {varModuleId}）");
+		}
+		IntPtr buffer = Marshal.AllocHGlobal(size);
+		try
+		{
+			for (int offset = 0; offset < bytes.Length; offset += size)
+			{
+				Marshal.Copy(bytes, offset, buffer, size);
+				ImvsSdkDefine.IMVS_VARIABLE variable =
+					Marshal.PtrToStructure<ImvsSdkDefine.IMVS_VARIABLE>(buffer);
+				if (string.Equals(StringUtil.UTF8GetString(variable.chszValueName), name, StringComparison.Ordinal))
+				{
+					typeName = StringUtil.UTF8GetString(variable.chszValueType);
+					return !string.IsNullOrEmpty(typeName);
+				}
+			}
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(buffer);
+		}
+		return false;
 	}
 
 	/// <summary>

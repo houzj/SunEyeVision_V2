@@ -1910,6 +1910,71 @@ public class ImvsSdkDefine
 		public IMVS_SUBSCRIBE_MODULE_PARAM_INFO stModuleParam;
 	}
 
+	/// <summary>
+	/// 变量值（原厂 <c>ImvsSdkDefine.IMVS_VARIABLE_VALUE</c>：值个数 + 四类值指针）。
+	/// 由变量模块的 <c>GlobalValueList</c> 派生参数按 <c>IMVS_VARIABLE[]</c> 连续字节返回。
+	/// </summary>
+	public struct IMVS_VARIABLE_VALUE
+	{
+		public uint nValueNum;
+
+		public IntPtr pIntValue;
+
+		public IntPtr pFloatValue;
+
+		public IntPtr pByteValue;
+
+		public IntPtr pIoValue;
+
+		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 4)]
+		public int[] nReserved;
+	}
+
+	/// <summary>
+	/// 变量表条目（原厂变量模块 <c>map&lt;name, IMVS_VARIABLE&gt;</c> 的对外投影）。
+	/// 单条 1176 字节（<c>Marshal.SizeOf</c> 实测）：<c>chszValueType</c> 为声明类型串
+	/// （int/float/string/byte 及其数组形式），<c>chszValue</c> 为文本值。
+	/// 证据：<c>VariableManager.cs</c> 原嵌套定义（<c>VariableManager.IMVS_VARIABLE</c>）与
+	/// <c>SevGlobalVariableModule.cs:448-480</c> 的 <c>GlobalValueList</c> 构建。
+	/// </summary>
+	public struct IMVS_VARIABLE
+	{
+		public int nIndex;
+
+		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 36)]
+		public byte[] chszGuid;
+
+		[MarshalAs(UnmanagedType.I1)]
+		public bool bCommEnable;
+
+		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 256)]
+		public byte[] chszValueName;
+
+		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 16)]
+		public byte[] chszValueType;
+
+		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 256)]
+		public byte[] chszValue;
+
+		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 256)]
+		public byte[] chszRemark;
+
+		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 256)]
+		public byte[] chsGroupInfo;
+
+		public int nLinkCount;
+
+		public IntPtr pLinkModuleList;
+
+		[MarshalAs(UnmanagedType.I1)]
+		public bool bCombination;
+
+		public IMVS_VARIABLE_VALUE stVarValue;
+
+		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 4)]
+		public int[] nReserved;
+	}
+
 	public enum IMVS_ENUM_SUBSCRIBE_VAR_TYPE
 	{
 		SUBSCRIBE_VAR_INVAlID,

@@ -186,6 +186,14 @@ SevModuleSet.AddOrGetLocalVariableModule → CreateModuleToolReCore → GlobalVa
 
 正确修法（待补证据）：把 `IMVS_AddContainerRelateModule` 改为**服务端执行**（新增/复用远端命令并返回服务端分配的 ID），或让「本地关联模块」的 UI 参数写本地表、不进远端。两条都需要原厂证据（该接口在模式 2 的落点与 LocalVariableModule 的生命周期），未取证前不实施。已回退未证实的 `TryCreateModule` 改动。
 
+### #36 第二次尝试（未通过，已回退）
+
+按仓内已验模式把 seam 改为「模式 2 走 1020 `IMVS_AddOneModule` 由服务端在容器下建模块、单进程走 `TryCreateModule`」并回填服务端 ID。复测仍立即退出（同样无诊断文件、无异常日志），说明**实际触发点尚未抓到**：
+- 诊断加在 `SetUIParamValue` 的 `num != 0` 分支与 `SevPlatformHost.SetUIParamValue` 的远端调用处，两处都没落文件；
+- 可能触发点更早（例如 `AddOrGetLocalVariableModule` 的复用分支返回了错误类型的对象，或 `CreateModuleToolRe` 内其它初始化），需用调试器/Procdump 在崩溃瞬间取真实调用栈。
+
+已回退该改动，保留 `GatewayLogFileAppender` 日志修复。下一步：用 VS 附加或 Procdump 抓客户端未处理异常，再按栈定位。
+
 ## 2026-12-08 通信整链收发（#32，提交见下）
 
 设备建出后点「发送」被「请连接通信设备！」挡住，定位到三处托管侧缺口并逐项补齐：

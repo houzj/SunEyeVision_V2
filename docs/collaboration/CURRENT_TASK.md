@@ -176,14 +176,14 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 | T101 | `ReadDatasModule` | Communication | #150 | 有 | 同上 | 同上 |
 | T102 | `SendDatasModule` | Communication | #151 | 有 | 同上 | 同上 |
 
-### 已交付记录（62 包，不计入 99）
+### 已交付记录（63 包，不计入 98）
 
 只做构建 + 算法自测，**均未启动产品**（实机验收见下块）。提交号取自 `git log`，未逐包核对的不列。
 
 | 分类 | 包（提交） |
 |---|---|
 | Calculation 1 | `IMVSRotateCalculateModu`（`05f50a3a5`） |
-| Collection 2 | `ImageSourceModule`（工程名 `ImageSource`）、`ImageBufferModule`（`ImageBufferModuleCs.dll`，2026-12-08，`imagebuffer.*` 15 项） |
+| Collection 3 | `ImageSourceModule`（工程名 `ImageSource`）、`ImageBufferModule`（`ImageBufferModuleCs.dll`，2026-12-08，`imagebuffer.*` 15 项）、`SaveImage`（`SaveImageCs.dll`，2026-12-08，`saveimage.*` 57 项；FTP/BigFile 未迁，真机验证待合并后统一做） |
 | ColorProcessing 4 | `IMVSColorExtractModu`（`d2803d3ec`）、`IMVSColorImageGenerationModu`、`IMVSColorMeasureModu`（`5a5034dcb`）、`IMVSColorTransformModu`（`2c9772bd3`） |
 | DefectDetection 7 | `IMVSCircleEdgeInspModu`、`IMVSCircleEdgePairInspModu`、`IMVSLineEdgeInspModu`、`IMVSLineEdgePairInspModu`（`2d821c310`）、`IMVSEdgePosTrendAnalyModu`（`e884ef5a7`）、`IMVSEdgePairPosTrendAnalyModu`（`087cb14b2`）、`IMVSSurfaceDefectFilterModu` |
 | Global 4 | `CommManagerModule`、`GlobalCameraModule`、`GlobalVariableModule`、`ProcedureModule` |
@@ -503,7 +503,7 @@ Int/Float 写入）均已达成；仅 `WriteBySendEvent` 因无托管调用者�
 
 ## 二、工具线分派（现行口径见顶部「工具任务总表」）
 
-- 原厂工具箱可交付 **161** 包（带 `ToolItemInfo.xml`），本方已交付 **62** 包，剩余 **99** 包（2026-12-08 逐包实测）。
+- 原厂工具箱可交付 **161** 包（带 `ToolItemInfo.xml`），本方已交付 **63** 包，剩余 **98** 包（2026-12-08 逐包实测；`SaveImage` 计入已交付后剩余由 99 改为 98）。
 - 分线现状：A 线在办 24（`T12`–`T35`，测量/定位 5 + 逻辑整类 19）；本线待开工 7（`T01`–`T11` 去掉已交付的 `T09`/`T01`/`T02`/`T11`），
   其中 `T03`–`T08` 六张等相机线，**当前本线可做 1 张：`T10`（光源）**；
   未派工 39（Calculation 8 + Calibration 10 + Location 17 + Recognition 4）；零端口系统包待定 7（`T54`–`T60`）；

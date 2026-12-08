@@ -6,7 +6,7 @@
 	-->
 	<ParamItem>
 		<Name>DisplayName</Name>
-		<DefaultValue>OPC UA</DefaultValue>
+		<DefaultValue>OPC Client</DefaultValue>
 		<Description>显示名称</Description>
 	</ParamItem>
 	<ParamItem>

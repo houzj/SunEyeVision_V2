@@ -10883,7 +10883,7 @@
   <sys:String x:Key="RunParam_SoftElementNum">缓冲单元数</sys:String>
   <sys:String x:Key="RunParam_PollEnable">轮询使能</sys:String>
   <sys:String x:Key="RunParam_Upload">数据上传</sys:String>
-  <sys:String x:Key="OpcUaModule">OPC UA通信</sys:String>
+  <sys:String x:Key="OpcUaModule">OPC Client</sys:String>
   <sys:String x:Key="RunParam_SecurityNone">无</sys:String>
   <sys:String x:Key="RunParam_SecuritySign">签名</sys:String>
   <sys:String x:Key="RunParam_SecuritySignAndEncrypt">签名并加密</sys:String>

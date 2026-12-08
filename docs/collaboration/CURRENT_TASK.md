@@ -1436,3 +1436,27 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 标定格式与组容器语义。
 下一档进入第 4 档 `#91 IMVSColorRecognitionModu`（图像 + ROI/掩膜），当前阻塞在颜色样本库模型链，
 已单独登记。
+
+## 工具线 A 派工（2026-12-08）
+
+用户要求把一部分工具卡分给工具线 A。已出派工单
+[`handoff/2026/12/handoff-工具线A-第4档测量定位五包-20261208-100020.md`](handoff/2026/12/handoff-工具线A-第4档测量定位五包-20261208-100020.md)，
+基线 `feature/parallel-dev @ a65e1a518`。
+
+派工范围：第 4 档 `#92`–`#96` 五包（Measurement / Location / Calculation，属 A 线职责）。
+派工前已核对四项门槛，**均无共享层依赖**：
+
+| 门槛 | 结论 |
+|---|---|
+| 专属控件 dll | 五包原件目录均无 `*Control.dll`、无 `Librarys.Config` |
+| 参数页控件类型 | `ROISelecter`/`RadioSelecter3`/`AddButton_LinePair`/`LinePair`/`MultiTrigger`/`Condition`/`ImageViewConfig` 均已在 `framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/`；`ROISelection`/`BrigdgeSetter`/`ObjectLine` 是成员字段不是缺失类 |
+| 控件模板键 | `paramusercontroldatatemplate.xaml` 已含 `ROISelecter`/`RadioSelecter3`/`AddButton_LinePair` |
+| 路径注册表 | `ModulePathGenerate.txt` 第 4/113/118/164/166 行已含对应模块 |
+
+建议顺序：`#96 IMVSLineAlignModu`（无图像纯几何，3 参数）→ `#94 IMVSCaliperEdgeModu` →
+`#95 IMVSEdgeWidthFindModu` → `#92 IMVSIntensityMeasureModu` → `#93 IMVSEllipseFindModu`（椭圆拟合最重）。
+
+不派工：`#91`（模型链阻塞）、`#86`/`#90`（`#162`）、`#89`（组容器）、`#98`（缺
+`IMVSImgStitchCalibModuControl.dll`，属共享控件缺口）、`#97`（图像处理，本工作区）。
+
+本条只派工，未改任何代码；A 线回报后由本线统一合并与集成回归。

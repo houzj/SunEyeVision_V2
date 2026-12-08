@@ -420,5 +420,16 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>本轮结论</b>：脚本侧契约已完整取证（键格式、Base64 编码、空值返回 -1）。但本侧通信发送链路未就绪，且 11000 对 <code>WriteString-{dev}</code>（无地址）的消费未确认；此时把 <code>SendData</code> 改成"写参数并返回 0"会给出<strong>虚假成功</strong>（数据实际不发出），违反不伪造结果的要求，因此<b>本轮不实施</b>，保留 <code>NotSupportedException</code> 并写明依赖。</p>
 <p><b>后续方向（T87）</b>：先完成通信网关发送能力（<code>GlobalCommunicateTran.SendData</code> 与 11000 键消费），再在工具层按上表键格式下发；设备级用无 <code>#</code> 键、地址级用 <code>#{addr}</code>，字节一律 Base64，空值返回 -1。</p>
-<p><b>本轮验证</b>：仅取证与检索，未改代码，无构建与用例变化。</p></body>
+<p><b>本轮验证</b>：仅取证与检索，未改代码，无构建与用例变化。</p><h2>30 C# 脚本 ShowImage / DrawShape 取证（2026-12-09，未实施）</h2>
+<p>问题：脚本 API 未提供 <code>ShowImage</code> / <code>DrawShape</code>（用户脚本引用即编译失败）。本轮取证原厂实现，确认二者都经 <code>RenderManager</code>，不是写模块参数。</p>
+<table>
+<tr><th>项</th><th>证据（<code>Script.Methods.decompiled.cs</code>）</th><th>结论</th></tr>
+<tr><td>显示入口</td><td><code>:1492-1508</code> <code>ShowImage(ImageData)</code>：先 <code>RenderManager.Instance.CheckVersion()</code>，不匹配返回 false；<code>imageData != null</code> 时按 <code>PixelFormat</code> 取 <code>"Gray8"</code> / <code>"Rgb24"</code>，调 <code>RenderManager.Instance.ShowImage(width, height, Buffer, format)</code>；null 时调 <code>ShowImage(0, 0, null, "Gray8")</code> 清屏</td><td>依赖渲染管理器</td></tr>
+<tr><td>绘制入口</td><td><code>:1510-1532</code> <code>DrawShape(object shapeData, ShapeConfig shapeConfig = null)</code>：同样先 <code>CheckVersion</code>；按 <code>shapeData</code> 运行时类型分派（<code>RoiboxData</code>/<code>RoiboxData[]</code>、<code>AnnulusData</code>…），单值包成单元素数组</td><td>按数据类分派</td></tr>
+<tr><td>默认样式</td><td><code>:1527-1531</code> 等：<code>shapeConfig == null</code> 时走无样式重载；<code>Color == None</code> 时按类型补默认色（Roibox=Blue、填充 OrangeRed，线=LightGreen 等；<code>:1621-1622</code> Fixture 初始 LightGreen / 运行 Red）</td><td>默认色随形状类型变化</td></tr>
+<tr><td>样式字段</td><td><code>ShapeConfig</code>：<code>Color / FillColor / Thickness / Opacity / IsThroughLine / PositionX / PositionY / FontSize</code> 等（反射清单）</td><td>与 PcUi 渲染参数对应</td></tr>
+</table>
+<p><b>本侧现状</b>：全树检索无 <code>RenderManager</code> 类；工具插件按架构边界不得依赖 UI 宿主，且脚本模块在服务端进程执行、结果显示在客户端进程。直接实现需要一个跨进程的显示/绘制通道，属框架接口设计，不能由工具层自建。</p>
+<p><b>本轮结论</b>：不实施。脚本 API 暂不提供 <code>ShowImage</code> / <code>DrawShape</code>（缺失即编译失败，不会产生错误结果），保留 T88。<b>后续方向</b>：先定「工具 → 结果显示」的渲染通道（服务端发图像/图形数据、客户端渲染），再在脚本 API 按上表语义转调；<code>CheckVersion</code> 失败与空数据都要显式返回 false，不能静默成功。</p>
+<p><b>本轮验证</b>：仅取证与全树检索，未改代码。</p></body>
 </html>

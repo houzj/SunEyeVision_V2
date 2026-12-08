@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 
 namespace SunEyeVision.Tool.SaveImage;
@@ -140,5 +141,19 @@ public static class SaveImageNaming
 		return trimmed
 			+ "\\" + now.ToString("yyyyMM", CultureInfo.InvariantCulture)
 			+ "\\" + now.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+	}
+
+	/// <summary>可叠加到渲染图的显示元素类型（原厂 SaveImageHelper.cs:20 的 DisplayElements 常量）。</summary>
+	private static readonly HashSet<string> OverlayTypes = new HashSet<string>(
+		"circle;point;line;rect;text;outlinepoint;micropoint;coordinate;group;polygon;annularsector;path;LineAngle;ellipse".Split(';'),
+		StringComparer.Ordinal);
+
+	/// <summary>
+	/// 渲染图叠加的目标判定（原厂 SaveImageHelper.CheckObject :20-:38）：
+	/// 类型在 14 类白名单内且该对象当前可见。
+	/// </summary>
+	public static bool IsOverlayTarget(string type, bool isDisplay)
+	{
+		return isDisplay && !string.IsNullOrEmpty(type) && OverlayTypes.Contains(type);
 	}
 }

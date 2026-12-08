@@ -53,7 +53,7 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 | T08 | `ImageAcquisitionModule` | Collection | #143 | 有 | **等相机线**（采集设备枚举）；注册表第 21 行（形态 `IMAGE`） | 采集设备枚举取证 |
 | T09 | `ImageBufferModule` | Collection | #144 | 无 | 已交付 2026-12-08；注册表第 22 行；语义取证 `Process` 0x18000de30（`BufferCount` 0..15 缺省 15、`RefreshFlag` 缺省 1、环状缓冲） | 已交付；待人工验收：参数页 `CacheEnable`/`BufferCount` 动态源绑定、15 路输出实机显示 |
 | T10 | `LightModule` | Collection | #145 | 有 | 注册表第 24 行；光源控制器协议无证据 | 协议取证 + 控件迁移 |
-| T11 | `SaveImage` | Collection | #146 | 有 | 注册表第 25 行；原件带 `Normal.otf`/`Regular.otf` 字体资源 | **已交付本地保存链与参数页控件**（条件存图/目录/命名/后缀序号/扩展名/输出回写 + 声明包 8/8 逐字节一致 + 订阅类 7 个）；渲染叠加、FTP、配额清理、时间命名档未迁，见「输出图像工具迁移」节 |
+| T11 | `SaveImage` | Collection | #146 | 有 | 注册表第 25 行；原件带 `Normal.otf`/`Regular.otf` 字体资源 | **已交付本地保存链、参数页控件与渲染图叠加**（条件存图/目录/命名/后缀序号/扩展名/输出回写 + 声明包 8/8 逐字节一致 + 订阅类 7 个 + `[Display]` 取图形自绘）；FTP、配额清理、时间命名档、调试信息与文字叠加未迁，见「输出图像工具迁移」节 |
 
 ### B 区：A 线在办（`T12`–`T35`）
 
@@ -1747,9 +1747,9 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 
 ## 输出图像工具迁移（2026-12-08，本工作区 `feature/parallel-dev`，总表 `T11`）
 
-`Collection/SaveImage` 已交付**本地保存链 + 参数页订阅控件**：执行体 `SaveImageCs.dll`（`tools/SunEyeVision.Tool.SaveImage/`）、
+`Collection/SaveImage` 已交付**本地保存链 + 参数页订阅控件 + 渲染图叠加**：执行体 `SaveImageCs.dll`（`tools/SunEyeVision.Tool.SaveImage/`）、
 参数页 7 个类型（`framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/`）、声明包。
-**渲染图叠加、FTP、配额清理、BigFile、时间命名档未迁移**，按纪律报错或如实空实现，不静默降级。
+**FTP、配额清理、BigFile、时间命名档、调试信息与文字叠加未迁移**，按纪律报错或如实空实现，不静默降级。
 声明包位于 `modules/Collection/SaveImage/`（8 份，逐份 SHA256 与原厂一致），部署目录 `artifacts/Release/SunEyeVision/Module(sp)/x64/Collection/SaveImage/` 9 文件齐备。
 
 原厂证据：托管壳 `SaveImageCs.dll`（SHA256 `9466DB7E…`，导出/类型见下）、参数页 `SaveImageControl.dll`（`8A2B1611…`）、
@@ -1775,7 +1775,8 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 | 参数页控件 | 复用已有 `OpenFolderDialogEx`/`StringImgName_Selecter`/`PasswordString`/`IPString`/`Boolean_SaveImage`/`ColorConfigEx`/`Float`/`Enumeration`/`ButtonSelecter`/`GroupLinkItem`/`AddList`/`SubData`/`ButtonSelecter_Edit_DisplayObject`；**已迁 7 个**：`AddList_SaveImage`、`ButtonSelecter_DisplayObject`、`ButtonSelecter_SaveImageDisplayObject`、`FrontDisplayItem`、`GetFrontDisplayModuleOperation`、`GetModuleDisplayList_FrontDisplayOperation`、`SetFrontDisplayOperation`（另加共享逻辑 `SaveImageDisplayHelper`，等价原厂 `SaveImageCs.SaveImageHelper`） | `artifacts/decomp/saveimage/control/Apps.XmlParser.ParamTab/*.cs`、`artifacts/decomp/saveimage/cs/SaveImageCs/SaveImageHelper.cs` |
 | 参数页迁入方式 | 原厂参数页控件直接引用工具壳 `SaveImageCs.dll`；本方框架层不得引用工具工程，故把 `SaveImageHelper` 的模块参数与订阅逻辑按职责落到参数页侧 `SaveImageDisplayHelper`（内部类），控件逐项照搬原厂行为；`OperationName` 反射口径为 `SunEyeVision.XmlParser.ParamTab.<名字>` 且构造签名 `(string)`，7 个类型均落在该命名空间 | `OperationManager.cs:13-20`、`Setter.cs:92-95`；`ilspycmd -l c` 已核 7 类型进入 `SunEyeVision.XmlParser.dll` |
 | 条件存图（G1 已解） | `ImageSaveTrigger=False` → 不按条件过滤，目录取基础路径、名称不加段；`=True` 时按 `ImageSaveCondition`：ALL(0) 保存、OK(1) 仅 `InImageSaveTriggerName≠0` 保存、NG(2) 仅 `=0` 保存、NONE(3) 不保存。保存时目录切 OK/NG 子路径（`OriginImgPath=R/NG` 取 `0x1803bc960`、`=OK` 取 `0x1803bc940`；`RenderImgPath` 取 `0x1803bc8c0`/`0x1803bc8a0`），名称插入段 `_OK`/`_NG`（3 字节常量 `0x18035866c`/`0x180358670`）；名称 = `InOriginImageName`/`InRenderImageName` + 段 + 后缀 + 扩展名，扩展名由 `ImageType` 定（0→`.bmp`=`0x18035867c`、1→`.jpg`=`0x180358674`、2→`.png`=`0x180358684`）；最终开关 = 条件通过 ∧ `SaveImageEnable` ∧ (`OriginImgEnable`/`RenderImgEnable`) | `180039da0_FUN_180039da0.c:113-209`、`1800393d0_FUN_1800393d0.c:93-97`（`0x430`=InImageSaveTriggerName） |
-| 执行体（本批交付） | `tools/SunEyeVision.Tool.SaveImage/`：`SaveImageModule.cs`（`SevModule` 派生，构造单参，`base(param, "SaveImage")`）+ `SaveImageNaming.cs`（纯静态命名规则，供自测）；写盘调 `ImageSaveOpenCvHelper.SaveRawImageSyn`，未自造编码器；`AssemblyName=SaveImageCs`，`PackageDir=…\Module(sp)\x64\Collection\SaveImage\` | 本批实现 |
+| 执行体（本批交付） | `tools/SunEyeVision.Tool.SaveImage/`：`SaveImageModule.cs`（`SevModule` 派生，构造单参，`base(param, "SaveImage")`）+ `SaveImageNaming.cs`（纯静态命名规则与叠加白名单，供自测）+ `SaveImageRenderOverlay.cs`（`[Display]` 取图形）；写盘调 `ImageSaveOpenCvHelper.SaveRawImageSyn`/`SaveRoiImageSyn`，未自造编码器与绘制；`AssemblyName=SaveImageCs`，`PackageDir=…\Module(sp)\x64\Collection\SaveImage\` | 本批实现 |
+| 渲染叠加取数通道 | 新增 `SunEyeVision.AppInterface.IDisplayObjectList`（`IList<object> GetDisplayList()`），由 `ParamRoot` 实现（已带 `[SevExternPath("[Display]")]`）；工具侧 `SevSolution.Instance[<模块全名>.[Display]"]` → `IDisplayObjectList` → 每项 `IDisplayObject.TypeA`/`IsDisplayA` + `IGetResultValue.GetValue(uint.MaxValue)` → `List<object>`；三个接口均在 `AppInterface`，工具 Runtime 不引用 `XmlParser` | `framework/SunEyeVision.AppInterface/Apps.Interface/IDisplayObjectList.cs`、`ParamRoot.cs:21`、`ObjectBase.cs:533`、`SevModule.cs:1619-1656` |
 | 模板复用 | `SaveImageControl` 自带 `datatemplate/paramusercontroldatatemplate.xaml` 为**空字典**；`AddList_SaveImage.DisplayType="AddList"`、`ButtonSelecter_DisplayObject.DisplayType="ButtonSelecter_sub"`，两键本方模板字典已存在 → **无需新增模板键** | 反编译 xaml 全文；`controls/SunEyeVision.XmlUi/styles/paramusercontroldatatemplate.xaml:255`、`:2993` |
 
 未实现（缺证据或未迁，按纪律不猜）：
@@ -1785,10 +1786,14 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 - **G4 配额与缓存清理**：`ImageMemoryDay`/`DiskFreespace`/`DiskUnit`/`OriginImgCache`/`RenderImgCache`/`SynchronousStorage`/`StorageInterval`/`DebugInfoSave`/`CodingFormat`/`OutputEnable`/`FTP*`/`ConnectEnable` 在 `SaveImage.dll` 内**仅被参数注册函数引用**（`180001d30`/`180002060`/`180001af0`/`180001b20`/`180001eb0`/`180002150`/`1800021b0`），`Process`/`Prepare`/`SetProcessOutput` 链未读取；FTP 由共享库 `SIL_IO_SetFtpInfo` 承接，本方无对应运行时，**故不实现其运行期分支**；
 - **G5 FTP 上传链**：同上，`SIL_IO_SetFtpInfo` 之外的上传与失败语义未取证；
 - **G6 订阅列表项模板**：原厂与本方 xaml 均无 `FrontDisplayItem` 的 `DataTemplate`，勾选行渲染来源未取证；
-- **参数页 7 个订阅类**：已迁（见上表），参数页第三分组可正常展开并与订阅参数联动；**渲染叠加仍未实现**，所以勾选结果只写入订阅参数与动态输入，不会改变保存出的图像内容；
-- **渲染图叠加**：`RenderImgEnable=True`（默认）时保存的是输入原图，未叠加显示元素。**不是漏迁，而是原厂把绘制交给平台**：`RenderImage`@0x18003c2d0 按 12 类图形分派后把图形送 SIL（日志串 `render from cv to sil`、`output from sil to shared`），像素由 SIL 渲染并回传共享内存，`SaveImage.dll` 内无绘制代码。本方自绘需补两块：①按 `DisplayInfo{i}` 重建运行期订阅容器（`AddDisplayInfo` 每次覆盖写单个 `Params["DisplayInfo"]`，原厂 `Init`/`Process` 维护 `this+0x710` 容器）；②把容器里的图形解析成 `IShape`（`IPoint`/`ILine`/… 均实现 `IShape`，可直接喂 `ImageSaveOpenCvHelper.SaveRoiImageSyn` 的 `shapesSource`）。两块均有本方等价能力，但需独立一批实现与验证，不在本批冒进。
+- **参数页 7 个订阅类**：已迁（见上表），参数页第三分组可正常展开并与订阅参数联动；
+- **渲染图叠加（已实现）**：原厂把绘制交给平台（`RenderImage`@0x18003c2d0 按 12 类分派后送 SIL，日志串 `render from cv to sil`、`output from sil to shared`，`SaveImage.dll` 内无绘制代码），本方无 SIL 渲染通道，改为**从订阅模块的 `[Display]` 参数根取当次图形自绘**：
+  - 订阅来自 `InfoConfig`（空格分隔模块 ID，参数页 `AddList_SaveImage` 写入）；
+  - 取数三层全为接口，工具 Runtime 不引用参数页框架：`IDisplayObjectList`（新增，`ParamRoot` 实现，枚举 `<模块>Display.xml` 产出的对象）、`IDisplayObject`（`TypeA`/`IsDisplayA`）、`IGetResultValue.GetValue(uint.MaxValue)`（取最新一次执行结果，图形集合为 `List<object>`，元素即 `SunEyeVision.Data.ShapeDefine` 的 `IShape`）；
+  - 目标判定 `SaveImageNaming.IsOverlayTarget`：14 类白名单 ∧ 当前可见，等价原厂 `SaveImageHelper.CheckObject`；
+  - 落盘：有图形走 `ImageSaveOpenCvHelper.SaveRoiImageSyn`（内部 `DrawShape` 覆盖 14 类），无图形走 `SaveRawImageSyn`（与无订阅时的行为一致）；
 
-下一步（按依赖顺序）：实现渲染图叠加（消费已写入的 `DisplayInfo`/`SetSaveStatus`，把显示元素画到保存图上）→ 补 G2 时间格式（共享库 `SIL_UTIL_GetUniqueTimestamp` 的格式模板注册点）→ `ModulePathGenerate.txt` 只核对。
+下一步（按依赖顺序）：补 G2 时间格式（共享库 `SIL_UTIL_GetUniqueTimestamp` 的格式模板注册点）→ 补对象级勾选在方案重开后的恢复（原厂靠平台写 `UpdateConfig="Map;ID:对象名,…"`，本方平台无该写入点，当前勾选状态只在本次会话内生效）→ `ModulePathGenerate.txt` 只核对。
 
 本批验证：
 
@@ -1796,7 +1801,7 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 - `tools/SunEyeVision.Tool.SaveImage` 构建 0 错误 0 警告（唯一 `SYSLIB0037` 来自 `SunEyeVision.GlobalScript` 存量）；
 - `framework/SunEyeVision.XmlParser` 构建 0 错误 0 警告，`ilspycmd -l c` 确认 7 个新类型与 `SaveImageDisplayHelper` 进入程序集；
 - 宿主 `dotnet build host/SunEyeVision/SunEyeVision.csproj -c Release` 成功，部署目录 9 文件（8 声明 + `SaveImageCs.dll`），部署的 `SunEyeVision.XmlParser.dll` 含新类型；
-- `artifacts/calipertest` 新增 `TestSaveImage()` 24 项，`saveimage.*` 全 PASS，全量 `ALL PASS`（既有用例无回归）；
+- `artifacts/calipertest` 新增 `TestSaveImage()` 31 项，`saveimage.*` 全 PASS，全量 `ALL PASS`（既有用例无回归）；
 - 未启动产品，未做真机落盘与界面验收（参数页展开效果需实机确认）。
 
 ## 工具线 A 派工（2026-12-08）

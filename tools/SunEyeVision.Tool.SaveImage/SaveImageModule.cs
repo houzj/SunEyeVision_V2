@@ -72,12 +72,14 @@ public class SaveImageModule : SevModule
 					extension,
 					now,
 					"OriginImageSavePath",
-					"OriginImageName");
+					"OriginImageName",
+					null);
 			}
 
 			if (saveRender)
 			{
 				string suffix = NextSuffix("RenderImgSuffix", "RenderImgSuffixFormat", slot, isOrigin: false);
+				List<object> shapes = SaveImageRenderOverlay.Collect(Root, ReadOptionalParam("InfoConfig"));
 				SaveToDirectory(
 					ReadParam(SaveImageNaming.SelectPathKey(slot, "RenderImgPath", "RenderOKPath", "RenderNGPath")),
 					SaveImageNaming.BuildFileName(renderNameBase, slot, suffix, extension),
@@ -86,7 +88,8 @@ public class SaveImageModule : SevModule
 					extension,
 					now,
 					"RenderImageSavePath",
-					"RenderImageName");
+					"RenderImageName",
+					shapes);
 			}
 
 			PublishImage(image);
@@ -117,6 +120,7 @@ public class SaveImageModule : SevModule
 	/// <summary>
 	/// 组装目录并落盘：GenerateDir=True 时追加 YYYYMM\YYYYMMDD（原厂 strftime 0x18003c070:40-50，
 	/// 拼接与建目录 0x180039da0:236-252、310），保存后回写目录与文件名两个输出端口。
+	/// shapes 非空时按图形叠加保存（渲染图），否则保存原图。
 	/// </summary>
 	private void SaveToDirectory(
 		string baseDirectory,
@@ -126,7 +130,8 @@ public class SaveImageModule : SevModule
 		string extension,
 		DateTime now,
 		string savePathPort,
-		string saveNamePort)
+		string saveNamePort,
+		List<object> shapes)
 	{
 		string directory = SaveImageNaming.BuildDirectory(baseDirectory, generateDir, now);
 		Directory.CreateDirectory(directory);
@@ -134,7 +139,14 @@ public class SaveImageModule : SevModule
 		int jpgQuality = string.Equals(extension, ".jpg", StringComparison.OrdinalIgnoreCase)
 			? ReadInt("ImageCompressionRation")
 			: 0;
-		ImageSaveOpenCvHelper.SaveRawImageSyn(fullPath, image, jpgQuality);
+		if (shapes != null && shapes.Count > 0)
+		{
+			ImageSaveOpenCvHelper.SaveRoiImageSyn(fullPath, image, shapes, null, jpgQuality);
+		}
+		else
+		{
+			ImageSaveOpenCvHelper.SaveRawImageSyn(fullPath, image, jpgQuality);
+		}
 
 		PublishString(savePathPort, directory);
 		PublishString(saveNamePort, fileName);
@@ -247,6 +259,12 @@ public class SaveImageModule : SevModule
 			throw new InvalidOperationException($"输出图像缺少参数 {key}（检查 SaveImageAlgorithm.xml 声明）");
 		}
 		return value.Trim();
+	}
+
+	/// <summary>可选参数：未订阅任何模块时 InfoConfig 为空（参数页 AddList_SaveImage 不写值）。</summary>
+	private string ReadOptionalParam(string key)
+	{
+		return TryGetParam(key, out string value) ? value : string.Empty;
 	}
 
 	private static double ParseDouble(string text, string key)

@@ -222,13 +222,10 @@
       "grade": "partial",
       "portCount": 24,
       "publishCalls": 4,
-      "missingPortCount": 3,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:C1Hist",
-        "端口未引用:Output:C2Hist",
-        "端口未引用:Output:C3Hist",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -252,8 +249,8 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 27,
-      "publishCalls": 24,
-      "missingPortCount": 7,
+      "publishCalls": 28,
+      "missingPortCount": 5,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
@@ -261,8 +258,6 @@
         "端口未引用:Output:SkewX",
         "端口未引用:Output:ContourPoints",
         "端口未引用:Output:ContourIndex",
-        "端口未引用:Output:BlindPolygon",
-        "端口未引用:Output:BlindPolygonString",
         "端口未引用:Output:OutputMask",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
@@ -591,7 +586,7 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 6,
-      "publishCalls": 8,
+      "publishCalls": 7,
       "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,

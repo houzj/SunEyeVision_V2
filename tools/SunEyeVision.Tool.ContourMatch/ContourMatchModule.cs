@@ -181,6 +181,7 @@ public class ContourMatchModule : SevModule
 		// 「模块运行时不检测 ROI 区域中的屏蔽区域」。原厂 ProcessAlg（0x1800239b0）把整幅图 +
 		// 掩膜（ROI−屏蔽区）+ ROI 形状交给算法，不裁图；HALCON 没有单独掩膜通道，等价做法是取域。
 		List<List<(double X, double Y)>> roiPolygons = ReadRoiPolygonsPixels(image.Width, image.Height);
+		List<List<(double X, double Y)>> blindPolygons = ReadBlindPolygonsPixels(image.Width, image.Height);
 		ResolveRoi((uint)image.Width, (uint)image.Height,
 			out double roiX, out double roiY, out double roiW, out double roiH, out double roiAngleDeg,
 			roiPolygons);
@@ -213,7 +214,7 @@ public class ContourMatchModule : SevModule
 			// 检测域 = 检测区域 − 屏蔽区；返回 null 表示整幅图（未绘制 ROI 且无屏蔽区）。
 			HObject searchImage = ContourMatchAlgorithm.ApplyDetectRegion(
 				halconImage, image.Width, image.Height, roiX, roiY, roiW, roiH, roiAngleDeg,
-				roiPolygons, ReadBlindPolygonsPixels(image.Width, image.Height));
+				roiPolygons, blindPolygons);
 			HObject matchImage = searchImage ?? halconImage;
 			List<ContourMatchResult> results;
 			try
@@ -235,12 +236,14 @@ public class ContourMatchModule : SevModule
 			SortResults(results, ParseInt("SortType", 2));
 
 			PublishMatchResults(results);
+			PublishBlindAreas(blindPolygons);
 		}
 		catch
 		{
 			// 原厂 NG 轮仍把声明的结果字段写全：失败时匹配类结果按空集合写入，
 			// 检测区域已在上面写入，因此结果区仍有 ROI、状态为 NG。
 			PublishMatchResults(new List<ContourMatchResult>());
+			PublishBlindAreas(blindPolygons);
 			throw;
 		}
 	
@@ -563,6 +566,61 @@ public class ContourMatchModule : SevModule
 	/// （<c>SevRoiCodec.ParseBlindAreas</c>，归一化顶点），运行期用它把检测区域挖空：
 	/// 手册「模块运行时不检测 ROI 区域中的屏蔽区域」。
 	/// </summary>
+	/// <summary>
+	/// 发布屏蔽区结果（BlindPolygon 点数/点集 + BlindPolygonString 数组），本模块屏蔽区 = 参数页绘制 + 上游继承。
+	/// 字符串口径与其它工具一致：每个数组元素是一个多边形，元素内为逗号分隔的扁平像素坐标 X0,Y0,X1,Y1；
+	/// 依据原厂 IMVSBinaryModu.dll <c>FUN_18001bb20 @0x18001bb20</c>（按逗号切分、坐标成对）。
+	/// </summary>
+	private void PublishBlindAreas(List<List<(double X, double Y)>> areas)
+	{
+		SevIO polygonPort = Outputs["BlindPolygon"];
+		SevIO stringPort = Outputs["BlindPolygonString"];
+		if (polygonPort == null || stringPort == null)
+		{
+			throw new InvalidOperationException("轮廓匹配缺少屏蔽区输出端口（BlindPolygon / BlindPolygonString）");
+		}
+		SevIO pointsPort = polygonPort.Children["BlindPolygonPoints"];
+		if (pointsPort == null)
+		{
+			throw new InvalidOperationException("轮廓匹配缺少屏蔽区点集端口 BlindPolygonPoints");
+		}
+		int count = areas?.Count ?? 0;
+		object[] pointNums = new object[count];
+		object[] xsByPolygon = new object[count];
+		object[] ysByPolygon = new object[count];
+		object[] strings = new object[count];
+		for (int i = 0; i < count; i++)
+		{
+			List<(double X, double Y)> points = areas[i];
+			float[] xs = new float[points.Count];
+			float[] ys = new float[points.Count];
+			for (int j = 0; j < points.Count; j++)
+			{
+				xs[j] = (float)points[j].X;
+				ys[j] = (float)points[j].Y;
+			}
+			pointNums[i] = xs.Length;
+			xsByPolygon[i] = xs;
+			ysByPolygon[i] = ys;
+			strings[i] = FormatBlindPolygonString(xs, ys);
+		}
+		PublishOutputValue(polygonPort.Children["BlindPolygonPointNum"], pointNums);
+		PublishOutputValue(pointsPort.Children["BlindPolygonPointsX"], xsByPolygon);
+		PublishOutputValue(pointsPort.Children["BlindPolygonPointsY"], ysByPolygon);
+		PublishOutputValue(stringPort, strings);
+	}
+
+	private static string FormatBlindPolygonString(float[] xs, float[] ys)
+	{
+		string[] pairs = new string[xs.Length];
+		for (int i = 0; i < xs.Length; i++)
+		{
+			pairs[i] = xs[i].ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)
+				+ "," + ys[i].ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+		}
+		return string.Join(",", pairs);
+	}
+
 	private List<List<(double X, double Y)>> ReadBlindPolygonsPixels(int imageWidth, int imageHeight)
 	{
 		List<List<(double X, double Y)>> polygons = new List<List<(double X, double Y)>>();

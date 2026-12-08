@@ -168,5 +168,13 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:.95em}
 <p><b>遗留（测量族写入条件）</b>：C2C/L2C/L2L/P2C/P2L/P2P 六个测量工具同时声明了夹具输入与输出。本侧当前口径是「输入 10 项齐全即透传输出」；
 但 <code>tools/SunEyeVision.Tool.C2CMeasure/C2CMeasureModule.cs</code> 既有注释记载「位置修正输出只在绘制方式/物理坐标系下写，本工具三种模式未迁移，整组不写」，
 说明原厂对测量族可能是<b>条件写入</b>而非无条件透传。这一点尚未逐工具取证，已在台账记录，收紧前不改。</p>
+<h2>14 轮廓匹配屏蔽区输出与基线口径修正（2026-12-09）</h2>
+<p><b>轮廓匹配屏蔽区输出</b>：<code>ContourMatchModule</code> 新增 <code>PublishBlindAreas</code>，把本模块屏蔽区（参数页绘制 + 上游 <code>InputBlindPolygonString</code> 继承）发布到
+<code>BlindPolygon</code>（<code>BlindPolygonPointNum</code> / <code>BlindPolygonPointsX</code> / <code>BlindPolygonPointsY</code>）与 <code>BlindPolygonString</code>（字符串数组）。
+字符串口径与其它工具一致：每个元素一个多边形，元素内为逗号分隔的扁平像素坐标（依据 <code>IMVSBinaryModu.dll FUN_18001bb20</code>）。成功轮与 NG 轮都写（原厂 NG 轮同样写全声明字段）。</p>
+<p><b>基线口径修正</b>：<code>utilities/build_result_baseline.py</code> 增加「插值后缀」识别——<code>PublishIntArray($"{prefix}Hist", …)</code> 视为对以 <code>Hist</code> 结尾端口的引用。
+修正了 <code>ColorMeasure</code> 的 <code>C1Hist</code>/<code>C2Hist</code>/<code>C3Hist</code> 三处误报（这三是真实已发布，只是端口名由变量拼接）。</p>
+<p><b>仍缺（ContourMatch）</b>：<code>InputMask</code>（输入掩膜）、<code>SkewX</code>（倾斜角）、<code>ContourPoints</code>/<code>ContourIndex</code>（轮廓点与索引）、<code>OutputMask</code>（输出掩膜）。
+其中 <code>OutputMask</code> 可用既有检测域 region 栅格化实现；<code>SkewX</code> 与轮廓点需先取原厂语义（当前算法结果结构里没有这两类数据）。</p>
 </body>
 </html>

@@ -91,6 +91,7 @@ def main():
 
         refs = {}
         dyn = {}
+        dyn_suffix = {}
         lits = {}
         publish_calls = 0
         proj_dir = os.path.dirname(csproj)
@@ -110,6 +111,10 @@ def main():
                     dyn.setdefault(m.group(1), '%s:%d' % (f, lineno))
                 for m in re.finditer(r'\$"([A-Za-z_][A-Za-z0-9_]{3,})\{', line):
                     dyn.setdefault(m.group(1), '%s:%d' % (f, lineno))
+                # 插值后缀：PublishIntArray($"{prefix}Hist", …) —— 花括号之后的静态后缀，
+                # 用于识别 C1Hist/C2Hist/C3Hist 这类「变量前缀 + 固定后缀」的端口名。
+                for m in re.finditer(r'\$"[^"]*\{[^}]*\}([A-Za-z][A-Za-z0-9_]{3,})"', line):
+                    dyn_suffix.setdefault(m.group(1), '%s:%d' % (f, lineno))
                 # 三元前缀：prefix = first ? "Edge0Point" : "Edge1Point"; 之后 prefix + "Status"
                 for m in re.finditer(r'\?\s*"([A-Za-z0-9_]{3,})"\s*:\s*"([A-Za-z0-9_]{3,})"', line):
                     dyn.setdefault(m.group(1), '%s:%d' % (f, lineno))
@@ -127,6 +132,11 @@ def main():
             if not referenced:
                 for prefix, where in dyn.items():
                     if port.startswith(prefix):
+                        referenced = where
+                        break
+            if not referenced:
+                for suffix, where in dyn_suffix.items():
+                    if port.endswith(suffix):
                         referenced = where
                         break
             entry = {

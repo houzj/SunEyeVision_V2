@@ -2961,11 +2961,7 @@
       "moduleXml": "modules/ColorProcessing/IMVSColorMeasureModu/IMVSColorMeasureModu.xml",
       "portCount": 24,
       "publishCalls": 4,
-      "missingPorts": [
-        "Output:C1Hist",
-        "Output:C2Hist",
-        "Output:C3Hist"
-      ],
+      "missingPorts": [],
       "undeclaredRefs": [],
       "ports": [
         {
@@ -3109,7 +3105,7 @@
           "names": [
             "C1Hist"
           ],
-          "referenced": null,
+          "referenced": "ColorMeasureModule.cs:251",
           "semantics": null
         },
         {
@@ -3159,7 +3155,7 @@
           "names": [
             "C2Hist"
           ],
-          "referenced": null,
+          "referenced": "ColorMeasureModule.cs:251",
           "semantics": null
         },
         {
@@ -3209,7 +3205,7 @@
           "names": [
             "C3Hist"
           ],
-          "referenced": null,
+          "referenced": "ColorMeasureModule.cs:251",
           "semantics": null
         },
         {
@@ -3343,14 +3339,12 @@
       "package": "IMVSContourMatchModu",
       "moduleXml": "modules/Location/IMVSContourMatchModu/IMVSContourMatchModu.xml",
       "portCount": 27,
-      "publishCalls": 24,
+      "publishCalls": 28,
       "missingPorts": [
         "Input:InputMask",
         "Output:SkewX",
         "Output:ContourPoints",
         "Output:ContourIndex",
-        "Output:BlindPolygon",
-        "Output:BlindPolygonString",
         "Output:OutputMask"
       ],
       "undeclaredRefs": [],
@@ -3392,7 +3386,7 @@
             "roiheight",
             "roiangle"
           ],
-          "referenced": "ContourMatchModule.cs:426",
+          "referenced": "ContourMatchModule.cs:429",
           "semantics": null
         },
         {
@@ -3423,7 +3417,7 @@
             "FixtureRunScaleX",
             "FixtureRunScaleY"
           ],
-          "referenced": "ContourMatchModule.cs:267",
+          "referenced": "ContourMatchModule.cs:270",
           "semantics": null
         },
         {
@@ -3452,7 +3446,7 @@
           "names": [
             "InputBlindPolygonString"
           ],
-          "referenced": "ContourMatchModule.cs:599",
+          "referenced": "ContourMatchModule.cs:657",
           "semantics": null
         },
         {
@@ -3462,7 +3456,7 @@
           "names": [
             "MatchStatus"
           ],
-          "referenced": "ContourMatchModule.cs:332",
+          "referenced": "ContourMatchModule.cs:335",
           "semantics": null
         },
         {
@@ -3472,7 +3466,7 @@
           "names": [
             "MatchNum"
           ],
-          "referenced": "ContourMatchModule.cs:329",
+          "referenced": "ContourMatchModule.cs:332",
           "semantics": null
         },
         {
@@ -3482,7 +3476,7 @@
           "names": [
             "MatchModelIndex"
           ],
-          "referenced": "ContourMatchModule.cs:353",
+          "referenced": "ContourMatchModule.cs:356",
           "semantics": null
         },
         {
@@ -3492,7 +3486,7 @@
           "names": [
             "MatchModelName"
           ],
-          "referenced": "ContourMatchModule.cs:354",
+          "referenced": "ContourMatchModule.cs:357",
           "semantics": null
         },
         {
@@ -3513,7 +3507,7 @@
             "MatchBoxHeight",
             "MatchBoxAngle"
           ],
-          "referenced": "ContourMatchModule.cs:338",
+          "referenced": "ContourMatchModule.cs:341",
           "semantics": null
         },
         {
@@ -3528,7 +3522,7 @@
             "MatchPointX",
             "MatchPointY"
           ],
-          "referenced": "ContourMatchModule.cs:346",
+          "referenced": "ContourMatchModule.cs:349",
           "semantics": null
         },
         {
@@ -3538,7 +3532,7 @@
           "names": [
             "MatchScale"
           ],
-          "referenced": "ContourMatchModule.cs:350",
+          "referenced": "ContourMatchModule.cs:353",
           "semantics": null
         },
         {
@@ -3548,7 +3542,7 @@
           "names": [
             "MatchScaleX"
           ],
-          "referenced": "ContourMatchModule.cs:351",
+          "referenced": "ContourMatchModule.cs:354",
           "semantics": null
         },
         {
@@ -3558,7 +3552,7 @@
           "names": [
             "MatchScaleY"
           ],
-          "referenced": "ContourMatchModule.cs:352",
+          "referenced": "ContourMatchModule.cs:355",
           "semantics": null
         },
         {
@@ -3568,7 +3562,7 @@
           "names": [
             "MatchScore"
           ],
-          "referenced": "ContourMatchModule.cs:355",
+          "referenced": "ContourMatchModule.cs:358",
           "semantics": null
         },
         {
@@ -3599,7 +3593,7 @@
             "DetectHeight",
             "DetectAngle"
           ],
-          "referenced": "ContourMatchModule.cs:551",
+          "referenced": "ContourMatchModule.cs:554",
           "semantics": null
         },
         {
@@ -3609,7 +3603,7 @@
           "names": [
             "MatchOutline"
           ],
-          "referenced": "ContourMatchModule.cs:381",
+          "referenced": "ContourMatchModule.cs:384",
           "semantics": null
         },
         {
@@ -3619,7 +3613,7 @@
           "names": [
             "MatchOutlineNum"
           ],
-          "referenced": "ContourMatchModule.cs:378",
+          "referenced": "ContourMatchModule.cs:381",
           "semantics": null
         },
         {
@@ -3661,7 +3655,7 @@
             "BlindPolygonPointsX",
             "BlindPolygonPointsY"
           ],
-          "referenced": null,
+          "referenced": "ContourMatchModule.cs:576",
           "semantics": null
         },
         {
@@ -3671,7 +3665,7 @@
           "names": [
             "BlindPolygonString"
           ],
-          "referenced": null,
+          "referenced": "ContourMatchModule.cs:577",
           "semantics": null
         },
         {
@@ -3721,7 +3715,7 @@
             "OutputFixtureRunScaleX",
             "OutputFixtureRunScaleY"
           ],
-          "referenced": "ContourMatchModule.cs:260",
+          "referenced": "ContourMatchModule.cs:263",
           "semantics": null
         }
       ]
@@ -7297,7 +7291,7 @@
       "package": "IMVSImageFixtureModu",
       "moduleXml": "modules/ImageProcessing/IMVSImageFixtureModu/IMVSImageFixtureModu.xml",
       "portCount": 6,
-      "publishCalls": 8,
+      "publishCalls": 7,
       "missingPorts": [],
       "undeclaredRefs": [],
       "ports": [
@@ -7398,7 +7392,7 @@
             "OutputFixtureRunScaleX",
             "OutputFixtureRunScaleY"
           ],
-          "referenced": "ImageFixtureModule.cs:123",
+          "referenced": "ImageFixtureModule.cs:127",
           "semantics": null
         }
       ]

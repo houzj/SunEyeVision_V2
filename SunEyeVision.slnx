@@ -84,6 +84,8 @@
     <Project Path="tests/SunEyeVision.Tool.AndModule.Tests/SunEyeVision.Tool.AndModule.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.TimeStatisticModule/SunEyeVision.Tool.TimeStatisticModule.csproj" />
     <Project Path="tests/SunEyeVision.Tool.TimeStatisticModule.Tests/SunEyeVision.Tool.TimeStatisticModule.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.DataSetModule/SunEyeVision.Tool.DataSetModule.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.DataSetModule.Tests/SunEyeVision.Tool.DataSetModule.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.ImageBinarization/SunEyeVision.Tool.ImageBinarization.csproj" />
     <Project Path="tools/SunEyeVision.Tool.LineFind/SunEyeVision.Tool.LineFind.csproj" />
     <Project Path="tools/SunEyeVision.Tool.CircleFind/SunEyeVision.Tool.CircleFind.csproj" />

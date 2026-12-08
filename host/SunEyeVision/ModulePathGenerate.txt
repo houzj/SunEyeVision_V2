@@ -144,8 +144,10 @@ AndModule # Module(sp)\x64\Logic\AndModule # NORMAL
 BranchModule_STD # Module(sp)\x64\Logic\BranchModule_STD # IFBRANCH
 BranchStringCpmL # Module(sp)\x64\Logic\BranchStringCpmL # IFBRANCH
 DataClassificationModule # Module(sp)\x64\Logic\DataClassificationModule # NORMAL
+DataSortModule # Module(sp)\x64\Logic\DataSortModule # NORMAL
 DataFilterModule # Module(sp)\x64\Logic\DataFilterModule # NORMAL
 DataSetModule # Module(sp)\x64\Logic\DataSetModule # NORMAL
+DataRecordModule # Module(sp)\x64\Logic\DataRecordModule # NORMAL
 DataStatisticsModule # Module(sp)\x64\Logic\DataStatisticsModule # NORMAL
 FormatModule # Module(sp)\x64\Logic\FormatModule # NORMAL
 GraphicsSetModule # Module(sp)\x64\Logic\GraphicsSetModule # IMAGE
@@ -196,3 +198,5 @@ LineFind # Module(sp)\x64\Location\LineFind # NORMAL
 CircleFind # Module(sp)\x64\Location\CircleFind # NORMAL
 MedianLineFind # Module(sp)\x64\Location\MedianLineFind # NORMAL
 PixelCountVA # Module(sp)\x64\Measurement\PixelCountVA # NORMAL
+ImageFixture # Module(sp)\x64\ImageProcessing\ImageFixture # NORMAL
+ImageCombineProcess # Module(sp)\x64\ImageProcessing\ImageCombineProcess # NORMAL

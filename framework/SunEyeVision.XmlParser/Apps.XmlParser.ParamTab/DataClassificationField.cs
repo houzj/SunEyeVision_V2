@@ -1,0 +1,28 @@
+using System.Collections.Generic;
+using System.Windows.Input;
+using Mvvm.Commands;
+
+namespace SunEyeVision.XmlParser.ParamTab;
+
+/// <summary>
+/// 数据分类一行数据（原厂 DataClassificationBaseParam 行数据部分）。
+/// 名称可改、类型添加时确定、订阅源走 <see cref="DynamicIO.FilterSelecter"/>；
+/// 任一改动都整表写回 InputText（原厂 SetInputText）。
+/// </summary>
+public class DataClassificationField : DynamicIO
+{
+	private DelegateCommand _commitCommand;
+
+	public override List<string> IoSelectValueTypes => new List<string>
+	{
+		"int", "float", "POINT", "ROIBOX", "LINE", "Rect", "ROIPOLYGON", "ELLIPSE", "ROIANNULUS"
+	};
+
+	public ICommand CommitCommand => _commitCommand ?? (_commitCommand = new DelegateCommand(() => SetParamUnit()));
+
+	public override int SetParamUnit()
+	{
+		(GetParentNode() as DataClassificationModuleDynamicIO)?.WriteInputText();
+		return 0;
+	}
+}

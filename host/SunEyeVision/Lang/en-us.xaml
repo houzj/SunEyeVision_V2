@@ -11565,6 +11565,10 @@ Operation:
   <sys:String x:Key="CircleFind">Circle Search</sys:String>
   <sys:String x:Key="CircleFind_Tip">Locate and detect circles</sys:String>
   <sys:String x:Key="MedianLineFind">Median Line Search</sys:String>
+  <sys:String x:Key="ImageFixture">Image Fixture</sys:String>
+  <sys:String x:Key="ImageFixture_Tip">Rectify image pose based on position correction info</sys:String>
+  <sys:String x:Key="ImageCombineProcess">Image Combine Process</sys:String>
+  <sys:String x:Key="ImageCombineProcess_Tip">Preprocess images by chaining binarization, morphology, filter, enhance and shade correction</sys:String>
   <sys:String x:Key="PixelCountVA">Pixel Statistics</sys:String>
   <sys:String x:Key="PixelCountVA_Tip">Count the total number of pixels in the image</sys:String>
 </ResourceDictionary>

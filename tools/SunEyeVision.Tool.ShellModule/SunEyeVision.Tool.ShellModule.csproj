@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：脚本（原厂 Logic/ShellModule，手写 C# 脚本）。
+    参数：AddInputParam / AddOutputParam（变量表）、ShellContent（脚本正文）、ScriptRefrence（程序集引用）、
+          CompileResult（预编译结果）。
+    端口：InputImage 组合 + 动态输入/输出 + ModuRunTime/ResultShow/ModuStatus。
+    执行：平台尚无模块级 C# 脚本宿主，执行入口抛 NotSupportedException（见 ShellScriptRuntime）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>ShellModuleCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.ShellModule</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Logic\ShellModule\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SunEyeVision.Tool.ShellModule.Tests" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

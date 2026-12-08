@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：分支（原厂 Logic/BranchModule_STD）。
+    输入：inputint（int，IsForce）。
+    参数：IndexUserSet（0=按值索引 / 1=按位索引）+ ModuleInfoList（"{模块ID}#{条件输入值}$"）。
+    输出：outputint（传输标志）、ModuStatus（0=NG/1=OK）、BranchMatch（可执行分支模块ID列表）、ModuRunTime。
+  注意：分支路由本身由执行层消费（原厂 VM_M_SetNextModuleListEx）；本平台执行引擎没有 IFBRANCH
+  路由能力，本模块只按原厂证据计算并发布 BranchMatch / outputint / ModuStatus，不伪造路由。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>BranchModule_STDCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.BranchModule_STD</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Logic\BranchModule_STD\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SunEyeVision.Tool.BranchModule_STD.Tests" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

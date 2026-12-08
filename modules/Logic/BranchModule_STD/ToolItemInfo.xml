@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ToolBoxItemData>
+  <name>BranchModule_STD</name>
+  <priority>1</priority>
+  <displayType>IFBRANCH</displayType>
+  <toolTip>BranchModule_STD_Tip</toolTip>
+  <helpUrl>GUID-2CAA7CA7-2CEC-412C-AB2D-D6DB2352F480</helpUrl>
+</ToolBoxItemData>

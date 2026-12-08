@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：图像组合（原厂 ImageProcessing/IMVSImageCombineProcessModu）。
+    本批交付：执行链调度（ImageProcessInfo 二进制解析 + 段顺序）+ ROI 通道防黄框；
+    五类子处理（二值化/形态学/滤波/增强/阴影校正）按段类型逐步接入，未接入的类型命中即报错。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>ImageCombineProcessCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.ImageCombineProcess</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+<PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\ImageProcessing\ImageCombineProcess\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

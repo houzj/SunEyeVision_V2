@@ -1,0 +1,39 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <Bool Name="IsLoalModule" NameSpace="Standard">
+          <CurValue>0</CurValue>
+        </Bool>
+        <String Name="ServerRepAddress" NameSpace="Standard">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName" NameSpace="Standard">
+          <CurValue>FormatModule</CurValue>
+        </String>
+        <String Name="ModuleDisplayName" NameSpace="Standard">
+          <CurValue>FormatModule</CurValue>
+        </String>
+        <Integer Name="ModuleViewMode" NameSpace="Standard">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <!-- <Category Name="Input"> -->
+    <!-- <Items> -->
+    <!-- <Filter Name="输入变量1" IsArray="false" ValueType="float" IsForce="true" IsShow="true" /> -->
+    <!-- </Items> -->
+    <!-- </Category> -->
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="format_out" IsArray="true" ValueType="string" IsForce="true" />
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true" />
+      </Items>
+    </Category>
+  </Categorys>
+</ParamRoot>

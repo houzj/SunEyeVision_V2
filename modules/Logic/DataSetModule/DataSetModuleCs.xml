@@ -1,0 +1,115 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>DataSetModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:DataSetModuleCs.DataSetModuleTool">
+            \addtogroup 数据集合
+            @{
+            <summary>
+            @~chinese 数据集合工具 @~english Data Set Tool
+            </summary>
+        </member>
+        <member name="M:DataSetModuleCs.DataSetModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:DataSetModuleCs.DataSetModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:DataSetModuleCs.DataSetModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:DataSetModuleCs.DataSetModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:DataSetModuleCs.DataSetModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="P:DataSetModuleCs.DataSetModuleTool.IsDynamicModu">
+            @cond
+        </member>
+        <member name="T:DataSetModuleCs.DataSetParam">
+            \addtogroup 数据集合
+            @{
+            <summary>
+            @~chinese 数据集合参数 @~english Data Set Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:DataSetModuleCs.DataSetParam.ClearSignal”忽略有格式错误的 XML 注释 -->
+        <member name="M:DataSetModuleCs.DataSetParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:DataSetModuleCs.DataSetResult">
+            \addtogroup 数据集合
+            @{
+            <summary>
+            @~chinese 数据集合结果 @~english Data Set Result
+            </summary>
+        </member>
+        <member name="M:DataSetModuleCs.DataSetResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="M:DataSetModuleCs.DataSetResult.#ctor(System.UInt32)">
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:DataSetModuleCs.DataSetResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:DataSetModuleCs.DataSetResult.ModuleResult">
+            @cond
+            <summary>
+            结果缓存 加速获取
+            </summary>
+        </member>
+        <member name="F:DataSetModuleCs.DataSetResult.m_nModuleId">
+            <summary>
+            模块ID
+            </summary>
+        </member>
+        <member name="M:DataSetModuleCs.DataSetResult.DeleteSpecifyChar(System.String,System.String)">
+            <summary>
+            剔除指定字符
+            </summary>
+        </member>
+        <member name="M:DataSetModuleCs.DataSetResult.GetOutputInt(System.String)">
+            @endcond
+            <summary>
+            获取整型结果
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataSetModuleCs.DataSetResult.GetOutputFloat(System.String)">
+            <summary>
+            获取浮点型结果
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataSetModuleCs.DataSetResult.GetOutputString(System.String)">
+            <summary>
+            获取字符串型结果
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <Category Name="Tab_Clear Signal">
+          <Items>
+            <ButtonSelecter Name="ClearSignal">
+              <Description>Clear Signal</Description>
+              <DisplayName>Tab_Clear Signal</DisplayName>
+              <AccessMode>O</AccessMode>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>int</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>ClearSignal</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>ClearSignal</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+          </Items>
+        </Category>
+        <Category Name="Tab_Set Data">
+          <Items>
+            <HeadBar Name="FiledHead">
+              <AccessMode>O</AccessMode>
+              <CustomVisible>True</CustomVisible>
+              <EnumEntrys>
+                <HeadItem>
+                  <DisplayName>Lang_Name</DisplayName>
+                  <Width>70</Width>
+                </HeadItem>
+                <HeadItem>
+                  <DisplayName>Lang_Type</DisplayName>
+                  <Width>100</Width>
+                </HeadItem>
+                <HeadItem>
+                  <DisplayName>Data Source</DisplayName>
+                  <Width>150</Width>
+                </HeadItem>
+              </EnumEntrys>
+            </HeadBar>
+            <ButtonSelecter_IOVar_Record Name="DataRecordFields">
+              <Description>Data Set Field List</Description>
+              <DisplayName>Data Set Field List</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>True</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetCategoryOperation</OperationName>
+                <OperationParams>Output</OperationParams>
+              </BrigdgeSetter>
+            </ButtonSelecter_IOVar_Record>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

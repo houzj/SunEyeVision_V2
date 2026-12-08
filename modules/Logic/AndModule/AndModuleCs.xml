@@ -1,0 +1,116 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>AndModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:AndModuleCs.AndModuleTool">
+            \addtogroup 逻辑
+            @{
+            <summary>
+            @~chinese 逻辑工具 @~english Logic Tool
+            </summary>
+        </member>
+        <member name="M:AndModuleCs.AndModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:AndModuleCs.AndModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:AndModuleCs.AndModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:AndModuleCs.AndModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:AndModuleCs.AndModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="P:AndModuleCs.AndModuleTool.IsDynamicModu">
+            @cond
+        </member>
+        <member name="T:AndModuleCs.AndParam">
+            \addtogroup 逻辑
+            @{
+            <summary>
+            @~chinese 逻辑参数 @~english Logic Param
+            </summary>
+        </member>
+        <member name="P:AndModuleCs.AndParam.LogicalMode">
+            <summary>
+            @~chinese 逻辑处理模式 @~english Logic Processing Mode
+            </summary>
+        </member>
+        <member name="T:AndModuleCs.AndParam.LogicalModeEnum">
+            <summary>
+            @~chinese 逻辑处理模式 @~english Logic Processing Mode
+            </summary>
+        </member>
+        <member name="F:AndModuleCs.AndParam.LogicalModeEnum.And">
+            <summary>
+            @~chinese 与 @~english AND
+            </summary>
+        </member>
+        <member name="F:AndModuleCs.AndParam.LogicalModeEnum.Or">
+            <summary>
+            @~chinese 或 @~english OR
+            </summary>
+        </member>
+        <member name="F:AndModuleCs.AndParam.LogicalModeEnum.Not">
+            <summary>
+            @~chinese 非 @~english NOT
+            </summary>
+        </member>
+        <member name="F:AndModuleCs.AndParam.LogicalModeEnum.AndNot">
+            <summary>
+            @~chinese 与非 @~english NAND
+            </summary>
+        </member>
+        <member name="F:AndModuleCs.AndParam.LogicalModeEnum.OrNot">
+            <summary>
+            @~chinese 或非 @~english NOR
+            </summary>
+        </member>
+        <member name="M:AndModuleCs.AndParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:AndModuleCs.AndResult">
+            \addtogroup 逻辑
+            @{
+            <summary>
+            @~chinese 逻辑结果 @~english Logic Result
+            </summary>
+        </member>
+        <member name="M:AndModuleCs.AndResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:AndModuleCs.AndResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:AndModuleCs.AndResult.IAndResult">
+            <summary>
+            @~chinese 运算结果（BOOL） @~english AndResult
+            </summary>
+        </member>
+        <member name="P:AndModuleCs.AndResult.StrAndResult">
+            <summary>
+            @~chinese 运算结果（STRING） @~english StrAndResult
+            </summary>
+        </member>
+    </members>
+</doc>

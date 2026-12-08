@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  脚本类工具的参数页数据模板（原厂 ShellModuleControl / PyShellModuleControl 的
+  datatemplate/paramusercontroldatatemplate.xaml）。
+
+  键 = AlgorithmTab 元素名：
+    ButtonSelecter_Shell    → 脚本模块（C# 脚本，modules/Logic/ShellModule/ShellModuleAlgorithmTab.xml）
+    ButtonSelecter_PyShell  → Python 脚本模块（modules/Logic/PyShellModule/PyShellModuleAlgorithmTab.xml）
+
+  绑定对象（framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/ShellScriptVarItem.cs）：
+    ShellContentA  脚本正文（落到参数 ShellContent）
+    InputVars / OutputVars 变量行（落到参数 AddInputParam / AddOutputParam）
+    AddInputCommand / AddOutputCommand 增行；行内 CommitCommand 整表回写；DeleteCommand 删行
+
+  合并点（主线需补）：本字典目前未被任何地方合并。参数页模板由
+  controls/SunEyeVision.XmlUi/Apps.XmlUI/UserTempConverter.cs:22 加载
+  styles/paramusercontroldatatemplate.xaml，需在该字典（或其加载处）追加本文件的合并，
+  否则控件会回落到 Default 模板、页签空白。
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:i="http://schemas.microsoft.com/xaml/behaviors">
+
+  <!-- 变量一行：序号 + 名称 + 类型 + 删除 -->
+  <DataTemplate x:Key="ShellScriptVarItem">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="24" />
+        <ColumnDefinition Width="110" />
+        <ColumnDefinition Width="90" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding DisplayIndexA}" />
+      <TextBox Grid.Column="1" Height="26" Margin="0,0,6,0" Text="{Binding NameA, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="LostFocus">
+            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </TextBox>
+      <ComboBox Grid.Column="2" Height="26" Margin="0,0,6,0"
+                ItemsSource="{Binding SelectValueTypes}"
+                SelectedItem="{Binding ValueTypeA, Mode=TwoWay}" />
+      <Button Grid.Column="3" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
+    </Grid>
+  </DataTemplate>
+
+  <!-- 脚本页正文（Shell 与 Python 共用；两者差异只在变量类型白名单与落库补 0 字节） -->
+  <DataTemplate x:Key="ShellScriptParamPane">
+    <StackPanel Margin="8,6,8,6">
+      <TextBlock Text="{Binding EngineStateA}" Foreground="#C05000" TextWrapping="Wrap" />
+      <TextBlock Margin="0,10,0,4" Text="脚本正文" />
+      <TextBox Height="260" AcceptsReturn="True" AcceptsTab="True"
+               FontFamily="Consolas" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+               Text="{Binding ShellContentA, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+      <Grid Margin="0,10,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="20" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0">
+          <TextBlock Text="输入变量" />
+          <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding InputVars}" ItemTemplate="{StaticResource ShellScriptVarItem}" />
+          <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding AddInputCommand}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <TextBlock Text="输出变量" />
+          <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding OutputVars}" ItemTemplate="{StaticResource ShellScriptVarItem}" />
+          <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding AddOutputCommand}" />
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </DataTemplate>
+
+  <DataTemplate x:Key="ButtonSelecter_Shell">
+    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ShellScriptParamPane}" />
+  </DataTemplate>
+
+  <DataTemplate x:Key="ButtonSelecter_PyShell">
+    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ShellScriptParamPane}" />
+  </DataTemplate>
+
+</ResourceDictionary>

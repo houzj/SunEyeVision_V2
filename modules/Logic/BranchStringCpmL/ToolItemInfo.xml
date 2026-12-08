@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ToolBoxItemData>
+  <name>BranchStringCpm</name>
+  <priority>3</priority>
+  <displayType>IFBRANCH</displayType>
+  <toolTip>BranchStringCpm_Tip</toolTip>
+  <helpUrl>GUID-5A2F2C77-4C57-459E-9E29-C9C7A98F3578</helpUrl>
+</ToolBoxItemData>

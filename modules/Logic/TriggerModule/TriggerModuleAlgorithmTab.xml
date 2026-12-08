@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <Category Name="ProcedureId">
+          <Items>
+            <EnumerationTrigger Name="TriggerProcedureID">
+              <Description>ProcedureId</Description>
+              <DisplayName>ProcedureId</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>-1</CurValue>
+              <DefaultValue>-1</DefaultValue>
+            </EnumerationTrigger>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <!--<Tab Name="ResultShow">
+      <Categorys>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>-->
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:i="http://schemas.microsoft.com/xaml/behaviors">
+  <!--
+    格式化 / 文本保存 参数页模板（本方新增；主线需把本文件并入 XmlUi 资源，例如
+    paramusercontroldatatemplate.xaml 的 MergedDictionaries，或直接在参数页宿主加载）。
+    DataTemplate 键 = 参数 XML 元素名 / 控件的 DisplayType：
+      FormatConfig        格式化控件（FormatModuleAlgorithmTab 中名为 StringInput 的 Format 元素）
+      FormatRowItem       格式化数据规则行（Format 控件内部 ItemsControl）
+      SaveTextItem        文本保存的一列（SaveTextModuleAlgorithmTab 的 GlobalVarN 元素）
+      AddButton_SaveText  文本保存「添加列」按钮（btnAddGlobalVar 元素）
+    依赖主字典键：ButtonSelecter_sub / Enumeration_Sub（paramusercontroldatatemplate.xaml，本文件不改动它）。
+  -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/SunEyeVision.XmlUi;component/styles/paramusercontroldatatemplate.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+  <!-- 格式化：数据规则一行 = 规则文本，占位符写法见 Format.cs 与 FormatLogic.cs 头注释 -->
+  <DataTemplate x:Key="FormatRowItem">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBox Grid.Column="0" Height="26" Margin="0,0,6,0" VerticalContentAlignment="Center"
+               Text="{Binding Formula, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="LostFocus">
+            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </TextBox>
+      <Button Grid.Column="1" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
+    </Grid>
+  </DataTemplate>
+
+  <DataTemplate x:Key="FormatPortItem">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="90" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding NameA}" />
+      <ContentControl Grid.Column="1" Height="26" Margin="0,0,6,0" ContentTemplate="{StaticResource ButtonSelecter_sub}" Content="{Binding FilterSelecter}" />
+    </Grid>
+  </DataTemplate>
+
+  <DataTemplate x:Key="FormatConfig">
+    <StackPanel>
+      <Grid Margin="5,4,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="80" />
+          <ColumnDefinition Width="120" />
+          <ColumnDefinition Width="100" />
+          <ColumnDefinition Width="120" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="结束符" />
+        <TextBox Grid.Column="1" Height="26" Margin="0,0,10,0" VerticalContentAlignment="Center"
+                 Text="{Binding Delimiter, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
+          <i:Interaction.Triggers>
+            <i:EventTrigger EventName="LostFocus">
+              <i:InvokeCommandAction Command="{Binding CommitCommand}" />
+            </i:EventTrigger>
+          </i:Interaction.Triggers>
+        </TextBox>
+        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="数组间分隔符" />
+        <TextBox Grid.Column="3" Height="26" VerticalContentAlignment="Center"
+                 Text="{Binding ArrayDelimiter, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
+          <i:Interaction.Triggers>
+            <i:EventTrigger EventName="LostFocus">
+              <i:InvokeCommandAction Command="{Binding CommitCommand}" />
+            </i:EventTrigger>
+          </i:Interaction.Triggers>
+        </TextBox>
+      </Grid>
+      <TextBlock Margin="5,8,0,2" Text="输入端口订阅（规则里引用 varN 后在此选择数据源）" />
+      <ItemsControl ItemsSource="{Binding InputPorts}" ItemTemplate="{StaticResource FormatPortItem}" />
+      <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding FormatRows}" ItemTemplate="{StaticResource FormatRowItem}" />
+      <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding AddRowCommand}" />
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- 文本保存：CSV 一列 = 列名 + 取值来源（时间/其它）+ 订阅的数据 + 删除 -->
+  <DataTemplate x:Key="SaveTextItem">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="110" />
+        <ColumnDefinition Width="70" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBox Grid.Column="0" Height="26" Margin="0,0,6,0" VerticalContentAlignment="Center"
+               Text="{Binding ColumnNameA, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding ColumnNameA}" />
+      <ContentControl Grid.Column="1" Height="26" Margin="0,0,6,0"
+                      ContentTemplate="{StaticResource Enumeration_Sub}"
+                      Content="{Binding GlobalVarItemListA, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+      <ContentControl Grid.Column="2" Height="26" Margin="0,0,6,0"
+                      ContentTemplate="{StaticResource ButtonSelecter_sub}"
+                      Content="{Binding}" />
+      <Button Grid.Column="3" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
+    </Grid>
+  </DataTemplate>
+
+  <DataTemplate x:Key="AddButton_SaveText">
+    <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+      <Button Margin="30,5,0,0" Width="60" Content="添加" Command="{Binding ClickCommand}" />
+    </StackPanel>
+  </DataTemplate>
+</ResourceDictionary>

@@ -1,0 +1,218 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>SaveTextModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:SaveTextModuleCs.SaveTextModuleTool">
+            \addtogroup 文本保存
+            @{
+            <summary>
+            @~chinese 文本保存工具 @~english Save Text Tool
+            </summary>
+        </member>
+        <member name="M:SaveTextModuleCs.SaveTextModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:SaveTextModuleCs.SaveTextModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:SaveTextModuleCs.SaveTextModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:SaveTextModuleCs.SaveTextModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:SaveTextModuleCs.SaveTextModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:SaveTextModuleCs.SaveTextParam">
+            \addtogroup 文本保存
+            @{
+            <summary>
+            @~chinese 文本保存参数 @~english Save Text Param
+            </summary>
+        </member>
+        <member name="P:SaveTextModuleCs.SaveTextParam.OutputType">
+            <summary>
+            @~chinese 数据源 @~english Data Source
+            </summary>
+        </member>
+        <member name="T:SaveTextModuleCs.SaveTextParam.OutputTypeEnum">
+            <summary>
+            @~chinese 数据源 @~english Data Source
+            </summary>
+        </member>
+        <member name="F:SaveTextModuleCs.SaveTextParam.OutputTypeEnum.TXT">
+            <summary>
+            @~chinese TXT @~english TXT
+            </summary>
+        </member>
+        <member name="F:SaveTextModuleCs.SaveTextParam.OutputTypeEnum.CSV">
+            <summary>
+            @~chinese CSV @~english CSV
+            </summary>
+        </member>
+        <member name="P:SaveTextModuleCs.SaveTextParam.SaveColumnNames">
+            <summary>
+            @~chinese 保存列名 @~english Save column name
+            </summary>
+        </member>
+        <member name="P:SaveTextModuleCs.SaveTextParam.SaveTrigger">
+            <summary>
+            @~chinese 触发保存 @~english Save Trigger
+            </summary>
+        </member>
+        <member name="P:SaveTextModuleCs.SaveTextParam.SaveCondition">
+            <summary>
+            @~chinese 保存条件 @~english Save Condition
+            </summary>
+        </member>
+        <member name="T:SaveTextModuleCs.SaveTextParam.SaveConditionEnum">
+            <summary>
+            @~chinese 保存条件 @~english Save Condition
+            </summary>
+        </member>
+        <member name="F:SaveTextModuleCs.SaveTextParam.SaveConditionEnum.ALL">
+            <summary>
+            @~chinese 全部保存 @~english Save All
+            </summary>
+        </member>
+        <member name="F:SaveTextModuleCs.SaveTextParam.SaveConditionEnum.OK">
+            <summary>
+            @~chinese OK时保存 @~english Save OK
+            </summary>
+        </member>
+        <member name="F:SaveTextModuleCs.SaveTextParam.SaveConditionEnum.NG">
+            <summary>
+            @~chinese NG时保存 @~english Save NG
+            </summary>
+        </member>
+        <member name="F:SaveTextModuleCs.SaveTextParam.SaveConditionEnum.NONE">
+            <summary>
+            @~chinese 不保存 @~english Not Save
+            </summary>
+        </member>
+        <member name="P:SaveTextModuleCs.SaveTextParam.Path">
+            <summary>
+            @~chinese 保存路径 @~english SavePath
+            </summary>
+        </member>
+        <member name="P:SaveTextModuleCs.SaveTextParam.FileCount">
+            <summary>
+            @~chinese 文件保存数量，范围：[1,65530] @~english File Save Number, Range:[1,65530]
+            </summary>
+        </member>
+        <member name="P:SaveTextModuleCs.SaveTextParam.FileLen">
+            <summary>
+            @~chinese 文件容量(K)，范围：[100,10240] @~english Document Size(K), Range:[100,10240]
+            </summary>
+        </member>
+        <member name="P:SaveTextModuleCs.SaveTextParam.SaveType">
+            <summary>
+            @~chinese 存储方式 @~english Save Mode
+            </summary>
+        </member>
+        <member name="T:SaveTextModuleCs.SaveTextParam.SaveTypeEnum">
+            <summary>
+            @~chinese 存储方式 @~english Save Mode
+            </summary>
+        </member>
+        <member name="F:SaveTextModuleCs.SaveTextParam.SaveTypeEnum.OverWrite">
+            <summary>
+            @~chinese 覆盖存储 @~english Overwrite
+            </summary>
+        </member>
+        <member name="F:SaveTextModuleCs.SaveTextParam.SaveTypeEnum.NoSave">
+            <summary>
+            @~chinese 停止存储 @~english Stop Saving
+            </summary>
+        </member>
+        <member name="P:SaveTextModuleCs.SaveTextParam.TimeStamp">
+            <summary>
+            @~chinese 时间戳设置 @~english Timestamp Setting
+            </summary>
+        </member>
+        <member name="P:SaveTextModuleCs.SaveTextParam.SaveByDateTrigger">
+            <summary>
+            @~chinese 生成日期目录 @~english Generate Directory By Date
+            </summary>
+        </member>
+        <member name="P:SaveTextModuleCs.SaveTextParam.MaxDayCount">
+            <summary>
+            @~chinese 文件保存天数，范围：[1,500] @~english File Retention Days, Range:[1,500]
+            </summary>
+        </member>
+        <member name="P:SaveTextModuleCs.SaveTextParam.NameType">
+            <summary>
+            @~chinese 文件命名 @~english File Naming
+            </summary>
+        </member>
+        <member name="T:SaveTextModuleCs.SaveTextParam.NameTypeEnum">
+            <summary>
+            @~chinese 文件命名 @~english File Naming
+            </summary>
+        </member>
+        <member name="F:SaveTextModuleCs.SaveTextParam.NameTypeEnum.Index">
+            <summary>
+            @~chinese 序号 @~english Number
+            </summary>
+        </member>
+        <member name="F:SaveTextModuleCs.SaveTextParam.NameTypeEnum.Time">
+            <summary>
+            @~chinese 时间 @~english Time
+            </summary>
+        </member>
+        <member name="F:SaveTextModuleCs.SaveTextParam.NameTypeEnum.None">
+            <summary>
+            @~chinese 无 @~english None
+            </summary>
+        </member>
+        <member name="P:SaveTextModuleCs.SaveTextParam.RealTimeSave">
+            <summary>
+            @~chinese 实时存储 @~english Real Time Save
+            </summary>
+        </member>
+        <member name="M:SaveTextModuleCs.SaveTextParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:SaveTextModuleCs.SaveTextResult">
+            \addtogroup 文本保存
+            @{
+            <summary>
+            @~chinese 文本保存结果 @~english Save Text Result
+            </summary>
+        </member>
+        <member name="M:SaveTextModuleCs.SaveTextResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:SaveTextModuleCs.SaveTextResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:SaveTextModuleCs.SaveTextResult.SavePath">
+            <summary>
+            @~chinese 保存路径 @~english SavePath
+            </summary>
+        </member>
+        <member name="P:SaveTextModuleCs.SaveTextResult.OutputFileName">
+            <summary>
+            @~chinese 文件名称 @~english File Name
+            </summary>
+        </member>
+    </members>
+</doc>

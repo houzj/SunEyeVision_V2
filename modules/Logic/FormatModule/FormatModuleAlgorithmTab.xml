@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <ZHCustomTabHeight>448</ZHCustomTabHeight>
+  <ZHCustomTabWidth>680</ZHCustomTabWidth>
+  <ENCustomTabWidth>680</ENCustomTabWidth>
+  <ENCustomTabHeight>448</ENCustomTabHeight>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <CategoryNoHead Name="Tab_Input Params">
+          <Items>
+            <Format Name="StringInput">
+              <Description>Input Params</Description>
+              <AccessMode>RW</AccessMode>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>int;float;string</OperationParams>
+              </DropOpenSetter>
+            </Format>
+          </Items>
+        </CategoryNoHead>
+        <!-- <CategoryNoHead Name="Tab_Format Settings">
+          <Items>
+            <Boolean Name="FormatMerge" NameSpace="Standard">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Formalization</Description>
+              <DisplayName>Formalization</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+          </Items>
+        </CategoryNoHead> -->
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtons>
+    <!-- 原厂此处为 Cancel_FormatModule / Save_FormatModule 两个 BottomCommand（ExcuteMethodOperation 反射调用
+         AlgorithmTabRoot 的同名方法）。本方参数页框架用统一底部按钮组，改名参照已完成包（DataSet/DataRecord）。 -->
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

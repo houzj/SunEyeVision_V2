@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <!--<Tab Name="Tab_Basic Params">
+      <Categorys>
+        <CategoryNoHead Name="Actual Center Point">
+          <Items>
+			<Boolean Name="CorrectEnable">
+				<AlgorithmIndex>0</AlgorithmIndex>
+				<CurValue>False</CurValue>
+				<DefaultValue>False</DefaultValue>
+				<Description>Coordinate Conversion</Description>
+				<DisplayName>Coordinate Conversion Enable</DisplayName>
+				<Visibility>Beginner</Visibility>
+				<AccessMode>RW</AccessMode>
+				<Triggers>
+					<MultiTrigger>
+						<Conditions>
+							<Condition>
+								<Property>CurValue</Property>
+								<Value>True</Value>
+							</Condition>
+							<Condition>
+								<Property>CustomVisible</Property>
+								<Value>True</Value>
+							</Condition>
+						</Conditions>
+						<Setters>
+							<Setter>
+								<TargetName>InputWay</TargetName>
+								<OperationName>VisibleOperation</OperationName>
+							</Setter>
+							<Setter>
+								<TargetName>DicingWidth</TargetName>
+								<OperationName>VisibleOperation</OperationName>
+							</Setter>
+							<Setter>
+								<TargetName>DicingHeight</TargetName>
+								<OperationName>VisibleOperation</OperationName>
+							</Setter>
+						</Setters>
+					</MultiTrigger>                     
+				</Triggers>
+			</Boolean>
+			<RadioSelecter3 Name="InputWay">
+				<Description>Input Mode</Description>
+				<DisplayName>Input Mode</DisplayName>
+				<Visibility>Beginner</Visibility>
+				<AccessMode>O</AccessMode>
+				<CurValue>0</CurValue>
+				<DefaultValue>0</DefaultValue>
+				<CustomVisible>False</CustomVisible>
+				<EnumEntrys>
+					<EnumEntry>
+						<DisplayName>RunParam_By Point</DisplayName>
+						<Value>0x0</Value>
+					</EnumEntry>
+					<EnumEntry>
+						<DisplayName>RunParam_By Coordinate</DisplayName>
+						<Value>0x1</Value>
+					</EnumEntry>
+				</EnumEntrys>
+				<Triggers>
+					<MultiTrigger>
+						<Conditions>
+							<Condition>
+								<Property>CurValue</Property>
+								<Value>0</Value>
+							</Condition>
+							<Condition>
+								<Property>CustomVisible</Property>
+								<Value>True</Value>
+							</Condition>
+						</Conditions>
+						<Setters>
+							<Setter>
+								<TargetName>ActualCenterPoints</TargetName>
+								<OperationName>VisibleOperation</OperationName>
+							</Setter>
+							<Setter>
+								<TargetName>ActualCenterPoints</TargetName>
+								<OperationName>DoInitOperaion</OperationName>
+							</Setter>
+						</Setters>
+					</MultiTrigger>
+					<MultiTrigger>
+						<Conditions>
+							<Condition>
+								<Property>CurValue</Property>
+								<Value>1</Value>
+							</Condition>
+							<Condition>
+								<Property>CustomVisible</Property>
+								<Value>True</Value>
+							</Condition>
+						</Conditions>
+						<Setters>
+							<Setter>
+								<TargetName>ActualCenterPointsX</TargetName>
+								<OperationName>VisibleOperation</OperationName>
+							</Setter>
+							<Setter>
+								<TargetName>ActualCenterPointsY</TargetName>
+								<OperationName>VisibleOperation</OperationName>
+							</Setter>
+							<Setter>
+								<TargetName>ActualCenterPointsX</TargetName>
+								<OperationName>DoInitOperaion</OperationName>
+							</Setter>
+							<Setter>
+								<TargetName>ActualCenterPointsY</TargetName>
+								<OperationName>DoInitOperaion</OperationName>
+							</Setter>
+						</Setters>
+					</MultiTrigger>
+				</Triggers>
+			</RadioSelecter3>
+            <ButtonSelecter Name="ActualCenterPoints">
+              <Description>Dicing Center Point</Description>
+              <DisplayName>Dicing Center Point</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontCombinationTreeOperation</OperationName>
+                <OperationParams>POINT</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>Dicing Point</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedCombinationOperation</OperationName>
+                  <OperationParams>Dicing Point</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="ActualCenterPointsX">
+              <Description>Dicing Center Point X</Description>
+              <DisplayName>Dicing Center Point X</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>DicingPointX</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>DicingPointX</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="ActualCenterPointsY">
+              <Description>Dicing Center Point Y</Description>
+              <DisplayName>Dicing Center Point Y</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>DicingPointY</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>DicingPointY</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="DicingWidth">
+              <Description>Dicing Image Width</Description>
+              <DisplayName>Dicing Image Width</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>DicingImageWidth</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>DicingImageWidth</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="DicingHeight">
+              <Description>Dicing Image Height</Description>
+              <DisplayName>Dicing Image Height</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>DicingImageHeight</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>DicingImageHeight</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+		  </Items>
+        </CategoryNoHead>
+      </Categorys>
+    </Tab>-->
+    <Tab Name="Tab_Display Params">
+      <!-- <TabType>1</TabType>-->
+      <Categorys>
+        <CategoryNoHead>
+          <Items>
+            <GroupDisplayParamForGraphicsSet Name="GroupDisplayParamForGraphicsSet">
+              <Description>Procedure Module</Description>
+              <DisplayName>RunParam_Group Module</DisplayName>
+            </GroupDisplayParamForGraphicsSet>
+          </Items>
+        </CategoryNoHead>
+      </Categorys>
+    </Tab>
+    <!--<Tab Name="ResultShow">
+      <Categorys>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>-->
+  </Tabs>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

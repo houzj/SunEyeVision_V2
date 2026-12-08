@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Display" okcolor="#7cfc00" ngcolor="#ff0000">
+      <Items>
+        <!--<Object Name="输入图像" Type="image"  okcolor="#66ff00" ngcolor="#ff0000" hotcolor ="#66ff00" opacity = "1" linetype="1" linewidth="1" IsDisplay="true">
+                    <Features>
+                        <Feature Name="Image" Mapping="输入图像" Value = "{0}" >
+                        </Feature>
+                        <Feature Name="Height" Mapping="输入图像高度" Value = "0" >
+                        </Feature>
+                        <Feature Name="Width" Mapping="输入图像宽度" Value = "0" >
+                        </Feature>
+                        <Feature Name="PixelFormat" Value ="0" Mapping="输入图像像素格式" >
+                        </Feature>
+                    </Features>
+                </Object>-->
+        <Object Name="Data Record" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="ModuleProcessResult:{0}" Mapping="ModuStatus" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+      </Items>
+    </Category>
+  </Categorys>
+</ParamRoot>

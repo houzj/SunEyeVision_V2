@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  数据排序 / 数据分类 参数页模板（原厂 DataSortModuleControl、DataClassificationModuleControl 的 datatemplate）。
+
+  键 = AlgorithmTab 元素名（modules/Logic/DataSortModule/DataSortModuleAlgorithmTab.xml、
+  modules/Logic/DataClassificationModule/DataClassificationModuleAlgorithmTab.xml）：
+    DataSortParam / DataSortField / DataSortConfig / DataSortRule
+    DataClassificationParam / DataClassificationField / DataClassificationConfig /
+    DataClassificationItem / ClassificationConditionGroupItem / ClassificationConditionItem
+
+  绑定对象（framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/）：
+    DataSortParam.BridgeObjA → DataSortModuleDynamicIO（ItemsA / AddRowCommand / TypeNames / SelectedTypeName）
+    DataSortField  NameA / ValueTypeA / FilterSelecter / DeleteCommand / CommitCommand
+    DataSortConfig SortItems / AddRuleCommand / SortTypeNames / SelectedSortTypeIndex
+    DataSortRule   RuleName / SortRuleNames / SortTypeIndex / KeySelecter / DeleteCommand
+    DataClassificationParam.BridgeObjA → DataClassificationModuleDynamicIO（同上）
+    DataClassificationConfig ClassificationItems / IsIncompatible / AddClassificationCommand
+    DataClassificationItem   ClassificationName / ConditionGroups / AddGroupCommand / DeleteCommand
+    ClassificationConditionGroupItem GroupName / Conditions / AddConditionCommand / DeleteCommand
+    ClassificationConditionItem      TypeName / KeySelecter / Low / High / CommitCommand / DeleteCommand
+
+  合并点（主线需补）：controls/SunEyeVision.XmlUi/styles/paramusercontroldatatemplate.xaml 的
+  ResourceDictionary.MergedDictionaries 追加
+    <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamTemplates.DataSortClassify.xaml" />
+  否则参数页会回落到 Default 模板、页签空白（UserTempConverter.cs:22 只加载该字典）。
+  订阅选择器复用已有 ButtonSelecter_sub 模板（DynamicResource，运行时从合并后的字典解析）。
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:i="http://schemas.microsoft.com/xaml/behaviors">
+
+  <!-- ======================= 数据排序 ======================= -->
+
+  <!-- 数据输入：类型下拉 + 添加 + 行表（名称 / 类型 / 订阅源 / 删除） -->
+  <DataTemplate x:Key="DataSortParam">
+    <StackPanel>
+      <StackPanel Orientation="Horizontal" Margin="5,4,0,2">
+        <ComboBox Width="110" Height="26" ItemsSource="{Binding BridgeObjA.TypeNames}"
+                  SelectedItem="{Binding BridgeObjA.SelectedTypeName, Mode=TwoWay}" />
+        <Button Width="60" Height="24" Margin="8,0,0,0" Content="添加"
+                Command="{Binding BridgeObjA.AddRowCommand}" />
+      </StackPanel>
+      <ItemsControl ItemsSource="{Binding BridgeObjA.ItemsA}" ItemTemplate="{StaticResource DataSortField}" />
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- 数据一行：名称（可改）+ 类型（只读）+ 订阅源 + 删除 -->
+  <DataTemplate x:Key="DataSortField">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="110" />
+        <ColumnDefinition Width="80" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBox Grid.Column="0" Height="26" Margin="0,0,6,0" Text="{Binding NameA, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="LostFocus">
+            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </TextBox>
+      <TextBlock Grid.Column="1" VerticalAlignment="Center" Margin="0,0,6,0" Text="{Binding ValueTypeA}" />
+      <ContentControl Grid.Column="2" Height="26" Margin="0,0,6,0"
+                      Content="{Binding FilterSelecter}"
+                      ContentTemplate="{DynamicResource ButtonSelecter_sub}" />
+      <Button Grid.Column="3" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
+    </Grid>
+  </DataTemplate>
+
+  <!-- 排序设置：类型下拉 + 添加规则 + 规则表 -->
+  <DataTemplate x:Key="DataSortConfig">
+    <StackPanel>
+      <StackPanel Orientation="Horizontal" Margin="5,4,0,2">
+        <ComboBox Width="110" Height="26" ItemsSource="{Binding SortTypeNames}"
+                  SelectedIndex="{Binding SelectedSortTypeIndex, Mode=TwoWay}" />
+        <Button Width="80" Height="24" Margin="8,0,0,0" Content="添加规则"
+                Command="{Binding AddRuleCommand}" />
+      </StackPanel>
+      <ItemsControl ItemsSource="{Binding SortItems}" ItemTemplate="{StaticResource DataSortRule}" />
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- 排序规则一行：序号 + 规则（顺序/倒序 或 顺时针/逆时针）+ 订阅参数 + 删除 -->
+  <DataTemplate x:Key="DataSortRule">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="70" />
+        <ColumnDefinition Width="120" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding RuleName}" />
+      <ComboBox Grid.Column="1" Height="26" Margin="0,0,6,0" ItemsSource="{Binding SortRuleNames}"
+                SelectedIndex="{Binding SortTypeIndex, Mode=TwoWay}" />
+      <ContentControl Grid.Column="2" Height="26" Margin="0,0,6,0"
+                      Content="{Binding KeySelecter}"
+                      ContentTemplate="{DynamicResource ButtonSelecter_sub}" />
+      <Button Grid.Column="3" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
+    </Grid>
+  </DataTemplate>
+
+  <!-- ======================= 数据分类 ======================= -->
+
+  <!-- 数据输入：类型下拉 + 添加 + 行表 -->
+  <DataTemplate x:Key="DataClassificationParam">
+    <StackPanel>
+      <StackPanel Orientation="Horizontal" Margin="5,4,0,2">
+        <ComboBox Width="110" Height="26" ItemsSource="{Binding BridgeObjA.TypeNames}"
+                  SelectedItem="{Binding BridgeObjA.SelectedTypeName, Mode=TwoWay}" />
+        <Button Width="60" Height="24" Margin="8,0,0,0" Content="添加"
+                Command="{Binding BridgeObjA.AddRowCommand}" />
+      </StackPanel>
+      <ItemsControl ItemsSource="{Binding BridgeObjA.ItemsA}" ItemTemplate="{StaticResource DataClassificationField}" />
+    </StackPanel>
+  </DataTemplate>
+
+  <DataTemplate x:Key="DataClassificationField">
+    <Grid Margin="5,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="110" />
+        <ColumnDefinition Width="80" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBox Grid.Column="0" Height="26" Margin="0,0,6,0" Text="{Binding NameA, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="LostFocus">
+            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </TextBox>
+      <TextBlock Grid.Column="1" VerticalAlignment="Center" Margin="0,0,6,0" Text="{Binding ValueTypeA}" />
+      <ContentControl Grid.Column="2" Height="26" Margin="0,0,6,0"
+                      Content="{Binding FilterSelecter}"
+                      ContentTemplate="{DynamicResource ButtonSelecter_sub}" />
+      <Button Grid.Column="3" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
+    </Grid>
+  </DataTemplate>
+
+  <!-- 分类设置：互斥开关 + 添加分类 + 分类列表 -->
+  <DataTemplate x:Key="DataClassificationConfig">
+    <StackPanel>
+      <StackPanel Orientation="Horizontal" Margin="5,4,0,2">
+        <CheckBox VerticalAlignment="Center" Content="开启互斥" IsChecked="{Binding IsIncompatible, Mode=TwoWay}" />
+        <Button Width="80" Height="24" Margin="12,0,0,0" Content="添加分类"
+                Command="{Binding AddClassificationCommand}" />
+      </StackPanel>
+      <ItemsControl ItemsSource="{Binding ClassificationItems}" ItemTemplate="{StaticResource DataClassificationItem}" />
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- 一个分类：分类名 + 添加条件组 + 删除 + 条件组列表 -->
+  <DataTemplate x:Key="DataClassificationItem">
+    <Border Margin="5,6,0,0" Padding="4" BorderThickness="1" BorderBrush="#FFDDDDDD">
+      <StackPanel>
+        <StackPanel Orientation="Horizontal">
+          <TextBox Width="120" Height="26" Text="{Binding ClassificationName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+          <Button Width="90" Height="24" Margin="8,0,0,0" Content="添加条件组" Command="{Binding AddGroupCommand}" />
+          <Button Width="22" Height="22" Margin="8,0,0,0" Content="×" Command="{Binding DeleteCommand}" />
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding ConditionGroups}" ItemTemplate="{StaticResource ClassificationConditionGroupItem}" />
+      </StackPanel>
+    </Border>
+  </DataTemplate>
+
+  <!-- 一个条件组（组内“且”）：组名 + 添加判断条件 + 删除 + 条件列表 -->
+  <DataTemplate x:Key="ClassificationConditionGroupItem">
+    <StackPanel Margin="12,4,0,0">
+      <StackPanel Orientation="Horizontal">
+        <TextBlock VerticalAlignment="Center" Width="120" Text="{Binding GroupName}" />
+        <Button Width="100" Height="24" Content="添加判断条件" Command="{Binding AddConditionCommand}" />
+        <Button Width="22" Height="22" Margin="8,0,0,0" Content="×" Command="{Binding DeleteCommand}" />
+      </StackPanel>
+      <ItemsControl ItemsSource="{Binding Conditions}" ItemTemplate="{StaticResource ClassificationConditionItem}" />
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- 一条判断条件：类型 + 订阅参数 + 下限 + 上限 + 删除（闭区间，在范围内满足） -->
+  <DataTemplate x:Key="ClassificationConditionItem">
+    <Grid Margin="12,4,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="70" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="80" />
+        <ColumnDefinition Width="80" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <ComboBox Grid.Column="0" Height="26" Margin="0,0,6,0" ItemsSource="{Binding TypeNames}"
+                SelectedItem="{Binding TypeName, Mode=TwoWay}" />
+      <ContentControl Grid.Column="1" Height="26" Margin="0,0,6,0"
+                      Content="{Binding KeySelecter}"
+                      ContentTemplate="{DynamicResource ButtonSelecter_sub}" />
+      <TextBox Grid.Column="2" Height="26" Margin="0,0,6,0" Text="{Binding Low, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.####}}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="LostFocus">
+            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </TextBox>
+      <TextBox Grid.Column="3" Height="26" Margin="0,0,6,0" Text="{Binding High, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.####}}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="LostFocus">
+            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </TextBox>
+      <Button Grid.Column="4" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
+    </Grid>
+  </DataTemplate>
+</ResourceDictionary>

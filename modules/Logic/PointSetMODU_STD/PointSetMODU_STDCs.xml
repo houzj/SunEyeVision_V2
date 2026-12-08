@@ -1,0 +1,78 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>PointSetMODU_STDCs</name>
+    </assembly>
+    <members>
+        <member name="T:PointSetMODU_STDCs.PointSetMODU_STDTool">
+            \addtogroup 点集
+            @{
+            <summary>
+            @~chinese 点集工具 @~english Point Set Tool
+            </summary>
+        </member>
+        <member name="M:PointSetMODU_STDCs.PointSetMODU_STDTool.#ctor">
+            @cond
+        </member>
+        <member name="F:PointSetMODU_STDCs.PointSetMODU_STDTool._result">
+            @endcond
+        </member>
+        <member name="P:PointSetMODU_STDCs.PointSetMODU_STDTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:PointSetMODU_STDCs.PointSetMODU_STDTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:PointSetMODU_STDCs.PointSetMODU_STDTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:PointSetMODU_STDCs.PointSetParam">
+            \addtogroup 点集
+            @{
+            <summary>
+            @~chinese 点集参数 @~english Point Set Param
+            </summary>
+        </member>
+        <member name="P:PointSetMODU_STDCs.PointSetParam.LoopEnabled">
+            <summary>
+            @~chinese 循环使能 @~english Loop Enable
+            </summary>
+        </member>
+        <member name="M:PointSetMODU_STDCs.PointSetParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:PointSetMODU_STDCs.PointSetResult">
+            \addtogroup 点集
+            @{
+            <summary>
+            @~chinese 点集结果 @~english Point Set Result
+            </summary>
+        </member>
+        <member name="M:PointSetMODU_STDCs.PointSetResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:PointSetMODU_STDCs.PointSetResult.PointsAssemble">
+            @endcond
+            <summary>
+            @~chinese 点集 @~english Point Set
+            </summary>
+        </member>
+        <member name="P:PointSetMODU_STDCs.PointSetResult.ModuStatus">
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+    </members>
+</doc>

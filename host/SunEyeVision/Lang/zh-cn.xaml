@@ -11751,6 +11751,10 @@
   <sys:String x:Key="CircleFind">圆查找</sys:String>
   <sys:String x:Key="CircleFind_Tip">定位并检测圆形</sys:String>
   <sys:String x:Key="MedianLineFind">中线查找</sys:String>
+  <sys:String x:Key="ImageFixture">图像修正</sys:String>
+  <sys:String x:Key="ImageFixture_Tip">根据位置修正信息对图像进行位姿纠偏</sys:String>
+  <sys:String x:Key="ImageCombineProcess">图像组合</sys:String>
+  <sys:String x:Key="ImageCombineProcess_Tip">按顺序组合二值化、形态学、滤波、增强、阴影校正对图像进行预处理</sys:String>
   <sys:String x:Key="PixelCountVA">像素统计</sys:String>
   <sys:String x:Key="PixelCountVA_Tip">统计图像中像素总数</sys:String>
 

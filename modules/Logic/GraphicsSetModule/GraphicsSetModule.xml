@@ -1,0 +1,49 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <Bool Name="IsLoalModule" NameSpace="Standard">
+          <CurValue>0</CurValue>
+        </Bool>
+        <String Name="ServerRepAddress" NameSpace="Standard">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName" NameSpace="Standard">
+          <CurValue>GraphicsSetModule</CurValue>
+        </String>
+        <String Name="ModuleDisplayName" NameSpace="Standard">
+          <CurValue>GraphicsSetModule</CurValue>
+        </String>
+        <Integer Name="ModuleViewMode" NameSpace="Standard">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <!--<Category Name="Input">
+		<Items>
+		    <Combination Name="Dicing Point" Style="POINT" AccessMode="RW">
+			  <Filters>
+				<Filter Name="DicingPointX" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+				</Filter>
+				<Filter Name="DicingPointY" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+				</Filter>
+			  </Filters>
+			</Combination>
+			<Filter Name="DicingImageWidth" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+			</Filter>
+			<Filter Name="DicingImageHeight" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+			</Filter>
+		</Items>
+    </Category>-->
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true" />
+      </Items>
+    </Category>
+  </Categorys>
+</ParamRoot>

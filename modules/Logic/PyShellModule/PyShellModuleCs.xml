@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>PyShellModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:SunEyeVision.Tool.PyShellModule.PyShellModuleModule">
+            \addtogroup Python脚本
+            @{
+            <summary>
+            @~chinese Python 脚本模块 @~english Python Shell Module
+            </summary>
+            <remarks>
+            原厂 Logic/PyShellModule 的托管侧（PyShellModuleCs）在本产品对应本类型。
+            参数通道：AddInputParam / AddOutputParam（名称:类型:叶子\r…\n）、ShellContent（脚本正文）、
+            ScriptRefrence（程序集引用清单）、CompileResult（预编译结果）。
+            端口：InputImage 组合输入、用户自定义动态输入/输出、ModuRunTime / ModuStatus。
+            执行依赖 CPython 运行时与 ioHelper/IoHelper 变量桥接，当前平台尚未迁移，
+            ExecuteModule 抛 NotSupportedException 并说明依赖。
+            </remarks>
+        </member>
+        <member name="M:SunEyeVision.Tool.PyShellModule.PyShellModuleModule.ExecuteModule">
+            <summary>
+            @~chinese 模块执行入口 @~english Module execution entry
+            </summary>
+            <remarks>先校验脚本变量与端口一致性，再在 Python 运行时缺失时抛 NotSupportedException。</remarks>
+        </member>
+    </members>
+</doc>

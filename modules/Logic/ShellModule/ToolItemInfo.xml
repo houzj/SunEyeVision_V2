@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ToolBoxItemData>
+  <name>ShellModule</name>
+  <priority>9</priority>
+  <displayType>SHELL</displayType>
+  <toolTip>ShellModule_Tip</toolTip>
+  <helpUrl>GUID-7C5BAFEF-24AB-4ACC-8A9C-64C29BD414FA</helpUrl>
+</ToolBoxItemData>

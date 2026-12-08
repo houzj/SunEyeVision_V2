@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：条件分支（原厂 Logic/IfBranchModule）。
+    参数：IfBranchText（"{条件名}:{下限}:{上限}:{判断(1=OK,2=NG)}:{执行模块ID};"，UTF-8 带尾 0）。
+    输出：ModuStatus（0=NG/1=OK）、BranchMatch（满足条件可执行的分支模块ID列表）、ModuRunTime。
+  注意：条件数据来自动态输入端口（条件名即端口名）；分支路由由执行层消费（原厂 VM_M_SetNextModuleListEx），
+  本平台无 IFBRANCH 路由通道，本包只按原厂证据计算并发布结果，不伪造路由。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>IfBranchModuleCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.IfBranchModule</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Logic\IfBranchModule\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SunEyeVision.Tool.IfBranchModule.Tests" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

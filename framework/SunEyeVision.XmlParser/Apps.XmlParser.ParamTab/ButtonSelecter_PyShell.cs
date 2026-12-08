@@ -26,6 +26,9 @@ public class ButtonSelecter_PyShell : ShellScriptParamItemBase
 
 	protected override string ScriptLanguageName => "Python ";
 
+	/// <summary>原厂 PyShellModuleControl 的编辑器用 Python 高亮。</summary>
+	public override string ScriptEditorLanguage => "Python";
+
 	/// <summary>原厂 Python 侧不补 0 字节。</summary>
 	protected override bool PadZeroBytes => false;
 

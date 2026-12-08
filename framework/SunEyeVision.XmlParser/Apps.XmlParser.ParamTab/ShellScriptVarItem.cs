@@ -191,6 +191,10 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 
 	private DelegateCommand _addOutputCommand;
 
+	private DelegateCommand _compileScriptCommand;
+
+	private DelegateCommand _executeScriptCommand;
+
 	private readonly HashSet<string> _createdInputPorts = new HashSet<string>(StringComparer.Ordinal);
 
 	private readonly HashSet<string> _createdOutputPorts = new HashSet<string>(StringComparer.Ordinal);
@@ -203,6 +207,9 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 
 	/// <summary>语言名，用于提示文案。</summary>
 	protected abstract string ScriptLanguageName { get; }
+
+	/// <summary>脚本编辑器的语法高亮语言（原厂 ShellModuleControl 用 C#、PyShellModuleControl 用 Python）。</summary>
+	public virtual string ScriptEditorLanguage => "C#";
 
 	/// <summary>参数文本是否补 0 字节：Shell 侧补（UTF8GetBytesPadZero），Python 侧不补。</summary>
 	protected virtual bool PadZeroBytes => true;
@@ -295,6 +302,12 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	public ICommand AddInputCommand => _addInputCommand ?? (_addInputCommand = new DelegateCommand(AddInputExecute));
 
 	public ICommand AddOutputCommand => _addOutputCommand ?? (_addOutputCommand = new DelegateCommand(AddOutputExecute));
+
+	/// <summary>底栏「预编译」：原厂 IBottomCommand 的编译入口（ButtonSelecter_Shell.CompileCode）。</summary>
+	public ICommand CompileScriptCommand => _compileScriptCommand ?? (_compileScriptCommand = new DelegateCommand(CompileShellCode));
+
+	/// <summary>底栏「执行」：原厂 IBottomCommand 的执行入口（RunCode → ProcessOutput）。</summary>
+	public ICommand ExecuteScriptCommand => _executeScriptCommand ?? (_executeScriptCommand = new DelegateCommand(SelfExcuteModule));
 
 	public override void InniterBusiness()
 	{

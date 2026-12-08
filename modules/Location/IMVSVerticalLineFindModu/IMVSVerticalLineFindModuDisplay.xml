@@ -1,0 +1,75 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Display" okcolor="#7cfc00" ngcolor="#ff0000">
+      <Items>
+        <Object Name="InImage" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="InImage" Value="{0}" />
+            <Feature Name="Height" Mapping="InImageHeight" Value="0" />
+            <Feature Name="Width" Mapping="InImageWidth" Value="0" />
+            <Feature Name="PixelFormat" Value="0" Mapping="InImagePixelFormat" />
+          </Features>
+        </Object>
+       <!--  <Object Name="Show Text" Type="text" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" IsDisplay="true">
+          <Features>
+            <Feature Name="PositionX" Mapping="NULL" Value="0" />
+            <Feature Name="PositionY" Mapping="NULL" Value="0" />
+            <Feature Name="FontSize" Mapping="NULL" Value="10" />
+            <Feature Name="Angle" Mapping="NULL" Value="0" />
+            <Feature Name="Content" Value="ModuleStatus:{0}Angle:{1} ,VerticalDistance{2}" Mapping="ModuStatus,P2LAngle,P2LDistPerpend" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object> -->
+        <Object Name="Input Line" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="false" arrowsize="10">
+          <Features>
+            <Feature Name="StartLineX" Mapping="InputLineStartPointX" Value="0" />
+            <Feature Name="StartLineY" Mapping="InputLineStartPointY" Value="0" />
+            <Feature Name="EndLineX" Mapping="InputLineEndPointX" Value="0" />
+            <Feature Name="EndLineY" Mapping="InputLineEndPointY" Value="0" />
+            <Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="InputLineStartPointX,InputLineStartPointY,InputLineEndPointX,InputLineEndPointY" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Line Result" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="false" arrowsize="10">
+          <Features>
+            <Feature Name="StartLineX" Mapping="VerticalLineStartPointX" Value="0" />
+            <Feature Name="StartLineY" Mapping="VerticalLineStartPointY" Value="0" />
+            <Feature Name="EndLineX" Mapping="VerticalLineEndPointX" Value="0" />
+            <Feature Name="EndLineY" Mapping="VerticalLineEndPointY" Value="0" />
+            <Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="VerticalLineStartPointX,VerticalLineStartPointY,VerticalLineEndPointX,VerticalLineEndPointY" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Input Point" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="InputPointX" Value="0" />
+            <Feature Name="CenterY" Mapping="InputPointY" Value="0" />
+            <Feature Name="Tips" Value="Point:({0},{1}) " Mapping="InputPointX,InputPointY" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Foot Point" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="PointProjx" Value="0" />
+            <Feature Name="CenterY" Mapping="PointProjy" Value="0" />
+            <Feature Name="Tips" Value="Point:({0},{1}) " Mapping="PointProjx,PointProjy" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Data Record" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="ModuleStatus:{0}VerLineStartPointX:{1}VerLineStartPointY:{2}VerLineEndPointX:{3}VerLineEndPointY:{4}VerLineAngle:{5} FootPointX:{6}FootPointY:{7}" Mapping="ModuStatus,VerticalLineStartPointX,VerticalLineStartPointY,VerticalLineEndPointX,VerticalLineEndPointY,OutputLineAngle,PointProjx,PointProjy" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Result List" Type="datalist" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Colume" Value="VerticalLineStartPointX,VerticalLineStartPointY,VerticalLineEndPointX,VerticalLineEndPointY,OutputLineAngle,PointProjx,PointProjy" Mapping="NULL" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+      </Items>
+    </Category>
+  </Categorys>
+</ParamRoot>

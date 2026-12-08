@@ -1317,3 +1317,52 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 `artifacts/decomp/parallel/cs/IMVSParallelCalculateModuCs.decompiled.cs`。
 
 
+
+## 垂线查找工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Location/IMVSVerticalLineFindModu` 按「方式选择（过点垂线 / 中垂线）」迁移：工具工程
+`tools/SunEyeVision.Tool.VerticalLineFind/`（`AssemblyName=IMVSVerticalLineFindModuCs`），声明包复制到
+`modules/Location/IMVSVerticalLineFindModu/`（9 份文件与原厂逐份 SHA256 一致）。纯几何计算，
+不依赖 HALCON / WPF / 宿主，仅 Core / Contracts / Data。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 5 份 xml + `ToolItemInfo.xml` + 3 张 png 与原厂同目录逐份哈希一致；`ToolItemInfo.xml` 无 `displayType`，按默认矩形节点、`priority=20` | `…Modu.xml` `184a92088b533ffb`、`…Algorithm.xml` `d47a7d077e5b344f`、`…AlgorithmTab.xml` `0cd87759dae853b4`、`…Cs.xml` `34a0339f8586bbc1`、`…Display.xml` `13d9a632d3f3eef2`、`ToolItemInfo.xml` `f330d3807c4eeab0`；图标 `95a633b0f3e69b11`/`356294e9d7de288d`/`b5d8323e9d64f4e9` |
+| 端口结构 | 入：`InputImage`(IMAGE，`InImage`/`InImageWidth`/`InImageHeight`/`InImagePixelFormat` 全强制)、`Input Point`(POINT `PointX`/`PointY` 非强制)、`Input Line`(LINE，`LineStartPoint`/`LineEndPoint` 下 `LinePointStartX/Y`、`LinePointEndX/Y` 全强制)；出：`ModuRunTime`、`ModuStatus`、`MeasurePoint`(`InputPointX/Y`)、`MeasureLine`(`InputLineStartPointX/Y`、`InputLineEndPointX/Y`)、`InputLineAngle`、`OutputLineAngle`、`Foot Point`(`PointProjx/PointProjy`)、`VerticalLine`(`VerticalLineStartPointX/Y`、`VerticalLineEndPointX/Y`)、`TransmitInfo` | `IMVSVerticalLineFindModu.xml` 端口节点段 |
+| 执行链 | `Process` 0x18000b5b0 → `GetProcessInput` 0x18000a7c0 → `ProcessAlg` 0x18000b880 → `ProcessOutput` 0x18000bb00 | `IMVSVerticalLineFindModu.dll`（SHA256 `42f1994a0373c46f11cbf277857f54d8321c0be0e3101fe61f9d30ea7eb0cd73`，89088 B） |
+| 直线角度口径 | 两端点重合 → `0xE0000001`；`dx==0` → `dy<=0` 取 `-90` 否则 `+90`；其余 `(float)(((float)atan2(dy,dx)*180.0)/3.1415925)` | `CalP2PAngle2` 0x1800096e0；常量 `0x1800115a0`=3.1415925、`0x1800101e8`=180.0 |
+| 退化闸门 | 方式 0 构造前判 `startX==startY && endX==endY` → `0xE0000001`。**配对经复验**：调用点 0x18000ba1c-0x18000ba48 入参为 PointX(IN+0x40)、PointY(+0x44)、StartX(+0x48)，栈槽 StartY(+0x4c)、EndX(+0x50)、EndY(+0x54)；闸门 `UCOMISS XMM6,[RSP+0xf0]`=p3 对 p4、`UCOMISS XMM2,[RSP+0x100]`（`XMM2=[RSP+0xf8]`=p5）对 p6 | `CreateVerticalLineByAngleAndPoint` 0x180009790、`ProcessAlg` 0x18000b880、`GetProcessInput` 0x18000a7c0 |
+| 点在线判定 | `cross=(px-sx)*(ey-sy)-(py-sy)*(ex-sx)`，`\|cross\|<0.01` 且点落在包围盒 ±0.01 内 → `0xE0000001`，`ProcessAlg` 直接返回并记 `Input point is in Line`；**与平行线模块不同**（该模块无包围盒、按精确比值） | `PointInLine` 0x18000b440（汇编确认 float 链算叉积、double 比较 0.01） |
+| 方式 0 构造 | 非竖直线（`\|startX-endX\|>=0.0001`）：`slope=tanf(angle/180*π)`，`\|slope\|<=1e-06` 钳成 `1e-05`（不保号）；`perp=-1/slope`；`outAngle=atanf(perp)*180/π`；`perpIntercept=py-perp*px`；`footX=((sy-slope*sx)-perpIntercept)/(perp-slope)`、`footY=footX*slope+sy-slope*sx`。竖直线：`midX=(sx+ex)*0.5`，`outAngle=CalP2PAngle2(px,py,midX,py)`（两点重合时保持初值 0），`perp=0`、`perpIntercept=py`、`foot=(midX,py)` | `CreateVerticalLineByAngleAndPoint` 0x180009790；输出 `OUT+0xc…0x18`、`0x1c`=输入角、`0x20`=输出角、`0x24`=perp、`0x28`=perpIntercept、`0x2c/0x30`=垂足 |
+| 方式 1 构造 | 取输入线中点；`slope/perp/outAngle` 同上；`\|outAngle\|<0.001` 或 `\|\|angle\|-180\|<0.001` 走 x 域 `(0,(0-midX)*perp+midY)→(宽,(宽-midX)*perp+midY)`；否则 `x0=(0-midY)/perp+midX`、`x1=(高-midY)/perp+midX`：`x0<=0` 同上 x 域、`x0<=宽` 取 `y0=0,y1=高`（不重算）、`x0>宽` 取 `x0=宽,x1=0` | `CreateVerticalLineByLineAndDis` 0x1800099f0；输出 `0x2c/0x30`=**输入线中点** |
+| Foot Point 口径 | 方式 0 为垂足；方式 1 **回写输入直线中点**（非垂足） | 同上，`OUT+0x2c/0x30` |
+| 输入读取与拒绝 | `GetProcessInput` 先取图（失败即返回），方式 0 再读 `PointX`/`PointY`，始终依次读 `LinePointStartX/Y`、`LinePointEndX/Y`；落盘 `IN+0x40/0x44`=点、`+0x48/0x4c`=起点、`+0x50/0x54`=终点，`+0x60`=点有效、`+0x64`=直线有效（各叶子元素数恰为 1 才置 1）。`Process`：空句柄 → `0xE0000001`；方式 0 点或直线标志≠1、方式 1 直线标志≠1 → `0xE0000309` | 0x18000b5b0、0x18000a7c0 |
+| 输出顺序 | `ModuStatus`→runtime（`OUT+8`）；`OUT+0==0` 只写这两项；否则依次 `InputLineStartPointX/Y`、`InputLineEndPointX/Y`、`OutputLineAngle`、`InputLineAngle`→（方式 0）`InputPointX/Y`→`VerticalLineStartPointX/Y`、`VerticalLineEndPointX/Y`、`PointProjx`、`PointProjy` | `ProcessOutput` 0x18000bb00（元素数取 `IN+0x60/0x64`） |
+| 参数 | `Algorithm.xml` 仅 `Type`（`DefaultValue=0`）；参数页 `Category VerticalLineType` 的 `RadioSelecter Name="Type"`（`VerticalLinePoint=0x0`、`VerticalLineMedian=0x1`），触发 `Type==0` 隐藏 `Tab_Length Input`，`Type==1` 隐藏 `Tab_Point Input` 与 `PointInput` | `…Algorithm.xml:3-7`、`…AlgorithmTab.xml:9-53` |
+| 参数页能力 | 触发器由 `NameValueItem.Triggers` 统一解析，`CategoryHiddenOperation`/`HiddenOperation` 已实现，**无控件缺口** | `framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/NameValueItem.cs:65,598-680`、`CategoryHiddenOperation.cs`、`HiddenOperation.cs` |
+| 实现口径 | 全部公式按 float 逐步复刻（角度换弧度走 double 再转 float 送 `MathF.Tan`/`MathF.Atan`）；退化闸门、`<=`/`>` 分支边界、竖直分支 `perpIntercept=py`、`x0<=宽` 直通不重算均原样保留；两端点重合、点在线段上、闸门命中、缺直线、缺点、图像尺寸非法抛 `InvalidOperationException`，空入参抛 `ArgumentNullException`，类型非法抛 `NotSupportedException` | `tools/SunEyeVision.Tool.VerticalLineFind/VerticalLineFindAlgorithm.cs`、`VerticalLineFindModule.cs` |
+| 与原件差异（有意收口） | 原件 `Type` 非 0 即走中垂线；本工具只接受 0/1，其余抛 `NotSupportedException`。UI `RadioSelecter` 只产生 0/1，该值仅可能来自手改文件，按"报错优先"不静默当作中垂线 | `SetParam` 0x18000c4a0（`sscanf "%d"` 无范围校验）、`ProcessAlg` 0x18000b96f `CMP [RBX+0x14],0` |
+
+验证：工具 `dotnet build tools/SunEyeVision.Tool.VerticalLineFind/SunEyeVision.Tool.VerticalLineFind.csproj -c Release`
+0 错误（仅 1 条既有 `SYSLIB0037`）；宿主 `dotnet build host/SunEyeVision/SunEyeVision.csproj -c Release`
+0 错误（32 条既有警告）；产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Location/IMVSVerticalLineFindModu/`
+部署 10 个文件，`IMVSVerticalLineFindModuCs.dll` SHA256
+`CF5D09741EF0C3162885B68DDAEB68105FDD08DA20F6543BDE0E943C04F0CD83`，与
+`artifacts/obj/Release/SunEyeVision.Tool.VerticalLineFind/` 构建输出逐字节一致；
+`host/SunEyeVision/ModulePathGenerate.txt:142` 已含该模块，本轮无共享文件改动；
+`artifacts/calipertest` ALL PASS，新增 `verticallinefind.*` 16 项（角度 0/±90、方式 0 水平线垂足、
+方式 0 竖直线中点分支、方式 1 横贯/纵贯、`x0<=0` 直通、`x0>宽` 反向截断、FootPoint 回中点、
+延长线上点在段外放行、退化闸门（含对角线配对用例）、点在线段上、缺直线、缺点、类型非法、空输入）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：节点创建、参数页 `Type` 单选切换时 `Tab_Point Input`/
+  `Tab_Length Input` 与 `PointInput` 显隐、执行状态条与结果端口显示均未实机走查；
+- **`ModuRunTime` 同一平台级覆盖缺口**：原厂 `ProcessAlg` 自计时并交 `SetModuleRuntimeInfo`，
+  平台执行引擎在模块返回后另按执行耗时写该端口（同 #85/#87 记录），本工具照既有工具口径自行发布；
+- 失败时原厂仍写 `ModuStatus=0`；本平台口径是抛错中断，故该中间态在本工具不存在（与已交付工具一致）；
+- 退化闸门把"两端点各自 x==y"当退化（对角线端点会被拒），属原件行为，本工具原样保留并在自测锁定；
+- 图像在本链只取宽高（方式 1 用 `ImageWidth`/`ImageHeight` 截断），本工具要求宽高为正；原厂取图失败路径未逐位对照；
+- 模块 XML 含 `TransmitInfo` 节点（随原件整包复制），本工具未产出该节点内容，平台级透传口径未逐项取证，列入未验证。
+
+反编译取证索引（`artifacts/` 已被 gitignore，不入库）：
+`artifacts/decomp/vertical/native/NOTES.md`（各函数地址与 evidence_id、调用约定、闸门复验、实现口径与差异）。

@@ -574,5 +574,14 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>与原件差异（已登记）</b>：①默认清单最后一项是本产品脚本 API 程序集名，不是 <code>Script.Methods.dll</code>（命名中立，原厂名在本产品不存在）；②Python 脚本参数页也显示「编辑引用程序集」按钮（两脚本共用同一模板），而原厂 PyShell 没有该入口——属多给的入口，不产生错误值。</p>
 <p><b>验证</b>：新增用例 <code>Compile_DefaultReferenceList_AllResolve</code>（默认 5 项全部可解析、无「引用程序集未找到」诊断）通过；<code>ShellModule.Tests</code> 46/46、<code>PyShellModule.Tests</code> 74/74；全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误。</p>
-<p><b>未验证</b>：实机打开引用对话框看到默认 5 条、确定后参数落库为 <code>名称\n类型\r</code>、执行时无未解析告警。</p></body>
+<p><b>未验证</b>：实机打开引用对话框看到默认 5 条、确定后参数落库为 <code>名称\n类型\r</code>、执行时无未解析告警。</p><h2>40 脚本参数页锁定覆盖入口与 Python 侧引用入口收敛（2026-12-09 实施）</h2>
+<p>问题：本侧加密后只把正文置只读，工具栏与编译结果仍可见可点；另外 C#/Python 共用同一模板，PyShell 也显示了「编辑引用程序集」按钮，而原厂 PyShell 根本没有该入口。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>本侧实现</th></tr>
+<tr><td>锁定态形态</td><td><code>ShellRun.xaml:151-163</code>：<code>IsEditCode=False</code> 时右栏整体隐藏，同位置换成居中的「编辑脚本」按钮（<code>btnEditCode_Click</code>）</td><td>右栏内容在 <code>IsScriptReadOnly</code> 为真时 <code>Collapsed</code>，同格覆盖一个「编辑脚本」按钮（命令为 <code>UnlockScriptCommand</code>，弹密码后解锁）</td></tr>
+<tr><td>左栏不受影响</td><td>同文件 <code>:66-93</code> 左栏分页没有可见性条件</td><td>变量页签保持可见</td></tr>
+<tr><td>Python 无引用入口</td><td><code>PyShellModuleControl/PyShellModuleControl/PyShellRun.xaml</code> 全文无引用按钮；<code>PyShellRun.xaml.cs:46</code> 只有 <code>Refrences</code> 依赖属性</td><td>基类新增 <code>SupportsReferenceEditing</code>（默认 true），<code>ButtonSelecter_PyShell</code> 覆盖为 false，模板按该属性控制按钮可见性</td></tr>
+</table>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误；<code>ShellModule.Tests</code> 46/46、<code>PyShellModule.Tests</code> 74/74 通过。</p>
+<p><b>未验证</b>：实机加密后右栏是否被覆盖、点「编辑脚本」弹密码并恢复编辑；Python 参数页确认按钮消失。模板为运行时数据模板，无法用单选测试覆盖。</p></body>
 </html>

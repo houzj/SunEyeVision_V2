@@ -22,6 +22,8 @@
                     xmlns:cc="clr-namespace:SunEyeVision.CodeCompletion;assembly=SunEyeVision.CodeCompletion"
                     xmlns:i="http://schemas.microsoft.com/xaml/behaviors">
 
+  <BooleanToVisibilityConverter x:Key="ShellBoolToVisibility" />
+
   <!-- 变量一行：序号 + 名称 + 类型 + 删除 -->
   <DataTemplate x:Key="ShellScriptVarItem">
     <Grid Margin="5,4,0,0">
@@ -88,12 +90,24 @@
             <RowDefinition Height="*" MinHeight="120" />
             <RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
+          <!-- 加密未解锁时整栏让位给「编辑脚本」覆盖入口（原厂 ShellRun.xaml:151-163）。 -->
+          <Grid.Style>
+            <Style TargetType="{x:Type Grid}">
+              <Setter Property="Visibility" Value="Visible" />
+              <Style.Triggers>
+                <DataTrigger Value="True" Binding="{Binding IsScriptReadOnly}">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Grid.Style>
 
           <Grid Grid.Row="0" Margin="0,0,0,4">
             <StackPanel Orientation="Horizontal">
               <Button Width="70" Content="导入" Command="{Binding ImportScriptCommand}" />
               <Button Width="70" Margin="8,0,0,0" Content="导出" Command="{Binding ExportScriptCommand}" />
-              <Button Width="100" Margin="8,0,0,0" Content="编辑引用程序集" Command="{Binding EditRefrencesCommand}" />
+              <Button Width="100" Margin="8,0,0,0" Content="编辑引用程序集" Command="{Binding EditRefrencesCommand}"
+                      Visibility="{Binding SupportsReferenceEditing, Converter={StaticResource ShellBoolToVisibility}}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
               <Button Width="70" Content="加密" Command="{Binding EnablePasswordCommand}" />
@@ -117,6 +131,22 @@
                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
                      Text="{Binding EngineStateA, Mode=OneWay}" />
           </Border>
+        </Grid>
+
+        <!-- 锁定态覆盖入口（原厂 ShellRun.xaml:151-163：IsEditCode=False 时右栏整体换成「编辑脚本」按钮）。 -->
+        <Grid Grid.Column="2" Background="#FFFFFFFF">
+          <Grid.Style>
+            <Style TargetType="{x:Type Grid}">
+              <Setter Property="Visibility" Value="Collapsed" />
+              <Style.Triggers>
+                <DataTrigger Value="True" Binding="{Binding IsScriptReadOnly}">
+                  <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Grid.Style>
+          <Button Width="120" Height="36" Content="编辑脚本" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Command="{Binding UnlockScriptCommand}" />
         </Grid>
       </Grid>
 

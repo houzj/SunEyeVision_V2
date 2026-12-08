@@ -252,6 +252,12 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	/// <summary>参数文本是否补 0 字节：Shell 侧补（UTF8GetBytesPadZero），Python 侧不补。</summary>
 	protected virtual bool PadZeroBytes => true;
 
+	/// <summary>
+	/// 是否显示「编辑引用程序集」入口：原厂只有 C# 脚本控件有该对话框
+	/// （ShellRun.xaml:121）；PyShellRun.xaml 无此按钮。
+	/// </summary>
+	public virtual bool SupportsReferenceEditing => true;
+
 	public string ShellContentA
 	{
 		get

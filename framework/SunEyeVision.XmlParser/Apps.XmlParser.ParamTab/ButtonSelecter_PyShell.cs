@@ -31,4 +31,7 @@ public class ButtonSelecter_PyShell : ShellScriptParamItemBase
 
 	/// <summary>原厂 Python 侧不补 0 字节。</summary>
 	protected override bool PadZeroBytes => false;
+
+	/// <summary>原厂 PyShellRun.xaml 没有「编辑引用程序集」入口（只有 Refrences 依赖属性），故不显示该按钮。</summary>
+	public override bool SupportsReferenceEditing => false;
 }

@@ -116,7 +116,12 @@ try {
     New-Item -ItemType Directory -Force $app, $logServiceDir | Out-Null
     Start-Transcript "$stage/pack.log" | Out-Null
 
-    Get-Process | Where-Object { $_.Path -like "$buildOutput*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+    # 清掉本次构建输出下所有进程（主程序、服务端、日志服务三个目录都要覆盖），否则 pdb/dll 被占用
+    Get-Process | Where-Object { $_.Path -like "*$([IO.Path]::DirectorySeparatorChar)artifacts$([IO.Path]::DirectorySeparatorChar)Release$([IO.Path]::DirectorySeparatorChar)*" } |
+        Stop-Process -Force -ErrorAction SilentlyContinue
+    Get-Process -Name 'SunEyeVision', 'SunEyeVision.Server', 'SunEyeVision.LogService' -ErrorAction SilentlyContinue |
+        Where-Object { $_.Path -like "*artifacts*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 2
 
     $buildArgs = @("-p:Version=$releaseVersion", "-p:FileVersion=$releaseVersion", "-p:PackageVersion=$($identity.PackageVersion)",
         "-p:VersionChannel=$channel", "-p:VersionReleaseDate=$($identity.ReleaseDate)",

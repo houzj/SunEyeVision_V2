@@ -1,0 +1,1258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_Image Saving Settings" CanTriggerRun = "TRUE">
+          <Items>
+            <Boolean Name="OutputEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>True</CurValue>
+              <DefaultValue>True</DefaultValue>
+              <Description>RunParam_OutputEnableTip</Description>
+              <DisplayName>RunParam_OutputEnable</DisplayName>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+            <Boolean Name="SaveImageEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>RunParam_SaveImageEnable</Description>
+              <DisplayName>RunParam_SaveImageEnable</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>True</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageSaveTrigger</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <!--<Setter>
+                      <TargetName>DebugInfoSave</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>-->
+                    <Setter>
+                      <TargetName>GenerateDir</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <!-- <Setter>
+                      <TargetName>SynchronousStorage</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter> -->
+                    <Setter>
+                      <TargetName>StorageInterval</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>RenderImgEnable</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>OriginImgEnable</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ImageSaveType</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>DiskFreespace</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>DiskUnit</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ImageMemoryDay</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ImageType</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>FTPEnable</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <Boolean Name="ImageSaveTrigger">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Save Trigger</Description>
+              <DisplayName>Save Trigger</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageSaveTriggerCondition</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ImageSaveCondition</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>RenderOKPath</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>RenderNGPath</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>OriginOKPath</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>OriginNGPath</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>False</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RenderImgPath</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>OriginImgPath</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Boolean>
+            <ButtonSelecter Name="ImageSaveTriggerCondition">
+              <Description>SaveTriggerName</Description>
+              <DisplayName>SaveTriggerName</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>int</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>InImageSaveTriggerName</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageSaveTriggerCondition</TargetName>
+                      <OperationName>SetFilterForcePropertyOperation</OperationName>
+                      <OperationParams>InImageSaveTriggerName</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>InImageSaveTriggerName</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <Enumeration Name="ImageSaveCondition">
+              <Description>Save Condition</Description>
+              <DisplayName>Save Condition</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <CustomVisible>False</CustomVisible>
+              <EnumEntrys>
+                <EnumEntry Name="ALL">
+                  <Description>SaveImageAlgorithmTab_Des_3</Description>
+                  <DisplayName>Save All</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="OK">
+                  <Description>SaveImageAlgorithmTab_Des_4</Description>
+                  <DisplayName>Save OK</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="NG">
+                  <Description>SaveImageAlgorithmTab_Des_5</Description>
+                  <DisplayName>Save NG</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="NONE">
+                  <Description>SaveImageAlgorithmTab_Des_6</Description>
+                  <DisplayName>Not Save</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Boolean Name="DebugInfoSave">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>DebugInfoSave</Description>
+              <DisplayName>DebugInfoSave</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>DebugInfo</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Boolean>
+            <ButtonSelecter Name="DebugInfo">
+              <Description>DebugInfo</Description>
+              <DisplayName>DebugInfo</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontCombinationTreeOperation</OperationName>
+                <OperationParams>DEBUG</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>InDebugInfo</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedCombinationOperation</OperationName>
+                  <OperationParams>InDebugInfo</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <Boolean Name="GenerateDir">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>RunParam_Generate Dir</Description>
+              <DisplayName>RunParam_Generate Dir</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+            </Boolean>
+            <Boolean Name="SynchronousStorage" IsAbandon="True">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>RunParam_SynchronousStorage</Description>
+              <DisplayName>RunParam_SynchronousStorage</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <!-- <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>True</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RenderImgCache</TargetName>
+                      <OperationName>DisEnableOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>OriginImgCache</TargetName>
+                      <OperationName>DisEnableOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>False</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>StorageInterval</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers> -->
+            </Boolean>
+            <Integer Name="StorageInterval">
+              <Description>RunParam_StorageInterval_Des</Description>
+              <DisplayName>RunParam_StorageInterval</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0</AlgorithmIndex>
+              <CurValue>0x5</CurValue>
+              <DefaultValue>0x5</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x0A</MaxValue>
+              <IncValue>0x1</IncValue>
+              <CustomVisible>False</CustomVisible>
+              <SubscribeVisible>False</SubscribeVisible>
+            </Integer>
+            <Boolean Name="RenderImgEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>True</CurValue>
+              <DefaultValue>True</DefaultValue>
+              <Description>RunParam_RenderImgEnable</Description>
+              <DisplayName>RunParam_RenderImgEnable</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RenderImgSuffix</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>RenderImgCache</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RenderImgPath</TargetName>
+                      <OperationName>DisEnableOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>RenderOKPath</TargetName>
+                      <OperationName>DisEnableOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>RenderNGPath</TargetName>
+                      <OperationName>DisEnableOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <OpenFolderDialogEx Name="RenderImgPath">
+              <Description>RunParam_RenderImgPath</Description>
+              <DisplayName>RunParam_RenderImgPath</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <MaxFileDirLength>200</MaxFileDirLength>
+              <CustomVisible>False</CustomVisible>
+            </OpenFolderDialogEx>
+            <OpenFolderDialogEx Name="RenderOKPath">
+              <Description>RunParam_RenderOKPath_Des</Description>
+              <DisplayName>RunParam_RenderOKPath</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <MaxFileDirLength>200</MaxFileDirLength>
+              <CustomVisible>False</CustomVisible>
+            </OpenFolderDialogEx>
+            <OpenFolderDialogEx Name="RenderNGPath">
+              <Description>RunParam_RenderNGPath_Des</Description>
+              <DisplayName>RunParam_RenderNGPath</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <MaxFileDirLength>200</MaxFileDirLength>
+              <CustomVisible>False</CustomVisible>
+            </OpenFolderDialogEx>
+            <StringImgName_Selecter Name="RenderImgSuffix">
+              <Description>RunParam_RenderImgNaming</Description>
+              <DisplayName>RunParam_RenderImgNaming</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>Render</CurValue>
+              <DefaultValue>Render</DefaultValue>
+              <Length>32</Length>
+              <NameType>0</NameType>
+              <CustomVisible>False</CustomVisible>
+              <EnumEntrysNameType>
+                <EnumEntry Name="Index">
+                  <Description>SaveImageAlgorithmTab_Des_15</Description>
+                  <DisplayName>Number</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="Time">
+                  <Description>SaveImageAlgorithmTab_Des_16</Description>
+                  <DisplayName>Lang_Time</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="None">
+                  <Description>RunParam_None</Description>
+                  <DisplayName>RunParam_None</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrysNameType>
+			  <EnumEntrysTimeFormat>
+			    <EnumEntry Name="TimeFormat0">
+                  <Description>YYYYMMddHHmmssfff</Description>
+                  <DisplayName>YYYYMMddHHmmssfff</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+			    <EnumEntry Name="TimeFormat1">
+                  <Description>YYYY_MM_dd_HH_mm_ss_fff</Description>
+                  <DisplayName>YYYY_MM_dd_HH_mm_ss_fff</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="TimeFormat2">
+                  <Description>YYYY_MM_dd HH_mm_ss_fff</Description>
+                  <DisplayName>YYYY_MM_dd HH_mm_ss_fff</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="TimeFormat3">
+                  <Description>YYYY-MM-dd HH.mm.ss.fff</Description>
+                  <DisplayName>YYYY-MM-dd HH.mm.ss.fff</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrysTimeFormat>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>string</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>InRenderImageName</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>InRenderImageName</OperationParams>
+                </Setter>
+              </Initers>
+            </StringImgName_Selecter>
+            <Integer Name="RenderImgCache">
+              <Description>RunParam_RenderImgCache_Des</Description>
+              <DisplayName>RunParam_RenderImgCache</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0</AlgorithmIndex>
+              <CurValue>0x0A</CurValue>
+              <DefaultValue>0x0A</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x14</MaxValue>
+              <IncValue>0x1</IncValue>
+              <CustomVisible>False</CustomVisible>
+              <SubscribeVisible>False</SubscribeVisible>
+            </Integer>
+            <Boolean Name="OriginImgEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>RunParam_OriginImgEnable</Description>
+              <DisplayName>RunParam_OriginImgEnable</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>OriginImgSuffix</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>OriginImgCache</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>OriginImgPath</TargetName>
+                      <OperationName>DisEnableOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>OriginOKPath</TargetName>
+                      <OperationName>DisEnableOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>OriginNGPath</TargetName>
+                      <OperationName>DisEnableOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <OpenFolderDialogEx Name="OriginImgPath">
+              <Description>RunParam_OriginImgPath</Description>
+              <DisplayName>RunParam_OriginImgPath</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <MaxFileDirLength>200</MaxFileDirLength>
+              <CustomVisible>False</CustomVisible>
+            </OpenFolderDialogEx>
+            <OpenFolderDialogEx Name="OriginOKPath">
+              <Description>RunParam_OriginOKPath</Description>
+              <DisplayName>RunParam_OriginOKPath</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <MaxFileDirLength>200</MaxFileDirLength>
+              <CustomVisible>False</CustomVisible>
+            </OpenFolderDialogEx>
+            <OpenFolderDialogEx Name="OriginNGPath">
+              <Description>RunParam_OriginNGPath</Description>
+              <DisplayName>RunParam_OriginNGPath</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <MaxFileDirLength>200</MaxFileDirLength>
+              <CustomVisible>False</CustomVisible>
+            </OpenFolderDialogEx>
+            <StringImgName_Selecter Name="OriginImgSuffix">
+              <Description>RunParam_OriginImgNaming</Description>
+              <DisplayName>RunParam_OriginImgNaming</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>Origin</CurValue>
+              <DefaultValue>Origin</DefaultValue>
+              <Length>32</Length>
+              <NameType>0</NameType>
+              <CustomVisible>False</CustomVisible>
+              <EnumEntrysNameType>
+                <EnumEntry Name="Index">
+                  <Description>SaveImageAlgorithmTab_Des_15</Description>
+                  <DisplayName>Number</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="Time">
+                  <Description>SaveImageAlgorithmTab_Des_16</Description>
+                  <DisplayName>Lang_Time</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="None">
+                  <Description>RunParam_None</Description>
+                  <DisplayName>RunParam_None</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrysNameType>
+			  <EnumEntrysTimeFormat>
+			    <EnumEntry Name="TimeFormat0">
+                  <Description>YYYYMMddHHmmssfff</Description>
+                  <DisplayName>YYYYMMddHHmmssfff</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+			    <EnumEntry Name="TimeFormat1">
+                  <Description>YYYY_MM_dd_HH_mm_ss_fff</Description>
+                  <DisplayName>YYYY_MM_dd_HH_mm_ss_fff</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="TimeFormat2">
+                  <Description>YYYY_MM_dd HH_mm_ss_fff</Description>
+                  <DisplayName>YYYY_MM_dd HH_mm_ss_fff</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="TimeFormat3">
+                  <Description>YYYY-MM-dd HH.mm.ss.fff</Description>
+                  <DisplayName>YYYY-MM-dd HH.mm.ss.fff</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrysTimeFormat>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>string</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>InOriginImageName</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>InOriginImageName</OperationParams>
+                </Setter>
+              </Initers>
+            </StringImgName_Selecter>
+            <Integer Name="OriginImgCache">
+              <Description>RunParam_OriginImgCache_Des</Description>
+              <DisplayName>RunParam_OriginImgCache</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0</AlgorithmIndex>
+              <CurValue>0x0A</CurValue>
+              <DefaultValue>0x0A</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x14</MaxValue>
+              <IncValue>0x1</IncValue>
+              <CustomVisible>False</CustomVisible>
+              <SubscribeVisible>False</SubscribeVisible>
+            </Integer>
+            <Enumeration Name="ImageSaveType">
+              <Description>Save Mode</Description>
+              <DisplayName>Save Mode</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <CustomVisible>False</CustomVisible>
+              <EnumEntrys>
+                <EnumEntry Name="OverWrite">
+                  <Description>SaveImageAlgorithmTab_Des_10</Description>
+                  <DisplayName>Overwrite</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="NoSave">
+                  <Description>SaveImageAlgorithmTab_Des_11</Description>
+                  <DisplayName>Stop Saving</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="DiskFreespace">
+              <Description>RunParam_DiskFreespace</Description>
+              <DisplayName>RunParam_DiskFreespace</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0</AlgorithmIndex>
+              <CurValue>0x200</CurValue>
+              <DefaultValue>0x200</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x400</MaxValue>
+              <IncValue>0x1</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Integer>
+            <Enumeration Name="DiskUnit">
+              <Description>RunParam_DiskUnit</Description>
+              <DisplayName>RunParam_DiskUnit</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <CustomVisible>False</CustomVisible>
+              <EnumEntrys>
+                <EnumEntry Name="MByte">
+                  <Description>RunParam_MByte</Description>
+                  <DisplayName>RunParam_MByte</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="GByte">
+                  <Description>RunParam_GByte</Description>
+                  <DisplayName>RunParam_GByte</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="ImageMemoryDay">
+              <Description>RunParam_Max Save Day</Description>
+              <DisplayName>RunParam_Max Save Day</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0</AlgorithmIndex>
+              <CurValue>0x1E</CurValue>
+              <DefaultValue>0x1E</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x1F4</MaxValue>
+              <IncValue>0x1</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Integer>
+            <Enumeration Name="ImageType">
+              <Description>Picture Format</Description>
+              <DisplayName>Picture Format</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <CustomVisible>False</CustomVisible>
+              <EnumEntrys>
+                <EnumEntry Name="BMP">
+                  <Description>BMP</Description>
+                  <DisplayName>BMP</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="JPEG">
+                  <Description>JPEG</Description>
+                  <DisplayName>JPEG</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="PNG">
+                  <Description>PNG</Description>
+                  <DisplayName>PNG</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>1</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageCompressionRation</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Enumeration>
+            <Integer Name="ImageCompressionRation">
+              <Description>Compression Quality</Description>
+              <DisplayName>Compression Quality</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0x5F</CurValue>
+              <DefaultValue>0x5F</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x64</MaxValue>
+              <IncValue>0x1</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Integer>
+            <Boolean Name="FTPEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>RunParam_FTPEnable</Description>
+              <DisplayName>RunParam_FTPEnable</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ConnectEnable</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ServerIP</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ServerPort</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>UserName</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Password</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>CodingFormat</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>FTPPath</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Boolean>
+            <Boolean_SaveImage Name="ConnectEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Lang_Connect</Description>
+              <DisplayName>Lang_Connect</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ServerIP</TargetName>
+                      <OperationName>DisEnableOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ServerPort</TargetName>
+                      <OperationName>DisEnableOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>UserName</TargetName>
+                      <OperationName>DisEnableOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Password</TargetName>
+                      <OperationName>DisEnableOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>CodingFormat</TargetName>
+                      <OperationName>DisEnableOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Boolean_SaveImage>
+            <IPString Name="ServerIP">
+              <Description>RunParam_ServerIP</Description>
+              <DisplayName>RunParam_ServerIP</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>127.0.0.1</CurValue>
+              <DefaultValue>127.0.0.1</DefaultValue>
+              <CustomVisible>False</CustomVisible>
+            </IPString>
+            <Integer Name="ServerPort">
+              <Description>RunParam_ServerPort</Description>
+              <DisplayName>RunParam_ServerPort</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>21</CurValue>
+              <DefaultValue>21</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>65535</MaxValue>
+              <IncValue>1</IncValue>
+              <CustomVisible>False</CustomVisible>
+              <SubscribeVisible>False</SubscribeVisible>
+            </Integer>
+            <String Name="UserName">
+              <MaxLen>64</MaxLen>
+              <Description>RunParam_UserName</Description>
+              <DisplayName>RunParam_UserName</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue></CurValue>
+              <DefaultValue></DefaultValue>
+              <CustomVisible>False</CustomVisible>
+              <SubscribeVisible>False</SubscribeVisible>
+            </String>
+            <PasswordString Name="Password">
+              <Description>SubWindowPassword</Description>
+              <DisplayName>SubWindowPassword</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue></CurValue>
+              <DefaultValue></DefaultValue>
+              <CustomVisible>False</CustomVisible>
+            </PasswordString>
+            <Enumeration Name="CodingFormat">
+              <Description>RunParam_CodingFormat</Description>
+              <DisplayName>RunParam_CodingFormat</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <CustomVisible>False</CustomVisible>
+              <EnumEntrys>
+                <EnumEntry Name="UTF8">
+                  <Description>UTF8</Description>
+                  <DisplayName>UTF8</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="UNICODE">
+                  <Description>UNICODE</Description>
+                  <DisplayName>UNICODE</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <String Name="FTPPath">
+              <MaxLen>128</MaxLen>
+              <Description>FTPPath</Description>
+              <DisplayName>FTPPath</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>/Image</CurValue>
+              <DefaultValue>/Image</DefaultValue>
+              <CustomVisible>False</CustomVisible>
+            </String>
+            <Enumeration Name="PixelFormat">
+              <Description>Pixel Format</Description>
+              <DisplayName>Pixel Format</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="RGB24">
+                  <Description>RGB24</Description>
+                  <DisplayName>RGB24</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="MONO8">
+                  <Description>MONO8</Description>
+                  <DisplayName>MONO8</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>          
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+	<Tab Name="Tab_Render Parameters">
+      <Categorys>
+	    <Category Name="Tab_Render Parameters" CanTriggerRun = "TRUE">
+          <Items>
+		    <Enumeration Name="GraphRateType">
+              <Description>RunParam_GraphRateType</Description>
+              <DisplayName>RunParam_GraphRateType</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="MatchImage">
+                  <Description>SaveImageAlgorithmTab_Des_MatchImage</Description>
+                  <DisplayName>RunParam_MatchImage</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="MatchView">
+                  <Description>SaveImageAlgorithmTab_Des_MatchView</Description>
+                  <DisplayName>RunParam_MatchView</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="CustomRate">
+                  <Description>SaveImageAlgorithmTab_Des_CustomRate</Description>
+                  <DisplayName>RunParam_CustomRate</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>2</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>LineWidthRate</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>FontSizeRate</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Enumeration>
+            <Integer Name="LineWidthRate">
+              <Description>RunParam_LineWidthRate</Description>
+              <DisplayName>RunParam_LineWidthRate</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x10</MaxValue>
+              <IncValue>0x1</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Integer>
+            <Integer Name="FontSizeRate">
+              <Description>RunParam_FontSizeRate</Description>
+              <DisplayName>RunParam_FontSizeRate</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x10</MaxValue>
+              <IncValue>0x1</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Integer>
+			<Enumeration Name="LineType">
+              <Description>RunParam_LineType</Description>
+              <DisplayName>RunParam_LineType</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0x2</CurValue>
+              <DefaultValue>0x2</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="FourConnectedLine">
+                  <Description>4-connected Line</Description>
+                  <DisplayName>4-connected Line</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="EightConnectedLine">
+                  <Description>8-connected Line</Description>
+                  <DisplayName>8-connected Line</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+				<EnumEntry Name="AntialiasedLine">
+                  <Description>Antialiased Line</Description>
+                  <DisplayName>Antialiased Line</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+		  </Items>
+        </Category> 
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Render Settings">
+      <Categorys>
+        <Category Name="TextSet">
+          <Items>
+            <ButtonSelecter Name="TextInput">
+              <Description>RunParam_Content</Description>
+              <DisplayName>RunParam_Content</DisplayName>
+              <AccessMode>O</AccessMode>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>string</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>TextContent</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>TextContent</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ColorConfigEx Name="TextColor">
+              <Description>CrossBrush</Description>
+              <DisplayName>CrossBrush</DisplayName>
+              <AccessMode>O</AccessMode>
+              <PropertyName>okcolor</PropertyName>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>TextSet</OperationParams>
+              </BrigdgeSetter>
+            </ColorConfigEx>
+            <Float Name="CharacterSize" IsGenerate="false">
+              <Description>字号</Description>
+              <DisplayName>字号</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>10</CurValue>
+              <DefaultValue>10</DefaultValue>
+              <MinValue>6</MinValue>
+              <MaxValue>360</MaxValue>
+              <IncValue>1</IncValue>
+            </Float>
+            <ButtonSelecter Name="PositionX">
+              <Description>位置X</Description>
+              <DisplayName>位置X</DisplayName>
+              <AccessMode>O</AccessMode>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>TextPositionX</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>TextPositionX</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="PositionY">
+              <Description>位置Y</Description>
+              <DisplayName>位置Y</DisplayName>
+              <AccessMode>O</AccessMode>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>TextPositionY</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>TextPositionY</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+          </Items>
+        </Category>
+        <Category Name="前项存储设置">
+          <Items>
+            <AddList_SaveImage Name="InfoConfig">
+              <Headers>
+                <HeadItem>
+                  <DisplayName>Lang_ModuleSelect</DisplayName>
+                  <Width>200</Width>
+                </HeadItem>
+                <HeadItem>
+                  <DisplayName>RunParam_Display</DisplayName>
+                  <Width>60</Width>
+                </HeadItem>
+              </Headers>
+            </AddList_SaveImage>
+            <String Name="InputListInfo" IsGenerate="False">
+              <DisplayName>InputListInfo</DisplayName>
+              <CustomVisible>False</CustomVisible>
+              <AccessMode>W</AccessMode>
+            </String>
+            <String Name="DisplayInfo" IsGenerate="False">
+              <DisplayName>DisplayInfo</DisplayName>
+              <CustomVisible>False</CustomVisible>
+              <AccessMode>W</AccessMode>
+            </String>
+            <String Name="SetSaveStatus" IsGenerate="False">
+              <DisplayName>SetSaveStatus</DisplayName>
+              <CustomVisible>False</CustomVisible>
+              <AccessMode>W</AccessMode>
+            </String>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

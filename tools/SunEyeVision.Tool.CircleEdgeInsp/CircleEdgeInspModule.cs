@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using SunEyeVision.Core;
 using SunEyeVision.Data;
 using SunEyeVision.PlatformSDKCS;
@@ -27,6 +28,59 @@ public class CircleEdgeInspModule : SevModule
 	{
 	}
 
+	/// <summary>
+	/// 创建默认 ROI 参数：参数页「形状」读 <c>RoiType</c>、屏蔽区读 <c>ExternRoiType</c> 的二进制，
+	/// 参数不存在时 ROISelecter 读失败并置 GetParamErro，界面上就是黄框
+	/// （ROISelecter.cs:1393-1414 → ItemCheckConverter.cs:17）。
+	/// 本模块 FullScreenEnable=False（IMVSCircleEdgeInspModuAlgorithmTab.xml），不能写全屏头 [1][0]；
+	/// 按包内 IMVSCircleEdgeInspModuAlgorithm.xml 的 RoiType 默认值 "0 SectorRing 0.5 0.5 0.1 0.3 0.0 0.0"
+	/// 写一条扇环条目（bRoiType=3、bVersion=0 + 圆心/内外半径/起止角 6 个归一化 float）。
+	/// 仅当参数不存在时写，重开方案不覆盖用户已画的 ROI。
+	/// </summary>
+	protected override void OnModuleCreated()
+	{
+		CModuleParamBase param = new CModuleParamBase(ID);
+		RoiManager roi = new RoiManager(param, "RoiType", "SectorRing Sector");
+		if (roi.TryReadRoiBinary() == null)
+		{
+			WriteBinaryParam(param, "RoiType", SevRoiCodec.BuildEntry(new RoiAnnulus
+			{
+				bRoiType = (byte)RoiType.ROI_TYPE_ANNULUS,
+				bVersion = 0,
+				stCenterPoint = new RoiPoint { fX = 0.5f, fY = 0.5f },
+				fInnerRadius = 0.1f,
+				fOuterRadius = 0.3f,
+				fStartAngle = 0f,
+				fEndAngle = 0f,
+			}));
+		}
+		RoiManager blind = new RoiManager(param, "ExternRoiType", "Polygon");
+		if (blind.TryReadRoiBinary() == null)
+		{
+			// [0][0]：ROIType.Avoid + 条目数 0，表示「未绘制屏蔽区」（与已验证工具同口径）。
+			WriteBinaryParam(param, "ExternRoiType", new byte[2]);
+		}
+	}
+
+	/// <summary>经 SDK seam 写二进制参数（双进程下转发服务端引擎参数表），写入失败直接抛，不静默吞掉。</summary>
+	private static void WriteBinaryParam(CModuleParamBase param, string name, byte[] data)
+	{
+		IntPtr buffer = Marshal.AllocHGlobal(data.Length);
+		try
+		{
+			Marshal.Copy(data, 0, buffer, data.Length);
+			int code = param.SetBinaryData(name, buffer, (uint)data.Length);
+			if (code != 0)
+			{
+				throw new SevCoreException(code);
+			}
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(buffer);
+		}
+	}
+
 	public override void ExecuteModule()
 	{
 		EnsureUnsupportedInputsAbsent();
@@ -51,6 +105,15 @@ public class CircleEdgeInspModule : SevModule
 				? ReadAnnulus("roiAnnulusCenterX", "roiAnnulusCenterY", "roiAnnulusInnerRadius",
 					"roiAnnulusOuterRadius", "roiAnnulusStartAngle", "roiAnnulusAngleExtend")
 				: (AnnulusBox?)null;
+			if (roiAnnulus == null)
+			{
+				roiAnnulus = ReadParamAnnulus(image.Width, image.Height);
+			}
+			if (roiAnnulus == null)
+			{
+				throw new InvalidOperationException(
+					"圆弧边缘缺陷检测未取到检测区域：未启用标准输入，也没有继承 ROI（roiAnnulus* 输入）或参数页 ROI（RoiType）");
+			}
 		}
 
 		CircleEdgeInspOptions options = new CircleEdgeInspOptions
@@ -73,8 +136,13 @@ public class CircleEdgeInspModule : SevModule
 			TrackDistTol = ReadInt("TrackDistTol")
 		};
 
-		CircleEdgeInspResultData result = CircleEdgeInspAlgorithm.Run(image, standardAnnulus, roiAnnulus, options);
+		List<(float[] Xs, float[] Ys)> blindAreas = ReadBlindAreas(image.Width, image.Height);
+		Func<double, double, bool> isBlindArea = blindAreas.Count == 0
+			? null
+			: (x, y) => IsInAnyPolygon(x, y, blindAreas);
+		CircleEdgeInspResultData result = CircleEdgeInspAlgorithm.Run(image, standardAnnulus, roiAnnulus, options, isBlindArea);
 		Publish(result);
+		PublishBlindAreas(blindAreas);
 	}
 
 	private void EnsureUnsupportedInputsAbsent()
@@ -83,10 +151,10 @@ public class CircleEdgeInspModule : SevModule
 		{
 			throw new NotSupportedException("圆弧边缘缺陷检测位置修正（夹具）尚未迁移（Fixture* 输入）");
 		}
-		string blind = Inputs["InputBlindPolygonString"]?.GetValue(ExecuteCount, 0) as string;
-		if (!string.IsNullOrWhiteSpace(blind))
+		string inheritedBlind = Inputs["InputBlindPolygonString"]?.GetValue(ExecuteCount, 0) as string;
+		if (!string.IsNullOrWhiteSpace(inheritedBlind))
 		{
-			throw new NotSupportedException("圆弧边缘缺陷检测屏蔽多边形尚未迁移（InputBlindPolygonString）");
+			throw new NotSupportedException("圆弧边缘缺陷检测屏蔽区继承尚未迁移（InputBlindPolygonString：上游屏蔽区字符串格式未取证）");
 		}
 	}
 
@@ -167,13 +235,108 @@ public class CircleEdgeInspModule : SevModule
 		PublishArray(standardAnnulus.Children["StandardAnnulusOuterRadius"], new object[] { (float)result.StandardAnnulus.OuterRadius });
 		PublishArray(standardAnnulus.Children["StandardAnnulusStartAngle"], new object[] { (float)result.StandardAnnulus.StartAngleDeg });
 		PublishArray(standardAnnulus.Children["StandardAnnulusAngleExtend"], new object[] { (float)result.StandardAnnulus.AngleExtentDeg });
+	}
 
+	/// <summary>
+	/// 读屏蔽区多边形（<c>ExternRoiType</c>）：ROISelecter 写回归一化坐标
+	/// （ROISelecter.cs:2585-2610 → <c>GetNormalizeParseBytes</c>），按图像尺寸换算为像素。
+	/// 未绘制屏蔽区时参数为 2 字节空头（[0][0]），解析结果为零条多边形。
+	/// </summary>
+	private List<(float[] Xs, float[] Ys)> ReadBlindAreas(int width, int height)
+	{
+		List<(float[] Xs, float[] Ys)> areas = new();
+		if (!TryGetBinaryParam("ExternRoiType", out byte[] data) || data == null || data.Length == 0)
+		{
+			return areas;
+		}
+		foreach (RoiPolygon polygon in SevRoiCodec.ParseBlindAreas(data))
+		{
+			int count = (int)polygon.nVertexNum;
+			if (count < 3)
+			{
+				continue;
+			}
+			float[] xs = new float[count];
+			float[] ys = new float[count];
+			for (int i = 0; i < count; i++)
+			{
+				xs[i] = polygon.stVertexPoints[i].fX * width;
+				ys[i] = polygon.stVertexPoints[i].fY * height;
+			}
+			areas.Add((xs, ys));
+		}
+		return areas;
+	}
+
+	private static bool IsInAnyPolygon(double x, double y, List<(float[] Xs, float[] Ys)> areas)
+	{
+		foreach ((float[] xs, float[] ys) in areas)
+		{
+			if (IsInPolygon(x, y, xs, ys))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/// <summary>奇偶射线法（与 HALCON select_region_point 的闭合多边形口径一致）。</summary>
+	private static bool IsInPolygon(double x, double y, float[] xs, float[] ys)
+	{
+		bool inside = false;
+		for (int i = 0, j = xs.Length - 1; i < xs.Length; j = i++)
+		{
+			if ((ys[i] > y) != (ys[j] > y) &&
+				x < (xs[j] - xs[i]) * (y - ys[i]) / (ys[j] - ys[i]) + xs[i])
+			{
+				inside = !inside;
+			}
+		}
+		return inside;
+	}
+
+	/// <summary>发布屏蔽区结果端口（多边形点数 / 顶点 X-Y / 字符串）。</summary>
+	private void PublishBlindAreas(List<(float[] Xs, float[] Ys)> areas)
+	{
 		SevIO blindPolygon = Require("BlindPolygon");
-		PublishArray(blindPolygon.Children["BlindPolygonPointNum"], Array.Empty<object>());
+		int total = 0;
+		foreach ((float[] xs, _) in areas)
+		{
+			total += xs.Length;
+		}
+		float[] allXs = new float[total];
+		float[] allYs = new float[total];
+		object[] pointNums = new object[areas.Count];
+		object[] xsByPolygon = new object[areas.Count];
+		object[] ysByPolygon = new object[areas.Count];
+		object[] strings = new object[areas.Count];
+		int offset = 0;
+		for (int i = 0; i < areas.Count; i++)
+		{
+			(float[] xs, float[] ys) = areas[i];
+			Array.Copy(xs, 0, allXs, offset, xs.Length);
+			Array.Copy(ys, 0, allYs, offset, ys.Length);
+			offset += xs.Length;
+			pointNums[i] = xs.Length;
+			xsByPolygon[i] = allXs;
+			ysByPolygon[i] = allYs;
+			strings[i] = FormatPolygonString(xs, ys);
+		}
+		PublishArray(blindPolygon.Children["BlindPolygonPointNum"], pointNums);
 		SevIO blindPoints = blindPolygon.Children["BlindPolygonPoints"];
-		PublishArray(blindPoints.Children["BlindPolygonPointsX"], Array.Empty<object>());
-		PublishArray(blindPoints.Children["BlindPolygonPointsY"], Array.Empty<object>());
-		PublishArray(Require("BlindPolygonString"), Array.Empty<object>());
+		PublishArray(blindPoints.Children["BlindPolygonPointsX"], xsByPolygon);
+		PublishArray(blindPoints.Children["BlindPolygonPointsY"], ysByPolygon);
+		PublishArray(Require("BlindPolygonString"), strings);
+	}
+
+	private static string FormatPolygonString(float[] xs, float[] ys)
+	{
+		string[] pairs = new string[xs.Length];
+		for (int i = 0; i < xs.Length; i++)
+		{
+			pairs[i] = xs[i].ToString("0.###", CultureInfo.InvariantCulture) + "," + ys[i].ToString("0.###", CultureInfo.InvariantCulture);
+		}
+		return string.Join(";", pairs);
 	}
 
 	private AnnulusBox ReadAnnulus(string centerXName, string centerYName, string innerName, string outerName,
@@ -182,6 +345,41 @@ public class CircleEdgeInspModule : SevModule
 		return new AnnulusBox(ReadInputDouble(centerXName), ReadInputDouble(centerYName),
 			ReadInputDouble(innerName), ReadInputDouble(outerName),
 			ReadInputDouble(startName), ReadInputDouble(extentName));
+	}
+
+	/// <summary>
+	/// 读参数页绘制的 ROI（二进制参数 <c>RoiType</c>）。
+	/// 原厂同一份声明类：<c>ModuRoiManager = new CircleEdgeInspRoiManager(this, "RoiType", "SectorRing Sector SectorCaliper")</c>
+	/// （IMVSCircleEdgeInspModuCs.decompiled.cs:493）；扇形环归一化存储（中心 ÷ 宽高、半径 ÷ 图像宽，
+	/// 见 <c>RoiManager.SetDrawRoi(Annulus, imgWidth, imgHeight)</c>），起始角为起始弧度角、终止角为起始+张角。
+	/// 本工具算法入口只接受扇形环，SectorCaliper 等形状显式拒绝，不猜换算。
+	/// </summary>
+	private AnnulusBox? ReadParamAnnulus(int imageWidth, int imageHeight)
+	{
+		if (imageWidth <= 0 || imageHeight <= 0)
+		{
+			throw new InvalidOperationException($"圆弧边缘缺陷检测图像尺寸无效：{imageWidth}x{imageHeight}");
+		}
+		if (!TryGetBinaryParam("RoiType", out byte[] data) || data == null || data.Length == 0)
+		{
+			return null;
+		}
+		foreach (byte[] entry in SevRoiCodec.ParseEntries(data))
+		{
+			if (entry[0] == (byte)RoiType.ROI_TYPE_ANNULUS)
+			{
+				RoiAnnulus annulus = SevRoiCodec.ToStructure<RoiAnnulus>(entry);
+				return new AnnulusBox(annulus.stCenterPoint.fX * imageWidth, annulus.stCenterPoint.fY * imageHeight,
+					annulus.fInnerRadius * imageWidth, annulus.fOuterRadius * imageWidth,
+					annulus.fStartAngle, annulus.fEndAngle - annulus.fStartAngle);
+			}
+			if (entry[0] == (byte)RoiType.ROI_TYPE_SECTORCALIPER)
+			{
+				throw new NotSupportedException(
+					"圆弧边缘缺陷检测参数页 ROI 选「扇形卡尺」尚未迁移（RoiType=SectorCaliper），当前只支持扇形环");
+			}
+		}
+		return null;
 	}
 
 	private static object[] Select(List<DefectRun> runs, Func<DefectRun, double> selector)

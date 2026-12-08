@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using HalconDotNet;
 using SunEyeVision.Data;
-using SunEyeVision.PlatformSDKCS;
 
 namespace SunEyeVision.Tool.PixelCountVA;
 
@@ -99,6 +98,51 @@ internal static class PixelCountAlgorithm
 		{
 			outer.Dispose();
 		}
+	}
+
+	/// <summary>
+	/// 有效检测区域 = 检测区域 − 屏蔽区（原厂帮助：屏蔽区“代表图像中需屏蔽的 ROI 区域（不进行检测）”，
+	/// 输出掩膜“根据检测区域和屏蔽区域计算”）。像素统计的数量与比率分母都按扣除后的区域计算。
+	/// 无屏蔽区时返回检测区域的克隆，调用方统一按 using 释放。
+	/// </summary>
+	public static HObject SubtractBlindAreas(HObject roiRegion, List<(float[] Xs, float[] Ys)> areas, int width, int height)
+	{
+		if (areas.Count == 0)
+		{
+			HOperatorSet.Union2(roiRegion, roiRegion, out HObject clone);
+			return clone;
+		}
+		using HObject blind = BuildBlindRegion(areas, width, height);
+		HOperatorSet.Difference(roiRegion, blind, out HObject result);
+		return result;
+	}
+
+	/// <summary>屏蔽区多边形并集区域（gen_region_polygon_filled 逐条并）。</summary>
+	private static HObject BuildBlindRegion(List<(float[] Xs, float[] Ys)> areas, int width, int height)
+	{
+		HOperatorSet.GenEmptyRegion(out HObject union);
+		foreach ((float[] xs, float[] ys) in areas)
+		{
+			double[] rows = new double[ys.Length];
+			double[] cols = new double[xs.Length];
+			for (int i = 0; i < xs.Length; i++)
+			{
+				rows[i] = Math.Clamp(ys[i], 0, height - 1);
+				cols[i] = Math.Clamp(xs[i], 0, width - 1);
+			}
+			HOperatorSet.GenRegionPolygonFilled(out HObject polygon, new HTuple(rows), new HTuple(cols));
+			try
+			{
+				HOperatorSet.Union2(union, polygon, out HObject merged);
+				union.Dispose();
+				union = merged;
+			}
+			finally
+			{
+				polygon.Dispose();
+			}
+		}
+		return union;
 	}
 
 	/// <summary>检测区域面积（像素数）。</summary>

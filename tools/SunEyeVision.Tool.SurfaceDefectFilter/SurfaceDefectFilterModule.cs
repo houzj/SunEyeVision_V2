@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Windows.Media;
 using SunEyeVision.Core;
 using SunEyeVision.Data;
@@ -13,7 +15,8 @@ namespace SunEyeVision.Tool.SurfaceDefectFilter;
 /// 端口与参数声明沿用原厂包（IMVSSurfaceDefectFilterModu.xml / ...Algorithm.xml / ...AlgorithmTab.xml / ...Display.xml）。
 /// 执行链：灰度图 → 按核数量生成 0~180° 方向核 → 各方向滤波 → 按模式/权重融合 → 滤波响应图 + 检测区域。
 /// 参数键与原生模块一致：FilterMode / kerWidth / kerHeight / kerNum / sigma / offset / Weight0..Weight5。
-/// 未迁移输入（输入掩膜、屏蔽多边形、位置修正）连接即报错，不静默忽略。
+/// 参数页屏蔽区（ExternRoiType）按「检测区域 − 屏蔽区」把滤波响应清零，并发布 BlindPolygon* 结果端口。
+/// 未迁移输入（输入掩膜、屏蔽区继承字符串、位置修正）连接即报错，不静默忽略。
 /// ModuStatus / ModuRunTime 由执行引擎统一上报（SevExecutionEngine.ReportModuleState），模块不重复发布。
 /// </summary>
 public class SurfaceDefectFilterModule : SevModule
@@ -24,6 +27,49 @@ public class SurfaceDefectFilterModule : SevModule
 	public SurfaceDefectFilterModule(object param)
 		: base(param, "IMVSSurfaceDefectFilterModu")
 	{
+	}
+
+	/// <summary>
+	/// 创建默认 ROI 参数：参数页「形状」读 <c>RoiType</c>、屏蔽区读 <c>ExternRoiType</c> 的二进制，
+	/// 参数不存在时 ROISelecter 读失败并置 GetParamErro，界面上就是黄框
+	/// （ROISelecter.cs:1393-1414 → ItemCheckConverter.cs:17）。
+	/// 本模块 FullScreenEnable=True（IMVSSurfaceDefectFilterModuAlgorithmTab.xml），默认写全屏头 [1][0]，
+	/// 与已验证工具（CircleFind/ImageBinarization/PixelCountVA/ContourMatch）同口径。
+	/// 仅当参数不存在时写，重开方案不覆盖用户已画的 ROI 与屏蔽区。
+	/// </summary>
+	protected override void OnModuleCreated()
+	{
+		CModuleParamBase param = new CModuleParamBase(ID);
+		RoiManager roi = new RoiManager(param, "RoiType", "Full Box Polygon");
+		if (roi.TryReadRoiBinary() == null)
+		{
+			roi.SetDefaultRoi();
+		}
+		RoiManager blind = new RoiManager(param, "ExternRoiType", "Polygon");
+		if (blind.TryReadRoiBinary() == null)
+		{
+			// [0][0]：ROIType.Avoid + 条目数 0，表示「未绘制屏蔽区」。
+			WriteBinaryParam(param, "ExternRoiType", new byte[2]);
+		}
+	}
+
+	/// <summary>经 SDK seam 写二进制参数（双进程下转发服务端引擎参数表），写入失败直接抛，不静默吞掉。</summary>
+	private static void WriteBinaryParam(CModuleParamBase param, string name, byte[] data)
+	{
+		IntPtr buffer = Marshal.AllocHGlobal(data.Length);
+		try
+		{
+			Marshal.Copy(data, 0, buffer, data.Length);
+			int code = param.SetBinaryData(name, buffer, (uint)data.Length);
+			if (code != 0)
+			{
+				throw new SevCoreException(code);
+			}
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(buffer);
+		}
 	}
 
 	public override void ExecuteModule()
@@ -60,6 +106,9 @@ public class SurfaceDefectFilterModule : SevModule
 		};
 
 		byte[] output = SurfaceDefectFilterAlgorithm.Run(image.ImageBuffer, image.Width, image.Height, options, out _);
+		List<(float[] Xs, float[] Ys)> blindAreas = ReadBlindAreas(image.Width, image.Height);
+		// 屏蔽区“不进行检测”：滤波响应在屏蔽多边形内清零，下游 Blob 分析不会在其中检出缺陷。
+		SurfaceDefectFilterAlgorithm.ZeroBlindAreas(output, image.Width, image.Height, blindAreas);
 
 		SevIO port = Outputs["OutputImage"];
 		if (port == null)
@@ -80,6 +129,7 @@ public class SurfaceDefectFilterModule : SevModule
 		PublishOutputValue(port.Children["OutImageHeight"], new object[] { image.Height });
 		PublishOutputValue(port.Children["OutImagePixelFormat"], new object[] { Mono8PixelFormat });
 		PublishDetectRoi(image.Width, image.Height);
+		PublishBlindAreas(blindAreas);
 	}
 
 	private void EnsureUnsupportedInputsAbsent()
@@ -91,7 +141,7 @@ public class SurfaceDefectFilterModule : SevModule
 		string blind = Inputs["InputBlindPolygonString"]?.GetValue(ExecuteCount, 0) as string;
 		if (!string.IsNullOrWhiteSpace(blind))
 		{
-			throw new NotSupportedException("表面缺陷滤波屏蔽多边形尚未迁移（InputBlindPolygonString）");
+			throw new NotSupportedException("表面缺陷滤波屏蔽区继承尚未迁移（InputBlindPolygonString：上游屏蔽区字符串格式未取证）");
 		}
 		if (IsConnected("FixtureInitPointX") || IsConnected("FixtureRunPointX"))
 		{
@@ -128,6 +178,85 @@ public class SurfaceDefectFilterModule : SevModule
 		PublishOutputValue(port.Children["DetectWidth"], new object[] { (float)roiWidth });
 		PublishOutputValue(port.Children["DetectHeight"], new object[] { (float)roiHeight });
 		PublishOutputValue(port.Children["DetectAngle"], new object[] { (float)angle });
+	}
+
+	/// <summary>
+	/// 读屏蔽区多边形（<c>ExternRoiType</c>）：ROISelecter 写回归一化坐标
+	/// （ROISelecter.cs:2585-2610 → <c>GetNormalizeParseBytes</c>），按图像尺寸换算为像素。
+	/// 未绘制屏蔽区时参数为 2 字节空头（[0][0]），解析结果为零条多边形。
+	/// </summary>
+	private List<(float[] Xs, float[] Ys)> ReadBlindAreas(int width, int height)
+	{
+		List<(float[] Xs, float[] Ys)> areas = new();
+		if (!TryGetBinaryParam("ExternRoiType", out byte[] data) || data == null || data.Length == 0)
+		{
+			return areas;
+		}
+		foreach (RoiPolygon polygon in SevRoiCodec.ParseBlindAreas(data))
+		{
+			int count = (int)polygon.nVertexNum;
+			if (count < 3)
+			{
+				continue;
+			}
+			float[] xs = new float[count];
+			float[] ys = new float[count];
+			for (int i = 0; i < count; i++)
+			{
+				xs[i] = polygon.stVertexPoints[i].fX * width;
+				ys[i] = polygon.stVertexPoints[i].fY * height;
+			}
+			areas.Add((xs, ys));
+		}
+		return areas;
+	}
+
+	/// <summary>发布屏蔽区结果端口（多边形点数 / 顶点 X-Y / 字符串）。</summary>
+	private void PublishBlindAreas(List<(float[] Xs, float[] Ys)> areas)
+	{
+		SevIO polygonPort = Outputs["BlindPolygon"];
+		SevIO stringPort = Outputs["BlindPolygonString"];
+		if (polygonPort == null || stringPort == null)
+		{
+			throw new InvalidOperationException("表面缺陷滤波缺少屏蔽区输出端口（BlindPolygon / BlindPolygonString）");
+		}
+		int total = 0;
+		foreach ((float[] xs, _) in areas)
+		{
+			total += xs.Length;
+		}
+		float[] allXs = new float[total];
+		float[] allYs = new float[total];
+		object[] pointNums = new object[areas.Count];
+		object[] xsByPolygon = new object[areas.Count];
+		object[] ysByPolygon = new object[areas.Count];
+		object[] strings = new object[areas.Count];
+		int offset = 0;
+		for (int i = 0; i < areas.Count; i++)
+		{
+			(float[] xs, float[] ys) = areas[i];
+			Array.Copy(xs, 0, allXs, offset, xs.Length);
+			Array.Copy(ys, 0, allYs, offset, ys.Length);
+			offset += xs.Length;
+			pointNums[i] = xs.Length;
+			xsByPolygon[i] = allXs;
+			ysByPolygon[i] = allYs;
+			strings[i] = FormatPolygonString(xs, ys);
+		}
+		PublishOutputValue(polygonPort.Children["BlindPolygonPointNum"], pointNums);
+		PublishOutputValue(polygonPort.Children["BlindPolygonPointsX"], xsByPolygon);
+		PublishOutputValue(polygonPort.Children["BlindPolygonPointsY"], ysByPolygon);
+		PublishOutputValue(stringPort, strings);
+	}
+
+	private static string FormatPolygonString(float[] xs, float[] ys)
+	{
+		string[] pairs = new string[xs.Length];
+		for (int i = 0; i < xs.Length; i++)
+		{
+			pairs[i] = xs[i].ToString("0.###", CultureInfo.InvariantCulture) + "," + ys[i].ToString("0.###", CultureInfo.InvariantCulture);
+		}
+		return string.Join(";", pairs);
 	}
 
 	private bool IsConnected(string portName)

@@ -16,7 +16,7 @@ using SunEyeVision.Controls.Interface.CustomAttribute;
 namespace SunEyeVision.XmlParser;
 
 [SevExternPath("[Display]")]
-public class ParamRoot : BaseNode, IOwner, IRoot, INotifyPropertyChanged, ISevExternPath, IReload
+public class ParamRoot : BaseNode, IOwner, IRoot, IDisplayObjectList, INotifyPropertyChanged, ISevExternPath, IReload
 {
 	internal const string SavePreName = "[ParamRoot]_";
 

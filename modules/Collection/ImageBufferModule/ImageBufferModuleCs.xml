@@ -1,0 +1,146 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>ImageBufferModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:ImageBufferModuleCs.ImageBufferModuleTool">
+            \addtogroup 缓存图像
+            @{
+            <summary>
+            @~chinese 缓存图像工具 @~english Image Buffer Tool
+            </summary>
+        </member>
+        <member name="M:ImageBufferModuleCs.ImageBufferModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:ImageBufferModuleCs.ImageBufferModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:ImageBufferModuleCs.ImageBufferModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:ImageBufferModuleCs.ImageBufferModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:ImageBufferModuleCs.ImageBufferModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:ImageBufferModuleCs.ImageBufferParam">
+            \addtogroup 缓存图像
+            @{
+            <summary>
+            @~chinese 缓存图像参数 @~english Image Buffer Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:ImageBufferModuleCs.ImageBufferParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:ImageBufferModuleCs.ImageBufferParam.RefreshFlag”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:ImageBufferModuleCs.ImageBufferParam.BufferCount”忽略有格式错误的 XML 注释 -->
+        <member name="M:ImageBufferModuleCs.ImageBufferParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:ImageBufferModuleCs.ImageBufferResult">
+            \addtogroup 缓存图像
+            @{
+            <summary>
+            @~chinese 缓存图像结果 @~english Image Buffer Result
+            </summary>
+        </member>
+        <member name="M:ImageBufferModuleCs.ImageBufferResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:ImageBufferModuleCs.ImageBufferResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:ImageBufferModuleCs.ImageBufferResult.OutImage0">
+            <summary>
+            @~chinese 输出图像0 @~english Output Image0
+            </summary>
+        </member>
+        <member name="P:ImageBufferModuleCs.ImageBufferResult.OutImage1">
+            <summary>
+            @~chinese 输出图像1 @~english Output Image1
+            </summary>
+        </member>
+        <member name="P:ImageBufferModuleCs.ImageBufferResult.OutImage2">
+            <summary>
+            @~chinese 输出图像2 @~english Output Image2
+            </summary>
+        </member>
+        <member name="P:ImageBufferModuleCs.ImageBufferResult.OutImage3">
+            <summary>
+            @~chinese 输出图像3 @~english Output Image3
+            </summary>
+        </member>
+        <member name="P:ImageBufferModuleCs.ImageBufferResult.OutImage4">
+            <summary>
+            @~chinese 输出图像4 @~english Output Image4
+            </summary>
+        </member>
+        <member name="P:ImageBufferModuleCs.ImageBufferResult.OutImage5">
+            <summary>
+            @~chinese 输出图像5 @~english Output Image5
+            </summary>
+        </member>
+        <member name="P:ImageBufferModuleCs.ImageBufferResult.OutImage6">
+            <summary>
+            @~chinese 输出图像6 @~english Output Image6
+            </summary>
+        </member>
+        <member name="P:ImageBufferModuleCs.ImageBufferResult.OutImage7">
+            <summary>
+            @~chinese 输出图像7 @~english Output Image7
+            </summary>
+        </member>
+        <member name="P:ImageBufferModuleCs.ImageBufferResult.OutImage8">
+            <summary>
+            @~chinese 输出图像8 @~english Output Image8
+            </summary>
+        </member>
+        <member name="P:ImageBufferModuleCs.ImageBufferResult.OutImage9">
+            <summary>
+            @~chinese 输出图像9 @~english Output Image9
+            </summary>
+        </member>
+        <member name="P:ImageBufferModuleCs.ImageBufferResult.OutImage10">
+            <summary>
+            @~chinese 输出图像10 @~english Output Image10
+            </summary>
+        </member>
+        <member name="P:ImageBufferModuleCs.ImageBufferResult.OutImage11">
+            <summary>
+            @~chinese 输出图像11 @~english Output Image11
+            </summary>
+        </member>
+        <member name="P:ImageBufferModuleCs.ImageBufferResult.OutImage12">
+            <summary>
+            @~chinese 输出图像12 @~english Output Image12
+            </summary>
+        </member>
+        <member name="P:ImageBufferModuleCs.ImageBufferResult.OutImage13">
+            <summary>
+            @~chinese 输出图像13 @~english Output Image13
+            </summary>
+        </member>
+        <member name="P:ImageBufferModuleCs.ImageBufferResult.OutImage14">
+            <summary>
+            @~chinese 输出图像14 @~english Output Image14
+            </summary>
+        </member>
+    </members>
+</doc>

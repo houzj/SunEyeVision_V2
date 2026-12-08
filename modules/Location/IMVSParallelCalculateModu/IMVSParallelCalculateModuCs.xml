@@ -1,0 +1,126 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSParallelCalculateModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSParallelCalculateModuCs.IMVSParallelCalculateModuTool">
+            \addtogroup 平行线计算
+            @{
+            <summary>
+            @~chinese 平行线计算工具 @~english Calculate Parallel Lines Tool
+            </summary>
+        </member>
+        <member name="M:IMVSParallelCalculateModuCs.IMVSParallelCalculateModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSParallelCalculateModuCs.IMVSParallelCalculateModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSParallelCalculateModuCs.IMVSParallelCalculateModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSParallelCalculateModuCs.IMVSParallelCalculateModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSParallelCalculateModuCs.IMVSParallelCalculateModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSParallelCalculateModuCs.ParallelCalculateParam">
+            \addtogroup 平行线计算
+            @{
+            <summary>
+            @~chinese 平行线计算参数 @~english Calculate Parallel Lines Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSParallelCalculateModuCs.ParallelCalculateParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSParallelCalculateModuCs.ParallelCalculateParam.InputPoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSParallelCalculateModuCs.ParallelCalculateParam.InputLine”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSParallelCalculateModuCs.ParallelCalculateParam.WayToChoose">
+            <summary>
+            @~chinese 方式选择 @~english Handler Mode
+            </summary>
+        </member>
+        <member name="T:IMVSParallelCalculateModuCs.ParallelCalculateParam.WayToChooseEnum">
+            <summary>
+            @~chinese 方式选择 @~english Handler Mode
+            </summary>
+        </member>
+        <member name="F:IMVSParallelCalculateModuCs.ParallelCalculateParam.WayToChooseEnum.PointLine">
+            <summary>
+            @~chinese 过直线外一点 @~english A point outside the line
+            </summary>
+        </member>
+        <member name="F:IMVSParallelCalculateModuCs.ParallelCalculateParam.WayToChooseEnum.DistanceLine">
+            <summary>
+            @~chinese 与直线相距一定距离 @~english A distance from the line
+            </summary>
+        </member>
+        <member name="P:IMVSParallelCalculateModuCs.ParallelCalculateParam.LineLength">
+            <summary>
+            @~chinese 间距，范围：[0,10000] @~english Interval, Range:[0,10000]
+            </summary>
+        </member>
+        <member name="M:IMVSParallelCalculateModuCs.ParallelCalculateParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSParallelCalculateModuCs.ParallelCalculateResult">
+            \addtogroup 平行线计算
+            @{
+            <summary>
+            @~chinese 平行线计算结果 @~english Calculate Parallel Lines Result
+            </summary>
+        </member>
+        <member name="M:IMVSParallelCalculateModuCs.ParallelCalculateResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSParallelCalculateModuCs.ParallelCalculateResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSParallelCalculateModuCs.ParallelCalculateResult.MeasurePoint">
+            <summary>
+            @~chinese 测量点 @~english MeasurePoint
+            </summary>
+        </member>
+        <member name="P:IMVSParallelCalculateModuCs.ParallelCalculateResult.MeasureLine">
+            <summary>
+            @~chinese 测量直线 @~english MeasureLine
+            </summary>
+        </member>
+        <member name="P:IMVSParallelCalculateModuCs.ParallelCalculateResult.InputLineAngle">
+            <summary>
+            @~chinese 测量直线角度 @~english InputLineAngle
+            </summary>
+        </member>
+        <member name="P:IMVSParallelCalculateModuCs.ParallelCalculateResult.ParallelLine">
+            <summary>
+            @~chinese 平行线 @~english Parallel Line
+            </summary>
+        </member>
+        <member name="P:IMVSParallelCalculateModuCs.ParallelCalculateResult.ParallelLine1">
+            <summary>
+            @~chinese 平行线1 @~english Parallel Line1
+            </summary>
+        </member>
+        <member name="P:IMVSParallelCalculateModuCs.ParallelCalculateResult.ParallelLine2">
+            <summary>
+            @~chinese 平行线2 @~english Parallel Line2
+            </summary>
+        </member>
+    </members>
+</doc>

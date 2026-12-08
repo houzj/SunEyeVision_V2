@@ -1,0 +1,138 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>GeometryCreateCs</name>
+    </assembly>
+    <members>
+        <member name="T:GeometryCreateCs.GeometryCreateTool">
+            \addtogroup 几何创建
+            @{
+            <summary>
+            @~chinese 几何创建工具 @~english Geometry Generation Tool
+            </summary>
+        </member>
+        <member name="M:GeometryCreateCs.GeometryCreateTool.#ctor">
+            @cond
+        </member>
+        <member name="F:GeometryCreateCs.GeometryCreateTool._result">
+            @endcond
+        </member>
+        <member name="P:GeometryCreateCs.GeometryCreateTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:GeometryCreateCs.GeometryCreateTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:GeometryCreateCs.GeometryCreateTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:GeometryCreateCs.GeometryCreateParam">
+            \addtogroup 几何创建
+            @{
+            <summary>
+            @~chinese 几何创建参数 @~english Geometry Generation Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:GeometryCreateCs.GeometryCreateParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:GeometryCreateCs.GeometryCreateParam.InputPoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:GeometryCreateCs.GeometryCreateParam.InputLine”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:GeometryCreateCs.GeometryCreateParam.InputCircle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:GeometryCreateCs.GeometryCreateParam.InputBox”忽略有格式错误的 XML 注释 -->
+        <member name="M:GeometryCreateCs.GeometryCreateParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:GeometryCreateCs.GeometryCreateResult">
+            \addtogroup 几何创建
+            @{
+            <summary>
+            @~chinese 几何创建结果 @~english Geometry Generation Result
+            </summary>
+        </member>
+        <member name="M:GeometryCreateCs.GeometryCreateResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:GeometryCreateCs.GeometryCreateResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:GeometryCreateCs.GeometryCreateResult.OutputPointNum">
+            <summary>
+            @~chinese 点个数 @~english PointNum
+            </summary>
+        </member>
+        <member name="P:GeometryCreateCs.GeometryCreateResult.LineNum">
+            <summary>
+            @~chinese 直线个数 @~english LineNum
+            </summary>
+        </member>
+        <member name="P:GeometryCreateCs.GeometryCreateResult.CircleNum">
+            <summary>
+            @~chinese 圆个数 @~english CircleNum
+            </summary>
+        </member>
+        <member name="P:GeometryCreateCs.GeometryCreateResult.BoxNum">
+            <summary>
+            @~chinese 矩形个数 @~english BoxNum
+            </summary>
+        </member>
+        <member name="P:GeometryCreateCs.GeometryCreateResult.OutputPoint">
+            <summary>
+            @~chinese 输出点 @~english OutputPoint
+            </summary>
+        </member>
+        <member name="P:GeometryCreateCs.GeometryCreateResult.ListOutputPoint">
+            <summary>
+            @~chinese 输出点 @~english ListOutputPoint
+            </summary>
+        </member>
+        <member name="P:GeometryCreateCs.GeometryCreateResult.OutputResultLine">
+            <summary>
+            @~chinese 输出直线 @~english Output Line
+            </summary>
+        </member>
+        <member name="P:GeometryCreateCs.GeometryCreateResult.LineAngle">
+            <summary>
+            @~chinese 直线角度 @~english LineAngle
+            </summary>
+        </member>
+        <member name="P:GeometryCreateCs.GeometryCreateResult.ListOutputResultLine">
+            <summary>
+            @~chinese 输出直线 @~english ListOutputResultLine
+            </summary>
+        </member>
+        <member name="P:GeometryCreateCs.GeometryCreateResult.ListLineAngle">
+            <summary>
+            @~chinese 直线角度 @~english ListLineAngle
+            </summary>
+        </member>
+        <member name="P:GeometryCreateCs.GeometryCreateResult.OutputResultCircle">
+            <summary>
+            @~chinese 输出圆 @~english Output Circle
+            </summary>
+        </member>
+        <member name="P:GeometryCreateCs.GeometryCreateResult.ListOutputResultCircle">
+            <summary>
+            @~chinese 输出圆 @~english ListOutputResultCircle
+            </summary>
+        </member>
+        <member name="P:GeometryCreateCs.GeometryCreateResult.ListOutputResultBox">
+            <summary>
+            @~chinese 输出矩形 @~english ListOutputResultBox
+            </summary>
+        </member>
+    </members>
+</doc>

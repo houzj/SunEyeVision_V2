@@ -1,0 +1,278 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSHistToolModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSHistToolModuCs.IMVSHistToolModuTool">
+            \addtogroup 直方图工具
+            @{
+            <summary>
+            @~chinese 直方图工具工具 @~english Histogram Tool
+            </summary>
+        </member>
+        <member name="M:IMVSHistToolModuCs.IMVSHistToolModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSHistToolModuCs.IMVSHistToolModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSHistToolModuCs.IMVSHistToolModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.IMVSHistToolModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSHistToolModuCs.IMVSHistToolModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSHistToolModuCs.HistToolRoiManager">
+            \addtogroup 直方图工具
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSHistToolModuCs.HistToolRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSHistToolModuCs.HistToolRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSHistToolModuCs.HistToolRoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSHistToolModuCs.HistToolRoiManager.RoiAnnulus”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSHistToolModuCs.HistToolRoiManager.MaskImage”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSHistToolModuCs.HistToolParam">
+            <summary>
+            @~chinese 直方图工具参数 @~english Histogram Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSHistToolModuCs.HistToolParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSHistToolModuCs.HistToolParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.CountLimitEnable">
+            <summary>
+            @~chinese 数量判断 @~english Quantity Check
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.CountLimitLow">
+            <summary>
+            @~chinese 数量范围，范围：[0,999999999] @~english Quantity Range, Range:[0,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.CountLimitHigh">
+            <summary>
+            @~chinese 数量范围，范围：[0,999999999] @~english Quantity Range, Range:[0,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.MaxValueLimitEnable">
+            <summary>
+            @~chinese 最大值判断 @~english Max Value Check
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.MaxValueLimitLow">
+            <summary>
+            @~chinese 最大值范围，范围：[0,255] @~english Max Value Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.MaxValueLimitHigh">
+            <summary>
+            @~chinese 最大值范围，范围：[0,255] @~english Max Value Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.MinValueLimitEnable">
+            <summary>
+            @~chinese 最小值判断 @~english Min Value Check
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.MinValueLimitLow">
+            <summary>
+            @~chinese 最小值范围，范围：[0,255] @~english Min Value Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.MinValueLimitHigh">
+            <summary>
+            @~chinese 最小值范围，范围：[0,255] @~english Min Value Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.MeanLimitEnable">
+            <summary>
+            @~chinese 均值判断 @~english Mean Value Check
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.MeanLimitLow">
+            <summary>
+            @~chinese 均值范围，范围：[0,255] @~english Mean Value Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.MeanLimitHigh">
+            <summary>
+            @~chinese 均值范围，范围：[0,255] @~english Mean Value Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.StdLimitEnable">
+            <summary>
+            @~chinese 标准差判断 @~english SD Check
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.StdLimitLow">
+            <summary>
+            @~chinese 标准差范围，范围：[0,255] @~english SD Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.StdLimitHigh">
+            <summary>
+            @~chinese 标准差范围，范围：[0,255] @~english SD Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.MedianValueLimitEnable">
+            <summary>
+            @~chinese 中值判断 @~english Mid Value Check
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.MedianValueLimitLow">
+            <summary>
+            @~chinese 中值范围，范围：[0,255] @~english Mid Value Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.MedianValueLimitHigh">
+            <summary>
+            @~chinese 中值范围，范围：[0,255] @~english Mid Value Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.ModeValueLimitEnable">
+            <summary>
+            @~chinese 峰值判断 @~english Peak Value Check
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.ModeValueLimitLow">
+            <summary>
+            @~chinese 峰值范围，范围：[0,255] @~english Peak Value Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.ModeValueLimitHigh">
+            <summary>
+            @~chinese 峰值范围，范围：[0,255] @~english Peak Value Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.ContrastLimitEnable">
+            <summary>
+            @~chinese 对比度判断 @~english Contrast Judge
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.ContrastLimitLow">
+            <summary>
+            @~chinese 对比度范围，范围：[0,255] @~english Contrast Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolParam.ContrastLimitHigh">
+            <summary>
+            @~chinese 对比度范围，范围：[0,255] @~english Contrast Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="M:IMVSHistToolModuCs.HistToolParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSHistToolModuCs.HistToolResult">
+            \addtogroup 直方图工具
+            @{
+            <summary>
+            @~chinese 直方图工具结果 @~english Histogram Result
+            </summary>
+        </member>
+        <member name="M:IMVSHistToolModuCs.HistToolResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolResult.Count">
+            <summary>
+            @~chinese 像素数量 @~english Count
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolResult.LumMin">
+            <summary>
+            @~chinese 最小值 @~english LumMin
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolResult.LumMax">
+            <summary>
+            @~chinese 最大值 @~english LumMax
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolResult.LumMedian">
+            <summary>
+            @~chinese 中值 @~english LumMedian
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolResult.LumMode">
+            <summary>
+            @~chinese 峰值 @~english LumMode
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolResult.LumMean">
+            <summary>
+            @~chinese 均值 @~english LumMean
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolResult.LumStd">
+            <summary>
+            @~chinese 标准差 @~english LumStd
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolResult.HistContrast">
+            <summary>
+            @~chinese 对比度 @~english HistContrast
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolResult.LumHistogram">
+            <summary>
+            @~chinese 直方图 @~english LumHistogram
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolResult.CumHistogram">
+            <summary>
+            @~chinese 累积直方图 @~english CumHistogram
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolResult.ROIAnnulus">
+            <summary>
+            @~chinese ROI圆弧 @~english ROIAnnulus
+            </summary>
+        </member>
+        <member name="P:IMVSHistToolModuCs.HistToolResult.OutputMask">
+            <summary>
+            @~chinese 输出掩膜 @~english Output Mask
+            </summary>
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：图像拼接标定（原厂 ImageProcessing/IMVSImgStitchCalibModu）。
+    程序集只依赖 Core / Contracts / Data，不引用 WPF / 宿主。
+    构建后把程序集铺到 Modules/ImageProcessing/IMVSImgStitchCalibModu/，与声明包同目录。
+
+  执行侧证据：原生 IMVSImgStitchCalibModu.dll（SHA256 7389b09c…）
+    Process      @0x18000e6c0  FirstImageFlag/InputType/StitchType 分派与队列收发
+    ProcessHard  @0x18000cde0  硬拼接逐行拷贝与输出 buffer 分配
+    GetHardStitchRoi @0x18000c680  ROI 落点（中心 ± 宽高，常量 0x18001ed60 = 0.5f）
+    模型拼接走 imageStitchInstance（this+0x2ce8）与标定板训练模型，本方未迁移。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。 -->
+    <AssemblyName>IMVSImgStitchCalibModuCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.ImageStitchCalib</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\ImageProcessing\IMVSImgStitchCalibModu\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

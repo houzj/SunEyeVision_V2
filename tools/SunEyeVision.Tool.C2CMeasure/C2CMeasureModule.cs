@@ -1,0 +1,311 @@
+using System;
+using System.Diagnostics;
+using System.Globalization;
+using SunEyeVision.Core;
+
+namespace SunEyeVision.Tool.C2CMeasure;
+
+/// <summary>
+/// 圆圆测量模块（原厂 Measurement/IMVSC2CMeasureModu）。
+///
+/// 端口与参数声明沿用原厂包（IMVSC2CMeasureModu.xml / ...Algorithm.xml / ...AlgorithmTab.xml / ...Display.xml）。
+/// 执行链：两圆（圆心 + 半径）→ 圆心距、圆心连线角度、两圆交点、位置关系 → 6 组判据写 ModuStatus。
+/// 参数键与原生模块一致（ChooseCoordinate / SourceSelect / OutputAngleRange /
+/// Inter1XLimit* / Inter1YLimit* / Inter2XLimit* / Inter2YLimit* / AngleLimit* / DistLimit*）。
+/// 输入端口只声明圆环（InputCircleAnnulus1/2，Style=ROIANNULUS），圆参数挂在
+/// CircleCenterPoint1/2 与 InputCircle1/2Radius、InnerRadius、StartAngle、AngleExtend 上；
+/// 原厂 `0x18000baa0` 只接受整圆（|InnerRadius|、|StartAngle| ≤ 0.0001，AngleExtend ≈0 或 ≈360），
+/// 否则返回 0xE000030E，本模块同样报错。
+/// 来源选择（原厂 `0x18000d9f0` Process 按 `this+0x3e0` 分派，`0x180014960` SetParam 只接受 0/1）：
+/// 0=RunParam_Subscribe（订阅两个圆，本工具已实现）、1=RunParam_Draw（圆卡尺 1/2 查找并拟合，
+/// 尚未迁移）。Algorithm.xml 与 AlgorithmTab 的默认值都是 1，因此默认配置直接报 NotSupportedException。
+/// 物理坐标系：原厂只在 CalibMatrix 输入存在时（`0x18000b590` 读 9 个元素后置 this[0x14b74]=1，
+/// `0x18000cb00` 对点做 CalibTrans 并输出 MeasureCalibMatrix）输出物理坐标；标定链未迁移，
+/// 连接 CalibMatrix 或选择 Specific 坐标系即报错，不静默按图像坐标计算。
+/// 位置修正输入原厂只在绘制方式（FindProcess）使用，订阅链 `0x18000baa0` 不读取，本工具同样不消费。
+/// 输出顺序照原厂 `0x18000cb00`：ModuStatus → 圆 1 → 圆环 1 → 圆 2 → 圆环 2 →
+/// 交点 1 → 交点 2 → 角度 → 距离 → C2CType；圆环输出固定回填内径 0、起始角 0、角度范围 360。
+/// ModuStatus 由本模块按判据写入（原厂 `0x18000c8f0`），不交给执行引擎覆盖。
+/// </summary>
+public class C2CMeasureModule : SevModule
+{
+	/// <summary>来源选择：订阅（原厂 RunParam_Subscribe）。</summary>
+	private const int SourceSubscribe = 0;
+
+	/// <summary>来源选择：绘制（原厂 RunParam_Draw，圆卡尺 1/2）。</summary>
+	private const int SourceDraw = 1;
+
+	/// <summary>弧段校验容差（原厂 `0x18000baa0` 的 0.0001）。</summary>
+	private const double ArcTolerance = 0.0001;
+
+	/// <summary>整圆的角度范围（原厂 `0x18000cb00` 回填的 0x43b40000 = 360f）。</summary>
+	private const float FullAngleExtend = 360f;
+
+	// 原厂模块契约：构造只接收 proInfo 单参（CreateModuleToolRe 用 new object[1]{proInfo} 反射创建）。
+	public C2CMeasureModule(object param)
+		: base(param, "IMVSC2CMeasureModu")
+	{
+	}
+
+	public override void ExecuteModule()
+	{
+		EnsureCalibMatrixUnsupported();
+		EnsureImageCoordinate();
+		EnsureSubscribeSource();
+
+		C2CMeasureCircle circle1 = ReadCircle("InputCircleAnnulus1", "CircleCenterPoint1", "InputCircle1", "圆 1");
+		C2CMeasureCircle circle2 = ReadCircle("InputCircleAnnulus2", "CircleCenterPoint2", "InputCircle2", "圆 2");
+		C2CMeasureOptions options = new C2CMeasureOptions
+		{
+			ChooseCoordinate = ParseEnum("ChooseCoordinate"),
+			OutputAngleRange = ParseEnum("OutputAngleRange"),
+			Inter1XLimitEnable = ParseBool("Inter1XLimitEnable"),
+			Inter1XLimitLow = ParseFloat("Inter1XLimitLow"),
+			Inter1XLimitHigh = ParseFloat("Inter1XLimitHigh"),
+			Inter1YLimitEnable = ParseBool("Inter1YLimitEnable"),
+			Inter1YLimitLow = ParseFloat("Inter1YLimitLow"),
+			Inter1YLimitHigh = ParseFloat("Inter1YLimitHigh"),
+			Inter2XLimitEnable = ParseBool("Inter2XLimitEnable"),
+			Inter2XLimitLow = ParseFloat("Inter2XLimitLow"),
+			Inter2XLimitHigh = ParseFloat("Inter2XLimitHigh"),
+			Inter2YLimitEnable = ParseBool("Inter2YLimitEnable"),
+			Inter2YLimitLow = ParseFloat("Inter2YLimitLow"),
+			Inter2YLimitHigh = ParseFloat("Inter2YLimitHigh"),
+			AngleLimitEnable = ParseBool("AngleLimitEnable"),
+			AngleLimitLow = ParseFloat("AngleLimitLow"),
+			AngleLimitHigh = ParseFloat("AngleLimitHigh"),
+			DistLimitEnable = ParseBool("DistLimitEnable"),
+			DistLimitLow = ParseFloat("DistLimitLow"),
+			DistLimitHigh = ParseFloat("DistLimitHigh")
+		};
+
+		long started = Stopwatch.GetTimestamp();
+		C2CMeasureOutcome outcome = C2CMeasureAlgorithm.Run(circle1, circle2, options);
+		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+
+		PublishResult(circle1, circle2, outcome, runTime);
+	}
+
+	/// <summary>
+	/// 原厂 `0x18000b590` GetProcessCalibMatrixInput 只在 CalibMatrix 输入存在时读 9 个元素、置标定标志；
+	/// `0x18000cb00` 随后对圆心与交点做 CalibTrans 并输出 MeasureCalibMatrix。标定链未迁移，
+	/// 已连接即报错，不静默按图像坐标计算。
+	/// </summary>
+	private void EnsureCalibMatrixUnsupported()
+	{
+		object calib = Inputs["CalibMatrix"]?.GetValue(ExecuteCount, 0);
+		if (calib != null)
+		{
+			throw new NotSupportedException("圆圆测量 CalibMatrix（物理坐标系标定矩阵）尚未迁移，连接该输入即报错");
+		}
+	}
+
+	/// <summary>
+	/// 原厂仅凭 CalibMatrix 是否存在决定是否输出物理坐标（`0x18000cb00` 只判 this[0x14b74]），
+	/// 但参数页选择“特定坐标系”而未接标定矩阵时，本工具不冒充物理坐标，直接报错。
+	/// </summary>
+	private void EnsureImageCoordinate()
+	{
+		int coordinate = ParseEnum("ChooseCoordinate");
+		if (coordinate == C2CMeasureAlgorithm.CoordinateImage)
+		{
+			return;
+		}
+		if (coordinate == C2CMeasureAlgorithm.CoordinateSpec)
+		{
+			throw new NotSupportedException(
+				"圆圆测量坐标系选择=特定坐标系需要标定矩阵链，尚未迁移；请改为图像坐标系并断开 CalibMatrix");
+		}
+		throw new NotSupportedException($"圆圆测量坐标系取值 {coordinate} 不受支持（1=图像坐标系、2=特定坐标系）");
+	}
+
+	/// <summary>
+	/// 原厂 `0x18000d9f0` 在来源选择非 0 时走 FindProcess（圆卡尺 1/2 找圆并拟合，`CircleChoose` 决定用哪个卡尺），
+	/// 该链依赖圆查找与拟合能力，本工具未迁移。
+	/// </summary>
+	private void EnsureSubscribeSource()
+	{
+		int sourceSelect = ParseEnum("SourceSelect");
+		if (sourceSelect == SourceSubscribe)
+		{
+			return;
+		}
+		if (sourceSelect == SourceDraw)
+		{
+			throw new NotSupportedException(
+				"圆圆测量来源选择=绘制（圆卡尺 1/2）需要圆查找与拟合链，尚未迁移；请把来源选择改为订阅并连接两个输入圆");
+		}
+		throw new NotSupportedException($"圆圆测量来源选择取值 {sourceSelect} 不受支持（0=订阅、1=绘制）");
+	}
+
+	/// <summary>
+	/// 读一个输入圆：原厂 `0x18000baa0` 依次读 Radius、CenterX、CenterY（三者齐备才置在位标志），
+	/// 再忽略错误地读 InnerRadius / StartAngle / AngleExtend（缺失按 0）；
+	/// 后三者不满足整圆条件时原厂返回 0xE000030E，本工具同样拒绝。
+	/// </summary>
+	private C2CMeasureCircle ReadCircle(string groupName, string pointName, string prefix, string displayName)
+	{
+		SevIO group = Inputs[groupName] ?? throw new InvalidOperationException(
+			$"圆圆测量缺少输入端口 {groupName}（检查 IMVSC2CMeasureModu.xml 声明）");
+		SevIO center = group.Children[pointName] ?? throw new InvalidOperationException(
+			$"圆圆测量缺少输入端口 {groupName}/{pointName}（检查 IMVSC2CMeasureModu.xml 声明）");
+		C2CMeasureCircle circle = new C2CMeasureCircle
+		{
+			Radius = ReadLeaf(group, prefix + "Radius", displayName + "半径"),
+			CenterX = ReadLeaf(center, prefix + "CenterX", displayName + "圆心 X"),
+			CenterY = ReadLeaf(center, prefix + "CenterY", displayName + "圆心 Y")
+		};
+		double innerRadius = ReadOptionalLeaf(group, prefix + "InnerRadius");
+		double startAngle = ReadOptionalLeaf(group, prefix + "StartAngle");
+		double angleExtend = ReadOptionalLeaf(group, prefix + "AngleExtend");
+		if (Math.Abs(innerRadius) > ArcTolerance)
+		{
+			throw new InvalidOperationException(
+				$"圆圆测量{displayName}内径 {innerRadius} 非 0：原厂 0x18000baa0 只接受整圆，返回 0xE000030E");
+		}
+		if (Math.Abs(startAngle) > ArcTolerance)
+		{
+			throw new InvalidOperationException(
+				$"圆圆测量{displayName}起始角 {startAngle} 非 0：原厂 0x18000baa0 只接受整圆，返回 0xE000030E");
+		}
+		if (Math.Abs(angleExtend) >= ArcTolerance && Math.Abs(angleExtend - FullAngleExtend) > ArcTolerance)
+		{
+			throw new InvalidOperationException(
+				$"圆圆测量{displayName}角度范围 {angleExtend} 不是整圆（0 或 360）：原厂 0x18000baa0 返回 0xE000030E");
+		}
+		return circle;
+	}
+
+	private double ReadLeaf(SevIO group, string leafName, string displayName)
+	{
+		SevIO leaf = group.Children[leafName] ?? throw new InvalidOperationException(
+			$"圆圆测量缺少输入端口 {group.Name}/{leafName}（检查 IMVSC2CMeasureModu.xml 声明）");
+		object value = leaf.GetValue(ExecuteCount, 0);
+		if (value == null)
+		{
+			throw new InvalidOperationException(
+				$"圆圆测量输入 {displayName} 本次执行无值（订阅方式下两圆的圆心与半径必填；原厂缺圆返回 0xE0000309）");
+		}
+		return Convert.ToDouble(value, CultureInfo.InvariantCulture);
+	}
+
+	/// <summary>原厂对 InnerRadius / StartAngle / AngleExtend 不检查读取结果，缺失按 0 处理。</summary>
+	private double ReadOptionalLeaf(SevIO group, string leafName)
+	{
+		SevIO leaf = group.Children[leafName] ?? throw new InvalidOperationException(
+			$"圆圆测量缺少输入端口 {group.Name}/{leafName}（检查 IMVSC2CMeasureModu.xml 声明）");
+		object value = leaf.GetValue(ExecuteCount, 0);
+		return value == null ? 0.0 : Convert.ToDouble(value, CultureInfo.InvariantCulture);
+	}
+
+	/// <summary>
+	/// 回填输出（原厂 0x18000cb00 的写入顺序：ModuStatus → 圆 1 → 圆环 1 → 圆 2 → 圆环 2 →
+	/// 交点 1 → 交点 2 → 角度 → 距离 → C2CType）。
+	/// MeasureCalibMatrix、卡尺检测区与位置修正输出只在物理坐标系/绘制方式下写，本工具三种模式未迁移，整组不写。
+	/// </summary>
+	private void PublishResult(C2CMeasureCircle circle1, C2CMeasureCircle circle2, C2CMeasureOutcome outcome, double runTime)
+	{
+		PublishOutputValue(RequireOutput("ModuRunTime"), new object[] { (float)runTime });
+		PublishOutputValue(RequireOutput("ModuStatus"), new object[] { outcome.Status });
+
+		SevIO measureCircle1 = RequireOutput("MeasureCircle1");
+		SevIO circle1Center = measureCircle1.Children["MeasureCircle1CenterPoint"] ?? throw new InvalidOperationException(
+			"圆圆测量缺少输出端口 MeasureCircle1/MeasureCircle1CenterPoint（检查 IMVSC2CMeasureModu.xml 声明）");
+		PublishOutputValue(circle1Center.Children["Circle1CenterX"], new object[] { (float)circle1.CenterX });
+		PublishOutputValue(circle1Center.Children["Circle1CenterY"], new object[] { (float)circle1.CenterY });
+		PublishOutputValue(measureCircle1.Children["Circle1Radius"], new object[] { (float)circle1.Radius });
+
+		SevIO annulus1 = RequireOutput("MeasureCircleAnnulus1");
+		SevIO annulus1Center = annulus1.Children["MeasureCircleAnnulus1CenterPoint"] ?? throw new InvalidOperationException(
+			"圆圆测量缺少输出端口 MeasureCircleAnnulus1/MeasureCircleAnnulus1CenterPoint（检查 IMVSC2CMeasureModu.xml 声明）");
+		PublishOutputValue(annulus1Center.Children["CircleAnnulus1CenterX"], new object[] { (float)circle1.CenterX });
+		PublishOutputValue(annulus1Center.Children["CircleAnnulus1CenterY"], new object[] { (float)circle1.CenterY });
+		PublishOutputValue(annulus1.Children["CircleAnnulus1Radius"], new object[] { (float)circle1.Radius });
+		PublishOutputValue(annulus1.Children["CircleAnnulus1InnerRadius"], new object[] { 0f });
+		PublishOutputValue(annulus1.Children["CircleAnnulus1StartAngle"], new object[] { 0f });
+		PublishOutputValue(annulus1.Children["CircleAnnulus1AngleExtend"], new object[] { FullAngleExtend });
+
+		SevIO measureCircle2 = RequireOutput("MeasureCircle2");
+		SevIO circle2Center = measureCircle2.Children["MeasureCircle2CenterPoint"] ?? throw new InvalidOperationException(
+			"圆圆测量缺少输出端口 MeasureCircle2/MeasureCircle2CenterPoint（检查 IMVSC2CMeasureModu.xml 声明）");
+		PublishOutputValue(circle2Center.Children["Circle2CenterX"], new object[] { (float)circle2.CenterX });
+		PublishOutputValue(circle2Center.Children["Circle2CenterY"], new object[] { (float)circle2.CenterY });
+		PublishOutputValue(measureCircle2.Children["Circle2Radius"], new object[] { (float)circle2.Radius });
+
+		SevIO annulus2 = RequireOutput("MeasureCircleAnnulus2");
+		SevIO annulus2Center = annulus2.Children["MeasureCircleAnnulus2CenterPoint"] ?? throw new InvalidOperationException(
+			"圆圆测量缺少输出端口 MeasureCircleAnnulus2/MeasureCircleAnnulus2CenterPoint（检查 IMVSC2CMeasureModu.xml 声明）");
+		PublishOutputValue(annulus2Center.Children["CircleAnnulus2CenterX"], new object[] { (float)circle2.CenterX });
+		PublishOutputValue(annulus2Center.Children["CircleAnnulus2CenterY"], new object[] { (float)circle2.CenterY });
+		PublishOutputValue(annulus2.Children["CircleAnnulus2Radius"], new object[] { (float)circle2.Radius });
+		PublishOutputValue(annulus2.Children["CircleAnnulus2InnerRadius"], new object[] { 0f });
+		PublishOutputValue(annulus2.Children["CircleAnnulus2StartAngle"], new object[] { 0f });
+		PublishOutputValue(annulus2.Children["CircleAnnulus2AngleExtend"], new object[] { FullAngleExtend });
+
+		SevIO intersection1 = RequireOutput("Intersection 1");
+		PublishOutputValue(intersection1.Children["PointInter1x"], new object[] { outcome.InterPoint1.X });
+		PublishOutputValue(intersection1.Children["PointInter1y"], new object[] { outcome.InterPoint1.Y });
+
+		SevIO intersection2 = RequireOutput("Intersection 2");
+		PublishOutputValue(intersection2.Children["PointInter2x"], new object[] { outcome.InterPoint2.X });
+		PublishOutputValue(intersection2.Children["PointInter2y"], new object[] { outcome.InterPoint2.Y });
+
+		PublishOutputValue(RequireOutput("Angle"), new object[] { outcome.Angle });
+		PublishOutputValue(RequireOutput("Dist"), new object[] { outcome.Dist });
+		PublishOutputValue(RequireOutput("C2CType"), new object[] { outcome.TypeName });
+	}
+
+	private SevIO RequireOutput(string portName)
+	{
+		return Outputs[portName] ?? throw new InvalidOperationException(
+			$"圆圆测量缺少输出端口 {portName}（检查 IMVSC2CMeasureModu.xml 声明）");
+	}
+
+	private bool ParseBool(string key)
+	{
+		string text = Params[key];
+		if (string.IsNullOrWhiteSpace(text))
+		{
+			throw new InvalidOperationException($"圆圆测量缺少参数 {key}（检查 IMVSC2CMeasureModuAlgorithm.xml 声明）");
+		}
+		return bool.Parse(text);
+	}
+
+	private float ParseFloat(string key)
+	{
+		string text = Params[key];
+		if (string.IsNullOrWhiteSpace(text))
+		{
+			throw new InvalidOperationException($"圆圆测量缺少参数 {key}（检查 IMVSC2CMeasureModuAlgorithm.xml 声明）");
+		}
+		if (!float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float value))
+		{
+			throw new InvalidOperationException($"圆圆测量参数 {key} 取值无法解析：{text}");
+		}
+		return value;
+	}
+
+	/// <summary>
+	/// 读枚举参数：参数页把 ChooseCoordinate/OutputAngleRange/SourceSelect 写成 <c>0x1</c> 形态
+	/// （AlgorithmTab 的 EnumEntry Value 与 Algorithm.xml 的 DefaultValue 都是 <c>0x1</c>），
+	/// 带 <c>0x</c> 前缀按十六进制解析。
+	/// </summary>
+	private int ParseEnum(string key)
+	{
+		string text = Params[key];
+		if (string.IsNullOrWhiteSpace(text))
+		{
+			throw new InvalidOperationException($"圆圆测量缺少参数 {key}（检查 IMVSC2CMeasureModuAlgorithm.xml 声明）");
+		}
+		string trimmed = text.Trim();
+		int value;
+		bool parsed = trimmed.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+			? int.TryParse(trimmed.Substring(2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out value)
+			: int.TryParse(trimmed, NumberStyles.Integer, CultureInfo.InvariantCulture, out value);
+		if (!parsed)
+		{
+			throw new InvalidOperationException($"圆圆测量参数 {key} 取值无法解析：{text}");
+		}
+		return value;
+	}
+}

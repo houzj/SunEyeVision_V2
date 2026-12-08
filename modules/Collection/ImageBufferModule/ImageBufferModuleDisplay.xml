@@ -1,0 +1,183 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Display" okcolor="#7cfc00" ngcolor="#ff0000">
+      <Items>
+        <Object Name="InImage" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="InImage" Value="{0}" />
+            <Feature Name="Height" Mapping="InImageHeight" Value="0" />
+            <Feature Name="Width" Mapping="InImageWidth" Value="0" />
+            <Feature Name="PixelFormat" Value="0" Mapping="InImagePixelFormat" />
+          </Features>
+        </Object>
+        <Object Name="OutImage0" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="OutImage0Image" Value="{0}" />
+            <Feature Name="Height" Mapping="OutImage0Height" Value="0" />
+            <Feature Name="Width" Mapping="OutImage0Width" Value="0" />
+            <Feature Name="PixelFormat" Value="0" Mapping="OutImage0PixelFormat" />
+          </Features>
+        </Object>
+        <Object Name="OutImage1" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="OutImage1Image" Value="{0}" />
+            <Feature Name="Height" Mapping="OutImage1Height" Value="0" />
+            <Feature Name="Width" Mapping="OutImage1Width" Value="0" />
+            <Feature Name="PixelFormat" Value="0" Mapping="OutImage1PixelFormat" />
+          </Features>
+        </Object>
+        <Object Name="OutImage2" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="OutImage2Image" Value="{0}" />
+            <Feature Name="Height" Mapping="OutImage2Height" Value="0" />
+            <Feature Name="Width" Mapping="OutImage2Width" Value="0" />
+            <Feature Name="PixelFormat" Value="0" Mapping="OutImage2PixelFormat" />
+          </Features>
+        </Object>
+        <Object Name="OutImage3" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="OutImage3Image" Value="{0}" />
+            <Feature Name="Height" Mapping="OutImage3Height" Value="0" />
+            <Feature Name="Width" Mapping="OutImage3Width" Value="0" />
+            <Feature Name="PixelFormat" Value="0" Mapping="OutImage3PixelFormat" />
+          </Features>
+        </Object>
+        <Object Name="OutImage4" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="OutImage4Image" Value="{0}" />
+            <Feature Name="Height" Mapping="OutImage4Height" Value="0" />
+            <Feature Name="Width" Mapping="OutImage4Width" Value="0" />
+            <Feature Name="PixelFormat" Value="0" Mapping="OutImage4PixelFormat" />
+          </Features>
+        </Object>
+		<Object Name="OutImage5" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="OutImage5Image" Value="{0}">
+            </Feature>
+            <Feature Name="Height" Mapping="OutImage5Height" Value="0">
+            </Feature>
+            <Feature Name="Width" Mapping="OutImage5Width" Value="0">
+            </Feature>
+            <Feature Name="PixelFormat" Value="0" Mapping="OutImage5PixelFormat">
+            </Feature>
+          </Features>
+        </Object>
+		<Object Name="OutImage6" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="OutImage6Image" Value="{0}">
+            </Feature>
+            <Feature Name="Height" Mapping="OutImage6Height" Value="0">
+            </Feature>
+            <Feature Name="Width" Mapping="OutImage6Width" Value="0">
+            </Feature>
+            <Feature Name="PixelFormat" Value="0" Mapping="OutImage6PixelFormat">
+            </Feature>
+          </Features>
+        </Object>
+		<Object Name="OutImage7" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="OutImage7Image" Value="{0}">
+            </Feature>
+            <Feature Name="Height" Mapping="OutImage7Height" Value="0">
+            </Feature>
+            <Feature Name="Width" Mapping="OutImage7Width" Value="0">
+            </Feature>
+            <Feature Name="PixelFormat" Value="0" Mapping="OutImage7PixelFormat">
+            </Feature>
+          </Features>
+        </Object>
+		<Object Name="OutImage8" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="OutImage8Image" Value="{0}">
+            </Feature>
+            <Feature Name="Height" Mapping="OutImage8Height" Value="0">
+            </Feature>
+            <Feature Name="Width" Mapping="OutImage8Width" Value="0">
+            </Feature>
+            <Feature Name="PixelFormat" Value="0" Mapping="OutImage8PixelFormat">
+            </Feature>
+          </Features>
+        </Object>
+        <Object Name="OutImage9" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="OutImage9Image" Value="{0}">
+            </Feature>
+            <Feature Name="Height" Mapping="OutImage9Height" Value="0">
+            </Feature>
+            <Feature Name="Width" Mapping="OutImage9Width" Value="0">
+            </Feature>
+            <Feature Name="PixelFormat" Value="0" Mapping="OutImage9PixelFormat">
+            </Feature>
+          </Features>
+        </Object>
+		<Object Name="OutImage10" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="OutImage10Image" Value="{0}">
+            </Feature>
+            <Feature Name="Height" Mapping="OutImage10Height" Value="0">
+            </Feature>
+            <Feature Name="Width" Mapping="OutImage10Width" Value="0">
+            </Feature>
+            <Feature Name="PixelFormat" Value="0" Mapping="OutImage10PixelFormat">
+            </Feature>
+          </Features>
+        </Object>
+		<Object Name="OutImage11" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="OutImage11Image" Value="{0}">
+            </Feature>
+            <Feature Name="Height" Mapping="OutImage11Height" Value="0">
+            </Feature>
+            <Feature Name="Width" Mapping="OutImage11Width" Value="0">
+            </Feature>
+            <Feature Name="PixelFormat" Value="0" Mapping="OutImage11PixelFormat">
+            </Feature>
+          </Features>
+        </Object>
+		<Object Name="OutImage12" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="OutImage12Image" Value="{0}">
+            </Feature>
+            <Feature Name="Height" Mapping="OutImage12Height" Value="0">
+            </Feature>
+            <Feature Name="Width" Mapping="OutImage12Width" Value="0">
+            </Feature>
+            <Feature Name="PixelFormat" Value="0" Mapping="OutImage12PixelFormat">
+            </Feature>
+          </Features>
+        </Object>
+		<Object Name="OutImage13" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="OutImage13Image" Value="{0}">
+            </Feature>
+            <Feature Name="Height" Mapping="OutImage13Height" Value="0">
+            </Feature>
+            <Feature Name="Width" Mapping="OutImage13Width" Value="0">
+            </Feature>
+            <Feature Name="PixelFormat" Value="0" Mapping="OutImage13PixelFormat">
+            </Feature>
+          </Features>
+        </Object>
+        <Object Name="OutImage14" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="OutImage14Image" Value="{0}">
+            </Feature>
+            <Feature Name="Height" Mapping="OutImage14Height" Value="0">
+            </Feature>
+            <Feature Name="Width" Mapping="OutImage14Width" Value="0">
+            </Feature>
+            <Feature Name="PixelFormat" Value="0" Mapping="OutImage14PixelFormat">
+            </Feature>
+          </Features>
+        </Object>
+        <Object Name="Data Record" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="ModuleStatus:{0}" Mapping="ModuStatus" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+      </Items>
+    </Category>
+  </Categorys>
+</ParamRoot>

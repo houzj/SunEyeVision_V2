@@ -24,20 +24,20 @@ ImageProcessing	IMVSMultiImageFusionModu	B-IP-2	-	1	1	1	1	1	0	1	1
 ImageProcessing	IMVSPolarUnwarpModu	B-IP-5	-	1	1	1	1	1	0	1	1	
 ImageProcessing	IMVSRegionCopyModu	B-IP-5	-	1	1	1	1	1	0	1	1	
 ImageProcessing	IMVSShadeCorrectModu	B-IP-4	-	1	1	1	1	1	0	1	1	
-DefectDetection	IMVSCircleEdgeInspModu	B-DD-2	-	1	1	1	1	1	0	1	1	
-DefectDetection	IMVSCircleEdgePairInspModu	B-DD-2	-	1	1	1	1	1	0	1	1	
+DefectDetection	IMVSCircleEdgeInspModu	B-DD-2	CircleEdgeInsp	1	1	1	1	1	0	1	1	
+DefectDetection	IMVSCircleEdgePairInspModu	B-DD-2	CircleEdgePairInsp	1	1	1	1	1	0	1	1	
 DefectDetection	IMVSEdgeFlawInspModu	B-DD-3	-	1	1	1	1	1	1	1	1	
 DefectDetection	IMVSEdgeInspGroupModu	B-DD-4	-	1	1	1	1	1	0	1	1	
 DefectDetection	IMVSEdgePairFlawInspModu	B-DD-3	-	1	1	1	1	1	1	1	1	
 DefectDetection	IMVSEdgePairInspGroupModu	B-DD-4	-	1	1	1	1	1	0	1	1	
-DefectDetection	IMVSEdgePairPosTrendAnalyModu	B-DD-3	-	1	1	1	1	1	0	1	1	
-DefectDetection	IMVSEdgePosTrendAnalyModu	B-DD-3	-	1	1	1	1	1	0	1	1	
+DefectDetection	IMVSEdgePairPosTrendAnalyModu	B-DD-3	EdgePairPosTrendAnaly	1	1	1	1	1	0	1	1	
+DefectDetection	IMVSEdgePosTrendAnalyModu	B-DD-3	EdgePosTrendAnaly	1	1	1	1	1	0	1	1	
 DefectDetection	IMVSInspectModu	B-DD-1	-	1	1	1	1	1	1	1	1	
-DefectDetection	IMVSLineEdgeInspModu	B-DD-2	-	1	1	1	1	1	0	1	1	
-DefectDetection	IMVSLineEdgePairInspModu	B-DD-2	-	1	1	1	1	1	0	1	1	
+DefectDetection	IMVSLineEdgeInspModu	B-DD-2	LineEdgeInsp	1	1	1	1	1	0	1	1	
+DefectDetection	IMVSLineEdgePairInspModu	B-DD-2	LineEdgePairInsp	1	1	1	1	1	0	1	1	
 DefectDetection	IMVSMarkInspModu	不入工具箱	-	0	1	1	1	1	0	1	1	无 ToolItemInfo.xml
 DefectDetection	IMVSMarkInspModuVA	B-DD-1	-	1	1	1	1	1	1	1	1	
-DefectDetection	IMVSSurfaceDefectFilterModu	B-DD-1	-	1	1	1	1	1	0	1	1	
+DefectDetection	IMVSSurfaceDefectFilterModu	B-DD-1	SurfaceDefectFilter	1	1	1	1	1	0	1	1	
 Logic	AndModule	B-LG-2	-	1	1	1	1	1	0	1	1	
 Logic	BranchModule_STD	B-LG-1	-	1	1	1	1	1	0	1	1	
 Logic	BranchStringCpmL	B-LG-1	-	1	1	1	1	1	0	1	1	

@@ -1,7 +1,304 @@
-# 当前任务与三线分工（2026-12-06）
+# 当前任务与三线分工（2026-12-08）
 
-> 统一基线：`204b6692e`（main / refactor/layer-restructure / feature/parallel-dev 与远端全部一致）
+> 统一基线：`c78d2fb2a`（`feature/parallel-dev`；本表按此基线盘点，未推送）
 > 原则：**原厂是唯一基准**；平台能力已收口，工具线只消费平台，不自造接缝。
+
+## 工具任务总表（2026-12-08 重建，现行唯一台账）
+
+本节取代此前全部工具卡清单：会话卡 `#1`–`#162`、「五档实施顺序」表、「第 3 档收尾状态」表、「任务计划重排」表。
+编号改用 `T` 前缀（不与旧 `#n` 及会话自动 ID 撞号），旧卡号只在新旧映射表里追溯。
+
+**盘点（2026-12-08 逐包实测，非估算）**
+
+| 项 | 数值 | 口径 |
+|---|---|---|
+| 原厂分类目录 | 16 个有包分类（`GroupTools`/`UserTools` 为空目录，`.CommonControl` 非工具） | `C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64` 目录枚举 |
+| 原厂包目录总数 | 194 | 逐目录计数 |
+| 工具箱可交付包 | **161** | 带 `ToolItemInfo.xml`（`ToolBoxData.cs:100` 判据），逐包 `Test-Path` |
+| 本方已交付 | **64** | `modules/<分类>/<包>/` 实存，逐包与原件对照（2026-12-08 交付 `ImageBufferModule`、`IMVSImageCombineProcessModu`、`IMVSImgStitchCalibModu`、`SaveImage`、`LightModule` 后） |
+| 剩余 | **97** | 161 − 64 |
+
+**五区分布**（编号在盘点时固定，交付后不重编）：A 本线 11（`T01`–`T11`，其中 `T09`/`T01`/`T02`/`T10`/`T11` 已交付）／
+B A 线在办 24（`T12`–`T35`）／C 未派工 49（`T36`–`T84`）／D 阻塞池 13（`T85`–`T97`）／E 通信归属待定 5（`T98`–`T102`）。
+剩余 97 = 102 − 已交付 `T09`/`T01`/`T02`/`T10`/`T11`。
+
+**与批准计划的差异（总数仍是 102，已实测纠正）**：计划写「C 50 / D 12」，实测 `IMVSScaleTransformModu` 的阻塞点是标定文件格式
+（与旧 `#162` 同源，旧表本就列在阻塞登记），故归 D → D 13、C 49。计划里「C = Location 19 + Recognition 12」是按目录数估的；
+按「带 `ToolItemInfo.xml`」口径实测：Location 剩 20（2 已派 A、1 阻塞），Recognition 仅 4 包带声明。
+C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4 + Global 7（零端口系统包，待定）+ 3 项排除。
+
+**通用验收口径（每卡缺一不算完成，下表「验收」列只写附加项）**
+① 工具与宿主 Release 构建 0 错误；② 声明包逐份与原厂 SHA256 一致（回报给前 16 位）；
+③ 部署目录 `<模块>Cs.dll` 与 `artifacts/obj/Release/...` 逐字节一致；④ 自测断言写成「输入 → 期望输出/期望异常类型」；
+⑤ 证据卡含端口/参数表与 `文件:行号` 或反编译地址；⑥ 中文约定式提交经 `git commit -F`，提交后 `U+FFFD` 为 0。
+缺证据的能力写显式 `NotSupportedException` 并登记缺口，不得静默降级。
+
+### A 区：本线可开工（`T01`–`T11`）
+
+`T09 ImageBufferModule`、`T01 IMVSImageCombineProcessModu`、`T02 IMVSImgStitchCalibModu`、`T10 LightModule`、`T11 SaveImage` 已于 2026-12-08 交付（见「已交付记录」与文末
+「图像缓存工具迁移」「图像合成工具迁移」「图像拼接标定工具迁移」「输出图像工具迁移」「光源工具迁移」）。
+`T03`–`T08` 依赖相机 SDK 适配，按用户 2026-12-08 决定**等相机线**；A 区其余卡片已全部收口。
+「控件」列：`有` = 原厂该包带 `<模块>Control.dll`，参数页需迁专属控件类；`无` = 原件只有 dll/Cs/声明，参数页可用现有控件类型。
+
+| 编号 | 原厂包 | 分类 | 旧卡 | 控件 | 门槛依赖 | 验收（附加） |
+|---|---|---|---|---|---|---|
+| T01 | `IMVSImageCombineProcessModu` | ImageProcessing | #97 | 有 | 已交付 2026-12-08；注册表第 92 行；控件 `ImageCombineProcessData`/`ImageProcessCategory`/`ImageProcessPanel` 已补齐；执行语义取证 `Process` 0x180022550、布局实测 37780/0x49C（`stProcessInfo`@4） | 已交付；待人工验收：处理列表增删/上下移/启用、五类弹层参数页、32 步置灰、`ProcedureImageIndex` 选步 |
+| T02 | `IMVSImgStitchCalibModu` | ImageProcessing | #98 | 有（另有 `Librarys.Config`） | 已交付 2026-12-08；注册表第 103 行已登记（只核对未改）；控件 `ImgStitchInteger`/`NumberMultiply`/`ImageSourceList`/`ImgStitchDynamicIO`/`IMVSImgStitchCalibModuDynamicIO`/`EnumerationGEx`/`UpdateImageSourceListOperation`/`Pannel_ImgStitch` + `ImageSourceListView` 已补齐；执行语义取证 `Process` 0x18000e6c0 / `ProcessHard` 0x18000cde0 / `GetHardStitchRoi` 0x18000c680 | 已交付（仅硬拼接）；待人工验收：多来源动态端口增删、ROI 列表随帧数增减、清空图像按钮、硬拼接结果图 |
+| T03 | `ImageCollectModu` | Global | #138 | 无 | **等相机线**（采集运行时/SDK 接口对齐后再接） | 采集链单进程冒烟；零端口形态按平台模块交付 |
+| T04 | `ImageCollectDalsaModu` | Global | #139 | 无 | **等相机线**（Dalsa SDK 适配器） | 同上 + 设备枚举口径 |
+| T05 | `ImageCollectHikModu` | Global | #140 | 有 | **等相机线**（Hik SDK 适配器）；注册表缺行（本线已获授权追加） | 注册表 + 控件迁移 |
+| T06 | `ImageCollectIKModu` | Global | #141 | 无 | **等相机线**（IK SDK 适配器）；注册表第 78 行已登记 | 同 T03 |
+| T07 | `SCGlobalCameraModule` | Global | #142 | 有 | **等相机线**（SC 相机 SDK）；注册表缺行（本线已获授权追加） | 注册表 + 控件迁移 |
+| T08 | `ImageAcquisitionModule` | Collection | #143 | 有 | **等相机线**（采集设备枚举）；注册表第 21 行（形态 `IMAGE`） | 采集设备枚举取证 |
+| T09 | `ImageBufferModule` | Collection | #144 | 无 | 已交付 2026-12-08；注册表第 22 行；语义取证 `Process` 0x18000de30（`BufferCount` 0..15 缺省 15、`RefreshFlag` 缺省 1、环状缓冲） | 已交付；待人工验收：参数页 `CacheEnable`/`BufferCount` 动态源绑定、15 路输出实机显示 |
+| T10 | `LightModule` | Collection | #145 | 有 | 注册表第 24 行；**已交付 2026-12-08**：执行体不接设备通信（导入表仅 ModuleFrame/HSlog/CRT），改为 `Process` 0x18000a790 的等价实现（参数校验 → 拼 0x2ec 载荷写 `LightDeviceParamSetTrigger` → 写 ModuStatus/Enable/Brightness）；参数页补 `EnumerationLightForLight`；控件 `EnumerationLight` 模板键已存在 | **已交付**：`LightModuleCs.dll`（`light.*` 39 项）；待人工验收：设备下拉列表、光源设置/通信管理按钮、亮度输入端口覆盖、OK/NG 触发门控、`LightDeviceParamSetTrigger` 由光源控制侧消费（该消费方未迁） |
+| T11 | `SaveImage` | Collection | #146 | 有 | 注册表第 25 行；原件带 `Normal.otf`/`Regular.otf` 字体资源 | **已交付本地保存链、参数页控件、渲染图叠加、文字叠加、时间命名档、勾选持久化与磁盘空间检查**（条件存图/目录/命名/后缀序号+时间/扩展名/输出回写 + 声明包 8/8 逐字节一致 + 订阅类 7 个 + `[Display]` 取图形自绘 + `TextContent/TextPositionX/Y` ↔ `CharacterSize`/`TextColor` + `SetSaveStatus` 集合体 + `ImageSaveType=NoSave` 磁盘校验）；FTP 启用来即报错、BigFile/调试信息/按天清理未迁，见「输出图像工具迁移」节 |
+
+### B 区：A 线在办（`T12`–`T35`）
+
+派工单：`T12`–`T16` 见 [第 4 档测量定位五包](handoff/2026/12/handoff-工具线A-第4档测量定位五包-20261208-100020.md)；
+`T17`–`T35` 见 [逻辑工具整类](handoff/2026/12/handoff-工具线A-逻辑工具整类-20261208-100500.md)。本线不再接逻辑卡，也不再为 A 线补控件。
+
+| 编号 | 原厂包 | 分类 | 旧卡 | 控件 | 门槛依赖 | 验收（附加） |
+|---|---|---|---|---|---|---|
+| T12 | `IMVSLineAlignModu` | Calculation | #96 | 无 | 无（纯线段对几何，参数页控件已具备） | 端口名 `ObjeectLineInput2` 照原样保留 |
+| T13 | `IMVSCaliperEdgeModu` | Location | #94 | 无 | 无 | 复用 `LineEdgeInsp` 卡尺口径 |
+| T14 | `IMVSIntensityMeasureModu` | Measurement | #92 | 无 | 直方图 bins 口径、掩膜与 ROI 交集规则须取证 | 掩膜分支缺证据即 `NotSupportedException` |
+| T15 | `IMVSEdgeWidthFindModu` | Measurement | #95 | 无 | `IdeaWidth` 是否参与宽窄判定须取证 | 同上 |
+| T16 | `IMVSEllipseFindModu` | Location | #93 | 无 | `FitErrorTolerance`/`Ovality` 定义须取证 | 端口名 `EllipseCoutourPointX` 照原样保留 |
+| T17 | `StringCompareModule` | Logic | #79 | 有 | 控件 `ButtonSelecter_StringComp` | 控件由 A 线自行迁 |
+| T18 | `AndModule` | Logic | #80 | 有 | 控件族 6 个（`AddButton_Logic` 等） | 同上 |
+| T19 | `TimeStatisticModule` | Logic | #78 | 有 | `TimeConfig`/`Selecter_TimeStatistic` | 同上 |
+| T20 | `TriggerModule` | Logic | #77 | 无 | **跨流程触发**：平台是否具备该能力未取证；缺则只出缺口记录 | 不得改执行层 |
+| T21 | `DataSortModule` | Logic | #72 | 有 | **注册表缺行**（A 线只追加此行） | — |
+| T22 | `DataClassificationModule` | Logic | #73 | 有 | 控件 2 类 | — |
+| T23 | `DataFilterModule` | Logic | #74 | 有（2 个 `*Control.dll`） | 控件 2 类 | — |
+| T24 | `DataRecordModule` | Logic | #75 | 有 | **注册表缺行**（A 线只追加此行） | — |
+| T25 | `DataSetModule` | Logic | #76 | 有 | `ButtonSelecter_IOVar` | 动态 IO 须有 `文件:行号` |
+| T26 | `FormatModule` | Logic | #71（含 #161） | 有 | `Format`/`CurStatus` 控件族，即旧 `#161` | — |
+| T27 | `BranchModule_STD` | Logic | #152 | 有 | 节点形态 `IFBRANCH`（六边形） | 不得画成矩形 |
+| T28 | `BranchStringCpmL` | Logic | #153 | 有 | 同上 | 同上 |
+| T29 | `GraphicsSetModule` | Logic | #154 | 有（另有 `Librarys.Config`） | 节点形态 `IMAGE` | — |
+| T30 | `IfBranchModule` | Logic | #155 | 有 | 节点形态 `IFBRANCH` | — |
+| T31 | `IfModule` | Logic | #156 | 有 | 4 组条件范围控件族 | — |
+| T32 | `PointSetMODU_STD` | Logic | #157 | 有 | 点集控件 3 类 | — |
+| T33 | `PyShellModule` | Logic | #158 | 有（另有 `Librarys.Config`） | 节点形态 `SHELL`；脚本执行是否走平台能力须取证 | 缺能力只出缺口记录 |
+| T34 | `SaveTextModule` | Logic | #159 | 有 | 写文件落盘口径 | — |
+| T35 | `ShellModule` | Logic | #160 | 有（另有 `Librarys.Config`） | 同 T33 | 同 T33 |
+
+### C 区：未派工（`T36`–`T84`）
+
+39 张待派（`T36`–`T77`）；`T54`–`T60` 是零端口系统包（待定归属）；`T82`–`T84` 为排除项（保留编号备查，不实施）。
+
+| 编号 | 原厂包 | 分类 | 旧卡 | 控件 | 门槛依赖 | 验收（附加） |
+|---|---|---|---|---|---|---|
+| T36 | `CalculatorModule` | Calculation | #81 | 有 | 控件 `ButtonSelecter_CalculatorPro`；表达式语法须取证 | 参数页控件 + 表达式求值证据 |
+| T37 | `CoordinateTransform` | Calculation | #83 | 无 | 坐标/变换口径须取证 | — |
+| T38 | `IMVSSinglePointAlignModu` | Calculation | #82 | 无 | 单点对齐公式与坐标系口径须取证 | — |
+| T39 | `IMVSCalibTransformModu` | Calculation | — | 无 | 与标定矩阵相连，标定文件格式未取（与 D 区同源） | 缺证据即阻塞，不硬做 |
+| T40 | `IMVSMultiPointAlignModu` | Calculation | — | 无 | 多点对齐/拟合口径须取证 | — |
+| T41 | `SinglePointGrabModu` | Calculation | — | 无 | 单点抓取语义须取证 | — |
+| T42 | `SinglePointMapAlignModu` | Calculation | — | 无 | 映射对齐口径须取证 | — |
+| T43 | `SinglePointRectifyModu` | Calculation | — | 无 | 单点校正口径须取证 | — |
+| T44 | `CoordinateModule` | Calibration | — | 无 | **注册表缺行**；坐标系转换口径须取证 | 注册表 + 证据 |
+| T45 | `IMVSCalibBoardCalibModu` | Calibration | — | 无 | 标定板格式/角点提取口径须取证 | — |
+| T46 | `IMVSCameraMapModu` | Calibration | — | 无 | 相机映射模型须取证 | — |
+| T47 | `IMVSImageCalibModu` | Calibration | — | 无 | `.iccal` 格式与畸变模型未取（与 `T87`/`T88` 同源） | 同上 |
+| T48 | `IMVSMapCalibModu` | Calibration | — | 无 | 映射标定模型须取证 | — |
+| T49 | `IMVSNImageCalibModu` | Calibration | — | 有 | 同上 + 控件迁移 | 同上 |
+| T50 | `IMVSNPointCalibModu` | Calibration | — | 有 | 同上 + 控件迁移 | 同上 |
+| T51 | `ReadCalibFileModu` | Calibration | — | 有 | `.iccal`/标定文件二进制格式须取证 | 控件 + 格式证据 |
+| T52 | `RotateCalibModu` | Calibration | — | 无 | 旋转标定模型须取证 | — |
+| T53 | `TranslationCalibModu` | Calibration | — | 有 | 平移标定模型须取证 | — |
+| T54 | `CommDeviceModule` | Global | — | 无 | 零端口系统模块（实测 `CommDeviceModule.xml` 输入/输出均 0）；旧口径归设备网关卡 | 归属先定，不按五件套做 |
+| T55 | `DataQueueModule` | Global | — | 有 | 零端口系统模块（同上）；旧口径归设备网关卡 | 同上 |
+| T56 | `DynamicParamCameraModule` | Global | — | 无 | 零端口 + **注册表缺行** | 同上 |
+| T57 | `GlobalTriggerModule` | Global | — | 无 | 零端口系统模块（旧口径：不可见、非工具箱可执行单元，2026-12-08 未复核可见性） | 归属先定 |
+| T58 | `LightControl` | Global | — | 有 | 零端口系统模块（同 T57） | 归属先定 |
+| T59 | `LocalVariableModule` | Global | — | 无 | 零端口系统模块 | 归属先定 |
+| T60 | `SolutionModule` | Global | — | 有 | 零端口 + **注册表缺行**；系统级方案管理 | 归属先定 |
+| T61 | `IMVSAngleBisectorFindModu` | Location | — | 无 | 角平分线拟合口径须取证 | — |
+| T62 | `IMVSBlobFindLabelsModu` | Location | — | 有 | 标签/Blob 排序口径须取证 | 控件 + 证据 |
+| T63 | `IMVSBlobFindModu` | Location | — | 无 | Blob 分割与筛选口径须取证 | — |
+| T64 | `IMVSCaliperCornerModu` | Location | — | 无 | 角点卡尺排布口径须取证 | — |
+| T65 | `IMVSCaliperModu` | Location | — | 无 | 通用卡尺口径须取证 | — |
+| T66 | `IMVSFastFeatureMatchModu` | Location | — | 有 | 特征匹配模型/训练链须取证 | 控件 + 证据 |
+| T67 | `IMVSGluePathConductModu` | Location | — | 有 | 胶路引导几何口径须取证 | 控件 + 证据 |
+| T68 | `IMVSGrayMatchModuVA` | Location | — | 有 | 灰度匹配模型与 `IMVSGrayMatchModu`（无声明包）关系须先定 | 控件 + 证据 |
+| T69 | `IMVSHPFeatureMatchModu` | Location | — | 有 | HP 特征模型格式须取证 | 控件 + 证据 |
+| T70 | `IMVSMarkFindModu` | Location | — | 有 | 标记模型格式须取证 | 控件 + 证据 |
+| T71 | `IMVSMatrixCircleFindModu` | Location | — | 无 | 阵列圆查找口径须取证 | — |
+| T72 | `IMVSMultiLineFindModu` | Location | — | 无 | 多线查找/分组口径须取证 | — |
+| T73 | `IMVSPairLineModu` | Location | — | 无 | 线对几何口径须取证 | — |
+| T74 | `IMVSPeakFindModu` | Location | — | 无 | 峰值定位口径须取证 | — |
+| T75 | `IMVSQuadrangleFindModu` | Location | — | 无 | 四边形拟合/角点顺序须取证 | — |
+| T76 | `IMVSRectFindModu` | Location | — | 无 | 矩形查找口径须取证 | — |
+| T77 | `IMVSTargetTrackModu` | Location | — | 有 | 跟踪状态机与跨帧语义须取证 | 控件 + 证据 |
+| T78 | `IMVS2dBcrModu` | Recognition | — | 无 | 条码解码库依赖与结果口径须取证 | — |
+| T79 | `IMVSBcrModu` | Recognition | — | 无 | 同上 | — |
+| T80 | `IMVSMachineLearningClassifierModu` | Recognition | — | 有 | 分类器模型格式/训练链未取 | 控件 + 模型证据 |
+| T81 | `IMVSOcrModu` | Recognition | — | 有（另有 `Librarys.Config`） | OCR 模型格式与推理依赖未取 | 控件 + 模型证据 |
+| T82 | `IMVSCnnFlawModu` | DeepLearning | — | 有 | **排除**：原件目录只有 `ToolItemInfo.xml` + dll，无主声明/Algorithm/Tab，无法按五件套交付 | 不实施 |
+| T83 | `IMVSCnnFlawModuC` | DeepLearning | — | 有 | 同上 | 不实施 |
+| T84 | `IMVSPixelCountModu` | Measurement | — | 无 | **排除**：与已交付 `IMVSPixelCountModuVA` 同 GUID，视为别名 | 不实施 |
+
+### D 区：阻塞池（`T85`–`T97`）
+
+进出条件：补齐「已查范围」列指向的证据后转入口实施区，并在本表改状态；未补证不得开工。
+
+| 编号 | 原厂包 | 分类 | 旧卡 | 已查范围 | 缺口 / 解除条件 |
+|---|---|---|---|---|---|
+| T85 | `IMVSColorSegmentModu` | ColorProcessing | #58 | 帮助/声明包/控件序列化已取证；**2026-12-08 补证**：伪彩色板生成（`0x18004fa70.c:27-43` 256 项、0 号黑、1..255 取 `rand()` 低字节、`srand(time)`）、逐像素查表渲染（`0x180053920.c:73-88`）、灰度不进参数（`0x180051420.c:207-229`）、孔洞/杂斑定义（帮助 `:87`、`:92`）与阈值参数索引（`0x8030b`/`0x8030c`）已证实 | 剩余缺口：①类别灰度公式 `16n-1` 为推断（无公式级代码）；②类别重叠 / ROI 掩膜交集归属**无证据**；③孔洞先于杂斑的处理顺序为推断。解除条件：两件实机小实验（见下方「D 区补证」末节） |
+| T86 | `IMVSColorRecognitionModu` | ColorProcessing | #91 | 声明包已读；**2026-12-08 补证**：模型是 `.bin`（帮助 `GUID-A198B132…:190`；`ColorDstgshDialog.xaml.cs:754,1420`）、训练 blob 布局（`:1140-1268`）、`Librarys.Config` 仅加解密（`ModelLibCrypto.cs:9-11`）、`KnnK`/`KnnDistanceType`/`FeatureType`/`SensitivityMode`/`Intensity` 五枚举取值与默认值（`MVD_Algorithm.dll` 内嵌 XML + 模块 XML/Tab 互证）已证实 | 剩余缺口：①kNN 精确公式（归一化/投票/平票/Earthmover/Score→Confidence）**无证据**，算法体未反编译；②模型头精确字节布局无证据。解除条件：反编译 `MVD_Algorithm.dll` 的 `ColorRecogModelCreate_Process` 或实机对比 |
+| T87 | `IMVSScaleTransformModu` | Calculation | #86 | 声明包与参数页已读 | 标定文件格式与矩阵分解公式未取证（与旧 `#162` 同源） |
+| T88 | `IMVSImageCorrectCalibModu` | ImageProcessing | #90 | 声明包已读：入 `InputImage`+`RefreshSignal`，出 `OutImageComb`；参数 `CalibPath`(`.iccal`)/`CorrectModel`(Linear/Radial/PersRadial) | `.iccal` 格式与三种畸变模型公式未取证（同 `T87`） |
+| T89 | `IMVSImageCorrectManualModu` | ImageProcessing | 原 #25 族级卡已删 | 帮助 `GUID-C98C44BE` 与导出壳 `MVDImageCorrectManualCpp.dll` 已查，壳只调 `MVD_Algorithm_Process` | 曲张量/缩放量畸变公式在共享 `MVDAlgorithm.dll`，未取证 |
+| T90 | `IMVSImageFixtureModu` | ImageProcessing | 原 #25 族级卡已删 | `SelectWay` + 12 个 `ButtonSelecter` 声明已读 | 按钮绑定值如何进入模块执行的平台口径未确认 |
+| T91 | `IMVSLineFindGroupModu` | Location | #89 | 声明包、导出/导入表、`Process` 0x18000d710 子模块链表、`ProcessAlg` 0x18000bb50 拟合调用已取证（`artifacts/decomp/linefindgroup/native/NOTES.md`） | 组容器：①子模块清单创建/序列化/恢复路径无行号证据（Group 暂停范围）；②`MVDLineFit` 权重重拟合与 `LineFitAlgorithm` 等价性未核；③`MVDPositionFix` 语义未取；④`LimitJudge`/`FuseOutput` 输出顺序未取 |
+| T92 | `IMVSInspectModu` | DefectDetection | #7、#101 | 参数页数据类已迁；训练窗与帮助已查 | 缺陷分割/OCR 训练模型格式与推理依赖无证据 |
+| T93 | `IMVSMarkInspModuVA` | DefectDetection | #7、#103 | 同上（无 `ToolItemInfo.xml` 的 `IMVSMarkInspModu` 由本卡承接其阻塞内容） | 标记训练模型格式与推理依赖无证据 |
+| T94 | `IMVSEdgeFlawInspModu` | DefectDetection | #9、#99 | 帮助 `GUID-57AF3E61` 与自有 `*Control.dll` 已查 | 边缘模型存储格式、训练窗数据流、二次卡尺参数未取证 |
+| T95 | `IMVSEdgePairFlawInspModu` | DefectDetection | #9、#100 | 同上 | 同 T94 |
+| T96 | `IMVSEdgeInspGroupModu` | DefectDetection | #10、#104 | 组容器包已识别；`AddList_EdgeInspGroup`+`SubModuleInfo` 依赖已记 | AGENTS.md 规定 Group 新增迁移暂停，命令码字节级证据未取；需用户批准 + 补证 |
+| T97 | `IMVSEdgePairInspGroupModu` | DefectDetection | #10、#105 | 同上 | 同 T96 |
+
+#### D 区补证：T85 / T86 证据分级（2026-12-08）
+
+原厂路径前缀省略 `C:\Program Files\VisionMaster4.4.0\`；反编译产物在 `artifacts/decomp/native/` 与 `legacy/docs/07-工具逆向/decompiled/`。
+
+T85 `IMVSColorSegmentModu`：
+
+| 结论 | 证据 | 等级 |
+|---|---|---|
+| 单色与多色分割是同一算法引擎（后续结论可套用多色口径） | `colorsegment_modu/functions/0x180052470.c:49-50`（`Init` 调 `CreateMultiColorSegmentToolInstance`）；模块字符串 @0x7b324 指向 `MVDMultiColorSegmentCpp.dll` | 已证实 |
+| 输出渲染图为 RGB24 | `0x180053290.c:147-157`（以 201 建图）；`IMVSColorRecognitionModuControl/.../LabelMask.cs:285` 以 201 表 Rgb24 互证 | 已证实 |
+| 伪彩色板 256 项：0 号固定 (0,0,0)，1..255 每通道取 `rand()` 低字节，`srand(time(NULL))` 播种 | `0x18004fa70.c:27-43` | 已证实 |
+| 渲染时以分割图灰度作索引查表，写 3 字节到输出 | `0x180053920.c:73-88` | 已证实 |
+| 色板每实例只生成一次（表空才重建） | `0x18004fa70.c:27-28` 的 empty 判定 helper `FUN_1800564e0` 未反编译 | 推断 |
+| 颜色范围 14 字段不含灰度；`stLabel.nValue`（+0x40）恒 0 | `0x180053db0.c:424-519`（486 写名、0x40 无赋值）；`MVD_AlgoParamDefine.h:584-591` | 已证实 |
+| 灰度不是可保存参数，`GetParam("InputColorRange")` 原样回读 | `0x180051420.c:207-229` | 已证实 |
+| value 全 0 时按名称分组、同名范围取并集 | `MVD_AlgoParamDefine.h:578`；`MultiColorSegmentCpp.h:93,123` | 已证实 |
+| 类别灰度由算法返回、模块只转抄 | `0x180053290.c:125-140`（结果 vtable +0x20 → `GrayValue`） | 已证实 |
+| 灰度公式 `16n-1`（n 为类名首次出现序号 1..16） | 帮助 `GUID-B32A03FC-…html:78`（示例 15/31）、`:154-155`（上限 1..16）+ 上述“不写灰度”事实 | 推断（无公式级代码） |
+| 不同类别颜色范围交集处的像素归属 | 帮助 `:66` 仅称“自动处理”；`0x180053db0.c:424-519` 无 order/priority 字段；算法参数仅 GroupIndex/HoleArea/ClutterArea | 无证据 |
+| ROI/掩膜与颜色范围交集处的归属 | ROI 仅作处理区域灌入算法（`0x180052f50.c:44-71`），归属无可配参数 | 无证据 |
+| 孔洞定义：被非 0 灰度完全包围的 0 值 8 连通域，面积 < 阈值则填充并入周边 | 帮助 `GUID-B32A03FC-…html:87` | 已证实 |
+| 杂斑定义：同灰度小面积非 0 8 连通域，面积 < 阈值则删除或并入 | 帮助 `:92` | 已证实 |
+| 参数索引 HoleArea=0x8030b、ClutterArea=0x8030c，默认 100，范围 0..0x989680 | `MVD_Algorithm.dll` 内嵌 XML @0x315612e、@0x3156313 | 已证实 |
+| 执行顺序：先孔洞、后杂斑；杂斑逐类别、孔洞跨类别 | 仅参数索引先后与定义语义 | 推断（算法体未反编译） |
+
+T86 `IMVSColorRecognitionModu`：
+
+| 结论 | 证据 | 等级 |
+|---|---|---|
+| 模型是 `.bin`，不是 `.emxml` | 帮助 `GUID-A198B132-…html:190`；`ColorDstgshDialog.xaml.cs:754,1420`；`ColorDstgshPanel.xaml.cs:219,274` 过滤 `*.bin` | 已证实 |
+| `.emxml` 属边缘/特征匹配模板，与颜色识别无关 | `IMVSEdgeFlawInspModuControl/EdgepatMatchConfigPanel.xaml.cs:223`（全树唯一命中） | 已证实 |
+| `Librarys.Config`→`ModelCommonHelper.dll` 只用于加密狗加解密，无狗明文读写 | `ColorDstgshDialog.xaml.cs:770,1443`；`controls/SunEyeVision.XmlUi/ModuleControls/ModelLibCrypto.cs:9-11,71-121` | 已证实 |
+| 模型头含标记 `ColorRecog`，另有版本 `%d.%d.%d` 与日期 `%02d%02d%02d`，加载校验 | `IMVSColorRecognitionModu.dll` @0x318d8、@0x3190d、@0x3271d；`MVDColorRecognitionCpp.dll` @0x11670、@0x11b48 | 已证实 |
+| 模型头精确字节布局与版本字段宽度 | `ModelDataHeadInit`/`LoadModuleData`/`SaveModuleData` 未反编译 | 无证据 |
+| 训练 blob：类别数 → 每类 `char[256]` 名 + 样本数 → 每样本 8 个图/ROI 整型 + 可选掩膜头 + RGB24 + Gray8 | `ColorDstgshDialog.xaml.cs:1140-1268`；下发 `:1099`、生成模型 `:1117` | 已证实 |
+| 单样本预览 blob：8 整型 + RGB + 掩膜；回读为 H/S/I 三段直方图 | `LabelMask.cs:250-305`；`ColorData.cs:94-134` | 已证实 |
+| 训练上限：每类 ≤100 样本、总类数 ≤100、类名 ≤256 | `ColorRecognitionCpp.h:32-38` | 已证实 |
+| `KnnK` = kNN 的 k，1..100；算法默认 1、模块 XML 默认 1、Tab 写 3 | `MVD_Algorithm.dll` @0x3154a71；`…Algorithm.xml:5-7`；`…AlgorithmTab.xml:53` | 已证实 |
+| `KnnDistanceType`：1 欧式 / 2 曼哈顿 / 3 相交 / 4 偏移；算法默认 2、模块默认 4 | @0x3154c18；`…Algorithm.xml:9-11`；`…AlgorithmTab.xml:64` | 已证实 |
+| `FeatureType`：1 Histogram / 2 Spectrum，默认 1 | @0x31551f2；`…Algorithm.xml:19-21`；`ColorDstgshDialog.xaml.cs:144-145` | 已证实 |
+| `SensitivityMode`：1 低 / 2 中 / 3 高，改变特征维数（直方图 64/128/256×2+8，色谱 6/12/24×2+3） | @0x31555e5；`…Algorithm.xml:14-16`；`ColorDstgshDialog.xaml.cs:129-131,1529` | 已证实 |
+| `Intensity`：0 关 / 1 开，默认 0，仅直方图特征可选 | 内嵌 XML IntensityMode @0x80706；`…Algorithm.xml:24-26`；帮助 `:166-172` | 已证实 |
+| `TopTypeName` 是输出串（最佳匹配类名），`ColorType=true` 时可见 | `…AlgorithmTab.xml:118-152`；模块输出串 @0x3211d | 已证实 |
+| kNN 精确公式（归一化、K 近邻投票/平票、Earthmover、Score→Confidence） | `MVD_Algorithm.dll` 字符串无 Bhattacharyya/ChiSquare/归一化文本；模块与壳只转发 `MVD_Algorithm_Process`；算法体未反编译 | 无证据 |
+
+**待实机小实验（归入 `T11-V` 统一测试）**
+
+1. 类别灰度公式：原厂实机同一方案同一输入图，建 A/B/C/D 四个不同类名颜色范围各覆盖独立色块，执行后读「类别信息」灰度；再建 A1/A2 同名 + B 一组复现帮助里的深绿/浅绿合并场景。判据：15/31/47/63 → 证实 `16n-1`；同名合并后类别数为 2 且灰度为 15/31 → 证实“同名并集占一类”；其它序列则按实测改公式并回填。
+2. 交集归属 + 孔洞/杂斑顺序：造同时命中 A、B（不同类名）的像素区，按 A→B 与 B→A 各执行一次读重叠区灰度；同一图把 HoleArea/ClutterArea 分别设 0 与大值做 4 组交叉观察孔洞与杂斑边缘。判据：交换顺序灰度翻转 → 顺序优先；不翻转 → 固定规则。交叉组中孔洞区域随 ClutterArea 变化即“孔洞在杂斑之后”，不变即“孔洞在先”。
+3. 公式级证据（优先于实测归纳）：反编译 `MVD_Algorithm.dll` 中 `ColorRecogModelCreate_Process`（文件偏移 0x1eae729/0x1eae8d0 附近字符串）的 xref，及模块 `CIMVSColorRecognitionModu::ColorModelCreate/ProcessAlg/LimitJudge`。
+
+### E 区：通信归属待定（`T98`–`T102`）
+
+注册表标 `COMMUNCATION`，网关侧已另做托管实现（见本文件「通信网关整块托管化」节）。**先判定是工具卡还是网关卡**，再决定是否实施；
+五包原件均带 `*Control.dll`，若按工具做则同时是控件缺口。
+
+| 编号 | 原厂包 | 分类 | 旧卡 | 控件 | 门槛依赖 | 验收（附加） |
+|---|---|---|---|---|---|---|
+| T98 | `CameraIOModule` | Communication | #147 | 有 | 归属待定（工具 / 网关） | 归属定案前不动 |
+| T99 | `DataAnalysisModule` | Communication | #148 | 有 | 同上 | 同上 |
+| T100 | `DataAssembleModule` | Communication | #149 | 有 | 同上 | 同上 |
+| T101 | `ReadDatasModule` | Communication | #150 | 有 | 同上 | 同上 |
+| T102 | `SendDatasModule` | Communication | #151 | 有 | 同上 | 同上 |
+
+### 已交付记录（64 包，不计入 97）
+
+只做构建 + 算法自测，**均未启动产品**（实机验收见下块）。提交号取自 `git log`，未逐包核对的不列。
+
+| 分类 | 包（提交） |
+|---|---|
+| Calculation 1 | `IMVSRotateCalculateModu`（`05f50a3a5`） |
+| Collection 4 | `ImageSourceModule`（工程名 `ImageSource`）、`ImageBufferModule`（`ImageBufferModuleCs.dll`，2026-12-08，`imagebuffer.*` 15 项）、`SaveImage`（`SaveImageCs.dll`，2026-12-08，`saveimage.*` 64 项；FTP/BigFile 未迁，真机验证待合并后统一做）、`LightModule`（`LightModuleCs.dll`，2026-12-08，`light.*` 39 项；设备下发消费方未迁，真机验证待合并后统一做） |
+| ColorProcessing 4 | `IMVSColorExtractModu`（`d2803d3ec`）、`IMVSColorImageGenerationModu`、`IMVSColorMeasureModu`（`5a5034dcb`）、`IMVSColorTransformModu`（`2c9772bd3`） |
+| DefectDetection 7 | `IMVSCircleEdgeInspModu`、`IMVSCircleEdgePairInspModu`、`IMVSLineEdgeInspModu`、`IMVSLineEdgePairInspModu`（`2d821c310`）、`IMVSEdgePosTrendAnalyModu`（`e884ef5a7`）、`IMVSEdgePairPosTrendAnalyModu`（`087cb14b2`）、`IMVSSurfaceDefectFilterModu` |
+| Global 4 | `CommManagerModule`、`GlobalCameraModule`、`GlobalVariableModule`、`ProcedureModule` |
+| ImageGeneration 4 | `GeometryCreate`（`0791ee525`）、`IMVSCircleFitModu`、`IMVSEllipseFitModu`、`IMVSLineFitModu`（`5bdae4f99`） |
+| ImageProcessing 18 | `IMVSAffineTransformModu`、`IMVSGeometricTransformModu`、`IMVSInverseAffineTransformModu`、`IMVSPolarUnwarpModu`（`432a88034`/`e4fdd6112`）；`IMVSFrameMeanModu`、`IMVSImageMathModu`（`cccec6fe8`）；`IMVSImageFilterModu`、`IMVSImageEnhanceModu`（`5a4a56c77`）；`IMVSImageMorphModu`、`IMVSImageSharpnessModu`（`4d919b635`）；`IMVSShadeCorrectModu`（`b579557f5`）；`IMVSImageNormlizeModu`、`IMVSRegionCopyModu`（`e4fdd6112`）；`IMVSImageResizeModu`、`IMVSMultiImageFusionModu`、`IMVSBinaryModu`；`IMVSImageCombineProcessModu`（2026-12-08，`imagecombine.*` 36 项）；`IMVSImgStitchCalibModu`（2026-12-08，`imagestitch.*` 20 项，仅硬拼接） |
+| Location 7 | `IMVSCircleFindModu`（`a8538a305`）、`IMVSLineFindModu`（`08a53bb33`）、`IMVSMedianLineFindModu`（`c86d19bd9`）、`IMVSContourMatchModu`、`IMVSFixtureModu`（`b7a9ae7e0`）、`IMVSParallelCalculateModu`（`85707c926`）、`IMVSVerticalLineFindModu`（`02d3c4d3e`） |
+| Logic 1 | `IMVSGroup`（`a1aa880f4`，Group 暂停，仅声明包） |
+| Measurement 8 | `IMVSP2PMeasureModu`（`3058a3c66`）、`IMVSP2LMeasureModu`（`dbf3cc7a9`）、`IMVSP2CMeasureModu`（`411dbc274`）、`IMVSL2LMeasureModu`（`373d1e5d9`）、`IMVSL2CMeasureModu`（`d24949cbf`）、`IMVSC2CMeasureModu`（`a08964a36`）、`IMVSHistToolModu`（`55f3aaa6a`）、`IMVSPixelCountModuVA`（`f87e67863`） |
+| SplitCombination 6 | `IMVS2dArrayCorrectModu`、`IMVSBoxMergeModu`（`abe75ed5c`）、`IMVSBoxFilterModule`、`IMVSMultiLabelFilterModu`（`ec4514171`）、`IMVSBoxOverlapCalculationModu`（`b579557f5`）、`IMVSDivideImageModu` |
+
+### 实机验收池（构建 + 自测通过，未启动产品）
+
+| 对象 | 待人工验收内容 |
+|---|---|
+| 全部 62 个已交付包 | 参数页显隐、结果线/点/文本绘制、执行状态条、保存重开、工具箱图标与中文名显示 |
+| `IMVSImageCombineProcessModu` | 处理列表增删/上下移/启用；五个类别弹出参数页的显隐；选中行写 `ProcedureImageIndex` 后结果图取步；32 步上限时「添加」置灰；保存重开参数恢复；五个子算法参数在弹层内的实际可编辑性 |
+| `IMVSImgStitchCalibModu` | 「输入模式」切单来源/多来源时 `ImageSource` 与图像来源列表的显隐；「拼接类型」切硬拼接后 `HardImageNum`/`StitchDirection`/ROI 列表出现、模型拼接面板给出未实现提示；改拼接数目时 `InputImage1..N` 动态端口与 ROI 列表项同步增减；底部「清空图像」清空缓冲；X/Y 两方向拼接结果图尺寸与像素 |
+| `ModuStatus`/`ModuRunTime` | 执行引擎在模块返回后按「无异常即 OK」重写端口（平台级缺口，影响全部已交付包） |
+| `IMVSFixtureModu` | `Select`(按点/按坐标) 切换时 `StandPoint` 与 `StandPointX/Y` 显隐；`FixtureInit` 两级提示；重开方案时参数恢复是否弹提示 |
+| Measurement 族（6 个测量包） | `MeasureCalibMatrix` 恒空（物理坐标系未迁）；斜线/水平两种构型的角度与距离绘制 |
+| 趋势分析 2 包 | 参数页实机渲染；剖面方向/振幅口径的实机表现 |
+| 全部包 | 工具工程**未登记** `SunEyeVision.slnx`（共享文件，本阶段不碰），按各自 csproj 构建 |
+
+### 排除登记（33 个原厂目录，不建卡）
+
+统一理由：原厂目录**无 `ToolItemInfo.xml`**，工具箱不可见，不能按五件套交付；证据即逐包 `Test-Path` 实测。
+
+| 分类 | 包 |
+|---|---|
+| DeepLearning 13 | `IMVSCnnClassifyModu`、`IMVSCnnClassifyModuC`、`IMVSCnnDetectModu`、`IMVSCnnDetectModuC`、`IMVSCnnFastFlawModu`、`IMVSCnnInspectModu`、`IMVSCnnInspectModuC`、`IMVSCnnInstanceSegmentModu`、`IMVSCnnInstanceSegmentModuC`、`IMVSCnnRetrievalModu`、`IMVSCnnRetrievalModuC`、`IMVSCnnUnSupervisedClassifyModu`、`IMVSCnnUnSupervisedModu` |
+| Recognition 8 | `IMVSCnnCharDetectModu`、`IMVSCnnCharDetectModuC`、`IMVSCnnCodeRecgModu`、`IMVSCnnCodeRecgModuC`、`IMVSCnnSingleCharDetectModu`、`IMVSCnnSingleCharDetectModuC`、`IMVSOcrDlModu`、`IMVSOcrDlModuC` |
+| RegisterLearning 8 | `IMVSCnnHPRegisterDetectModu`、`IMVSCnnHPRegisterDetectModuC`、`IMVSCnnRegisterClassifyModu`、`IMVSCnnRegisterClassifyModuC`、`IMVSCnnRegisterDetectModu`、`IMVSCnnRegisterDetectModuC`、`IMVSCnnRegisterSegmentModu`、`IMVSCnnRegisterSegmentModuC` |
+| Location 2 | `IMVSGrayMatchModu`（VA 版见 `T68`）、`IMVSStringLocationModu`（原厂目录为空） |
+| Global 1 | `ProcedureComm` |
+| DefectDetection 1 | `IMVSMarkInspModu`（阻塞内容由 `T93` 承接） |
+
+目录总数对照：194 = 62 已交付 + 99 待办 + 33 排除。
+
+### 新旧卡号映射
+
+| 旧卡 | 新卡 / 处置 |
+|---|---|
+| `#66`–`#70` | 已交付：`IMVSP2CMeasureModu`/`IMVSP2LMeasureModu`/`IMVSL2LMeasureModu`/`IMVSC2CMeasureModu`/`IMVSL2CMeasureModu` |
+| `#71`–`#80` | `T26`(#71)、`T21`(#72)、`T22`(#73)、`T23`(#74)、`T24`(#75)、`T25`(#76)、`T20`(#77)、`T19`(#78)、`T17`(#79)、`T18`(#80) |
+| `#81`–`#83` | `T36`(#81)、`T38`(#82)、`T37`(#83) |
+| `#84`–`#88` | 已交付：`IMVSFixtureModu`、`IMVSRotateCalculateModu`、`IMVSScaleTransformModu`→`T87`、`IMVSParallelCalculateModu`、`IMVSVerticalLineFindModu` |
+| `#89`–`#91` | `T91`(#89)、`T88`(#90)、`T86`(#91) |
+| `#92`–`#96` | `T14`(#92)、`T16`(#93)、`T13`(#94)、`T15`(#95)、`T12`(#96) |
+| `#97`–`#98` | `T01`、`T02` |
+| `#99`–`#105` | `T94`(#99)、`T95`(#100)、`T92`(#101)、`T93`(#103)、`T96`(#104)、`T97`(#105)（`#102` 为无声明包 `IMVSMarkInspModu`，见排除登记） |
+| `#106`–`#127` | Location 段 → `T61`–`T77`（按包名重编，逐包对应关系以本表为准） |
+| `#128`–`#137` | Calibration 段 → `T44`–`T53` |
+| `#138`–`#146` | `T03`–`T07`（Global 采集）、`T08`–`T11`（Collection） |
+| `#147`–`#151` | `T98`–`T102`（通信归属待定） |
+| `#152`–`#160` | `T27`–`T35`（逻辑，按包名排序） |
+| `#161` | 并入 `T26`（Format 参数控件族，随逻辑整类派 A 线） |
+| `#162` | 不单独建卡：作为 `T44`–`T53`、`T87`、`T88` 的共同证据门槛（标定文件格式） |
+| `#58` | `T85` |
+| `#7`、`#9`、`#10` | `T92`/`T93`、`T94`/`T95`、`T96`/`T97` |
+
+### 旧卡结清记录（随旧表删除，结论保留）
+
+`#6`（子卡 `#26`–`#28` 完成，未做的图像拼接转 `T02`）、`#18`（子卡 `#29`–`#31` 完成 + `0791ee525`）、
+`#43`/`#52`（被 `#44`–`#48`、`#53`–`#55` 覆盖）均结清；`#11`–`#17`、`#20`–`#25` 族级母卡删除后按包重编；
+`#111`/`#112`/`#118`/`#121` 因已有交付工程删除，对应包进「已交付记录」。
 
 ## 2026-12-07 通信网关整块托管化（本对话，第 1 批）
 
@@ -361,16 +658,30 @@ Int/Float 写入）均已达成；仅 `WriteBySendEvent` 因无托管调用者�
 |---|---|---|---|
 | 菜单/工具栏线（本对话） | `main` + `D:/MyWork/SunEyeVision_V2-dev-refactor`（集成时用） | 菜单栏、工具栏、标题栏、设置窗口弹页、三个未迁子系统、共享层、集成验收 | `tools/**`、`modules/**` 里的工具实现（除菜单接线所需的最小改动） |
 | 工具线 A | `refactor/layer-restructure`（`D:/MyWork/SunEyeVision_V2-dev-refactor`） | 定位/测量/标定/计算/识别类工具 | 菜单/工具栏文件、共享层 Core/公共控件 |
-| 工具线 B | `feature/parallel-dev`（`D:/MyWork/SunEyeVision_V2-dev-parallel`） | 图像处理/检测/逻辑/颜色/生成/拆分/全局类工具 | 同上 |
+| 工具线 B | `feature/parallel-dev`（`D:/MyWork/SunEyeVision_V2-dev-parallel`） | 图像处理/检测/颜色/生成/拆分/全局/采集类工具（逻辑整类已于 2026-12-08 交 A 线） | 同上 |
 
 共享层（`framework/**`、`controls/SunEyeVision.Controls.Wpf/**` 公共控件、`host/SunEyeVision/SunEyeVision.csproj`、`SunEyeVision.slnx`、`Directory.Build.*`）**只有菜单/工具栏线改**；工具线需要新能力时提清单，由本线批量实现并回归，避免三线同时改 Core 产生冲突。
+**2026-12-08 例外（用户批准）**：逻辑工具所需参数页控件在 `framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/`、
+控件模板 `paramusercontroldatatemplate.xaml`（只追加新键）、模块路径注册表（只追加 2 行）由 A 线自行迁移；
+`framework/SunEyeVision.Core/**`、`host` csproj、`slnx`、`Directory.Build.*`、语言资源仍禁改。
 
-## 二、工具线分派（按原厂分类，共 161 包，已迁 8 包，剩 153）
+**2026-12-08 用户授权（本线，适用于 A 区及本线在办包）**：
+1. **控件本线自迁**：本线需要的参数页控件由本线在 `ParamTab` 新增类，`paramusercontroldatatemplate.xaml` 只追加新键、不改既有块；
+   与 A 线的碰撞规则相同（各写各文件、后合并方解决冲突）。`framework/SunEyeVision.Core/**`、`host` csproj、`slnx`、
+   `Directory.Build.*`、语言资源仍为禁区。
+2. **注册表可写**：`host/SunEyeVision/ModulePathGenerate.txt` 可追加本线在办模块行（只追加、不改既有行）。
+3. **相机 SDK 等相机线**：`ImageCollectModu`/`ImageCollectDalsaModu`/`ImageCollectHikModu`/`ImageCollectIKModu`/
+   `SCGlobalCameraModule`/`ImageAcquisitionModule` 的 SDK 适配（Dalsa/Hik/IK/通用采集）等相机线交付后再接；
+   这 6 张卡在此之前不动（不是缺证据，是缺相机层能力）。
 
-| 线 | 原厂分类 | 剩余包数 |
-|---|---|---|
-| A | Location 26 + Measurement 11 + Calibration 10 + Calculation 11 + Recognition 4 + Collection 4 + Communication 5 + DeepLearning 2 | 73 |
-| B | ImageProcessing 20 + DefectDetection 13 + Logic 19 + ColorProcessing 6 + ImageGeneration 4 + SplitCombination 6 + Global 12 | 80 |
+## 二、工具线分派（现行口径见顶部「工具任务总表」）
+
+- 原厂工具箱可交付 **161** 包（带 `ToolItemInfo.xml`），本方已交付 **63** 包，剩余 **98** 包（2026-12-08 逐包实测；`SaveImage` 计入已交付后剩余由 99 改为 98）。
+- 分线现状：A 线在办 24（`T12`–`T35`，测量/定位 5 + 逻辑整类 19）；本线待开工 7（`T01`–`T11` 去掉已交付的 `T09`/`T01`/`T02`/`T11`），
+  其中 `T03`–`T08` 六张等相机线，**当前本线可做 1 张：`T10`（光源）**；
+  未派工 39（Calculation 8 + Calibration 10 + Location 17 + Recognition 4）；零端口系统包待定 7（`T54`–`T60`）；
+  排除 3（`T82`–`T84`）；阻塞 13（`T85`–`T97`）；通信归属待定 5（`T98`–`T102`）。
+- 2026-12-08 用户决定：逻辑工具整类交 A 线并放开 A 线共享层；本线**不再接逻辑工具卡**，也不再为 A 线补控件。
 
 单工具交付口径（平台已提供，工具只需声明 + 实现）：
 
@@ -775,3 +1086,991 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
 **结论（回答用户）**：不是「表里找不到这些点」，而是**表此前不存在**；现在有了 283 项全集，
 但 240 项缺命令号、35 项未实现。后续每修一个落本地入口，都必须先在此表定位原厂命令号——
 这也解释了为什么 1033（订阅表）与 DynamicInData（IO）连撞两坑：它们都在这 240 项待取证里。
+
+## 工具线 B 进展（2026-12-07，本工作区 `feature/parallel-dev`）
+
+| 项 | 结论 | 验证 |
+|---|---|---|
+| 边缘位置趋势分析 `IMVSEdgePosTrendAnalyModu` | 按原厂声明包 + 帮助 `GUID-D4EF98A4` 迁移：卡尺取边、距离基准为扫描起点边、全点集/目标点集统计与最小最大点 | 提交 `e884ef5a7`；calipertest `edgetrend.*` 11 项 PASS |
+| 边缘对位置趋势分析 `IMVSEdgePairPosTrendAnalyModu` | 按原厂声明包 + 帮助 `GUID-DE66F05A` 迁移：8 档边缘类型（最宽/最窄/最强/最弱/第一个/最后一个/最接近/最不接近）、边缘 0/1 双极性、理想边缘宽度、中心点使能、双口径距离筛选 | 提交 `087cb14b2`；calipertest `edgepairtrend.*` 17 项 PASS |
+| 剖面方向与振幅口径修正 | `phi` 改为 `-atan2(dirY, dirX)`，使 `positive` 等于扫描方向上的「从黑到白」（与 `LineEdgePairInspAlgorithm.cs:330` 的 `-(角+90°)` 同口径）；振幅按绝对值比较/输出，极性直接用振幅符号 | 单边缘工具指定极性 1/2 用例新增并通过（`edgetrend.polarity.*`） |
+| 集成验证 | `dotnet build host/SunEyeVision/SunEyeVision.csproj -c Release` 0 错误；Release 包 `Module(sp)/x64/DefectDetection/{IMVSEdgePosTrendAnalyModu,IMVSEdgePairPosTrendAnalyModu}/` 同时含四份声明 xml 与 `*Cs.dll` | 构建产物核对 |
+| 全量自测 | `artifacts/calipertest` 89 项全部 PASS（合成图，不启动宿主、不替代真机与原厂对照） | 运行输出 `ALL PASS` |
+
+未做/受阻（原因：所需参数页控件未迁移，属共享层）：
+- DefectDetection 剩余 5 包：`EdgeFlawInsp`（`Panel_EdgepatMatch`）、`EdgePairFlawInsp`（`CircleSelector`+`Panel_EdgePairpatMatch`）、
+  `InspectModu`（`InspectData`）、`MarkInspModu`（`MarkInspData`+`FloatSum`）、`MarkInspModuVA`（`MarkInspDataVA`）；
+  两个组合包 `EdgeInspGroupModu`/`EdgePairInspGroupModu`（`AddList_EdgeInspGroup`+`SubModuleInfo`）。
+- ColorProcessing `ColorSegmentModu`：控件已补（`ColorSegmentList`），工具本体待下次批次；`ColorExtractModu` 已交付（见下节）。
+- ImageProcessing `ImageCorrectManualModu`（图像矫正）：曲张量/缩放量的畸变公式在共享 `MVDAlgorithm.dll` 内，
+  导出壳 `MVDImageCorrectManualCpp.dll` 仅调 `MVD_Algorithm_Process`，静/动态取证均取不到公式；未取证不实现。
+- `ImageFixtureModu`（图像修正）：参数全部是按钮选择器绑定（按信息/按点/按坐标），依赖绑定值如何进入模块执行的平台口径，待平台线确认后再做。
+
+未验证：两个趋势工具的参数页实机渲染与执行结果（本线只构建不启动产品）；模块路径清单 `ModulePathGenerate.txt`
+已含两包（63/64 行），但工具工程仍未登记 `SunEyeVision.slnx`（共享文件，本阶段不碰）。
+
+## 参数页控件库补齐（2026-12-07）
+
+原厂控件库早已在库内：`framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab`（317 个参数页控件）、
+`controls/SunEyeVision.XmlUi`（Apps.XmlUI 迁入），反编译树 `legacy/docs/07-工具逆向/decompiled/ModuleControls/`
+与安装目录 7 个 `*Control.dll` 的 SHA256 全部一致（换机可复核）。缺的只是模块专属那一小批类型，本轮按
+「反编译产物 → 改名（Apps.*→SunEyeVision.*、Hik*→Sev*）→ 批量迁入」补齐：
+
+| 来源程序集 | 迁入类型 | 落位 |
+|---|---|---|
+| IMVSColorExtractModuControl | `RangeInfo`、`ColorExtractList` | XmlParser.ParamTab |
+| IMVSColorSegmentModuControl | `ColorSegmentRangeInfo`（原厂同名 `RangeInfo`，两程序集各自定义且默认值不同，本方拆名）、`ColorSegmentList` | XmlParser.ParamTab |
+| 两者共用的 `UserScrollView` | `ColorRangeScrollView`（依赖抽成 `IColorRangeItem`） | XmlUi.ModuleControls |
+| IMVSEdgeFlawInspModuControl | `Panel_EdgepatMatch`、`EdgepatMatchData`、`SDKEdgepatMatchData(ModelData)`、`AlgorithmTabRoot_Edgepat`、`EdgeflawAlgorithmDef`、`EdgePatMatchConfigPanel`、`EdgePatMatchDialogWindow` | XmlParser.ParamTab / XmlUi.ModuleControls |
+| IMVSEdgePairFlawInspModuControl | `Panel_EdgePairpatMatch`、`EdgePairPatMatchData`、`SDKEdgePairPatMatchData(ModelData)`、`CircleSelector`、`EdgePairPatMatchConfigPanel`、`EdgePairPatMatchDialogWindow` | 同上 |
+| IMVSInspectModuControl / IMVSMarkInspModuControl / IMVSMarkInspModuVAControl | `InspectData`、`MarkInspData`、`MarkInspDataVA` | XmlParser.ParamTab |
+| IMVSImageNormlizeModuControl | `FloatSum`（MarkInsp 参数页也用） | XmlParser.ParamTab |
+| .CommonControl/ModelCommonHelper.dll | `ModelLibCrypto`（原厂 `EncryptionAndDecryptionHelper`，加密狗加解密） | XmlUi.ModuleControls |
+
+跨层调整（有据可查）：
+- `CompressMaskData` 从 `SunEyeVision.FeatureMatchUI` 移到 `SunEyeVision.XmlParser`：它只依赖 `Sev.Xml.BaseNode`，
+  而参数页面板要用它；留在 FeatureMatchUI 会形成 XmlParser↔FeatureMatchUI 循环引用。
+- `PxSlider` 从 FeatureMatchUI 移到 `SunEyeVision.PcUi`（命名空间不变）：XmlUi 引用 FeatureMatchUI 会经
+  Controls.Wpf 形成循环；PcUi 是两个使用方（FeatureMatchUI、XmlUi）的公共下层。
+- 新增 `ImageProcessManager`/`MVIMAGE`（原厂 `HikExternalCall.ImageProcess`，P/Invoke `myLibs/ImgProcLib.dll`
+  的 `Opencv_GetGrayImage`/`Opencv_ReleaseImage`），放在 PcUi.ImageView，供训练对话框「导入图片」使用；
+  原厂相对路径 `myLibs/ImgProcLib.dll` 改为按程序集基准目录解析。
+
+验证：`SunEyeVision.XmlParser`、`SunEyeVision.XmlUi`、`host/SunEyeVision`（Release）均 0 错误；宿主产物含
+`SunEyeVision.XmlUi.dll`、`SunEyeVision.PcUi.dll`；参数页 XML 元素名按原厂「类型名后缀匹配」规则静态核对，
+7 个模块（EdgeFlaw / EdgePairFlaw / Inspect / MarkInsp / MarkInspVA / ColorExtract / ColorSegment）已无未命中类型；
+`artifacts/calipertest` 89 项 ALL PASS（算法侧未改动，回归用）。
+
+未验证 / 风险：
+- 参数页与训练对话框只做了构建与静态核对，**未在真实程序里打开**（本线只构建不启动产品）；`ColorRangeScrollView`、
+  圆选择按钮样式、训练对话框的图片导入需要人工在 Release 程序里走查。
+- `InspectData` / `MarkInspData(VA)` 只补了参数页数据类；这两个工具的**算法**（缺陷分割/OCR 训练推理）未迁移，
+  参数页部分按钮会走到未实现链路。
+- 控件补到「能声明、能构建」，工具本体（`IMVSEdgeFlawInspModu` 等 4 个）仍待按算法迁移流程实现。
+
+## 颜色抽取工具迁移（2026-12-07）
+
+`ColorExtractList` 控件补齐后，`IMVSColorExtractModu` 本体按原厂声明包 + 帮助迁移，工具工程
+`tools/SunEyeVision.Tool.ColorExtract/`（`AssemblyName=IMVSColorExtractModuCs`），声明包复制到
+`modules/ColorProcessing/IMVSColorExtractModu/`。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 算法语义 | 彩色图 → 指定颜色空间（RGB/HSV/HSI）三通道阈值抽取 → 二值图（目标 255、其它 0）+ 总面积；多范围取并集、仅勾选范围参与、颜色反转为该范围集合的补集 | 帮助 `GUID-C0B99F55-AEA1-47A2-8A8E-FCAEA4F4D8D9.html`（参数配置/模块结果正文） |
+| 参数键与默认值 | `InputColorRange=255,0,255,0,255,0,1,0,1`、`AreaLimitEnable=False`、`AreaLimitLow=1`、`AreaLimitHigh=9999999` | `IMVSColorExtractModuAlgorithm.xml`；`ColorExtractParam.cs:80-88`（ROI 类型串 `Full Box SectorRing Sector`） |
+| 范围格式 | 9 字段：`C1High,C1Low,C2High,C2Low,C3High,C3Low,ColorTypes(1/2/3),IsColorInversion,IsChecked`，多条以 `#` 分隔 | `RangeInfo.cs:576-579`（ToString）、`ColorExtractList.cs:391-461`（Serialize） |
+| 色相口径 | H 按 0~255 缩放；HSV/HSI 通道一允许 `High<Low` 表首尾相接（`[low,255]∪[0,high]`） | `RangeInfo.SetColor:428-433`（换向色相取中值 +255）；与颜色测量/转换同换算口径 |
+| 端口/ROI | 输入 `InputImage/InputROI/InputROIAnnulus`；输出 `TotalArea/OutputImage/ROI/ROIAnnulus`；ROI 全图/矩形/圆环（`ROI_TYPE_ANNULUS` 同时承载 SectorRing 与 Sector，角度区分）；屏蔽区读 `ExternRoiType`；位置修正未迁连接即报错 | `IMVSColorExtractModu.xml`；`ROISelecter.GetRoiType`（"OverSector"/"Sector"/"Circle" → SectorRing）；`RoiManager.cs:46-70` |
+| 状态 | `ModuStatus` 按 `AreaLimitEnable` 与总面积判 OK/NG（原厂 `LimitJudge`），模块自发布，不交给引擎覆盖 | 原生字符串 `CIMVSColorExtractModu::LimitJudge`、`TotalArea` |
+
+验证：工具工程 Release 0 错误；宿主 Release 0 错误，产物
+`artifacts/Release/SunEyeVision/Module(sp)/x64/ColorProcessing/IMVSColorExtractModu/` 含四份声明 xml、三张图标与
+`IMVSColorExtractModuCs.dll`（声明文件与源包 SHA256 一致）；`artifacts/calipertest` 103 项 ALL PASS，新增
+`colorextract.*` 14 项（全范围/单通道/并集/反转/色相首尾相接/面积判据/矩形 ROI/屏蔽区/空与错误范围/非彩色拒绝）。
+
+未验证 / 风险：
+- 只做构建与合成图自测，**未启动产品**验证参数页渲染（`ColorRangeScrollView`、颜色范围条目的增删勾选）与真机结果；
+- 颜色空间换算沿用本方颜色测量/转换的通用公式（帮助未给逐像素公式，原生库为薄壳调共享 `MVDAlgorithm.dll`），
+  与原厂的逐像素边界值可能有 ±1 差异；
+- 输出二值图按 MONO8（17301505）发布，依据为帮助「二值图（255/0）」与二值化工具同口径，未取得原生格式常量。
+
+### 颜色分割 `IMVSColorSegmentModu`（仅取证，未实施）
+
+声明包与参数语义已读：帮助 `GUID-B32A03FC-D428-4277-A80F-F78C36ACBC80.html`、`IMVSColorSegmentModuAlgorithm.xml`
+（`InputColorRange=255,0,255,0,255,0,2,0,1,1,100,100,1,class1`、`HoleArea=ClutterArea=100`）、
+`ColorSegmentRangeInfo.ToString`（14 字段，字段 9 `IsUseSelfAreaParam` 写反值）、`ColorSegmentList.Serialize`、
+`ColorSegmentParam.cs:114-124`（ROI 串 `Full Box SectorRing Sector`）与 `IMVSColorSegmentModu.xml`
+（输出多 `ClassInfo` 数组与 `OutRenderImage`）。
+
+阻塞项（无证据不改码）：
+1. **类别灰度值分配规则**：帮助示例两类为 15 与 31，推测 `15+16×(类别序号-1)`，未证实；
+2. **不同类别颜色交集时的像素归属**：帮助只说「模块将自动处理」，未给优先级；
+3. **输出渲染图伪彩色板**与灰度映射；
+4. 孔洞填充/杂斑筛除在类别图上的执行顺序（逐范围还是逐类别、填充是否跨类别）。
+
+取证尝试：`IMVSColorSegmentModuCpp.dll` 只暴露 SDK 的 `ParseResultToGenerateClass` 与参数名；
+算法逻辑在共享 `MVD_Algorithm.dll`（约 52 MB），静态解读该函数成本高，未取得上述 4 项。任务 #58 保留。
+
+## 几何创建工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`ImageGeneration/GeometryCreate` 本体按原厂声明包 + 原生模块反编译迁移：工具工程
+`tools/SunEyeVision.Tool.GeometryCreate/`（`AssemblyName=GeometryCreateCs`），声明包复制到
+`modules/ImageGeneration/GeometryCreate/`（`SunEyeVision.slnx` 与 `ModulePathGenerate.txt` 不需改动，
+后者第 84 行早已含该包）。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 运行期不读参数页开关 | 原生模块无 `InputType`/`ElementType` 字符串；「输入类型（绘制/订阅）」只决定几何写进二进制参数还是端口，运行期只看端口是否有值 | `GeometryCreate.dll` 字符串检索无该两名；`0x1800097c0` 输入读取只读 `InputPoint*`/`LinePoint*`/`InputCircle*`/`InputBox*` |
+| 输入回落规则 | 四类端口参数**全部**不存在才算绘制通道；任一类有值就全走端口（不再追加绘制值） | `0x1800097c0` 末尾：`local_ec/uVar16/iVar4/iVar5` 任一为 2（阵列模式）即标志 2 |
+| 绘制值格式 | 条目 = `[bRoiType][bVersion]` + 定长载荷：点 8、线 16、圆 12（圆心+半径）、矩形 20（中心+宽高+角度）；首字节 0 表示未绘制；条目总数上限 0x80 | `0x180010950` GeometryType 分支（`+10/+0x12/+0xe/+0x16` 长度、`memcpy` 尺寸） |
+| 绘制值坐标口径 | 归一化值按**当前输入图像尺寸**换算像素（x/w/半径 × 宽，y/h × 高）；仅在位置修正生效时才改用 `DrawImageSize` | `0x18000a9c0`：`local_250 != 1` 时取 `+0x6c/+0x70`（图像宽高）作缩放；`+0x74` 为 `DrawImageSize` |
+| 输出回填 | 列表 `ListPointX/Y`、`ListStartX/Y`、`ListEndX/Y`、`ListLineAngle`、`ListCircleCenterX/Y`、`ListRadius`、`ListCircleInnerRadius/StartAngle/AngleExtend`、`ListBoxCenterX/Y`、`ListBoxWidth/Height/Angle`；单值输出只在有数据时写首元素；直线角度 `atan2f(EndY-StartY, EndX-StartX)/3.1415925*180` | `0x18000a9c0:983-1312`；`EndX`/`EndY` 字符串取自 `0x180017b84`/`0x180017b9c` |
+| 圆输出语义 | 输出只回填圆心与半径，内半径/起始角恒 0、角度跨度恒 360（输入的内半径/起始角/跨度不参与计算） | `0x1800097c0` 圆分支只读 3 个字段；`0x18000a9c0:1176-1206` 固定写 0/0/360 |
+| 校验 | 圆半径 < 0、矩形宽/高 < 0、矩形角度绝对值 > 10000 直接报错；端口角度归一到 (-180, 180] | `0x1800097c0` 各类型循环内判断 |
+| 模块状态 | 四类几何全空为 0(NG)，否则 1(OK) | `0x18000a9c0:909` |
+| 参数页形状默认值 | 创建模块时写空条目头 `[0][0]`（`ROIType.Avoid`），否则 `ROISelecter` 读不到参数显示黄框 | `ROISelecter.cs:1393-1414`；`GeometryCreateAlgorithmTab.xml` 的 `ROISelecter Name="GeometryType"`（Point Line CircleMes Box、RoiMaxNum 128、FullScreenEnable=False） |
+
+验证：工具工程 Release 0 错误；宿主 Release 0 错误；产物
+`artifacts/Release/SunEyeVision/Module(sp)/x64/ImageGeneration/GeometryCreate/` 含九份声明/图标文件
+（四份 xml 与源包 SHA256 一致）与 `GeometryCreateCs.dll`；`artifacts/calipertest` 143 项 ALL PASS，
+新增 `geometrycreate.*` 25 项（订阅直传/直线角度/状态/归一化换算/条数上限/角度归一/负数与超限拒绝/
+绘制条目解析与截断/未知类型）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页「形状」ROISelecter 绘制、绘制值到端口的回显、节点状态条未实机走查；
+- 位置修正（`FixtureInitPointX`/`FixtureRunPointX`）未迁移，连接即抛 `NotSupportedException`；
+  原生在位置修正生效时会额外输出 `OutputFixture*` 十个字段，本工具未实现（模块抛错在前，不会写出半套值）；
+- 绘制通道缺输入图像尺寸时直接报错（原生此时按 0 缩放、结果退化为零点，本工具按报错优先处理）；
+- `ModuStatus` 由模块按原厂口径写入，但执行引擎在模块返回后仍会按「无异常即 OK」重写该端口（平台级缺口，非本工具特有）。
+
+反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/native/geometrycreate/functions/`
+（`GeometryCreate.dll` 全部 378 个函数，`decompile-index.json` 记录的 SHA256
+`8bc2fa8e8094579068ac8ef642cfccde2c753394bb3aace7c516eba57494168e`）、
+`artifacts/decomp/imagegen/geometrycreate/GeometryCreateCs.decompiled.cs`（原厂托管壳，只做结果查询与
+`SyncSelfRun`，无算法）。
+
+## 直方图工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Measurement/IMVSHistToolModu` 本体按原厂声明包 + 托管参数类反编译 + 原生模块反编译迁移：工具工程
+`tools/SunEyeVision.Tool.HistTool/`（`AssemblyName=IMVSHistToolModuCs`），声明包复制到
+`modules/Measurement/IMVSHistToolModu/`（9 份文件与原厂逐份 SHA256 一致）。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 8 份 xml + 3 张 png + `ToolItemInfo.xml` 与原厂 `Applications/Module(sp)/x64/Measurement/IMVSHistToolModu/` 逐份哈希一致 | 逐文件 SHA256 比对（`IMVSHistToolModu.xml` `0C22971AE3ED`、`…Algorithm.xml` `2803F3FDCC84`、`…AlgorithmTab.xml` `6E9BD69F43DF`、`…Cs.xml` `ADD01ACDCAD2`、`…Display.xml` `713169B93A3C`） |
+| 参数对象构造 | `InputItem(this, IMAGE, {InImage, InImageWidth, InImageHeight, InImagePixelFormat})` + `new HistToolRoiManager(this, "RoiType", "Full Box SectorRing Polygon Sector")`；24 个 `ParamItem` 值域为数量 [0,999999999]、其余 [0,255]，默认值来自 `…Algorithm.xml`（Low=0、High=255、Count High=999999999、Enable=False） | `IMVSHistToolModuCs.dll`（SHA256 `B9339F4E8AFC56DC…`，MVID `ddb2baf9-a75c-4a6b-912c-caf3f51ab416`）`HistToolParam::.ctor(u4)` 伪 IL：`#US` 字面量 `0x7000009f` = `"Full Box SectorRing Polygon Sector"`，`ldc.r8` 值域对见 `.ctor` 偏移 83..916 |
+| 判据顺序与语义 | Count→Max→Min→Median→Mode→Mean→Std→Contrast，每项「使能 && (值 < Low \|\| High < 值)」即 NG；数量/极值/中值/峰值整数严格比较，均值/标准差/对比度浮点带 ±1.1920929e-07 容差 | `IMVSHistToolModu.dll`（SHA256 `4a918ab1f0099c73…`）`0x18001ef90`（LimitJudge） |
+| 输出字段与顺序 | `ModuStatus` 先写；随后 `Count`、`LumMin`、`LumMax`、`LumMedian`、`LumMode`、`LumMean`、`LumStd`、`HistContrast`、`LumHistogram[0x100]`、`CumHistogram[0x100]` | `0x18001f290`（ProcessOutput） |
+| 掩膜输出 | `FUN_18001cb80`（`VmModule_OutputImageByName_Mvd`）按 `OutMask`/`OutMaskWidth`/`OutMaskHeight`/`OutMaskPixelFormat` 回填一张图像对象；像素格式 1→`0x1080001`(Mono8)、0xc9/200 为其它格式 | `0x18001cb80` 伪代码；字符串 `OutMask*` 位于 `0x180029640-0x180029678` |
+| 算法内核库 | 不在 HALCON：`MVD_Algorithm.dll`（52MB）只导入 Intel IPP（`ippiMean_8u_C1R`、`ippiCompare_8u_C1R`、`ippiAddC/SubC_8u_C1RSfs`、`FilterBorder*`）与 MSVCR90/libmmd 数学库 | `MVD_Algorithm.dll` 导入表（imphash `314c53e746e680b4ee42f9d0651988bb`，18 个 DLL / 399 个函数） |
+| 语义口径 | 256 灰度级；对比度 = 自动二值化分红暗两部分后两均值之差，范围 [0,255]；掩膜 Mono8=17301505；ROI 类型为绘制/继承（矩形/圆形）与图像掩膜 | 帮助页 `Applications/Help/CH/GUID-BE952939-4965-43CA-AB2D-FF0B610A9904.html` |
+| 参数页形状默认值 | 创建模块时写全屏头 `[1][0]`（`FullScreenEnable=True` 且 `ROISelection=Box SectorRing Polygon Sector`），否则 `ROISelecter` 读不到参数显示黄框；本工具参数页无屏蔽区条目，不写 `ExternRoiType` | `IMVSHistToolModuAlgorithmTab.xml` 的 `ROISelecter Name="RoiType"`；`ROISelecter.cs:1393-1414`、`ROISelecter.cs:2373-2375` |
+
+验证：工具工程 Release 0 错误 0 自身警告；宿主 `SunEyeVision.slnx` Release 0 错误（36 条警告均为框架层既有）；
+产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Measurement/IMVSHistToolModu/` 含 9 份声明/图标文件
+（哈希与源包一致）与 `IMVSHistToolModuCs.dll`；`artifacts/calipertest` 171 项 ALL PASS，
+新增 `histtool.*` 28 项（直方图/累计直方图、数量/极值/中值/峰值/均值/标准差/对比度、
+8 组判据含整数边界与浮点上限、全图/矩形/扇环/扇形/多边形区域、掩膜交集、空区域、
+非 Mono8 拒绝、掩膜尺寸不匹配拒绝）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页形状/继承方式切换、节点状态条、`LumHistogram`/`CumHistogram` 数据图表未实机走查；
+- 四项取值规则**未取得原生逐行证据**（内核在 52MB 的 `MVD_Algorithm.dll`，REA 每次分析超时）：
+  中值取「累计首次达到 N/2 的灰度级」、峰值取「计数最大且序号最小的灰度级」、标准差按总体口径（分母 N）、
+  对比度用 Otsu 阈值分割；以上按帮助页语义 + 标准定义实现，**不声称与原厂逐位一致**，待原生核对后修正；
+- `CumHistogram` 按 0→255 递增累计（原厂只证明写入了 256 项，未证明累计方向）；
+- 掩膜像素判定用「非 0 参与统计」（原厂只声明 Mono8 掩膜，未证明以 255 还是非 0 为有效）；
+- `OutMask` 内容为本工具生成的「区域∩掩膜」二值图（区域内 255）；原厂掩膜图由算法内核返回，内容口径未取证；
+- 位置修正（`FixtureInitPointX`/`FixtureRunPointX`）未迁移，连接即抛 `NotSupportedException`；
+  原生在位置修正生效时会额外输出 `OutputFixture*` 十个字段，本工具未实现（模块抛错在前，不会写出半套值）；
+- `ModuStatus` 由模块按判据写入，但执行引擎在模块返回后仍会按「无异常即 OK」重写该端口（平台级缺口，非本工具特有）。
+
+反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/managed/hist/IMVSHistToolModuCs.dll`
+与 `histtoolcs.il.txt`（57 个方法的伪 IL，已解析 `#US` 字面量与 `ParamItem` 值域）、
+`artifacts/decomp/native/histtool/functions/`（`MVDHistToolCpp.dll` 全量函数）。
+
+## 点对点测量工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Measurement/IMVSP2PMeasureModu` 本体按原厂声明包 + 托管参数类反编译 + 原生模块反编译迁移：工具工程
+`tools/SunEyeVision.Tool.P2PMeasure/`（`AssemblyName=IMVSP2PMeasureModuCs`），声明包复制到
+`modules/Measurement/IMVSP2PMeasureModu/`（9 份文件与原厂逐份 SHA256 一致）。
+本工具无 ROI、无掩膜、无位置修正端口，是测量类里链路最短的一个。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 8 份 xml + 3 张 png 与原厂同目录逐份哈希一致 | `IMVSP2PMeasureModu.xml` `014F7E34A918`、`…Algorithm.xml` `020A33BF9D63`、`…AlgorithmTab.xml` `061456DCF089`、`…Cs.xml` `FF1A07811111`、`…Display.xml` `0D21EB38C2EB` |
+| 参数对象构造 | 4 个 `InputItem`：IMAGE{InImage,InImageWidth,InImageHeight,InImagePixelFormat}、POINT{Point1X,Point1Y}、POINT{Point2X,Point2Y}、CalibMatrix；13 个 `ParamItem`，值域（max/min）：角度 180/-180、距离 99999/0、中点 99999/-99999、开关与两个枚举 0/0 | `IMVSP2PMeasureModuCs.dll`（SHA256 `9FB49FCCCF8B…`）`P2PMeasureParam::.ctor(u4)` 伪 IL（`ldstr` 名 + `ldc.r8` 成对常量） |
+| 输入必填 | 依次读 `Point1X/Point1Y/Point2X/Point2Y`，任一缺失（`-0x1ffffce5`）或非法（`-0x1ffffce4`）都直接返回错误，不做可选回退 | `IMVSP2PMeasureModu.dll`（SHA256 `155297B50A50E8D7…`）`0x18000a360` GetProcessInput |
+| 输入图像不参与执行 | `InputImage` 声明为 `IsPrefer`，GetProcessInput 完全不读 `InImage*`；图像只供显示与「图像坐标系」语义 | 同上函数体 + `IMVSP2PMeasureModu.xml` Input 段 |
+| 判据顺序与容差 | MidX→MidY→Angle→Dist，每项「使能 && (值 < Low-1.1920929e-07 \|\| High+1.1920929e-07 < 值)」即 NG，结果按位与并入状态 | `0x18000aa30` LimitJudge |
+| 输出字段与顺序 | `ModuStatus` 先写 → `InputPoint1X/Y` → `InputPoint2X/Y` → `PointMidX/Y` → `P2P1Angle` → `P2P1Dist`；`*(int*)param_2 == 0` 时不写结果；物理坐标系下先写 `MeasureCalibMatrix`(9 个 float) 再对输入点/中点做 `CalibTrans` | `0x18000aba0` ProcessOutput |
+| 枚举取值 | `ChooseCoordinate`：`0x1`=ImageCor（图像坐标系，默认）、`0x2`=SpecCor（物理坐标系）；`OutputAngleRange`：`0`=RangeSegment（分段）、`1`=RangeLinear（线性，默认）。SetParam 把 `OutputAngleRange` 取整后交给算法实例，未知参数名返回 `-0x1ffffcf3` | `IMVSP2PMeasureModuAlgorithmTab.xml` 两个 `<Enumeration>`；`0x18000bb40` SetParam |
+| 算法壳位置 | 原厂算法壳 `MVDP2PMeasureCpp.dll` 仅 16KB（124 函数，79 写/45 external），只把 handle 交给 52MB 的 `MVD_Algorithm.dll` | 已全量反编译到 `artifacts/decomp/native/p2p/functions/` |
+
+验证：工具工程 Release 0 错误；宿主 `SunEyeVision.slnx` Release 0 错误（36 条警告均为框架层既有）；
+产物 `artifacts/Release/SunEyeVision/Module(sp)\x64\Measurement\IMVSP2PMeasureModu\` 含 9 份声明/图标文件
+（哈希与源包一致）与 `IMVSP2PMeasureModuCs.dll`；`artifacts/calipertest` 190 项 ALL PASS，
+新增 `p2pmeasure.*` 19 项（距离/角度/中点在斜线与水平两种构型、分段与线性两种角度范围及其归一化、
+MidX/Angle/Dist 判据的越界与边界、物理坐标系与非法枚举拒绝）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页枚举切换、结果线/点/文本绘制、`MeasureCalibMatrix` 显示未实机走查；
+- 距离与角度算式**未取得原生逐行证据**（在 52MB 的 `MVD_Algorithm.dll` 内），按标准定义取欧氏距离与
+  `atan2(P2Y-P1Y, P2X-P1X)`，角度线性归一化边界（`-180` 归一为 `180`）同样未经原生核对；
+- **物理坐标系（ChooseCoordinate=SpecCor）未迁移**，模块直接抛 `NotSupportedException`；
+  `CalibMatrix` 输入在图像坐标系下不参与计算（原生同样只在物理模式使用），
+  `MeasureCalibMatrix` 因此不输出——该端口在当前实现下恒为空，接入物理测量前必须补齐；
+- `ModuStatus` 由模块按判据写入，但执行引擎在模块返回后仍会按「无异常即 OK」重写该端口（平台级缺口，非本工具特有）。
+
+反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/managed/p2p/IMVSP2PMeasureModuCs.dll`
+与 `p2pcs.il.txt`（53 个方法的伪 IL）、`artifacts/decomp/native/p2p/functions/`（`MVDP2PMeasureCpp.dll` 全量函数）。
+
+## 剩余任务排期（已并入顶部总表）
+
+本节原「五档实施顺序」「阻塞登记」「排除登记」「基线校准记录」四张表已删除，内容并入顶部「工具任务总表」：
+五档顺序 → `T` 号分区；阻塞登记 → D 区（`T85`–`T97`）；排除登记 → 表后「排除登记」块；旧卡结清 → 表后「旧卡结清记录」。
+
+仍有效的排期口径（保留）：
+
+1. 排序按四个可复核成本维度，低→高：①参数/端口数量（原厂 `*Algorithm.xml` 与主 xml）；②是否含 image/ROI/mask/fixture/数组/点集；
+   ③证据成熟度（原生逐行反编译 > 托管元数据 > 仅 XML/清单）；④共享层依赖。
+2. 凡缺公式、缺平台口径、缺训练模型链或缺 Group 命令码的包，直接进 D 区，不按表面参数数当简单包。
+
+## 点圆测量工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Measurement/IMVSP2CMeasureModu` 按原厂声明包 + 托管参数类反编译 + 原生模块反编译迁移：工具工程
+`tools/SunEyeVision.Tool.P2CMeasure/`（`AssemblyName=IMVSP2CMeasureModuCs`），声明包复制到
+`modules/Measurement/IMVSP2CMeasureModu/`（9 份文件与原厂逐份 SHA256 一致）。
+本工具是 P2P 同族链路，输入为「点 + 圆环（圆心/半径）」，输出中心/最近/最远距离与连线角度。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 5 份 xml + `ToolItemInfo.xml` + 3 张 png 与原厂同目录逐份哈希一致 | `IMVSP2CMeasureModu.xml` `BDBD3100366E`、`…Algorithm.xml` `55F86CB620E0`、`…AlgorithmTab.xml` `242EFC471644`、`…Cs.xml` `FB0A06C99D49`、`…Display.xml` `B5034A3979DE`、`ToolItemInfo.xml` `181A5E58A1A9` |
+| 参数对象构造 | 4 个 `InputItem`：IMAGE{InImage,…}、POINT{PointX,PointY}、ANNULUS{CircleCenterX,CircleCenterY,CircleInnerRadius,CircleRadius,CircleStartAngle,CircleAngleExtend}、CalibMatrix；14 个 `ParamItem`，值域角度 [180,-180]、三类距离 [99999,0]、开关与枚举不设值域 | `IMVSP2CMeasureModuCs.dll`（SHA256 `D105A7E05EF1B07A…`）`P2CMeasureParam::.ctor(u4)` 反编译：`artifacts/decomp/managed/p2c/cs/IMVSP2CMeasureModuCs.decompiled.cs:320-341` |
+| 输入必填 | 依次读 `CircleRadius`、`CircleCenterX`、`CircleCenterY`、`PointX`、`PointY`，任一缺失（`-0x1ffffce5`）或非法（`-0x1ffffce4`）直接返回错误 | `IMVSP2CMeasureModu.dll`（SHA256 `01c4d51767e3ddf0…`）`0x18000a620` GetProcessInput |
+| 圆环约束 | 内半径、起始角绝对值须 < 0.0001；角度跨度须为 0 或 360，否则返回 `-0x1ffffcf2`（点圆测量只接受整圆） | 同上 `0x18000a620`：`fInnerRadius != 0`、`fStartAngle != 0`、`fAngleExtend != 0` 三条分支 |
+| 标定输入 | 未连接 `CalibMatrix` 时不启用标定（`this[0xcc]=0`）；连接且非空时读 9 个 float、置 `this[0xcc]=1` 并创建标定参数对象 | `0x18000a260` GetProcessCalibMatrixInput |
+| 算法执行 | 以圆心/半径 `CreateCircleInstance`，把圆与点写入 BasicParam，再调实例 Run；创建失败时模块状态置 0，不计算 | `0x18000ae70` ProcessAlg |
+| 角度归一化 | Run 取 `MVD_Algorithm_Process(handle,0x194,…)` 的 4 个输出（角度/中心/最近/最远）；`OutputAngleRange≠Linear` 时 `fmod(angle,180)`，`<-90` 加 180、`>=90` 减 180；Linear 直接输出 | `MVDP2CMeasureCpp.dll`（SHA256 `b71aca26e06d3843…`）`FUN_180001c10`；`OutputAngleRange` 由 `IMVSP2CMeasureModu.dll` `0x18000c3e0` SetParam 写入 BasicParam 布尔 |
+| 角度正负 | 点在圆心上方为正、下方为负；帮助页示意图左图 -60°、右图 120° | 帮助页 `Applications/Help/CH/GUID-DDF022A5-05E4-417E-92FB-ED344DEA5779.html` 与 `GUID-41885515-5CE5-4FB0-B367-96E96BC7A784-high.png` |
+| 判据顺序与容差 | Angle→DistCenter→DistClosest→DistFarthest，每项「使能 && (值 < Low-1.1920929e-07 \|\| High+1.1920929e-07 < 值)」即 NG，结果按位与并入状态 | `0x18000b100` LimitJudge |
+| 输出字段与顺序 | `ModuStatus` 先写 → `InputPointX/Y` → `InputCircleCenterPointX/Y` → `InputCircleRadius` → `InputCircleAnnulusCenterPointX/Y` → `InputCircleAnnulusRadius` → `InputCircleAnnulusInnerRadius=0` → `InputCircleAnnulusStartAngle=0` → `InputCircleAnnulusAngleExtend=360` → `P2CAngle` → `P2C1DistCenter` → `P2C1Distclosest` → `P2C1Distfarthest` | `0x18000b260` ProcessOutput；`MeasureCalibMatrix` 只在 `this[0xcc]≠0` 时写 9 个 float，并对点/圆心做 CalibTrans |
+| 结果 getter 映射 | 角度=+8、中心距离=+0xc、最近距离=+0x10、最远距离=+0x14 | `MVDP2CMeasureCpp.dll` `FUN_180001b20/b30/b40/b50` |
+| 算法壳位置 | 原厂算法壳 `MVDP2CMeasureCpp.dll` 19KB，内部实现类 `MVDInternal::P2CMeasureImpl::CP2CMeasureToolImpl`，真正计算调 52MB `MVD_Algorithm.dll` 算法号 `0x194` | `CreateP2CMeasureToolInstance` @`0x180001000`、虚表 @`0x180003668` |
+
+验证：工具工程 Release 0 错误（仅 1 条框架遗留 `SYSLIB0037` 警告）；宿主 `SunEyeVision.slnx` Release
+0 错误（36 条警告均为框架层既有）；产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Measurement/IMVSP2CMeasureModu/`
+含 9 份声明/图标文件（哈希与源包一致）与 `IMVSP2CMeasureModuCs.dll`（SHA256 `0EBC147FE1829767…`）；
+`artifacts/calipertest` 216 项 ALL PASS，新增 `p2cmeasure.*` 26 项（中心/最近/最远距离、上下与斜向角度、
+分段/线性两种角度范围及归一化边界、4 组判据越界与边界、物理坐标系与非法枚举拒绝）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页「按点/按坐标」「按圆/按参数」切换、结果点/圆/圆环/文本绘制、
+  `ModuStatus` 状态条未实机走查；
+- 中心/最近/最远距离与角度算式**未取得 `MVD_Algorithm.dll` 算法 `0x194` 逐行证据**：按帮助页定义实现
+  `hypot`、`|d-R|`、`d+R` 与 `atan2(centerY-pointY, centerX-pointX)`，角度分段归一化已按原生 `fmod(180)` 复刻，
+  **不声称与原生逐位一致**，待内核反编译后核对；
+- **物理坐标系未迁移**：`ChooseCoordinate=SpecCor` 或已连接 `CalibMatrix` 时模块直接抛 `NotSupportedException`；
+  原生在矩阵存在时会输出 `MeasureCalibMatrix` 并变换点/圆心，本工具该端口在当前实现下恒为空；
+- 隐藏输出组合 `MeasureCircle`（`Visible=false`）的端口是否由平台创建未做实机验证，缺失时模块按报错优先抛出；
+- `ModuStatus` 由模块按判据写入，但执行引擎在模块返回后仍会按「无异常即 OK」重写该端口（平台级缺口，非本工具特有）。
+
+反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/managed/p2c/IMVSP2CMeasureModuCs.dll`
+与 `cs/IMVSP2CMeasureModuCs.decompiled.cs`；原生伪代码通过 REA MCP 读取 `IMVSP2CMeasureModu.dll`
+（`0x18000a260`、`0x18000a620`、`0x18000ae70`、`0x18000b100`、`0x18000b260`、`0x18000bbc0`、`0x18000c3e0`）
+与 `MVDP2CMeasureCpp.dll`（`FUN_180001c10` 及结果 getter）。
+
+## 点线测量工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Measurement/IMVSP2LMeasureModu` 按同族链路迁移：工具工程 `tools/SunEyeVision.Tool.P2LMeasure/`
+（`AssemblyName=IMVSP2LMeasureModuCs`），声明包复制到 `modules/Measurement/IMVSP2LMeasureModu/`
+（9 份文件与原厂逐份 SHA256 一致）。输入为「点 + 直线（起点/终点）」，输出垂足、垂线角度、
+垂直距离与最近/最远距离。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 5 份 xml + `ToolItemInfo.xml` + 3 张 png 与原厂同目录逐份哈希一致 | `IMVSP2LMeasureModu.xml` `F705B1853587`、`…Algorithm.xml` `887E61A84E95`、`…AlgorithmTab.xml` `57E3986CF25C`、`…Cs.xml` `F7D16282D981`、`…Display.xml` `B3752C990423`、`ToolItemInfo.xml` `AFA0112DD193` |
+| 参数对象构造 | 4 个 `InputItem`：IMAGE{InImage,…}、POINT{PointX,PointY}、LINE{LinePointStartX,LinePointStartY,LinePointEndX,LinePointEndY}、CalibMatrix；22 个 `ParamItem`，值域角度 [180,-180]、垂足 X/Y [-99999,99999]、三类距离 [99999,0]，开关与枚举不设值域 | `IMVSP2LMeasureModuCs.dll`（SHA256 `8D3908FDAF325FDC…`）`P2LMeasureParam::.ctor(u4)` 反编译：`artifacts/decomp/p2l/cs/IMVSP2LMeasureModuCs.decompiled.cs:507-531` |
+| 输入必填 | 依次读 `PointX`、`PointY`、`LinePointStartX`、`LinePointStartY`、`LinePointEndX`、`LinePointEndY`，任一缺失（`-0x1ffffce5`）或非法（`-0x1ffffce4`）直接返回错误；成功时把点、线起点/终点与在位标志写入输入结构（点 +0x3c、线 +0x40） | `IMVSP2LMeasureModu.dll`（SHA256 `5A956D5105B4D9CC…`）`0x18000a380` GetProcessInput |
+| 标定输入 | 未连接 `CalibMatrix` 时不启用标定（`this[0xe4]=0`）；连接且非空时读 9 个 float 到 `this+0xc0` 并置 `this[0xe4]=1` | `0x180009e70` GetProcessCalibMatrixInput |
+| 算法执行 | 用起点/终点 `CreateLineSegmentInstance`，写入线段与点后调算法实例 Run；输出结构 +4 写返回码、+8 写耗时(ms)、+0 写成功标志 | `0x18000a9c0` ProcessAlg |
+| 算法壳与内核 | 算法壳 `MVDP2LMeasureCpp.dll` 19KB，实现类 `MVDInternal::P2LMeasureImpl::CP2LMeasureToolImpl`，真正计算调 52MB `MVD_Algorithm.dll` 算法号 `0x195` | `CreateP2LMeasureToolInstance` @`0x180001000`；`FUN_180001c30` 调 `MVD_Algorithm_Process(handle,0x195,in,out)` |
+| 结果取值顺序 | 输出结构依次为垂足(x,y)、垂线角度、垂直距离、最近距离、最远距离；结果对象字段 +8/+0x10/+0x14/+0x18/+0x1c | `FUN_180001c30` 写结果；`FUN_180001b40/b50/b60/b70` 原样返回；`P2LMeasureCpp.h` 的 GetProjectPoint/GetAngle/GetVerticalDist/GetCloestDist/GetFarthestDist 顺序一致 |
+| 角度范围 | `GetNormalizeAngleType()==0` 时 `fmod(angle,180)`，`<-90` 加 180、`>=90` 减 180；枚举 0=`-90..90`、1=`-180..180`；`OutputAngleRange==1` 映射为 1，否则 0 | `FUN_180001c30`；`MVD_AlgoParamDefine.h:245-249`；`IMVSP2LMeasureModu.dll` `0x18000c1f0` SetParam |
+| 角度正负 | 垂线角度取点与垂足连线相对水平线的夹角，连线在水平线上方为正、下方为负 | 帮助页 `Applications/Help/CH/GUID-B45E20E4-EB8B-4040-93B4-43F83E12A386.html` |
+| 判据顺序与容差 | ProjX→ProjY→Angle→DistPerpend→DistMin→DistMax，每项「使能 && (值 < Low-1.1920929e-07 \|\| High+1.1920929e-07 < 值)」即 NG，结果按位与并入状态 | `0x18000ac60` LimitJudge（使能/上下限偏移 0x44/0x48/0x4c、0x50/0x54/0x58、0x14/0x18/0x1c、0x20/0x24/0x28、0x2c/0x30/0x34、0x38/0x3c/0x40） |
+| 输出字段与顺序 | `ModuStatus` 先写 → `InputLineStartPointX/Y` → `InputLineEndPointX/Y` → `InputLineAngle`（线段基本参数角度） → `InputPointX/Y` → `PointProjx/PointProjy` → `P2LAngle` → `P2LDistPerpend` → `P2LDistMin` → `P2LDistMax` | `0x18000ae50` ProcessOutput；`MeasureCalibMatrix` 只在 `this[0xe4]≠0` 时写 9 个 float，并对线起点/终点与点做 CalibTrans |
+
+验证：工具工程 Release 0 错误（仅 1 条框架遗留 `SYSLIB0037` 警告）；宿主 `SunEyeVision.slnx` Release
+0 错误（37 条警告均为框架层既有）；产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Measurement/IMVSP2LMeasureModu/`
+含 9 份声明/图标文件（哈希与源包一致）与 `IMVSP2LMeasureModuCs.dll`（SHA256 `7815ECF836DA958B…`，
+与构建输出逐字节一致）；`artifacts/calipertest` 248 项 ALL PASS，新增 `p2lmeasure.*` 31 项
+（垂足/垂直距离/最近/最远距离、上下与斜向角度、直线角度、分段/线性两种角度范围及归一化边界、
+6 组判据越界与边界、退化直线、物理坐标系与非法枚举拒绝）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页「按点/按坐标」「按线/按点/按坐标」切换、测量线/点/垂足/文本/
+  数据表绘制、`ModuStatus` 状态条未实机走查；
+- 垂足、最近/最远距离与角度算式**未取得 `MVD_Algorithm.dll` 算法 `0x195` 逐行证据**（52MB 镜像导入两次超时）：
+  按「垂足=点到无限长直线的投影、最近=点到线段最近点（垂足在线段内取垂距，否则取较近端点）、最远=到较远端点的距离」
+  实现，角度按 `atan2(footY-pointY, footX-pointX)` + `fmod(180)` 复刻，**不声称与原生逐位一致**；
+- 输入直线起点与终点重合时模块抛 `InvalidOperationException`（垂足与到线距离无定义），原生该分支未取证；
+- **物理坐标系未迁移**：`ChooseCoordinate=SpecCor` 或已连接 `CalibMatrix` 时模块直接抛 `NotSupportedException`，
+  `MeasureCalibMatrix` 在当前实现下恒为空；
+- `ModuStatus` 由模块按判据写入，但执行引擎在模块返回后仍会按「无异常即 OK」重写该端口（平台级缺口，非本工具特有）。
+
+反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/p2l/main/`（`IMVSP2LMeasureModu.dll`
+全量 395 份伪代码）、`artifacts/decomp/p2l/cpp/all/`（`MVDP2LMeasureCpp.dll` 88 份）、
+`artifacts/decomp/p2l/cs/IMVSP2LMeasureModuCs.decompiled.cs`。
+
+## 线线测量工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Measurement/IMVSL2LMeasureModu` 按同族链路迁移：工具工程 `tools/SunEyeVision.Tool.L2LMeasure/`
+（`AssemblyName=IMVSL2LMeasureModuCs`），声明包复制到 `modules/Measurement/IMVSL2LMeasureModu/`
+（9 份文件与原厂逐份 SHA256 一致）。输入为两条直线（各起点/终点），输出交点、两条线角度、夹角、
+绝对距离与 5 个角度标识点，4 组判据写 `ModuStatus`。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 5 份 xml + `ToolItemInfo.xml` + 3 张 png 与原厂同目录逐份哈希一致 | `IMVSL2LMeasureModu.xml` `F72FAAAA2AB9`、`…Algorithm.xml` `11739A3240B6`、`…AlgorithmTab.xml` `9594D5CA9BD2`、`…Cs.xml` `081AC1A3AF79`、`…Display.xml` `8EE8D8FA10CC`、`ToolItemInfo.xml` `E048EF1BC527`、3 张 png `5DEAB6D7EC3D`/`7FBCDA36A259`/`3C09C5761A50` |
+| 端口结构 | 输入：`InputImage`(IMAGE)、`Input Line 1`/`Input Line 2`(LINE，各含起点/终点 POINT 与 4 个 float)、`Position Correction Info`(FIXTURE)、`CalibMatrix`(float 数组)。输出：`ModuRunTime`/`ModuStatus`、`MeasureLine1`/`MeasureLine2`(LINE)、`InputLine1Angle`/`InputLine2Angle`、`Intersection`(POINT `L2LPointInterX/Y`)、`L2LAngle`、`L2LAbsDist`、`ShowAnglePoint1–5`、`DetectCaliperBox1/2`(ROIBOX 数组)、两个 `Visible=false` 的 FIXTURE/标定输出 | `IMVSL2LMeasureModu.xml:29-230` |
+| 主链顺序 | `GetProcessCalibMatrixInput` → 按 `this+0x1e8` 分派（0=订阅 `GetProcessInput`、非 0=`FindProcess`）→ `ProcessAlg` → `LimitJudge` → `ProcessOutput` → `OutputExtra`（按 TransmitInfo 声明逐类型透传，本包该段为空） | `IMVSL2LMeasureModu.dll`（SHA256 `595045EBA2258018…`）`0x180019190` Process、`0x1800261a0` OutputExtra |
+| 来源选择 | `SourceSelect` 只接受 0/1：0=`RunParam_Subscribe`（订阅两条线）、1=`RunParam_Draw`（直线卡尺 1/2）；声明默认值 1；选 1 时参数页隐藏两条线输入、显示 ROI 区域与线型选择 | `0x180022ad0` SetParam（`local_100==0\|\|==1` 才落 `this+0x1e8`，否则 `-0x1fffffff`）；`IMVSL2LMeasureModuAlgorithm.xml:8-10,147-150`；`…AlgorithmTab.xml:11-59` |
+| 输入读取 | 先读输入图像（失败记 `GetInputImage`），再依次读 `Line1PointStartX/Y`、`Line1PointEndX/Y`、`Line2PointStartX/Y`、`Line2PointEndX/Y`；四条齐备才置在位标志（线 1 `+0x94`、线 2 `+0x98`）；两条线任一不在位时 `Process` 返回 `0xE0000309`，不做单线降级 | `0x180015ab0` GetProcessInput；`0x180019190`（`local_34`/`local_30` 判断与 `-0x1ffffcf7`） |
+| 标定输入 | 默认 `this[0x174]=0`；`CalibMatrix` 存在且非空时读 9 个 float 到 `this+0x150` 并置 `this[0x174]=1`，同时取标定基本参数 | `0x180015850` GetProcessCalibMatrixInput |
+| 算法执行 | 用线 1 起点/终点建线段实例、写入后建线 2 并写入；输出结构 `+4` 写返回码、`+8` 写耗时(ms)、`+0` 写成功标志（1/0） | `0x1800161c0` ProcessAlg |
+| 算法壳与内核 | 算法壳 `MVDL2LMeasureCpp.dll`（SHA256 `ECBDB6B6CB9EDBD2…`）取两条线起点/终点/角度共 10 个浮点，调 `MVD_Algorithm_Process(handle,0x193,&in,&out)`；结果对象 `+8` 交点 X、`+0xc` 交点 Y、`+0x10` 夹角、`+0x14` 垂直距、`+0x18` 绝对距 | `FUN_180001d90`（`L2LMeasureCpp.h` 的 GetInterPoint/GetAngle/GetVerticalDist/GetVerticalAbsDist） |
+| 角度范围 | `GetNormalizeAngleType()==0` 时对夹角 `fmod(180)`：`<-90` 加 180、`>=90` 减 180；`OutputAngleRange==1` 映射为该参数 1（-180..180），否则 0（-90..90） | `FUN_180001d90:107-120`；`0x180022ad0:1328-1385`；托管枚举 `…Cs.decompiled.cs:261-273` |
+| 判据顺序与容差 | InterX→InterY→Angle→AbsDist；块基址 `+0x14`/`+0x20`/`+0x2c`/`+0x38`，每块 12 字节 `{enable, low, high}`；每项「使能 && (值 < Low-1.1920929e-07 \|\| High+1.1920929e-07 < 值)」即 NG，逐项与进状态 | `0x1800167e0` LimitJudge；`FUN_18000fe70`；`0x180022ad0` 的 `InterXLimitEnable`→`+0x14`、`InterYLimitEnable`→`+0x20`、`AngleLimitEnable`→`+0x2c`、`DistLimitEnable`→`+0x38` |
+| 输出字段与顺序 | `ModuStatus` 先写（NG 时就此返回，不再写后续项）→ 直线 1 起点/终点 → `InputLine1Angle` → 直线 2 起点/终点 → `InputLine2Angle` → `L2LPointInterX/Y` → `L2LAngle` → `L2LAbsDist` → `ShowAnglePoint1–5` | `0x180016b20` ProcessOutput；耗时走 `VM_M_SetModuleRuntimeInfo` 而非端口 |
+| 角度标识点选点 | 两线角度用 `atan2(yEnd-yStart, xEnd-xStart)*57.29578` 现算；交点 X 落在该线 X 区间内且距终点 ≥100px 时取「交点 + 沿角度 1px」，<100px 取「终点 + 沿角度 100px」，区间外按离哪个端点更近取「终点+100px」或「交点/终点」；点 3 恒为交点 | `0x180016b20:486-651`（含四个提前返回：夹角≈0 且交点≈原点、四个坐标两两相同、夹角差≈0、夹角差≈180） |
+| 参数值域 | 交点 X/Y [-99999,99999]、角度 [-180,180]、距离 [0,99999]；`ImageCor=1`/`SpecCor=2`；`RangeSegment=0`/`RangeLinear=1` | `…Cs.decompiled.cs:96-107,261-273,661-676,706-721,751-811` |
+| 量的定义 | 夹角为两线相交的（锐）角，从直线 1 到直线 2 顺时针为正、逆时针为负；绝对距离为两条线起点和终点（共 4 点）到对线垂直距离的平均值；模块状态 0=NG、1=OK | 帮助页 `Applications/Help/CH/GUID-B65A34E9-AFE3-404F-8CAF-189DD94871B5.html` |
+
+验证：工具工程 Release 0 错误（仅 1 条框架遗留 `SYSLIB0037` 警告）；宿主 `host/SunEyeVision/SunEyeVision.csproj`
+Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Measurement/IMVSL2LMeasureModu/`
+含 9 份声明/图标文件（哈希与源包一致）与 `IMVSL2LMeasureModuCs.dll`（SHA256 `41C6B00404E3A132…`，
+与构建输出逐字节一致）；`artifacts/calipertest` ALL PASS，新增 `l2lmeasure.*` 36 项
+（交点/两线角度/线性与分段夹角、绝对距离、5 个角度标识点的真实端点与延伸点、两种提前返回抑制、
+分段与线性归一化边界、4 组判据越界与边界、平行与退化直线、物理坐标系与非法枚举拒绝）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页来源选择（订阅/绘制）切换、线输入方式、ROI 区域、
+  5 个角度标识点与卡尺框绘制、`ModuStatus` 状态条未实机走查；
+- **绘制方式未迁移**：`SourceSelect=1` 需要直线卡尺 1/2 查找与拟合链（`FindProcess`、`LineChoose`），
+  本工具抛 `NotSupportedException`；而声明默认值就是 1，默认配置直接运行会报错，需手工改为订阅；
+- **物理坐标系未迁移**：`ChooseCoordinate=SpecCor` 或已连接 `CalibMatrix` 时直接抛 `NotSupportedException`，
+  `MeasureCalibMatrix` 在当前实现下恒为空；输入侧的 `Position Correction Info`（FIXTURE）原厂 `Process`
+  主链未读取（仅声明），本工具也未实现位置修正；
+- 交点、夹角、绝对距离**未取得 `MVD_Algorithm.dll` 算法 `0x193` 逐行证据**（52MB 镜像导入超时）：
+  按「两无限长直线解析交点、`atan2` 差的顺时针有号夹角 + fmod(180) 归一、四端点对线垂距平均」实现，
+  **不声称与原生逐位一致**；两线严格平行（分母为 0）时抛 `InvalidOperationException`，原生内核在平行输入下
+  的返回值未取证；
+- 角度标识点伪码已全解，但原厂**帮助页口径与实现不一致**（文档称点 1/点 2 为直线 1 起点/终点，实现按交点
+  所在区间选取端点或沿角度延伸点），本工具按反编译代码实现并在类注释中标注该差异；
+- `ModuStatus` 由模块按判据写入，但执行引擎在模块返回后仍会按「无异常即 OK」重写该端口（平台级缺口，非本工具特有）。
+
+反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/l2l/main/funcs/`（主链 5 段）、
+`artifacts/decomp/l2l/main/all/`（`IMVSL2LMeasureModu.dll` 689 份）、`artifacts/decomp/l2l/cpp/all/`
+（`MVDL2LMeasureCpp.dll`）、`artifacts/decomp/l2l/setparam/`、`artifacts/decomp/l2l/outextra/`、
+`artifacts/decomp/l2l/cs/IMVSL2LMeasureModuCs.decompiled.cs`。
+
+并行状态提示：本批开工时本工作区 `SunEyeVision.slnx` 已被并发写坏（正文夹入 `oject Path=…`、
+`d:/MyWork/…/controls$0` 等碎片，已不是合法 XML），非本线改动，本线未触碰该共享文件；
+因此宿主验证改用 `host/SunEyeVision/SunEyeVision.csproj` 而非解决方案构建。另：`gateway/SunEyeVision.GateWay.Server`
+新增的 `System.IO.Ports` 包引用在 `--no-restore` 下会报 CS1069，需先还原；与本批无关。
+
+## 圆圆测量工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Measurement/IMVSC2CMeasureModu` 按同族链路迁移：工具工程 `tools/SunEyeVision.Tool.C2CMeasure/`
+（`AssemblyName=IMVSC2CMeasureModuCs`），声明包复制到 `modules/Measurement/IMVSC2CMeasureModu/`
+（9 份文件与原厂逐份 SHA256 一致）。输入为两个圆（圆心 + 半径），输出两圆心距、圆心连线角度、
+两个交点、位置关系文本，6 组判据写 `ModuStatus`。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 5 份 xml + `ToolItemInfo.xml` + 3 张 png 与原厂同目录逐份哈希一致 | `IMVSC2CMeasureModu.xml` `E595B30AEB99`、`…Algorithm.xml` `A4A8DE1EFC68`、`…AlgorithmTab.xml` `2A0BD781508C`、`…Cs.xml` `3B4CD853DFD3`、`…Display.xml` `E7A2A419E49E`、`ToolItemInfo.xml` `53BFB4F46ADB`、3 张 png `4DCCEFCF473E`/`1E2F8F67D359`/`C9580E27D601` |
+| 端口结构 | 输入：`InputImage`(IMAGE)、`InputCircleAnnulus1/2`(ROIANNULUS，含 `CircleCenterPoint1/2` POINT 与 `InputCircle1/2Radius`/`InnerRadius`/`StartAngle`/`AngleExtend`)、`Position Correction Info`(FIXTURE)、`CalibMatrix`(float 数组)；`InputCircle1/2`(CIRCLE) 在 xml 里是注释掉的。输出：`ModuRunTime`/`ModuStatus`、`MeasureCircle1/2`(CIRCLE)、`MeasureCircleAnnulus1/2`(ROIANNULUS)、`Intersection 1/2`(POINT `PointInter1x/y`、`PointInter2x/y`)、`Angle`、`Dist`、`C2CType`(string)、`DetectCaliperBox1/2`(ROIBOX 数组)、`Visible=false` 的位置修正与 `MeasureCalibMatrix` | `IMVSC2CMeasureModu.xml:29-239` |
+| 主链顺序 | `GetProcessCalibMatrixInput` → 按 `this+0x3e0` 分派（0=订阅 `GetProcessInput`、非 0=`FindProcess`）→ 两圆在位标志任一为 0 返回 `0xE0000309` → `ProcessAlg` → `LimitJudge` → `ProcessOutput` → `OutputExtra` | `IMVSC2CMeasureModu.dll`（SHA256 `10F4B40B4548…`）`0x18000d9f0` Process |
+| 来源选择 | `SourceSelect` 只接受 0/1，读入后写 `this+0x3e0`，>=2 返回 `0xE0000001`；0=订阅、1=绘制（圆卡尺 1/2）；声明默认值 1 | `0x180014960` SetParam（`SourceSelect` 分支）；`IMVSC2CMeasureModuAlgorithm.xml` `SourceSelect=1` |
+| 输入读取 | 先经 `FUN_1800080c0` 读输入图像（失败记 `GetInputImage`）；再依次读 `InputCircle1Radius`、`InputCircle1CenterX`、`InputCircle1CenterY`（三者齐备才置圆 1 在位标志 `+0x74`），再忽略返回值读 `InputCircle1InnerRadius`/`StartAngle`/`AngleExtend`；圆 2 同序（`+0x78`）；图像在位标志 `+0x70` | `0x18000baa0` GetProcessInput |
+| 弧段限制 | `\|InnerRadius\|>0.0001`、`\|StartAngle\|>0.0001`、`AngleExtend` 既非 ≈0 也非 ≈360（容差 0.0001）时返回 `0xE000030E`，即只接受整圆 | `0x18000baa0` 内四组 `-0x1ffffcf2` 返回 |
+| 标定输入 | 默认 `this[0x14b74]=0`；`CalibMatrix` 非空时读 9 个 float 到 `this+0x14b50`、置 `this[0x14b74]=1` 并 `SetCalibMatrix`；`ProcessOutput` 只在标志为 1 时输出 `MeasureCalibMatrix` 并对圆心/交点做 `CalibTrans` | `0x18000b590` GetProcessCalibMatrixInput；`0x18000cb00:113-128` |
+| 算法执行 | 用两组圆心/半径各 `CreateCircleInstance`，经基本参数 `SetCircle1/SetCircle2` 后 `Run`；输出结构 `+0` 成功标志、`+4` 返回码、`+8` 耗时(ms) | `0x18000c5c0` ProcessAlg；`0x180001da0`（算法壳 Run） |
+| 算法壳与内核 | 算法壳 `MVDC2CMeasureCpp.dll`（SHA256 `FE28C5F1796D…`）把两圆心/半径共 6 个 float 送入 `MVD_Algorithm_Process(handle,0x191,&in,&out)`；out 依次为交点 1(x,y)、交点 2(x,y)、角度、距离、关系枚举 | `0x180001da0`；官方头 `C2CMeasureCpp.h` 的 GetInterPoint1/2、GetAngle、GetDist、GetC2CType |
+| 角度范围 | `GetNormalizeAngleType()==0` 时对角度 `fmod(180)`：`<-90` 加 180、`>=90` 减 180；`OutputAngleRange==1` 映射归一化类型 1（-180..180），否则 0（-90..90） | `0x180001da0:118-133`；`0x180014960` 的 `OutputAngleRange` 分支；托管枚举 `…Cs.decompiled.cs:111-121` |
+| 判据顺序与容差 | InterPoint1.X → InterPoint1.Y → InterPoint2.X → InterPoint2.Y → Angle → Dist；块基址 `+0x14`/`+0x20`/`+0x2c`/`+0x38`/`+0x44`/`+0x50`，每块 12 字节 `{enable, low, high}`；每项「使能 && (值 < Low-1.1920929e-07 \|\| High+1.1920929e-07 < 值)」即 NG，逐项与进 `this+0x10` | `0x18000c8f0` LimitJudge；`0x180014960` 的 `Inter1XLimitEnable`→`+0x14`、`Inter1YLimitEnable`→`+0x20`、`Inter2XLimitEnable`→`+0x2c`、`Inter2YLimitEnable`→`+0x38`、`AngleLimitEnable`→`+0x44`、`DistLimitEnable`→`+0x50` |
+| 输出字段与顺序 | `ModuStatus` 先写 →（物理模式 `MeasureCalibMatrix`）→ 圆 1 圆心 X/Y/半径 → 圆环 1 圆心/半径/内径 0/起始角 0/角度范围 360 → 圆 2 与圆环 2 同序 → 交点 1 X/Y → 交点 2 X/Y → `Angle` → `Dist` → `C2CType`；耗时走 `VM_M_SetModuleRuntimeInfo` 而非端口 | `0x18000cb00` ProcessOutput；`Dist` 端口名字符串在 `0x1800246d8`（实测字节 `44697374`="Dist"） |
+| 位置关系字符串 | 字符串表 1=`Inside`、2=`Inscribe`、3=`Intersect`、4=`Circumscribe`、5=`Outside`；枚举 UNDEFINED=0 时原厂只记 `GetC2CType == 0` 日志、不写该端口 | `0x18000cb00:66-71,389-397`；`MVD_AlgoParamDefine.h` `_MVD_MEASURE_C2C_TYPES__`；帮助页 `GUID-B405EF10-8757-408F-AF44-EC96C69FC259.html` |
+| 参数值域 | 交点 X/Y [0,99999]、角度 [-180,180]、距离 [0,99999]；`ImageCor=1`/`SpecCor=2`；`RangeSegment=0`/`RangeLinear=1`；`SourceSelect` 默认 1、`CircleChoose` 默认 1 | `…Cs.decompiled.cs:96-107,111-121`；`IMVSC2CMeasureModuAlgorithm.xml`（55 项默认值） |
+| 量的定义 | `Angle`=圆心连线与水平坐标系的角度（连线在水平线下方为负、上方为正）；`Dist`=两个圆心之间的距离（非两交点距离） | `C2CMeasureCpp.h` 的 `GetAngle`/`GetDist` 注释；帮助页“连线线段长度即为两个圆之间的距离”与角度正负说明 |
+
+验证：工具工程 `tools/SunEyeVision.Tool.C2CMeasure/SunEyeVision.Tool.C2CMeasure.csproj` Release 0 错误
+（仅 1 条框架遗留 `SYSLIB0037` 警告）；宿主 `host/SunEyeVision/SunEyeVision.csproj` Release 0 错误
+（32 条警告均为既有）；产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Measurement/IMVSC2CMeasureModu/`
+含 9 份声明/图标文件（哈希与源包一致）与 `IMVSC2CMeasureModuCs.dll`（SHA256 `D57E7B06A1A0069C…`，
+与构建输出逐字节一致）；`host/SunEyeVision/ModulePathGenerate.txt:163` 已含该模块，无共享文件改动；
+`artifacts/calipertest` ALL PASS，新增 `c2cmeasure.*` 49 项（相交/外切/内切/内含/外离五分类与文本、
+圆心距、水平与斜连线角度及正负、分段归一边界、6 组判据越界与边界、同心退化、物理坐标系与非法枚举拒绝、
+负半径拒绝）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页来源选择（订阅/绘制）切换、圆输入方式、ROI 区域、
+  卡尺框与交点显示、`ModuStatus` 状态条未实机走查；
+- **绘制方式未迁移**：`SourceSelect=1` 需要圆卡尺 1/2 查找与拟合链（`FindProcess`、`CircleChoose`），
+  本工具抛 `NotSupportedException`；而声明默认值就是 1，默认配置直接运行会报错，需手工改为订阅；
+- **物理坐标系未迁移**：`ChooseCoordinate=SpecCor` 或已连接 `CalibMatrix` 时直接抛 `NotSupportedException`，
+  `MeasureCalibMatrix` 在当前实现下恒为空。原厂其实只在 `CalibMatrix` 存在时输出物理坐标，
+  本工具为不冒充物理坐标，把 `SpecCor` 也一并拒绝，属有意收紧；
+- 输入侧 `Position Correction Info`（FIXTURE）原厂订阅链 `0x18000baa0` 不读取（仅绘制方式使用），
+  本工具同样不消费，与已交付的 L2L 处理一致；
+- 交点、角度、距离**未取得 `MVD_Algorithm.dll` 算法 `0x191` 逐行证据**（52MB 镜像导入超时）：
+  按两圆解析交点（半弦公式）、`atan2(dy,dx)` 角度 + fmod(180) 归一、圆心距实现，
+  位置关系按标准几何五分类，**不声称与原生逐位一致**；交点 1/2 的先后次序、相切时两点重合方式、
+  同心退化归类为“内含”均属推断；
+- 临界判定沿用模块统一的 `1.1920929e-07` 容差；原生内核对“外切/内切”的容差口径未取证，
+  极接近相切的输入可能出现分类差异；
+- `ModuStatus` 由模块按判据写入，但执行引擎在模块返回后仍会按「无异常即 OK」重写该端口（平台级缺口，非本工具特有）。
+
+反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/c2c/main/functions/`
+（`IMVSC2CMeasureModu.dll` 全部非外部函数 33 份，含 Process/GetProcessInput/ProcessAlg/LimitJudge/ProcessOutput）、
+`artifacts/decomp/c2c/cpp/functions/`（`MVDC2CMeasureCpp.dll` 非外部函数 88 份，含 `0x180001da0`）、
+`artifacts/decomp/c2c/cpp/decompile-index.json`、`artifacts/decomp/c2c/main/decompile-index.json`、
+`artifacts/decomp/c2c/cs/IMVSC2CMeasureModuCs.decompiled.cs`（ilspycmd 反编译，1163 行）。
+
+## 线圆测量工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Measurement/IMVSL2CMeasureModu` 按同族链路迁移：工具工程 `tools/SunEyeVision.Tool.L2CMeasure/`
+（`AssemblyName=IMVSL2CMeasureModuCs`），声明包复制到 `modules/Measurement/IMVSL2CMeasureModu/`
+（9 份文件与原厂逐份 SHA256 一致）。输入为一条直线（起点 + 终点）与一个圆（圆心 + 半径），
+输出垂足、垂直距离、直线与圆的交点、角度，8 组判据写 `ModuStatus`。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 5 份 xml + `ToolItemInfo.xml` + 3 张 png 与原厂同目录逐份哈希一致 | `IMVSL2CMeasureModu.xml` `46A8AD3A8971`、`…Algorithm.xml` `01FF03E64D41`、`…AlgorithmTab.xml` `F2805778E979`、`…Cs.xml` `7862569F0D3B`、`…Display.xml` `AFCFF7AA7B8B`、`ToolItemInfo.xml` `605915B5F60A` |
+| 端口结构 | 输入：`InputImage`(IMAGE)、`Input Line`(LINE，含 `LineStartPoint`/`LineEndPoint` POINT 的 `LinePointStartX/Y`、`LinePointEndX/Y`)、`InputCircleAnnulus`(ROIANNULUS，`CircleCenterPoint` POINT 的 `CircleCenterX/Y` + `CircleRadius`/`InnerRadius`/`StartAngle`/`AngleExtend`)、`Position Correction Info`(FIXTURE)、`CalibMatrix`(float 数组)；`Input Circle`(CIRCLE) 在 xml 里是注释掉的。输出：`ModuRunTime`/`ModuStatus`、`MeasureLine`(LINE)、`InputLineAngle`、`MeasureCircle`(CIRCLE，`Visible=false`)、`MeasureCircleAnnulus`(ROIANNULUS)、`Intersection 1/2`(POINT `PointInter1x/y`、`PointInter2x/y`)、`Foot Point`(POINT `PointProjx/y`)、`Angle`、`Dist`、`DetectCaliperBox1/2`(ROIBOX 数组)、`Visible=false` 的位置修正与 `MeasureCalibMatrix` | `IMVSL2CMeasureModu.xml:29-231` |
+| 主链顺序 | `GetProcessCalibMatrixInput` → 按 `this+0x3fc` 分派（0=订阅 `GetProcessInput`、非 0=`FindProcess`）→ 直线在位标志 `+0x84` 与圆在位标志 `+0x88` 任一为 0 返回 `0xE0000309` → `ProcessAlg` → `LimitJudge` → `ProcessOutput` → `OutputExtra` | `IMVSL2CMeasureModu.dll`（SHA256 `833258C325F85C0D…`）`0x180018e10` Process |
+| 来源选择 | `SourceSelect` 只接受 0/1，读入后写 `this+0x3fc`，其他返回 `0xE0000001`；0=订阅、1=绘制（直线/圆查找）；声明默认值 1 | `0x180022f10` SetParam（`SourceSelect` 分支 `:1730-1737`）；`IMVSL2CMeasureModuAlgorithm.xml` `SourceSelect=1` |
+| 输入读取 | 先读输入图像；再依次读 `LinePointStartX/Y`、`LinePointEndX/Y`（四点齐备才置直线在位 `+0x84`）、`CircleRadius`、`CircleCenterX/Y`（三者齐备才置圆在位 `+0x88`），再忽略返回值读 `CircleInnerRadius`/`CircleStartAngle`/`CircleAngleExtend`（缺失按 0） | `0x180015e30` GetProcessInput |
+| 弧段限制 | `\|InnerRadius\|>0.0001`、`\|StartAngle\|>0.0001`、`AngleExtend` 既非 ≈0 也非 ≈360（容差 0.0001）时返回 `0xE000030E`，即只接受整圆 | `0x180015e30` 内三组 `-0x1ffffcf2` 返回 |
+| 标定输入 | 默认 `this[0x14b6c]=0`；`CalibMatrix` 非空时读 9 个 float 到 `this+0x14b48`、置标志并 `SetCalibMatrix`；`ProcessOutput` 仅在 `ChooseCoordinate=="2"` 且标志为 1 时输出 `MeasureCalibMatrix` 并对直线两点与圆心做 `CalibTrans` | `0x180015750` GetProcessCalibMatrixInput；`0x180017260:156-185` |
+| 算法执行 | `CreateLineSegmentInstance` + `CreateCircleInstance`，经基本参数 `SetLine`/`SetCircle` 后 `Run`；输出结构 `+0` 成功标志、`+4` 返回码、`+8` 耗时(ms) | `0x1800166e0` ProcessAlg；`0x180001da0`（算法壳 Run） |
+| 算法壳与内核 | 算法壳 `MVDL2CMeasureCpp.dll`（SHA256 `950318ADB2996F77…`）把直线两点 + 直线角度、圆心 + 半径共 8 个 float 送入 `MVD_Algorithm_Process(handle,0x192,&in,&out)`；out 依次为交点 1(x,y)、交点 2(x,y)、垂足(x,y)、角度、距离 | `0x180001da0`；官方头 `L2CMeasureCpp.h` 的 GetInterPoint1/2、GetProjectPoint、GetAngle、GetDist |
+| 角度范围 | `GetNormalizeAngleType()==0` 时对角度 `fmod(180)`：`<-90` 加 180、`>=90` 减 180；`OutputAngleRange==1` 映射归一化类型 1（-180..180），否则 0（-90..90）；枚举 `MVD_NORMALIZE_ANGLE_TYPE_90=0`/`_180=1` | `0x180001da0:118-130`；`0x180022f10` 的 `OutputAngleRange` 分支；`MVD_AlgoParamDefine.h:245-249`；托管枚举 `…Cs.decompiled.cs:111-121` |
+| 判据顺序与容差 | InterPoint1.X → InterPoint1.Y → InterPoint2.X → InterPoint2.Y → Angle → Dist → Project.X → Project.Y；块基址 `+0x14`/`+0x20`/`+0x2c`/`+0x38`/`+0x44`/`+0x50`/`+0x5c`/`+0x68`，每块 12 字节 `{enable, low, high}`；每项「使能 && (值 < Low-1.1920929e-07 \|\| High+1.1920929e-07 < 值)」即 NG，逐项与进 `this+0x10` | `0x180016c40` LimitJudge；`0x180022f10` 的 `Inter1XLimit*`→`+0x14`、`Inter1YLimit*`→`+0x20`、`Inter2XLimit*`→`+0x2c`、`Inter2YLimit*`→`+0x38`、`AngleLimit*`→`+0x44`、`DistLimit*`→`+0x50`、`ProjXLimit*`→`+0x5c`、`ProjYLimit*`→`+0x68` |
+| 输出字段与顺序 | `ModuStatus` 先写 →（`ChooseCoordinate=="2"` 且已标定时 `MeasureCalibMatrix`）→ 直线起点 X/Y、终点 X/Y → `InputLineAngle` → 圆心 X/Y → 圆半径 → 圆环圆心/半径/内径 0/起始角 0/角度范围 360 → 交点 1 X/Y → 交点 2 X/Y → 垂足 X/Y → `Angle` → `Dist`；判据越界（状态 0）时除 `ModuStatus` 外整组不写；耗时走 `VM_M_SetModuleRuntimeInfo` | `0x180017260:150-400`；`Dist` 端口名字符串 `0x18003e120`（实测"Dist"） |
+| 量的定义 | 距离=圆心到直线的垂直距离（无限延长线）；垂足=圆心在直线上的投影；角度=圆心→垂足向量与 x 轴正半轴夹角（实测圆心在水平线上方为 -90°，与帮助页“垂点到圆心向量”文字方向相反，以探针实测为准）；`InputLineAngle`=直线相对水平线角度（顺时针为正，范围 (-180,180]） | 官方头 `L2CMeasureCpp.h`；帮助页 `GUID-D1E73475-679F-4019-B38E-35F59B422EA7.html`；原厂 SDK 探针 `artifacts/l2cprobe` 24 个用例 |
+| 边界行为 | 不相交时交点 1/2 = (0,0)，垂足/角度/距离照算；相切时两点均等于垂足；交点次序按 X 升序，X 相同时按起点→终点方向（竖直直线正反向次序相反）；直线长度 < 1e-5 或半径 == 0 返回 `0x10000019`，半径 < 0 返回 `0x80100005` | 探针实测：`artifacts/l2cprobe/probe.cpp`（水平/竖直/斜线、正反向、相切、无交点、圆心在线上、1e-6/1e-5 短直线、半径 0/负） |
+| 参数值域 | `ImageCor=1`/`SpecCor=2`；`RangeSegment=0`/`RangeLinear=1`；`SourceSelect` 默认 1、`LineChoose` 默认 1；八组判据默认 Low/High 见 Algorithm.xml（交点与垂足 0..99999、角度 -180..180、距离 0..99999） | `…Cs.decompiled.cs:96-121`；`IMVSL2CMeasureModuAlgorithm.xml`（`LineChoose` 只存字符串 `this+0x14af0`，执行链不读取） |
+
+验证：工具工程 `tools/SunEyeVision.Tool.L2CMeasure/SunEyeVision.Tool.L2CMeasure.csproj` Release 0 错误
+（仅 1 条框架遗留 `SYSLIB0037` 警告）；宿主 `host/SunEyeVision/SunEyeVision.csproj` Release 0 错误
+（32 条警告均为既有）；产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Measurement/IMVSL2CMeasureModu/`
+含 9 份声明/图标文件（哈希与源包一致）与 `IMVSL2CMeasureModuCs.dll`（SHA256 `7C74DC3E327AFFCF…`，
+与构建输出逐字节一致）；`host/SunEyeVision/ModulePathGenerate.txt:167` 已含该模块，无共享文件改动；
+`artifacts/calipertest` ALL PASS，新增 `l2cmeasure.*` 42 项（相交/相切/不相交、圆心在线上、垂足与距离、
+水平/竖直/斜线角度与正负、线段/斜线正反向次序、直线角度、分段归一边界、8 组判据越界与边界、
+物理坐标系与非法枚举拒绝、负半径/半径 0/退化直线拒绝）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页来源选择（订阅/绘制）切换、直线/圆订阅方式、
+  交点与垂足显示、`ModuStatus` 状态条未实机走查；
+- **绘制方式未迁移**：`SourceSelect=1` 需要直线查找/圆查找与拟合链（`FindProcess`、`LineChoose`），
+  本工具抛 `NotSupportedException`；而声明默认值就是 1，默认配置直接运行会报错，需手工改为订阅；
+- **物理坐标系未迁移**：`ChooseCoordinate=SpecCor` 或已连接 `CalibMatrix` 时直接抛 `NotSupportedException`，
+  `MeasureCalibMatrix` 在当前实现下恒为空。原厂其实只在该标志为 1 且坐标系为 2 时输出物理坐标，
+  本工具为不冒充物理坐标，把 `SpecCor` 也一并拒绝，属有意收紧；
+- 输入侧 `Position Correction Info`（FIXTURE）原厂订阅链 `0x180015e30` 不读取（仅绘制方式使用），
+  本工具同样不消费，与已交付的 L2L/C2C 处理一致；
+- 输入图像原厂 `GetProcessInput` 会先读（失败记 `GetInputImage`），但订阅链的几何计算不消费图像；
+  本工具与 C2C 一致不校验 `InputImage`；
+- 交点、角度、距离**未取得 `MVD_Algorithm.dll` 算法 `0x192` 逐行证据**（52MB 镜像导入超时）：
+  按解析几何实现（半弦公式、`atan2`、叉积垂距），输出前用 double 中间值转 float，
+  边界行为按原厂 SDK 探针实测对齐，**不声称与原生逐位一致**；
+- 交点次序“X 升序、竖直按方向”是 12 个探针用例归纳的口径（水平/斜线正反向、竖直正反向、圆心在线上），
+  未覆盖全部退化组合（例如两端点 X 差落在 float 同值边界时的排序）；
+- `ModuStatus` 由模块按判据写入，但执行引擎在模块返回后仍会按「无异常即 OK」重写该端口（平台级缺口，非本工具特有）。
+
+反编译与探针取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/l2c/main/functions/functions/`
+（`IMVSL2CMeasureModu.dll` 非外部函数 701 份，含 Process/GetProcessInput/ProcessAlg/LimitJudge/ProcessOutput/SetParam）、
+`artifacts/decomp/l2c/cpp/functions/`（`MVDL2CMeasureCpp.dll` 非外部函数 90 份，含 `0x180001da0`）、
+`artifacts/decomp/l2c/cpp/decompile-index.json`、`artifacts/decomp/l2c/main/decompile-index.json`、
+`artifacts/decomp/l2c/cs/IMVSL2CMeasureModuCs.decompiled.cs`（ilspycmd 反编译，1221 行）、
+`artifacts/l2cprobe/probe.cpp` + `artifacts/l2cprobe/out/probe.exe`（直接链接原厂 `MVDL2CMeasureCpp.lib`/`MVDShapeCpp.lib`，
+运行时仅用原厂 `Runtime\x64` 下 DLL；24 个用例覆盖正反向、相切、无交点、边界错误码）。
+
+## 任务计划重排（2026-12-08，按控件基础缺口）——已并入总表
+
+原表已删除，保留唯一仍有用的证据：`FormatModuleControl.dll` 的 `Apps.XmlParser.ParamTab.Format` 控件
+（`DisplayType "FormatConfig"`）在本方参数页框架内没有解析类，节点创建走 `BaseNode.cs` 的 `ActivatorWrap.CreateInstance`
+反射实例化，缺类型即无法构建参数页。该缺口随逻辑工具整类派给 A 线（`T26 FormatModule`）。
+「第 2 档整体推后等控件」的结论已被「逻辑工具整类派工 + 放开 A 线共享层」取代。
+
+## 旋转计算工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Calculation/IMVSRotateCalculateModu` 按「输入类型分派 + 逐点/直线两端旋转」迁移：工具工程
+`tools/SunEyeVision.Tool.RotateCalculate/`（`AssemblyName=IMVSRotateCalculateModuCs`），声明包复制到
+`modules/Calculation/IMVSRotateCalculateModu/`（9 份文件与原厂逐份 SHA256 一致）。无图像算法、无 ROI/掩膜，
+只做几何变换与端口回填。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 5 份 xml + `ToolItemInfo.xml` + 3 张 png 与原厂同目录逐份哈希一致 | `IMVSRotateCalculateModu.xml` `75036F759810163B`、`…Algorithm.xml` `69632AD7893A631B`、`…AlgorithmTab.xml` `8BE4B4DFFEADF411`、`…Cs.xml` `7BB190FC37AAABB9`、`…Display.xml` `1635CA8BA57A5B6A`、`ToolItemInfo.xml` `DDD8273B4F6CC2BE`；图标 `AA1CAB2BEB5DBFF2`/`60555172A6B13C73`/`7D058C430158029F` |
+| 端口结构 | 输入：`InputImage`(IMAGE，本链不消费)、`Input Point`(POINT，`PointX`/`PointY` 非强制)、`Input Line`(LINE，`LineStartPoint`/`LineEndPoint` 各含 `LinePointStartX/Y`、`LinePointEndX/Y`)、`RotateCenter`(POINT `RotatePointX/Y` 强制)、`Angle`(float 强制)；输出：`ModuRunTime`/`ModuStatus`、`InputOut Point`(POINT 数组，`Visible=false`)、`InputOut Line`(LINE，`Visible=false`)、`InOutRotateCenter`(POINT，`Visible=false`)、`OutPoint`(POINT 数组)、`OutLine`(LINE) | `IMVSRotateCalculateModu.xml:29-124` |
+| 执行链 | `GetProcessInput`(0x18001e770) → `ProcessAlg`(0x18001f120) → `ProcessOutput`(0x18001f470)，入口 `Process` 0x18001fc60 | `IMVSRotateCalculateModu.dll`（SHA256 `5BB7F4DFAA80318F…`，207872 B）导出表 |
+| 旋转公式 | `rad=(float)((double)(angle/180f)*PI)`；`c=cosf(rad)`、`s=sinf(rad)`；`outX=((px-cx)*c-(py-cy)*s)+cx`、`outY=(s*(px-cx)+(py-cy)*c)+cy` | `RotateAngleCalculate` 0x18001f040；常量按字节核对：`0x180028e78`=float 180（`00003443`）、`0x180028e40`=double PI（`182d4454fb210940`） |
+| 分支与状态 | `ProcessAlg` 按 `this+0x15d98`（InputType）分派：0=遍历 `IN+0x2c` 个点逐点旋转、1=只转直线起点与终点；任一次失败置状态 `this+0x15d94`=0，全部成功置 1；结果结构写点数 `OUT+0x1c`、返回码 `OUT+0x24`、耗时 ms `OUT+0x28` | `0x18001f120` |
+| 输入读取与拒绝 | 按点模式先读 `PointX[0]`/`PointY[0]` 并比较元素数，不等返回 `0xE000050E`；再按索引读全部；按线模式依次读 `LinePointStartX/Y`、`LinePointEndX/Y`；再读 `RotatePointX/Y`、`Angle`（索引 0）；`\|Angle\|>10000` 返回 `0xE0000001`；缺失/非法返回 `0xE0000000`/`0xE0000001` | `0x18001e770` |
+| 输出顺序 | `ModuStatus`（`BatchSetInt`）→ `InOutRotatePointX/Y` → 按点模式逐索引写 `InOutPointX/Y`、`OutPointX/Y` → 按线模式写 `InOutLinePointStartX/Y`、`InOutLinePointEndX/Y`、`OutLineStartPointX/Y`、`OutLineEndPointX/Y`；状态≠1 时除 `ModuStatus` 与运行时间外整组不写；耗时交 `VM_M_SetModuleRuntimeInfo(*(this+8), &OUT+0x28)` | `0x18001f470` |
+| 参数 | `Algorithm.xml` 只有 `InputType`（`DefaultValue=0`）；`SetParam` 也只解析 `InputType`（`sscanf_s "%d"`），其余交 `FUN_180011ee0`；`SetAllParamList` 最多转发 0x100 项到 vtable+0x18 | `IMVSRotateCalculateModuAlgorithm.xml:3-6`；`0x180020330`、`0x180020450` |
+| 实现口径 | 公式按 float 逐步复刻（`angle/180f`→double×π→转 float→`MathF.Cos/Sin`）；`InputType` 按 `0x`/十进制双形态解析；点数不等、空点集、缺直线、`\|angle\|>10000` 抛 `InvalidOperationException`，非法 `InputType` 抛 `NotSupportedException`，不钳位不降级 | `tools/SunEyeVision.Tool.RotateCalculate/RotateCalculateAlgorithm.cs:99-161`、`RotateCalculateModule.cs:33-58` |
+
+验证：工具工程 `dotnet build tools/SunEyeVision.Tool.RotateCalculate/SunEyeVision.Tool.RotateCalculate.csproj -c Release`
+0 错误（仅 1 条既有框架警告 `SYSLIB0037`，`framework/SunEyeVision.GlobalScript/Host/UserGlobalScriptManger.cs:1357`）；
+宿主 `dotnet build host/SunEyeVision/SunEyeVision.csproj -c Release` 0 错误（32 条警告均为既有）；
+产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Calculation/IMVSRotateCalculateModu/` 含 9 份声明/图标
+与 `IMVSRotateCalculateModuCs.dll`（SHA256 `924C6F11FA475A9A…`，与 `artifacts/obj/Release/SunEyeVision.Tool.RotateCalculate/`
+构建输出逐字节一致，部署 10 个文件）；`host/SunEyeVision/ModulePathGenerate.txt:6` 已含该模块，
+本轮无共享文件改动；`artifacts/calipertest` ALL PASS，新增 `rotatecalculate.*` 11 项
+（0°/±90°/180° 绕中心、中心回填、多点保序、直线两端、角度越界、空点集、缺直线、非法 InputType、空输入）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：节点创建、参数页 `InputType` 切换时的端口显隐（原厂 `AlgorithmTab.xml`
+  用 `ButtonSelecter` 或枚举切换 `Input Point`/`Input Line` 可见性）、执行状态条与结果端口显示未实机走查；
+- **`ModuRunTime` 存在平台级覆盖缺口**：原厂由 `ProcessAlg` 自行计时并交 `SetModuleRuntimeInfo`，
+  本平台执行引擎在模块返回后仍按执行耗时写该端口（`framework/SunEyeVision.Core/Sev.Core/SevModule.cs:4137`
+  一类归一发布），本工具照既有工具口径自行发布，两侧数值口径可能不同；
+- 输出侧 `InputOut Point`/`InputOut Line`/`InOutRotateCenter` 在声明里 `Visible=false`（回填用中间量），
+  本工具按原厂 `ProcessOutput` 一并写入，参数页是否显示由声明决定，未做额外屏蔽；
+- 按点模式的**元素数上限/批量语义**未做额外限制：原厂读 `PointX[0]` 取元素数后逐个读，
+  越过实际元素数即失败；本工具按 `GetValueCount()` 同口径，异常路径已覆盖但不含平台侧数组截断行为；
+- `InputImage` 在本链未被消费（`GetProcessInput` 只读几何端口），本工具同口径不校验图像，
+  故本工具可在无图像输入的方案里执行，与原厂行为是否完全一致未实机对照。
+
+反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/rotate/native/0x18001*.c`
+（`RotateAngleCalculate`/`ProcessAlg`/`ProcessOutput`/`GetProcessInput`/`GetParam`/`SetParam`/`SetAllParamList` 伪代码，
+由 `artifacts/extract-pseudo.py` 从 REA 输出落盘）、`artifacts/decomp/rotate/IMVSRotateCalculateModuCs.decompiled.cs`。
+
+## 平行线计算工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Location/IMVSParallelCalculateModu` 按「方式选择分派 + 一条直线/两条平行线」迁移：工具工程
+`tools/SunEyeVision.Tool.ParallelCalculate/`（`AssemblyName=IMVSParallelCalculateModuCs`），声明包复制到
+`modules/Location/IMVSParallelCalculateModu/`（9 份文件与原厂逐份 SHA256 一致）。纯几何计算，
+不依赖 HALCON / WPF / 宿主，仅 Core / Contracts / Data。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 5 份 xml + `ToolItemInfo.xml` + 3 张 png 与原厂同目录逐份哈希一致 | `IMVSParallelCalculateModu.xml` `709ED6E7004F4C51`、`…Algorithm.xml` `571C117C18F0EE46`、`…AlgorithmTab.xml` `FB5670B88B9FF1D3`、`…Cs.xml` `F8198A5051D31A97`、`…Display.xml` `5D2038288B4AF9AF`、`ToolItemInfo.xml` `4D9B2560DC58D882`；图标 `AB7E16B4A544E663`/`2FE6323231C7C196`/`8DE0C3EAF213A33D` |
+| 端口结构 | 入：`InputImage`(IMAGE，`InImage`/`InImageWidth`/`InImageHeight`/`InImagePixelFormat` 全强制)、`Input Point`(POINT，`PointX`/`PointY` 非强制)、`Input Line`(LINE，`LineStartPoint`/`LineEndPoint` 各含 `LinePointStartX/Y`、`LinePointEndX/Y` 全强制)；出：`ModuRunTime`、`ModuStatus`、`MeasurePoint`(POINT `InputPointX/Y`)、`MeasureLine`(LINE `InputLineStartPointX/Y`、`InputLineEndPointX/Y`)、`InputLineAngle`(float 非强制)、`ParallelLine`(LINE `ParallelLineStartPointX/Y`、`ParallelLineEndPointX/Y`)、`ParallelLine1`、`ParallelLine2` | `IMVSParallelCalculateModu.xml:29-139` |
+| 执行链 | `Process` 0x18000b4e0 → `GetProcessInput` 0x18000a7e0 → `ProcessAlg` 0x18000b7c0 → `ProcessOutput` 0x18000ba40，成功后再 `OutputExtra` 0x18000af60 | `IMVSParallelCalculateModu.dll`（SHA256 `ca04013070d9aadcefb6e8fa7d2d69b4e0e09b21623df8a18352ec638bca9b27`，90112 B）导出表 |
+| 直线角度口径 | 两端点重合 → `0xE0000001`；`dx==0` → `dy<=0` 取 `-90` 否则 `+90`；其余 `(float)(((float)atan2(dy,dx)*180.0)/3.1415925)` | `CalP2PAngle2` 0x1800096e0；常量 `0x1800117d8`=double 3.1415925（字节 `4ad8124dfb210940`）、`0x1800101e0`=double 180（`0000000000806640`） |
+| 点在线判定 | 水平线：`pointY==endY` 即在线；竖直线：`pointX==endX` 即在线；其余比较 `(pY-sY)/(eY-sY) == (pX-sX)/(eX-sX)`（精确比值、不判线段内）。在线返回 `0xE0000001`，`ProcessAlg` 直接返回不构造平行线并记 `Input point is in Line` | `PointInLine` 0x18000b460 |
+| 方式 0 构造 | `slope=tanf(angle/180*3.1415925)` 且 `\|slope\|>=1e6` 钳成 `+1e6`（原件钳位不保号）；`intercept=py-slope*px`；`\|angle\|<0.001` 或 `\|\|angle\|-180\|<0.001` 走竖直分支，结果 `(0,intercept)→(宽,宽*slope+intercept)`；否则取 `x0=(0-intercept)/slope`：`x0<0` 同上分支、`x0<=宽` 取 `(x0,0)→((高-intercept)/slope,高)`、`x0>宽` 取 `(宽,宽*slope+intercept)→(0,intercept)` | `CreateParallelLineByAngleAndPoint` 0x180009860；输出写 `OUT+0xc…0x18`、`OUT+0x1c`=angle、`OUT+0x20`=slope、`OUT+0x24`=intercept |
+| 方式 1 构造 | `LineLength<0` → `0xE0000001`；`offset=Length*sqrt(slope²+1)`，`angle<-90` 或 `>90` 取负；`c1=intercept+offset`、`c2=intercept-offset`；`\|angle\|<=45` 或 `>=135` 用 x 域 `(0,c)→(宽,宽*slope+c)` 两条，否则用 y 域 `(-c/slope,0)→((高-c)/slope,高)` 两条 | `CreateParallelLineByLineAndDis` 0x1800099f0；输出写 `OUT+0x28…0x44`、`OUT+0x1c`=angle |
+| 输入读取与拒绝 | `GetProcessInput` 先取输入图像（失败即返回），方式 0 再读 `PointX`/`PointY`，最后依次读 `LinePointStartX/Y`、`LinePointEndX/Y`；写 `IN+0x60`=点有效标志、`IN+0x64`=直线有效标志（各叶子元素数恰为 1 才为 1）。`Process`：方式 0 点或直线标志为 0 → `0xE0000309`；方式 1 直线标志≠1 → `0xE0000309`；空句柄 → `0xE0000001` | `0x18000a7e0`、`0x18000b4e0:90-119` |
+| 失败码另见 | `SetParam` 对 `WayToChoose>1` 与保留名 `AlogrithmVersion` 返回 `0xE0000007`；未知参数名返回 `0xE000030D`；参数名/数据为空返回 `0xE0000001` | `SetParam` 0x18000c5f0 |
+| 输出顺序与模式门控 | 先写 `ModuStatus`（`this+0x10`）并把 `OUT+8`（耗时 ms）交 `VM_M_SetModuleRuntimeInfo(*(this+8),&OUT+8)`；`OUT+0==0` 立即返回不写几何；否则写 `InputLineStartPointX/Y`、`InputLineEndPointX/Y`、`InputLineAngle`；方式 1 只写 `ParallelLine1*`、`ParallelLine2*`，方式 0 只写 `InputPointX/Y` 与 `ParallelLine*` | `ProcessOutput` 0x18000ba40 |
+| 动态 IO | `DynamicIOInit` 0x180009c70 只在模块 XML 含 `Input`/`Output` 节点时把 `DynamicInData`/`DynamicOutData` 声明灌入；`OutputExtra` 0x18000af60 只按 `int`/`float`/`string` 在动态表上做输入→输出拷贝。与本方固定端口声明不重复，未实现动态 IO | 见 `artifacts/decomp/parallel/native/NOTES.md` |
+| 参数 | `Algorithm.xml`：`WayToChoose`（`DefaultValue=0`）、`LineLength`（`DefaultValue=100`）；参数页 `WayToChoose` 为 `Enumeration`（`PointLine=0x0`/`DistanceLine=0x1`，切换时隐藏 `Dist` 与另一组结果），`LineLength` 为 `Float`（`MinValue=0`、`MaxValue=10000`、`IncValue=0.1`）；托管 `ParamItem("LineLength", 10000.0)` | `IMVSParallelCalculateModuAlgorithm.xml:3-10`、`…AlgorithmTab.xml:11-31,523-536`、`…Cs.xml:157-169,176-184` |
+| 实现口径 | 公式逐步按 float 复刻（`angle/180.0*3.1415925` 先算 double 再转 float 送 `MathF.Tan`；`0.0-x` 类与 `/slope` 在 double 内完成后转 float）；`WayToChoose` 支持 `0x`/十进制双形态解析；两端点重合、点在线、间距为负、图像尺寸非法、缺直线、方式 0 缺输入点均抛 `InvalidOperationException`，方式非法抛 `NotSupportedException`，不钳位不降级 | `tools/SunEyeVision.Tool.ParallelCalculate/ParallelCalculateAlgorithm.cs`、`ParallelCalculateModule.cs` |
+
+验证：工具 `dotnet build tools/SunEyeVision.Tool.ParallelCalculate/SunEyeVision.Tool.ParallelCalculate.csproj -c Release`
+0 错误（仅 1 条既有 `SYSLIB0037`，`framework/SunEyeVision.GlobalScript/Host/UserGlobalScriptManger.cs:1357`）；
+宿主 `dotnet build host/SunEyeVision/SunEyeVision.csproj -c Release` 0 错误（32 条既有警告）；
+产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Location/IMVSParallelCalculateModu/` 部署 10 个文件，
+`IMVSParallelCalculateModuCs.dll` SHA256 `F931670F41758F66…`，与 `artifacts/obj/Release/SunEyeVision.Tool.ParallelCalculate/`
+构建输出逐字节一致；`host/SunEyeVision/ModulePathGenerate.txt:136` 已含该模块，本轮无共享文件改动；
+`artifacts/calipertest` ALL PASS，新增 `parallelcalculate.*` 18 项（水平/竖直±90 角度、方式 0 水平与竖直构造、
+输入回填、方式 1 上下偏移、方式 1 竖直线 y 域分支、退化直线、点在线（斜线/水平线）、间距为负、缺直线、
+方式 0 缺点、方式非法、空输入）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：节点创建、参数页 `WayToChoose` 切换时 `Dist` 类目与另一组结果端口显隐、
+  执行状态条与结果端口显示均未实机走查；
+- **`ModuRunTime` 同一平台级覆盖缺口**：原厂 `ProcessAlg` 自计时并交 `SetModuleRuntimeInfo`，
+  平台执行引擎在模块返回后另按执行耗时写该端口（同 `#85` 记录），本工具照既有工具口径自行发布；
+- 方式 0 失败（点在线/直线退化）与方式 1 失败时，原厂仍会写 `ModuStatus=0`；本平台口径是抛错中断，
+  故 `ModuStatus=0` 这一中间态在本工具不存在（与已交付工具一致）；
+- 原厂斜坡钳位把 `-inf` 斜率钳成 `+1e6`（不保号），本工具**原样保留**，属原件行为而非缺陷修正；
+- 图像在本链只用于取宽高（`IN+0x04/0x08`），原厂 `CreateParallelLine*` 以图像边界截断平行线；
+  本工具要求宽高为正，若图像缺失或尺寸为 0 直接抛错（原厂为取图失败/产出退化线，未逐位对照）；
+- `DynamicIOInit` / `OutputExtra`（动态端口）未实现：本方按原厂 `Algorithm.xml` 固定端口声明，
+  模块 XML 无 `Input`/`Output` 动态节点，动态扩展链不在本工具范围。
+
+反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/parallel/native/0x18000b4e0.c`、
+`0x18000a7e0.c`、`0x18000b7c0.c`、`0x1800096e0.c`、`0x180009860.c`、`0x1800099f0.c`、`0x18000b460.c`、
+`0x18000ba40.c`、`0x18000c5f0.c` 与 `NOTES.md`（含 `OutputExtra`/`DynamicIOInit` 摘要与各函数 evidence_id）、
+`artifacts/decomp/parallel/cs/IMVSParallelCalculateModuCs.decompiled.cs`。
+
+
+
+## 垂线查找工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Location/IMVSVerticalLineFindModu` 按「方式选择（过点垂线 / 中垂线）」迁移：工具工程
+`tools/SunEyeVision.Tool.VerticalLineFind/`（`AssemblyName=IMVSVerticalLineFindModuCs`），声明包复制到
+`modules/Location/IMVSVerticalLineFindModu/`（9 份文件与原厂逐份 SHA256 一致）。纯几何计算，
+不依赖 HALCON / WPF / 宿主，仅 Core / Contracts / Data。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 5 份 xml + `ToolItemInfo.xml` + 3 张 png 与原厂同目录逐份哈希一致；`ToolItemInfo.xml` 无 `displayType`，按默认矩形节点、`priority=20` | `…Modu.xml` `184a92088b533ffb`、`…Algorithm.xml` `d47a7d077e5b344f`、`…AlgorithmTab.xml` `0cd87759dae853b4`、`…Cs.xml` `34a0339f8586bbc1`、`…Display.xml` `13d9a632d3f3eef2`、`ToolItemInfo.xml` `f330d3807c4eeab0`；图标 `95a633b0f3e69b11`/`356294e9d7de288d`/`b5d8323e9d64f4e9` |
+| 端口结构 | 入：`InputImage`(IMAGE，`InImage`/`InImageWidth`/`InImageHeight`/`InImagePixelFormat` 全强制)、`Input Point`(POINT `PointX`/`PointY` 非强制)、`Input Line`(LINE，`LineStartPoint`/`LineEndPoint` 下 `LinePointStartX/Y`、`LinePointEndX/Y` 全强制)；出：`ModuRunTime`、`ModuStatus`、`MeasurePoint`(`InputPointX/Y`)、`MeasureLine`(`InputLineStartPointX/Y`、`InputLineEndPointX/Y`)、`InputLineAngle`、`OutputLineAngle`、`Foot Point`(`PointProjx/PointProjy`)、`VerticalLine`(`VerticalLineStartPointX/Y`、`VerticalLineEndPointX/Y`)、`TransmitInfo` | `IMVSVerticalLineFindModu.xml` 端口节点段 |
+| 执行链 | `Process` 0x18000b5b0 → `GetProcessInput` 0x18000a7c0 → `ProcessAlg` 0x18000b880 → `ProcessOutput` 0x18000bb00 | `IMVSVerticalLineFindModu.dll`（SHA256 `42f1994a0373c46f11cbf277857f54d8321c0be0e3101fe61f9d30ea7eb0cd73`，89088 B） |
+| 直线角度口径 | 两端点重合 → `0xE0000001`；`dx==0` → `dy<=0` 取 `-90` 否则 `+90`；其余 `(float)(((float)atan2(dy,dx)*180.0)/3.1415925)` | `CalP2PAngle2` 0x1800096e0；常量 `0x1800115a0`=3.1415925、`0x1800101e8`=180.0 |
+| 退化闸门 | 方式 0 构造前判 `startX==startY && endX==endY` → `0xE0000001`。**配对经复验**：调用点 0x18000ba1c-0x18000ba48 入参为 PointX(IN+0x40)、PointY(+0x44)、StartX(+0x48)，栈槽 StartY(+0x4c)、EndX(+0x50)、EndY(+0x54)；闸门 `UCOMISS XMM6,[RSP+0xf0]`=p3 对 p4、`UCOMISS XMM2,[RSP+0x100]`（`XMM2=[RSP+0xf8]`=p5）对 p6 | `CreateVerticalLineByAngleAndPoint` 0x180009790、`ProcessAlg` 0x18000b880、`GetProcessInput` 0x18000a7c0 |
+| 点在线判定 | `cross=(px-sx)*(ey-sy)-(py-sy)*(ex-sx)`，`\|cross\|<0.01` 且点落在包围盒 ±0.01 内 → `0xE0000001`，`ProcessAlg` 直接返回并记 `Input point is in Line`；**与平行线模块不同**（该模块无包围盒、按精确比值） | `PointInLine` 0x18000b440（汇编确认 float 链算叉积、double 比较 0.01） |
+| 方式 0 构造 | 非竖直线（`\|startX-endX\|>=0.0001`）：`slope=tanf(angle/180*π)`，`\|slope\|<=1e-06` 钳成 `1e-05`（不保号）；`perp=-1/slope`；`outAngle=atanf(perp)*180/π`；`perpIntercept=py-perp*px`；`footX=((sy-slope*sx)-perpIntercept)/(perp-slope)`、`footY=footX*slope+sy-slope*sx`。竖直线：`midX=(sx+ex)*0.5`，`outAngle=CalP2PAngle2(px,py,midX,py)`（两点重合时保持初值 0），`perp=0`、`perpIntercept=py`、`foot=(midX,py)` | `CreateVerticalLineByAngleAndPoint` 0x180009790；输出 `OUT+0xc…0x18`、`0x1c`=输入角、`0x20`=输出角、`0x24`=perp、`0x28`=perpIntercept、`0x2c/0x30`=垂足 |
+| 方式 1 构造 | 取输入线中点；`slope/perp/outAngle` 同上；`\|outAngle\|<0.001` 或 `\|\|angle\|-180\|<0.001` 走 x 域 `(0,(0-midX)*perp+midY)→(宽,(宽-midX)*perp+midY)`；否则 `x0=(0-midY)/perp+midX`、`x1=(高-midY)/perp+midX`：`x0<=0` 同上 x 域、`x0<=宽` 取 `y0=0,y1=高`（不重算）、`x0>宽` 取 `x0=宽,x1=0` | `CreateVerticalLineByLineAndDis` 0x1800099f0；输出 `0x2c/0x30`=**输入线中点** |
+| Foot Point 口径 | 方式 0 为垂足；方式 1 **回写输入直线中点**（非垂足） | 同上，`OUT+0x2c/0x30` |
+| 输入读取与拒绝 | `GetProcessInput` 先取图（失败即返回），方式 0 再读 `PointX`/`PointY`，始终依次读 `LinePointStartX/Y`、`LinePointEndX/Y`；落盘 `IN+0x40/0x44`=点、`+0x48/0x4c`=起点、`+0x50/0x54`=终点，`+0x60`=点有效、`+0x64`=直线有效（各叶子元素数恰为 1 才置 1）。`Process`：空句柄 → `0xE0000001`；方式 0 点或直线标志≠1、方式 1 直线标志≠1 → `0xE0000309` | 0x18000b5b0、0x18000a7c0 |
+| 输出顺序 | `ModuStatus`→runtime（`OUT+8`）；`OUT+0==0` 只写这两项；否则依次 `InputLineStartPointX/Y`、`InputLineEndPointX/Y`、`OutputLineAngle`、`InputLineAngle`→（方式 0）`InputPointX/Y`→`VerticalLineStartPointX/Y`、`VerticalLineEndPointX/Y`、`PointProjx`、`PointProjy` | `ProcessOutput` 0x18000bb00（元素数取 `IN+0x60/0x64`） |
+| 参数 | `Algorithm.xml` 仅 `Type`（`DefaultValue=0`）；参数页 `Category VerticalLineType` 的 `RadioSelecter Name="Type"`（`VerticalLinePoint=0x0`、`VerticalLineMedian=0x1`），触发 `Type==0` 隐藏 `Tab_Length Input`，`Type==1` 隐藏 `Tab_Point Input` 与 `PointInput` | `…Algorithm.xml:3-7`、`…AlgorithmTab.xml:9-53` |
+| 参数页能力 | 触发器由 `NameValueItem.Triggers` 统一解析，`CategoryHiddenOperation`/`HiddenOperation` 已实现，**无控件缺口** | `framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/NameValueItem.cs:65,598-680`、`CategoryHiddenOperation.cs`、`HiddenOperation.cs` |
+| 实现口径 | 全部公式按 float 逐步复刻（角度换弧度走 double 再转 float 送 `MathF.Tan`/`MathF.Atan`）；退化闸门、`<=`/`>` 分支边界、竖直分支 `perpIntercept=py`、`x0<=宽` 直通不重算均原样保留；两端点重合、点在线段上、闸门命中、缺直线、缺点、图像尺寸非法抛 `InvalidOperationException`，空入参抛 `ArgumentNullException`，类型非法抛 `NotSupportedException` | `tools/SunEyeVision.Tool.VerticalLineFind/VerticalLineFindAlgorithm.cs`、`VerticalLineFindModule.cs` |
+| 与原件差异（有意收口） | 原件 `Type` 非 0 即走中垂线；本工具只接受 0/1，其余抛 `NotSupportedException`。UI `RadioSelecter` 只产生 0/1，该值仅可能来自手改文件，按"报错优先"不静默当作中垂线 | `SetParam` 0x18000c4a0（`sscanf "%d"` 无范围校验）、`ProcessAlg` 0x18000b96f `CMP [RBX+0x14],0` |
+
+验证：工具 `dotnet build tools/SunEyeVision.Tool.VerticalLineFind/SunEyeVision.Tool.VerticalLineFind.csproj -c Release`
+0 错误（仅 1 条既有 `SYSLIB0037`）；宿主 `dotnet build host/SunEyeVision/SunEyeVision.csproj -c Release`
+0 错误（32 条既有警告）；产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Location/IMVSVerticalLineFindModu/`
+部署 10 个文件，`IMVSVerticalLineFindModuCs.dll` SHA256
+`CF5D09741EF0C3162885B68DDAEB68105FDD08DA20F6543BDE0E943C04F0CD83`，与
+`artifacts/obj/Release/SunEyeVision.Tool.VerticalLineFind/` 构建输出逐字节一致；
+`host/SunEyeVision/ModulePathGenerate.txt:142` 已含该模块，本轮无共享文件改动；
+`artifacts/calipertest` ALL PASS，新增 `verticallinefind.*` 16 项（角度 0/±90、方式 0 水平线垂足、
+方式 0 竖直线中点分支、方式 1 横贯/纵贯、`x0<=0` 直通、`x0>宽` 反向截断、FootPoint 回中点、
+延长线上点在段外放行、退化闸门（含对角线配对用例）、点在线段上、缺直线、缺点、类型非法、空输入）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：节点创建、参数页 `Type` 单选切换时 `Tab_Point Input`/
+  `Tab_Length Input` 与 `PointInput` 显隐、执行状态条与结果端口显示均未实机走查；
+- **`ModuRunTime` 同一平台级覆盖缺口**：原厂 `ProcessAlg` 自计时并交 `SetModuleRuntimeInfo`，
+  平台执行引擎在模块返回后另按执行耗时写该端口（同 #85/#87 记录），本工具照既有工具口径自行发布；
+- 失败时原厂仍写 `ModuStatus=0`；本平台口径是抛错中断，故该中间态在本工具不存在（与已交付工具一致）；
+- 退化闸门把"两端点各自 x==y"当退化（对角线端点会被拒），属原件行为，本工具原样保留并在自测锁定；
+- 图像在本链只取宽高（方式 1 用 `ImageWidth`/`ImageHeight` 截断），本工具要求宽高为正；原厂取图失败路径未逐位对照；
+- 模块 XML 含 `TransmitInfo` 节点（随原件整包复制），本工具未产出该节点内容，平台级透传口径未逐项取证，列入未验证。
+
+反编译取证索引（`artifacts/` 已被 gitignore，不入库）：
+`artifacts/decomp/vertical/native/NOTES.md`（各函数地址与 evidence_id、调用约定、闸门复验、实现口径与差异）。
+
+## 位置修正工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
+
+`Location/IMVSFixtureModu` 按「基准点/位置修正」迁移：工具工程
+`tools/SunEyeVision.Tool.Fixture/`（`AssemblyName=IMVSFixtureModuCs`），声明包复制到
+`modules/Location/IMVSFixtureModu/`（9 份文件与原厂逐份 SHA256 一致）。纯状态计算，
+不依赖 HALCON / WPF / 宿主，仅 Core / Contracts。
+
+提交：控件 `122e8adbd`（`Command_FixtureModule` 控件 + 模板），工具 `b7a9ae7e0`。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包完整性 | 5 份 xml + `ToolItemInfo.xml` + 3 张 png 与原厂同目录逐份哈希一致；`ToolItemInfo.xml` 无 `displayType`，按默认矩形节点、`priority=5` | `…Modu.xml` `577a67c5bc661a4c`、`…Algorithm.xml` `604234628908f330`、`…AlgorithmTab.xml` `d02fce808ef14b2b`、`…Cs.xml` `358c3f51111f74bf`、`…Display.xml` `b004c659464b0021`、`ToolItemInfo.xml` `37e25c62a5b551f6`；图标 `b5a6648770206022`/`2efe5b4f2901ca3b`/`2bb367d10a08faa3` |
+| 端口结构 | 入：`Origin`(POINT，`InPointX`/`InPointY` 强制)、`InAngle`(强制)、`MatchScaleX`/`MatchScaleY`(非强制、`IsPrefer=True`)；出：`ModuRunTime`、`ModuStatus`、`Position Correction Info`(FIXTURE：`Fixtured Point`=`FixtureInitPointX/Y`、`FixtureInitAngle`、`FixtureInitScaleX/Y`；`Unfixtured Point`=`FixtureRunPointX/Y`、`FixtureRunAngle`、`FixtureRunScaleX/Y`) | `IMVSFixtureModu.xml` Input/Output 段 |
+| 执行链 | `Process` 0x180009a80：空句柄 → `0xE0000001`；依次 `VM_M_GetFloat` 读 5 项（`0xE000031B`→状态 3、`0xE000031C`→状态 2、0→状态 1，其余→`0xE0000001`）；5 项全 1 才置 `this+0x6c=1`、写运行组 `+0x3c..+0x4c`，`this+0x68==0` 时同时写基准组 `+0x10..+0x20`、`ModuStatus=1` 并存两组结果；否则 `this+0x6c=0`、只写 `ModuStatus=0` | `IMVSFixtureModu.dll`（SHA256 `c52e691e2f7266f8d2b2cf0bf805ad1915368c594deb231bc009288efb70b37a`，75776 B，17 导出） |
+| 可选缩放默认值 | `MatchScaleX/Y` 是 `IsForce=false` 可选端口：未连接（`0xE000031B`）取默认 1.0 且视为就绪；已连接但本次无值（`0xE000031C`）不套默认、仍算未就绪 | 同上 `Process` 0x180009a80；`IMVSFixtureModu.xml` 两个 Filter 的 `IsForce="false"` |
+| 缩放范围 | `>10000.0` 或 `<0.0` → `0xE000032E`；**且只在 5 项都就绪后才判**（未就绪时越界值也只回 `ModuStatus=0`） | 同上 `Process` 0x180009a80 |
+| FixtureInit 命令 | `SetParam` 0x18000a6e0：`this+0x6c!=0` 时，已锁定则用运行组重建基准组、置锁定、返回 0；未锁定则先置锁定再返回 0；`this+0x6c==0` 时置锁定 0 并返回 `0xA0000002`；`AlogrithmVersion`→`0xE0000007`；`BasisInitDataFlag`/`InitFlag`/`FixInitPointX|Y`/`FixInitAngle`/`FixRunPointX|Y`/`FixRunAngle` 仅 `sscanf` 解析不使用；未知名→`0xE000030D` | `SetParam` 0x18000a6e0 |
+| 基准不落盘 | `SaveModuleData` 0x18000ab60 只存参数表 + 动态 IO；`LoadModuleData` 0x18000aa70 → `SetAllParamList` 0x18000ad10 逐项转 `SetParam`（上限 0x100 项）。故基准组/运行组仅在模块内存，重开方案为空 | 0x18000ab60、0x18000aa70、0x18000ad10 |
+| 控件归属 | 原厂 `Command_FixtureModule` 由工具自带 `IMVSFixtureModuControl.dll`（SHA256 `86227df2fc93522cb746fb19c12bc4bcfd1fbf791e58faba8088d0a6e457e4b0`）提供；本方按 `LocalImageList` 先例统一放进参数页程序集，模板按 `DisplayType` 键匹配 | `controls/SunEyeVision.XmlUi/styles/paramusercontroldatatemplate.xaml:1328`、`framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/Command_FixtureModule.cs` |
+| 命令回传通道 | 控件经 `SetParamUnit` → `ModuleParam` setter → `NotifyParamChanged`；模块在 `OnParamChanged` 抛 `SevCoreException(0xA0000002)`，`NameValueItem.SetParamUnitByZmq` 按 `errorCode` 提示（`-1610612734` 走 `Lang_FdPCreateErrtoParam`），口径同全局变量模块命令处理 | `NameValueItem.cs:927-973`、`SevModule.cs:3971-3979`、`ModuleParam.cs:39-52,155-166` |
+| 参数页 | `RadioSelecter Select`(0 按点 / 1 按坐标)、`ButtonSelecter StandPoint/StandPointX/StandPointY/StandAngle/ScaleX/ScaleY`、`Command_FixtureModule FixtureInit`；`Algorithm.xml` 含 `FixInit*`/`FixRun*`/`BasisInitDataFlag`/`InitFlag` 八项默认 0 | `…AlgorithmTab.xml:8-243`、`…Algorithm.xml` |
+| 实现口径 | 就绪判定、可选缩放默认 1.0、范围判定三件事集中在 `FixtureAlgorithm.Run`，顺序照原件；模块只读端口（未连接→Absent、连接无值→NoValue、取到值→Ok）与发布结果；`Status!=1` 时只发布 `ModuRunTime`/`ModuStatus`，不写 Fixture* 端口 | `tools/SunEyeVision.Tool.Fixture/FixtureAlgorithm.cs`、`FixtureModule.cs` |
+| 与原件差异（有意收口） | 原件 `Process` 对"其他错误码"回 `0xE0000001`、`SetParam` 对 `AlogrithmVersion` 回 `0xE0000007`、未知名回 `0xE000030D`：本工具无对应输入通道（平台只给有值/无值），这三条不另造伪分支；范围越界在原件是返回码，本方按平台口径抛 `InvalidOperationException` 并保留 `0xE000032E` 证据串 | `Process` 0x180009a80、`SetParam` 0x18000a6e0 |
+
+验证：工具 `dotnet build tools/SunEyeVision.Tool.Fixture/SunEyeVision.Tool.Fixture.csproj -c Release`
+0 错误 0 警告；宿主 `dotnet build host/SunEyeVision/SunEyeVision.csproj -c Release`
+0 错误（2 条既有 NU1701）；产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Location/IMVSFixtureModu/`
+部署 10 个文件，`IMVSFixtureModuCs.dll` SHA256
+`958BDA6EE091D7497847DE1159AF068931AABE34FAF5E1AE95DB69854194DF5A`，
+与 `artifacts/obj/Release/SunEyeVision.Tool.Fixture/` 构建输出逐字节一致；
+`host/SunEyeVision/ModulePathGenerate.txt:120` 已含该模块；
+`artifacts/calipertest` ALL PASS，新增 `fixture.*` 18 项（首次执行双组同写、锁定后只更新运行组、
+锁定后重建基准、缺输入只 Status=0、连接无值不套默认、可选缩放缺失取 1.0、缩放边界 0 与 10000 合法、
+越界正负两例、未就绪不判范围、未成功建基准回 `0xA0000002`、成功后缺输入再建基准清锁定、
+空状态/空输入/空来源四例）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页 `Select`(按点/按坐标) 切换时 `StandPoint` 与
+  `StandPointX/Y` 的显隐、`FixtureInit` 按钮点击后的两级提示（`Lang_FdPCreateErrtoParam` 通用提示
+  叠加控件自身 `Lang_FdPCreateErr`）、执行状态条与两组结果端口显示均未实机走查；
+- 控件判据依赖 `SevModule.IsReady`，其取值时机（模块何时算"已配置"）未实机核对，
+  若该状态在连接输入后仍为假，按钮会提示"未配置"并中止；
+- `FixtureInit` 参数是正常持久化参数（原件 `SaveModuleData` 存整张参数表），重开方案时
+  参数恢复会按原值重放 `OnParamChanged`；此时模块状态为"上次执行未成功"，`InitBasis` 回
+  `0xA0000002`。该重放路径未实机验证是否会在加载时弹提示；
+- `ModuRunTime` 同一平台级覆盖缺口（同 #85/#87/#88），本工具照既有口径自行发布；
+- `TransmitInfo` 空节点随原件整包复制，本工具未产出内容。
+
+本节各行的函数地址与声明包哈希即本轮取证记录（`artifacts/` 已被 gitignore，不入库）。
+
+## 第 3 档（几何/坐标计算）收尾（已并入顶部总表）
+
+`IMVSRotateCalculateModu`（`05f50a3a5`）、`IMVSParallelCalculateModu`（`85707c926`）、
+`IMVSVerticalLineFindModu`（`02d3c4d3e`）、`IMVSFixtureModu`（`b7a9ae7e0`）已交付；
+`IMVSScaleTransformModu`（`T87`）与 `IMVSImageCorrectCalibModu`（`T88`）卡标定文件格式，
+`IMVSLineFindGroupModu`（`T91`）属组容器。几何计算类的公式口径仍有「待原生核对」项，见各包证据卡。
+
+## 图像缓存工具迁移（2026-12-08，本工作区 `feature/parallel-dev`，总表 `T09`）
+
+`Collection/ImageBufferModule` 按原厂声明包 + 托管参数程序集 + 原生模块反编译迁移：工具工程
+`tools/SunEyeVision.Tool.ImageBuffer/`（`AssemblyName=ImageBufferModuleCs`），声明包复制到
+`modules/Collection/ImageBufferModule/`（9 份文件与原厂逐份 SHA256 一致）。
+无图像算法、无 ROI、无 HALCON：输入图 → 环状缓冲 → 按位置输出 15 路图像。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 端口形态 | 1 入（`InputImage.InImage`）+ 15 出（`OutImage0`…`OutImage14`，每个 4 个 filter：图/宽/高/像素格式）；无 ROI、无位置修正、`Algorithm.xml` 为空 | `ImageBufferModule.xml`（SHA256 `6676D8846F590310…`）逐 `Combination` 解析 |
+| 参数键 | `BufferCount`、`RefreshFlag`（原生字符串）；参数页 `CacheEnable`/`BufferCount` 两个 `ButtonSelecter` 经 `SetFilterSourceOperation` 分别写 `RefreshFlag`/`BufferCount` | `ImageBufferModuleAlgorithmTab.xml` 的 `Setter.OperationParams`；`Process` 0x18000de30 的 `VM_M_GetInt` 参数名 |
+| 取值域与缺省 | `BufferCount` 0..15，缺省 15（`local_438` 初值 `0xF`）；越界（<0 或 >15）返回 `-0x1ffffce4`；`RefreshFlag` 缺省 1，仅 `==1` 时读输入 | `ImageBufferModule.dll`（SHA256 `ab8850d7a747df69…`）`?Process@CImageBufferModule…` @0x18000de30 |
+| 缓冲语义 | `RefreshFlag==1` → `GetInImage`(0x18000e540) → `CopyImage`(0x18000e6a0) 深拷贝后追加到链表尾部、计数 +1 → `while(size>BufferCount)` 从头部弹出（`PopFrontImage` 0x18000e970）；输出从头遍历，位置 i = `OutImage{i}`（0 为最早帧，`SetOutImage` 0x18000e760） | 同 0x18000de30 反编译全文 |
+| 未迁移/未确认 | `SetModuleNodeNum`(0x18000ec10) 走 `VM_M_GetBufferNodeNum` 后把 `max(成员, 节点数)*10` 塞进对象 vtable+0x18，语义未确认（疑似设计器输出节点数据），本方按声明固定 15 出，不实现 | 同 0x18000ec10 反编译 |
+| 实现口径 | 参数缺失取原厂初值（15/1）；`BufferCount` 越界按平台口径抛 `InvalidOperationException` 并保留 `0xE000031C`；缓冲为模块实例状态，方案重开即空；未覆盖的输出端口不发布（原厂同样只发布已存在节点） | `tools/SunEyeVision.Tool.ImageBuffer/ImageBufferAlgorithm.cs`、`ImageBufferModule.cs` |
+
+验证：工具 `dotnet build tools/SunEyeVision.Tool.ImageBuffer/SunEyeVision.Tool.ImageBuffer.csproj -c Release`
+0 错误（1 条 `SYSLIB0037` 为 `SunEyeVision.GlobalScript` 存量告警）；宿主
+`dotnet build host/SunEyeVision/SunEyeVision.csproj -c Release` 0 错误（32 条存量警告）；
+产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/Collection/ImageBufferModule/` 10 个文件，
+9 份声明/图标与源包逐份 SHA256 一致，`ImageBufferModuleCs.dll` SHA256
+`F798063FFCD942230EB72FD9987003DBD41F46F46B8FCB2DD3B01D9D74B05397`
+与 `artifacts/obj/Release/SunEyeVision.Tool.ImageBuffer/` 输出逐字节一致；
+`host/SunEyeVision/ModulePathGenerate.txt:22` 已含该模块（只核对，未改）；
+`artifacts/calipertest` 437 项 ALL PASS，新增 `imagebuffer.*` 15 项（缺省值、十六进制取值、
+三帧顺序、容量 2 裁剪、容量 0 清空、`RefreshFlag!=1` 不入队、深拷贝隔离、越界负值/超上限、
+0 与 15 边界、缺输入、未刷新时不读输入、状态对象为空）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页两个 `ButtonSelecter` 的“前端过滤器树”下拉是否真正把值写进参数表
+  （`SetFilterSourceOperation` 在平台侧只验证过存在与编译，未实机验证绑定写入）、15 路输出在结果工作区与画布上的显示均未走查；
+- 缓冲跨执行保留依赖模块实例生命周期：若平台在两次执行间重建模块实例，缓存会被清空（原厂为成员链表，同样随实例存活）；
+- `RefreshFlag` 来自动态源绑定时，源模块无值时本实现取缺省 1（即每帧刷新），该回退路径未经原厂对照。
+
+## 图像合成工具迁移（2026-12-08，本工作区 `feature/parallel-dev`，总表 `T01`）
+
+`ImageProcessing/IMVSImageCombineProcessModu` 按原厂声明包 + 原生模块反编译 + 原厂参数页控件迁移：
+工具工程 `tools/SunEyeVision.Tool.ImageCombineProcess/`（`AssemblyName=IMVSImageCombineProcessModuCs`），
+声明包复制到 `modules/ImageProcessing/IMVSImageCombineProcessModu/`（9 份文件与原厂逐份 SHA256 一致），
+参数页控件落 `controls/SunEyeVision.XmlUi/Apps.XmlUI.ParamTab/` 与 `framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/`。
+
+原厂证据：原生模块 `IMVSImageCombineProcessModu.dll`（SHA256 `08603e8ee3121227…`，Ghidra 976 函数）、
+参数页控件 `IMVSImageCombineProcessModuControl.dll`（SHA256 `d4deeb822b8103ab…`）、
+参数页声明 `IMVSImageCombineProcessModuAlgorithmTab.xml`（SHA256 `8e6b817aae672929…`，51951 字节）。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 处理链存储 | 整条链按原厂 `IMAGEPROCESS_COMBINATION_INFO` 存在 `IUserBytesData["ImageProcessInfo"]`；选中行号存 `IUserStringData["ProcedureImageIndex"]`（0 基，`-1` 表示不选） | 控件 `ImageProcessPanel.GetData/SetData/DoSelectChanged`（原件 `ImageProcessPanel.xaml.cs:294-346`、`:384-397`） |
+| 字节布局（**本次修正**） | 组合信息 **37780 字节**（0x9394）：`nProcessCount`@0、`stProcessInfo`@**4**、每步 0x49C、每步参数 32×0x24、`bEnabled`@0x488；工具侧原 `HeaderSize=8` 已改为 4 | 原厂控件程序集实测 `Marshal.SizeOf`=0x24/0x49C/0x9394、`Marshal.OffsetOf(stProcessInfo)`=4；原生 `Process`@0x180022550 读 `this+0x15e44`（步数）与 `this+0x15e48`（步骤基址），同样相差 4 |
+| 执行链 | 按顺序遍历步骤，`bEnabled==0` 整步跳过；`nTypeIndex` 1 二值化 / 2 形态学 / 3 滤波 / 4 增强 / 5 阴影校正，其余返回 `0xE00000FF`（日志 `Type is Unknown`）；每步输出回灌下一步；`this+0x15e14 == i` 的步骤输出记为结果图 | 原生 `Process`@0x180022550、`ProcessOutputRst`@0x1800237a0 |
+| 参数索引映射 | Binary 0x070501/02/03/04/05/06/07/0C/0D；Morph 0x070101/02/03/04/05；Filter 0x070401/02/03/04/06/07；Enhance 0x070001/02/03/04/05/11/12；ShadeCorrect 0x07000C/0D/0E/0F/10 | 五个 `ProcessImage*`：`0x180022870`/`0x180023220`/`0x180022f20`/`0x180022be0`/`0x1800234e0` |
+| 输出发布 | `OutputImage.OutImage`、`PImage.ProcImage`（结果图为空时回落输入）、`OutputMask.OutMask`、`ROI`（DetectCenterX/Y、Width/Height、Angle）、`BlindPolygon`/`BlindPolygonString`；`ModuStatus`/`ModuRunTime` 由执行引擎统一上报 | 模块 `ImageCombineProcessModule.cs:84-99`、`PublishDetectRoi`、`PublishBlindAreas` |
+| 参数页控件 | 新增 `ImageCombineProcessData`（框架 `XmlParser.ParamTab`）、`ImageProcessCategory`（同上，按 `TypeIndex` 选类别、展开区间控件子项）、`ImageProcessPanel` + `ImageProcessItem` + `ImageProcessLayout`（`XmlUi.ParamTab`）、`PanelWidthOffsetConverter`（原厂 `WidthConver`，`value-3`）；全局模板字典追加 `ImageCombineProcessData` 键 | 原件 `IMVSImageCombineProcessModuControl/ImageProcessPanel.xaml:1-312`、`ImageProcessItem.cs:13-302`、`datatemplate/paramusercontroldatatemplate.xaml:3-5` |
+| 控件资源口径 | 图标全部改用本程序集 `/SunEyeVision.XmlUi;component/resources/…`；仅 `ic_edit2_disable.png` 跨程序集引用 `/SunEyeVision.Style;component/resources/…`（本程序集无该图） | `SunEyeVision.XmlUi/resources/` 逐名核对；`SunEyeVision.Style/resources/ic_edit2_disable.png` 实存 |
+| 布局守护 | `ImageProcessPanel` 静态构造断言 0x24/0x49C/0x9394/8/0x488，漂移即 `InvalidOperationException` | `ImageProcessPanel.xaml.cs` 静态构造 |
+| 未迁移 | `InputMask`（掩膜下发子算法）、`InputROIAnnulus`（扇环）、位置修正/夹具输入：连接即 `NotSupportedException`；ROI 仅支持矩形/全屏 | 模块 `:106`、`:110`、`:114`、`:188` |
+| 属性通知口径 | `ImageProcessPanel` 与 `ImageProcessItem` 直接实现 `INotifyPropertyChanged`（`UserControl` 不能改基类；数据行按原厂逐属性通知，不走批量通知） | 类注释 + 原件 `ImageProcessItem.cs:13` |
+
+验证：工具 `dotnet build tools/SunEyeVision.Tool.ImageCombineProcess/SunEyeVision.Tool.ImageCombineProcess.csproj -c Release`
+0 错误 0 警告；`SunEyeVision.XmlUi` 0 错误（4 条 `CS0105` 为 `EdgePatMatch*ConfigPanel` 存量），宿主
+`dotnet build host/SunEyeVision/SunEyeVision.csproj -c Release` 0 错误（28 条存量警告）；
+产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/ImageProcessing/IMVSImageCombineProcessModu/` 9 个文件，
+8 份声明/图标与源包逐份 SHA256 一致，`IMVSImageCombineProcessModuCs.dll` SHA256
+`2CDC4BF7B384799A899B827F54765C1D891880D4B087130C8E5370DB71083A99`
+与 `artifacts/obj/Release/SunEyeVision.Tool.ImageCombineProcess/` 输出逐字节一致；
+`host/SunEyeVision/ModulePathGenerate.txt:92` 已含该模块（只核对，未改）；
+`artifacts/calipertest` 全量 `ALL PASS`，新增 `imagecombine.*` 36 项（布局常量、单步落位、空值/截断/超 32 步/超 32 参数、
+序列化往返、单步像素、两步链式与选步、禁用跳过、空链、未知类别、输入为空、十六进制/十进制/去空白/缺省/非法值）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页「处理列表」实际渲染、弹层参数页（`ParamCategoryUI` 内 `Category.ItemsA`）、
+  32 步置灰、选中行写 `ProcedureImageIndex` 的实机链路均未走查；
+- `imagecombine.*` 用例载体 `artifacts/calipertest`（`.gitignore` 第 260 行 `/artifacts/` 屏蔽，与本线既有自测同口径）
+  不入库，复跑需在本地补齐 `calipertest.csproj` 的 7 个 `<Compile Include>` 与 `TestImageCombine()`；
+- 参数页控件用托管 `Marshal` 写整块（与原厂同源），工具侧按固定偏移读；两侧一致性由本次实测的
+  `Marshal.SizeOf/OffsetOf` 与 `imagecombine.blob.*` 断言守住，但**跨 .NET 运行时版本**再变布局时需重跑该组断言；
+- 原厂 ROI 列表与掩膜下发子算法（`param_1+0x20..0x28`、`+0x110/+0x118`）未迁移，扇环/掩膜输入端已显式报错；
+- 控件 `Clone<ImageProcessCategory>()` 依赖 `BaseNode` 深克隆：克隆后缓存重建由 `[CloneExclude]` 保证，未做跨方案文件回归。
+
+## 图像拼接标定工具迁移（2026-12-08，本工作区 `feature/parallel-dev`，总表 `T02`）
+
+`ImageProcessing/IMVSImgStitchCalibModu` 按原厂声明包 + 托管参数程序集 + 原生模块反编译迁移：
+工具工程 `tools/SunEyeVision.Tool.ImageStitchCalib/`（`AssemblyName=IMVSImgStitchCalibModuCs`），
+声明包复制到 `modules/ImageProcessing/IMVSImgStitchCalibModu/`（8 份声明/图标 + `Librarys.Config`，逐份 SHA256 与原厂一致），
+参数页控件落 `framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/` 与 `controls/SunEyeVision.XmlUi/Apps.XmlUI.ParamTab/`。
+
+原厂证据：原生模块 `IMVSImgStitchCalibModu.dll`（SHA256 `7389b09c399a3834f2f0f0969934a1359f61a84024d0029dc86862dbdf295712`，Ghidra 533 函数，
+导出仅 `CreateModule` 0x1800152d0 / `DestroyModule` 0x180015370）、参数页控件 `IMVSImgStitchCalibModuControl.dll`、
+参数页声明 `IMVSImgStitchCalibModuAlgorithmTab.xml`（SHA256 `D17896C3…`，23694 字节）。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 声明包 | 8 份（`xml` `000CDEE9…`、`Algorithm` `CE5E9E62…`、`AlgorithmTab` `D17896C3…`、`Display` `C4294C3A…`、`ImageEnable` `840519C6…`、`NormalLogo` `61FF37CA…`、`StateLogo` `3DBC7D81…`、`ToolItemInfo` `C36ED178…`）逐份 SHA256 与原厂一致；另补 `Librarys.Config`（`IMVSImgStitchCalibModuCs.dll` + `halcondotnetxl.dll`，与 `ImageBinarization` 同口径） | `modules/ImageProcessing/IMVSImgStitchCalibModu/` 实存 |
+| 端口形态 | 入：`FirstImageFlag`（int）+ `InputImage0`（IMAGE 组合，图/宽/高/像素格式）；出：`ModuRunTime`/`ModuStatus`/`CurNum`/`TotalNum`/`StitchImageComb`（图/宽/高/像素格式）/`MinBoudingRect`（ROIBOX 数组，含 `CenterPoint` 数组） | `IMVSImgStitchCalibModu.xml:29-71` |
+| 参数键 | `InputType`(1 单来源/2 多来源)、`StitchType`(1 模型/2 硬拼接)、`ImageNum`、`HardImageNum`(2..20)、`ImageMatrix`(`mXn`)、`StitchDirection`(1 X/2 Y)、`MergeType`(1..4)、`CutRatio`/`CutRatioX`/`CutRatioY`、`AutoClear`、`AutoFill`、`ImageRoiList`；ROI 键按 `roicenterx|y_ImageRoi{n}` 等（跨模块 `RoiManager` 口径） | `IMVSImgStitchCalibModuAlgorithmTab.xml` 全文；`framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/RoiManager.cs:340` |
+| 执行语义 | `StitchType=1`（模型拼接）本方显式 `NotSupportedException`；`=2` 时按 `HardImageNum` 收帧：`InputType=1` 逐次入队、`=2` 一次取 `InputImage0..N-1`；`FirstImageFlag==1` 先清空；`AutoClear` 且已满先清空；`AutoFill` 用同尺寸全 0 空白帧补足；**未凑满目标数只发布状态不拼接**，凑满才拼 | 原生 `Process`@0x18000e6c0（`0x3010`=InputType、`0x3018`=HardImageNum、`0x9c`=ImageNum、`0x98`=StitchType、`0x29b8`=AutoClear、`0x3038`=AutoFill、`0xa0`=CurNum） |
+| 硬拼接算法 | X 方向逐行、Y 方向整块；格式混用返回 `0xe0000503`、尺寸不一致 `0xe0000502`；`0x3014`=StitchDirection | 原生 `ProcessHard`@0x18000cde0 |
+| ROI 落位 | 每帧取 ROI 有效区：中心 `(int)(center - size*0.5f)`，负值裁到 0 并收缩宽高；角度非 0 直接返回 `0xe0000001`（本方报错） | 原生 `GetHardStitchRoi`@0x18000c680；常量 `0x18001ed90={0.5,0.5,1,1}`、`0x18001ed60=0.5f` |
+| 输出发布 | `ModuStatus`/`CurNum`/`TotalNum`/`StitchImageComb` 四项；`StitchImagePixelFormat` 恒 `0x1080001` | 原生 `ProcessOutput`@0x18000d610、`ProcessOutputRst`@0x18000a580 |
+| 清空按钮 | 参数页底部「清空图像」写 `ClearImageBuffer=""` → 模块清空帧队列 | `DoClearImage`（托管 Cs 程序集）；原生 `SetParam`@0x180010fb0 |
+| 参数页控件 | 新增 `ImgStitchInteger`（DisplayType 复用 `Integer` 模板）、`NumberMultiply`（`mXn` 双数字框 + 红框）、`ImageSourceList` + `ImageSourceContainer`（`BridgeItemBase` 字段）、`ImgStitchDynamicIO`、`IMVSImgStitchCalibModuDynamicIO`（只收 IMAGE 端口、上限 100）、`EnumerationGEx`、`UpdateImageSourceListOperation`、`Pannel_ImgStitch`；视图 `ImageSourceListView`（`XmlUi.ParamTab`）；全局模板字典追加 `ImageSourceList`/`NumberMultiply`/`Pannel_ImgStitch` 三键 | 原件 `IMVSImgStitchCalibModuControl/Apps.XmlParser.ParamTab/*.cs`、`IMVSImgStitchCalibModuControl/ImageSourceListView.xaml(.cs)`、`datatemplate/paramusercontroldatatemplate.xaml:3-26` |
+| 动态端口 | 改拼接数目 → `ImageSourceList.UpdateImageList()` 增删 `InputImage1..N`（组合 `IMAGE` 型，`IsAddForceIO=true` 强制可见）；硬拼接同时 `AddList_ImageStitch.UpdateRoiList(n)` 增减 ROI 列表项 | `ImageSourceList.cs:54-102`、`ImgStitchInteger.cs:46-87`、`UpdateImageSourceListOperation.cs:29-99` |
+| 未迁移（显式报错/如实标注） | ① 模型拼接（`StitchType=1`）：依赖标定板 II/I/IIV2/IV2 训练、特征提取模型与 `InputModelData`，执行即 `NotSupportedException`；② 模型拼接面板（原厂 `ImgStitchPannel`+`ImgStitchDialog`+`ImageStitchData`+`StitchImageView`，约 3800 行标定/训练 UI）只注册节点类型，模板给如实未实现提示，不伪造训练界面；③ `MinBoudingRect` 不发布（原厂由 imageStitchInstance 提供，硬拼接路径无证据）；④ `MergeType`/`CutRatio*` 只透传不参与硬拼接（`ProcessHard` 无对应分支，疑在 imageStitchInstance 内部） | 上述反编译地址；D 区待补证 |
+
+验证：工具 `dotnet build tools/SunEyeVision.Tool.ImageStitchCalib/SunEyeVision.Tool.ImageStitchCalib.csproj -c Release`
+0 错误（1 条 `SYSLIB0037` 为 `SunEyeVision.GlobalScript` 存量告警）；`framework/SunEyeVision.XmlParser` 0 错误（1 条存量告警）；
+`SunEyeVision.XmlUi` 0 错误（4 条 `CS0105` 为 `EdgePatMatch*ConfigPanel` 存量）；宿主
+`dotnet build host/SunEyeVision/SunEyeVision.csproj -c Release` 0 错误（32 条存量警告）；
+产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/ImageProcessing/IMVSImgStitchCalibModu/` 10 个文件，
+8 份声明/图标与源包逐份 SHA256 一致，`IMVSImgStitchCalibModuCs.dll` SHA256
+`8d56ebc1cdaa0fb99e3bcc8a61899dff356739e5682451f05f3051882c2d2c26`
+与 `artifacts/obj/Release/SunEyeVision.Tool.ImageStitchCalib/` 输出逐字节一致；
+`host/SunEyeVision/ModulePathGenerate.txt:103` 已含该模块（**只核对，未改**，该行早于本批已存在）；
+8 个新参数页节点类型经 `ilspycmd -l c` 确认已进入 `SunEyeVision.XmlParser.dll`（该程序集在全局 `myLibs/Librarys.Config` 中，类型表可解析）；
+`artifacts/calipertest` 全量 `ALL PASS`，新增 `imagestitch.*` 20 项（X/Y 拼接尺寸与像素、ROI 落位与负偏移裁剪、角度拒绝、
+帧数/方向/格式/尺寸/空图报错、Rgb24 两向、像素格式常量），`imagecombine.*` 36 项无回归。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页渲染、`InputType`/`StitchType` 触发器显隐、动态 `InputImage1..N` 端口在画布上的实际增删与连线、
+  ROI 列表项与 RO 参数绑定、模型拼接面板提示、底部「清空图像」与「执行一次」的实机链路均未走查；
+- 动态端口依赖 `DynamicIOContainer.AddIO`→`CombinRoot` 的 `IMAGE` 组合模板（与其它动态端口工具同源），
+  未在拼接模块上实机验证端口落位与保存重开后的恢复；
+- `imagestitch.*` 用例载体 `artifacts/calipertest`（`.gitignore` 第 260 行 `/artifacts/` 屏蔽）不入库，
+  复跑需本地补齐 `calipertest.csproj` 的 `<Compile Include>` 与 `TestImageStitch()`；
+- `StitchImagePixelFormat` 恒按原厂 `0x1080001` 发布，Rgb24 输入时与原图格式不一致（原厂同样恒该常量，未做语义澄清）；
+- 模型拼接的标定板接口（`MVBSTITCH_CALIBBOARD_CFG`/`SDKImageStitchModelData`）与 `MinBoudingRect`、`MergeType` 语义属 D 区待补证项，
+  补证后需在同一模块内补实现，不得另立平行链路。
+
+## 输出图像工具迁移（2026-12-08，本工作区 `feature/parallel-dev`，总表 `T11`）
+
+`Collection/SaveImage` 已交付**本地保存链 + 参数页订阅控件 + 渲染图叠加 + 文字叠加 + 时间命名档 + 勾选持久化 + 磁盘空间检查**：
+执行体 `SaveImageCs.dll`（`tools/SunEyeVision.Tool.SaveImage/`）、参数页 7 个类型（`framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/`）、声明包。
+**FTP、BigFile、调试信息（InDebugInfo/DebugInfoSave/CodingFormat）未迁移**：FTP 启用即报 `NotSupportedException`，其余为空实现并登记，不静默降级。
+声明包位于 `modules/Collection/SaveImage/`（8 份，逐份 SHA256 与原厂一致），部署目录 `artifacts/Release/SunEyeVision/Module(sp)/x64/Collection/SaveImage/` 9 文件齐备。
+
+原厂证据：托管壳 `SaveImageCs.dll`（SHA256 `9466DB7E…`，导出/类型见下）、参数页 `SaveImageControl.dll`（`8A2B1611…`）、
+原生模块 `SaveImage.dll`（SHA256 `42C78862176666239f97067d4a352caf7833de6a822a1ede65e13581d4b25f2f`，导出仅 `CreateModule` 0x1800325d0 / `DestroyModule` 0x180032660）、
+反编译产物 `artifacts/decomp/saveimage/{cs,control}`（`.gitignore` 屏蔽，不入库）、原生导出 `artifacts/decomp/saveimage/{native,tree,save}`（Ghidra 12.1.4 headless，121/233 函数）。
+
+| 项 | 结论 | 证据 |
+|---|---|---|
+| 声明包 | 8 份逐字节一致：`SaveImage.xml 6093584F`、`SaveImageAlgorithm.xml 4938DEC0`、`SaveImageAlgorithmTab.xml 77B8D10A`、`SaveImageDisplay.xml 29629A14`、`SaveImageImageEnable.png 557FD20A`、`SaveImage_NormalLogo.png 79F91FB2`、`SaveImage_StateLogo.png 9202C28B`、`ToolItemInfo.xml 0728D4CB`；未复制 `SaveImage.dll`/`SaveImageCs.dll`/`SaveImageControl.dll`/`SaveImageCs.xml`/`Normal.otf`/`Regular.otf` | 与 `C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\Collection\SaveImage` 逐份比对 |
+| 端口 | 入：`InputImage`（IMAGE 组合 InImage/InImageWidth/InImageHeight/InImagePixelFormat）、`InImageSaveTriggerName`(int)、`InOriginImageName`(string)、`InRenderImageName`(string)、`InDebugInfo`(DEBUG 组合)、`TextContent`/`TextPositionX`/`TextPositionY`；出：`ModuRunTime`、`ModuStatus`、`OriginImageSavePath`、`OriginImageName`、`RenderImageSavePath`、`RenderImageName`、`BigFile`、`OutputImage`（IMAGE 组合） | `modules/Collection/SaveImage/SaveImage.xml:29-72` |
+| 参数默认值 | 41 项；`RenderImgEnable=True`/`OriginImgEnable=False`、`RenderImgPath=…\Render`（含 `RenderOKPath`/`RenderNGPath`）、`OriginImgPath=…\Origin`（含 `OriginOKPath`/`OriginNGPath`）、`ImageSaveCondition=0`、`ImageSaveType=0`、`ImageType=0`、`ImageCompressionRation=95`、`GenerateDir=False`、`ImageMemoryDay=30`、`DiskFreespace=512`/`DiskUnit=0`、`SynchronousStorage=False`/`StorageInterval=5`、`RenderImgCache=10`/`OriginImgCache=10`、`SaveImageEnable=False`、`OutputEnable=True`、FTP 组 `ServerIP/ServerPort/UserName/Password/FTPPath/FTPEnable/ConnectEnable` | `SaveImageAlgorithm.xml` 全文 |
+| 枚举与命名模式 | `ImageSaveCondition` ALL/OK/NG/NONE=0/1/2/3；`ImageSaveType` OverWrite/NoSave=0/1；`ImageType` BMP/JPEG/PNG=0/1/2；`DiskUnit` MByte/GByte=0/1；`OriginImgSuffix`/`RenderImgSuffix` 为前缀文本（`StringImgName_Selecter`），`…SuffixFormat` 为 Index/Time/None=0/1/2 | `SaveImageAlgorithmTab.xml:197-229`、`:591-620`、`:683-704`、`:718-740`、`:753-790` |
+| 托管壳语义 | `SaveImageTool : VmModule` 无执行体、无 `DllImport`（`IsDynamicModu/IsContainsModel/IsImportProcess=true`）；模型存取走 `GetInputData`/`GetDisplayData`/`GetShieldData` 与 `Set*Data`；`ImportProcess` 解析 `UpdateConfig`（`Map;模块ID:名称,…`）重建动态输入；`Init` 解析 `InfoConfig`（模块 ID 空格分隔）挂 `[Display]` 监听 | `artifacts/decomp/saveimage/cs/SaveImageCs/SaveImageTool.cs`（362 行）、`SaveImageParam.cs`（858 行） |
+| 订阅参数协议 | `InputListInfo`：`Add;名:名,类型;` / `Remove;…`；`SetSaveStatus`：`<目标模块ID>-<对象名>:0/1`；`DisplayInfo`：`Add;<ID>-<对象名>:<类型>;`（附 `okcolor/ngcolor/linewidth/StrokeThickness/IsFill/Mapping/Value/IsMultiMappingFlag` 差异）或 `Remove;<ID>[ -对象名:类型];`；`InfoConfig` 存已订阅模块 ID（空格分隔）；可见性存 `UserData[<对象名>IsDisplay]`，缺省视为可见 | `SaveImageHelper.cs:116-247`、`:341-509`、`:530-579` |
+| 可见元素白名单 | `circle;point;line;rect;text;outlinepoint;micropoint;coordinate;group;polygon;annularsector;path;LineAngle;ellipse`（14 类，与 `RenderImage` 分派一致） | `SaveImageHelper.cs:20`、原生 `RenderImage`@0x18003c2d0 |
+| 原生装配链 | `CreateModule` 0x1800325d0 → 构造 0x180032670（`SaveImageModule::vftable`）→ `Init` 0x180036290：读 `Module(sp)/x64/Collection/SaveImage/SaveImage{Algorithm,AlgorithmTab}.xml`、取默认参数表、`SIL_UTIL_GetUniqueTimestamp`、`SIL_GetSaveBigFile`、`SIL_RegisterResultCallback(…, 0x180042e30, this)`、起 `render-image-process` 线程（`InitProcess` 0x18003c1b0） | 反编译 `180036290_FUN_180036290.c:140-160`、`:199`、`:459`、`:483` |
+| 输入取值 | `GetInputImage` 0x180037860：`VM_M_GetImage("InImage")` + `InImageWidth`/`InImageHeight`/`InImagePixelFormat`；像素格式 `0x1080001` 直用，`0x2180014`/`0x2180021` 走 P3→C3 转换（0x180042ad0）；宽高 <1 报错 | `180037860_FUN_180037860.c:64-203` |
+| 命名与目录 | `Prepare` 0x180039da0：`GenerateDir=True` 时子目录 = `YYYYMM\YYYYMMDD`（`%Y%m` + 分隔符 + `%Y%m%d`，`strftime` 见 0x18003c070:36-50）；origin/render 各自 dir→name→path，`SIL_IO_CreateDirectory` 建目录，路径长度 >0x103 字节返回 `0xe0000209`；`PrepareImageSuffix` 0x18003b0d0：模式 0=序号（前缀 + 分隔 + 按目录键自增计数）、模式 1=`SIL_UTIL_GetUniqueTimestamp(type 0..3)`、其它=空后缀 | `180039da0_…c:236-460`、`18003b0d0_…c:57-197` |
+| 参数回写 | `GetSaveImageParam` 0x1800393d0 读 `InRenderImageName`/`InOriginImageName`/`InImageSaveTriggerName`；`SetProcessOutput` 0x180039740 写 `ModuStatus`、`SetModuleRuntimeInfo`、`OriginImageSavePath`/`OriginImageName`、`RenderImageSavePath`/`RenderImageName`、`BigFile`，`OutputEnable` 时写 `OutImage` 及宽高/像素格式 | `1800393d0_…c:33-146`、`180039740_…c:37-212` |
+| 模块数据聚合 | `SaveModuleData` 0x180034eb0 生成 `InputListInfo`、`DisplayInfo`（`DisplayInfo{i}` 拼接）、`SetSaveStatus`（`SetSaveStatus{i}`）、`DynamicInData`/`DynamicOutData`；条目上限 0x80，超限返回 `0xe0000012` | `180034eb0_…c:191-409` |
+| 运行期参数分派 | `Process` 0x1800358d0 逐项匹配 `InputListInfo`（拼 `InputListInfo{i}`）、`DisplayInfo`、`SetSaveStatus`、`DynamicInData`/`DynamicOutData` 后转 `SetProcessOutput` 链 | `1800358d0_…c:203-436` |
+| 写盘归属（关键） | `SaveImage.dll` **不含编码器**：平台调用只有 `SIL_PostTask`/`SIL_IO_CreateDirectory`/`SIL_IO_GetDiskFreeSize`/`SIL_IO_SetFtpInfo`/`SIL_AllocImageData`/`SIL_SetParam` 等，实际落盘与 JPEG/PNG 编码在平台运行时；本方对应能力已存在 `framework/SunEyeVision.Data/Apps.Data.Common/ImageSaveOpenCvHelper.cs`（`SaveRawImage`/`SaveRoiImage`/`CheckData`/`ImagePathCheck`/`GetImageEncoding`/`DrawShape` 覆盖 14 类图形） | `save/*.c` 平台 API 统计；`ImageSaveOpenCvHelper.cs:55-200`、`:867-908` |
+| 参数页控件 | 复用已有 `OpenFolderDialogEx`/`StringImgName_Selecter`/`PasswordString`/`IPString`/`Boolean_SaveImage`/`ColorConfigEx`/`Float`/`Enumeration`/`ButtonSelecter`/`GroupLinkItem`/`AddList`/`SubData`/`ButtonSelecter_Edit_DisplayObject`；**已迁 7 个**：`AddList_SaveImage`、`ButtonSelecter_DisplayObject`、`ButtonSelecter_SaveImageDisplayObject`、`FrontDisplayItem`、`GetFrontDisplayModuleOperation`、`GetModuleDisplayList_FrontDisplayOperation`、`SetFrontDisplayOperation`（另加共享逻辑 `SaveImageDisplayHelper`，等价原厂 `SaveImageCs.SaveImageHelper`） | `artifacts/decomp/saveimage/control/Apps.XmlParser.ParamTab/*.cs`、`artifacts/decomp/saveimage/cs/SaveImageCs/SaveImageHelper.cs` |
+| 参数页迁入方式 | 原厂参数页控件直接引用工具壳 `SaveImageCs.dll`；本方框架层不得引用工具工程，故把 `SaveImageHelper` 的模块参数与订阅逻辑按职责落到参数页侧 `SaveImageDisplayHelper`（内部类），控件逐项照搬原厂行为；`OperationName` 反射口径为 `SunEyeVision.XmlParser.ParamTab.<名字>` 且构造签名 `(string)`，7 个类型均落在该命名空间 | `OperationManager.cs:13-20`、`Setter.cs:92-95`；`ilspycmd -l c` 已核 7 类型进入 `SunEyeVision.XmlParser.dll` |
+| 条件存图（G1 已解） | `ImageSaveTrigger=False` → 不按条件过滤，目录取基础路径、名称不加段；`=True` 时按 `ImageSaveCondition`：ALL(0) 保存、OK(1) 仅 `InImageSaveTriggerName≠0` 保存、NG(2) 仅 `=0` 保存、NONE(3) 不保存。保存时目录切 OK/NG 子路径（`OriginImgPath=R/NG` 取 `0x1803bc960`、`=OK` 取 `0x1803bc940`；`RenderImgPath` 取 `0x1803bc8c0`/`0x1803bc8a0`），名称插入段 `_OK`/`_NG`（3 字节常量 `0x18035866c`/`0x180358670`）；名称 = `InOriginImageName`/`InRenderImageName` + 段 + 后缀 + 扩展名，扩展名由 `ImageType` 定（0→`.bmp`=`0x18035867c`、1→`.jpg`=`0x180358674`、2→`.png`=`0x180358684`）；最终开关 = 条件通过 ∧ `SaveImageEnable` ∧ (`OriginImgEnable`/`RenderImgEnable`) | `180039da0_FUN_180039da0.c:113-209`、`1800393d0_FUN_1800393d0.c:93-97`（`0x430`=InImageSaveTriggerName） |
+| 执行体（本批交付） | `tools/SunEyeVision.Tool.SaveImage/`：`SaveImageModule.cs`（`SevModule` 派生，构造单参，`base(param, "SaveImage")`）+ `SaveImageNaming.cs`（纯静态命名/文字/磁盘规则，供自测）+ `SaveImageRenderOverlay.cs`（`[Display]` 取图形）+ `SaveImageTextOverlay.cs`（本文输入端口文字 → `IMultiText` 自绘）；写盘调 `ImageSaveOpenCvHelper.SaveRawImageSyn`/`SaveRoiImageSyn`，未自造编码器与绘制；`AssemblyName=SaveImageCs`，`PackageDir=…\Module(sp)\x64\Collection\SaveImage\` | 本批实现 |
+| 时间命名档（G2 已解） | 共享库 `SaveImageTool.dll` 构造函数 0x180049610:44-55 硬编码四种 fmt 模板，`SIL_UTIL_GetUniqueTimestamp` 0x180049d30:92-99 取 `tm_year+1900`/`tm_mon+1`/`_ftime64` 毫秒：0=`yyyyMMddHHmmssfff`、1=`yyyy_MM_dd_HH_mm_ss_fff`、2=`yyyy_MM_dd HH_mm_ss_fff`、3=`yyyy-MM-dd HH.mm.ss.fff`；格式值越界按 0（原厂 `if (3 < uVar3) uVar3 = 0;`，负数同样归 0，`SaveImageNaming.BuildTimeStamp`），后缀 = `"_"+时间戳` | `artifacts/decomp/saveimage/siltool/180049610_FUN_180049610.c:44-55`、`180049d30_FUN_180049d30.c:92-99`、`save/18003b0d0_FUN_18003b0d0.c:84-86` |
+| 对象勾选持久化（本方扩展） | 原厂用平台 `ModuleDisplayStatus`/`ModuleId` 单条命令 + `UpdateConfig` 回写；本方平台无该通道，且两键未在声明包出现，改为把勾选累积进已声明的 `SetSaveStatus`：`"<目标ID>-<对象名>:0/1;"`。**通道已核**：参数页经 `IUserBytesData` 写引擎 `BinaryParameters`，执行侧必须用 `TryGetBinaryParam` 读取（字符串参数表不同源，原先用 `TryGetParam` 读不到）；写入按 key 排序避免方案 diff 噪声。订阅清单 `InfoConfig` 原厂由工具壳 `ImportProcess` 维护，本方在参数页订阅/取消时直接写字符串参数，执行侧与参数页同源读取 | `SaveImageDisplayHelper.cs`（`ReadSaveStatus`/`WriteSaveStatus`/`AppendInfoConfig`/`RemoveInfoConfig`）、`SaveImageModule.ReadOptionalBinaryParam`、`AddList_SaveImage.GetParamUnit`（改回 `IUserStringData`，原厂 :84-85） |
+| 保存前磁盘检查（G4 部分已解） | `ImageSaveType=NoSave(1)` 时读 `DiskFreespace`（1..0x400）与 `DiskUnit`（0=MByte 移 20、1=GByte 移 30），与目标卷剩余空间比较，不足抛 `IOException` 带原厂错误码 `0xE000020C`；`OverWrite(0)` 不检查（原厂同样只按 `ImageSaveType` 分支）。剩余空间改用 `GetDiskFreeSpaceEx`，同时覆盖本地盘与 UNC 共享（`DriveInfo` 对 UNC 抛异常） | `save/18003d440_FUN_18003d440.c:33-66`；键映射 `0xbcae0=ImageSaveType`、`0xbcbe0=DiskUnit`、`0xbcbc0=DiskFreespace`（`FUN_1800054f0`） |
+| 文字叠加（G7 已解） | 采集 `GetProcessText` 0x180038df0：输入端口 `TextContent` 按索引取（数组）、`TextPositionX/Y` 钳制（<`1.192093e-07f`→0；>图宽/高→边界-20）；渲染 `GetProcessGraphic` 0x180037d80：`GraphRateType` 0=1/1=图宽500/2=FontSizeRate（下限 1），字号=`(int)(CharacterSize×纵向缩放 + 0.0f)`（实测常量为 0，截断取整），颜色 `TextColor`（默认 `#66ff00`，前台按 `#RRGGBB` 校验），拼 `text;x,y,flag,content,size,color`；位置数组短于文本数时 flag=1 全部用位置[0]。本方产出 `IMultiText` 交 `ImageSaveOpenCvHelper.DrawShape`，常量已从 dll 实测（`0x359a30=1.192093e-07`、`0x359aa0=20`、`0x359ac8=500`、`0x359a50=0`） | `save/180038df0_FUN_180038df0.c:85-230`、`save/180037d80_FUN_180037d80.c:85-262`、`save/180037540_FUN_180037540.c:70-96`；键映射 `180001fa0/180002000/1800020c0/1800020f0` |
+| 复核修正（2026-12-08，独立只读复核发现） | ①`OutputEnable` 为假时不发布 `OutImage*`（原厂 0x180039740:196-210）；②前置读取（FTP 拦截/取图/参数校验）失败同样写 `ModuStatus=0`（原厂 Process 失败置 0，0x1800336b0:341）；③完整路径超 `0x103` 抛 `IOException` 带 `0xE0000209`（原厂 0x180039da0:436-454、680-699）；④盘符根目录 `C:\` 追加日期不再拼成双反斜杠；⑤`TextColor` 非法在前台报错，避免后台绘制线程吞异常 | `SaveImageModule.ExecuteModule/ExecuteCore/SaveToDirectory/GetAvailableFreeSpace`、`SaveImageNaming.BuildDirectory/MaxPathLength/PathTooLongErrorCode`、`SaveImageTextOverlay` |
+| 渲染叠加取数通道 | 新增 `SunEyeVision.AppInterface.IDisplayObjectList`（`IList<object> GetDisplayList()`），由 `ParamRoot` 实现（已带 `[SevExternPath("[Display]")]`）；工具侧 `SevSolution.Instance[<模块全名>.[Display]"]` → `IDisplayObjectList` → 每项 `IDisplayObject.TypeA`/`IsDisplayA` + `IGetResultValue.GetValue(uint.MaxValue)` → `List<object>`；三个接口均在 `AppInterface`，工具 Runtime 不引用 `XmlParser` | `framework/SunEyeVision.AppInterface/Apps.Interface/IDisplayObjectList.cs`、`ParamRoot.cs:21`、`ObjectBase.cs:533`、`SevModule.cs:1619-1656` |
+| 模板复用 | `SaveImageControl` 自带 `datatemplate/paramusercontroldatatemplate.xaml` 为**空字典**；`AddList_SaveImage.DisplayType="AddList"`、`ButtonSelecter_DisplayObject.DisplayType="ButtonSelecter_sub"`，两键本方模板字典已存在 → **无需新增模板键** | 反编译 xaml 全文；`controls/SunEyeVision.XmlUi/styles/paramusercontroldatatemplate.xaml:255`、`:2993` |
+
+未实现（缺证据或本方无运行时，按纪律不猜、不静默降级）：
+
+- **按天清理与缓存释放（原点无执行链）**：`ImageMemoryDay`/`OriginImgCache`/`RenderImgCache` 在 `SaveImage.dll` 内仅被参数注册函数引用（`180001d30`/`180002060`/`180001af0` 等），`Process`/`Prepare`/`SetProcessOutput` 链未读取；本方不做定时清理，按原厂"仅声明参数"如实登记；
+- **G3 BigFile 通道键**：`SetProcessOutput` 读参数表键 `0x1803bcfa0`/`0x1803bcfc0` 后 `VM_M_SetString(param_2,"BigFile",…)`，两键由 `Init` 经虚表 `+0x18` 从 `SIL_GetSaveBigFile(local_310,local_168,0x104)` 写入；`FUN_1800054f0` 无字符串映射（运行时动态注册）。本方无 `SIL_SetSaveBigFile`/`SIL_GetSaveBigFile` 对应实现，`BigFile` 输出端为空实现；
+- **G5 FTP 上传链**：`SIL_IO_SetFtpInfo((int)param_1[9], plVar19, param_1 + 0xae)` 位于 `save/18003dc60:1040`（`SIL_SetParam` 分支内，前置 11 个 `FUN_18001b050` 参数名命中）；`FTPEnable/ConnectEnable/ServerIP/ServerPort/UserName/Password` 在 `SaveImage.dll` 执行链内无字符串读取点，凭据只在共享库内消费，上传与失败语义无从取证。本方无该运行时，**`FTPEnable`/`ConnectEnable` 为真时执行即抛 `NotSupportedException`**；
+- **G6 调试信息**：`InDebugInfo`（`InDebugInfoState/Size/Addr`）、`DebugInfoSave`、`CodingFormat` 在 `SaveImage.dll` 执行链内无读取点（`DebugInfoSave` 仅见 `native/180001eb0`、`CodingFormat` 仅见 `native/1800021b0` 的参数注册），按未迁移处理，不产出调试信息叠加；
+- **G7 订阅列表项模板**：原厂与本方 xaml 均无 `FrontDisplayItem` 的 `DataTemplate`，勾选行渲染来源未取证；
+- **参数页 7 个订阅类**：已迁（见上表），参数页第三分组可正常展开并与订阅参数联动；
+- **渲染图叠加（已实现）**：原厂把绘制交给平台（`RenderImage`@0x18003c2d0 按 12 类分派后送 SIL，日志串 `render from cv to sil`、`output from sil to shared`，`SaveImage.dll` 内无绘制代码），本方无 SIL 渲染通道，改为**从订阅模块的 `[Display]` 参数根取当次图形自绘**：
+  - 订阅清单 `InfoConfig`：原厂由工具壳 `ImportProcess` 维护，本方在参数页 `SaveImageDisplayHelper.Add/Remove` 直接写字符串参数（与执行侧 `TryGetParam` 同表）；
+  - 取数三层全为接口，工具 Runtime 不引用参数页框架：`IDisplayObjectList`（新增，`ParamRoot` 实现，枚举 `<模块>Display.xml` 产出的对象）、`IDisplayObject`（`TypeA`/`IsDisplayA`）、`IGetResultValue.GetValue(uint.MaxValue)`（取最新一次执行结果，图形集合为 `List<object>`，元素即 `SunEyeVision.Data.ShapeDefine` 的 `IShape`）；
+  - 目标判定 `SaveImageNaming.IsOverlayTarget`：14 类白名单 ∧ 当前可见，等价原厂 `SaveImageHelper.CheckObject`；
+  - 落盘：有图形走 `ImageSaveOpenCvHelper.SaveRoiImageSyn`（内部 `DrawShape` 覆盖 14 类），无图形走 `SaveRawImageSyn`（与无订阅时的行为一致）；
+- **图形线宽缩放未迁（缺消费语义证据）**：原厂 `GetProcessGraphic` 0x180037d80:117-122 把 `GraphRateType` 换算结果写进 `param_1+0x714/+0x718`，但这两个字段由共享库 SIL 渲染器消费，本 DLL 内无消费点；本方 `ImageSaveOpenCvHelper.DrawShape` 直接使用图形自身 `StrokeThickness`，不做全局缩放，**本批不改框架绘制层，如实登记**；
+- **落盘为异步队列（与原厂 SIL_PostTask 同型）**：`SaveRawImageSyn`/`SaveRoiImageSyn` 实际是 `TaskFactory.StartNew`（`ImageSaveOpenCvHelper.cs:60-63、100-103`），编码/写盘失败只触发 `ErrorEvent`/后台异常；`ModuStatus=1` 语义是"已入队"，不等于文件已落盘。原厂同样把写盘投给平台任务，此处如实登记，真机验证以文件实际生成为准；
+- **有意偏差（报错优先）**：`ImageType` 越界值与 `DiskFreespace/DiskUnit` 越界值本方可直接报错，原厂分别回落 `.jpg`/放行（`180039da0:197-210`、`18003d440:71-79`）；声明枚举与 UI 范围外的取值正常不会被触发，验收时按有意偏差记录；
+- **单条命令 vs 集合体**：`SetSaveStatus` 集合体按 key 排序写入（`SaveImageDisplayHelper.WriteSaveStatus`），读取按"ID-对象名"精确匹配，顺序无关；重启宿主后的恢复随方案参数保存，待合并后统一真机验证；对象名含 `;` 时会截断条目（原厂同为 `;` 分隔，风险等同，未额外转义）；
+
+下一步（按依赖顺序）：合并其他分支后统一真机验证（时间档落盘命名、渲染图叠加 + 文字实际渲染、参数页勾选重启恢复、磁盘不足提示）→ 若后续接入 SIL 等价运行时再补 FTP/BigFile；`ModulePathGenerate.txt` 只核对不改。
+
+本批验证：
+
+- 声明包 8 份 SHA256 与原厂逐份一致（本批未改声明包）；
+- `tools/SunEyeVision.Tool.SaveImage` 构建 0 错误 0 警告；
+- `framework/SunEyeVision.XmlParser` 构建 0 错误 0 警告；
+- 宿主 `dotnet build host/SunEyeVision/SunEyeVision.csproj -c Release` 成功（存量警告，0 错误）；
+- 部署目录 9 文件（8 声明 + `SaveImageCs.dll`），`SaveImageCs.dll` SHA256 `3FB8A377…` 与 `artifacts/obj/Release/SunEyeVision.Tool.SaveImage/SaveImageCs.dll` 逐字节一致；
+- `artifacts/calipertest` 新增 `TestSaveImage()` 64 项（条件/段/路径/扩展名/后缀含时间 4 格式与越界回落/文件名/目录含盘符根/叠加白名单/勾选集合体/磁盘/文字钳制与字号/坐标按轴独立取），`saveimage.*` 全 PASS，全量 `ALL PASS`（既有用例无回归）；
+- 本批经独立只读复核（`audit-saveimage`）对照五条证据链，修正 5 处偏差（时间格式回落、OutputEnable、ModuStatus、路径长度、盘符根/颜色校验），并核实 `SetSaveStatus` 二进制通道与 `InfoConfig` 写入点；
+- 复核复检（同日第二轮）：①字号取整维持 `Truncate`——复核提出“应为 `+0.5` 四舍五入”，实测 `0x180359a50` 处 4 字节为 `00 00 00 00`（0.0f），原判成立，不改；②文字 X/Y 改为两轴各自判断（原厂 `0x180038df0:241-256` 独立补齐），新增 `SelectTextPosition` 与 4 项用例；③可选数组端口元素无值由“抛异常”改为“记日志后 break”（原厂 `0x180038df0:85-99`、`:170-190`），不再让整模块失败；④磁盘检查顺序维持“先建目录再查剩余空间”——原厂 `SIL_IO_CreateDirectory` 在 Prepare `0x180039da0:310`，磁盘检查在 RenderImage `0x18003c2d0:748` 调用 `0x18003d440`，复核建议的“先查后建”与原序相反，且 `GetDiskFreeSpaceEx` 需要目录已存在；
+- 未启动产品，未做真机落盘、文字渲染像素与界面验收（合并统一测试时验证）。
+
+## 光源工具迁移（2026-12-08，本工作区 `feature/parallel-dev`，总表 `T10`）
+
+`Collection/LightModule` 已交付**执行体 + 参数页控件 + 声明包**：`LightModuleCs.dll`（`tools/SunEyeVision.Tool.LightModule/`）、
+`EnumerationLightForLight`（`framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/`）、声明包 `modules/Collection/LightModule/`（8 份逐份一致）、
+宿主新增 `GlobalCommSet` 功能键（`host/SunEyeVision/AppMainWindow/TitleMenueItemData.cs`）。
+
+**推翻上一轮结论**：此前把「光源控制器命令码/波特率/帧格式无证据」当作不可落地的阻断项。实测该原生模块**不接设备通信**——
+`LightModule.dll`（x86_64，82944 字节，SHA256 `9ad00658…043c3`）导入表只有 `ModuleFrame.dll`
+（`VM_M_GetInt/GetFloat/GetString/SetInt/SetFloat/SetString/SetBinayData/ReportData/GetCurrentConfigByFile/GetDefaultConfigByFile/GetCreateModuleCause/GetModuleId`）、
+`HSlog.dll`、`KERNEL32.dll`、`MSVCP120/120N`、`MSVCR120`，无串口/Socket/设备驱动。执行体只做「读参数 → 拼载荷 → 写输出」。
+
+| 项 | 结论 | 证据 |
+|---|---|---|
+| 模块入口 | 工厂 `CreateModule` @0x18000cc30 → `Init` @0x180009cf0；执行 `Process` @0x18000a790；参数 `GetParam` @0x180009110 / `SetParam` @0x18000b510；清单 `GetAllParamList` @0x180008f20（读同目录 `LightModuleAlgorithm.xml`） | REA（Ghidra 12.1.4 headless）反编译 |
+| 通道结构 | 8 个通道块，步长 `0x2c`：通道号(4)/启用(1)/亮度(4)/光源状态(4)/沿类型(4)/持续时间(4)/保留 20B；`Init` 只写通道号，其余清零 | `Init` @0x180009cf0 写入偏移 0x1c/0x48/…/0x150 |
+| 下发载荷 | `memcpy_s(&buf,0x2ec,this+0x38,0x2ec)` → `VM_M_SetBinayData(this+0x30,"LightDeviceParamSetTrigger",&buf,0x2ec)`；头 0x1c（序号/类型/GUID16/TriggerTime）+ 8×0x2c，其余清零 | `Process` @0x18000a790；键串 @0x180010680；0x2ec 长度 |
+| 点亮门控 | 设备未选（`struct[0]<0`）跳过下发；`InputString` 只认 `"OK"`/`"NG"`，需分别配 `OutputType=1/2` 才下发；跳过时 `ModuStatus=0`，Enable/Brightness 照写 | `Process`；`LightParam.OutputTypeEnum`（OK=1/NG=2） |
+| 亮度上限 | 视觉控制器（类型 103/104/105/107/109/110/114）0..100；其余 0..255；旧类型 7、8 跳过上限；越界返回 `0xe000030e` | `FUN_180008600`；`SetParam`/`Process` 校验分支 |
+| 输入覆盖 | `InputChannel1..8Brightness` 取到值即覆盖参数亮度 | `GetInputInfor` @0x180008fa0 |
+| 布尔口径 | 只把字面 `"False"` 当假（6 字节比较），`"0"`/`"false"`/空串都是真 | `SetParam` @0x18000b510 的 8 处比较 |
+| 输出顺序 | `ModuStatus` 先写（1=已下发/0=未下发），再 8 路 `Enable`，再 8 路 `Brightness`（逐路校验，越界中断） | `Process` @0x18000a790 的 SetInt 序列 |
+| State/Edge/Duration 输出 | 仅当设备类型 ∈ [2,6] 才写 24 项；参数页存的是映射后的 101..114/201，正常路径下该条件不成立（照原件保留） | `Process` 的 `struct+4-2U < 5` 分支 |
+| 声明差异（照原件保留） | 参数页声明 1..8 路 Enable/Brightness 与 State/Edge/Duration，但 `LightModuleAlgorithm.xml` 只声明 1..4 的 State/Edge/Duration；`LightModule.xml` 只声明 6 路输出。7/8 路值仍进载荷，端口无则不写 | 两份声明包逐项对照 |
+| 参数页控件 | 原件 `LightModuleControl.dll` 只有一个类型 `Apps.XmlParser.ParamTab.EnumerationLightForLight`（`DisplayType` 复用 `EnumerationLight`，`OpenGlobalLight` 先 `GlobalLightSet`、失败退 `CommSet`） | `legacy/docs/07-工具逆向/decompiled/ModuleControls/LightModuleControl/Apps.XmlParser.ParamTab/EnumerationLightForLight.cs:5-17` |
+| 跨层入口 | 原件参数页直连 WPF 层 `ToolControl.CommSet()`；本方框架层不引用 WPF，改由宿主注册 `FunctionManager` 键 `"GlobalCommSet"`，与既有 `GlobalLightSet`/`GlobalCameraSet` 同形态 | 宿主 `TitleMenueItemData` 构造；`ToolControl.xaml.cs:293` 的 `GlobalCommSet` 分派 |
+
+未保留/未实现（如实登记）：
+- **光源控制侧消费方未迁**：`LightDeviceParamSetTrigger` 由原厂光源控制模块消费下发到硬件；本产品该消费方（Global 光源控制/驱动）不在本批范围，载荷只写到模块二进制参数，**不会实际点亮光源**。真机验收以「载荷内容正确 + 端口值正确」为准，不以硬件点亮为准。
+- **`ModuRunTime` 不发布**：原生 DLL 内无该字符串，由执行引擎统一上报。
+- **保留区 0x168..0x2eb 未确认**：原件未见写入，本方同样清零，未按猜测填值。
+- **设备类型映射 `FUN_18000c6d0`（旧类型→101..114/201）未迁**：本方按参数页写入的 `LightDevice` 字符串取值，不再二次映射。
+
+验证：`tools/SunEyeVision.Tool.LightModule` 构建 0 错误（1 条 `GlobalScript` 存量警告）；XmlParser 0 错误 0 警告；宿主 Release 0 错误（32 条存量警告）；
+部署目录 9 文件（8 声明 + `LightModuleCs.dll` 10752 字节）；`artifacts/calipertest` 新增 `TestLightModule()` 39 项（载荷布局/头字段/GUID 截断与补齐/1、8 通道块偏移/布尔口径/设备解析/亮度上限/越界异常/点亮门控），`light.*` 全 PASS，全量 `ALL PASS`。
+未启动产品，未做设备下拉与设置窗的人工验收（合并统一测试时验证）。
+
+## 工具线 A 派工（2026-12-08）
+
+用户要求把一部分工具卡分给工具线 A。已出派工单
+[`handoff/2026/12/handoff-工具线A-第4档测量定位五包-20261208-100020.md`](handoff/2026/12/handoff-工具线A-第4档测量定位五包-20261208-100020.md)，
+基线 `feature/parallel-dev @ a65e1a518`。
+
+派工范围：`T12`–`T16` 五包（旧 `#92`–`#96`；Measurement / Location / Calculation，属 A 线职责）。
+派工前已核对四项门槛，**均无共享层依赖**：
+
+| 门槛 | 结论 |
+|---|---|
+| 专属控件 dll | 五包原件目录均无 `*Control.dll`、无 `Librarys.Config` |
+| 参数页控件类型 | `ROISelecter`/`RadioSelecter3`/`AddButton_LinePair`/`LinePair`/`MultiTrigger`/`Condition`/`ImageViewConfig` 均已在 `framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/`；`ROISelection`/`BrigdgeSetter`/`ObjectLine` 是成员字段不是缺失类 |
+| 控件模板键 | `paramusercontroldatatemplate.xaml` 已含 `ROISelecter`/`RadioSelecter3`/`AddButton_LinePair` |
+| 路径注册表 | `ModulePathGenerate.txt` 第 4/113/118/164/166 行已含对应模块 |
+
+建议顺序：`T12 IMVSLineAlignModu`（无图像纯几何，3 参数）→ `T13 IMVSCaliperEdgeModu` →
+`T15 IMVSEdgeWidthFindModu` → `T14 IMVSIntensityMeasureModu` → `T16 IMVSEllipseFindModu`（椭圆拟合最重）。
+
+不派工：`T86`（模型链阻塞）、`T87`/`T88`（标定格式）、`T91`（组容器）、`T01`/`T02`（图像处理，本工作区已于 2026-12-08 交付
+`IMVSImageCombineProcessModu`/`IMVSImgStitchCalibModu`，A 线不再承接）。
+
+本条只派工，未改任何代码；A 线回报后由本线统一合并与集成回归。
+
+### 第 2 批：逻辑工具整类（2026-12-08，用户决定"逻辑工具都分出去"）
+
+用户决定：逻辑工具整类交给工具线 A，并**放开 A 线共享层**（参数页控件、控件模板、模块路径注册表由 A 线自行迁移）。
+派工单：[`handoff/2026/12/handoff-工具线A-逻辑工具整类-20261208-100500.md`](handoff/2026/12/handoff-工具线A-逻辑工具整类-20261208-100500.md)，基线 `8172a35d1`。
+
+派工范围：原厂 `Logic/` 分类 **19 包** = `T17`–`T35`（旧 `#71`–`#80` + `#152`–`#160`；本单为该段卡号权威定义，
+按包名排序）。`IMVSGroup` 不派（Group 新增迁移暂停，已交付声明包）。
+
+派工前实测（名级核对，非最终清单）：
+
+| 事项 | 结论 |
+|---|---|
+| 专属控件 dll | 19 包中 18 包带 `*Control.dll`（`DataFilterModule` 两个），仅 `TriggerModule` 无 |
+| 参数页控件缺口 | 约 37 个控件/节点类型在本方缺类（`Format`、`CurStatus`、`DataSortConfig/Param`、`DataClassificationConfig/Param`、`DataFilterConfig/Param`、`ButtonSelecter_IOVar(_Record)`、`ButtonSelecter_StringComp`、`ButtonSelecter_LogicItem`、`EnumerationLogicType`、`TimeConfig`、`Selecter_TimeStatistic`、`AddButton_Logic/If/PointSet/SaveText`、`RangeConditionF`、`ButtonSelecter_RangeConF/IfBranch/PyShell/Shell`、`ListParam(Str)`、`Textinshell`、`SaveTextItem`、`XCoord/YCoordButtonSelecter`、`GroupDisplayParamForGraphicsSet`、`Enumeration_IfModule`、`LogicOperationItem`、`EnumEntry_LogicType`、`InnerButtonSelecter`、`RelatedItems`、`DisplayTitle` 等） |
+| 路径注册表 | 17 包已注册；**缺 `DataSortModule` 与 `DataRecordModule` 两行**（表内 `SortModule`/`DataStatisticsModule` 在 4.4 安装目录无对应包），按派工单只追加这两行 |
+| 需平台能力 | `T20 TriggerModule` 是跨流程触发（`TriggerProcedureID`），`T33`/`T35` 是脚本执行；三者先取证，缺能力只出缺口记录，不改执行层 |
+
+碰撞规则（本批新增）：A 线新增控件类各写各文件；`paramusercontroldatatemplate.xaml` 只追加新键、不改既有块；
+`ModulePathGenerate.txt` 只追加两行；`framework/SunEyeVision.Core/**`、`host` csproj、`slnx`、
+`Directory.Build.*`、语言资源、本线已交付工具与 `modules/**` 既有包仍为禁区。
+
+可选扩展：`T36 CalculatorModule` 的 `ButtonSelecter_CalculatorPro` 与本次控件族同源，A 线控件批次顺手可一并接；
+`T38`/`T37`（`IMVSSinglePointAlignModu`/`CoordinateTransform`）仍待证据，留在 C 区。
+
+本条只派工，未改任何代码；本线**不再接逻辑工具卡**。

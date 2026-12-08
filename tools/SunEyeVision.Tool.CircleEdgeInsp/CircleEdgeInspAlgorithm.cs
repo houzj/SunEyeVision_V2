@@ -213,7 +213,7 @@ internal static class CircleEdgeInspAlgorithm
 	private const int DefectTypeCrack = 8;
 
 	public static CircleEdgeInspResultData Run(ImageData image, AnnulusBox? standardAnnulus, AnnulusBox? roiAnnulus,
-		CircleEdgeInspOptions options)
+		CircleEdgeInspOptions options, Func<double, double, bool> isBlindArea = null)
 	{
 		if (image?.ImageBuffer == null)
 		{
@@ -286,6 +286,11 @@ internal static class CircleEdgeInspAlgorithm
 
 		List<DefectRun> runs = BuildRuns(category, calipers, edges, circle, caliperHeight, caliperWidth, annulus, options);
 		List<DefectRun> flaws = FilterRuns(runs, options);
+		if (isBlindArea != null)
+		{
+			// 屏蔽区“不进行检测”：缺陷中心落在屏蔽多边形内的缺陷不输出。
+			flaws.RemoveAll(flaw => isBlindArea(flaw.CenterX, flaw.CenterY));
+		}
 
 		AnnulusBox detectAnnulus = annulus;
 		AnnulusBox standardAnnulusOutput = new AnnulusBox(circle.CenterX, circle.CenterY,

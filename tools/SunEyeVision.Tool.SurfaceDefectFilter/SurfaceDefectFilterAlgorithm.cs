@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace SunEyeVision.Tool.SurfaceDefectFilter;
 
@@ -45,6 +46,60 @@ internal sealed class SurfaceDefectOptions
 internal static class SurfaceDefectFilterAlgorithm
 {
 	private const double DegToRad = Math.PI / 180.0;
+
+	/// <summary>
+	/// 屏蔽区多边形内的滤波响应清零（只扫多边形外接框，奇偶射线法判定）。
+	/// 原厂帮助对屏蔽区的定义是「图像中需屏蔽的 ROI 区域（不进行检测）」，
+	/// 本工具输出的是滤波响应图，清零即下游 Blob 分析不会在其中检出缺陷。
+	/// </summary>
+	public static void ZeroBlindAreas(byte[] buffer, int width, int height,
+		IReadOnlyList<(float[] Xs, float[] Ys)> areas)
+	{
+		foreach ((float[] xs, float[] ys) in areas)
+		{
+			double minX = xs[0];
+			double maxX = xs[0];
+			double minY = ys[0];
+			double maxY = ys[0];
+			for (int i = 1; i < xs.Length; i++)
+			{
+				minX = Math.Min(minX, xs[i]);
+				maxX = Math.Max(maxX, xs[i]);
+				minY = Math.Min(minY, ys[i]);
+				maxY = Math.Max(maxY, ys[i]);
+			}
+			int x0 = Math.Max(0, (int)Math.Floor(minX));
+			int x1 = Math.Min(width - 1, (int)Math.Ceiling(maxX));
+			int y0 = Math.Max(0, (int)Math.Floor(minY));
+			int y1 = Math.Min(height - 1, (int)Math.Ceiling(maxY));
+			for (int y = y0; y <= y1; y++)
+			{
+				int row = y * width;
+				for (int x = x0; x <= x1; x++)
+				{
+					if (IsInPolygon(x, y, xs, ys))
+					{
+						buffer[row + x] = 0;
+					}
+				}
+			}
+		}
+	}
+
+	/// <summary>奇偶射线法（与 HALCON select_region_point 的闭合多边形口径一致）。</summary>
+	private static bool IsInPolygon(double x, double y, float[] xs, float[] ys)
+	{
+		bool inside = false;
+		for (int i = 0, j = xs.Length - 1; i < xs.Length; j = i++)
+		{
+			if ((ys[i] > y) != (ys[j] > y) &&
+				x < (xs[j] - xs[i]) * (y - ys[i]) / (ys[j] - ys[i]) + xs[i])
+			{
+				inside = !inside;
+			}
+		}
+		return inside;
+	}
 
 	public static byte[] Run(byte[] image, int width, int height, SurfaceDefectOptions options, out double maxResponse)
 	{

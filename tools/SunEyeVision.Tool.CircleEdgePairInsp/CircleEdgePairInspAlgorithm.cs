@@ -228,7 +228,8 @@ internal static class CircleEdgePairInspAlgorithm
 	private const int DefectTypeStep = 9;
 
 	public static CircleEdgePairInspResultData Run(ImageData image, AnnulusBox? standardAnnulus1,
-		AnnulusBox? standardAnnulus2, AnnulusBox? roiAnnulus, CircleEdgePairInspOptions options)
+		AnnulusBox? standardAnnulus2, AnnulusBox? roiAnnulus, CircleEdgePairInspOptions options,
+		Func<double, double, bool> isBlindArea = null)
 	{
 		if (image?.ImageBuffer == null)
 		{
@@ -343,6 +344,11 @@ internal static class CircleEdgePairInspAlgorithm
 		List<DefectRun> runs = BuildRuns(category, calipers, pairs, new FittedCircle(centerXFinal, centerYFinal, searchRadius),
 			searchHeight, caliperWidth, options);
 		List<DefectRun> flaws = FilterRuns(runs, options);
+		if (isBlindArea != null)
+		{
+			// 屏蔽区“不进行检测”：缺陷中心落在屏蔽多边形内的缺陷不输出。
+			flaws.RemoveAll(flaw => isBlindArea(flaw.CenterX, flaw.CenterY));
+		}
 
 		CircleEdgePairInspResultData result = new CircleEdgePairInspResultData
 		{

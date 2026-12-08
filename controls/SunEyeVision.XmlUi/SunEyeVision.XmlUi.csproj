@@ -101,6 +101,8 @@
     <Page Remove="Apps.XmlUI.ParamTab\EdgeInspGroupPanel.xaml" />
     <Page Remove="Apps.XmlUI.ParamTab\ExportAlgorithmWindow.xaml" />
     <Page Remove="Apps.XmlUI.ParamTab\GlobalVariableSelectDlg.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\ImageProcessPanel.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\ImageSourceListView.xaml" />
     <Page Remove="Apps.XmlUI.ParamTab\ImageStitchPanel.xaml" />
     <Page Remove="Apps.XmlUI.ParamTab\LeftRightControl.xaml" />
     <Page Remove="Apps.XmlUI.ParamTab\OutputConfigTreeView.xaml" />
@@ -168,6 +170,8 @@
     <Page Include="Apps.XmlUI.ParamTab\EdgeInspGroupPanel.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramtabcontrol/paramtabui/subui/addlistcontrol/edgeinspgrouppanel.xaml" />
     <Page Include="Apps.XmlUI.ParamTab\ExportAlgorithmWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramtabcontrol/paramtabui/subui/exportalgorithm/exportalgorithmwindow.xaml" />
     <Page Include="Apps.XmlUI.ParamTab\GlobalVariableSelectDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramtabcontrol/paramtabui/subui/globalvariableselectdlg.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\ImageProcessPanel.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageprocesspanel.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\ImageSourceListView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imagesourcelistview.xaml" />
     <Page Include="Apps.XmlUI.ParamTab\ImageStitchPanel.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramtabcontrol/paramtabui/subui/addlistcontrol/imagestitchpanel.xaml" />
     <Page Include="Apps.XmlUI.ParamTab\LeftRightControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramtabcontrol/paramtabui/subui/leftrightcontrol.xaml" />
     <Page Include="Apps.XmlUI.ParamTab\OutputConfigTreeView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramtabcontrol/paramtabui/subui/outputconfigtreeview.xaml" />
@@ -901,6 +905,10 @@
     <Page Include="Apps.XmlUI.ParamTab\ExportAlgorithmWindow.xaml" LogicalName="paramtabcontrol/paramtabui/subui/exportalgorithm/exportalgorithmwindow.xaml" />
     <Page Remove="Apps.XmlUI.ParamTab\GlobalVariableSelectDlg.xaml" />
     <Page Include="Apps.XmlUI.ParamTab\GlobalVariableSelectDlg.xaml" LogicalName="paramtabcontrol/paramtabui/subui/globalvariableselectdlg.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\ImageProcessPanel.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\ImageSourceListView.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\ImageProcessPanel.xaml" LogicalName="imageprocesspanel.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\ImageSourceListView.xaml" LogicalName="imagesourcelistview.xaml" />
     <Page Remove="Apps.XmlUI.ParamTab\ImageStitchPanel.xaml" />
     <Page Include="Apps.XmlUI.ParamTab\ImageStitchPanel.xaml" LogicalName="paramtabcontrol/paramtabui/subui/addlistcontrol/imagestitchpanel.xaml" />
     <Page Remove="Apps.XmlUI.ParamTab\LeftRightControl.xaml" />

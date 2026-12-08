@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：输出图像（原厂 Collection/SaveImage）。
+    程序集只依赖 Core / Contracts / Data，不引用 WPF / 宿主。
+    构建后把程序集铺到 Module(sp)/x64/Collection/SaveImage/，与声明包同目录。
+
+  执行侧证据：原生 SaveImage.dll（SHA256 42c78862…）
+    Process          @0x1800336b0  参数校验、ModuStatus 置位（:145 置 1、:341 置 0）
+    Prepare          @0x180039da0  条件存图判定（:113-158）、目录/日期（:236-252）、原图名称（:351-368）、渲染图名称（:522-558）
+    PrepareImageSuffix @0x18003b0d0 后缀：0=序号、1=时间、其他=空；序号按「原图|渲染 × OK/NG/基础」独立计数
+    SetProcessOutput @0x180039740  回写 ModuStatus/OriginImageSavePath/OriginImageName/RenderImageSavePath/RenderImageName
+    GetSaveImageParam @0x1800393d0 名称基取自输入端口 InOriginImageName/InRenderImageName
+    写盘与编码在共享库 PublicFile/x64/SaveImageTool.dll（SIL_*），本模块只组装路径与名称。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。 -->
+    <AssemblyName>SaveImageCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.SaveImage</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Collection\SaveImage\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

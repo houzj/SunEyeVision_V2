@@ -198,7 +198,7 @@ internal static class LineEdgePairInspAlgorithm
 	private const int DefectTypeStep = 9;
 
 	public static LineEdgePairInspResultData Run(ImageData image, LineSegment? standardLine1, LineSegment? standardLine2,
-		RoiBox? roi, LineEdgePairInspOptions options)
+		RoiBox? roi, LineEdgePairInspOptions options, Func<double, double, bool> isBlindArea = null)
 	{
 		if (image?.ImageBuffer == null)
 		{
@@ -290,6 +290,11 @@ internal static class LineEdgePairInspAlgorithm
 		List<DefectRun> runs = BuildRuns(category, calipers, pairs, trajectory, normalX, normalY,
 			caliperHeight, caliperWidth, options);
 		List<DefectRun> flaws = FilterRuns(runs, options);
+		if (isBlindArea != null)
+		{
+			// 屏蔽区“不进行检测”：缺陷中心落在屏蔽多边形内的缺陷不输出。
+			flaws.RemoveAll(flaw => isBlindArea(flaw.CenterX, flaw.CenterY));
+		}
 
 		return new LineEdgePairInspResultData
 		{

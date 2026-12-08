@@ -28,6 +28,53 @@ public class PolarUnwarpModule : SevModule
 	{
 	}
 
+	/// <summary>
+	/// 创建默认 ROI 参数：参数页「形状」读 <c>RoiType</c> 二进制，参数不存在时 ROISelecter 读失败
+	/// 并置 GetParamErro，界面上就是黄框（ROISelecter.cs:1393-1414 → ItemCheckConverter.cs:17）。
+	/// 本模块 FullScreenEnable=False（IMVSPolarUnwarpModuAlgorithmTab.xml），不能写全屏头 [1][0]；
+	/// 按包内 IMVSPolarUnwarpModuAlgorithm.xml 的 RoiType 默认值
+	/// "0 SectorRing2 1 0.5 0.5 0.1 0.3 0.0 0.0" 写一条扇环条目（ROIType 线值只有 3=SectorRing，
+	/// SectorRing2 是界面变体，顺时针标志不在条目字节里）。
+	/// 仅当参数不存在时写，重开方案不覆盖用户已画的 ROI。
+	/// </summary>
+	protected override void OnModuleCreated()
+	{
+		CModuleParamBase param = new CModuleParamBase(ID);
+		RoiManager roi = new RoiManager(param, "RoiType", "SectorRing OverSector");
+		if (roi.TryReadRoiBinary() == null)
+		{
+			WriteBinaryParam(param, "RoiType", SevRoiCodec.BuildEntry(new RoiAnnulus
+			{
+				bRoiType = (byte)RoiType.ROI_TYPE_ANNULUS,
+				bVersion = 0,
+				stCenterPoint = new RoiPoint { fX = 0.5f, fY = 0.5f },
+				fInnerRadius = 0.1f,
+				fOuterRadius = 0.3f,
+				fStartAngle = 0f,
+				fEndAngle = 0f,
+			}));
+		}
+	}
+
+	/// <summary>经 SDK seam 写二进制参数（双进程下转发服务端引擎参数表），写入失败直接抛，不静默吞掉。</summary>
+	private static void WriteBinaryParam(CModuleParamBase param, string name, byte[] data)
+	{
+		IntPtr buffer = Marshal.AllocHGlobal(data.Length);
+		try
+		{
+			Marshal.Copy(data, 0, buffer, data.Length);
+			int code = param.SetBinaryData(name, buffer, (uint)data.Length);
+			if (code != 0)
+			{
+				throw new SevCoreException(code);
+			}
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(buffer);
+		}
+	}
+
 	public override void ExecuteModule()
 	{
 		if (IsConnected("FixtureInitPointX") || IsConnected("FixtureRunPointX"))
@@ -64,14 +111,25 @@ public class PolarUnwarpModule : SevModule
 	/// </summary>
 	private void ReadAnnulusRoi(ImageData image, PolarOptions options)
 	{
-		if (!TryGetBinaryParam("RoiType", out byte[] data) || data == null || data.Length < Marshal.SizeOf(typeof(RoiAnnulus)))
+		if (!TryGetBinaryParam("RoiType", out byte[] data) || data == null || data.Length == 0)
 		{
 			throw new InvalidOperationException("圆环展开未取到扇环 ROI（参数 RoiType），请在参数页绘制扇环 ROI");
 		}
-		RoiAnnulus roi = ToStructure<RoiAnnulus>(data);
-		if (roi.bRoiType != RoiTypeAnnulus)
+		// 参数页写回的是 ROI 条目流（可含多条）：按类型取扇环，不能只解码首条。
+		RoiAnnulus roi = default;
+		bool found = false;
+		foreach (byte[] entry in SevRoiCodec.ParseEntries(data))
 		{
-			throw new NotSupportedException($"圆环展开 ROI 类型 {roi.bRoiType} 不受支持（该模块只接受扇环 ROI）");
+			if (entry[0] == RoiTypeAnnulus)
+			{
+				roi = SevRoiCodec.ToStructure<RoiAnnulus>(entry);
+				found = true;
+				break;
+			}
+		}
+		if (!found)
+		{
+			throw new NotSupportedException("圆环展开 ROI 类型不受支持（该模块只接受扇环 ROI）");
 		}
 		options.CenterX = roi.stCenterPoint.fX * image.Width;
 		options.CenterY = roi.stCenterPoint.fY * image.Height;

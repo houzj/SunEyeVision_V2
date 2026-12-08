@@ -1,0 +1,243 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSC2CMeasureModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSC2CMeasureModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="InputImage" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="InImageWidth" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImageHeight" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImagePixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <!-- <Combination Name="InputCircle1" Style="CIRCLE" AccessMode="RW">
+          <Filters>
+            <Filter Name="InputCircle1Radius" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+            </Filter>
+            <Combination Name="Circle Center 1" Style="POINT" AccessMode="RW">
+              <Filters>
+                <Filter Name="InputCircle1CenterX" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+                </Filter>
+                <Filter Name="InputCircle1CenterY" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+                </Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination> -->
+        <Combination Name="InputCircleAnnulus1" Style="ROIANNULUS">
+          <Filters>
+            <Combination Name="CircleCenterPoint1" Style="POINT">
+              <Filters>
+                <Filter Name="InputCircle1CenterX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="InputCircle1CenterY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="InputCircle1InnerRadius" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="InputCircle1Radius" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="InputCircle1StartAngle" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="InputCircle1AngleExtend" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <!-- <Combination Name="InputCircle2" Style="CIRCLE" AccessMode="RW">
+          <Filters>
+            <Filter Name="InputCircle2Radius" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+            </Filter>
+            <Combination Name="Circle Center 2" Style="POINT" AccessMode="RW">
+              <Filters>
+                <Filter Name="InputCircle2CenterX" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+                </Filter>
+                <Filter Name="InputCircle2CenterY" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+                </Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination> -->
+        <Combination Name="InputCircleAnnulus2" Style="ROIANNULUS">
+          <Filters>
+            <Combination Name="CircleCenterPoint2" Style="POINT">
+              <Filters>
+                <Filter Name="InputCircle2CenterX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="InputCircle2CenterY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="InputCircle2InnerRadius" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="InputCircle2Radius" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="InputCircle2StartAngle" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="InputCircle2AngleExtend" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Position Correction Info" Style="FIXTURE">
+          <Filters>
+            <Combination Name="Fixtured Point" Style="POINT">
+              <Filters>
+                <Filter Name="FixtureInitPointX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="FixtureInitPointY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="FixtureInitAngle" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureInitScaleX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureInitScaleY" ValueType="float" IsForce="false"></Filter>
+            <Combination Name="Unfixtured Point" Style="POINT">
+              <Filters>
+                <Filter Name="FixtureRunPointX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="FixtureRunPointY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="FixtureRunAngle" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureRunScaleX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureRunScaleY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+		<Filter Name="CalibMatrix" ValueType="float" IsForce="false" IsArray="true"></Filter>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true"></Filter>
+        <Combination Name="MeasureCircle1" Style="CIRCLE" Visible="false">
+          <Filters>
+            <Filter Name="Circle1Radius" ValueType="float" IsForce="true" Visible="false"></Filter>
+            <Combination Name="MeasureCircle1CenterPoint" Style="POINT" Visible="false">
+              <Filters>
+                <Filter Name="Circle1CenterX" ValueType="float" IsForce="true" Visible="false"></Filter>
+                <Filter Name="Circle1CenterY" ValueType="float" IsForce="true" Visible="false"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Combination Name="MeasureCircleAnnulus1" Style="ROIANNULUS">
+          <Filters>
+            <Combination Name="MeasureCircleAnnulus1CenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="CircleAnnulus1CenterX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="CircleAnnulus1CenterY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="CircleAnnulus1InnerRadius" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="CircleAnnulus1Radius" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="CircleAnnulus1StartAngle" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="CircleAnnulus1AngleExtend" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="MeasureCircle2" Style="CIRCLE" Visible="false">
+          <Filters>
+            <Filter Name="Circle2Radius" ValueType="float" IsForce="true" Visible="false"></Filter>
+            <Combination Name="MeasureCircle2CenterPoint" Style="POINT" Visible="false">
+              <Filters>
+                <Filter Name="Circle2CenterX" ValueType="float" IsForce="true" Visible="false"></Filter>
+                <Filter Name="Circle2CenterY" ValueType="float" IsForce="true" Visible="false"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Combination Name="MeasureCircleAnnulus2" Style="ROIANNULUS">
+          <Filters>
+            <Combination Name="MeasureCircleAnnulus2CenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="CircleAnnulus2CenterX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="CircleAnnulus2CenterY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="CircleAnnulus2InnerRadius" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="CircleAnnulus2Radius" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="CircleAnnulus2StartAngle" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="CircleAnnulus2AngleExtend" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Intersection 1" Style="POINT">
+          <Filters>
+            <Filter Name="PointInter1x" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="PointInter1y" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Intersection 2" Style="POINT">
+          <Filters>
+            <Filter Name="PointInter2x" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="PointInter2y" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="Angle" ValueType="float" IsForce="true"></Filter>
+        <Filter Name="Dist" ValueType="float" IsForce="true"></Filter>
+        <Filter Name="C2CType" ValueType="string" IsForce="true"></Filter>
+        <Combination Name="DetectCaliperBox1" Style="ROIBOX" IsArray="true">
+          <Filters>
+            <Combination Name="DetectCaliperCenterPoint1" Style="POINT">
+              <Filters>
+                <Filter Name="DetectCaliperCenterX1" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="DetectCaliperCenterY1" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="DetectCaliperWidth1" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="DetectCaliperHeight1" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="DetectCaliperAngle1" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="DetectCaliperBox2" Style="ROIBOX" IsArray="true">
+          <Filters>
+            <Combination Name="DetectCaliperCenterPoint2" Style="POINT">
+              <Filters>
+                <Filter Name="DetectCaliperCenterX2" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="DetectCaliperCenterY2" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="DetectCaliperWidth2" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="DetectCaliperHeight2" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="DetectCaliperAngle2" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Output Position Correction Info" Style="FIXTURE" Visible="false">
+          <Filters>
+            <Combination Name="Output Fixtured Point" Style="POINT" Visible="false">
+              <Filters>
+                <Filter Name="OutputFixtureInitPointX" ValueType="float" IsForce="false" Visible="false"></Filter>
+                <Filter Name="OutputFixtureInitPointY" ValueType="float" IsForce="false" Visible="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutputFixtureInitAngle" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureInitScaleX" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureInitScaleY" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Combination Name="Output Unfixtured Point" Style="POINT" Visible="false">
+              <Filters>
+                <Filter Name="OutputFixtureRunPointX" ValueType="float" IsForce="false" Visible="false"></Filter>
+                <Filter Name="OutputFixtureRunPointY" ValueType="float" IsForce="false" Visible="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutputFixtureRunAngle" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureRunScaleX" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureRunScaleY" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+		<!--物理坐标系输出 lyf-->
+		<Filter Name="MeasureCalibMatrix" ValueType="float" IsForce="false" IsArray="true" Visible="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

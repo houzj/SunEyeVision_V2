@@ -31,6 +31,23 @@ public class ColorMeasureModule : SevModule
 	{
 	}
 
+	/// <summary>
+	/// 创建默认 ROI 参数：参数页「形状」读 <c>RoiType</c> 二进制，参数不存在时 ROISelecter 读失败
+	/// 并置 GetParamErro，界面上就是黄框（ROISelecter.cs:1393-1414 → ItemCheckConverter.cs:17）。
+	/// 本模块 FullScreenEnable=True（IMVSColorMeasureModuAlgorithmTab.xml），默认写全屏头 [1][0]，
+	/// 与已验证工具（CircleFind/ImageBinarization/PixelCountVA/ContourMatch）同口径。
+	/// 仅当参数不存在时写，重开方案不覆盖用户已画的 ROI。
+	/// </summary>
+	protected override void OnModuleCreated()
+	{
+		CModuleParamBase param = new CModuleParamBase(ID);
+		RoiManager roi = new RoiManager(param, "RoiType", "Full Box SectorRing");
+		if (roi.TryReadRoiBinary() == null)
+		{
+			roi.SetDefaultRoi();
+		}
+	}
+
 	public override void ExecuteModule()
 	{
 		EnsureFixtureAbsent();
@@ -102,42 +119,51 @@ public class ColorMeasureModule : SevModule
 			};
 		}
 
-		if (TryGetBinaryParam("RoiType", out byte[] data) && data != null && data.Length >= 2)
+		if (TryGetBinaryParam("RoiType", out byte[] data) && data != null && data.Length > 0)
 		{
-			if (data[0] == RoiTypeFull)
+			// 参数页写回的是 ROI 条目流（可含多条）：逐条按类型取，不能只解码首条。
+			bool sawUnsupported = false;
+			foreach (byte[] entry in SevRoiCodec.ParseEntries(data))
 			{
-				return ColorMeasureRoi.FullFrame();
-			}
-			if (data[0] == RoiTypeBox && data.Length >= Marshal.SizeOf(typeof(RoiBox)))
-			{
-				RoiBox box = ToStructure<RoiBox>(data);
-				return new ColorMeasureRoi
+				if (entry[0] == RoiTypeFull)
 				{
-					Type = RoiTypeBox,
-					CenterX = box.fCenterX * image.Width,
-					CenterY = box.fCenterY * image.Height,
-					Width = box.fWidth * image.Width,
-					Height = box.fHeight * image.Height,
-					Angle = box.fAngle
-				};
-			}
-			if (data[0] == RoiTypeAnnulus && data.Length >= Marshal.SizeOf(typeof(RoiAnnulus)))
-			{
-				RoiAnnulus annulus = ToStructure<RoiAnnulus>(data);
-				double startAngle = annulus.fStartAngle;
-				double endAngle = annulus.fEndAngle;
-				return new ColorMeasureRoi
+					return ColorMeasureRoi.FullFrame();
+				}
+				if (entry[0] == RoiTypeBox)
 				{
-					Type = RoiTypeAnnulus,
-					CenterX = annulus.stCenterPoint.fX * image.Width,
-					CenterY = annulus.stCenterPoint.fY * image.Height,
-					InnerRadius = annulus.fInnerRadius * image.Width,
-					OuterRadius = annulus.fOuterRadius * image.Width,
-					StartAngle = startAngle,
-					AngleExtend = Math.Abs(endAngle - startAngle) < 1e-4 ? 360.0 : endAngle - startAngle
-				};
+					RoiBox box = SevRoiCodec.ToStructure<RoiBox>(entry);
+					return new ColorMeasureRoi
+					{
+						Type = RoiTypeBox,
+						CenterX = box.fCenterX * image.Width,
+						CenterY = box.fCenterY * image.Height,
+						Width = box.fWidth * image.Width,
+						Height = box.fHeight * image.Height,
+						Angle = box.fAngle
+					};
+				}
+				if (entry[0] == RoiTypeAnnulus)
+				{
+					RoiAnnulus annulus = SevRoiCodec.ToStructure<RoiAnnulus>(entry);
+					double startAngle = annulus.fStartAngle;
+					double endAngle = annulus.fEndAngle;
+					return new ColorMeasureRoi
+					{
+						Type = RoiTypeAnnulus,
+						CenterX = annulus.stCenterPoint.fX * image.Width,
+						CenterY = annulus.stCenterPoint.fY * image.Height,
+						InnerRadius = annulus.fInnerRadius * image.Width,
+						OuterRadius = annulus.fOuterRadius * image.Width,
+						StartAngle = startAngle,
+						AngleExtend = Math.Abs(endAngle - startAngle) < 1e-4 ? 360.0 : endAngle - startAngle
+					};
+				}
+				sawUnsupported = true;
 			}
-			throw new NotSupportedException($"颜色测量 ROI 类型 {data[0]} 尚未迁移（支持 全图/矩形/圆环）");
+			if (sawUnsupported)
+			{
+				throw new NotSupportedException("颜色测量 ROI 类型不受执行侧支持（全图/矩形/圆环）");
+			}
 		}
 		return ColorMeasureRoi.FullFrame();
 	}

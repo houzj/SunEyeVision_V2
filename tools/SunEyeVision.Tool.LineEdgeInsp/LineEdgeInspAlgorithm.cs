@@ -184,7 +184,8 @@ internal static class LineEdgeInspAlgorithm
 	private const int DefectTypeOffset = 6;
 	private const int DefectTypeCrack = 8;
 
-	public static LineEdgeInspResultData Run(ImageData image, LineSegment? standardLine, RoiBox? roi, LineEdgeInspOptions options)
+	public static LineEdgeInspResultData Run(ImageData image, LineSegment? standardLine, RoiBox? roi,
+		LineEdgeInspOptions options, Func<double, double, bool> isBlindArea = null)
 	{
 		if (image?.ImageBuffer == null)
 		{
@@ -259,6 +260,11 @@ internal static class LineEdgeInspAlgorithm
 		List<DefectRun> runs = BuildRuns(category, calipers, edges, reference, directionX, directionY,
 			normalX, normalY, caliperHeight, caliperWidth, options);
 		List<DefectRun> flaws = FilterRuns(runs, options);
+		if (isBlindArea != null)
+		{
+			// 屏蔽区“不进行检测”：缺陷中心落在屏蔽多边形内的缺陷不输出。
+			flaws.RemoveAll(flaw => isBlindArea(flaw.CenterX, flaw.CenterY));
+		}
 
 		List<int> caliperStatus = new List<int>(calipers.Count);
 		for (int index = 0; index < calipers.Count; index++)

@@ -1,0 +1,112 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSVerticalLineFindModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSVerticalLineFindModuCs.IMVSVerticalLineFindModuTool">
+            \addtogroup 垂线查找
+            @{
+            <summary>
+            @~chinese 垂线查找工具 @~english Find Vertical Line Tool
+            </summary>
+        </member>
+        <member name="M:IMVSVerticalLineFindModuCs.IMVSVerticalLineFindModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSVerticalLineFindModuCs.IMVSVerticalLineFindModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSVerticalLineFindModuCs.IMVSVerticalLineFindModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSVerticalLineFindModuCs.IMVSVerticalLineFindModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSVerticalLineFindModuCs.IMVSVerticalLineFindModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSVerticalLineFindModuCs.VerticalLineFindParam">
+            \addtogroup 垂线查找
+            @{
+            <summary>
+            @~chinese 垂线查找参数 @~english Find Vertical Line Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSVerticalLineFindModuCs.VerticalLineFindParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSVerticalLineFindModuCs.VerticalLineFindParam.InputPoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSVerticalLineFindModuCs.VerticalLineFindParam.InputLine”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSVerticalLineFindModuCs.VerticalLineFindParam.Type">
+            <summary>
+            @~chinese 垂线类型 @~english VerticalLine Type
+            </summary>
+        </member>
+        <member name="T:IMVSVerticalLineFindModuCs.VerticalLineFindParam.TypeEnum">
+            <summary>
+            @~chinese 垂线类型 @~english VerticalLine Type
+            </summary>
+        </member>
+        <member name="F:IMVSVerticalLineFindModuCs.VerticalLineFindParam.TypeEnum.VerticalLinePoint">
+            <summary>
+            @~chinese 过点垂线 @~english Point Perpendicular
+            </summary>
+        </member>
+        <!-- 对于成员“F:IMVSVerticalLineFindModuCs.VerticalLineFindParam.TypeEnum.VerticalLineMedian”忽略有格式错误的 XML 注释 -->
+        <member name="M:IMVSVerticalLineFindModuCs.VerticalLineFindParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSVerticalLineFindModuCs.VerticalLineFindResult">
+            \addtogroup 垂线查找
+            @{
+            <summary>
+            @~chinese 垂线查找结果 @~english Find Vertical Line Result
+            </summary>
+        </member>
+        <member name="M:IMVSVerticalLineFindModuCs.VerticalLineFindResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSVerticalLineFindModuCs.VerticalLineFindResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSVerticalLineFindModuCs.VerticalLineFindResult.MeasurePoint">
+            <summary>
+            @~chinese 测量点 @~english MeasurePoint
+            </summary>
+        </member>
+        <member name="P:IMVSVerticalLineFindModuCs.VerticalLineFindResult.MeasureLine">
+            <summary>
+            @~chinese 测量直线 @~english MeasureLine
+            </summary>
+        </member>
+        <member name="P:IMVSVerticalLineFindModuCs.VerticalLineFindResult.OutputLineAngle">
+            <summary>
+            @~chinese 输出直线角度 @~english OutputLine Angle
+            </summary>
+        </member>
+        <member name="P:IMVSVerticalLineFindModuCs.VerticalLineFindResult.FootPoint">
+            <summary>
+            @~chinese 垂足点 @~english Foot Point
+            </summary>
+        </member>
+        <member name="P:IMVSVerticalLineFindModuCs.VerticalLineFindResult.VerticalLine">
+            <summary>
+            @~chinese 垂线 @~english VerticalLine
+            </summary>
+        </member>
+    </members>
+</doc>

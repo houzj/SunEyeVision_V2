@@ -356,6 +356,10 @@ public class TitleMenueItemData : ItemData
 	{
 		FunctionManager.Register("GlobalLightSet", LightSet);
 		FunctionManager.Register("GlobalCameraSet", CameraSet);
+		// 参数页控件打开通信管理的统一接缝：原件由参数页类直接静态调用 WPF 层 ToolControl.CommSet
+		// （LightModuleControl/Apps.XmlParser.ParamTab/EnumerationLightForLight.cs:13），
+		// 本方框架层不引用 WPF，改由宿主注册同名键，与上面两个键同一形态。
+		FunctionManager.Register("GlobalCommSet", CommSet);
 	}
 
 	public void CreateNewSolution()

@@ -56,9 +56,11 @@ public class PixelCountModule : SevModule
 
 		List<ThresholdRange> ranges = ReadThresholdRanges();
 		CountRegion region = ResolveRegion(image.Width, image.Height);
+		List<(float[] Xs, float[] Ys)> blindAreas = ReadBlindAreas(image.Width, image.Height);
 		long started = Stopwatch.GetTimestamp();
 		using HObject himage = PixelCountAlgorithm.ToHImage(image);
-		using HObject roiRegion = PixelCountAlgorithm.BuildRegion(region, image.Width, image.Height);
+		using HObject roiRegionRaw = PixelCountAlgorithm.BuildRegion(region, image.Width, image.Height);
+		using HObject roiRegion = PixelCountAlgorithm.SubtractBlindAreas(roiRegionRaw, blindAreas, image.Width, image.Height);
 		double area = PixelCountAlgorithm.RegionArea(roiRegion);
 		PixelCountOutcome outcome = PixelCountAlgorithm.Run(himage, roiRegion, ranges, region, area,
 			(counts, ratios) => PixelCountAlgorithm.Judge(
@@ -175,16 +177,42 @@ public class PixelCountModule : SevModule
 		{
 			throw new NotSupportedException("像素统计输入掩膜（InputMask）尚未迁移");
 		}
-		string blind = Inputs["InputBlindPolygonString"]?.GetValue(ExecuteCount, 0) as string;
-		if (!string.IsNullOrWhiteSpace(blind))
+		string inheritedBlind = Inputs["InputBlindPolygonString"]?.GetValue(ExecuteCount, 0) as string;
+		if (!string.IsNullOrWhiteSpace(inheritedBlind))
 		{
-			throw new NotSupportedException("像素统计屏蔽区尚未迁移（InputBlindPolygonString）");
+			throw new NotSupportedException("像素统计屏蔽区继承尚未迁移（InputBlindPolygonString：上游屏蔽区字符串格式未取证）");
 		}
-		if (TryGetBinaryParam("ExternRoiType", out byte[] externRoi) && externRoi != null
-			&& externRoi.Length >= 2 && (externRoi[0] != 0 || externRoi[1] != 0))
+	}
+
+	/// <summary>
+	/// 读屏蔽区多边形（<c>ExternRoiType</c>）：ROISelecter 写回归一化坐标
+	/// （ROISelecter.cs:2585-2610 → <c>GetNormalizeParseBytes</c>），按图像尺寸换算为像素。
+	/// 未绘制屏蔽区时参数为 2 字节空头（[0][0]），解析结果为零条多边形。
+	/// </summary>
+	private List<(float[] Xs, float[] Ys)> ReadBlindAreas(int width, int height)
+	{
+		List<(float[] Xs, float[] Ys)> areas = new();
+		if (!TryGetBinaryParam("ExternRoiType", out byte[] data) || data == null || data.Length == 0)
 		{
-			throw new NotSupportedException("像素统计参数页屏蔽区尚未迁移（ExternRoiType 非空）");
+			return areas;
 		}
+		foreach (RoiPolygon polygon in SevRoiCodec.ParseBlindAreas(data))
+		{
+			int count = (int)polygon.nVertexNum;
+			if (count < 3)
+			{
+				continue;
+			}
+			float[] xs = new float[count];
+			float[] ys = new float[count];
+			for (int i = 0; i < count; i++)
+			{
+				xs[i] = polygon.stVertexPoints[i].fX * width;
+				ys[i] = polygon.stVertexPoints[i].fY * height;
+			}
+			areas.Add((xs, ys));
+		}
+		return areas;
 	}
 
 	private bool IsConnected(string portName)

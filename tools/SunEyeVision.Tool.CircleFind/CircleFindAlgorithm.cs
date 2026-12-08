@@ -327,11 +327,17 @@ internal static class CircleFindAlgorithm
 		angleExtend = annulus.AngleExtend;
 	}
 
-	public static CircleFindOutcome Run(ImageData image, SearchAnnulus annulus, CircleFindOptions options)
+	public static CircleFindOutcome Run(ImageData image, SearchAnnulus annulus, CircleFindOptions options,
+		Func<double, double, bool> isBlindArea = null)
 	{
 		List<CaliperBox> boxes = BuildCaliperBoxes(annulus, options.RadNum, Math.Max(1, options.ProLength));
 		using HObject himage = ToHImage(image);
 		var edges = MeasureEdges(himage, boxes, options, image.Width, image.Height);
+		if (isBlindArea != null)
+		{
+			// 屏蔽区“不进行检测”：落在屏蔽多边形内的边缘点不参与拟合。
+			edges.RemoveAll(point => isBlindArea(point.X, point.Y));
+		}
 		if (edges.Count < 3)
 		{
 			throw new InvalidOperationException(

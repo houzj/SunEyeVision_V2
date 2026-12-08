@@ -1,0 +1,89 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Display" okcolor="#7cfc00" ngcolor="#ff0000">
+      <Items>
+        <Object Name="InImage" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="InImage" Value="{0}" />
+            <Feature Name="Height" Mapping="InImageHeight" Value="0" />
+            <Feature Name="Width" Mapping="InImageWidth" Value="0" />
+            <Feature Name="PixelFormat" Value="0" Mapping="InImagePixelFormat" />
+          </Features>
+        </Object>
+        <Object Name="Box Result" Type="rect" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" highLightEnable="false">
+          <Features>
+            <Feature Name="CenterX" Mapping="ListBoxCenterX" Value="0" />
+            <Feature Name="CenterY" Mapping="ListBoxCenterY" Value="0" />
+            <Feature Name="Width" Mapping="ListBoxWidth" Value="0" />
+            <Feature Name="Height" Mapping="ListBoxHeight" Value="0" />
+            <Feature Name="Angle" Value="0" Mapping="ListBoxAngle" />
+            <Feature Name="Tips" Value="CenterX:{0},CenterY:{1} Width:{2} Height:{3} Angle:{4}" Mapping="ListBoxCenterX,ListBoxCenterY,ListBoxWidth,ListBoxHeight,ListBoxAngle" />
+            <Feature Name="Status" Value="1" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Circle Result" Type="circle" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="ListCircleCenterX" Value="0" />
+            <Feature Name="CenterY" Mapping="ListCircleCenterY" Value="0" />
+            <Feature Name="MajorRadius" Mapping="ListRadius" Value="0" />
+            <Feature Name="MinorRadius" Mapping="ListRadius" Value="0" />
+            <Feature Name="Tips" Value="CircleSite:Center({0},{1}) Radius={2}" Mapping="ListCircleCenterX,ListCircleCenterY,ListRadius" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Line Result" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="false" arrowsize="10">
+          <Features>
+            <Feature Name="StartLineX" Mapping="ListStartX" Value="0" />
+            <Feature Name="StartLineY" Mapping="ListStartY" Value="0" />
+            <Feature Name="EndLineX" Mapping="ListEndX" Value="0" />
+            <Feature Name="EndLineY" Mapping="ListEndY" Value="0" />
+            <Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="ListStartX,ListStartY,ListEndX,ListEndY" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Contour Point Result" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="ListPointX" Value="0" ArrayMatch="true" />
+            <Feature Name="CenterY" Mapping="ListPointY" Value="0" ArrayMatch="true" />
+            <Feature Name="Tips" Value="CountourPoint:({0},{1}) " Mapping="ListPointX,ListPointY" ArrayMatch="true" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Fixtured Point" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="OutputFixtureInitPointX" Value="0" />
+            <Feature Name="CenterY" Mapping="OutputFixtureInitPointY" Value="0" />
+            <Feature Name="Tips" Value="Fixture BasePoint:({0},{1}) " Mapping="OutputFixtureInitPointX,OutputFixtureInitPointY" />
+            <Feature Name="Status" Mapping="NULL" Value="1" />
+          </Features>
+        </Object>
+        <!--修正点配置为红色-->
+        <Object Name="Unfixtured Point" Type="point" okcolor="#ff0000" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="OutputFixtureRunPointX" Value="0" />
+            <Feature Name="CenterY" Mapping="OutputFixtureRunPointY" Value="0" />
+            <Feature Name="Tips" Value="Fixture RunPoint:({0},{1}) " Mapping="OutputFixtureRunPointX,OutputFixtureRunPointY" />
+            <Feature Name="Status" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Data Record" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <!--
+		      <Feature Name="Content" Value ="模块状态:{0}点X:{1}点Y:{2}线起点X:{3}线起点Y:{4}线终点X:{5}线终点Y:{6}圆心X:{7}:圆心Y:{8}半径:{9}" Mapping="nModuleStatus,pointx,pointy,startx,starty,endx,endy,centerx,centery,radius" >
+		      </Feature>
+		      -->
+            <Feature Name="Content" Value="Module State:{0}" Mapping="ModuStatus" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Result List" Type="datalist" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Colume" Value="OutputPointNum,LineNum,CircleNum,BoxNum" Mapping="NULL" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+      </Items>
+    </Category>
+  </Categorys>
+</ParamRoot>

@@ -1,0 +1,142 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Display" okcolor="#7cfc00" ngcolor="#ff0000">
+      <Items>
+        <Object Name="InImage" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="InImage" Value="{0}" />
+            <Feature Name="Height" Mapping="InImageHeight" Value="0" />
+            <Feature Name="Width" Mapping="InImageWidth" Value="0" />
+            <Feature Name="PixelFormat" Value="0" Mapping="InImagePixelFormat" />
+          </Features>
+        </Object>
+        <Object Name="Line Result" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="true" arrowsize="10" UseConvertMatrix="true">
+          <Features>
+            <Feature Name="StartLineX" Mapping="CircleAnnulus1CenterX" Value="0" />
+            <Feature Name="StartLineY" Mapping="CircleAnnulus1CenterY" Value="0" />
+            <Feature Name="EndLineX" Mapping="CircleAnnulus2CenterX" Value="0" />
+            <Feature Name="EndLineY" Mapping="CircleAnnulus2CenterY" Value="0" />
+            <Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="CircleAnnulus1CenterX,CircleAnnulus1CenterY,CircleAnnulus2CenterX,CircleAnnulus2CenterY" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Fixtured Point" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="OutputFixtureInitPointX" Value="0" />
+            <Feature Name="CenterY" Mapping="OutputFixtureInitPointY" Value="0" />
+            <Feature Name="Tips" Value="Fixture BasePoint:({0},{1}) " Mapping="OutputFixtureInitPointX,OutputFixtureInitPointY" />
+            <Feature Name="Status" Mapping="NULL" Value="1" />
+          </Features>
+        </Object>
+        <Object Name="Unfixtured Point" Type="point" okcolor="#ff0000" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="OutputFixtureRunPointX" Value="0" />
+            <Feature Name="CenterY" Mapping="OutputFixtureRunPointY" Value="0" />
+            <Feature Name="Tips" Value="Fixture RunPoint:({0},{1}) " Mapping="OutputFixtureRunPointX,OutputFixtureRunPointY" />
+            <Feature Name="Status" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Show Text" Type="text" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" IsDisplay="true">
+          <Features>
+            <Feature Name="PositionX" Mapping="NULL" Value="0" />
+            <Feature Name="PositionY" Mapping="NULL" Value="0" />
+            <Feature Name="FontSize" Mapping="NULL" Value="10" />
+            <Feature Name="Angle" Mapping="NULL" Value="0" />
+            <Feature Name="Content" Value="ModuleStatus:{0}Angle:{1},Distance:{2}" Mapping="ModuStatus,Angle,Dist" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="DetectCaliperBox1" Type="rect" okcolor="#0000ff" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="DetectCaliperCenterX1" Value="0" ArrayMatch="true" />
+            <Feature Name="CenterY" Mapping="DetectCaliperCenterY1" Value="0" ArrayMatch="true" />
+            <Feature Name="Width" Mapping="DetectCaliperWidth1" Value="0" ArrayMatch="true" />
+            <Feature Name="Height" Mapping="DetectCaliperHeight1" Value="0" ArrayMatch="true" />
+            <Feature Name="Angle" Value="0" Mapping="DetectCaliperAngle1" ArrayMatch="true" />
+            <Feature Name="Status" Value="1" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="DetectCaliperBox2" Type="rect" okcolor="#0000ff" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="DetectCaliperCenterX2" Value="0" ArrayMatch="true" />
+            <Feature Name="CenterY" Mapping="DetectCaliperCenterY2" Value="0" ArrayMatch="true" />
+            <Feature Name="Width" Mapping="DetectCaliperWidth2" Value="0" ArrayMatch="true" />
+            <Feature Name="Height" Mapping="DetectCaliperHeight2" Value="0" ArrayMatch="true" />
+            <Feature Name="Angle" Value="0" Mapping="DetectCaliperAngle2" ArrayMatch="true" />
+            <Feature Name="Status" Value="1" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Intersection 1" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true" UseConvertMatrix="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="PointInter1x" Value="0" />
+            <Feature Name="CenterY" Mapping="PointInter1y" Value="0" />
+            <Feature Name="Tips" Value="CrossPoint1:({0},{1}) " Mapping="PointInter1x,PointInter1y" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Intersection 2" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true" UseConvertMatrix="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="PointInter2x" Value="0" />
+            <Feature Name="CenterY" Mapping="PointInter2y" Value="0" />
+            <Feature Name="Tips" Value="CrossPoint2:({0},{1}) " Mapping="PointInter2x,PointInter2y" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Circle 1" Type="circle" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true" UseConvertMatrix="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="CircleAnnulus1CenterX" Value="0" />
+            <Feature Name="CenterY" Mapping="CircleAnnulus1CenterY" Value="0" />
+            <Feature Name="MajorRadius" Mapping="CircleAnnulus1Radius" Value="0" />
+            <Feature Name="MinorRadius" Mapping="CircleAnnulus1Radius" Value="0" />
+            <Feature Name="Tips" Value="CircleSite:Center({0},{1}) Radius={2}" Mapping="CircleAnnulus1CenterX,CircleAnnulus1CenterY,CircleAnnulus1Radius" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Circle Center 1" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true" UseConvertMatrix="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="CircleAnnulus1CenterX" Value="0" />
+            <Feature Name="CenterY" Mapping="CircleAnnulus1CenterY" Value="0" />
+            <Feature Name="Tips" Value="CircleCenter:({0},{1}) " Mapping="CircleAnnulus1CenterX,CircleAnnulus1CenterY" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Circle 2" Type="circle" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true" UseConvertMatrix="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="CircleAnnulus2CenterX" Value="0" />
+            <Feature Name="CenterY" Mapping="CircleAnnulus2CenterY" Value="0" />
+            <Feature Name="MajorRadius" Mapping="CircleAnnulus2Radius" Value="0" />
+            <Feature Name="MinorRadius" Mapping="CircleAnnulus2Radius" Value="0" />
+            <Feature Name="Tips" Value="CircleSite:Center({0},{1}) Radius={2}" Mapping="CircleAnnulus2CenterX,CircleAnnulus2CenterY,CircleAnnulus2Radius" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Circle Center 2" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true" UseConvertMatrix="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="CircleAnnulus2CenterX" Value="0" />
+            <Feature Name="CenterY" Mapping="CircleAnnulus2CenterY" Value="0" />
+            <Feature Name="Tips" Value="CircleCenter:({0},{1}) " Mapping="CircleAnnulus2CenterX,CircleAnnulus2CenterY" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+		<Object Name="Output Matrix" Type="shepematrix" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Matrix" Value="0" Mapping="MeasureCalibMatrix" Type="Array"/>
+          </Features>
+        </Object>
+        <Object Name="Data Record" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="ModuleStatus:{0}Angle:{1} ,Distance:{2},SiteRelation{3}" Mapping="ModuStatus,Angle,Dist,C2CType" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Result List" Type="datalist" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Colume" Value="Angle,Dist,PointInter1x,PointInter1y,PointInter2x,PointInter2y,C2CType" Mapping="NULL" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+      </Items>
+    </Category>
+  </Categorys>
+</ParamRoot>

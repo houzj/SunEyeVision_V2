@@ -79,6 +79,7 @@ def main():
         ports = parse_ports(xml) if xml else []
 
         refs = {}
+        dyn = {}
         publish_calls = 0
         proj_dir = os.path.dirname(csproj)
         for f in sorted(os.listdir(proj_dir)):
@@ -88,6 +89,11 @@ def main():
             for lineno, line in enumerate(io.open(path, encoding='utf-8-sig'), 1):
                 for m in re.finditer(r'(?:Outputs|Inputs)\["([^"]+)"\]', line):
                     refs.setdefault(m.group(1), '%s:%d' % (f, lineno))
+                # 动态拼接的端口名（"SendData" + i / $"Port{i}"）：记录前缀，供覆盖判定使用。
+                for m in re.finditer(r'"([A-Za-z_][A-Za-z0-9_]{3,})"\s*\+', line):
+                    dyn.setdefault(m.group(1), '%s:%d' % (f, lineno))
+                for m in re.finditer(r'\$"([A-Za-z_][A-Za-z0-9_]{3,})\{', line):
+                    dyn.setdefault(m.group(1), '%s:%d' % (f, lineno))
                 if 'PublishOutputValue' in line or 'PublishBoxes' in line or 'PublishImage' in line:
                     publish_calls += 1
 
@@ -95,6 +101,11 @@ def main():
         missing = []
         for port, direction, children, names in ports:
             referenced = next((refs[n] for n in names if n in refs), None)
+            if not referenced:
+                for prefix, where in dyn.items():
+                    if port.startswith(prefix):
+                        referenced = where
+                        break
             entry = {
                 'port': port,
                 'direction': direction,

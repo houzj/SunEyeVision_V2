@@ -1203,6 +1203,8 @@ internal sealed class SevGatewayRuntime
 		context.LogicOr = GetEventIntParam(entry.Id, "Logic", 0) == 1;
 		context.Separator = GetEventStringParam(entry.Id, "AnalysisSeparator", ";");
 		context.ReplySeparator = GetEventStringParam(entry.Id, "ReplySeparator", ";");
+		// 沿比较（上穿/下穿/变化）需要跨帧历史，随事件条目持有（原厂存在每条规则的常驻缓冲里）。
+		context.EdgeHistory = entry.EdgeHistory;
 		return context;
 	}
 
@@ -2045,6 +2047,14 @@ internal sealed class SevGatewayRecvEventEntry
 	internal Array InputBytes;
 
 	internal string InputBytesParam;
+
+	/// <summary>
+	/// 上穿/下穿/变化的沿比较历史（键 <c>规则序号#参数名</c>）。
+	/// 原厂把历史存在每条规则的常驻缓冲里（<c>RuleDataInt</c> 对象 +4 的历史值 + 0x204 初始化标志，
+	/// 证据 <c>GateWayFrame.dll FUN_18002cee0/18002cf30/18002cf80</c>），跨帧持久；
+	/// 托管侧用会话内字典等价实现，事件删除时随条目一起释放。
+	/// </summary>
+	internal readonly Dictionary<string, double> EdgeHistory = new Dictionary<string, double>(StringComparer.Ordinal);
 }
 
 /// <summary>托管发送事件条目。</summary>

@@ -40,6 +40,9 @@ internal static class SevRecvEventProcessor
 		internal string ReplySeparator = ";";
 		internal bool AsciiToHex;
 		internal bool LogicOr;
+
+		/// <summary>沿比较历史（键 <c>规则序号#参数名</c>），由运行时按事件持有；null 表示未提供。</summary>
+		internal Dictionary<string, double> EdgeHistory;
 	}
 
 	/// <summary>单条规则命中后的取值中间表示。</summary>
@@ -114,7 +117,7 @@ internal static class SevRecvEventProcessor
 				reason = $"数据字段数 {fields.Count} 少于规则条数 {rules.Length}";
 				return false;
 			}
-			if (!TryConvertTextRule(context, rules[i], fields[i], out FieldValue value, out reason))
+			if (!TryConvertTextRule(context, rules[i], fields[i], i, out FieldValue value, out reason))
 			{
 				return false;
 			}
@@ -196,7 +199,7 @@ internal static class SevRecvEventProcessor
 	}
 
 	private static bool TryConvertTextRule(Context context, GatewaySdkDefine.RECV_EVENT_INPUT_TEXT_RULE rule,
-		string text, out FieldValue value, out string reason)
+		string text, int ruleIndex, out FieldValue value, out string reason)
 	{
 		value = new FieldValue
 		{
@@ -214,7 +217,7 @@ internal static class SevRecvEventProcessor
 				}
 				value.IntValue = intValue;
 				return MatchesCompare(context, rule.eFieldType, rule.stCompareParam.eCompareType,
-					intValue, 0f, null, rule.stCompareParam.uLimitValue, value.Name, out reason);
+					intValue, 0f, null, rule.stCompareParam.uLimitValue, ruleIndex + "#" + value.Name, value.Name, out reason);
 
 			case GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_FLOAT:
 				if (!float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float floatValue))
@@ -224,13 +227,13 @@ internal static class SevRecvEventProcessor
 				}
 				value.FloatValue = floatValue;
 				return MatchesCompare(context, rule.eFieldType, rule.stCompareParam.eCompareType,
-					0, floatValue, null, rule.stCompareParam.uLimitValue, value.Name, out reason);
+					0, floatValue, null, rule.stCompareParam.uLimitValue, ruleIndex + "#" + value.Name, value.Name, out reason);
 
 			case GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_STRING:
 			case GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_BYTE:
 				value.StringValue = text;
 				return MatchesCompare(context, rule.eFieldType, rule.stCompareParam.eCompareType,
-					0, 0f, text, rule.stCompareParam.uLimitValue, value.Name, out reason);
+					0, 0f, text, rule.stCompareParam.uLimitValue, ruleIndex + "#" + value.Name, value.Name, out reason);
 
 			default:
 				reason = $"[{value.Name}] 字段类型无效：{rule.eFieldType}";
@@ -280,7 +283,7 @@ internal static class SevRecvEventProcessor
 			byte[] segment = new byte[end - start + 1];
 			Array.Copy(payload, start, segment, 0, segment.Length);
 			segment = ApplyByteOrder(segment, rule.eOrderType);
-			if (!TryConvertByteRule(context, rule, segment, name, out FieldValue value, out reason))
+			if (!TryConvertByteRule(context, rule, segment, name, i, out FieldValue value, out reason))
 			{
 				return false;
 			}
@@ -309,7 +312,7 @@ internal static class SevRecvEventProcessor
 	}
 
 	private static bool TryConvertByteRule(Context context, GatewaySdkDefine.RECV_EVENT_INPUT_BYTES_RULE rule,
-		byte[] segment, string name, out FieldValue value, out string reason)
+		byte[] segment, string name, int ruleIndex, out FieldValue value, out string reason)
 	{
 		value = new FieldValue
 		{
@@ -328,7 +331,7 @@ internal static class SevRecvEventProcessor
 				}
 				value.IntValue = intValue;
 				return MatchesCompare(context, rule.eFieldType, rule.stCompareParam.eCompareType,
-					intValue, 0f, null, rule.stCompareParam.uLimitValue, name, out reason);
+					intValue, 0f, null, rule.stCompareParam.uLimitValue, ruleIndex + "#" + name, name, out reason);
 			}
 
 			case GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_FLOAT:
@@ -341,7 +344,7 @@ internal static class SevRecvEventProcessor
 				float floatValue = ReadSingleBigEndian(segment);
 				value.FloatValue = floatValue;
 				return MatchesCompare(context, rule.eFieldType, rule.stCompareParam.eCompareType,
-					0, floatValue, null, rule.stCompareParam.uLimitValue, name, out reason);
+					0, floatValue, null, rule.stCompareParam.uLimitValue, ruleIndex + "#" + name, name, out reason);
 			}
 
 			case GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_STRING:
@@ -349,7 +352,7 @@ internal static class SevRecvEventProcessor
 				string text = Encoding.UTF8.GetString(segment).TrimEnd('\0');
 				value.StringValue = text;
 				return MatchesCompare(context, rule.eFieldType, rule.stCompareParam.eCompareType,
-					0, 0f, text, rule.stCompareParam.uLimitValue, name, out reason);
+					0, 0f, text, rule.stCompareParam.uLimitValue, ruleIndex + "#" + name, name, out reason);
 			}
 
 			case GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_BYTE:
@@ -357,7 +360,7 @@ internal static class SevRecvEventProcessor
 				value.ByteValue = segment;
 				string text = ToHex(segment);
 				return MatchesCompare(context, rule.eFieldType, rule.stCompareParam.eCompareType,
-					0, 0f, text, rule.stCompareParam.uLimitValue, name, out reason);
+					0, 0f, text, rule.stCompareParam.uLimitValue, ruleIndex + "#" + name, name, out reason);
 			}
 
 			default:
@@ -482,7 +485,7 @@ internal static class SevRecvEventProcessor
 	private static bool MatchesCompare(Context context, GatewaySdkDefine.GW_PF_eFIELD_TYPE fieldType,
 		GatewaySdkDefine.GW_PF_eCOMPARE_TYPE compareType,
 		int intValue, float floatValue, string stringValue, byte[] limits,
-		string name, out string reason)
+		string stateKey, string name, out string reason)
 	{
 		reason = null;
 		// 原厂解析模式（EventType=1）不比较，只取值。
@@ -517,10 +520,18 @@ internal static class SevRecvEventProcessor
 			case GatewaySdkDefine.GW_PF_eCOMPARE_TYPE.COMPARE_TYPE_UP:
 			case GatewaySdkDefine.GW_PF_eCOMPARE_TYPE.COMPARE_TYPE_DOWN:
 			case GatewaySdkDefine.GW_PF_eCOMPARE_TYPE.COMPARE_TYPE_CHANGE:
-				// 原厂这三种依赖 RuleData 对象保存的上一次值（虚表 +0x20/+0x28/+0x30），
-				// 本轮未取得逐行证据，按未迁移显式拒绝，不按推断判定。
-				reason = $"[{name}] 比较类型 {compareType}（上穿/下穿/变化）属未迁移能力";
-				return false;
+			{
+				if (fieldType != GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_INT
+					&& fieldType != GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_FLOAT)
+				{
+					// 字符串/字节的沿比较走各自 RuleDataString/RuleDataBytes 虚表实现，
+					// 本轮只取得 RuleDataInt/RuleDataFloat 的槽位证据，其余按未迁移显式拒绝。
+					reason = $"[{name}] 字符串/字节字段的 {compareType} 比较属未迁移能力";
+					return false;
+				}
+				return TryEdgeCompare(context, compareType, fieldType, intValue, floatValue, limits,
+					stateKey, name, out reason);
+			}
 
 			default:
 				reason = $"[{name}] 未知比较类型：{compareType}";
@@ -528,8 +539,68 @@ internal static class SevRecvEventProcessor
 		}
 	}
 
-	private static bool IsInside(GatewaySdkDefine.GW_PF_eFIELD_TYPE fieldType,
-		int intValue, float floatValue, string stringValue, byte[] limits,
+	/// <summary>
+	/// 沿比较，逐项对照原厂 <c>RuleDataInt</c> 虚表槽 4/5/6（<c>GateWayFrame.dll</c>）：
+	/// <list type="bullet">
+	/// <item>上穿 <c>FUN_18002cee0</c>：上次值 ≠ 1 且本次 == 1；</item>
+	/// <item>下穿 <c>FUN_18002cf30</c>：上次值 == 1 且本次 ≠ 1；</item>
+	/// <item>变化 <c>FUN_18002cf80</c>：本次 ≠ 上次 且本次 == 规则下限值（<c>uLimitValue</c> 前 4 字节）。</item>
+	/// </list>
+	/// 三者在初始化标志（原厂对象 +0x204）为 0 时先把当前值写入历史，因此首次采样只记历史、不触发。
+	/// </summary>
+	private static bool TryEdgeCompare(Context context, GatewaySdkDefine.GW_PF_eCOMPARE_TYPE compareType,
+		GatewaySdkDefine.GW_PF_eFIELD_TYPE fieldType, int intValue, float floatValue, byte[] limits,
+		string stateKey, string name, out string reason)
+	{
+		reason = null;
+		if (context.EdgeHistory == null)
+		{
+			reason = $"[{name}] 沿比较缺少历史容器";
+			return false;
+		}
+		double current = fieldType == GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_INT ? intValue : floatValue;
+		bool hasPrevious = context.EdgeHistory.TryGetValue(stateKey, out double previous);
+		if (!hasPrevious)
+		{
+			context.EdgeHistory[stateKey] = current;
+			reason = $"[{name}] 首次采样，只记录历史不触发沿比较";
+			return false;
+		}
+		context.EdgeHistory[stateKey] = current;
+		switch (compareType)
+		{
+			case GatewaySdkDefine.GW_PF_eCOMPARE_TYPE.COMPARE_TYPE_UP:
+				if (previous != 1 && current == 1)
+				{
+					return true;
+				}
+				reason = $"[{name}] 上穿未发生（上次 {previous}，本次 {current}）";
+				return false;
+
+			case GatewaySdkDefine.GW_PF_eCOMPARE_TYPE.COMPARE_TYPE_DOWN:
+				if (previous == 1 && current != 1)
+				{
+					return true;
+				}
+				reason = $"[{name}] 下穿未发生（上次 {previous}，本次 {current}）";
+				return false;
+
+			default:
+			{
+				double target = fieldType == GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_INT
+					? BitConverter.ToInt32(limits, 0)
+					: BitConverter.ToSingle(limits, 0);
+				if (current != previous && current == target)
+				{
+					return true;
+				}
+				reason = $"[{name}] 未变为目标值 {target}（上次 {previous}，本次 {current}）";
+				return false;
+			}
+		}
+	}
+
+	private static bool IsInside(GatewaySdkDefine.GW_PF_eFIELD_TYPE fieldType,		int intValue, float floatValue, string stringValue, byte[] limits,
 		string name, out string reason)
 	{
 		reason = null;

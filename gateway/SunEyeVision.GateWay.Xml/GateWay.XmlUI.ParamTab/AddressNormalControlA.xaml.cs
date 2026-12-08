@@ -32,7 +32,8 @@ public partial class AddressNormalControlA : UserControl, IComponentConnector
 	}
 
 	/// <summary>
-	/// 按设备模块名切换地址区视图：OPC UA 用「浏览树 + 地址列表」面板，其它协议保持原列表。
+	/// OPC UA 设备才显示「调试」入口。
+	/// 调试面板只做浏览与看值（辅助排查），生产配置仍走地址列表（数据同步/事件/读写都绑地址）。
 	/// 用反射读 ModuleName，避免参数页项目反向依赖数据层。
 	/// </summary>
 	private void ApplyAddressPanelKind(AddressDataSetA dataSet)
@@ -46,8 +47,29 @@ public partial class AddressNormalControlA : UserControl, IComponentConnector
 			string moduleName = property?.GetValue(device) as string;
 			isOpcUa = string.Equals(moduleName, "OpcUaModule", StringComparison.Ordinal);
 		}
-		curAddressGridControla.Visibility = isOpcUa ? Visibility.Collapsed : Visibility.Visible;
-		opcUaAddressPanel.Visibility = isOpcUa ? Visibility.Visible : Visibility.Collapsed;
+		btnOpcUaDebug.Visibility = isOpcUa ? Visibility.Visible : Visibility.Collapsed;
+	}
+
+	/// <summary>
+	/// 打开 OPC UA 调试窗口：地址空间树 + 实时值列表 + 浏览耗时。
+	/// 独立窗口而不是替换地址区，避免把「调试视图」和「生产地址配置」混在一起。
+	/// </summary>
+	private void OnOpenOpcUaDebugClick(object sender, RoutedEventArgs e)
+	{
+		if (!(DataContext is AddressDataSetA dataSet))
+		{
+			return;
+		}
+		Window window = new Window
+		{
+			Title = "OPC UA 调试（浏览与实时值，只读）",
+			Width = 960,
+			Height = 600,
+			Owner = Window.GetWindow(this),
+			WindowStartupLocation = WindowStartupLocation.CenterOwner,
+			Content = new OpcUaAddressPanel { DataContext = dataSet.AddressDevice }
+		};
+		window.ShowDialog();
 	}
 
 	private void m_btnFullScren_Click(object sender, RoutedEventArgs e)

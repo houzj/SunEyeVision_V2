@@ -32,6 +32,8 @@
       <StackPanel Grid.Column="0" Orientation="Horizontal">
         <TextBlock FontSize="14" FontFamily="Microsoft YaHei" VerticalAlignment="Center" Foreground="#FF666666" FontWeight="Bold" Text="{Lang:LangResource Lang_AddressSpace}" />
         <Button Margin="10,0,0,0" Width="88" Height="24" Style="{StaticResource Add_ButtonStyle}" HorizontalAlignment="Center" FontSize="14px" Content="{Lang:LangResource Lang_AddressAdd}" ToolTip="{Lang:LangResource Lang_AddressAdd}" DataContext="{Binding AddressDevice}" Command="{Binding AddAddressCommand}" CommandParameter="{Binding ElementName=addressControlB}" />
+        <!-- OPC UA 调试入口：浏览地址空间、看实时值与耗时。只读辅助，不参与流程控制；生产配置仍走上面的地址列表。 -->
+        <Button x:Name="btnOpcUaDebug" Margin="6,0,0,0" Width="64" Height="24" Style="{StaticResource ExecuteButtonStyle}" HorizontalAlignment="Center" FontSize="14px" Content="调试" ToolTip="浏览服务器地址空间并查看实时值（只读）" Visibility="Collapsed" Click="OnOpenOpcUaDebugClick" />
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
         <Button Style="{StaticResource ExecuteButtonStyle}" Height="24" Width="62" Margin="10,0,10,0" Content="{Lang:LangResource 最大化}" ToolTip="{Lang:LangResource 最大化}" Click="m_btnFullScren_Click" />
@@ -40,8 +42,6 @@
     </Grid>
     <Grid Name="gridView" Row="1" Margin="0,5,0,5">
       <local:AddressGridControlA x:Name="curAddressGridControla" DataContext="{Binding AddressDevice}" />
-      <!-- OPC UA 专用：左侧地址空间浏览树 + 右侧地址/值列表；其它协议仍用上面的列表控件，由后台按设备模块名切换。 -->
-      <local:OpcUaAddressPanel x:Name="opcUaAddressPanel" DataContext="{Binding AddressDevice}" Visibility="Collapsed" />
     </Grid>
     <Grid Row="2">
       <Grid.ColumnDefinitions>

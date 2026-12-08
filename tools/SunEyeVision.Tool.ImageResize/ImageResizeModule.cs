@@ -74,6 +74,13 @@ public class ImageResizeModule : SevModule
 
 		ResizeOptions options = ReadOptions();
 
+		// 位置修正输入原厂会读取（FixtureInitPointX 字符串 0x180028dc0 的引用点 0x18001b08d），
+		// 夹具变换公式尚未取证，连接即报错，不静默忽略。
+		if (IsConnected("FixtureInitPointX") || IsConnected("FixtureRunPointX"))
+		{
+			throw new NotSupportedException("图像缩放位置修正（夹具）尚未迁移（Fixture* 输入）");
+		}
+
 		RoiBox roi = ReadRoi(image);
 
 		ImageData output = ImageResizeAlgorithm.Run(image, options);
@@ -100,6 +107,28 @@ public class ImageResizeModule : SevModule
 	/// </summary>
 	private RoiBox ReadRoi(ImageData image)
 	{
+		// 上游矩形 ROI（InputROI）：像素坐标 → 归一化，交由 ScaleRoi 按「相对位置 × 输出尺寸」映射。
+		// 依据原厂 IMVSImageMathModu.dll 同族端口口径（roicenterx/roicentery/roiwidth/roiheight/roiangle
+		// 为像素值），且本模块 ROI 输出即随图缩放的检测区域。
+		if (IsConnected("roicenterx") || IsConnected("roiwidth") || IsConnected("roiheight"))
+		{
+			double width = ReadInputDouble("roiwidth", 0);
+			double height = ReadInputDouble("roiheight", 0);
+			if (width <= 0 || height <= 0)
+			{
+				return FullFrameRoi();
+			}
+			return new RoiBox
+			{
+				bRoiType = RoiTypeBox,
+				fCenterX = (float)(ReadInputDouble("roicenterx", 0) / image.Width),
+				fCenterY = (float)(ReadInputDouble("roicentery", 0) / image.Height),
+				fWidth = (float)(width / image.Width),
+				fHeight = (float)(height / image.Height),
+				fAngle = (float)ReadInputDouble("roiangle", 0)
+			};
+		}
+
 		if (!TryGetBinaryParam("RoiType", out byte[] data) || data == null || data.Length == 0)
 		{
 			return FullFrameRoi();
@@ -218,6 +247,21 @@ public class ImageResizeModule : SevModule
 			throw new InvalidOperationException($"图像缩放缺少参数 {key}（检查 IMVSImageResizeModuAlgorithm.xml 声明）");
 		}
 		return double.Parse(text, CultureInfo.InvariantCulture);
+	}
+
+	private bool IsConnected(string portName)
+	{
+		return Inputs[portName]?.RelateIO != null;
+	}
+
+	private double ReadInputDouble(string portName, double missing)
+	{
+		object value = Inputs[portName]?.GetValue(ExecuteCount, 0);
+		if (value == null)
+		{
+			return missing;
+		}
+		return Convert.ToDouble(value, CultureInfo.InvariantCulture);
 	}
 
 	private int ReadInt(string key)

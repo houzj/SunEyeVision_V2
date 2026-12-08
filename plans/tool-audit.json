@@ -263,11 +263,10 @@
       "grade": "partial",
       "portCount": 27,
       "publishCalls": 23,
-      "missingPortCount": 9,
+      "missingPortCount": 8,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Input:Position Correction Info",
         "端口未引用:Input:InputMask",
         "端口未引用:Output:SkewX",
         "端口未引用:Output:ContourPoints",
@@ -627,12 +626,10 @@
       "grade": "partial",
       "portCount": 10,
       "publishCalls": 15,
-      "missingPortCount": 2,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Input:InputROI",
-        "端口未引用:Input:Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -673,12 +670,10 @@
       "grade": "partial",
       "portCount": 8,
       "publishCalls": 11,
-      "missingPortCount": 3,
+      "missingPortCount": 1,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Input:InputROI",
-        "端口未引用:Input:Position Correction Info",
         "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]

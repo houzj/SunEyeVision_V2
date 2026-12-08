@@ -168,6 +168,12 @@ public class ContourMatchModule : SevModule
 		{
 			throw new InvalidOperationException("轮廓匹配未取到输入图像（InputImage.InImage）");
 		}
+		// 位置修正输入原厂会读取（FixtureInitPointX 字符串 0x180033588 的引用点 0x18001e70d），
+		// 夹具变换公式尚未取证，连接即报错，不静默忽略。
+		if (Inputs["FixtureInitPointX"]?.RelateIO != null || Inputs["FixtureRunPointX"]?.RelateIO != null)
+		{
+			throw new NotSupportedException("轮廓匹配位置修正（夹具）尚未迁移（Fixture* 输入）");
+		}
 		// 【错位判据·临时】取证后删除：本轮取用的像素指纹，与图像源 [像素] 发布行对比。
 		if (image.ImageBuffer.Length >= 8)
 		{

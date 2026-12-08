@@ -3358,7 +3358,6 @@
       "portCount": 27,
       "publishCalls": 23,
       "missingPorts": [
-        "Input:Position Correction Info",
         "Input:InputMask",
         "Output:SkewX",
         "Output:ContourPoints",
@@ -3407,7 +3406,7 @@
             "roiheight",
             "roiangle"
           ],
-          "referenced": "ContourMatchModule.cs:352",
+          "referenced": "ContourMatchModule.cs:358",
           "semantics": null
         },
         {
@@ -3438,7 +3437,7 @@
             "FixtureRunScaleX",
             "FixtureRunScaleY"
           ],
-          "referenced": null,
+          "referenced": "ContourMatchModule.cs:173",
           "semantics": null
         },
         {
@@ -3467,7 +3466,7 @@
           "names": [
             "InputBlindPolygonString"
           ],
-          "referenced": "ContourMatchModule.cs:525",
+          "referenced": "ContourMatchModule.cs:531",
           "semantics": null
         },
         {
@@ -3477,7 +3476,7 @@
           "names": [
             "MatchStatus"
           ],
-          "referenced": "ContourMatchModule.cs:258",
+          "referenced": "ContourMatchModule.cs:264",
           "semantics": null
         },
         {
@@ -3487,7 +3486,7 @@
           "names": [
             "MatchNum"
           ],
-          "referenced": "ContourMatchModule.cs:255",
+          "referenced": "ContourMatchModule.cs:261",
           "semantics": null
         },
         {
@@ -3497,7 +3496,7 @@
           "names": [
             "MatchModelIndex"
           ],
-          "referenced": "ContourMatchModule.cs:279",
+          "referenced": "ContourMatchModule.cs:285",
           "semantics": null
         },
         {
@@ -3507,7 +3506,7 @@
           "names": [
             "MatchModelName"
           ],
-          "referenced": "ContourMatchModule.cs:280",
+          "referenced": "ContourMatchModule.cs:286",
           "semantics": null
         },
         {
@@ -3528,7 +3527,7 @@
             "MatchBoxHeight",
             "MatchBoxAngle"
           ],
-          "referenced": "ContourMatchModule.cs:264",
+          "referenced": "ContourMatchModule.cs:270",
           "semantics": null
         },
         {
@@ -3543,7 +3542,7 @@
             "MatchPointX",
             "MatchPointY"
           ],
-          "referenced": "ContourMatchModule.cs:272",
+          "referenced": "ContourMatchModule.cs:278",
           "semantics": null
         },
         {
@@ -3553,7 +3552,7 @@
           "names": [
             "MatchScale"
           ],
-          "referenced": "ContourMatchModule.cs:276",
+          "referenced": "ContourMatchModule.cs:282",
           "semantics": null
         },
         {
@@ -3563,7 +3562,7 @@
           "names": [
             "MatchScaleX"
           ],
-          "referenced": "ContourMatchModule.cs:277",
+          "referenced": "ContourMatchModule.cs:283",
           "semantics": null
         },
         {
@@ -3573,7 +3572,7 @@
           "names": [
             "MatchScaleY"
           ],
-          "referenced": "ContourMatchModule.cs:278",
+          "referenced": "ContourMatchModule.cs:284",
           "semantics": null
         },
         {
@@ -3583,7 +3582,7 @@
           "names": [
             "MatchScore"
           ],
-          "referenced": "ContourMatchModule.cs:281",
+          "referenced": "ContourMatchModule.cs:287",
           "semantics": null
         },
         {
@@ -3614,7 +3613,7 @@
             "DetectHeight",
             "DetectAngle"
           ],
-          "referenced": "ContourMatchModule.cs:477",
+          "referenced": "ContourMatchModule.cs:483",
           "semantics": null
         },
         {
@@ -3624,7 +3623,7 @@
           "names": [
             "MatchOutline"
           ],
-          "referenced": "ContourMatchModule.cs:307",
+          "referenced": "ContourMatchModule.cs:313",
           "semantics": null
         },
         {
@@ -3634,7 +3633,7 @@
           "names": [
             "MatchOutlineNum"
           ],
-          "referenced": "ContourMatchModule.cs:304",
+          "referenced": "ContourMatchModule.cs:310",
           "semantics": null
         },
         {
@@ -7442,10 +7441,7 @@
       "moduleXml": "modules/ImageProcessing/IMVSImageMathModu/IMVSImageMathModu.xml",
       "portCount": 10,
       "publishCalls": 15,
-      "missingPorts": [
-        "Input:InputROI",
-        "Input:Position Correction Info"
-      ],
+      "missingPorts": [],
       "undeclaredRefs": [],
       "ports": [
         {
@@ -7504,7 +7500,7 @@
             "roiheight",
             "roiangle"
           ],
-          "referenced": null,
+          "referenced": "ImageMathModule.cs:103",
           "semantics": null
         },
         {
@@ -7527,7 +7523,7 @@
             "roiAnnulusStartAngle",
             "roiAnnulusAngleExtend"
           ],
-          "referenced": "ImageMathModule.cs:74",
+          "referenced": "ImageMathModule.cs:81",
           "semantics": null
         },
         {
@@ -7558,7 +7554,7 @@
             "FixtureRunScaleX",
             "FixtureRunScaleY"
           ],
-          "referenced": null,
+          "referenced": "ImageMathModule.cs:56",
           "semantics": null
         },
         {
@@ -7577,7 +7573,7 @@
             "OutImageHeight",
             "OutImagePixelFormat"
           ],
-          "referenced": "ImageMathModule.cs:64",
+          "referenced": "ImageMathModule.cs:71",
           "semantics": null
         },
         {
@@ -7598,7 +7594,7 @@
             "DetectHeight",
             "DetectAngle"
           ],
-          "referenced": "ImageMathModule.cs:147",
+          "referenced": "ImageMathModule.cs:174",
           "semantics": null
         },
         {
@@ -7621,7 +7617,7 @@
             "DetectAnnulusStartAngle",
             "DetectAnnulusAngleExtend"
           ],
-          "referenced": "ImageMathModule.cs:163",
+          "referenced": "ImageMathModule.cs:190",
           "semantics": null
         }
       ]
@@ -8185,8 +8181,6 @@
       "portCount": 8,
       "publishCalls": 11,
       "missingPorts": [
-        "Input:InputROI",
-        "Input:Position Correction Info",
         "Output:Output Position Correction Info"
       ],
       "undeclaredRefs": [],
@@ -8228,7 +8222,7 @@
             "roiheight",
             "roiangle"
           ],
-          "referenced": null,
+          "referenced": "ImageResizeModule.cs:113",
           "semantics": null
         },
         {
@@ -8259,7 +8253,7 @@
             "FixtureRunScaleX",
             "FixtureRunScaleY"
           ],
-          "referenced": null,
+          "referenced": "ImageResizeModule.cs:79",
           "semantics": null
         },
         {
@@ -8278,7 +8272,7 @@
             "OutImageHeight",
             "OutImagePixelFormat"
           ],
-          "referenced": "ImageResizeModule.cs:81",
+          "referenced": "ImageResizeModule.cs:88",
           "semantics": null
         },
         {
@@ -8299,7 +8293,7 @@
             "DetectHeight",
             "DetectAngle"
           ],
-          "referenced": "ImageResizeModule.cs:159",
+          "referenced": "ImageResizeModule.cs:188",
           "semantics": null
         },
         {

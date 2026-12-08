@@ -126,5 +126,21 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:.95em}
 </table>
 <p><b>判定</b>：<code>MeasureCalibMatrix</code> 是「9 值透传」，可在工具层实现；但物理坐标必须由 9 值的真实变换算出，而 <code>CCalibTransBasicParamImpl</code> 的 9 值语义与点变换公式尚未取得。按 rule-023 暂不实现，6 个工具对 <code>CalibMatrix</code> 继续显式报错，不伪造物理坐标。</p>
 <p><b>下一步取证入口</b>：<code>MVDCalibTransCpp.dll</code> 的 <code>CCalibTransBasicParamImpl</code> vtable（第 0x20 项 = 设置 9 参数）与结果的 <code>Transform</code> 实现，或在原厂实机用已知 9 值跑一组点、读 <code>MeasureCalibMatrix</code> 与物理坐标做反推。</p>
+<h2>11 矩形 ROI 继承（InputROI）与测量工具夹具语义（2026-12-09 原生反编译）</h2>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>ImageMath 的 InputROI</td><td><code>IMVSImageMathModu.dll</code>（sha256 <code>b2a5fe286aa15ac772231632256353cc2e7847f69d8b497b1cff303a3f50b657</code>）<code>'roicenterx'</code> 字符串 <code>0x18002aea8</code> 的 3 个引用点（<code>0x18001cad0</code>/<code>0x18001cee0</code>/<code>0x18001cf12</code>）全在 <code>FUN_18001ca50</code>（<code>0x18001ca50-0x18001d21d</code>）内；该函数只引用 roi 五个字段，不含任何 ROI 输出名</td><td>输入 ROI 只被读取；结合原厂帮助「仅支持全图运算，无法指定 ROI」，读到的值只能用于回填 <code>ROI</code> 输出（该模块输出端只有一组矩形 ROI，无复数端口）</td></tr>
+<tr><td>ImageMath 的夹具输入</td><td>同上模块：<code>'FixtureInitPointX'</code> 字符串 <code>0x18002adc0</code> 引用点 <code>0x18001b08d</code></td><td>原厂<b>会读</b>夹具输入，本侧原先静默忽略，已改为显式报错</td></tr>
+<tr><td>ImageResize 的两类输入</td><td><code>IMVSImageResizeModu.dll</code>（sha256 <code>d60397acd7620c7796b7432568d4a022d2689c3af1288f1e9ed53c80266701b0</code>）：<code>FixtureInitPointX</code> 字符串 <code>0x180028dc0</code> 引用点 <code>0x18001b08d</code></td><td>同构；矩形 ROI 按像素读入后归一化，交由既有 <code>ScaleRoi</code> 按输出尺寸映射</td></tr>
+<tr><td>ContourMatch 的夹具输入</td><td><code>IMVSContourMatchModu.dll</code>（sha256 <code>56156a8707fa92ce758485772beb18a5289cb97599533d86897a9391817fcf64</code>）：<code>FixtureInitPointX</code> 字符串 <code>0x180033588</code> 引用点 <code>0x18001e70d</code></td><td>原厂会读，本侧原先静默忽略，已改为显式报错</td></tr>
+<tr><td>测量工具（L2C）的夹具</td><td><code>IMVSL2CMeasureModu.dll</code>（sha256 <code>833258c325f85c0d1962dd2d80760f8a6c437034cfdab380a20d2b4693f895cf</code>）：<code>FixtureInitPointX</code> 输入字符串 <code>0x18003ab28</code> 引用点 <code>0x1800121cf</code>，位于 <code>FUN_180012140</code>；其唯一调用者是 <code>CIMVSL2CMeasureModu::FindProcess</code>（<code>0x180019310</code>）</td><td>夹具<b>只在绘制方式</b>读取，执行链不读；因此 L2C 执行时忽略夹具是正确行为（C2C 注释的旧结论由此获得直接证据）</td></tr>
+</table>
+<p><b>实施</b>：<br>
+1) <code>ImageMath</code>：连接 <code>roicenterx/roiwidth/roiheight</code> 时按端口值回填 <code>ROI</code> 输出（不做图像限域，与“仅全图运算”一致）；连接 <code>Fixture*</code> 显式报“尚未迁移”。<br>
+2) <code>ImageResize</code>：矩形 ROI 由像素归一化后进 <code>ScaleRoi</code>，随缩放映射到输出图；连接 <code>Fixture*</code> 显式报错。<br>
+3) <code>ContourMatch</code>：连接 <code>Fixture*</code> 显式报错（此前静默忽略）。<br>
+4) <code>C2C/L2C/L2L</code>：执行时继续不消费夹具（有证据），不加拦截。</p>
+<p><b>验证</b>：ImageMath / ImageResize / ContourMatch 三个工具 Release 构建 0 错误，宿主构建 0 错误；基线重跑后 <code>InputROI</code> 未引用数归零、端口全覆盖 38→39。<br>
+口径说明：台账把“代码引用端口”计为覆盖，<code>ImageMath/ImageResize/ContourMatch</code> 的 <code>Position Correction Info</code> 属“显式拒绝”而非已实现，读台账时需结合“含未实现标记”一并看。</p>
 </body>
 </html>

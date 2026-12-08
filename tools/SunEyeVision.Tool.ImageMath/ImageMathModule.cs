@@ -51,6 +51,13 @@ public class ImageMathModule : SevModule
 		}
 		ImageData image2 = Inputs["InImage2"]?.GetValue(ExecuteCount, 0) as ImageData;
 
+		// 位置修正输入原厂会读取（FixtureInitPointX 字符串 0x18002adc0 的引用点 0x18001b08d），
+		// 夹具变换公式尚未取证，连接即报错，不静默忽略。
+		if (IsConnected("FixtureInitPointX") || IsConnected("FixtureRunPointX"))
+		{
+			throw new NotSupportedException("图像运算位置修正（夹具）尚未迁移（Fixture* 输入）");
+		}
+
 		ImageMathOptions options = new ImageMathOptions
 		{
 			ArithmeticType = ReadInt("ArithmeticType"),
@@ -91,6 +98,26 @@ public class ImageMathModule : SevModule
 				NormalizeAngle(ReadInputDouble("roiAnnulusStartAngle", 0)),
 				ReadInputDouble("roiAnnulusAngleExtend", 360));
 			return;
+		}
+
+		if (IsConnected("roicenterx") || IsConnected("roiwidth") || IsConnected("roiheight"))
+		{
+			// 矩形 ROI 输入同样只回填检测区域输出。证据：原厂 IMVSImageMathModu.dll
+			// FUN_18001ca50（0x18001ca50）只读取 InputROI 的 roicenterx/roicentery/roiwidth/roiheight/roiangle
+			// 五个字段（'roicenterx' 字符串 0x18002aea8 的引用点 0x18001cad0/0x18001cee0/0x18001cf12 全在该函数内），
+			// 而该模块输出端只有 ROI 一组矩形结果（无复数端口），且原厂帮助明确本模块仅支持全图运算、ROI 不参与运算。
+			double portWidth = ReadInputDouble("roiwidth", 0);
+			double portHeight = ReadInputDouble("roiheight", 0);
+			if (portWidth > 0 && portHeight > 0)
+			{
+				PublishDetectRoi(
+					ReadInputDouble("roicenterx", 0),
+					ReadInputDouble("roicentery", 0),
+					portWidth,
+					portHeight,
+					ReadInputDouble("roiangle", 0));
+				return;
+			}
 		}
 
 		ResolveRoi(output.Width, output.Height, out double roiCenterX, out double roiCenterY, out double roiWidth, out double roiHeight, out double roiAngle);

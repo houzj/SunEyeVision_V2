@@ -51,7 +51,9 @@ internal abstract class SevGatewayTransport : IDisposable
 		{
 			if (!IsOpen)
 			{
-				Open();
+				// 不在这里自动建连：原厂未连接时界面先拦「请连接通信设备！」，
+				// 自动建连会把一次发送阻塞到 TCP 超时（实测 2s），且违背 ConnectState 开关语义。
+				throw new InvalidOperationException("设备未连接，无法发送。");
 			}
 			SendCore(data);
 		}

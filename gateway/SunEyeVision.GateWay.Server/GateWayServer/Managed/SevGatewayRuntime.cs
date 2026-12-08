@@ -173,7 +173,11 @@ internal sealed class SevGatewayRuntime
 			moduleId = (uint)entry.Id;
 			LogHelper.objLog.Info($"[网关托管] 新增模块 id={entry.Id} name={name} display={displayName}");
 			SeedDefaultParams(entry);
-			TryOpenTransportCore(entry);
+			// 建模块只登记，不在这里阻塞建连：连接由设备级 ConnectState 开关驱动
+			// （ModbusModuleParam.xml 的 ConnectState 说明是「true 打开连接、false 关闭连接」，
+			// 界面设备开关写的就是该参数，见 CommunicationDevice.cs:761）。
+			// 原实现无条件 Open 会让「创建设备」被 TCP 连接超时阻塞数秒（实测 2.0s）。
+			OpenTransportIfRequested(entry, "GW_PF_AddModule");
 			return Ok;
 		}
 	}
@@ -241,6 +245,15 @@ internal sealed class SevGatewayRuntime
 		lock (_sync)
 		{
 			int count = _modules.Count;
+			// 两段式协议：缓冲区不足时返回非 0 并把需要的条数回填 realNum，调用方扩容后二次调用。
+			// 证据：GatewaySdkManager.GetAllModules 先以 nArraySize=0 调用，num!=0 且 realNum>0 才扩容重取；
+			// 若这里在"探数量"阶段返回 Ok，调用方会得到长度 0 的数组——
+			// 现象就是 CommunicationDeviceMgr.IsExitByDeviceId 判否、「开关不在服务端模块表」。
+			if (arraySize < count)
+			{
+				realNum = count;
+				return InvalidParam;
+			}
 			if (buffer != IntPtr.Zero && arraySize > 0)
 			{
 				int elementSize = global::System.Runtime.InteropServices.Marshal.SizeOf(typeof(GatewaySdkDefine.GW_PF_MODULE_INFO));
@@ -354,14 +367,50 @@ internal sealed class SevGatewayRuntime
 			}
 			GatewaySdkDefine.PARAM_VALUE_INFO_LIST list = ReadParamList(paramList);
 			ApplyParamList(entry, list, addressId);
+			// 连接开关：ConnectState 是设备级参数，连接只由它驱动（ModbusModuleParam.xml：
+			// 「true：打开连接，false：关闭连接」；界面设备开关写的就是该参数）。
+			if (TryReadParamFromList(list, "ConnectState", out string connectState)
+				&& bool.TryParse(connectState, out bool enableConnect))
+			{
+				if (enableConnect)
+				{
+					OpenTransportCore(entry, "GW_PF_SetModuleParam");
+				}
+				else
+				{
+					CloseTransport(entry.Id);
+				}
+				return Ok;
+			}
 			if (ContainsTransportParam(list))
 			{
-				// 连接参数变化后按新参数重建连接：原件设备模块在参数写入后重连（ReConnectState 语义）。
+				// 连接参数变了只丢弃旧连接，不自动重连：原厂改端口后设备开关保持原状，
+				// 连接要用户拨开关（写 ConnectState）才建立。ReConnectState 只是「断线自动重连使能」，
+				// 不能当成「参数写入即连接」。
 				CloseTransport(entry.Id);
-				TryOpenTransportCore(entry);
 			}
 			return Ok;
 		}
+	}
+
+	/// <summary>从写入列表里取一个具名参数值（调用方一次可写多项）。</summary>
+	private static bool TryReadParamFromList(GatewaySdkDefine.PARAM_VALUE_INFO_LIST list, string name, out string value)
+	{
+		value = null;
+		if (list.stModuleParam == null)
+		{
+			return false;
+		}
+		int count = Math.Min(list.nParamNum, list.stModuleParam.Length);
+		for (int i = 0; i < count; i++)
+		{
+			if (string.Equals(FixedString(list.stModuleParam[i].strParamName), name, StringComparison.Ordinal))
+			{
+				value = FixedString(list.stModuleParam[i].strParamValue);
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/// <summary>判断本次写入是否影响连接参数（各设备包 AlgorithmTab 声明的传输参数名）。</summary>
@@ -1088,10 +1137,11 @@ internal sealed class SevGatewayRuntime
 				_sendEvents[id] = new SevGatewaySendEventEntry { Id = id, Name = (string)node.Attribute("Name") };
 				_nextSendEventId = Math.Max(_nextSendEventId, id + 1);
 			}
-			// 装载后按保存的参数重建连接，与原厂「打开配置即连接」一致。
+			// 装载后只为保存过 ConnectState=true 的设备恢复连接（连接由开关参数决定，
+			// 不因「打开配置」就把全部设备同步连一遍，否则设备多时打开会被逐个超时拖慢）。
 			foreach (SevGatewayModuleEntry entry in _modules.Values)
 			{
-				TryOpenTransportCore(entry);
+				OpenTransportIfRequested(entry, "GW_PF_LoadSolution");
 			}
 			LogHelper.objLog.Info($"[网关托管] 通信配置已装载 {filePath}（模块 {_modules.Count} 个）");
 			return Ok;
@@ -1258,19 +1308,42 @@ internal sealed class SevGatewayRuntime
 	/// </summary>
 	private void TryOpenTransportCore(SevGatewayModuleEntry entry)
 	{
+		OpenTransportCore(entry, "GW_PF_AddModule");
+	}
+
+	/// <summary>
+	/// 按设备级 <c>ConnectState</c> 参数决定是否连接：只有显式保存/写入 <c>true</c> 才建立连接。
+	/// 依据 <c>ModbusModuleParam.xml</c> 对该参数的说明（true 打开连接 / false 关闭连接）与界面开关
+	/// （<c>CommunicationDevice.cs:761</c> 写的就是该参数），避免建模块或装载配置时无条件同步建连。
+	/// </summary>
+	private void OpenTransportIfRequested(SevGatewayModuleEntry entry, string operation)
+	{
+		if (TryGetParam(entry, -1, "ConnectState", out string state)
+			&& bool.TryParse(state, out bool enabled)
+			&& enabled)
+		{
+			OpenTransportCore(entry, operation);
+		}
+	}
+
+	/// <summary>建立连接（失败只记日志，不把异常抛给界面调用）。返回是否连接成功。</summary>
+	private bool OpenTransportCore(SevGatewayModuleEntry entry, string operation)
+	{
 		if (!IsTransportModule(entry.Name))
 		{
-			return;
+			return false;
 		}
 		try
 		{
-			SevGatewayTransport transport = GetTransport(entry, "GW_PF_AddModule");
+			SevGatewayTransport transport = GetTransport(entry, operation);
 			transport.Open();
 			LogHelper.objLog.Info($"[网关托管] 模块 {entry.Name}(id={entry.Id}) 已建立连接");
+			return true;
 		}
 		catch (Exception ex)
 		{
 			LogHelper.objLog.Error($"[网关托管] 模块 {entry.Name}(id={entry.Id}) 连接失败：{ex.Message}");
+			return false;
 		}
 	}
 

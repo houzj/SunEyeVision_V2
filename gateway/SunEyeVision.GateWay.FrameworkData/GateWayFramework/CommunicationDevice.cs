@@ -758,7 +758,19 @@ public class CommunicationDevice : ModuleTagInfo, ITreeNode
 	{
 		bool temp = IsConnected;
 		string paramvalue = temp.ToString().ToLower();
-		if (CommunicationDeviceMgr.IsExitByDeviceId(nNodeID) && await Task.Run(() => GatewaySdkManager.Instance.GW_SetModuleParam(nNodeID, "ConnectState", paramvalue)) != 0)
+		bool exists = CommunicationDeviceMgr.IsExitByDeviceId(nNodeID);
+		if (!exists)
+		{
+			// 设备不在服务端模块表时，原逻辑会短路到 ConnectCmdExecute，只改界面状态、不写 ConnectState，
+			// 现象就是「开关可以拨、但服务端从未连接」。这里留一条可判定日志，不再静默。
+			LogHelper.objLog.Error($"[通信设备] 连接开关 id={nNodeID} 不在服务端模块表，未写 ConnectState={paramvalue}");
+		}
+		int setCode = exists ? await Task.Run(() => GatewaySdkManager.Instance.GW_SetModuleParam(nNodeID, "ConnectState", paramvalue)) : 0;
+		if (exists)
+		{
+			LogHelper.objLog.Info($"[通信设备] 连接开关 id={nNodeID} 写 ConnectState={paramvalue} 返回={setCode}");
+		}
+		if (exists && setCode != 0)
 		{
 			IsConnected = !temp;
 			string strMsg = (temp ? "Lang_OpenCommDevFail" : "Lang_CloseCommDevFail");

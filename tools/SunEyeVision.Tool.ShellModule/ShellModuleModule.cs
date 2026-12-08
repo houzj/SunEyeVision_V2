@@ -43,7 +43,40 @@ public class ShellModuleModule : SevModule
 			throw new InvalidOperationException($"脚本变量与模块端口不一致，缺少端口：{string.Join(",", missing.ToArray())}");
 		}
 
-		throw ShellScriptRuntime.CreateNotAvailable();
+		if (!ShellScriptHost.IsAvailable)
+		{
+			throw ShellScriptRuntime.CreateNotAvailable();
+		}
+
+		Type scriptType = ShellScriptHost.Compile(script, inputs, outputs, out string diagnostics);
+		ShellScriptVariableBridge bridge = new ShellScriptVariableBridge(
+			name => ReadInputValue(inputs, name),
+			(name, value) => WriteOutputValue(outputs, name, value));
+		ShellScriptHost.Execute(scriptType, bridge);
+
+		PublishOutputValue(Outputs["ModuStatus"], new object[] { 0 });
+	}
+
+	/// <summary>脚本读取输入变量：取同名端口当前值（脚本属性 getter 调用）。</summary>
+	private object ReadInputValue(List<ShellScriptIoRow> rows, string name)
+	{
+		ShellScriptIoRow row = rows.Find(r => string.Equals(r.Name, name, StringComparison.Ordinal));
+		if (row == null || Inputs[name] == null)
+		{
+			throw new InvalidOperationException($"脚本读取了未声明的输入变量：{name}");
+		}
+		return Inputs[name].GetValue(ExecuteCount, 0);
+	}
+
+	/// <summary>脚本写输出变量：落到同名输出端口（脚本属性 setter 调用）。</summary>
+	private void WriteOutputValue(List<ShellScriptIoRow> rows, string name, object value)
+	{
+		ShellScriptIoRow row = rows.Find(r => string.Equals(r.Name, name, StringComparison.Ordinal));
+		if (row == null || Outputs[name] == null)
+		{
+			throw new InvalidOperationException($"脚本写入了未声明的输出变量：{name}");
+		}
+		PublishOutputValue(Outputs[name], new[] { value });
 	}
 
 	/// <summary>读二进制参数；未写过时返回 null（等价原厂参数缺省，不当作读取失败）。</summary>

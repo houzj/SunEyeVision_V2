@@ -16,6 +16,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- 原厂 ShellModule 用 CodeDom 内存编译（.NET 10 已无该编译器），这里用 Roslyn 复现同一语义：
+         编译源码 + 生成的变量属性 → 反射调用 Init()/Process()。
+         ExcludeAssets=runtime：Roslyn 由宿主目录提供，不复制进 plugins\ 工具目录（rule-016）。 -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
     <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
     <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />

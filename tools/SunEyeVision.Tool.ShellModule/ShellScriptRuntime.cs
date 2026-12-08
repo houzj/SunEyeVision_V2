@@ -29,14 +29,12 @@ internal static class ShellScriptRuntime
 
 	internal static NotSupportedException CreateNotAvailable()
 	{
-		string message = string.Join(Environment.NewLine, new string[6]
+		string message = string.Join(Environment.NewLine, new string[4]
 		{
-			"脚本执行能力未具备：本产品尚无模块级 C# 脚本宿主，也无 Python 解释器。",
-			"原厂实现：ShellModule 用 ScriptComponent/Script.Support（Roslyn 编译 Script.Support\\ShellCodeFile.cs → 反射调用 IProcessMethods.Process）；PyShellModule 用 libShTool.pyd（CPython，脚本入口 Process(inHandle,outHandle)）。",
-			"本产品现状：仅 framework/SunEyeVision.GlobalScript/Host/RemoteLoader.cs:255 具备 Roslyn 编译，但仅服务于全局脚本（固定输出 GlobalUserScript.dll + IScriptMethods 契约），无模块级变量绑定；全树无 Python 运行时依赖。",
-			"需主线补：①模块级 C# 脚本宿主（Roslyn 编译到内存程序集 + Init/Process 调用 + 输入输出变量读写绑定 + 编译错误回传 CompileResult）；②Python 运行时（CPython/pythonnet + ioHelper/IoHelper 变量桥接）。",
-			"本模块已落地：参数通道（AddInputParam/AddOutputParam/ShellContent/ScriptRefrence/CompileResult）、动态输入输出端口、结果声明（ModuRunTime/ModuStatus/ResultShow）。",
-			"脚本能力接通前，本模块在流程中执行将保持此失败。"
+			"脚本执行能力未就绪：本进程加载不到 Roslyn 编译组件（Microsoft.CodeAnalysis.CSharp）。",
+			"原厂用 CodeDom（CSharpCodeProvider.CompileAssemblyFromSource）内存编译，.NET 10 已移除该编译器，本模块改用 Roslyn 复现同一语义。",
+			"宿主目录需随包提供 Microsoft.CodeAnalysis.dll / Microsoft.CodeAnalysis.CSharp.dll（当前 Release 载荷已包含）。",
+			"已支持：int/int[]/float/float[]/string/string[]/byte 变量；IMAGE/ROI/POINT 等图形类型尚未接入脚本变量桥。"
 		});
 		return new NotSupportedException(message);
 	}

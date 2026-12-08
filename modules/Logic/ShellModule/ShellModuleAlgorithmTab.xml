@@ -22,8 +22,8 @@
 using System;
 using System.Text;
 using System.Windows.Forms;
-using Script.Methods;
-class UserScript:ScriptMethods,IProcessMethods
+using SunEyeVision.Tool.ShellModule.Scripting;
+public partial class UserScript:ScriptMethods,IProcessMethods
 {
     //the count of process
 	//执行次数计数

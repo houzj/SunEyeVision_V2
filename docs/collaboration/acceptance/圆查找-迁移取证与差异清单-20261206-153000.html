@@ -283,5 +283,26 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；<code>PyShellModule.Tests</code> 57/57、<code>ShellModule.Tests</code> 21/21、<code>ImageBinarization.Tests</code> 6/6 通过。</p>
 <p><b>未验证</b>：实机参数页新增 image / POLYGON / pointset 变量后，端口是否生成子叶子、脚本写入后结果区是否按图/点集/多边形显示；本批只做编译级与单元级验证，未跑真实方案。</p>
-<p><b>未做</b>：脚本全局变量与局部变量通道（T70 第 ③ 项）仍显式报错，依赖平台 <code>VariableManager</code> 的变量读写接口，需单独设计与取证，不在本批混改。</p></body>
+<p><b>未做</b>：脚本全局变量与局部变量通道（T70 第 ③ 项）仍显式报错，依赖平台 <code>VariableManager</code> 的变量读写接口，需单独设计与取证，不在本批混改。</p><h2>22 C# 脚本 API 基类与模板对齐（2026-12-09 取证与实施）</h2>
+<p>问题：本侧 C# 脚本默认模板沿用原厂文本 <code>using Script.Methods; class UserScript:ScriptMethods,IProcessMethods</code>，但编译单元里既没有该命名空间与类型，模板类也不是 <code>partial</code>（本侧要在其后追加变量属性），默认模板实际无法编译；脚本变量桥只支持标量与 image（image 用平台 <code>Apps.Data.ImageData</code>），与原厂方法式 API 完全不同。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>脚本入口契约</td><td><code>ShellModule/ScriptDemo.cs</code>、<code>ShellCodeFile.cs</code>：<code>public partial class UserScript:ScriptMethods,IProcessMethods</code>，<code>Init()</code> / <code>bool Process()</code></td><td>模板必须 partial；入口两方法</td></tr>
+<tr><td>变量访问形态</td><td><code>ScriptDemo.cs</code>：<code>GetIntValue("in0", ref a)</code>、<code>SetIntValue("out0", a)</code>、<code>GetFloatArrayValue("in4", ref arr, out count)</code>、<code>SetFloatArrayValue("out4", arr, 0, arr.Length)</code>、<code>GetImageValue("in6", ref imagedata)</code>、<code>SetImageValue("out6", imagedata)</code>、<code>GetRoiboxValue/SetRoiboxValue</code></td><td>方法式 API，变量名即端口名</td></tr>
+<tr><td>完整方法集</td><td><code>Script.Methods.dll</code>（原厂 Logic/ShellModule 目录，反射清单）：Get/Set Int/Float/String/Bytes；Int/Float/StringArray（Get 带 out count、Set 带 index/len）；Image；Roibox 标量与数组；<code>SetIntValueByIndex</code>/<code>SetFloatValueByIndex</code>/<code>SetStringValueByIndex</code>；<code>BytesToPointset</code>/<code>PointsetToBytes</code>；<code>ShowImage</code>/<code>DrawShape</code>；<code>GlobalVariableModule</code>(VarModule)/<code>LocalVariable</code>/<code>CurrentProcess</code>(ModuleGroup)/<code>GlobalCommunicateModule</code></td><td>返回值统一 int 错误码（0=成功）</td></tr>
+<tr><td>脚本侧图像</td><td><code>Script.Methods.ImageData</code>：Buffer / Width / Height / PixelFormat（<code>ImagePixelFormate</code>）</td><td>与平台 <code>Apps.Data.ImageData</code> 分开，桥里互转</td></tr>
+<tr><td>像素格式枚举</td><td><code>ImagePixelFormate</code>：MONO8=17301505、RGB24=35127316（与平台协议码一致）</td><td>脚本侧直接用协议码</td></tr>
+<tr><td>模块 SDK 文档</td><td><code>ShellModuleCs.xml</code>：<code>ShellParam.SetInputBox/Annulus/Circle/Ellipse/Line/Point/Fixture/Rect/Polygon</code>、<code>ShellResult.GetOutput*</code></td><td>这是模块 SDK，不是脚本 API，未混用</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>脚本 API 基类</td><td><code>tools/SunEyeVision.Tool.ShellModule/Scripting/ScriptApi.cs</code>（新增）</td><td><code>IProcessMethods</code>、<code>ImagePixelFormate</code>、脚本侧 <code>ImageData</code>、<code>ScriptMethods</code>（标量 / 数组 / byte[] / IMAGE）；IMAGE 写回校验宽高/格式/字节数自洽，数组切片越界报错</td></tr>
+<tr><td>变量桥</td><td><code>ShellScriptVariableBridge.Read/Write</code></td><td>方法式 API 入口；<code>Get&lt;T&gt;</code> 不再静默返回 default，类型不符直接报错；image 在 <code>Scripting.ImageData</code> 与平台 ImageData 间互转（DetailedPixelFormat=0 时按 WPF 像素格式还原协议码）</td></tr>
+<tr><td>数组型端口</td><td><code>ShellModuleModule.ReadInputValue/WriteOutputValue</code></td><td>输入逐元素解包、输出 <code>object[]</code> 按多值发布（此前只取 index 0、把数组当单值）</td></tr>
+<tr><td>反射异常</td><td><code>ShellScriptHost.Execute</code></td><td><code>TargetInvocationException</code> 还原为脚本内原始异常，保留报错语义</td></tr>
+<tr><td>默认模板</td><td><code>modules/Logic/ShellModule/ShellModuleAlgorithmTab.xml</code></td><td><code>using Script.Methods;</code> → <code>using SunEyeVision.Tool.ShellModule.Scripting;</code>；<code>class</code> → <code>public partial class</code>（原厂 ShellCodeFile.cs 同形）</td></tr>
+<tr><td>声明包校验</td><td><code>utilities/verify-module-packages.ps1</code></td><td>比对前把两处命名中立/编译接缝差异归一（脚本 API 命名空间、UserScript 的 public partial），其余内容仍逐字比较</td></tr>
+</table>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；<code>ShellModule.Tests</code> 25/25（新增方法式标量+数组、图像读写、尺寸不一致报错、默认模板编译）；<code>PyShellModule.Tests</code> 57/57；声明包校验 84 identical / content-diff 0 / renamed 0。</p>
+<p><b>未做</b>：ROI 族数据类与 Get/SetXxxValue（RoiboxData/AnnulusData/PolygonData/PointData/LineData/FixtureData/CircleData/RectData/EllipseData/ContourPointData）、pointset 编解码、全局与局部变量、CurrentProcess/GlobalCommunicateModule、ShowImage/DrawShape —— 转 T84，需按组合端口叶子与原厂数据类逐项对接；实机脚本节点未走查。</p></body>
 </html>

@@ -59,7 +59,10 @@ public class ShellModuleModule : SevModule
 		// 此前本工具恒发 0 是错值（会被执行引擎覆盖才未暴露），现删除自写，由引擎按执行状态统一发布 1/0。
 	}
 
-	/// <summary>脚本读取输入变量：取同名端口当前值（脚本属性 getter 调用）。</summary>
+	/// <summary>
+	/// 脚本读取输入变量：取同名端口当前值（脚本属性 getter 与 GetXxxValue 调用）。
+	/// 数组型端口（int[]/float[]/string[]）返回逐元素解包后的 object[]，脚本侧再转成强类型数组。
+	/// </summary>
 	private object ReadInputValue(List<ShellScriptIoRow> rows, string name)
 	{
 		ShellScriptIoRow row = rows.Find(r => string.Equals(r.Name, name, StringComparison.Ordinal));
@@ -67,16 +70,32 @@ public class ShellModuleModule : SevModule
 		{
 			throw new InvalidOperationException($"脚本读取了未声明的输入变量：{name}");
 		}
-		return Inputs[name].GetValue(ExecuteCount, 0);
+		SevIO port = Inputs[name];
+		int count = port.GetValueCount();
+		if (row.ValueType.EndsWith("[]", StringComparison.Ordinal) || count > 1)
+		{
+			object[] items = new object[count];
+			for (int i = 0; i < count; i++)
+			{
+				items[i] = port.GetValue(ExecuteCount, i);
+			}
+			return items;
+		}
+		return port.GetValue(ExecuteCount, 0);
 	}
 
-	/// <summary>脚本写输出变量：落到同名输出端口（脚本属性 setter 调用）。</summary>
+	/// <summary>脚本写输出变量：落到同名输出端口（脚本属性 setter 与 SetXxxValue 调用）。</summary>
 	private void WriteOutputValue(List<ShellScriptIoRow> rows, string name, object value)
 	{
 		ShellScriptIoRow row = rows.Find(r => string.Equals(r.Name, name, StringComparison.Ordinal));
 		if (row == null || Outputs[name] == null)
 		{
 			throw new InvalidOperationException($"脚本写入了未声明的输出变量：{name}");
+		}
+		if (value is object[] items)
+		{
+			PublishOutputValue(Outputs[name], items);
+			return;
 		}
 		PublishOutputValue(Outputs[name], new[] { value });
 	}

@@ -83,7 +83,17 @@ internal static class ShellScriptHost
 			scriptType.GetMethod("Init", BindingFlags.Public | BindingFlags.Instance)?.Invoke(instance, null);
 			MethodInfo process = scriptType.GetMethod("Process", BindingFlags.Public | BindingFlags.Instance)
 				?? throw new InvalidOperationException("脚本缺少入口方法 Process()，无法执行");
-			object result = process.Invoke(instance, null);
+			object result;
+			try
+			{
+				result = process.Invoke(instance, null);
+			}
+			catch (TargetInvocationException ex) when (ex.InnerException != null)
+			{
+				// 反射调用会把脚本内的业务异常包一层，这里还原成原始异常，保持报错语义与调用栈。
+				System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
+				throw;
+			}
 			if (result is bool ok && !ok)
 			{
 				throw new InvalidOperationException("脚本 Process() 返回 false，本次执行判定为失败");
@@ -102,7 +112,7 @@ internal static class ShellScriptHost
 		builder.AppendLine("using System.Collections.Generic;");
 		builder.AppendLine("using System.Text;");
 		builder.AppendLine("using SunEyeVision.Tool.ShellModule;");
-		builder.AppendLine("using SunEyeVision.Data;");
+		builder.AppendLine("using SunEyeVision.Tool.ShellModule.Scripting;");
 		builder.AppendLine();
 		builder.AppendLine(script);
 		builder.AppendLine();
@@ -141,7 +151,9 @@ internal static class ShellScriptHost
 			case "string": return "string";
 			case "string[]": return "string[]";
 			case "byte": return "byte[]";
-			case "image": return "SunEyeVision.Data.ImageData";
+			// 原厂脚本侧图像类型是 Script.Methods.ImageData（Buffer/Width/Height/PixelFormat），
+			// 不是平台渲染用的 Apps.Data.ImageData；两者在桥里互转。
+			case "image": return "SunEyeVision.Tool.ShellModule.Scripting.ImageData";
 			default:
 				throw new NotSupportedException(
 					$"脚本变量 {varName} 的类型 {valueType} 暂未接入模块脚本宿主（当前支持 int/int[]/float/float[]/string/string[]/byte）。");
@@ -176,7 +188,10 @@ internal static class ShellScriptHost
 	}
 }
 
-/// <summary>脚本与模块端口之间的变量桥：脚本属性读写均落到本模块的输入/输出端口。</summary>
+/// <summary>
+/// 脚本与模块端口之间的变量桥：脚本属性与方法（<see cref="SunEyeVision.Tool.ShellModule.Scripting.ScriptMethods"/>）
+/// 的读写都落到本模块的输入/输出端口。
+/// </summary>
 public class ShellScriptVariableBridge
 {
 	[ThreadStatic]
@@ -197,20 +212,50 @@ public class ShellScriptVariableBridge
 		_writeOutput = writeOutput;
 	}
 
+	/// <summary>按变量名读端口值（脚本方法式 API 用）。</summary>
+	public static object Read(string name)
+	{
+		ShellScriptVariableBridge bridge = Current ?? throw new InvalidOperationException("脚本变量桥未初始化");
+		return bridge._readInput(name);
+	}
+
+	/// <summary>按变量名写端口值（脚本方法式 API 用）。</summary>
+	public static void Write(string name, object value)
+	{
+		ShellScriptVariableBridge bridge = Current ?? throw new InvalidOperationException("脚本变量桥未初始化");
+		bridge._writeOutput(name, value);
+	}
+
 	public static T Get<T>(string name)
 	{
 		ShellScriptVariableBridge bridge = Current ?? throw new InvalidOperationException("脚本变量桥未初始化");
 		object value = bridge._readInput(name);
+		if (value is null)
+		{
+			return default;
+		}
 		if (value is T typed)
 		{
 			return typed;
 		}
-		return default;
+		// 属性式脚本的 image 变量：端口承载是平台 ImageData，脚本侧类型是 Scripting.ImageData。
+		if (typeof(T) == typeof(SunEyeVision.Tool.ShellModule.Scripting.ImageData)
+			&& value is SunEyeVision.Data.ImageData image)
+		{
+			return (T)(object)SunEyeVision.Tool.ShellModule.Scripting.ImageData.From(image);
+		}
+		throw new InvalidOperationException(
+			$"脚本变量 {name} 的值类型 {value.GetType().Name} 与脚本声明类型 {typeof(T).Name} 不一致");
 	}
 
 	public static void Set(string name, object value)
 	{
 		ShellScriptVariableBridge bridge = Current ?? throw new InvalidOperationException("脚本变量桥未初始化");
+		if (value is SunEyeVision.Tool.ShellModule.Scripting.ImageData image)
+		{
+			bridge._writeOutput(name, image.ToPortValue());
+			return;
+		}
 		bridge._writeOutput(name, value);
 	}
 }

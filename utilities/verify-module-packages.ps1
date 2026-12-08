@@ -46,6 +46,13 @@ function Get-NormalizedHash([string]$path) {
     if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) { $offset = 3 }
     $text = [Text.Encoding]::UTF8.GetString($bytes, $offset, $bytes.Length - $offset)
     $text = $text.Replace("`r`n", "`n").Replace("`r", "`n")
+    # 命名中立与编译接缝差异（rule-026）：
+    # 1) 原厂 C# 脚本模板的 `using Script.Methods;` 在产品里必须改成自有命名空间；
+    # 2) 模板类声明需要 `partial` 才能与本侧生成的变量属性合并（原厂 ShellCodeFile.cs 本身即 partial）。
+    # 二者归一成同一占位再比对；其余内容仍逐字比较。
+    $text = $text.Replace('using Script.Methods;', 'using <script-api-namespace>;')
+    $text = $text.Replace('using SunEyeVision.Tool.ShellModule.Scripting;', 'using <script-api-namespace>;')
+    $text = $text.Replace('public partial class UserScript:ScriptMethods,IProcessMethods', 'class UserScript:ScriptMethods,IProcessMethods')
     $sha = [Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($text))
     return ([BitConverter]::ToString($sha)).Replace('-', '')
 }

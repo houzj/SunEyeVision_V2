@@ -61,7 +61,139 @@ public class ShellScriptHostTests
 
 		ShellScriptHost.Execute(type, bridge);
 
-		Assert.Same(image, written["outImage"]);
+		// 脚本侧类型是 Scripting.ImageData（Buffer/Width/Height/PixelFormat），
+		// 写回端口时转成平台 ImageData，像素与协议码保持不变。
+		SunEyeVision.Data.ImageData output = Assert.IsType<SunEyeVision.Data.ImageData>(written["outImage"]);
+		Assert.Equal(2, output.Width);
+		Assert.Equal(2, output.Height);
+		Assert.Equal(4, output.ImageBuffer.Length);
+		Assert.Equal(17301505u, output.DetailedPixelFormat);
+	}
+
+	[Fact]
+	public void Execute_MethodApi_ReadsScalar_AndWritesArray()
+	{
+		List<ShellScriptIoRow> inputs = new List<ShellScriptIoRow> { Row("in0", "int"), Row("in1", "float[]") };
+		List<ShellScriptIoRow> outputs = new List<ShellScriptIoRow> { Row("out0", "float[]") };
+
+		// 原厂 ScriptDemo.cs 的调用形态：GetIntValue(name, ref v) / GetFloatArrayValue / SetFloatArrayValue。
+		const string Script = @"
+public partial class UserScript : ScriptMethods, IProcessMethods
+{
+    public void Init() { }
+    public bool Process()
+    {
+        int a = 0;
+        GetIntValue(""in0"", ref a);
+        float[] values = null;
+        int count = 0;
+        GetFloatArrayValue(""in1"", ref values, ref count);
+        for (int i = 0; i < count; i++) { values[i] = values[i] + a; }
+        SetFloatArrayValue(""out0"", values, 0, count);
+        return true;
+    }
+}";
+
+		Type type = ShellScriptHost.Compile(Script, inputs, outputs, out string diagnostics);
+		Assert.True(string.IsNullOrEmpty(diagnostics));
+
+		Dictionary<string, object> written = new Dictionary<string, object>(StringComparer.Ordinal);
+		ShellScriptVariableBridge bridge = new ShellScriptVariableBridge(
+			name => name == "in0" ? (object)5 : new object[] { 1f, 2f },
+			(name, value) => written[name] = value);
+
+		ShellScriptHost.Execute(type, bridge);
+
+		object[] result = Assert.IsType<object[]>(written["out0"]);
+		Assert.Equal(new object[] { 6f, 7f }, result);
+	}
+
+	[Fact]
+	public void Execute_MethodApi_ReadsAndWritesImage()
+	{
+		List<ShellScriptIoRow> inputs = new List<ShellScriptIoRow> { Row("inImage", "IMAGE") };
+		List<ShellScriptIoRow> outputs = new List<ShellScriptIoRow> { Row("outImage", "IMAGE") };
+
+		const string Script = @"
+public partial class UserScript : ScriptMethods, IProcessMethods
+{
+    public void Init() { }
+    public bool Process()
+    {
+        ImageData image = null;
+        GetImageValue(""inImage"", ref image);
+        image.Buffer[0] = 9;
+        SetImageValue(""outImage"", image);
+        return true;
+    }
+}";
+
+		Type type = ShellScriptHost.Compile(Script, inputs, outputs, out _);
+
+		Dictionary<string, object> written = new Dictionary<string, object>(StringComparer.Ordinal);
+		ShellScriptVariableBridge bridge = new ShellScriptVariableBridge(
+			name => new SunEyeVision.Data.ImageData(2, 2, new byte[4], "Mono8"),
+			(name, value) => written[name] = value);
+
+		ShellScriptHost.Execute(type, bridge);
+
+		SunEyeVision.Data.ImageData output = Assert.IsType<SunEyeVision.Data.ImageData>(written["outImage"]);
+		Assert.Equal(9, output.ImageBuffer[0]);
+		Assert.Equal(17301505u, output.DetailedPixelFormat);
+	}
+
+	[Fact]
+	public void Execute_MethodApi_RejectsImageWithMismatchedSize()
+	{
+		List<ShellScriptIoRow> outputs = new List<ShellScriptIoRow> { Row("outImage", "IMAGE") };
+		const string Script = @"
+public partial class UserScript : ScriptMethods, IProcessMethods
+{
+    public void Init() { }
+    public bool Process()
+    {
+        ImageData image = new ImageData();
+        image.Width = 3;
+        image.Height = 2;
+        image.Buffer = new byte[4];
+        SetImageValue(""outImage"", image);
+        return true;
+    }
+}";
+
+		Type type = ShellScriptHost.Compile(Script, new List<ShellScriptIoRow>(), outputs, out _);
+		ShellScriptVariableBridge bridge = new ShellScriptVariableBridge(
+			name => throw new InvalidOperationException(name),
+			(name, value) => { });
+
+		InvalidOperationException ex = Assert.Throws<InvalidOperationException>(
+			() => ShellScriptHost.Execute(type, bridge));
+		Assert.Contains("不一致", ex.Message);
+	}
+
+	[Fact]
+	public void Compile_DefaultTemplate_WithMethodApi()
+	{
+		// 与 modules/Logic/ShellModule/ShellModuleAlgorithmTab.xml 的默认正文一致（命名空间已中立化）。
+		const string Script = @"using SunEyeVision.Tool.ShellModule.Scripting;
+public partial class UserScript:ScriptMethods,IProcessMethods
+{
+    int processCount;
+    public void Init()
+    {
+        processCount = 0;
+    }
+    public bool Process()
+    {
+        return true;
+    }
+}";
+
+		Type type = ShellScriptHost.Compile(Script, new List<ShellScriptIoRow>(), new List<ShellScriptIoRow>(), out string diagnostics);
+
+		Assert.True(string.IsNullOrEmpty(diagnostics));
+		Assert.NotNull(type.GetMethod("Process"));
+		Assert.NotNull(type.GetMethod("Init"));
 	}
 
 	[Fact]

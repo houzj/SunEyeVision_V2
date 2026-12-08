@@ -35,19 +35,21 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 
 ### A 区：本线可开工（`T01`–`T11`）
 
-`T09 ImageBufferModule` 已于 2026-12-08 交付（见「已交付记录」与文末「图像缓存工具迁移」）；其余 10 张待开工。
+`T09 ImageBufferModule` 已于 2026-12-08 交付（见「已交付记录」与文末「图像缓存工具迁移」）。
+`T03`–`T08` 依赖相机 SDK 适配，按用户 2026-12-08 决定**等相机线**；当前本线可做的为 `T01`/`T02`/`T10`/`T11`
+（控件由本线自迁，注册表可追加）。
 「控件」列：`有` = 原厂该包带 `<模块>Control.dll`，参数页需迁专属控件类；`无` = 原件只有 dll/Cs/声明，参数页可用现有控件类型。
 
 | 编号 | 原厂包 | 分类 | 旧卡 | 控件 | 门槛依赖 | 验收（附加） |
 |---|---|---|---|---|---|---|
 | T01 | `IMVSImageCombineProcessModu` | ImageProcessing | #97 | 有 | 本方缺 `ImageCombineProcessData` 控件类；注册表第 92 行已登记。**实测为组合型大包**：5 入/7 出、参数页 51KB 内嵌多段图像类模板、`IsContainsModel=true`（托管 `ImageCombineProcessParam` 只有 1 个图像入端口） | 控件迁移后参数页实渲染；合成口径取证 |
 | T02 | `IMVSImgStitchCalibModu` | ImageProcessing | #98 | 有（另有 `Librarys.Config`） | 缺 `ImageSourceList`/`ImgStitchInteger`/`Pannel_ImgStitch`；注册表第 103 行已登记 | 控件迁移 + 拼接/标定文件格式取证 |
-| T03 | `ImageCollectModu` | Global | #138 | 无 | 采集运行时与相机线同源，接口对齐后再动 | 采集链单进程冒烟；零端口形态按平台模块交付 |
-| T04 | `ImageCollectDalsaModu` | Global | #139 | 无 | 依赖 Dalsa SDK 适配器（相机线能力） | 同上 + 设备枚举口径 |
-| T05 | `ImageCollectHikModu` | Global | #140 | 有 | **注册表缺行**（`ModulePathGenerate.txt` 无此包；本线只读，需 host 归属线追加） | 注册表 + 控件迁移 |
-| T06 | `ImageCollectIKModu` | Global | #141 | 无 | 注册表第 78 行已登记；依赖 IK SDK 适配器 | 同 T03 |
-| T07 | `SCGlobalCameraModule` | Global | #142 | 有 | **注册表缺行**（同上）；依赖 SC 相机 SDK | 注册表 + 控件迁移 |
-| T08 | `ImageAcquisitionModule` | Collection | #143 | 有 | 注册表第 21 行（形态 `IMAGE`） | 采集设备枚举取证 |
+| T03 | `ImageCollectModu` | Global | #138 | 无 | **等相机线**（采集运行时/SDK 接口对齐后再接） | 采集链单进程冒烟；零端口形态按平台模块交付 |
+| T04 | `ImageCollectDalsaModu` | Global | #139 | 无 | **等相机线**（Dalsa SDK 适配器） | 同上 + 设备枚举口径 |
+| T05 | `ImageCollectHikModu` | Global | #140 | 有 | **等相机线**（Hik SDK 适配器）；注册表缺行（本线已获授权追加） | 注册表 + 控件迁移 |
+| T06 | `ImageCollectIKModu` | Global | #141 | 无 | **等相机线**（IK SDK 适配器）；注册表第 78 行已登记 | 同 T03 |
+| T07 | `SCGlobalCameraModule` | Global | #142 | 有 | **等相机线**（SC 相机 SDK）；注册表缺行（本线已获授权追加） | 注册表 + 控件迁移 |
+| T08 | `ImageAcquisitionModule` | Collection | #143 | 有 | **等相机线**（采集设备枚举）；注册表第 21 行（形态 `IMAGE`） | 采集设备枚举取证 |
 | T09 | `ImageBufferModule` | Collection | #144 | 无 | 已交付 2026-12-08；注册表第 22 行；语义取证 `Process` 0x18000de30（`BufferCount` 0..15 缺省 15、`RefreshFlag` 缺省 1、环状缓冲） | 已交付；待人工验收：参数页 `CacheEnable`/`BufferCount` 动态源绑定、15 路输出实机显示 |
 | T10 | `LightModule` | Collection | #145 | 有 | 注册表第 24 行；光源控制器协议无证据 | 协议取证 + 控件迁移 |
 | T11 | `SaveImage` | Collection | #146 | 有 | 注册表第 25 行；原件带 `Normal.otf`/`Regular.otf` 字体资源 | 存储命名/格式/并发写取证 |
@@ -487,10 +489,20 @@ Int/Float 写入）均已达成；仅 `WriteBySendEvent` 因无托管调用者�
 控件模板 `paramusercontroldatatemplate.xaml`（只追加新键）、模块路径注册表（只追加 2 行）由 A 线自行迁移；
 `framework/SunEyeVision.Core/**`、`host` csproj、`slnx`、`Directory.Build.*`、语言资源仍禁改。
 
+**2026-12-08 用户授权（本线，适用于 A 区及本线在办包）**：
+1. **控件本线自迁**：本线需要的参数页控件由本线在 `ParamTab` 新增类，`paramusercontroldatatemplate.xaml` 只追加新键、不改既有块；
+   与 A 线的碰撞规则相同（各写各文件、后合并方解决冲突）。`framework/SunEyeVision.Core/**`、`host` csproj、`slnx`、
+   `Directory.Build.*`、语言资源仍为禁区。
+2. **注册表可写**：`host/SunEyeVision/ModulePathGenerate.txt` 可追加本线在办模块行（只追加、不改既有行）。
+3. **相机 SDK 等相机线**：`ImageCollectModu`/`ImageCollectDalsaModu`/`ImageCollectHikModu`/`ImageCollectIKModu`/
+   `SCGlobalCameraModule`/`ImageAcquisitionModule` 的 SDK 适配（Dalsa/Hik/IK/通用采集）等相机线交付后再接；
+   这 6 张卡在此之前不动（不是缺证据，是缺相机层能力）。
+
 ## 二、工具线分派（现行口径见顶部「工具任务总表」）
 
 - 原厂工具箱可交付 **161** 包（带 `ToolItemInfo.xml`），本方已交付 **60** 包，剩余 **101** 包（2026-12-08 逐包实测）。
-- 分线现状：A 线在办 24（`T12`–`T35`，测量/定位 5 + 逻辑整类 19）；本线待开工 10（`T01`–`T11` 去掉已交付的 `T09`，采集/Collection/图像合成拼接）；
+- 分线现状：A 线在办 24（`T12`–`T35`，测量/定位 5 + 逻辑整类 19）；本线待开工 10（`T01`–`T11` 去掉已交付的 `T09`），
+  其中 `T03`–`T08` 六张等相机线，**当前本线可做 4 张：`T01`/`T02`（图像）与 `T10`/`T11`（光源/存图）**；
   未派工 39（Calculation 8 + Calibration 10 + Location 17 + Recognition 4）；零端口系统包待定 7（`T54`–`T60`）；
   排除 3（`T82`–`T84`）；阻塞 13（`T85`–`T97`）；通信归属待定 5（`T98`–`T102`）。
 - 2026-12-08 用户决定：逻辑工具整类交 A 线并放开 A 线共享层；本线**不再接逻辑工具卡**，也不再为 A 线补控件。

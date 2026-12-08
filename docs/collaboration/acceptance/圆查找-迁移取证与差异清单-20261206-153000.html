@@ -777,5 +777,17 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：<code>SunEyeVision.Tool.ShellModule</code> 构建随全量进行；全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误。</p>
 <p><b>未做</b>：跨进程通信写通道（上述两条路线）未选型；选型前不实施 <code>IMVS_PF_SetBinaryData_CS</code> 与 11000 键消费，避免假成功。</p>
+<h2>51 脚本写通信的三条落地方案与选择（2026-12-09，待定）</h2>
+<p>问题：引擎在平台服务端进程、网关在主程序进程（第 50 节已证），脚本写通信必须跨进程。三条可行路线如下，工程量与风险差别很大，选定后一批落完。</p>
+<table>
+<tr><th>方案</th><th>做法</th><th>改动面</th><th>风险</th></tr>
+<tr><td>1 网关搬到服务端</td><td>PlatformService 部署网关程序集并在服务端初始化；客户端 <code>GatewaySdkManager</code> 的 <code>GW_PF_*</code> 全部改为经平台请求通道远程调用</td><td>网关部署清单 + 服务端启动装配 + 约 50 个 <code>GW_PF_*</code> 的远程化（命令号、结构体序列化）；方案保存/加载时网关配置与服务端同步</td><td>改动最大；客户端 UI 全部代理化，回归面覆盖通信管理窗口所有页签；但方向与原厂「平台与网关同侧」一致，且顺带解决发送事件/回发触发</td></tr>
+<tr><td>2 平台协议加反向请求</td><td>服务端经现有会话连接发请求宏（<code>SevPlatformServer.Broadcast</code>），客户端 <code>PlatformOutput</code> 收到后调网关写并回包，服务端等待结果</td><td>协议层 2 个命令号 + 等待表 + 超时；<code>SevPlatformHost</code> 增公开入口；Core 与宿主接线</td><td><b>死锁风险</b>：11000 参数写请求由服务端读线程处理，同步等客户端回包会阻塞该读线程，回包无人接收；改成异步排队又会丢失真实错误码（假成功）</td></tr>
+<tr><td>3 客户端网关起本机写服务</td><td>客户端网关在本机回环起一个写服务（TCP 或命名管道，仅 localhost）；服务端 11000 键消费时连本机端口发 <code>key + value</code>，拿真实返回码</td><td>网关程序集新增写服务（约 150 行）+ 服务端客户端封装（约 100 行）+ 11000 键消费接线 + 宿主启动/停止 + 测试</td><td>新增本机端口（需定端口来源与防占用、仅回环、令牌校验）；客户端退出时服务端请求需快速失败；不影响既有平台协议</td></tr>
+</table>
+<p><b>推荐：方案 3</b>。理由：① 网关状态仍只有客户端一份，不存在双份状态同步；② 不触碰平台请求-应答协议，无方案 2 的读线程死锁；③ 同步调用可拿到真实错误码，不产生假成功；④ 与原厂「平台经 <code>GW-PlatformSDK.dll</code> 客户端封装调用网关」的形态同构，只是把原厂独立网关进程换成客户端进程内的回环写服务。方案 1 方向也正确，但 UI 全代理化属于另一量级的重构，建议等网关状态机稳定后再评估。</p>
+<p><b>方案 3 的接口草案</b>（选定后按此实施）：客户端 <code>SevGatewayWriteService</code> 监听 <code>127.0.0.1</code> 动态端口，帧为 <code>&lt;请求号&gt;	&lt;键&gt;	&lt;Base64值&gt;</code>，应答 <code>&lt;请求号&gt;	&lt;返回码&gt;</code>；端口与令牌写入客户端启动时生成的运行时文件，服务端首次写时读取并缓存；服务端 <code>SevCorePlatformBackend.SetBinaryParam</code> 对 <code>moduleId==11000 &amp;&amp; key 以 Write 开头</code> 时经该通道写设备，失败直接返回 <code>false</code>（不落库、不报成功）。11000 键格式按第 50 节：<code>WriteString-/WriteInt-/WriteFloat-/WriteBytes-{dev}#{addr}</code>。</p>
+<p><b>验收口径</b>：脚本 <code>GlobalCommunicateModule.GetDevice(id).SendData("x", StringType)</code> 在双进程下到达设备（串口/TCP 对端收到）；设备未连接时脚本拿到非 0 错误码；客户端退出后服务端写请求在超时内失败；既有通信管理窗口与接收事件用例不回归。</p>
+<p><b>未做</b>：三条路线均未实施；本轮只补齐「为什么不能直接改 <code>IMVS_PF_SetBinaryData_CS</code>」与选择依据。方案选定后一个批次完成：写服务 + 11000 键消费 + 脚本 API 接通 + 测试；事件回发/发送事件执行另需设备驱动批量写（模块虚表 <code>+0x48</code>）。</p>
 </body>
 </html>

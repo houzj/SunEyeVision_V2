@@ -385,5 +385,20 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；<code>ShellModule.Tests</code> 42/42（新增注入通道后按 13000 + 变量名读写、局部变量未注入报错、解析为 0 报缺失）、<code>PyShellModule.Tests</code> 57/57、<code>ImageBinarization.Tests</code> 6/6 通过。</p>
 <p><b>未验证</b>：实机脚本节点——变量读写是否真的落回变量表、局部变量模块在真实流程里的解析、<code>GlobalVariableModule</code> 在服务端执行进程内取 13000 模块是否可用，均需真实方案跑一轮。</p>
-<p><b>未做</b>：PyShell 侧全局/局部变量仍为占位（<code>ReadGlobal/WriteGlobal</code> 抛 <code>NotSupportedException</code>）；原厂 <code>ioHelper.py:639-680</code> 按类型分派简单变量与 11 类组合变量，简单变量返回值是否按声明类型转换（<code>libShTool.pyd</code> <code>GetGlobalSimpleVar</code>）尚未取证，转 T89，不按猜测实现。</p></body>
+<p><b>未做</b>：PyShell 侧全局/局部变量仍为占位（<code>ReadGlobal/WriteGlobal</code> 抛 <code>NotSupportedException</code>）；原厂 <code>ioHelper.py:639-680</code> 按类型分派简单变量与 11 类组合变量，简单变量返回值是否按声明类型转换（<code>libShTool.pyd</code> <code>GetGlobalSimpleVar</code>）尚未取证，转 T89，不按猜测实现。</p><h2>28 PyShell 简单变量读写契约取证（2026-12-09 原生反编译，未实施）</h2>
+<p>问题：PyShellModule 的全局/局部变量仍为占位（<code>ReadGlobal/WriteGlobal</code> 抛 <code>NotSupportedException</code>）。本轮取证 <code>libShTool.pyd</code>（sha256 <code>52a6409b5e3ed4c61788a6985dc879844a87dc102890b9471c611d97a90ec6f6</code>），确认简单变量的返回值**按声明类型转 Python 对象**，不是字符串。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>Python 侧调用</td><td><code>ShellOperate.py:41-42</code>：<code>def GetGlobalSimpleVar(self, varModuleId, paramName): return stool.GetGlobalSimpleVar(self.moduleId, varModuleId, paramName)</code></td><td>pyd 参数为（脚本模块 ID、变量模块 ID、变量名）</td></tr>
+<tr><td>参数格式</td><td><code>libShTool.pyd</code> <code>FUN_1800095d0</code>（GetGlobalSimpleVar）首行 <code>PyArg_ParseTuple(param_2, &amp;DAT_18001bf40, &amp;local_38, local_34)</code>；<code>0x18001bf40</code> 字节 <code>69 69 73 00</code> = <code>"iis"</code></td><td>两整数一字符串</td></tr>
+<tr><td>变量取值</td><td>同函数：<code>Shell_GetObjectValueForModule(local_38, local_34[0], local_50, 0)</code>，随后 <code>iVar6 = piVar3[0x42]</code> 作为类型分支</td><td>按变量模块 ID + 名称取对象，对象偏移 0x108 处为类型号</td></tr>
+<tr><td>类型 0</td><td><code>FUN_180002750</code>：元素 1 个 → <code>Py_BuildValue("i")</code>（格式串 <code>0x18001bba0</code> = <code>"i"</code>）；多个 → <code>PyList_New</code> 逐项 <code>"i"</code>；0 个 → <code>Py_BuildValue</code>(空格式)</td><td><b>int</b> / int 列表 / None</td></tr>
+<tr><td>类型 1</td><td><code>FUN_180002650</code>：1 个 → <code>PyFloat_FromDouble</code>；多个 → <code>PyList_New</code> 逐项 <code>PyFloat_FromDouble</code></td><td><b>float</b> / float 列表 / None</td></tr>
+<tr><td>类型 2</td><td><code>FUN_180002860</code>：<code>Py_BuildValue(&amp;DAT_18001bc24, ptr, len)</code>；<code>0x18001bc24</code> = <code>"s#"</code>；多个 → 列表中逐项 <code>"s#"</code></td><td><b>str</b> / str 列表 / None</td></tr>
+<tr><td>类型 3</td><td><code>FUN_180002a20</code>：<code>Py_BuildValue(&amp;DAT_18001bc28, ptr, len)</code>；<code>0x18001bc28</code> = <code>"y#"</code></td><td><b>bytes</b> / bytes 列表 / None</td></tr>
+<tr><td>分派原则</td><td>四个分支都是「1 个元素给标量、多个给 list、0 个给 None」</td><td>与 <code>ioHelper.py:270-274</code> 的 <code>isinstance(value, (list, tuple))</code> 处理对应</td></tr>
+</table>
+<p><b>阻塞（本批不实施）</b>：本侧 <code>SevScriptVariableChannel</code> 只提供字符串值通道；要复现上述契约，必须知道变量的<strong>声明类型</strong>（int/int[]/float/float[]/string/string[]/byte）与<strong>元素个数</strong>。这两项在 <code>XmlParser</code> 程序集的 <code>SevGlobalVariableModule.entries</code>（<code>VariableEntry.Type/Value</code>）与 <code>VariableManager.IMVS_VARIABLE</code> 结构里，工具插件不引用 XmlParser，Core 也不持有该结构定义。直接按「值字符串 + 逗号/分隔符」猜类型会与原件分派不一致（例如 <code>int</code> 变量写成 <code>PyUnicode</code>，脚本算术直接报 TypeError），属于会产生错值的方向，不按猜测实现。</p>
+<p><b>后续方向（需先设计）</b>：在 Core/Contracts 定义模块可用的变量元数据读取接口（名称、类型串、元素值列表），由 XmlParser 在服务端实现并注入；<code>SevScriptVariableChannel</code> 增加类型化读取，PyShell <code>ReadGlobal</code> 按四类分支构造 Python 值（int/float/str/bytes，单个标量、多个 list、空 None）；组合类型仍按 <code>ioHelper.py:639-680</code> 的各自 <code>GetGlobalXxx</code> 走子值。</p>
+<p><b>本轮验证</b>：仅原生取证（Ghidra 12.1.4，证据地址与字节已列）；未改代码，因此无构建与用例变化。</p></body>
 </html>

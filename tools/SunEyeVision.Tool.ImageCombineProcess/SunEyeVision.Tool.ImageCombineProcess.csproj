@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：图像组合处理（原厂 ImageProcessing/IMVSImageCombineProcessModu）。
+    程序集只依赖 Core / Contracts / Data 与 HALCON 托管程序集，不引用 WPF / 宿主。
+    构建后把程序集铺到 Modules/ImageProcessing/IMVSImageCombineProcessModu/，与声明包同目录。
+
+  复用方式：原厂 CMyAlgorithmManager 把每个处理步骤交给同一个 MVD 算法实例
+  （CreateImageBinaryToolInstance / CreateImageMorphToolInstance / ... 见 Process 0x180022550），
+  本方对应的算法实现已在五个已交付工具里，这里以「链接编译」方式把同一份源文件编进本程序集：
+  既不复制出第二份实现，也不跨插件程序集引用（工具包必须自包含、可单独部署）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。 -->
+    <AssemblyName>IMVSImageCombineProcessModuCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.ImageCombineProcess</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\ImageProcessing\IMVSImageCombineProcessModu\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\SunEyeVision.Tool.ImageBinarization\ImageBinarizationAlgorithm.cs" Link="Reuse\ImageBinarizationAlgorithm.cs" />
+    <Compile Include="..\SunEyeVision.Tool.ImageMorph\ImageMorphAlgorithm.cs" Link="Reuse\ImageMorphAlgorithm.cs" />
+    <Compile Include="..\SunEyeVision.Tool.ImageFilter\ImageFilterAlgorithm.cs" Link="Reuse\ImageFilterAlgorithm.cs" />
+    <Compile Include="..\SunEyeVision.Tool.ImageEnhance\ImageEnhanceAlgorithm.cs" Link="Reuse\ImageEnhanceAlgorithm.cs" />
+    <Compile Include="..\SunEyeVision.Tool.ShadeCorrect\ShadeCorrectAlgorithm.cs" Link="Reuse\ShadeCorrectAlgorithm.cs" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

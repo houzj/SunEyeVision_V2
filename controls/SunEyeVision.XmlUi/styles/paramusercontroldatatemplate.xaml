@@ -2480,6 +2480,9 @@
   <DataTemplate x:Key="AddList_ImageStitch">
     <localParamTab:ImageStitchPanel ColumnHeads="{Binding HeadersA}" />
   </DataTemplate>
+  <DataTemplate x:Key="ImageCombineProcessData">
+    <localParamTab:ImageProcessPanel ParentNode="{Binding Data}" />
+  </DataTemplate>
   <DataTemplate x:Key="ButtonCommand_ImageStitch">
     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
       <ToggleButton Name="t1" Width="80" Height="24" MinWidth="66" BorderThickness="1" Style="{StaticResource ToggleButtonEditStyle}" Content="{Lang:ResourceBinding DisplayNameA_Btn1}" IsChecked="{Binding Checked_Btn1}">

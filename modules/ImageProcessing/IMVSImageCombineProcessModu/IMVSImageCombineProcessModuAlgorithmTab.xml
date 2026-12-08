@@ -1,0 +1,1150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_ROI Area" CanTriggerRun = "TRUE">
+          <Items>
+            <GroupLinkItem Name="OutputMaskImageGroup">
+              <LinkName>OutputMaskImageGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="InputMaskImageGroup">
+              <LinkName>InputMaskImageGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="RoiSelectGroup">
+              <LinkName>RoiSelectGroup</LinkName>
+            </GroupLinkItem>
+            <!--单ROI的xml配置-->
+            <ROISelecter Name="RoiType">
+              <Description>Shape</Description>
+              <DisplayName>Shape</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <!--是否全屏True/False-->
+              <FullScreenEnable>True</FullScreenEnable>
+              <SelectType>Single</SelectType>
+              <!--ROI的可选类型（根据实际情况选择）-->
+              <ROISelection>Box SectorRing Polygon</ROISelection>
+            </ROISelecter>
+            <GroupLinkItem Name="InheritWayGroup">
+              <LinkName>InheritWayGroup2</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="ExternROITypeGroup">
+              <LinkName>ExternROITypeGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="AssistGroup">
+              <LinkName>AssistGroup</LinkName>
+            </GroupLinkItem>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params" IsGenerate="False">
+      <TabType>1</TabType>
+      <Categorys>
+        <CategoryNoHead Name="Tab_Image Processing" CanTriggerRun = "TRUE">
+          <Items>
+            <ImageCombineProcessData>
+              <Description>Data Center</Description>
+              <AccessMode>O</AccessMode>
+            </ImageCombineProcessData>
+          </Items>
+        </CategoryNoHead>
+        <!--图像二值化-->
+        <ImageProcessCategory Name="IMVSBinaryModu" CanTriggerRun = "TRUE">
+          <TypeIndex>0x00000001</TypeIndex>
+          <Items>
+            <Enumeration Name="BinaryType">
+              <Description>Binarization Type: Hard Threshold\Mean\Gaussian\Auto</Description>
+              <DisplayName>RunParam_Binarization Type</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070501</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>LowThreshold</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>HighThreshold</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelWidth</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelHeight</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussKernelSize</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussSigma</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>CompareType</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ThresholdOffset</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>2</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>LowThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>HighThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelWidth</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelHeight</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>CompareType</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ThresholdOffset</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussKernelSize</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussSigma</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>3</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>LowThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>HighThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelWidth</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelHeight</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussKernelSize</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussSigma</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>CompareType</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ThresholdOffset</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>4</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>LowThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>HighThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelWidth</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelHeight</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussKernelSize</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussSigma</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>CompareType</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ThresholdOffset</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <EnumEntrys>
+                <EnumEntry Name="HardThreshold">
+                  <Description>Hard Threshold Binarization</Description>
+                  <DisplayName>Hard Threshold Binarization</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="MeanThreshold">
+                  <Description>Mean Binarization</Description>
+                  <DisplayName>Mean Binarization</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="GaussianThreshold">
+                  <Description>Gaussian Binarization</Description>
+                  <DisplayName>Gaussian Binarization</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+                <EnumEntry Name="OTSU">
+                  <Description>Auto</Description>
+                  <DisplayName>RunParam_Auto</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x4</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="LowThreshold">
+              <Description>Low Threshold</Description>
+              <DisplayName>Low Threshold</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070502</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0xFF</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="HighThreshold">
+              <Description>High Threshold</Description>
+              <DisplayName>High Threshold</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070503</AlgorithmIndex>
+              <CurValue>0xFF</CurValue>
+              <DefaultValue>0xFF</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0xFF</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="KernelWidth">
+              <Description>Filter Kernel Width</Description>
+              <DisplayName>Filter Kernel Width</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070504</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x33</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="KernelHeight">
+              <Description>Filter Kernel Height</Description>
+              <DisplayName>Filter Kernel Height</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070505</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x33</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="GaussKernelSize">
+              <Description>Gaussian Filter Kernel</Description>
+              <DisplayName>Gaussian Filter Kernel</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070506</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x33</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Float Name="GaussSigma">
+              <Description>Gaussian Standard Deviation</Description>
+              <DisplayName>Gaussian Standard Deviation</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070507</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0.1</MinValue>
+              <MaxValue>100</MaxValue>
+              <IncValue>0.1</IncValue>
+            </Float>
+            <Enumeration Name="CompareType">
+              <Description>Comparison Type</Description>
+              <DisplayName>Comparison Type</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x07050C</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="GreaterEq">
+                  <Description>Greater Than or Equal to</Description>
+                  <DisplayName>Greater Than or Equal to</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="LessEq">
+                  <Description>Less Than or Equal to</Description>
+                  <DisplayName>Less Than or Equal to</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Equal">
+                  <Description>Equal to</Description>
+                  <DisplayName>Equal to</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="NotEqual">
+                  <Description>Not Equal to</Description>
+                  <DisplayName>Not Equal to</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="ThresholdOffset">
+              <Description>Threshold Offset</Description>
+              <DisplayName>Threshold Offset</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x07050D</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <MinValue>-255</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+          </Items>
+        </ImageProcessCategory>
+        <!--形态学-->
+        <ImageProcessCategory Name="IMVSImageMorphModu" CanTriggerRun = "TRUE">
+          <TypeIndex>0x00000002</TypeIndex>
+          <Items>
+            <Enumeration Name="MorphType">
+              <Description> Morphology Type: Dilation\Erosion\Opening\Closing</Description>
+              <DisplayName>RunParam_Morphology Type</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070101</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="Dilate">
+                  <Description>Dilation</Description>
+                  <DisplayName>Dilation</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Erode">
+                  <Description>Erosion</Description>
+                  <DisplayName>Erosion</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="Open">
+                  <Description>Opening</Description>
+                  <DisplayName>Opening</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+                <EnumEntry Name="Close">
+                  <Description>Closing</Description>
+                  <DisplayName>Closing</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x4</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Enumeration Name="MorphShape">
+              <Description>Structing Elements: Rect\Ellipse\Crossing</Description>
+              <DisplayName>RunParam_Structuring Element</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070102</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="Rectange">
+                  <Description>Rect</Description>
+                  <DisplayName>Box</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="Ellipse">
+                  <Description>Ellipse</Description>
+                  <DisplayName>Ellipse</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Crosss">
+                  <Description>Cross</Description>
+                  <DisplayName>Cross</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="MorphIterNum">
+              <Description>Morphology Iteration Times</Description>
+              <DisplayName>RunParam_Iteration Times</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070103</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0xA</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="KernelWidth">
+              <Description>Morphology Kernel Width</Description>
+              <DisplayName>RunParam_Element Width</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070104</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x33</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="KernelHeight">
+              <Description>Morphology Kernel Height</Description>
+              <DisplayName>RunParam_Element Height</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070105</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x33</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+          </Items>
+        </ImageProcessCategory>
+        <!--图像滤波-->
+        <ImageProcessCategory Name="IMVSImageFilterModu" CanTriggerRun = "TRUE">
+          <TypeIndex>0x00000003</TypeIndex>
+          <Items>
+            <Enumeration Name="FilterType">
+              <Description>Image Filter Type: Gaussian\Median\Mean\Invert\Edge Detection</Description>
+              <DisplayName>RunParam_Filter Type</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070401</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>KernelWidth</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelHeight</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussKernelSize</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <!--<Setter>
+                                            <TargetName>GaussSigma</TargetName>
+                                            <OperationName>VisibleOperation</OperationName>
+                                        </Setter>-->
+                    <Setter>
+                      <TargetName>RangEdegThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>EdegThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>2</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>KernelWidth</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelHeight</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussKernelSize</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <!--<Setter>
+                                            <TargetName>GaussSigma</TargetName>
+                                            <OperationName>HiddenOperation</OperationName>
+                                        </Setter>-->
+                    <Setter>
+                      <TargetName>RangEdegThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>EdegThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>3</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>KernelWidth</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelHeight</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussKernelSize</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <!--<Setter>
+                                            <TargetName>GaussSigma</TargetName>
+                                            <OperationName>HiddenOperation</OperationName>
+                                        </Setter>-->
+                    <Setter>
+                      <TargetName>RangEdegThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>EdegThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>4</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>KernelWidth</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelHeight</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussKernelSize</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <!--<Setter>
+                                            <TargetName>GaussSigma</TargetName>
+                                            <OperationName>HiddenOperation</OperationName>
+                                        </Setter>-->
+                    <Setter>
+                      <TargetName>RangEdegThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>EdegThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>5</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>KernelWidth</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelHeight</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussKernelSize</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <!-- <Setter>
+                                            <TargetName>GaussSigma</TargetName>
+                                            <OperationName>HiddenOperation</OperationName>
+                                        </Setter>-->
+                    <Setter>
+                      <TargetName>EdegThreshold</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <EnumEntrys>
+                <EnumEntry Name="Gaussian">
+                  <Description>Gaussian Filter</Description>
+                  <DisplayName>Gaussian Filter</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Median">
+                  <Description>LumMedian</Description>
+                  <DisplayName>LumMedian</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="Mean">
+                  <Description>LumMean</Description>
+                  <DisplayName>LumMean</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+                <EnumEntry Name="Invert">
+                  <Description>Inverse Filter</Description>
+                  <DisplayName>Inverse Filter</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x4</Value>
+                </EnumEntry>
+                <EnumEntry Name="Edge">
+                  <Description>Edge Extraction</Description>
+                  <DisplayName>Edge Extraction</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x5</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="KernelWidth">
+              <Description>Filter Kernel Width</Description>
+              <DisplayName>Filter Kernel Width</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070402</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x33</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="KernelHeight">
+              <Description>Filter Kernel Height</Description>
+              <DisplayName>Filter Kernel Height</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070403</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x33</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="GaussKernelSize">
+              <Description>Gaussian Filter Kernel</Description>
+              <DisplayName>Gaussian Filter Kernel</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070404</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x33</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <!--<Float Name="GaussSigma" NameSpace="Standard">
+                            <Description>Gaussian Standard Deviation</Description>
+                            <DisplayName>Gaussian Standard Deviation</DisplayName>
+                            <Visibility>Beginner</Visibility>
+                            <AccessMode>O</AccessMode>
+                            <AlgorithmIndex>0x070405</AlgorithmIndex>
+                            <CurValue>1</CurValue>
+                            <DefaultValue>1</DefaultValue>
+                            <MinValue>0.1</MinValue>
+                            <MaxValue>100</MaxValue>
+                            <IncValue>0.1</IncValue>
+                        </Float>-->
+            <IntegerBettween Name="EdegThreshold">
+              <Description>EdgeThreshold</Description>
+              <DisplayName>RunParam_Edge Threshold</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <!--<AlgorithmIndex>0x000</AlgorithmIndex>-->
+              <DefaultValue>0</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>1</IncValue>
+              <Integers>
+                <Integer Name="EdegLowThreshold">
+                  <Description>Edge Low Threshold</Description>
+                  <DisplayName>Edge Low Threshold</DisplayName>
+                  <AccessMode>O</AccessMode>
+                  <AlgorithmIndex>0x070407</AlgorithmIndex>
+                  <CurValue>0x0</CurValue>
+                  <DefaultValue>0x0</DefaultValue>
+                  <MinValue>0x0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+                <Integer Name="EdegHighThreshold">
+                  <Description>Edge High Threshold</Description>
+                  <DisplayName>Edge High Threshold</DisplayName>
+                  <AccessMode>O</AccessMode>
+                  <AlgorithmIndex>0x070406</AlgorithmIndex>
+                  <CurValue>0x0</CurValue>
+                  <DefaultValue>0x0</DefaultValue>
+                  <MinValue>0x0</MinValue>
+                  <MaxValue>255</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+          </Items>
+        </ImageProcessCategory>
+        <!--图像增强-->
+        <ImageProcessCategory Name="IMVSImageEnhanceModu" CanTriggerRun = "TRUE">
+          <TypeIndex>0x00000004</TypeIndex>
+          <Items>
+            <Enumeration Name="EnhanceType">
+              <Description>Image Enhancement Type</Description>
+              <DisplayName>Image Enhancement Type</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070001</AlgorithmIndex>
+              <CurValue>0x4</CurValue>
+              <DefaultValue>0x4</DefaultValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>SharpenStrength</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SharpenKernelSize</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ContrastFactor</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GammaVal</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>BrightGain</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>BrightOffset</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>2</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>SharpenStrength</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SharpenKernelSize</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ContrastFactor</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GammaVal</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>BrightGain</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>BrightOffset</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>3</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>SharpenStrength</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SharpenKernelSize</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ContrastFactor</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GammaVal</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>BrightGain</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>BrightOffset</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>4</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>SharpenStrength</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SharpenKernelSize</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ContrastFactor</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GammaVal</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>BrightGain</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>BrightOffset</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <EnumEntrys>
+                <EnumEntry Name="Sharpen">
+                  <Description>Clarity</Description>
+                  <DisplayName>RunParam_Sharpness</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Contrast">
+                  <Description>Contrast</Description>
+                  <DisplayName>HistContrast</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="Gamma">
+                  <Description>Gamma</Description>
+                  <DisplayName>Gamma</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+                <EnumEntry Name="BrightAdhust">
+                  <Description>Brightness</Description>
+                  <DisplayName>Brightness</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x4</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="SharpenStrength">
+              <Description>Sharpen Intensity</Description>
+              <DisplayName>Sharpen Intensity</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070003</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0x3E8</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="SharpenKernelSize">
+              <Description>Size of Sharpening and Smoothing Kernel</Description>
+              <DisplayName>RunParam_Kernel Size</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070005</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x33</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="ContrastFactor">
+              <Description>Coefficient of Contrast Adjustment</Description>
+              <DisplayName>RunParam_Contrast Coefficient</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070002</AlgorithmIndex>
+              <CurValue>0x64</CurValue>
+              <DefaultValue>0x64</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x3E8</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Float Name="GammaVal">
+              <Description>Gamma</Description>
+              <DisplayName>Gamma</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070004</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>10</MaxValue>
+              <IncValue>0.1</IncValue>
+            </Float>
+            <Integer Name="BrightGain">
+              <Description>Gain</Description>
+              <DisplayName>Tab_Gain</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070011</AlgorithmIndex>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0x64</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="BrightOffset">
+              <Description>Compensation of Brightness Calibration</Description>
+              <DisplayName>RunParam_Compensation</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070012</AlgorithmIndex>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>-255</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+          </Items>
+        </ImageProcessCategory>
+        <!--阴影校正-->
+        <ImageProcessCategory Name="IMVSShadeCorrectModu" CanTriggerRun = "TRUE">
+          <TypeIndex>0x00000005</TypeIndex>
+          <Items>
+            <Integer Name="Ratio">
+              <Description>KernelSize</Description>
+              <DisplayName>KernelSize</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x07000D</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x32</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="Gain">
+              <Description>Gain</Description>
+              <DisplayName>Tab_Gain</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x07000E</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0x64</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="Offset">
+              <Description>Compensation</Description>
+              <DisplayName>RunParam_Compensation</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x07000F</AlgorithmIndex>
+              <CurValue>0x80</CurValue>
+              <DefaultValue>0x80</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0xFF</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="Noise">
+              <Description>Noise</Description>
+              <DisplayName>Noise</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x070010</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0xFF</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <!--高级参数-->
+            <Expand>
+              <CurValue>False</CurValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Direction</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Expand>
+            <Enumeration Name="Direction">
+              <Description>Direction</Description>
+              <DisplayName>Direction</DisplayName>
+              <AccessMode>O</AccessMode>
+              <AlgorithmIndex>0x07000C</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="X">
+                  <Description>X</Description>
+                  <DisplayName>X</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Y">
+                  <Description>Y</Description>
+                  <DisplayName>Y</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="XY">
+                  <Description>XY</Description>
+                  <DisplayName>XY</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+          </Items>
+        </ImageProcessCategory>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="CheckZone">
+              <Description>ROI</Description>
+              <DisplayName>ROI</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureInitPoint">
+              <Description>Fixtured Point</Description>
+              <DisplayName>Fixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Fixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <!--<Value>False</Value>-->
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Fixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureRunPoint">
+              <Description>Unfixtured Point</Description>
+              <DisplayName>Unfixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Unfixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <!--<Value>False</Value>-->
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Unfixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="BlindZone">
+              <Description>ExternROI</Description>
+              <DisplayName>ExternROI</DisplayName>
+              <PanVisible>True</PanVisible>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ExternROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="CheckZoneAnnular">
+              <Description>Annular</Description>
+              <DisplayName>Annular</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Annular</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

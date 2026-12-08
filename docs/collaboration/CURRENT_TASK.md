@@ -15,12 +15,12 @@
 | 原厂分类目录 | 16 个有包分类（`GroupTools`/`UserTools` 为空目录，`.CommonControl` 非工具） | `C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64` 目录枚举 |
 | 原厂包目录总数 | 194 | 逐目录计数 |
 | 工具箱可交付包 | **161** | 带 `ToolItemInfo.xml`（`ToolBoxData.cs:100` 判据），逐包 `Test-Path` |
-| 本方已交付 | **60** | `modules/<分类>/<包>/` 实存，逐包与原件对照（2026-12-08 交付 `ImageBufferModule` 后） |
-| 剩余 | **101** | 161 − 60 |
+| 本方已交付 | **61** | `modules/<分类>/<包>/` 实存，逐包与原件对照（2026-12-08 交付 `ImageBufferModule`、`IMVSImageCombineProcessModu` 后） |
+| 剩余 | **100** | 161 − 61 |
 
 **五区分布**（编号在盘点时固定，交付后不重编）：A 本线 11（`T01`–`T11`，其中 `T09` 已交付）／
 B A 线在办 24（`T12`–`T35`）／C 未派工 49（`T36`–`T84`）／D 阻塞池 13（`T85`–`T97`）／E 通信归属待定 5（`T98`–`T102`）。
-剩余 101 = 102 − 已交付 `T09`。
+剩余 100 = 102 − 已交付 `T09`/`T01`。
 
 **与批准计划的差异（总数仍是 102，已实测纠正）**：计划写「C 50 / D 12」，实测 `IMVSScaleTransformModu` 的阻塞点是标定文件格式
 （与旧 `#162` 同源，旧表本就列在阻塞登记），故归 D → D 13、C 49。计划里「C = Location 19 + Recognition 12」是按目录数估的；
@@ -35,14 +35,15 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 
 ### A 区：本线可开工（`T01`–`T11`）
 
-`T09 ImageBufferModule` 已于 2026-12-08 交付（见「已交付记录」与文末「图像缓存工具迁移」）。
-`T03`–`T08` 依赖相机 SDK 适配，按用户 2026-12-08 决定**等相机线**；当前本线可做的为 `T01`/`T02`/`T10`/`T11`
+`T09 ImageBufferModule`、`T01 IMVSImageCombineProcessModu` 已于 2026-12-08 交付（见「已交付记录」与文末
+「图像缓存工具迁移」「图像合成工具迁移」）。
+`T03`–`T08` 依赖相机 SDK 适配，按用户 2026-12-08 决定**等相机线**；当前本线可做的为 `T02`/`T10`/`T11`
 （控件由本线自迁，注册表可追加）。
 「控件」列：`有` = 原厂该包带 `<模块>Control.dll`，参数页需迁专属控件类；`无` = 原件只有 dll/Cs/声明，参数页可用现有控件类型。
 
 | 编号 | 原厂包 | 分类 | 旧卡 | 控件 | 门槛依赖 | 验收（附加） |
 |---|---|---|---|---|---|---|
-| T01 | `IMVSImageCombineProcessModu` | ImageProcessing | #97 | 有 | 本方缺 `ImageCombineProcessData` 控件类；注册表第 92 行已登记。**实测为组合型大包**：5 入/7 出、参数页 51KB 内嵌多段图像类模板、`IsContainsModel=true`（托管 `ImageCombineProcessParam` 只有 1 个图像入端口） | 控件迁移后参数页实渲染；合成口径取证 |
+| T01 | `IMVSImageCombineProcessModu` | ImageProcessing | #97 | 有 | 已交付 2026-12-08；注册表第 92 行；控件 `ImageCombineProcessData`/`ImageProcessCategory`/`ImageProcessPanel` 已补齐；执行语义取证 `Process` 0x180022550、布局实测 37780/0x49C（`stProcessInfo`@4） | 已交付；待人工验收：处理列表增删/上下移/启用、五类弹层参数页、32 步置灰、`ProcedureImageIndex` 选步 |
 | T02 | `IMVSImgStitchCalibModu` | ImageProcessing | #98 | 有（另有 `Librarys.Config`） | 缺 `ImageSourceList`/`ImgStitchInteger`/`Pannel_ImgStitch`；注册表第 103 行已登记 | 控件迁移 + 拼接/标定文件格式取证 |
 | T03 | `ImageCollectModu` | Global | #138 | 无 | **等相机线**（采集运行时/SDK 接口对齐后再接） | 采集链单进程冒烟；零端口形态按平台模块交付 |
 | T04 | `ImageCollectDalsaModu` | Global | #139 | 无 | **等相机线**（Dalsa SDK 适配器） | 同上 + 设备枚举口径 |
@@ -175,7 +176,7 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 | T101 | `ReadDatasModule` | Communication | #150 | 有 | 同上 | 同上 |
 | T102 | `SendDatasModule` | Communication | #151 | 有 | 同上 | 同上 |
 
-### 已交付记录（60 包，不计入 101）
+### 已交付记录（61 包，不计入 100）
 
 只做构建 + 算法自测，**均未启动产品**（实机验收见下块）。提交号取自 `git log`，未逐包核对的不列。
 
@@ -187,7 +188,7 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 | DefectDetection 7 | `IMVSCircleEdgeInspModu`、`IMVSCircleEdgePairInspModu`、`IMVSLineEdgeInspModu`、`IMVSLineEdgePairInspModu`（`2d821c310`）、`IMVSEdgePosTrendAnalyModu`（`e884ef5a7`）、`IMVSEdgePairPosTrendAnalyModu`（`087cb14b2`）、`IMVSSurfaceDefectFilterModu` |
 | Global 4 | `CommManagerModule`、`GlobalCameraModule`、`GlobalVariableModule`、`ProcedureModule` |
 | ImageGeneration 4 | `GeometryCreate`（`0791ee525`）、`IMVSCircleFitModu`、`IMVSEllipseFitModu`、`IMVSLineFitModu`（`5bdae4f99`） |
-| ImageProcessing 16 | `IMVSAffineTransformModu`、`IMVSGeometricTransformModu`、`IMVSInverseAffineTransformModu`、`IMVSPolarUnwarpModu`（`432a88034`/`e4fdd6112`）；`IMVSFrameMeanModu`、`IMVSImageMathModu`（`cccec6fe8`）；`IMVSImageFilterModu`、`IMVSImageEnhanceModu`（`5a4a56c77`）；`IMVSImageMorphModu`、`IMVSImageSharpnessModu`（`4d919b635`）；`IMVSShadeCorrectModu`（`b579557f5`）；`IMVSImageNormlizeModu`、`IMVSRegionCopyModu`（`e4fdd6112`）；`IMVSImageResizeModu`、`IMVSMultiImageFusionModu`、`IMVSBinaryModu` |
+| ImageProcessing 17 | `IMVSAffineTransformModu`、`IMVSGeometricTransformModu`、`IMVSInverseAffineTransformModu`、`IMVSPolarUnwarpModu`（`432a88034`/`e4fdd6112`）；`IMVSFrameMeanModu`、`IMVSImageMathModu`（`cccec6fe8`）；`IMVSImageFilterModu`、`IMVSImageEnhanceModu`（`5a4a56c77`）；`IMVSImageMorphModu`、`IMVSImageSharpnessModu`（`4d919b635`）；`IMVSShadeCorrectModu`（`b579557f5`）；`IMVSImageNormlizeModu`、`IMVSRegionCopyModu`（`e4fdd6112`）；`IMVSImageResizeModu`、`IMVSMultiImageFusionModu`、`IMVSBinaryModu`；`IMVSImageCombineProcessModu`（2026-12-08，`imagecombine.*` 36 项） |
 | Location 7 | `IMVSCircleFindModu`（`a8538a305`）、`IMVSLineFindModu`（`08a53bb33`）、`IMVSMedianLineFindModu`（`c86d19bd9`）、`IMVSContourMatchModu`、`IMVSFixtureModu`（`b7a9ae7e0`）、`IMVSParallelCalculateModu`（`85707c926`）、`IMVSVerticalLineFindModu`（`02d3c4d3e`） |
 | Logic 1 | `IMVSGroup`（`a1aa880f4`，Group 暂停，仅声明包） |
 | Measurement 8 | `IMVSP2PMeasureModu`（`3058a3c66`）、`IMVSP2LMeasureModu`（`dbf3cc7a9`）、`IMVSP2CMeasureModu`（`411dbc274`）、`IMVSL2LMeasureModu`（`373d1e5d9`）、`IMVSL2CMeasureModu`（`d24949cbf`）、`IMVSC2CMeasureModu`（`a08964a36`）、`IMVSHistToolModu`（`55f3aaa6a`）、`IMVSPixelCountModuVA`（`f87e67863`） |
@@ -197,7 +198,8 @@ C 区实际构成：Calculation 8 + Calibration 10 + Location 17 + Recognition 4
 
 | 对象 | 待人工验收内容 |
 |---|---|
-| 全部 59 个已交付包 | 参数页显隐、结果线/点/文本绘制、执行状态条、保存重开、工具箱图标与中文名显示 |
+| 全部 60 个已交付包 | 参数页显隐、结果线/点/文本绘制、执行状态条、保存重开、工具箱图标与中文名显示 |
+| `IMVSImageCombineProcessModu` | 处理列表增删/上下移/启用；五个类别弹出参数页的显隐；选中行写 `ProcedureImageIndex` 后结果图取步；32 步上限时「添加」置灰；保存重开参数恢复；五个子算法参数在弹层内的实际可编辑性 |
 | `ModuStatus`/`ModuRunTime` | 执行引擎在模块返回后按「无异常即 OK」重写端口（平台级缺口，影响全部已交付包） |
 | `IMVSFixtureModu` | `Select`(按点/按坐标) 切换时 `StandPoint` 与 `StandPointX/Y` 显隐；`FixtureInit` 两级提示；重开方案时参数恢复是否弹提示 |
 | Measurement 族（6 个测量包） | `MeasureCalibMatrix` 恒空（物理坐标系未迁）；斜线/水平两种构型的角度与距离绘制 |
@@ -1647,6 +1649,51 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
   （`SetFilterSourceOperation` 在平台侧只验证过存在与编译，未实机验证绑定写入）、15 路输出在结果工作区与画布上的显示均未走查；
 - 缓冲跨执行保留依赖模块实例生命周期：若平台在两次执行间重建模块实例，缓存会被清空（原厂为成员链表，同样随实例存活）；
 - `RefreshFlag` 来自动态源绑定时，源模块无值时本实现取缺省 1（即每帧刷新），该回退路径未经原厂对照。
+
+## 图像合成工具迁移（2026-12-08，本工作区 `feature/parallel-dev`，总表 `T01`）
+
+`ImageProcessing/IMVSImageCombineProcessModu` 按原厂声明包 + 原生模块反编译 + 原厂参数页控件迁移：
+工具工程 `tools/SunEyeVision.Tool.ImageCombineProcess/`（`AssemblyName=IMVSImageCombineProcessModuCs`），
+声明包复制到 `modules/ImageProcessing/IMVSImageCombineProcessModu/`（9 份文件与原厂逐份 SHA256 一致），
+参数页控件落 `controls/SunEyeVision.XmlUi/Apps.XmlUI.ParamTab/` 与 `framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/`。
+
+原厂证据：原生模块 `IMVSImageCombineProcessModu.dll`（SHA256 `08603e8ee3121227…`，Ghidra 976 函数）、
+参数页控件 `IMVSImageCombineProcessModuControl.dll`（SHA256 `d4deeb822b8103ab…`）、
+参数页声明 `IMVSImageCombineProcessModuAlgorithmTab.xml`（SHA256 `8e6b817aae672929…`，51951 字节）。
+
+| 项 | 结论 | 证据 / 验证 |
+|---|---|---|
+| 处理链存储 | 整条链按原厂 `IMAGEPROCESS_COMBINATION_INFO` 存在 `IUserBytesData["ImageProcessInfo"]`；选中行号存 `IUserStringData["ProcedureImageIndex"]`（0 基，`-1` 表示不选） | 控件 `ImageProcessPanel.GetData/SetData/DoSelectChanged`（原件 `ImageProcessPanel.xaml.cs:294-346`、`:384-397`） |
+| 字节布局（**本次修正**） | 组合信息 **37780 字节**（0x9394）：`nProcessCount`@0、`stProcessInfo`@**4**、每步 0x49C、每步参数 32×0x24、`bEnabled`@0x488；工具侧原 `HeaderSize=8` 已改为 4 | 原厂控件程序集实测 `Marshal.SizeOf`=0x24/0x49C/0x9394、`Marshal.OffsetOf(stProcessInfo)`=4；原生 `Process`@0x180022550 读 `this+0x15e44`（步数）与 `this+0x15e48`（步骤基址），同样相差 4 |
+| 执行链 | 按顺序遍历步骤，`bEnabled==0` 整步跳过；`nTypeIndex` 1 二值化 / 2 形态学 / 3 滤波 / 4 增强 / 5 阴影校正，其余返回 `0xE00000FF`（日志 `Type is Unknown`）；每步输出回灌下一步；`this+0x15e14 == i` 的步骤输出记为结果图 | 原生 `Process`@0x180022550、`ProcessOutputRst`@0x1800237a0 |
+| 参数索引映射 | Binary 0x070501/02/03/04/05/06/07/0C/0D；Morph 0x070101/02/03/04/05；Filter 0x070401/02/03/04/06/07；Enhance 0x070001/02/03/04/05/11/12；ShadeCorrect 0x07000C/0D/0E/0F/10 | 五个 `ProcessImage*`：`0x180022870`/`0x180023220`/`0x180022f20`/`0x180022be0`/`0x1800234e0` |
+| 输出发布 | `OutputImage.OutImage`、`PImage.ProcImage`（结果图为空时回落输入）、`OutputMask.OutMask`、`ROI`（DetectCenterX/Y、Width/Height、Angle）、`BlindPolygon`/`BlindPolygonString`；`ModuStatus`/`ModuRunTime` 由执行引擎统一上报 | 模块 `ImageCombineProcessModule.cs:84-99`、`PublishDetectRoi`、`PublishBlindAreas` |
+| 参数页控件 | 新增 `ImageCombineProcessData`（框架 `XmlParser.ParamTab`）、`ImageProcessCategory`（同上，按 `TypeIndex` 选类别、展开区间控件子项）、`ImageProcessPanel` + `ImageProcessItem` + `ImageProcessLayout`（`XmlUi.ParamTab`）、`PanelWidthOffsetConverter`（原厂 `WidthConver`，`value-3`）；全局模板字典追加 `ImageCombineProcessData` 键 | 原件 `IMVSImageCombineProcessModuControl/ImageProcessPanel.xaml:1-312`、`ImageProcessItem.cs:13-302`、`datatemplate/paramusercontroldatatemplate.xaml:3-5` |
+| 控件资源口径 | 图标全部改用本程序集 `/SunEyeVision.XmlUi;component/resources/…`；仅 `ic_edit2_disable.png` 跨程序集引用 `/SunEyeVision.Style;component/resources/…`（本程序集无该图） | `SunEyeVision.XmlUi/resources/` 逐名核对；`SunEyeVision.Style/resources/ic_edit2_disable.png` 实存 |
+| 布局守护 | `ImageProcessPanel` 静态构造断言 0x24/0x49C/0x9394/8/0x488，漂移即 `InvalidOperationException` | `ImageProcessPanel.xaml.cs` 静态构造 |
+| 未迁移 | `InputMask`（掩膜下发子算法）、`InputROIAnnulus`（扇环）、位置修正/夹具输入：连接即 `NotSupportedException`；ROI 仅支持矩形/全屏 | 模块 `:106`、`:110`、`:114`、`:188` |
+| 属性通知口径 | `ImageProcessPanel` 与 `ImageProcessItem` 直接实现 `INotifyPropertyChanged`（`UserControl` 不能改基类；数据行按原厂逐属性通知，不走批量通知） | 类注释 + 原件 `ImageProcessItem.cs:13` |
+
+验证：工具 `dotnet build tools/SunEyeVision.Tool.ImageCombineProcess/SunEyeVision.Tool.ImageCombineProcess.csproj -c Release`
+0 错误 0 警告；`SunEyeVision.XmlUi` 0 错误（4 条 `CS0105` 为 `EdgePatMatch*ConfigPanel` 存量），宿主
+`dotnet build host/SunEyeVision/SunEyeVision.csproj -c Release` 0 错误（28 条存量警告）；
+产物 `artifacts/Release/SunEyeVision/Module(sp)/x64/ImageProcessing/IMVSImageCombineProcessModu/` 9 个文件，
+8 份声明/图标与源包逐份 SHA256 一致，`IMVSImageCombineProcessModuCs.dll` SHA256
+`2CDC4BF7B384799A899B827F54765C1D891880D4B087130C8E5370DB71083A99`
+与 `artifacts/obj/Release/SunEyeVision.Tool.ImageCombineProcess/` 输出逐字节一致；
+`host/SunEyeVision/ModulePathGenerate.txt:92` 已含该模块（只核对，未改）；
+`artifacts/calipertest` 全量 `ALL PASS`，新增 `imagecombine.*` 36 项（布局常量、单步落位、空值/截断/超 32 步/超 32 参数、
+序列化往返、单步像素、两步链式与选步、禁用跳过、空链、未知类别、输入为空、十六进制/十进制/去空白/缺省/非法值）。
+
+未验证 / 风险：
+- 只做构建与算法自测，**未启动产品**：参数页「处理列表」实际渲染、弹层参数页（`ParamCategoryUI` 内 `Category.ItemsA`）、
+  32 步置灰、选中行写 `ProcedureImageIndex` 的实机链路均未走查；
+- `imagecombine.*` 用例载体 `artifacts/calipertest`（`.gitignore` 第 260 行 `/artifacts/` 屏蔽，与本线既有自测同口径）
+  不入库，复跑需在本地补齐 `calipertest.csproj` 的 7 个 `<Compile Include>` 与 `TestImageCombine()`；
+- 参数页控件用托管 `Marshal` 写整块（与原厂同源），工具侧按固定偏移读；两侧一致性由本次实测的
+  `Marshal.SizeOf/OffsetOf` 与 `imagecombine.blob.*` 断言守住，但**跨 .NET 运行时版本**再变布局时需重跑该组断言；
+- 原厂 ROI 列表与掩膜下发子算法（`param_1+0x20..0x28`、`+0x110/+0x118`）未迁移，扇环/掩膜输入端已显式报错；
+- 控件 `Clone<ImageProcessCategory>()` 依赖 `BaseNode` 深克隆：克隆后缓存重建由 `[CloneExclude]` 保证，未做跨方案文件回归。
 
 ## 工具线 A 派工（2026-12-08）
 

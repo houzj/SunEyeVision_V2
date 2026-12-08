@@ -10777,4 +10777,13 @@ Steps:
   <sys:String x:Key="RunParam_PolicyBasic256Sha256">Sign and Encrypt (Basic256Sha256)</sys:String>
   <sys:String x:Key="RunParam_PolicyAes128Sha256RsaOaep">AES128 Encrypt (Aes128_Sha256_RsaOaep)</sys:String>
   <sys:String x:Key="RunParam_PolicyAes256Sha256RsaPss">AES256 Encrypt (Aes256_Sha256_RsaPss)</sys:String>
+  <sys:String x:Key="RunParam_OpcMonitorName">Name</sys:String>
+  <sys:String x:Key="RunParam_OpcMonitorValue">Value</sys:String>
+  <sys:String x:Key="RunParam_OpcMonitorType">Type</sys:String>
+  <sys:String x:Key="RunParam_OpcMonitorAccess">AccessLevel</sys:String>
+  <sys:String x:Key="RunParam_OpcMonitorDescription">Description</sys:String>
+  <sys:String x:Key="RunParam_OpcAccessRead">Read only</sys:String>
+  <sys:String x:Key="RunParam_OpcAccessWrite">Write only</sys:String>
+  <sys:String x:Key="RunParam_OpcAccessReadWrite">Read / Write</sys:String>
+  <sys:String x:Key="RunParam_OpcAccessNone">None</sys:String>
 </ResourceDictionary>

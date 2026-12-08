@@ -10890,4 +10890,13 @@
   <sys:String x:Key="RunParam_PolicyBasic256Sha256">签名加密（Basic256Sha256）</sys:String>
   <sys:String x:Key="RunParam_PolicyAes128Sha256RsaOaep">AES128 加密（Aes128_Sha256_RsaOaep）</sys:String>
   <sys:String x:Key="RunParam_PolicyAes256Sha256RsaPss">AES256 加密（Aes256_Sha256_RsaPss）</sys:String>
+  <sys:String x:Key="RunParam_OpcMonitorName">名称</sys:String>
+  <sys:String x:Key="RunParam_OpcMonitorValue">值</sys:String>
+  <sys:String x:Key="RunParam_OpcMonitorType">类型</sys:String>
+  <sys:String x:Key="RunParam_OpcMonitorAccess">访问级别</sys:String>
+  <sys:String x:Key="RunParam_OpcMonitorDescription">描述</sys:String>
+  <sys:String x:Key="RunParam_OpcAccessRead">只读</sys:String>
+  <sys:String x:Key="RunParam_OpcAccessWrite">只写</sys:String>
+  <sys:String x:Key="RunParam_OpcAccessReadWrite">可读可写</sys:String>
+  <sys:String x:Key="RunParam_OpcAccessNone">无</sys:String>
 </ResourceDictionary>

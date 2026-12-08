@@ -84,11 +84,11 @@
         <!-- 监控列表：Value 可编辑，其余只读 -->
         <DataGrid x:Name="monitorGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False" HeadersVisibility="Column" GridLinesVisibility="All" RowHeight="26" BorderBrush="#FFDDDDDD" BorderThickness="1" SelectionMode="Single" ColumnHeaderStyle="{StaticResource monitorColumnHeader}" CellStyle="{StaticResource monitorCell}" CellEditEnding="OnMonitorCellEditEnding" BeginningEdit="OnMonitorBeginningEdit" SelectionChanged="OnMonitorSelectionChanged">
           <DataGrid.Columns>
-            <DataGridTextColumn Header="Name" Binding="{Binding Name}" IsReadOnly="True" Width="170" />
-            <DataGridTextColumn Header="Value" Binding="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=Explicit}" Width="150" />
-            <DataGridTextColumn Header="Type" Binding="{Binding Type}" IsReadOnly="True" Width="90" />
-            <DataGridTextColumn Header="AccessLevel" Binding="{Binding AccessLevel}" IsReadOnly="True" Width="140" />
-            <DataGridTextColumn Header="Description" Binding="{Binding Description}" IsReadOnly="True" Width="*" />
+            <DataGridTextColumn Header="{Lang:LangResource RunParam_OpcMonitorName}" Binding="{Binding Name}" IsReadOnly="True" Width="170" />
+            <DataGridTextColumn Header="{Lang:LangResource RunParam_OpcMonitorValue}" Binding="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=Explicit}" Width="150" />
+            <DataGridTextColumn Header="{Lang:LangResource RunParam_OpcMonitorType}" Binding="{Binding Type}" IsReadOnly="True" Width="90" />
+            <DataGridTextColumn Header="{Lang:LangResource RunParam_OpcMonitorAccess}" Binding="{Binding AccessLevel}" IsReadOnly="True" Width="140" />
+            <DataGridTextColumn Header="{Lang:LangResource RunParam_OpcMonitorDescription}" Binding="{Binding Description}" IsReadOnly="True" Width="*" />
           </DataGrid.Columns>
         </DataGrid>
       </Grid>

@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using SunEyeVision.GateWay.Localization;
 using SunEyeVision.GateWay.Server;
 
 namespace SunEyeVision.GateWay.XmlUI.ParamTab;
@@ -269,7 +270,7 @@ public partial class OpcUaAddressPanel : UserControl
 			Name = string.IsNullOrEmpty(displayName) ? (fallbackName ?? nodeId) : displayName,
 			Value = value,
 			Type = infoCode == 0 ? DescribeValueType(valueType, arrayLength) : "?",
-			AccessLevel = string.IsNullOrEmpty(accessLevel) ? "Unknown" : accessLevel,
+			AccessLevel = TranslateAccessLevel(accessLevel),
 			Description = infoCode == 0 ? description : string.Empty,
 			ValueType = valueType,
 			ArrayLength = arrayLength,
@@ -460,6 +461,32 @@ public partial class OpcUaAddressPanel : UserControl
 				break;
 		}
 		return arrayLength > 1 ? name + "[]" : name;
+	}
+
+	/// <summary>AccessLevel 原始枚举翻成界面文案（只读/只写/可读可写/无）。</summary>
+	private static string TranslateAccessLevel(string raw)
+	{
+		if (string.IsNullOrEmpty(raw))
+		{
+			return AppLocalizationService.GetLang("RunParam_OpcAccessNone");
+		}
+		if (string.Equals(raw, "CurrentReadOrWrite", StringComparison.OrdinalIgnoreCase))
+		{
+			return AppLocalizationService.GetLang("RunParam_OpcAccessReadWrite");
+		}
+		if (string.Equals(raw, "CurrentRead", StringComparison.OrdinalIgnoreCase))
+		{
+			return AppLocalizationService.GetLang("RunParam_OpcAccessRead");
+		}
+		if (string.Equals(raw, "CurrentWrite", StringComparison.OrdinalIgnoreCase))
+		{
+			return AppLocalizationService.GetLang("RunParam_OpcAccessWrite");
+		}
+		if (string.Equals(raw, "None", StringComparison.OrdinalIgnoreCase))
+		{
+			return AppLocalizationService.GetLang("RunParam_OpcAccessNone");
+		}
+		return raw;
 	}
 
 	/// <summary>把底层状态码翻成可操作提示（调试窗口最常见的是「设备没连」）。</summary>

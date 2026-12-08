@@ -9,12 +9,33 @@ namespace SunEyeVision.Tool.ImageFilter;
 internal readonly struct RoiRect
 {
 	public RoiRect(double centerX, double centerY, double width, double height, double angleDeg)
+		: this(centerX, centerY, width, height, angleDeg, false, 0, 0, 0, 0)
+	{
+	}
+
+	private RoiRect(double centerX, double centerY, double width, double height, double angleDeg,
+		bool isAnnulus, double innerRadius, double outerRadius, double startAngleDeg, double angleExtentDeg)
 	{
 		CenterX = centerX;
 		CenterY = centerY;
 		Width = width;
 		Height = height;
 		AngleDeg = angleDeg;
+		IsAnnulus = isAnnulus;
+		InnerRadius = innerRadius;
+		OuterRadius = outerRadius;
+		StartAngleDeg = startAngleDeg;
+		AngleExtentDeg = angleExtentDeg;
+	}
+
+	/// <summary>
+	/// 扇环 ROI（圆心/内外半径像素、角度为度）。口径同原厂 IMVSBinaryModu.dll
+	/// FUN_18001bed0 @0x18001bed0：圆心与外半径必填，内半径缺省 0、起始角缺省 0（归一到 ±180）、张角缺省 360。
+	/// </summary>
+	public static RoiRect CreateAnnulus(double centerX, double centerY, double innerRadius, double outerRadius,
+		double startAngleDeg, double angleExtentDeg)
+	{
+		return new RoiRect(centerX, centerY, 0, 0, 0, true, innerRadius, outerRadius, startAngleDeg, angleExtentDeg);
 	}
 
 	public double CenterX { get; }
@@ -22,6 +43,12 @@ internal readonly struct RoiRect
 	public double Width { get; }
 	public double Height { get; }
 	public double AngleDeg { get; }
+	public bool IsAnnulus { get; }
+	public double InnerRadius { get; }
+	public double OuterRadius { get; }
+	public double StartAngleDeg { get; }
+	public double AngleExtentDeg { get; }
+	public bool IsFullImage => !IsAnnulus && (Width <= 0 || Height <= 0);
 }
 
 /// <summary>图像滤波参数快照（一次执行内不变）。</summary>

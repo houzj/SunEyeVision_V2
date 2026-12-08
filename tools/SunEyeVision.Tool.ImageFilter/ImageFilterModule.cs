@@ -109,10 +109,6 @@ public class ImageFilterModule : SevModule
 		{
 			throw new NotSupportedException("图像滤波输入掩膜（InputMask）尚未迁移");
 		}
-		if (IsConnected("roiAnnulusCenterX") || IsConnected("roiAnnulusOuterRadius"))
-		{
-			throw new NotSupportedException("图像滤波扇环 ROI（InputROIAnnulus）尚未迁移");
-		}
 		if (IsConnected("FixtureInitPointX") || IsConnected("FixtureRunPointX"))
 		{
 			throw new NotSupportedException("图像滤波位置修正（夹具）尚未迁移（Fixture* 输入）");
@@ -121,6 +117,26 @@ public class ImageFilterModule : SevModule
 
 	private RoiRect ReadRoi(ImageData image)
 	{
+		// 扇环优先：本模块声明 InputROIAnnulus（ROIANNULUS），字段口径同原厂 IMVSBinaryModu.dll
+		// FUN_18001bed0 @0x18001bed0 —— 圆心 X/Y 与外半径必填，内半径缺省 0、
+		// 起始角缺省 0（归一到 (-180,180]）、张角缺省 360。
+		if (IsConnected("roiAnnulusCenterX") || IsConnected("roiAnnulusOuterRadius"))
+		{
+			RoiRect annulus = RoiRect.CreateAnnulus(
+				ReadInputDouble("roiAnnulusCenterX", 0),
+				ReadInputDouble("roiAnnulusCenterY", 0),
+				ReadInputDouble("roiAnnulusInnerRadius", 0),
+				ReadInputDouble("roiAnnulusOuterRadius", 0),
+				NormalizeAngle(ReadInputDouble("roiAnnulusStartAngle", 0)),
+				ReadInputDouble("roiAnnulusAngleExtend", 360));
+			if (!(annulus.OuterRadius > 0) || annulus.OuterRadius <= annulus.InnerRadius)
+			{
+				throw new InvalidOperationException(
+					$"图像滤波扇环 ROI 无效：内半径 {annulus.InnerRadius}、外半径 {annulus.OuterRadius}（roiAnnulus* 输入）");
+			}
+			return annulus;
+		}
+
 		if (IsConnected("roicenterx") || IsConnected("roiwidth") || IsConnected("roiheight"))
 		{
 			return new RoiRect(
@@ -179,14 +195,25 @@ public class ImageFilterModule : SevModule
 		double halfH = roi.Height / 2.0;
 		for (int y = 0; y < height; y++)
 		{
-			double dy = y + 0.5 - roi.CenterY;
 			int row = y * width;
 			for (int x = 0; x < width; x++)
 			{
-				double dx = x + 0.5 - roi.CenterX;
-				double u = cos * dx + sin * dy;
-				double v = -sin * dx + cos * dy;
-				if (Math.Abs(u) <= halfW && Math.Abs(v) <= halfH && !IsInAnyPolygon(x + 0.5, y + 0.5, blindAreas))
+				double px = x + 0.5;
+				double py = y + 0.5;
+				bool inside;
+				if (roi.IsAnnulus)
+				{
+					inside = IsInAnnulus(px, py, roi);
+				}
+				else
+				{
+					double dx = px - roi.CenterX;
+					double dy = py - roi.CenterY;
+					double u = cos * dx + sin * dy;
+					double v = -sin * dx + cos * dy;
+					inside = Math.Abs(u) <= halfW && Math.Abs(v) <= halfH;
+				}
+				if (inside && !IsInAnyPolygon(px, py, blindAreas))
 				{
 					buffer[row + x] = 255;
 				}
@@ -325,6 +352,22 @@ public class ImageFilterModule : SevModule
 
 	private void PublishDetectRoi(RoiRect roi)
 	{
+		if (roi.IsAnnulus)
+		{
+			SevIO annulus = Outputs["ROIAnnulus"];
+			if (annulus == null)
+			{
+				throw new InvalidOperationException("图像滤波缺少输出端口 ROIAnnulus");
+			}
+			PublishOutputValue(annulus.Children["DetectAnnulusCenterX"], new object[] { (float)roi.CenterX });
+			PublishOutputValue(annulus.Children["DetectAnnulusCenterY"], new object[] { (float)roi.CenterY });
+			PublishOutputValue(annulus.Children["DetectAnnulusInnerRadius"], new object[] { (float)roi.InnerRadius });
+			PublishOutputValue(annulus.Children["DetectAnnulusOuterRadius"], new object[] { (float)roi.OuterRadius });
+			PublishOutputValue(annulus.Children["DetectAnnulusStartAngle"], new object[] { (float)roi.StartAngleDeg });
+			PublishOutputValue(annulus.Children["DetectAnnulusAngleExtend"], new object[] { (float)roi.AngleExtentDeg });
+			return;
+		}
+
 		SevIO port = Outputs["ROI"];
 		if (port == null)
 		{
@@ -340,6 +383,53 @@ public class ImageFilterModule : SevModule
 	private bool IsConnected(string portName)
 	{
 		return Inputs[portName]?.RelateIO != null;
+	}
+
+	/// <summary>
+	/// 扇环像素判定（像素中心）：内半径 ≤ 距离 ≤ 外半径，且落在「起始角 + 张角」范围内。
+	/// 角度口径同原厂：单位度、起始角归一到 (-180,180]、张角 |值| ≥ 360 视为整环、
+	/// 负张角表示从起始角反向张开（与 HALCON gen_circle_sector 的角度方向一致）。
+	/// </summary>
+	private static bool IsInAnnulus(double x, double y, RoiRect roi)
+	{
+		double dx = x - roi.CenterX;
+		double dy = y - roi.CenterY;
+		double radius = Math.Sqrt(dx * dx + dy * dy);
+		if (radius > roi.OuterRadius || radius < roi.InnerRadius)
+		{
+			return false;
+		}
+		double extent = roi.AngleExtentDeg;
+		if (extent >= 360.0 || extent <= -360.0)
+		{
+			return true;
+		}
+		double delta = NormalizeAngle(Math.Atan2(dy, dx) * 180.0 / Math.PI - roi.StartAngleDeg);
+		return extent >= 0 ? delta >= 0 && delta <= extent : delta <= 0 && delta >= extent;
+	}
+
+	/// <summary>角度归一到 (-180,180]（原厂 IMVSBinaryModu.dll FUN_18001bed0 口径）。</summary>
+	private static double NormalizeAngle(double angle)
+	{
+		while (angle > 180.0)
+		{
+			angle -= 360.0;
+		}
+		while (angle < -180.0)
+		{
+			angle += 360.0;
+		}
+		return angle;
+	}
+
+	private double ReadInputDouble(string portName, double missing)
+	{
+		object value = Inputs[portName]?.GetValue(ExecuteCount, 0);
+		if (value == null)
+		{
+			return missing;
+		}
+		return Convert.ToDouble(value, CultureInfo.InvariantCulture);
 	}
 
 	private double ReadInputDouble(string portName)

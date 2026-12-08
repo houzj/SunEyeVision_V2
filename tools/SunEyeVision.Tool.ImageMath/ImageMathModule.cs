@@ -71,6 +71,28 @@ public class ImageMathModule : SevModule
 		PublishOutputValue(port.Children["OutImageHeight"], new object[] { output.Height });
 		PublishOutputValue(port.Children["OutImagePixelFormat"], new object[] { Mono8PixelFormat });
 
+		if (IsConnected("roiAnnulusCenterX") || IsConnected("roiAnnulusOuterRadius"))
+		{
+			// 扇环输入只回填检测区域输出：原厂帮助「使用限制/运算范围」明确本模块仅支持全图运算，
+			// ROI（含扇环）不参与运算。字段口径同 IMVSBinaryModu.dll FUN_18001bed0 ——
+			// 圆心/外半径必填，内半径缺省 0、起始角缺省 0（归一到 ±180）、张角缺省 360。
+			double innerRadius = ReadInputDouble("roiAnnulusInnerRadius", 0);
+			double outerRadius = ReadInputDouble("roiAnnulusOuterRadius", 0);
+			if (!(outerRadius > 0) || outerRadius <= innerRadius)
+			{
+				throw new InvalidOperationException(
+					$"图像运算扇环 ROI 无效：内半径 {innerRadius}、外半径 {outerRadius}（roiAnnulus* 输入）");
+			}
+			PublishAnnulusRoi(
+				ReadInputDouble("roiAnnulusCenterX", 0),
+				ReadInputDouble("roiAnnulusCenterY", 0),
+				innerRadius,
+				outerRadius,
+				NormalizeAngle(ReadInputDouble("roiAnnulusStartAngle", 0)),
+				ReadInputDouble("roiAnnulusAngleExtend", 360));
+			return;
+		}
+
 		ResolveRoi(output.Width, output.Height, out double roiCenterX, out double roiCenterY, out double roiWidth, out double roiHeight, out double roiAngle);
 		PublishDetectRoi(roiCenterX, roiCenterY, roiWidth, roiHeight, roiAngle);
 	}
@@ -132,6 +154,52 @@ public class ImageMathModule : SevModule
 		PublishOutputValue(port.Children["DetectWidth"], new object[] { (float)roiWidth });
 		PublishOutputValue(port.Children["DetectHeight"], new object[] { (float)roiHeight });
 		PublishOutputValue(port.Children["DetectAngle"], new object[] { (float)angle });
+	}
+
+	/// <summary>扇环检测区域回填（ROIAnnulus 输出组）。</summary>
+	private void PublishAnnulusRoi(double centerX, double centerY, double innerRadius, double outerRadius,
+		double startAngleDeg, double angleExtentDeg)
+	{
+		SevIO port = Outputs["ROIAnnulus"];
+		if (port == null)
+		{
+			throw new InvalidOperationException("图像运算缺少输出端口 ROIAnnulus");
+		}
+		PublishOutputValue(port.Children["DetectAnnulusCenterX"], new object[] { (float)centerX });
+		PublishOutputValue(port.Children["DetectAnnulusCenterY"], new object[] { (float)centerY });
+		PublishOutputValue(port.Children["DetectAnnulusInnerRadius"], new object[] { (float)innerRadius });
+		PublishOutputValue(port.Children["DetectAnnulusOuterRadius"], new object[] { (float)outerRadius });
+		PublishOutputValue(port.Children["DetectAnnulusStartAngle"], new object[] { (float)startAngleDeg });
+		PublishOutputValue(port.Children["DetectAnnulusAngleExtend"], new object[] { (float)angleExtentDeg });
+	}
+
+	/// <summary>角度归一到 (-180,180]（原厂 IMVSBinaryModu.dll FUN_18001bed0 口径）。</summary>
+	private static double NormalizeAngle(double angle)
+	{
+		while (angle > 180.0)
+		{
+			angle -= 360.0;
+		}
+		while (angle < -180.0)
+		{
+			angle += 360.0;
+		}
+		return angle;
+	}
+
+	private bool IsConnected(string portName)
+	{
+		return Inputs[portName]?.RelateIO != null;
+	}
+
+	private double ReadInputDouble(string portName, double missing)
+	{
+		object value = Inputs[portName]?.GetValue(ExecuteCount, 0);
+		if (value == null)
+		{
+			return missing;
+		}
+		return Convert.ToDouble(value, CultureInfo.InvariantCulture);
 	}
 
 	private double ReadDouble(string key)

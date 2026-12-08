@@ -325,5 +325,23 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；<code>ShellModule.Tests</code> 36/36（新增 10 个 ROI 属性类型编译用例 + Roibox 方法式往返）；声明包校验 84 identical / content-diff 0。</p>
 <p><b>未验证</b>：ROI 桥的端口级读写没有单元测试夹具（构造组合端口需要真实 SevModule），只做了类型/编译/方法级验证，需实机脚本节点验证。</p>
-<p><b>未做</b>：<code>CIRCLE</code>（不在原厂 C# 脚本类型白名单，仅 SDK 中标注弃用）；<code>ContourPointData</code> 与 <code>BytesToPointset/PointsetToBytes</code>（pointset 属性按原厂走 byte[]）；<code>Conceal.InternalMethods</code> 的其余数组方法（原厂用户脚本经属性访问，不直接调用）；全局/局部变量、<code>CurrentProcess</code>、<code>GlobalCommunicateModule</code>、<code>ShowImage/DrawShape</code> 另批。</p></body>
+<p><b>未做</b>：<code>CIRCLE</code>（不在原厂 C# 脚本类型白名单，仅 SDK 中标注弃用）；<code>ContourPointData</code> 与 <code>BytesToPointset/PointsetToBytes</code>（pointset 属性按原厂走 byte[]）；<code>Conceal.InternalMethods</code> 的其余数组方法（原厂用户脚本经属性访问，不直接调用）；全局/局部变量、<code>CurrentProcess</code>、<code>GlobalCommunicateModule</code>、<code>ShowImage/DrawShape</code> 另批。</p><h2>24 C# 脚本模块引用 API（CurrentProcess 接通，变量/通信/绘制显式占位）（2026-12-09）</h2>
+<p>问题：原厂 <code>ScriptDemo.cs</code> 在脚本里用 <code>CurrentProcess.GetModule(...)</code>、<code>GlobalVariableModule</code>、<code>GlobalCommunicateModule</code>、<code>ShowImage/DrawShape</code>；本侧 <code>ScriptMethods</code> 上完全没有这些成员，用户脚本引用即编译失败。</p>
+<table>
+<tr><th>项</th><th>证据（<code>Script.Methods.dll</code> 反射 + ScriptDemo.cs）</th><th>本侧结论</th></tr>
+<tr><td>成员位置</td><td><code>ScriptMethods</code> 字段 <code>ModuleGroup CurrentProcess</code>、<code>GlobalCommModule GlobalCommunicateModule</code>；属性 <code>VarModule GlobalVariableModule</code>、<code>VarModule LocalVariable</code></td><td>同形态提供</td></tr>
+<tr><td>当前流程</td><td><code>ModuleGroup.GetModule(string)</code> → <code>ModuleBase</code>；<code>ModuleBase.GetValue(string)</code> 读结果、<code>SetValue(string,string)</code> 写运行参数、<code>GetParamValue(string, ref string)</code></td><td><b>本轮接通</b></td></tr>
+<tr><td>全局/局部变量</td><td><code>VarModule.GetValue(string)</code> → object、<code>SetValue(string,string)</code> → int</td><td>类型提供，调用抛 <code>NotSupportedException</code>（依赖平台变量管理器在服务端的接口）</td></tr>
+<tr><td>通信</td><td><code>GlobalCommModule.GetDevice(int)</code> → <code>CommDevice</code>；<code>CommDevice.GetAddress(int)</code>/<code>SendData(string|byte[], DataType)</code>；<code>DataType</code>=StringType 1/IntType 2/FloatType 3/ByteType 4；<code>DeviceType</code>=TCPClient 1…Modbus 7</td><td>类型提供，调用抛 <code>NotSupportedException</code>（依赖通信网关服务端发送接口）</td></tr>
+<tr><td>绘制</td><td><code>ShowImage(ImageData)</code>、<code>DrawShape(object, ShapeConfig)</code>；<code>ShapeConfig.Color/FillColor/Thickness/Opacity/IsThroughLine/PositionX/PositionY/FontSize</code></td><td>本轮不提供（渲染通道在 UI 侧，工具不得直接依赖）；转渲染批</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>运行时服务注入</td><td><code>Scripting/ShellScriptRuntimeServices</code>（<code>ResolveModule</code>）</td><td><code>ShellScriptHost.Execute</code> 在实例创建后调用 <code>ScriptMethods.ConfigureServices</code></td></tr>
+<tr><td>模块包装</td><td><code>Scripting/ScriptModuleAccess.cs</code>（新增）</td><td><code>ModuleBase</code>（GetValue/SetValue/GetParamValue）、<code>ModuleGroup</code>、<code>VarModule</code>、<code>GlobalCommModule</code>/<code>CommDevice</code>/<code>DeviceAddress</code>、<code>DataType</code>、<code>DeviceType</code></td></tr>
+<tr><td>方案内模块查找</td><td><code>ShellModuleModule.ResolveScriptModule</code></td><td><code>SevSolution.Instance.GetFullModuleList()</code> 按 <code>Name</code>/<code>FullName</code> 匹配（Group 内用 <code>组合模块1.图像源1</code>）→ <code>GetModule(id)</code>；读走 <code>Outputs[param].GetValue</code>，写走 <code>Params[param] = value</code>（与原厂一样以字符串下发，由底层按参数类型转换）</td></tr>
+</table>
+<p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（38 个既有警告）；<code>ShellModule.Tests</code> 39/39（新增 CurrentProcess 取模块读数+设参、未注入服务时报错、GlobalVariableModule 报错 3 项）；声明包校验 84 identical / content-diff 0。</p>
+<p><b>未验证</b>：<code>SevSolution.Instance</code> 与 <code>GetFullModuleList</code> 在服务端执行进程内的可用性（本侧工具跑在服务端，需实机脚本节点验证取模块与设参生效）。</p>
+<p><b>未做（已拆卡）</b>：全局/局部变量通道（T86）、通信发送通道（T87）、<code>ShowImage/DrawShape</code> 与 <code>ShapeConfig/ShapeColor</code>（T88）。这些入口目前调用即抛 <code>NotSupportedException</code> 并写明依赖，不返回伪造成功值。</p></body>
 </html>

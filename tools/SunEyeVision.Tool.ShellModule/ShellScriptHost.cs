@@ -74,9 +74,13 @@ internal static class ShellScriptHost
 		return type;
 	}
 
-	internal static void Execute(Type scriptType, ShellScriptVariableBridge bridge)
+	internal static void Execute(Type scriptType, ShellScriptVariableBridge bridge, SunEyeVision.Tool.ShellModule.Scripting.ShellScriptRuntimeServices services = null)
 	{
 		object instance = Activator.CreateInstance(scriptType);
+		if (instance is SunEyeVision.Tool.ShellModule.Scripting.ScriptMethods methods)
+		{
+			methods.ConfigureServices(services);
+		}
 		ShellScriptVariableBridge.Current = bridge;
 		try
 		{

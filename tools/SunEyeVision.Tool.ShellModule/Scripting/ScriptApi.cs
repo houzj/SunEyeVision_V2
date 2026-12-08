@@ -96,6 +96,45 @@ public abstract class ScriptMethods
 	/// <summary>错值码：0 表示成功（与原件返回 int 的口径一致）。</summary>
 	protected const int Success = 0;
 
+	private ShellScriptRuntimeServices _services;
+
+	private ModuleGroup _currentProcess;
+
+	/// <summary>宿主注入运行时服务（模块查找等）；未注入的能力在调用处显式报错。</summary>
+	internal void ConfigureServices(ShellScriptRuntimeServices services)
+	{
+		_services = services;
+		_currentProcess = null;
+	}
+
+	/// <summary>当前流程（原厂 <c>ScriptMethods.CurrentProcess</c> 字段）。</summary>
+	public ModuleGroup CurrentProcess
+	{
+		get
+		{
+			if (_currentProcess != null)
+			{
+				return _currentProcess;
+			}
+			if (_services?.ResolveModule == null)
+			{
+				throw new NotSupportedException(
+					"脚本访问 CurrentProcess 的通道未注入：当前执行环境没有提供方案模块查找。");
+			}
+			_currentProcess = new ModuleGroup(_services.ResolveModule);
+			return _currentProcess;
+		}
+	}
+
+	/// <summary>全局变量（原厂 <c>ScriptMethods.GlobalVariableModule</c>）；通道未接入时调用即报错。</summary>
+	public VarModule GlobalVariableModule => VarModule.Unavailable;
+
+	/// <summary>局部变量（原厂 <c>ScriptMethods.LocalVariable</c>）；通道未接入时调用即报错。</summary>
+	public VarModule LocalVariable => VarModule.Unavailable;
+
+	/// <summary>通信模块（原厂 <c>ScriptMethods.GlobalCommunicateModule</c>）；通道未接入时调用即报错。</summary>
+	public GlobalCommModule GlobalCommunicateModule => GlobalCommModule.Unavailable;
+
 	protected static object ReadVariable(string paramName)
 	{
 		return ShellScriptVariableBridge.Read(paramName);

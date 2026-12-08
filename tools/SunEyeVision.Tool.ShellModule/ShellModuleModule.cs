@@ -52,7 +52,12 @@ public class ShellModuleModule : SevModule
 		ShellScriptVariableBridge bridge = new ShellScriptVariableBridge(
 			name => ReadInputValue(inputs, name),
 			(name, value) => WriteOutputValue(outputs, name, value));
-		ShellScriptHost.Execute(scriptType, bridge);
+		SunEyeVision.Tool.ShellModule.Scripting.ShellScriptRuntimeServices services =
+			new SunEyeVision.Tool.ShellModule.Scripting.ShellScriptRuntimeServices
+			{
+				ResolveModule = ResolveScriptModule
+			};
+		ShellScriptHost.Execute(scriptType, bridge, services);
 
 		// 原厂 CMyAlgorithmManager::Process @0x180016860（ShellModule.dll）：初始 this+0xd8 = 1，
 		// 失败/COM 执行出错置 0，随后 VM_M_SetInt(..., "ModuStatus", 0, *(this+0xd8))；与 PyShell 同为 1=成功。
@@ -107,6 +112,49 @@ public class ShellModuleModule : SevModule
 			return;
 		}
 		PublishOutputValue(Outputs[name], new[] { value });
+	}
+
+	/// <summary>
+	/// 脚本按名称取模块（原厂 <c>ScriptMethods.CurrentProcess.GetModule</c>）：
+	/// 名称可为模块名或全路径（Group 内模块用 <c>组合模块1.图像源1</c>）。
+	/// 读输出参数走端口，写运行参数走模块参数（原厂同样以字符串值下发，由底层按参数类型转换）。
+	/// </summary>
+	private SunEyeVision.Tool.ShellModule.Scripting.ModuleBase ResolveScriptModule(string name)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution == null)
+		{
+			throw new InvalidOperationException("当前进程没有方案实例，脚本无法按名称取模块");
+		}
+		FullMoudleInfo target = default;
+		bool found = false;
+		foreach (FullMoudleInfo info in solution.GetFullModuleList())
+		{
+			if (string.Equals(info.Name, name, StringComparison.Ordinal)
+				|| string.Equals(info.FullName, name, StringComparison.Ordinal))
+			{
+				target = info;
+				found = true;
+				break;
+			}
+		}
+		if (!found)
+		{
+			return null;
+		}
+		SevModule module = solution.GetModule(target.ID)
+			?? throw new InvalidOperationException($"当前方案里找不到模块：{name}（ID {target.ID}）");
+		return new SunEyeVision.Tool.ShellModule.Scripting.ModuleBase(
+			param =>
+			{
+				SevIO output = module.Outputs[param];
+				if (output == null)
+				{
+					throw new InvalidOperationException($"模块 {module.FullName} 没有输出参数：{param}");
+				}
+				return output.GetValue(module.ExecuteCount, 0);
+			},
+			(param, value) => module.Params[param] = value);
 	}
 
 	/// <summary>读二进制参数；未写过时返回 null（等价原厂参数缺省，不当作读取失败）。</summary>

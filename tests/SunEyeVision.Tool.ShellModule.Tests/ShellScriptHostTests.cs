@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using SunEyeVision.Tool.ShellModule;
+using SunEyeVision.Tool.ShellModule.Scripting;
 using Xunit;
 
 namespace SunEyeVision.Tool.ShellModule.Tests;
@@ -254,6 +255,91 @@ public partial class UserScript : ScriptMethods, IProcessMethods
 		SunEyeVision.Tool.ShellModule.Scripting.RoiboxData result =
 			Assert.IsType<SunEyeVision.Tool.ShellModule.Scripting.RoiboxData>(written["outRoi"]);
 		Assert.Equal(7f, result.CenterX);
+	}
+
+	[Fact]
+	public void Execute_MethodApi_ReadsModuleThroughCurrentProcess()
+	{
+		const string Script = @"
+public partial class UserScript : ScriptMethods, IProcessMethods
+{
+    public void Init() { }
+    public bool Process()
+    {
+        object height = CurrentProcess.GetModule(""图像源1"").GetValue(""Height"");
+        SetIntValue(""out0"", (int)height);
+        CurrentProcess.GetModule(""组合模块1.图像源1"").SetValue(""FindNum"", ""4"");
+        return true;
+    }
+}";
+
+		List<ShellScriptIoRow> outputs = new List<ShellScriptIoRow> { Row("out0", "int") };
+		Type type = ShellScriptHost.Compile(Script, new List<ShellScriptIoRow>(), outputs, out _);
+
+		Dictionary<string, object> written = new Dictionary<string, object>(StringComparer.Ordinal);
+		Dictionary<string, string> parameters = new Dictionary<string, string>(StringComparer.Ordinal);
+		ShellScriptRuntimeServices services = new ShellScriptRuntimeServices
+		{
+			ResolveModule = name => new ModuleBase(
+				param => param == "Height" ? (object)480 : throw new InvalidOperationException(param),
+				(param, value) => parameters[param] = value)
+		};
+		ShellScriptVariableBridge bridge = new ShellScriptVariableBridge(
+			name => throw new InvalidOperationException(name),
+			(name, value) => written[name] = value);
+
+		ShellScriptHost.Execute(type, bridge, services);
+
+		Assert.Equal(480, Assert.IsType<int>(written["out0"]));
+		Assert.Equal("4", parameters["FindNum"]);
+	}
+
+	[Fact]
+	public void Execute_GlobalVariableModule_ReportsNotSupported()
+	{
+		const string Script = @"
+public partial class UserScript : ScriptMethods, IProcessMethods
+{
+    public void Init() { }
+    public bool Process()
+    {
+        GlobalVariableModule.SetValue(""var1"", ""323"");
+        return true;
+    }
+}";
+
+		Type type = ShellScriptHost.Compile(Script, new List<ShellScriptIoRow>(), new List<ShellScriptIoRow>(), out _);
+		ShellScriptVariableBridge bridge = new ShellScriptVariableBridge(
+			name => throw new InvalidOperationException(name),
+			(name, value) => { });
+
+		NotSupportedException ex = Assert.Throws<NotSupportedException>(
+			() => ShellScriptHost.Execute(type, bridge));
+		Assert.Contains("尚未接入", ex.Message);
+	}
+
+	[Fact]
+	public void CurrentProcess_WithoutServices_ReportsNotSupported()
+	{
+		const string Script = @"
+public partial class UserScript : ScriptMethods, IProcessMethods
+{
+    public void Init() { }
+    public bool Process()
+    {
+        object height = CurrentProcess.GetModule(""图像源1"").GetValue(""Height"");
+        return height != null;
+    }
+}";
+
+		Type type = ShellScriptHost.Compile(Script, new List<ShellScriptIoRow>(), new List<ShellScriptIoRow>(), out _);
+		ShellScriptVariableBridge bridge = new ShellScriptVariableBridge(
+			name => throw new InvalidOperationException(name),
+			(name, value) => { });
+
+		NotSupportedException ex = Assert.Throws<NotSupportedException>(
+			() => ShellScriptHost.Execute(type, bridge));
+		Assert.Contains("未注入", ex.Message);
 	}
 
 	[Fact]

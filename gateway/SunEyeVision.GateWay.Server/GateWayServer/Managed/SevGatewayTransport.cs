@@ -11,9 +11,11 @@ namespace SunEyeVision.GateWay.Server;
 /// <summary>
 /// 托管通信传输基类，替换原厂 <c>MvTcpClient.dll</c> / <c>MvTcpServer.dll</c> / <c>MvUdp.dll</c> / <c>MvSerial.dll</c>。
 /// <para>
-/// 收数据不回调业务，只进接收队列：原件模块侧同样走 <c>GetBinaryDataForDataqueue</c>
-/// 从数据队列取（证据：<c>CommManagerModuleCs.CommManagerModuleTool.GetReadData</c>），
-/// 因此 <c>GW_PF_ReadData</c> 只需从队列取字节。
+/// 收到数据先入接收队列：界面「接收数据」走平台 dataqueue 通道
+/// （<c>SevCommManagerModule.GetReadData</c> → <c>GetBinaryDataForDataqueue(ID, nDataSize, "ReadData-设备#地址")</c>）。
+/// <c>GW_PF_ReadData</c> 是另一条语义——**按地址读设备**：<c>CommunicationDevice.DataSynCmdExecute</c>
+/// 按 <c>PollEnable</c> 逐个地址调 <c>GW_ReadData(moduleId, addressId, 2*num)</c>，由协议设备组帧问答后返回寄存器字节。
+/// 两者不可混用：队列没有地址维度，不能拿来回答按地址读。
 /// </para>
 /// </summary>
 internal abstract class SevGatewayTransport : IDisposable
@@ -62,22 +64,89 @@ internal abstract class SevGatewayTransport : IDisposable
 		{
 			return 0;
 		}
-		byte[] chunk;
+		byte[] chunk = TakeReceived(maxBytes);
+		if (chunk.Length == 0)
+		{
+			return 0;
+		}
+		global::System.Runtime.InteropServices.Marshal.Copy(chunk, 0, buffer, chunk.Length);
+		return chunk.Length;
+	}
+
+	/// <summary>取走队列里的字节（最多 <paramref name="maxBytes"/> 个），队列为空返回长度 0 的数组。</summary>
+	internal byte[] TakeReceived(int maxBytes)
+	{
+		if (maxBytes <= 0)
+		{
+			return Array.Empty<byte>();
+		}
 		lock (Sync)
 		{
 			if (_received.Count == 0)
 			{
-				return 0;
+				return Array.Empty<byte>();
 			}
 			int count = Math.Min(maxBytes, _received.Count);
-			chunk = new byte[count];
+			byte[] chunk = new byte[count];
 			for (int i = 0; i < count; i++)
 			{
 				chunk[i] = _received.Dequeue();
 			}
+			return chunk;
 		}
-		global::System.Runtime.InteropServices.Marshal.Copy(chunk, 0, buffer, chunk.Length);
-		return chunk.Length;
+	}
+
+	/// <summary>当前队列里的字节数（协议问答按此判断是否还需继续等响应）。</summary>
+	internal int ReceivedCount
+	{
+		get
+		{
+			lock (Sync)
+			{
+				return _received.Count;
+			}
+		}
+	}
+
+	/// <summary>窥视队首若干字节但不消费：协议响应可能分多段到达，先确认能完整解析再取走。</summary>
+	internal byte[] PeekReceived(int maxBytes)
+	{
+		if (maxBytes <= 0)
+		{
+			return Array.Empty<byte>();
+		}
+		lock (Sync)
+		{
+			if (_received.Count == 0)
+			{
+				return Array.Empty<byte>();
+			}
+			int count = Math.Min(maxBytes, _received.Count);
+			byte[] chunk = new byte[count];
+			int index = 0;
+			foreach (byte value in _received)
+			{
+				if (index >= count)
+				{
+					break;
+				}
+				chunk[index++] = value;
+			}
+			return chunk;
+		}
+	}
+
+	/// <summary>
+	/// 清空接收队列。按地址发请求前先丢弃残留：协议设备是「发请求-等响应」一问一答
+	/// （证据 <c>CommunicationDevice.DataSynCmdExecute</c> → <c>GW_ReadData(moduleId, addressId, 2*num)</c>），
+	/// 队列里的上一帧会让响应落到错误的帧边界。
+	/// </summary>
+	internal void ClearReceived()
+	{
+		lock (Sync)
+		{
+			_received.Clear();
+		}
 	}
 
 	/// <summary>把收到的字节追加进队列。</summary>

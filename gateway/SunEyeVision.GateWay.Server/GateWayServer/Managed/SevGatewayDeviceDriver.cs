@@ -1,0 +1,173 @@
+using System;
+using System.Globalization;
+using System.Threading;
+using SunEyeVision.GateWay.CommonLib;
+
+namespace SunEyeVision.GateWay.Server;
+
+/// <summary>
+/// 设备驱动接缝：<c>GW_PF_ReadData(moduleId, addressId, size, …)</c> 按设备类型分派。
+///
+/// 依据：原件 <c>CommunicationDevice.DataSynCmdExecute</c> 按 <c>PollEnable</c> 逐地址调用
+/// <c>GW_ReadData(moduleId, addressId, 2*元素数)</c>，读到的字节直接按地址展示；
+/// 因此带 <c>addressId</c> 的读取必须是「按地址向设备要数据」，不是从接收队列取。
+/// 队列那条路属于界面「接收数据」（<c>SevCommManagerModule.GetReadData</c> → dataqueue 通道），两者不可混用。
+///
+/// 当前只实现 Modbus（<c>DEVICE_TYPE_MODBUS</c>）；PLC/EIP 与灯控族在对应批次接入并在此扩展，
+/// 未接入的类型一律走通用管道（保持原有透传语义），不伪造协议应答。
+/// </summary>
+internal abstract class SevGatewayDeviceDriver
+{
+	private static readonly SevGatewayDeviceDriver PipeDriver = new SevGenericPipeDriver();
+
+	private static readonly SevGatewayDeviceDriver ModbusDriver = new SevModbusDeviceDriver();
+
+	/// <summary>按设备类型选驱动。</summary>
+	internal static SevGatewayDeviceDriver Create(SevGatewayModuleEntry entry)
+	{
+		if (entry != null && entry.DeviceType == GatewaySdkDefine.MODULE_DEVICE_TYPE.DEVICE_TYPE_MODBUS)
+		{
+			return ModbusDriver;
+		}
+		return PipeDriver;
+	}
+
+	/// <summary>
+	/// 读一个地址（或设备级读取）。返回 0（<see cref="SevGatewayRuntime.Ok"/>）表示成功，
+	/// <paramref name="data"/> 为读到的原始字节；失败返回错误码，<paramref name="data"/> 为 null。
+	/// </summary>
+	internal abstract int Read(SevGatewayModuleEntry entry, SevGatewayTransport transport, int addressId, int dataSize, out byte[] data);
+}
+
+/// <summary>通用管道：没有寄存器概念（TCP/UDP/串口透传），读取即「取接收队列」。</summary>
+internal sealed class SevGenericPipeDriver : SevGatewayDeviceDriver
+{
+	internal override int Read(SevGatewayModuleEntry entry, SevGatewayTransport transport, int addressId, int dataSize, out byte[] data)
+	{
+		data = transport.TakeReceived(dataSize);
+		return SevGatewayRuntime.Ok;
+	}
+}
+
+/// <summary>
+/// Modbus 驱动：按地址参数组读请求、发一收一、校验后返回寄存器原始字节。
+///
+/// 地址参数（键 <c>{addressId}#{name}</c>，来源 <c>GateWay/Module/ModbusModule/ModbusModuleAddressParam.xml</c> 与
+/// <c>ModbusModuleAddressAlgorithmTab.xml</c>）：
+/// <c>FunctionCode</c>（1=Read03、2=Read04，3=Write16 不能用于读）、<c>DeviceId</c>（站号，默认 1）、
+/// <c>RegisterAddress</c>（起始，默认 0）、<c>RegisterNum</c>（数量，默认 20）、
+/// <c>ProtocolType</c>（1=RTU、2=ASCII）、<c>OverTime</c>（超时毫秒，默认 200）。
+/// </summary>
+internal sealed class SevModbusDeviceDriver : SevGatewayDeviceDriver
+{
+	/// <summary>Modbus 单次读最多 125 个寄存器（公开规范上限）。</summary>
+	private const int MaxReadRegisters = 125;
+
+	internal override int Read(SevGatewayModuleEntry entry, SevGatewayTransport transport, int addressId, int dataSize, out byte[] data)
+	{
+		data = null;
+		if (addressId < 0)
+		{
+			// 设备级（无地址）读取没有寄存器语义，保持透传取队列。
+			data = transport.TakeReceived(dataSize);
+			return SevGatewayRuntime.Ok;
+		}
+
+		int functionParam = GetAddressInt(entry, addressId, "FunctionCode", 1);
+		if (!SevModbusFrame.TryMapFunctionCode(functionParam, out byte function))
+		{
+			LogHelper.objLog.Error($"[网关 Modbus] 地址 {addressId} 的 FunctionCode={functionParam} 不在 1/2/3 内，无法组帧。");
+			return SevGatewayRuntime.InvalidParam;
+		}
+		if (function == SevModbusFrame.FunctionWriteMulti)
+		{
+			LogHelper.objLog.Error($"[网关 Modbus] 地址 {addressId} 配置为写多寄存器（FunctionCode=3），不能用于读。");
+			return SevGatewayRuntime.InvalidParam;
+		}
+
+		byte slave = (byte)Math.Clamp(GetAddressInt(entry, addressId, "DeviceId", 1), 0, 255);
+		ushort start = (ushort)Math.Clamp(GetAddressInt(entry, addressId, "RegisterAddress", 0), 0, ushort.MaxValue);
+		int registerNum = GetAddressInt(entry, addressId, "RegisterNum", 20);
+		if (registerNum <= 0)
+		{
+			// 未配置数量时按调用方要的字节数换算（每寄存器 2 字节）。
+			registerNum = Math.Max(1, dataSize / 2);
+		}
+		int count = Math.Clamp(registerNum, 1, MaxReadRegisters);
+		// 串口才区分 RTU/ASCII；TCP/UDP 走 Modbus TCP（MBAP 头 + PDU，无 CRC）。
+		bool serial = transport is SevSerialTransport;
+		bool ascii = serial && GetAddressInt(entry, addressId, "ProtocolType", 1) == 2;
+		int timeoutMs = Math.Clamp(GetAddressInt(entry, addressId, "OverTime", 200), 50, 10000);
+
+		byte[] request;
+		ushort transactionId = 0;
+		if (serial)
+		{
+			request = SevModbusFrame.BuildReadRequest(slave, function, start, (ushort)count, ascii);
+		}
+		else
+		{
+			transactionId = NextTransactionId();
+			request = SevModbusFrame.BuildReadRequestTcp(transactionId, slave, function, start, (ushort)count);
+		}
+		transport.ClearReceived();
+		try
+		{
+			transport.Send(request);
+		}
+		catch (Exception ex)
+		{
+			LogHelper.objLog.Error($"[网关 Modbus] 地址 {addressId} 请求发送失败（设备={entry.Name}）：{ex.Message}");
+			return SevGatewayRuntime.InvalidParam;
+		}
+
+		long deadline = Environment.TickCount64 + timeoutMs;
+		while (Environment.TickCount64 < deadline)
+		{
+			int available = transport.ReceivedCount;
+			if (available > 0)
+			{
+				byte[] peek = transport.PeekReceived(Math.Min(available, 512));
+				byte[] payload;
+				bool parsed = serial
+					? SevModbusFrame.TryParseReadResponse(peek, peek.Length, slave, function, ascii, out payload)
+					: SevModbusFrame.TryParseReadResponseTcp(peek, peek.Length, transactionId, slave, function, out payload);
+				if (parsed)
+				{
+					transport.TakeReceived(peek.Length);
+					if (payload.Length > dataSize)
+					{
+						Array.Resize(ref payload, dataSize);
+					}
+					data = payload;
+					return SevGatewayRuntime.Ok;
+				}
+			}
+			Thread.Sleep(5);
+		}
+
+		LogHelper.objLog.Error(
+			$"[网关 Modbus] 地址 {addressId} 读超时 {timeoutMs}ms（设备={entry.Name} 站号={slave} 起始={start} 数量={count} 协议={(serial ? (ascii ? "ASCII" : "RTU") : "TCP/MBAP")}）。");
+		return SevGatewayRuntime.InvalidParam;
+	}
+
+	/// <summary>Modbus TCP 事务号：一问一答递增，用于把响应与请求配对（公开规范允许任意值，仅需保持唯一）。</summary>
+	private static int _transactionSeed;
+
+	private static ushort NextTransactionId()
+	{
+		return (ushort)(Interlocked.Increment(ref _transactionSeed) & 0xFFFF);
+	}
+
+	/// <summary>读地址参数：键为 <c>{addressId}#{name}</c>，未配置时用原件声明的默认值。</summary>
+	private static int GetAddressInt(SevGatewayModuleEntry entry, int addressId, string name, int fallback)
+	{
+		if (entry.Params.TryGetValue(addressId + "#" + name, out string value)
+			&& !string.IsNullOrEmpty(value)
+			&& int.TryParse(value.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed))
+		{
+			return parsed;
+		}
+		return fallback;
+	}
+}

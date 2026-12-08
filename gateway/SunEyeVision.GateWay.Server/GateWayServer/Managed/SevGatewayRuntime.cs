@@ -877,8 +877,22 @@ internal sealed class SevGatewayRuntime
 				return InvalidParam;
 			}
 			SevGatewayTransport transport = GetTransport(entry, "GW_PF_ReadData");
-			int read = transport.Dequeue(data, (int)Math.Min(dataSize, int.MaxValue));
-			dataLength = read;
+			// 按设备类型分派：Modbus 等协议设备是「按地址发请求-等响应」；TCP/UDP/串口透传设备取接收队列。
+			// 依据 CommunicationDevice.DataSynCmdExecute → GW_ReadData(moduleId, addressId, 2*元素数)。
+			SevGatewayDeviceDriver driver = SevGatewayDeviceDriver.Create(entry);
+			int size = (int)Math.Min(dataSize, int.MaxValue);
+			int code = driver.Read(entry, transport, unchecked((int)addressId), size, out byte[] payload);
+			if (code != Ok)
+			{
+				dataLength = 0;
+				return code;
+			}
+			int copy = payload == null ? 0 : Math.Min(payload.Length, size);
+			if (copy > 0 && data != IntPtr.Zero)
+			{
+				global::System.Runtime.InteropServices.Marshal.Copy(payload, 0, data, copy);
+			}
+			dataLength = copy;
 			return Ok;
 		}
 	}

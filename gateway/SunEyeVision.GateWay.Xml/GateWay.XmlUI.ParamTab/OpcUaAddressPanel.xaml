@@ -31,10 +31,16 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="6,3" />
-        <!-- 只加垂直居中，其余外观保持原样 -->
-        <Setter Property="VerticalContentAlignment" Value="Center" />
       </Style>
-      <!-- 编辑态是 TextBox，只补垂直居中，不改边框/底色 -->
+      <!--
+      DataGridCell 的 VerticalContentAlignment 不会传到 DataGridTextColumn 生成的 TextBlock
+      （默认单元格模板的 ContentPresenter 不绑定该属性），所以默认态的居中必须直接落在 TextBlock 上，
+      只设 VerticalAlignment，不动边距/字号/前景，观感与原样式一致。
+      -->
+      <Style x:Key="monitorCellText" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+      </Style>
+      <!-- 编辑态是 TextBox，它认 VerticalContentAlignment，只补居中，不改边框/底色 -->
       <Style x:Key="monitorEditText" TargetType="TextBox">
         <Setter Property="VerticalContentAlignment" Value="Center" />
       </Style>
@@ -90,11 +96,11 @@
         <!-- 监控列表：Value 可编辑，其余只读 -->
         <DataGrid x:Name="monitorGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False" HeadersVisibility="Column" GridLinesVisibility="All" RowHeight="26" BorderBrush="#FFDDDDDD" BorderThickness="1" SelectionMode="Single" ColumnHeaderStyle="{StaticResource monitorColumnHeader}" CellStyle="{StaticResource monitorCell}" CellEditEnding="OnMonitorCellEditEnding" BeginningEdit="OnMonitorBeginningEdit" SelectionChanged="OnMonitorSelectionChanged">
           <DataGrid.Columns>
-            <DataGridTextColumn Header="{Lang:LangResource RunParam_OpcMonitorName}" Binding="{Binding Name}" IsReadOnly="True" Width="170" />
-            <DataGridTextColumn Header="{Lang:LangResource RunParam_OpcMonitorValue}" Binding="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=Explicit}" Width="150" EditingElementStyle="{StaticResource monitorEditText}" />
-            <DataGridTextColumn Header="{Lang:LangResource RunParam_OpcMonitorType}" Binding="{Binding Type}" IsReadOnly="True" Width="90" />
-            <DataGridTextColumn Header="{Lang:LangResource RunParam_OpcMonitorAccess}" Binding="{Binding AccessLevel}" IsReadOnly="True" Width="140" />
-            <DataGridTextColumn Header="{Lang:LangResource RunParam_OpcMonitorDescription}" Binding="{Binding Description}" IsReadOnly="True" Width="*" />
+            <DataGridTextColumn Header="{Lang:LangResource RunParam_OpcMonitorName}" Binding="{Binding Name}" IsReadOnly="True" Width="170" ElementStyle="{StaticResource monitorCellText}" />
+            <DataGridTextColumn Header="{Lang:LangResource RunParam_OpcMonitorValue}" Binding="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=Explicit}" Width="150" ElementStyle="{StaticResource monitorCellText}" EditingElementStyle="{StaticResource monitorEditText}" />
+            <DataGridTextColumn Header="{Lang:LangResource RunParam_OpcMonitorType}" Binding="{Binding Type}" IsReadOnly="True" Width="90" ElementStyle="{StaticResource monitorCellText}" />
+            <DataGridTextColumn Header="{Lang:LangResource RunParam_OpcMonitorAccess}" Binding="{Binding AccessLevel}" IsReadOnly="True" Width="140" ElementStyle="{StaticResource monitorCellText}" />
+            <DataGridTextColumn Header="{Lang:LangResource RunParam_OpcMonitorDescription}" Binding="{Binding Description}" IsReadOnly="True" Width="*" ElementStyle="{StaticResource monitorCellText}" />
           </DataGrid.Columns>
         </DataGrid>
       </Grid>

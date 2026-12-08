@@ -219,6 +219,12 @@ public class PyShellModuleModule : SevModule
 		_pointSetBuffers.Clear();
 	}
 
+	public override void Dispose()
+	{
+		ReleasePointSetBuffers();
+		base.Dispose();
+	}
+
 	private static ShellScriptIoRow FindRow(List<ShellScriptIoRow> rows, string name)
 	{
 		ShellScriptIoRow row = rows.Find(r => string.Equals(r.Name, name, StringComparison.Ordinal));

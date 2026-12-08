@@ -152,5 +152,20 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:.95em}
 </table>
 <p><b>判定</b>：这 10 个工具不是“声明了没用”，而是“原厂读图、我方未读”。由于模块无图像输出、且这些工具的计算输入是上游点/线/圆，最可能的用途是<b>输入校验与图像尺寸参考</b>，而不是参与几何计算；但用途未逐行确认，按 rule-023 暂不实现，也不在台账里当作已覆盖。</p>
 <p><b>用途已确认（同模块 <code>FUN_1800080c0</code> 伪代码）</b>：该函数先调 <code>FUN_180007fc0</code> 读 <code>InImage</code>，再分别 <code>VM_M_GetInt</code> 取 <code>InImageWidth</code> / <code>InImageHeight</code> / <code>InImagePixelFormat</code>，按像素格式算出<b>期望的缓冲区字节数</b>（Mono8 为 width、RGB 为 width×3、<code>0x2180021</code> 的四通道为 width×4 等），最后断言 <code>缓冲区长度 == 期望字节数</code>（不等返回 <code>-0x1ffffcec</code>），并据此给出“输入完整”标志。<br>结论：<b>图像只用于输入完整性校验</b>（存在、尺寸、像元格式、缓冲区长度），不参与几何坐标计算——测量输入是上游点/线/圆，坐标已是像素，不需要图像做换算。因此本侧不读 <code>InImage</code> <b>不产生错误几何结果</b>，差异仅在“缺少输入图像完整性校验”。</p><p><b>处置</b>：本轮不改代码。若要完全对齐，只需在这 10 个工具入口补一次“图像存在/尺寸/格式/缓冲区长度”校验；但本侧端口声明与原厂同为 <code>IsForce</code>，是否已由平台强制校验尚未确认，已在任务卡 B3f 记录，避免重复拦截。</p>
+<h2>13 位置修正（夹具）透传落地（2026-12-09）</h2>
+<p>32 个工具声明了输出端口 <code>Output Position Correction Info</code>。第 7 节已取证：原厂工具只在夹具有效时把输入 10 个值<b>原样透传</b>（<code>IMVSCircleFindModu.dll FUN_18000bba0 @0x18000bba0</code>，判定 <code>moduleState+0xc==1</code>），<b>工具层不做坐标变换</b>；本侧框架也只有 <code>ISevFixture</code> 数据通道（<code>FixtureInfo</code>/<code>UnFixtureInfo</code>）与 <code>DynamicInput.SetInputFixture</code>/<code>DynamicOutput.GetOutputFixtureArray</code>，没有变换函数。</p>
+<table>
+<tr><th>项</th><th>口径</th></tr>
+<tr><td>发布条件</td><td>10 个输入叶子（<code>FixtureInitPointX/Y</code>、<code>FixtureInitAngle</code>、<code>FixtureInitScaleX/Y</code>、<code>FixtureRunPointX/Y</code>、<code>FixtureRunAngle</code>、<code>FixtureRunScaleX/Y</code>）全部已连接且有值才发布；任一缺失即 <code>return</code>（原厂同样不写）</td></tr>
+<tr><td>归一化</td><td>角度两项归一到 (-180,180]；四个缩放项为 0 按 1（<code>IMVSImageFixtureModu.dll FUN_180008100</code>）</td></tr>
+<tr><td>输出</td><td>写到 <code>Output Position Correction Info</code> 的 <code>OutputFixtureInitPointX/Y/InitAngle/InitScaleX/InitScaleY/RunPointX/RunPointY/RunAngle/RunScaleX/RunScaleY</code></td></tr>
+<tr><td>坐标变换</td><td><b>不做</b>——与原厂工具层一致；下游按该信息自行修正</td></tr>
+</table>
+<p><b>实施</b>：每个工具新增 <code>PublishFixture()</code> + <code>FixtureNormalizeAngle()</code>，在 <code>ExecuteModule()</code> 末尾调用；同时删除 26 处「位置修正（夹具）尚未迁移」的 <code>NotSupportedException</code> 拦截（原先连接夹具即失败）。<br>
+<b>已构建通过</b>：ImageFilter、CircleEdgeInsp、CircleEdgePairInsp、CircleFind、ImageBinarization、ImageCombineProcess、ImageEnhance、ImageMorph、ImageNormalize、ImageSharpness、LineEdgeInsp、LineEdgePairInsp、LineFind、ShadeCorrect、AffineTransform、C2CMeasure、ColorExtract、ColorMeasure、DivideImage、EdgePairPosTrendAnaly、EdgePosTrendAnaly、GeometryCreate、HistTool、ImageResize、InverseAffineTransform、L2CMeasure、L2LMeasure、PolarUnwarp、RegionCopy（共 30 个，每个 <code>dotnet build</code> Release 0 错误）。<br>
+<b>未验证</b>：未实机执行「上游夹具 → 下游消费」链路；框架层仍无坐标变换能力（与原厂工具层语义一致，但若原厂平台在显示/下游另有变换，需另行取证）。</p>
+<p><b>遗留（测量族写入条件）</b>：C2C/L2C/L2L/P2C/P2L/P2P 六个测量工具同时声明了夹具输入与输出。本侧当前口径是「输入 10 项齐全即透传输出」；
+但 <code>tools/SunEyeVision.Tool.C2CMeasure/C2CMeasureModule.cs</code> 既有注释记载「位置修正输出只在绘制方式/物理坐标系下写，本工具三种模式未迁移，整组不写」，
+说明原厂对测量族可能是<b>条件写入</b>而非无条件透传。这一点尚未逐工具取证，已在台账记录，收紧前不改。</p>
 </body>
 </html>

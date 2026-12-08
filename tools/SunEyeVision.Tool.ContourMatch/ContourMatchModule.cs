@@ -168,12 +168,6 @@ public class ContourMatchModule : SevModule
 		{
 			throw new InvalidOperationException("轮廓匹配未取到输入图像（InputImage.InImage）");
 		}
-		// 位置修正输入原厂会读取（FixtureInitPointX 字符串 0x180033588 的引用点 0x18001e70d），
-		// 夹具变换公式尚未取证，连接即报错，不静默忽略。
-		if (Inputs["FixtureInitPointX"]?.RelateIO != null || Inputs["FixtureRunPointX"]?.RelateIO != null)
-		{
-			throw new NotSupportedException("轮廓匹配位置修正（夹具）尚未迁移（Fixture* 输入）");
-		}
 		// 【错位判据·临时】取证后删除：本轮取用的像素指纹，与图像源 [像素] 发布行对比。
 		if (image.ImageBuffer.Length >= 8)
 		{
@@ -249,7 +243,81 @@ public class ContourMatchModule : SevModule
 			PublishMatchResults(new List<ContourMatchResult>());
 			throw;
 		}
+	
+		PublishFixture();
 	}
+
+	/// <summary>
+	/// 位置修正（夹具）：原厂只在夹具有效时把输入 10 个值原样透传到 OutputFixture*。
+	/// 证据：IMVSCircleFindModu.dll <c>FUN_18000bba0 @0x18000bba0</c>（CVmAlgModuleBase::ProcessOutput）
+	/// 仅当 moduleState+0xc == 1 时写 10 个 OutputFixture* 叶子，不做坐标换算；
+	/// 取值与归一化见 IMVSImageFixtureModu.dll <c>FUN_180008100 @0x180008100</c>：
+	/// 逐项取值（任一缺失即无效）、角度归一到 (-180,180]、缩放 0 按 1。
+	/// 工具层不做坐标变换（原厂亦不做），下游按该信息自行修正。
+	/// </summary>
+	private void PublishFixture()
+	{
+		SevIO port = Outputs["Output Position Correction Info"];
+		if (port == null)
+		{
+			throw new InvalidOperationException("缺少输出端口 Output Position Correction Info（位置修正夹具）");
+		}
+		string[] sources =
+		{
+			"FixtureInitPointX", "FixtureInitPointY", "FixtureInitAngle", "FixtureInitScaleX", "FixtureInitScaleY",
+			"FixtureRunPointX", "FixtureRunPointY", "FixtureRunAngle", "FixtureRunScaleX", "FixtureRunScaleY"
+		};
+		string[] targets =
+		{
+			"OutputFixtureInitPointX", "OutputFixtureInitPointY", "OutputFixtureInitAngle",
+			"OutputFixtureInitScaleX", "OutputFixtureInitScaleY",
+			"OutputFixtureRunPointX", "OutputFixtureRunPointY", "OutputFixtureRunAngle",
+			"OutputFixtureRunScaleX", "OutputFixtureRunScaleY"
+		};
+		double[] values = new double[sources.Length];
+		for (int i = 0; i < sources.Length; i++)
+		{
+			if (Inputs[sources[i]]?.RelateIO == null)
+			{
+				return;
+			}
+			object raw = Inputs[sources[i]].GetValue(ExecuteCount, 0);
+			if (raw == null)
+			{
+				return;
+			}
+			values[i] = Convert.ToDouble(raw, System.Globalization.CultureInfo.InvariantCulture);
+		}
+		values[2] = FixtureNormalizeAngle(values[2]);
+		values[7] = FixtureNormalizeAngle(values[7]);
+		for (int i = 0; i < values.Length; i++)
+		{
+			if ((i == 3 || i == 4 || i == 8 || i == 9) && values[i] == 0.0)
+			{
+				values[i] = 1.0;
+			}
+		}
+		for (int i = 0; i < targets.Length; i++)
+		{
+			PublishOutputValue(port.Children[targets[i]], new object[] { (float)values[i] });
+		}
+	}
+
+	/// <summary>角度归一到 (-180,180]（原厂 IMVSImageFixtureModu.dll FUN_180008100 口径）。</summary>
+	private static double FixtureNormalizeAngle(double angle)
+	{
+		while (angle > 180.0)
+		{
+			angle -= 360.0;
+		}
+		while (angle < -180.0)
+		{
+			angle += 360.0;
+		}
+		return angle;
+	}
+
+
 
 	/// <summary>
 	/// 按声明结构发布匹配类结果（空集合表示本轮无命中或匹配失败）。

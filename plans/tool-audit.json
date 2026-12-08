@@ -7,8 +7,8 @@
   "summary": {
     "tools": 80,
     "grades": {
-      "partial": 61,
-      "aligned": 18,
+      "partial": 59,
+      "aligned": 20,
       "placeholder": 1
     },
     "withTests": 20
@@ -20,12 +20,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 8,
-      "publishCalls": 11,
-      "missingPortCount": 1,
+      "publishCalls": 12,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -124,14 +123,12 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 20,
-      "publishCalls": 27,
-      "missingPortCount": 4,
+      "publishCalls": 28,
+      "missingPortCount": 2,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
         "端口未引用:Input:InputImage",
-        "端口未引用:Input:Position Correction Info",
-        "端口未引用:Output:Output Position Correction Info",
         "端口未引用:Output:MeasureCalibMatrix",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
@@ -142,12 +139,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 33,
-      "publishCalls": 1,
-      "missingPortCount": 1,
+      "publishCalls": 2,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -157,12 +153,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 40,
-      "publishCalls": 1,
-      "missingPortCount": 1,
+      "publishCalls": 2,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -170,16 +165,13 @@
       "tool": "SunEyeVision.Tool.CircleFind",
       "package": "IMVSCircleFindModu",
       "packageStatus": "identical",
-      "grade": "partial",
+      "grade": "aligned",
       "portCount": 21,
-      "publishCalls": 45,
-      "missingPortCount": 1,
+      "publishCalls": 46,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
-      "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
-        "含未实现标记(NotSupported/NotImplemented)"
-      ]
+      "gaps": []
     },
     {
       "tool": "SunEyeVision.Tool.CircleFit",
@@ -201,12 +193,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 11,
-      "publishCalls": 18,
-      "missingPortCount": 1,
+      "publishCalls": 19,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -230,15 +221,14 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 24,
-      "publishCalls": 3,
-      "missingPortCount": 4,
+      "publishCalls": 4,
+      "missingPortCount": 3,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
         "端口未引用:Output:C1Hist",
         "端口未引用:Output:C2Hist",
         "端口未引用:Output:C3Hist",
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -262,8 +252,8 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 27,
-      "publishCalls": 23,
-      "missingPortCount": 8,
+      "publishCalls": 24,
+      "missingPortCount": 7,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
@@ -274,7 +264,6 @@
         "端口未引用:Output:BlindPolygon",
         "端口未引用:Output:BlindPolygonString",
         "端口未引用:Output:OutputMask",
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -348,12 +337,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 9,
-      "publishCalls": 11,
-      "missingPortCount": 1,
+      "publishCalls": 12,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -363,12 +351,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 29,
-      "publishCalls": 35,
-      "missingPortCount": 1,
+      "publishCalls": 36,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -378,12 +365,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 24,
-      "publishCalls": 25,
-      "missingPortCount": 1,
+      "publishCalls": 26,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -459,12 +445,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 22,
-      "publishCalls": 3,
-      "missingPortCount": 1,
+      "publishCalls": 4,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -500,12 +485,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 21,
-      "publishCalls": 27,
-      "missingPortCount": 1,
+      "publishCalls": 28,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -539,12 +523,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 17,
-      "publishCalls": 35,
-      "missingPortCount": 1,
+      "publishCalls": 36,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": true,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -566,12 +549,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 16,
-      "publishCalls": 23,
-      "missingPortCount": 1,
+      "publishCalls": 24,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -581,12 +563,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 15,
-      "publishCalls": 22,
-      "missingPortCount": 1,
+      "publishCalls": 23,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -596,12 +577,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 15,
-      "publishCalls": 22,
-      "missingPortCount": 1,
+      "publishCalls": 23,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -639,12 +619,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 15,
-      "publishCalls": 22,
-      "missingPortCount": 1,
+      "publishCalls": 23,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -654,12 +633,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 15,
-      "publishCalls": 22,
-      "missingPortCount": 1,
+      "publishCalls": 23,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -669,12 +647,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 8,
-      "publishCalls": 11,
-      "missingPortCount": 1,
+      "publishCalls": 12,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -684,13 +661,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 16,
-      "publishCalls": 22,
-      "missingPortCount": 2,
+      "publishCalls": 23,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -728,12 +703,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 11,
-      "publishCalls": 11,
-      "missingPortCount": 1,
+      "publishCalls": 12,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -743,14 +717,12 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 20,
-      "publishCalls": 24,
-      "missingPortCount": 4,
+      "publishCalls": 25,
+      "missingPortCount": 2,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
         "端口未引用:Input:InputImage",
-        "端口未引用:Input:Position Correction Info",
-        "端口未引用:Output:Output Position Correction Info",
         "端口未引用:Output:MeasureCalibMatrix",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
@@ -761,14 +733,12 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 23,
-      "publishCalls": 18,
-      "missingPortCount": 4,
+      "publishCalls": 19,
+      "missingPortCount": 2,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
         "端口未引用:Input:InputImage",
-        "端口未引用:Input:Position Correction Info",
-        "端口未引用:Output:Output Position Correction Info",
         "端口未引用:Output:MeasureCalibMatrix",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
@@ -791,12 +761,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 32,
-      "publishCalls": 1,
-      "missingPortCount": 1,
+      "publishCalls": 2,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -806,12 +775,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 38,
-      "publishCalls": 1,
-      "missingPortCount": 1,
+      "publishCalls": 2,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -819,16 +787,13 @@
       "tool": "SunEyeVision.Tool.LineFind",
       "package": "IMVSLineFindModu",
       "packageStatus": "identical",
-      "grade": "partial",
+      "grade": "aligned",
       "portCount": 19,
-      "publishCalls": 31,
-      "missingPortCount": 1,
+      "publishCalls": 32,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
-      "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
-        "含未实现标记(NotSupported/NotImplemented)"
-      ]
+      "gaps": []
     },
     {
       "tool": "SunEyeVision.Tool.LineFit",
@@ -954,12 +919,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 13,
-      "publishCalls": 23,
-      "missingPortCount": 1,
+      "publishCalls": 24,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -983,12 +947,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 9,
-      "publishCalls": 17,
-      "missingPortCount": 1,
+      "publishCalls": 18,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -1012,12 +975,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 11,
-      "publishCalls": 21,
-      "missingPortCount": 1,
+      "publishCalls": 22,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -1069,12 +1031,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 15,
-      "publishCalls": 22,
-      "missingPortCount": 1,
+      "publishCalls": 23,
+      "missingPortCount": 0,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },

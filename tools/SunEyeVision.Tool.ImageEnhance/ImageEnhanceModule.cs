@@ -102,6 +102,7 @@ public class ImageEnhanceModule : SevModule
 		PublishImage("OutputMask", "OutMask", mask);
 		PublishDetectRoi(roi);
 		PublishBlindAreas(blindAreas);
+		PublishFixture();
 	}
 
 	private void EnsureUnsupportedInputsAbsent()
@@ -109,10 +110,6 @@ public class ImageEnhanceModule : SevModule
 		if (IsConnected("InMask"))
 		{
 			throw new NotSupportedException("图像增强输入掩膜（InputMask）尚未迁移");
-		}
-		if (IsConnected("FixtureInitPointX") || IsConnected("FixtureRunPointX"))
-		{
-			throw new NotSupportedException("图像增强位置修正（夹具）尚未迁移（Fixture* 输入）");
 		}
 	}
 
@@ -450,6 +447,76 @@ public class ImageEnhanceModule : SevModule
 		PublishOutputValue(port.Children["DetectWidth"], new object[] { (float)roi.Width });
 		PublishOutputValue(port.Children["DetectHeight"], new object[] { (float)roi.Height });
 		PublishOutputValue(port.Children["DetectAngle"], new object[] { (float)roi.AngleDeg });
+	}
+
+	/// <summary>
+	/// 位置修正（夹具）：原厂只在夹具有效时把输入 10 个值原样透传到 OutputFixture*。
+	/// 证据：IMVSCircleFindModu.dll <c>FUN_18000bba0 @0x18000bba0</c>（CVmAlgModuleBase::ProcessOutput）
+	/// 仅当 moduleState+0xc == 1 时写 10 个 OutputFixture* 叶子，不做坐标换算；
+	/// 取值与归一化见 IMVSImageFixtureModu.dll <c>FUN_180008100 @0x180008100</c>：
+	/// 逐项取值（任一缺失即无效）、角度归一到 (-180,180]、缩放 0 按 1。
+	/// 工具层不做坐标变换（原厂亦不做），下游按该信息自行修正。
+	/// </summary>
+	private void PublishFixture()
+	{
+		SevIO port = Outputs["Output Position Correction Info"];
+		if (port == null)
+		{
+			throw new InvalidOperationException("缺少输出端口 Output Position Correction Info（位置修正夹具）");
+		}
+		string[] sources =
+		{
+			"FixtureInitPointX", "FixtureInitPointY", "FixtureInitAngle", "FixtureInitScaleX", "FixtureInitScaleY",
+			"FixtureRunPointX", "FixtureRunPointY", "FixtureRunAngle", "FixtureRunScaleX", "FixtureRunScaleY"
+		};
+		string[] targets =
+		{
+			"OutputFixtureInitPointX", "OutputFixtureInitPointY", "OutputFixtureInitAngle",
+			"OutputFixtureInitScaleX", "OutputFixtureInitScaleY",
+			"OutputFixtureRunPointX", "OutputFixtureRunPointY", "OutputFixtureRunAngle",
+			"OutputFixtureRunScaleX", "OutputFixtureRunScaleY"
+		};
+		double[] values = new double[sources.Length];
+		for (int i = 0; i < sources.Length; i++)
+		{
+			if (Inputs[sources[i]]?.RelateIO == null)
+			{
+				return;
+			}
+			object raw = Inputs[sources[i]].GetValue(ExecuteCount, 0);
+			if (raw == null)
+			{
+				return;
+			}
+			values[i] = Convert.ToDouble(raw, System.Globalization.CultureInfo.InvariantCulture);
+		}
+		values[2] = FixtureNormalizeAngle(values[2]);
+		values[7] = FixtureNormalizeAngle(values[7]);
+		for (int i = 0; i < values.Length; i++)
+		{
+			if ((i == 3 || i == 4 || i == 8 || i == 9) && values[i] == 0.0)
+			{
+				values[i] = 1.0;
+			}
+		}
+		for (int i = 0; i < targets.Length; i++)
+		{
+			PublishOutputValue(port.Children[targets[i]], new object[] { (float)values[i] });
+		}
+	}
+
+	/// <summary>角度归一到 (-180,180]（原厂 IMVSImageFixtureModu.dll FUN_180008100 口径）。</summary>
+	private static double FixtureNormalizeAngle(double angle)
+	{
+		while (angle > 180.0)
+		{
+			angle -= 360.0;
+		}
+		while (angle < -180.0)
+		{
+			angle += 360.0;
+		}
+		return angle;
 	}
 
 	private bool IsConnected(string portName)

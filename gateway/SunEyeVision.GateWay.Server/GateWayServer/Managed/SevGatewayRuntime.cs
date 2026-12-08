@@ -75,6 +75,9 @@ internal sealed class SevGatewayRuntime
 
 	private IntPtr _recvEventUserData;
 
+	/// <summary>接收事件未命中/未迁移原因去重，避免同一条数据每帧刷日志。</summary>
+	private readonly HashSet<string> _recvEventWarned = new HashSet<string>(StringComparer.Ordinal);
+
 	/// <summary>会话内事件号（原厂 <c>GW_PF_AddHeart</c> 之外的事件分配同源，托管实现每个会话从 1 起）。</summary>
 	private SevGatewayRuntime()
 	{
@@ -930,6 +933,8 @@ internal sealed class SevGatewayRuntime
 			// 依据 CommunicationDevice.DataSynCmdExecute → GW_ReadData(moduleId, addressId, 2*元素数)。
 			SevGatewayDeviceDriver driver = SevGatewayDeviceDriver.Create(entry);
 			int size = (int)Math.Min(dataSize, int.MaxValue);
+			// 本次问答绑定该地址：接收事件按 模块/地址 匹配（原厂数据头带 moduleId/addressId）。
+			transport.CurrentAddressId = unchecked((int)addressId);
 			int code = driver.Read(entry, transport, unchecked((int)addressId), size, out byte[] payload);
 			if (code != Ok)
 			{
@@ -1018,6 +1023,141 @@ internal sealed class SevGatewayRuntime
 		catch (Exception ex)
 		{
 			LogHelper.objLog.Error($"[网关托管] 结果回调异常 id={moduleId}: {ex.Message}");
+		}
+		finally
+		{
+			global::System.Runtime.InteropServices.Marshal.FreeHGlobal(buffer);
+		}
+	}
+
+	/// <summary>
+	/// 接收事件匹配：对应原厂 <c>CRecvEventMgr::DoRecvDataWork@0x18002a850</c> 的
+	/// 「收到数据 → 按 模块/地址 绑定找事件 → 匹配 → 上报」链路。
+	/// 事件参数来自 <c>GW_SetRecvInfo</c> 写入的事件参数表，规则来自
+	/// <c>GW_SetRecvEventInputRule/OutputRule/InputBytesParam</c>。
+	/// </summary>
+	private void FireRecvEvents(int moduleId, int addressId, byte[] data, int length)
+	{
+		if (_recvEventCallback == null || data == null || length <= 0)
+		{
+			return;
+		}
+		List<KeyValuePair<SevGatewayRecvEventEntry, SevRecvEventProcessor.Context>> candidates =
+			new List<KeyValuePair<SevGatewayRecvEventEntry, SevRecvEventProcessor.Context>>();
+		lock (_sync)
+		{
+			foreach (SevGatewayRecvEventEntry entry in _recvEvents.Values)
+			{
+				SevRecvEventProcessor.Context context = BuildRecvContext(entry);
+				// 原厂先按 模块/地址 精确匹配（收到数据头的 moduleId 与 addressId）。
+				if (context.ModuleId != moduleId || context.AddressId != addressId)
+				{
+					continue;
+				}
+				candidates.Add(new KeyValuePair<SevGatewayRecvEventEntry, SevRecvEventProcessor.Context>(entry, context));
+			}
+		}
+		foreach (KeyValuePair<SevGatewayRecvEventEntry, SevRecvEventProcessor.Context> pair in candidates)
+		{
+			SevGatewayRecvEventEntry entry = pair.Key;
+			SevRecvEventProcessor.Context context = pair.Value;
+			if (!SevRecvEventProcessor.TryProcess(context, entry.InputRules, entry.OutputRules, entry.InputBytes,
+				data, length, out GatewaySdkDefine.RECV_EVENT_OUTPUT_RESULT_SINGLE[] results, out string reason))
+			{
+				WarnRecvEventOnce(context, reason);
+				continue;
+			}
+			if (context.ReplyDevice)
+			{
+				WarnRecvEventOnce(context, "事件开启设备回发（ReplyDevice）；原厂回发构造 FUN_18002c850 属未迁移能力，本批不回发");
+			}
+			FireRecvEventDataCallback(context.EventId, results);
+		}
+	}
+
+	private SevRecvEventProcessor.Context BuildRecvContext(SevGatewayRecvEventEntry entry)
+	{
+		SevRecvEventProcessor.Context context = new SevRecvEventProcessor.Context
+		{
+			EventId = entry.Id,
+			EventName = entry.Name
+		};
+		context.EventType = GetEventIntParam(entry.Id, "EventType", 1);
+		context.HandleType = GetEventIntParam(entry.Id, "HandleType", 1);
+		context.CompareSize = GetEventIntParam(entry.Id, "CompareSize", 0);
+		context.ModuleId = GetEventIntParam(entry.Id, "SelectDeviceID", -1);
+		context.AddressId = GetEventIntParam(entry.Id, "SelectAddressID", -1);
+		context.ReplyDevice = GetEventIntParam(entry.Id, "ReplyDevice", 0) == 1;
+		context.AsciiToHex = GetEventIntParam(entry.Id, "AsciiToHex", 0) == 1;
+		context.LogicOr = GetEventIntParam(entry.Id, "Logic", 0) == 1;
+		context.Separator = GetEventStringParam(entry.Id, "AnalysisSeparator", ";");
+		context.ReplySeparator = GetEventStringParam(entry.Id, "ReplySeparator", ";");
+		return context;
+	}
+
+	private int GetEventIntParam(int eventId, string name, int fallback)
+	{
+		return _normalParams.TryGetValue(eventId + "#" + name, out string text)
+			&& int.TryParse(text, out int value)
+			? value
+			: fallback;
+	}
+
+	private string GetEventStringParam(int eventId, string name, string fallback)
+	{
+		return _normalParams.TryGetValue(eventId + "#" + name, out string value)
+			&& !string.IsNullOrEmpty(value)
+			? value
+			: fallback;
+	}
+
+	private void WarnRecvEventOnce(SevRecvEventProcessor.Context context, string reason)
+	{
+		if (string.IsNullOrEmpty(reason))
+		{
+			return;
+		}
+		string key = context.EventId + "#" + reason;
+		lock (_recvEventWarned)
+		{
+			if (!_recvEventWarned.Add(key))
+			{
+				return;
+			}
+		}
+		if (reason.Contains("未迁移"))
+		{
+			LogHelper.objLog.Error($"[网关接收事件] 事件 {context.EventName}(id={context.EventId}) 未触发：{reason}");
+		}
+		else
+		{
+			LogHelper.objLog.Info($"[网关接收事件] 事件 {context.EventName}(id={context.EventId}) 未命中：{reason}");
+		}
+	}
+
+	private void FireRecvEventDataCallback(int eventId,
+		GatewaySdkDefine.RECV_EVENT_OUTPUT_RESULT_SINGLE[] results)
+	{
+		delegateRecvEventCallBack callback = _recvEventCallback;
+		if (callback == null || results == null || results.Length == 0)
+		{
+			return;
+		}
+		int size = global::System.Runtime.InteropServices.Marshal.SizeOf(
+			typeof(GatewaySdkDefine.RECV_EVENT_OUTPUT_RESULT_SINGLE));
+		IntPtr buffer = global::System.Runtime.InteropServices.Marshal.AllocHGlobal(size * results.Length);
+		try
+		{
+			for (int i = 0; i < results.Length; i++)
+			{
+				global::System.Runtime.InteropServices.Marshal.StructureToPtr(
+					results[i], new IntPtr(buffer.ToInt64() + i * size), false);
+			}
+			callback(eventId, IntPtr.Zero, IntPtr.Zero, results.Length, buffer, _recvEventUserData);
+		}
+		catch (Exception ex)
+		{
+			LogHelper.objLog.Error($"[网关托管] 接收事件回调异常 id={eventId}: {ex.Message}");
 		}
 		finally
 		{
@@ -1407,7 +1547,11 @@ internal sealed class SevGatewayRuntime
 		_transports[entry.Id] = created;
 		int moduleId = entry.Id;
 		created.ConnectionChanged += connected => FireConnectionEvent(moduleId, connected);
-		created.DataReceived += (data, length) => FireResultCallback(moduleId, 0, data, length);
+		created.DataReceived += (data, length) =>
+		{
+			FireResultCallback(moduleId, created.CurrentAddressId, data, length);
+			FireRecvEvents(moduleId, created.CurrentAddressId, data, length);
+		};
 		LogHelper.objLog.Info($"[网关托管] 已为模块 {entry.Name}(id={entry.Id}) 创建传输 {created.GetType().Name}");
 		return created;
 	}

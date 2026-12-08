@@ -29,6 +29,12 @@ internal abstract class SevGatewayTransport : IDisposable
 	/// <summary>是否已建立可用连接。</summary>
 	internal bool IsOpen { get; private set; }
 
+	/// <summary>
+	/// 当前数据的地址号：协议设备按地址问答时由驱动在发请求前写下该地址，
+	/// 透传通道保持 -1。接收事件按 模块/地址 绑定匹配（原厂收到数据头带 moduleId/addressId）。
+	/// </summary>
+	internal int CurrentAddressId { get; set; } = -1;
+
 	/// <summary>当前连接状态变化（true=连接，false=断开），供事件回传使用。</summary>
 	internal event Action<bool> ConnectionChanged;
 

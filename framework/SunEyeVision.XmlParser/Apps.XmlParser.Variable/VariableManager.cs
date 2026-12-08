@@ -1191,6 +1191,7 @@ public class VariableManager
 			SetRunParamBind(varName, varType, runParaminfo, null);
 		}
 		IntPtr intPtr = IntPtr.Zero;
+		byte[] comboData = null;
 		if ((ioType is CombinationIOTypeEnum || ioType is CombinationIOTypeEnumEx) && sevIO2 != null)
 		{
 			List<SevIO> allLeafIO = sevIO2.GetAllLeafIO();
@@ -1201,12 +1202,10 @@ public class VariableManager
 				array[num2].emValueType = GetTypeByString(allLeafIO[num2].TypeName);
 			}
 			byte[] array2 = ExternalCallHelper.StructsToBytes(array);
-			intPtr = Marshal.AllocHGlobal(array2.Length);
-			Marshal.Copy(array2, 0, intPtr, array2.Length);
-			iMVS_MODIFY_VAR.pBinaryValue = intPtr;
 			iMVS_MODIFY_VAR.nValueNum = (uint)array.Length;
+			comboData = array2;
 		}
-		byte[] value = ExternalCallHelper.StructToBytes(iMVS_MODIFY_VAR, Marshal.SizeOf(typeof(IMVS_MODIFY_VAR)));
+		byte[] value = PackModifyPayload(iMVS_MODIFY_VAR, comboData);
 		try
 		{
 			SetBinaryData("ModifyVar", value);
@@ -1223,6 +1222,24 @@ public class VariableManager
 				intPtr = IntPtr.Zero;
 			}
 		}
+	}
+
+	/// <summary>
+	/// 组 ModifyVar 载荷：结构体内的 <c>pBinaryValue</c> 是进程内指针，模式 2 下服务端无法解引用。
+	/// 统一把值数据追加到载荷尾部（服务端从 0x310 起读取），并把指针字段清零。
+	/// </summary>
+	private static byte[] PackModifyPayload(IMVS_MODIFY_VAR modify, byte[] data)
+	{
+		modify.pBinaryValue = IntPtr.Zero;
+		byte[] body = ExternalCallHelper.StructToBytes(modify, Marshal.SizeOf(typeof(IMVS_MODIFY_VAR)));
+		if (data == null || data.Length == 0)
+		{
+			return body;
+		}
+		byte[] payload = new byte[body.Length + data.Length];
+		Buffer.BlockCopy(body, 0, payload, 0, body.Length);
+		Buffer.BlockCopy(data, 0, payload, body.Length, data.Length);
+		return payload;
 	}
 
 	public void ModifyRemark(string varName, string varRemark)
@@ -1459,11 +1476,8 @@ public class VariableManager
 			nModuleID = linkModule.nModuleID
 		});
 		byte[] array = ExternalCallHelper.StructsToBytes(list);
-		zero = Marshal.AllocHGlobal(array.Length);
-		Marshal.Copy(array, 0, zero, array.Length);
-		iMVS_MODIFY_VAR.pBinaryValue = zero;
 		iMVS_MODIFY_VAR.nValueNum = 1u;
-		byte[] array2 = ExternalCallHelper.StructToBytes(iMVS_MODIFY_VAR, Marshal.SizeOf(typeof(IMVS_MODIFY_VAR)));
+		byte[] array2 = PackModifyPayload(iMVS_MODIFY_VAR, array);
 		try
 		{
 			if (DataSource != null)
@@ -1505,6 +1519,7 @@ public class VariableManager
 			chszVarName = StringUtil.UTF8GetFixLenBytes(varName, 256)
 		};
 		IntPtr intPtr = IntPtr.Zero;
+		byte[] linkData = null;
 		if (linkModule == null || linkModule.Length == 0)
 		{
 			iMVS_MODIFY_VAR.nValueNum = 0u;
@@ -1522,12 +1537,10 @@ public class VariableManager
 				});
 			});
 			byte[] array = ExternalCallHelper.StructsToBytes(imvsModules);
-			intPtr = Marshal.AllocHGlobal(array.Length);
-			Marshal.Copy(array, 0, intPtr, array.Length);
-			iMVS_MODIFY_VAR.pBinaryValue = intPtr;
 			iMVS_MODIFY_VAR.nValueNum = (uint)linkModule.Length;
+			linkData = array;
 		}
-		byte[] value = ExternalCallHelper.StructToBytes(iMVS_MODIFY_VAR, Marshal.SizeOf(typeof(IMVS_MODIFY_VAR)));
+		byte[] value = PackModifyPayload(iMVS_MODIFY_VAR, linkData);
 		try
 		{
 			((IUserBytesData)DataSource.Params)["ModifyVar"] = value;
@@ -1816,8 +1829,7 @@ public class VariableManager
 		}
 		IntPtr intPtr = Marshal.AllocHGlobal((int)(iMVS_MODIFY_VAR.nValueNum * Marshal.SizeOf(typeof(int))));
 		Marshal.Copy(list.ToArray(), 0, intPtr, list.Count);
-		iMVS_MODIFY_VAR.pBinaryValue = intPtr;
-		byte[] value2 = ExternalCallHelper.StructToBytes(iMVS_MODIFY_VAR, Marshal.SizeOf(typeof(IMVS_MODIFY_VAR)));
+		byte[] value2 = PackModifyPayload(iMVS_MODIFY_VAR, list.ToArray());
 		try
 		{
 			SetBinaryData("ModifyVar", value2);

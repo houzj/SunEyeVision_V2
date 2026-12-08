@@ -668,6 +668,19 @@ internal sealed class GlobalVariableStore : IDisposable
 		{
 			return unchecked((int)0xE000001F);
 		}
+		// 载荷尾部携带的值数据（跨进程约定）：0x310 之后是数据本体。
+		// 客户端发来的 pBinaryValue 在模式 2 下是本进程地址，禁止解引用；
+		// 有尾部数据时把它拷到服务端本地缓冲再沿用既有解析路径，没有则按「无值」处理。
+		IntPtr ownedPointer = IntPtr.Zero;
+		if (pointer == IntPtr.Zero && valueNum > 0 && payload.Length > 0x310)
+		{
+			int tailLength = payload.Length - 0x310;
+			ownedPointer = Marshal.AllocHGlobal(tailLength);
+			Marshal.Copy(payload, 0x310, ownedPointer, tailLength);
+			pointer = ownedPointer;
+		}
+		try
+		{
 		switch (action)
 		{
 		case (int)VariableManager.MODIFYACTION.VAR_NAME:
@@ -722,6 +735,14 @@ internal sealed class GlobalVariableStore : IDisposable
 			return SetTop(entry, changeValue);
 		default:
 			return ImvsSdkDefine.IMVS_EC_MODULE_PARAM_NOT_SUPPORT;
+		}
+		}
+		finally
+		{
+			if (ownedPointer != IntPtr.Zero)
+			{
+				Marshal.FreeHGlobal(ownedPointer);
+			}
 		}
 	}
 

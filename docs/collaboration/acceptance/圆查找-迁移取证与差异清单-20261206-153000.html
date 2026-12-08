@@ -195,5 +195,14 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <td>原厂把大文件通道交给共享库 <code>SIL_GetSaveBigFile</code> 实现；本侧无该运行时，属<b>真实未迁移</b>（代码注释已记录），保留在台账，不伪造路径。</td></tr>
 </table>
 <p><b>验证</b>：基线重跑后端口全覆盖 66 → 67、有缺口工具 13 → 12（<code>BoxFilter</code> 移出缺口）；<code>SaveImage</code> 保留缺口并标注依赖。</p>
+<h2>17 轮廓匹配输入掩膜（InputMask）取证（2026-12-09）</h2>
+<p>问题：<code>ContourMatch</code> 声明了 <code>InputMask</code>（IMAGE）但代码未引用。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>读取点</td><td>原厂 <code>IMVSContourMatchModu.dll</code>（sha256 <code>56156a8707fa92ce758485772beb18a5289cb97599533d86897a9391817fcf64</code>）：<code>"InMask"</code> 字符串 <code>0x180033544</code> 唯一引用 <code>0x18002058c</code>，位于 <code>FUN_180020540</code>（<code>0x180020540-0x180020838</code>）</td><td>专用读取函数，先 <code>FUN_18001ed70(handle, "InMask", …)</code> 取数据，再 <code>VM_M_GetInt</code> 取 <code>InMaskWidth</code>/<code>InMaskHeight</code>/<code>InMaskPixelFormat</code></td></tr>
+<tr><td>校验口径</td><td>同上：按像元格式算期望字节数（Mono8 = width、RGB = width×3、四通道 = width×4），断言实际长度相等，不等返回 <code>0x1ffffcec</code>；宽或高 &lt; 1 记为无效</td><td>与 <code>InputImage</code> 完全同构——<b>读取 + 完整性校验</b>，不参与几何计算</td></tr>
+<tr><td>与检测域的结合</td><td>模块内未见「掩膜 ∩ 检测区域」的合并代码（读取函数只回传缓冲与尺寸，之后交算法侧）</td><td><b>未确证</b>：掩膜是与 ROI/屏蔽区求交、还是覆盖 ROI，需看 <code>ProcessAlg</code> 或算法内核，暂不实现</td></tr>
+</table>
+<p><b>处置</b>：本轮不实现，避免按"求交"猜测造成与原件不一致；台账保留该缺口。若后续确证为求交，可用 HALCON <code>threshold(mask, &gt;0)</code> ∩ <code>BuildDetectRegion</code> 实现，与现有检测域管线天然契合。</p>
 </body>
 </html>

@@ -80,6 +80,15 @@ public partial class GlobalTriggerConfigContent : UserControl, IComponentConnect
 			if (sevModule == null)
 			{
 				string path = CurrentPathHelper.Instance.GetCurrentPath() + "module(sp)\\x64\\Global\\GlobalTriggerModule\\GlobalTriggerModuleCs.dll";
+				// 全局触发模块（模块号 14200）尚未迁移：缺程序集时直接说明，不再把
+				// 装载器异常原文弹给用户（原文是 "Could not load file or assembly ..."）。
+				if (!System.IO.File.Exists(path))
+				{
+					LogHelper.Error($"[全局触发] 模块程序集缺失，功能未迁移：{path}");
+					SevMessageBox.Show("全局触发模块尚未实现（缺少 GlobalTriggerModuleCs.dll），该页暂不可用。",
+						MessageIcons.Warning, MessageButtons.Normal, 0);
+					return;
+				}
 				Assembly assembly = Assembly.LoadFile(path);
 				Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(ISevModule).IsAssignableFrom(p));
 				Activator.CreateInstance(type, SevSolution.Instance);

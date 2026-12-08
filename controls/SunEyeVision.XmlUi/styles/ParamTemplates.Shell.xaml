@@ -108,6 +108,8 @@
               <Button Width="70" Margin="8,0,0,0" Content="导出" Command="{Binding ExportScriptCommand}" />
               <Button Width="100" Margin="8,0,0,0" Content="编辑引用程序集" Command="{Binding EditRefrencesCommand}"
                       Visibility="{Binding SupportsReferenceEditing, Converter={StaticResource ShellBoolToVisibility}}" />
+              <Button Width="84" Margin="8,0,0,0" Content="导出工程" Command="{Binding ExportProjectCommand}"
+                      Visibility="{Binding SupportsProjectExport, Converter={StaticResource ShellBoolToVisibility}}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
               <Button Width="70" Content="加密" Command="{Binding EnablePasswordCommand}" />

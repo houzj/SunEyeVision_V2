@@ -217,6 +217,8 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 
 	private DelegateCommand _exportScriptCommand;
 
+	private DelegateCommand _exportProjectCommand;
+
 	private DelegateCommand _enablePasswordCommand;
 
 	private DelegateCommand _disablePasswordCommand;
@@ -257,6 +259,12 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	/// （ShellRun.xaml:121）；PyShellRun.xaml 无此按钮。
 	/// </summary>
 	public virtual bool SupportsReferenceEditing => true;
+
+	/// <summary>
+	/// 是否显示「导出工程」入口：原厂只有 C# 脚本控件有该按钮
+	/// （ShellRun.xaml:122 btnExportSoluion）；PyShellRun.xaml 无此按钮。
+	/// </summary>
+	public virtual bool SupportsProjectExport => false;
 
 	public string ShellContentA
 	{
@@ -383,6 +391,13 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 
 	/// <summary>导出脚本文件（原厂 btnExportCode_Click）。</summary>
 	public ICommand ExportScriptCommand => _exportScriptCommand ?? (_exportScriptCommand = new DelegateCommand(ExportScript));
+
+	/// <summary>
+	/// 工具栏「导出工程」（原厂 btnExportSoluion / ExportSolution）：
+	/// 把当前脚本与变量属性导出成可在 Visual Studio 独立打开、编译的工程。
+	/// 只有 C# 脚本控件有这个入口（PyShellRun.xaml:85-90 只有导入/导出）。
+	/// </summary>
+	public ICommand ExportProjectCommand => _exportProjectCommand ?? (_exportProjectCommand = new DelegateCommand(ExportProject));
 
 	/// <summary>启用脚本加密（原厂 btnEnablePermissions_Click）。</summary>
 	public ICommand EnablePasswordCommand => _enablePasswordCommand ?? (_enablePasswordCommand = new DelegateCommand(EnablePassword));
@@ -645,6 +660,184 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		File.WriteAllText(dialog.FileName, ShellContentA, new UTF8Encoding(false));
 		CompileResultA = "脚本代码导出成功。";
 	}
+
+	/// <summary>
+	/// 导出工程（原厂 ExportSolution，ShellRun.xaml.cs:641-706）：
+	/// 生成 <c>UserScript_&lt;模块ID&gt;</c> 目录，内含可独立编辑、编译的 csproj / sln /
+	/// UserScript.cs（编辑器正文）/ UserProperty.cs（变量属性），完成后打开资源管理器。
+	///
+	/// 与原件差异（已登记）：
+	/// ① 目录为 <c>&lt;程序目录&gt;\data\UserScript\UserScript_&lt;ID&gt;</c>——原厂放在模块目录的
+	///    <c>UserScript\</c> 下，本产品安装目录写权限口径未定，沿用引用库 <c>data\ScriptRefs</c> 的同口径；
+	/// ② 工程是 SDK 风格 <c>net10.0-windows</c>（原厂模板为 net461 + CodeDom 时代格式）；
+	/// ③ 原厂导出后写 <c>Params["Exportsln"]</c>，由服务端补属性/引用并监视外部编辑回同步；
+	///    本侧在导出时一次写全属性与引用，外部编辑回同步未实现。
+	/// </summary>
+	private void ExportProject()
+	{
+		SevModule module = GetSevModule();
+		if (module == null)
+		{
+			SevMessageBox.Show("当前参数页没有关联模块，无法导出工程！", MessageIcons.Error);
+			return;
+		}
+		string projectName = "UserScript_" + module.ID.ToString(CultureInfo.InvariantCulture);
+		string directory = Path.Combine(AppContext.BaseDirectory, "data", "UserScript", projectName);
+		try
+		{
+			if (Directory.Exists(directory))
+			{
+				Directory.Delete(directory, recursive: true);
+			}
+			Directory.CreateDirectory(directory);
+			File.WriteAllText(Path.Combine(directory, "UserScript.cs"), ShellContentA ?? string.Empty, new UTF8Encoding(false));
+			File.WriteAllText(Path.Combine(directory, "UserProperty.cs"), BuildPropertyFile(), new UTF8Encoding(false));
+			File.WriteAllText(Path.Combine(directory, projectName + ".csproj"), BuildProjectFile(projectName), new UTF8Encoding(false));
+			File.WriteAllText(Path.Combine(directory, projectName + ".sln"), BuildSolutionFile(projectName), new UTF8Encoding(false));
+			// 原厂导出后直接打开工程目录（ShellRun.xaml.cs:697 Process.Start("explorer.exe", ...)）。
+			System.Diagnostics.Process.Start("explorer.exe", directory);
+			CompileResultA = "工程已导出：" + directory;
+		}
+		catch (Exception ex)
+		{
+			SevMessageBox.Show("导出工程失败：" + ex.Message, MessageIcons.Error);
+			SunEyeVision.Log.LogHelper.Error("导出工程失败:" + ex);
+		}
+	}
+
+	/// <summary>UserProperty.cs：变量属性（与执行期编译共用 Core 的生成器）。</summary>
+	private string BuildPropertyFile()
+	{
+		List<(string Name, string ValueType)> inputs = new List<(string, string)>();
+		foreach (ShellScriptVarItem row in InputVars)
+		{
+			if (!string.IsNullOrWhiteSpace(row?.NameA))
+			{
+				inputs.Add((row.NameA, row.ValueTypeA));
+			}
+		}
+		List<(string Name, string ValueType)> outputs = new List<(string, string)>();
+		foreach (ShellScriptVarItem row in OutputVars)
+		{
+			if (!string.IsNullOrWhiteSpace(row?.NameA))
+			{
+				outputs.Add((row.NameA, row.ValueTypeA));
+			}
+		}
+		return SevScriptPropertyCode.FullFile(inputs, outputs);
+	}
+
+	/// <summary>
+	/// 工程文件：SDK 风格、net10.0-windows（脚本默认正文含 System.Windows.Forms）。
+	/// 引用脚本 API 程序集（原厂模板的 Script.Methods.dll 对应物）+ 参数里可解析的外部引用；
+	/// 系统程序集（类型 0）不写进工程——SDK 工程由框架提供，写了会与隐式引用冲突。
+	/// </summary>
+	private string BuildProjectFile(string projectName)
+	{
+		StringBuilder builder = new StringBuilder();
+		builder.AppendLine("<Project Sdk=\"Microsoft.NET.Sdk\">");
+		builder.AppendLine("  <PropertyGroup>");
+		builder.AppendLine("    <TargetFramework>net10.0-windows</TargetFramework>");
+		builder.AppendLine("    <OutputType>Library</OutputType>");
+		builder.AppendLine("    <AssemblyName>" + projectName + "</AssemblyName>");
+		builder.AppendLine("    <RootNamespace>UserScript</RootNamespace>");
+		builder.AppendLine("    <UseWindowsForms>true</UseWindowsForms>");
+		builder.AppendLine("    <Nullable>disable</Nullable>");
+		builder.AppendLine("    <ImplicitUsings>disable</ImplicitUsings>");
+		builder.AppendLine("    <!-- 与原厂 DefaultSln 一致：编译产物落在上一级目录（SDK 工程默认追加目标框架子目录，这里关掉）。 -->");
+		builder.AppendLine("    <OutputPath>..\\..\\</OutputPath>");
+		builder.AppendLine("    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>");
+		builder.AppendLine("  </PropertyGroup>");
+		builder.AppendLine("  <ItemGroup>");
+		string apiPath = SevScriptReferencePaths.FindScriptModuleAssemblyPath();
+		if (!string.IsNullOrEmpty(apiPath))
+		{
+			builder.AppendLine("    <Reference Include=\"ShellModuleCs\">");
+			builder.AppendLine("      <HintPath>" + System.Security.SecurityElement.Escape(apiPath) + "</HintPath>");
+			builder.AppendLine("      <Private>false</Private>");
+			builder.AppendLine("    </Reference>");
+		}
+		HashSet<string> written = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+		{
+			SevScriptReferencePaths.ScriptModuleAssemblyFileName
+		};
+		foreach (ScriptReferenceRow reference in RefrenceItems)
+		{
+			if (reference == null || string.IsNullOrWhiteSpace(reference.NameA) || reference.TypeIndexA == 0)
+			{
+				continue;
+			}
+			string fileName = Path.GetFileName(reference.NameA.Trim());
+			if (fileName.Length == 0 || !written.Add(fileName))
+			{
+				continue;
+			}
+			string resolved = ResolveReferencePath(fileName);
+			if (!string.IsNullOrEmpty(resolved))
+			{
+				builder.AppendLine("    <Reference Include=\"" + Path.GetFileNameWithoutExtension(fileName) + "\">");
+				builder.AppendLine("      <HintPath>" + System.Security.SecurityElement.Escape(resolved) + "</HintPath>");
+				builder.AppendLine("    </Reference>");
+			}
+		}
+		builder.AppendLine("  </ItemGroup>");
+		builder.AppendLine("</Project>");
+		return builder.ToString();
+	}
+
+	/// <summary>sln：与原厂一样可被 Visual Studio 直接打开（单工程、Debug/Release）。</summary>
+	private static string BuildSolutionFile(string projectName)
+	{
+		string guid = Guid.NewGuid().ToString("B").ToUpperInvariant();
+		StringBuilder builder = new StringBuilder();
+		builder.AppendLine("Microsoft Visual Studio Solution File, Format Version 12.00");
+		builder.AppendLine("# Visual Studio Version 17");
+		builder.AppendLine("VisualStudioVersion = 17.0.31903.59");
+		builder.AppendLine("MinimumVisualStudioVersion = 10.0.40219.1");
+		builder.AppendLine("Project(\"{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}\") = \"" + projectName + "\", \"" + projectName + ".csproj\", \"" + guid + "\"");
+		builder.AppendLine("EndProject");
+		builder.AppendLine("Global");
+		builder.AppendLine("\tGlobalSection(SolutionConfigurationPlatforms) = preSolution");
+		builder.AppendLine("\t\tDebug|Any CPU = Debug|Any CPU");
+		builder.AppendLine("\t\tRelease|Any CPU = Release|Any CPU");
+		builder.AppendLine("\tEndGlobalSection");
+		builder.AppendLine("\tGlobalSection(ProjectConfigurationPlatforms) = postSolution");
+		builder.AppendLine("\t\t" + guid + ".Debug|Any CPU.ActiveCfg = Debug|Any CPU");
+		builder.AppendLine("\t\t" + guid + ".Debug|Any CPU.Build.0 = Debug|Any CPU");
+		builder.AppendLine("\t\t" + guid + ".Release|Any CPU.ActiveCfg = Release|Any CPU");
+		builder.AppendLine("\t\t" + guid + ".Release|Any CPU.Build.0 = Release|Any CPU");
+		builder.AppendLine("\tEndGlobalSection");
+		builder.AppendLine("EndGlobal");
+		return builder.ToString();
+	}
+
+	/// <summary>引用名 → 引用库目录/程序目录里的文件；找不到返回 null（不写无效 HintPath）。</summary>
+	private static string ResolveReferencePath(string fileName)
+	{
+		if (Path.IsPathRooted(fileName) && File.Exists(fileName))
+		{
+			return fileName;
+		}
+		string[] directories = new string[]
+		{
+			SevScriptReferencePaths.Directory,
+			AppContext.BaseDirectory
+		};
+		foreach (string directory in directories)
+		{
+			if (string.IsNullOrEmpty(directory))
+			{
+				continue;
+			}
+			string candidate = Path.Combine(directory, fileName);
+			if (File.Exists(candidate))
+			{
+				return candidate;
+			}
+		}
+		return null;
+	}
+
 
 	/// <summary>启用加密（原厂 btnEnablePermissions_Click）：设置密码 → 锁定正文 → 写 UserData。</summary>
 	private void EnablePassword()

@@ -139,60 +139,26 @@ internal static class ShellScriptHost
 		builder.AppendLine();
 		builder.AppendLine(script);
 		builder.AppendLine();
-		builder.AppendLine("public partial class UserScript");
-		builder.AppendLine("{");
-		foreach (ShellScriptIoRow row in inputs)
-		{
-			builder.AppendLine(PropertyCode(row, isInput: true));
-		}
-		foreach (ShellScriptIoRow row in outputs)
-		{
-			builder.AppendLine(PropertyCode(row, isInput: false));
-		}
-		builder.AppendLine("}");
+		// 属性代码由 Core 生成：与参数页「导出工程」写出的 UserProperty.cs
+		// 是同一份生成器，避免两处类型映射漂移（原厂同为 GenerateUserPropertyCs 单实例）。
+		builder.Append(SunEyeVision.Core.SevScriptPropertyCode.PartialClass(
+			Rows(inputs),
+			Rows(outputs)));
 		return builder.ToString();
 	}
 
-	private static string PropertyCode(ShellScriptIoRow row, bool isInput)
+	private static (string Name, string ValueType)[] Rows(IReadOnlyList<ShellScriptIoRow> rows)
 	{
-		string type = ClrTypeOf(row.ValueType, row.Name);
-		if (isInput)
+		if (rows == null || rows.Count == 0)
 		{
-			return $"    public {type} {row.Name} {{ get {{ return ShellScriptVariableBridge.Get<{type}>(\"{row.Name}\"); }} }}";
+			return Array.Empty<(string, string)>();
 		}
-		return $"    public {type} {row.Name} {{ set {{ ShellScriptVariableBridge.Set(\"{row.Name}\", value); }} }}";
-	}
-
-	private static string ClrTypeOf(string valueType, string varName)
-	{
-		switch ((valueType ?? string.Empty).ToLowerInvariant())
+		(string Name, string ValueType)[] result = new (string, string)[rows.Count];
+		for (int i = 0; i < rows.Count; i++)
 		{
-			case "int": return "int";
-			case "int[]": return "int[]";
-			case "float": return "float";
-			case "float[]": return "float[]";
-			case "string": return "string";
-			case "string[]": return "string[]";
-			case "byte": return "byte[]";
-			// 原厂脚本侧图像类型是 Script.Methods.ImageData（Buffer/Width/Height/PixelFormat），
-			// 不是平台渲染用的 Apps.Data.ImageData；两者在桥里互转。
-			case "image": return "SunEyeVision.Tool.ShellModule.Scripting.ImageData";
-			// 原厂 GenerateUserPropertyCs（Script.Support.decompiled.cs:734-790）的类型映射：
-			// roibox 是标量，其余 ROI 全是数组；pointset 属性是 byte[]（点集块）。
-			case "roibox": return "RoiboxData";
-			case "roibox[]": return "RoiboxData[]";
-			case "annulus": return "AnnulusData[]";
-			case "polygon": return "PolygonData[]";
-			case "point": return "PointData[]";
-			case "line": return "LineData[]";
-			case "fixture": return "FixtureData[]";
-			case "rect": return "RectData[]";
-			case "ellipse": return "EllipseData[]";
-			case "pointset": return "byte[]";
-			default:
-				throw new NotSupportedException(
-					$"脚本变量 {varName} 的类型 {valueType} 暂未接入模块脚本宿主（当前支持 int/int[]/float/float[]/string/string[]/byte）。");
+			result[i] = (rows[i].Name, rows[i].ValueType);
 		}
+		return result;
 	}
 
 	private static string BuildCacheKey(string code, IReadOnlyList<string> extraReferences)
@@ -404,6 +370,24 @@ public class ShellScriptVariableBridge
 			&& value is SunEyeVision.Data.ImageData image)
 		{
 			return (T)(object)SunEyeVision.Tool.ShellModule.Scripting.ImageData.From(image);
+		}
+		// 数组端口读出来是 object[]（ShellModuleModule 逐元素打包），脚本侧声明类型是 int[]/string[] 等：
+		// 按元素类型转换，避免「值类型 Object[] 与声明类型 Int32[] 不一致」把数组变量判死。
+		if (value is Array array && typeof(T).IsArray && value is not byte[])
+		{
+			Type elementType = typeof(T).GetElementType();
+			if (elementType != null)
+			{
+				Array converted = Array.CreateInstance(elementType, array.Length);
+				for (int i = 0; i < array.Length; i++)
+				{
+					object item = array.GetValue(i);
+					converted.SetValue(
+						item is null ? null : Convert.ChangeType(item, elementType, CultureInfo.InvariantCulture),
+						i);
+				}
+				return (T)(object)converted;
+			}
 		}
 		throw new InvalidOperationException(
 			$"脚本变量 {name} 的值类型 {value.GetType().Name} 与脚本声明类型 {typeof(T).Name} 不一致");

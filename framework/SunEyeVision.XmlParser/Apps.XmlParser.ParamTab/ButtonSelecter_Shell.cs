@@ -30,12 +30,17 @@ public class ButtonSelecter_Shell : ShellScriptParamItemBase
 		("System.dll", 0),
 		("System.Core.dll", 0),
 		("System.Windows.Forms.dll", 0),
-		("SunEyeVision.Tool.ShellModule.dll", 3)
+		// 原厂最后一项是 Script.Methods.dll；本产品对应脚本 API 程序集，
+		// 名字取 Core 单一口径（工具工程 AssemblyName），避免写错名导致每次编译报未解析引用。
+		(SunEyeVision.Core.SevScriptReferencePaths.ScriptModuleAssemblyFileName, 3)
 	};
 
 	public override IList<string> ValueTypes => ShellValueTypes;
 
 	protected override IReadOnlyList<(string Name, int TypeValue)> DefaultReferences => ShellDefaultReferences;
+
+	/// <summary>原厂 C# 脚本控件有「导出工程」（ShellRun.xaml:122），Python 控件没有。</summary>
+	public override bool SupportsProjectExport => true;
 
 	protected override string ScriptLanguageName => "C# ";
 

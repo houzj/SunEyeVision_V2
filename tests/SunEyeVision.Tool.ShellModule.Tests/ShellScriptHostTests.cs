@@ -489,7 +489,8 @@ public partial class UserScript : ScriptMethods, IProcessMethods
 			"System.dll",
 			"System.Core.dll",
 			"System.Windows.Forms.dll",
-			typeof(ShellScriptHost).Assembly.GetName().Name + ".dll"
+			// 参数页默认清单的末项与部署文件必须一致（值取自 Core 单一口径）。
+			SunEyeVision.Core.SevScriptReferencePaths.ScriptModuleAssemblyFileName
 		};
 
 		Type type = ShellScriptHost.Compile(
@@ -501,6 +502,56 @@ public partial class UserScript : ScriptMethods, IProcessMethods
 
 		Assert.NotNull(type);
 		Assert.True(string.IsNullOrEmpty(diagnostics), diagnostics);
+	}
+
+	[Fact]
+	public void Execute_InputArrayProperty_ConvertsToDeclaredArrayType()
+	{
+		// 数组端口读出来是 object[]（模块逐元素打包），属性声明类型是 int[]：
+		// 桥必须按元素类型转换，否则脚本里 inArr.Length 直接抛类型不一致。
+		List<ShellScriptIoRow> inputs = new List<ShellScriptIoRow> { Row("inArr", "int[]") };
+		List<ShellScriptIoRow> outputs = new List<ShellScriptIoRow> { Row("out0", "int") };
+		const string Script = @"
+public partial class UserScript
+{
+    public bool Process()
+    {
+        int sum = 0;
+        foreach (int v in inArr)
+        {
+            sum += v;
+        }
+        out0 = sum;
+        return true;
+    }
+}";
+
+		Type type = ShellScriptHost.Compile(Script, inputs, outputs, out string diagnostics);
+		Assert.True(string.IsNullOrEmpty(diagnostics), diagnostics);
+
+		Dictionary<string, object> written = new Dictionary<string, object>(StringComparer.Ordinal);
+		ShellScriptVariableBridge bridge = new ShellScriptVariableBridge(
+			name => new object[] { 1, 2, 3 },
+			(name, value) => written[name] = value);
+
+		ShellScriptHost.Execute(type, bridge);
+
+		Assert.Equal(6, Assert.IsType<int>(written["out0"]));
+	}
+
+	[Fact]
+	public void TryExpandArray_ExpandsTypedArrays_ButKeepsBytesAndScalars()
+	{
+		Assert.True(ShellModuleModule.TryExpandArray(new[] { 7, 8 }, out object[] ints));
+		Assert.Equal(new object[] { 7, 8 }, ints);
+
+		Assert.True(ShellModuleModule.TryExpandArray(new[] { "a", "b" }, out object[] strings));
+		Assert.Equal(new object[] { "a", "b" }, strings);
+
+		// byte[] 是二进制载荷（byte 变量/点集），必须保持单值。
+		Assert.False(ShellModuleModule.TryExpandArray(new byte[] { 1, 2 }, out _));
+		Assert.False(ShellModuleModule.TryExpandArray(5, out _));
+		Assert.False(ShellModuleModule.TryExpandArray(null, out _));
 	}
 
 	[Fact]

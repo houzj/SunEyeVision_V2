@@ -145,7 +145,8 @@ public class ShellModuleModule : SevModule
 				SunEyeVision.Tool.ShellModule.Scripting.ShellScriptPointSetBridge.Write(Outputs[name], buffer, PublishOutputValue));
 			return;
 		}
-		if (value is object[] items)
+		// 数组型变量（int[]/float[]/string[] 等）按元素逐个发布；byte[] 是二进制载荷，保持单值。
+		if (TryExpandArray(value, out object[] items))
 		{
 			PublishOutputValue(Outputs[name], items);
 			return;
@@ -209,6 +210,25 @@ public class ShellModuleModule : SevModule
 				"当前流程/组没有局部变量模块，脚本无法访问 LocalVariable（原厂 LocalVariable 此时为 null）。");
 		}
 		return varModuleId;
+	}
+
+	/// <summary>
+	/// 脚本写回的数组值是否按元素发布：int[]/float[]/string[]/ROI 数组逐个发布，
+	/// byte[] 是二进制载荷（点集/字节变量）必须保持单值。
+	/// </summary>
+	internal static bool TryExpandArray(object value, out object[] items)
+	{
+		items = null;
+		if (value is Array array && value is not byte[])
+		{
+			items = new object[array.Length];
+			for (int i = 0; i < array.Length; i++)
+			{
+				items[i] = array.GetValue(i);
+			}
+			return true;
+		}
+		return false;
 	}
 
 	/// <summary>把脚本侧字节列表转成 byte[]（属性/方法写值可能来自 object[]）。</summary>

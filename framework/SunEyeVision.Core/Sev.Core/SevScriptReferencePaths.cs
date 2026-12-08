@@ -13,6 +13,35 @@ namespace SunEyeVision.Core;
 /// </summary>
 public static class SevScriptReferencePaths
 {
+	/// <summary>
+	/// 脚本模块 API 程序集文件名（原厂 <c>Script.Methods.dll</c> 的对应物）。
+	/// 取值来自工具工程 <c>AssemblyName</c>（tools/SunEyeVision.Tool.ShellModule/*.csproj），
+	/// 参数页默认引用清单与「导出工程」都用这一处，避免写错程序集名导致每次编译报「引用程序集未找到」。
+	/// </summary>
+	public const string ScriptModuleAssemblyFileName = "ShellModuleCs.dll";
+
 	/// <summary>引用库目录（程序目录\data\ScriptRefs，首次写入时创建）。</summary>
 	public static string Directory => Path.Combine(AppContext.BaseDirectory, "data", "ScriptRefs");
+
+	/// <summary>
+	/// 脚本模块 API 程序集的实际文件路径：按部署布局依次在模块目录、插件目录、程序目录查找；
+	/// 都找不到返回 null（调用方据此给出可见提示，不假装引用有效）。
+	/// </summary>
+	public static string FindScriptModuleAssemblyPath()
+	{
+		string[] candidates = new string[]
+		{
+			Path.Combine(AppContext.BaseDirectory, "Module(sp)", "x64", "Logic", "ShellModule", ScriptModuleAssemblyFileName),
+			Path.Combine(AppContext.BaseDirectory, "plugins", "ShellModuleCs", ScriptModuleAssemblyFileName),
+			Path.Combine(AppContext.BaseDirectory, ScriptModuleAssemblyFileName)
+		};
+		foreach (string candidate in candidates)
+		{
+			if (File.Exists(candidate))
+			{
+				return candidate;
+			}
+		}
+		return null;
+	}
 }

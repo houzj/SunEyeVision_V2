@@ -117,7 +117,11 @@ public class ImageFixtureModule : SevModule
 		PublishOutputValue(port.Children["OutImagePixelFormat"], new object[] { Mono8PixelFormat });
 	}
 
-	/// <summary>透传位置修正信息（原厂 Output Position Correction Info 各叶子）。</summary>
+	/// <summary>
+	/// 位置修正（夹具）透传：10 项输入（示教/运行各 5 项）齐全才发布，任一未连接或无值不写任何输出叶子。
+	/// 口径与其余工具一致：角度归一到 (-180,180]、缩放为 0 按 1（原厂 IMVSImageFixtureModu.dll FUN_180008100）。
+	/// 输入按声明拆在 "Fixtured Point" / "Unfixtured Point" 两个 POINT 子组合下。
+	/// </summary>
 	private void PublishFixture(SevIO fixture)
 	{
 		SevIO port = Outputs["Output Position Correction Info"];
@@ -125,27 +129,77 @@ public class ImageFixtureModule : SevModule
 		{
 			throw new InvalidOperationException("图像修正缺少输出端口 Output Position Correction Info");
 		}
-		PublishPassed(port, "Output Fixtured Point", "OutputFixtureInitPointX", fixture, "Fixtured Point", "FixtureInitPointX");
-		PublishPassed(port, "Output Fixtured Point", "OutputFixtureInitPointY", fixture, "Fixtured Point", "FixtureInitPointY");
-		PublishPassed(port, "OutputFixtureInitAngle", fixture, "FixtureInitAngle");
-		PublishPassed(port, "OutputFixtureInitScaleX", fixture, "FixtureInitScaleX");
-		PublishPassed(port, "OutputFixtureInitScaleY", fixture, "FixtureInitScaleY");
-		PublishPassed(port, "Output Unfixtured Point", "OutputFixtureRunPointX", fixture, "Unfixtured Point", "FixtureRunPointX");
-		PublishPassed(port, "Output Unfixtured Point", "OutputFixtureRunPointY", fixture, "Unfixtured Point", "FixtureRunPointY");
-		PublishPassed(port, "OutputFixtureRunAngle", fixture, "FixtureRunAngle");
-		PublishPassed(port, "OutputFixtureRunScaleX", fixture, "FixtureRunScaleX");
-		PublishPassed(port, "OutputFixtureRunScaleY", fixture, "FixtureRunScaleY");
+		double[] values = new double[10];
+		if (!TryReadFixtureLeaf(fixture, "Fixtured Point", "FixtureInitPointX", out values[0])
+			|| !TryReadFixtureLeaf(fixture, "Fixtured Point", "FixtureInitPointY", out values[1])
+			|| !TryReadFixtureLeaf(fixture, null, "FixtureInitAngle", out values[2])
+			|| !TryReadFixtureLeaf(fixture, null, "FixtureInitScaleX", out values[3])
+			|| !TryReadFixtureLeaf(fixture, null, "FixtureInitScaleY", out values[4])
+			|| !TryReadFixtureLeaf(fixture, "Unfixtured Point", "FixtureRunPointX", out values[5])
+			|| !TryReadFixtureLeaf(fixture, "Unfixtured Point", "FixtureRunPointY", out values[6])
+			|| !TryReadFixtureLeaf(fixture, null, "FixtureRunAngle", out values[7])
+			|| !TryReadFixtureLeaf(fixture, null, "FixtureRunScaleX", out values[8])
+			|| !TryReadFixtureLeaf(fixture, null, "FixtureRunScaleY", out values[9]))
+		{
+			return;
+		}
+		values[2] = FixtureNormalizeAngle(values[2]);
+		values[7] = FixtureNormalizeAngle(values[7]);
+		for (int i = 0; i < values.Length; i++)
+		{
+			if ((i == 3 || i == 4 || i == 8 || i == 9) && values[i] == 0.0)
+			{
+				values[i] = 1.0;
+			}
+		}
+		PublishFixtureLeaf(port, "Output Fixtured Point", "OutputFixtureInitPointX", values[0]);
+		PublishFixtureLeaf(port, "Output Fixtured Point", "OutputFixtureInitPointY", values[1]);
+		PublishFixtureLeaf(port, null, "OutputFixtureInitAngle", values[2]);
+		PublishFixtureLeaf(port, null, "OutputFixtureInitScaleX", values[3]);
+		PublishFixtureLeaf(port, null, "OutputFixtureInitScaleY", values[4]);
+		PublishFixtureLeaf(port, "Output Unfixtured Point", "OutputFixtureRunPointX", values[5]);
+		PublishFixtureLeaf(port, "Output Unfixtured Point", "OutputFixtureRunPointY", values[6]);
+		PublishFixtureLeaf(port, null, "OutputFixtureRunAngle", values[7]);
+		PublishFixtureLeaf(port, null, "OutputFixtureRunScaleX", values[8]);
+		PublishFixtureLeaf(port, null, "OutputFixtureRunScaleY", values[9]);
 	}
 
-	private void PublishPassed(SevIO port, string outputLeaf, SevIO input, string inputLeaf)
+	/// <summary>读一个夹具叶子（group 为 null 表示直接挂在 FIXTURE 组合下）；未连接或无值返回 false。</summary>
+	private bool TryReadFixtureLeaf(SevIO fixture, string group, string leaf, out double value)
 	{
-		object value = input.Children[inputLeaf]?.GetValue(ExecuteCount, 0);
-		PublishOutputValue(port.Children[outputLeaf], value == null ? Array.Empty<object>() : new object[] { value });
+		SevIO io = group == null ? fixture.Children[leaf] : fixture.Children[group]?.Children[leaf];
+		value = 0.0;
+		if (io?.RelateIO == null)
+		{
+			return false;
+		}
+		object raw = io.GetValue(ExecuteCount, 0);
+		if (raw == null)
+		{
+			return false;
+		}
+		value = Convert.ToDouble(raw, CultureInfo.InvariantCulture);
+		return true;
 	}
 
-	private void PublishPassed(SevIO port, string group, string outputLeaf, SevIO input, string inputGroup, string inputLeaf)
+	/// <summary>写一个夹具输出叶子（group 为 null 表示直接挂在 FIXTURE 组合下）。</summary>
+	private void PublishFixtureLeaf(SevIO port, string group, string leaf, double value)
 	{
-		object value = input.Children[inputGroup]?.Children[inputLeaf]?.GetValue(ExecuteCount, 0);
-		PublishOutputValue(port.Children[group]?.Children[outputLeaf], value == null ? Array.Empty<object>() : new object[] { value });
+		SevIO io = group == null ? port.Children[leaf] : port.Children[group]?.Children[leaf];
+		PublishOutputValue(io, new object[] { (float)value });
+	}
+
+	/// <summary>角度归一到 (-180,180]（原厂 IMVSImageFixtureModu.dll FUN_180008100 口径）。</summary>
+	private static double FixtureNormalizeAngle(double angle)
+	{
+		while (angle > 180.0)
+		{
+			angle -= 360.0;
+		}
+		while (angle < -180.0)
+		{
+			angle += 360.0;
+		}
+		return angle;
 	}
 }

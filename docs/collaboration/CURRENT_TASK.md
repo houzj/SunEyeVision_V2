@@ -1218,8 +1218,9 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
 
 未验证 / 风险：
 - 只做构建与算法自测，**未启动产品**：参数页「形状」ROISelecter 绘制、绘制值到端口的回显、节点状态条未实机走查；
-- 位置修正（`FixtureInitPointX`/`FixtureRunPointX`）未迁移，连接即抛 `NotSupportedException`；
-  原生在位置修正生效时会额外输出 `OutputFixture*` 十个字段，本工具未实现（模块抛错在前，不会写出半套值）；
+- 位置修正（`FixtureInitPointX`/`FixtureRunPointX`）：**2026-12-09 已迁移**（提交 `e0bb1589`）——
+  连接夹具后按原厂语义把 10 个值透传到 `OutputFixture*`（10 项齐全才发，角度归一到 (-180,180]、
+  缩放 0 按 1），工具层不做坐标变换；原记录「连接即抛 `NotSupportedException`、不会写出半套值」已作废，保留作历史；
 - 绘制通道缺输入图像尺寸时直接报错（原生此时按 0 缩放、结果退化为零点，本工具按报错优先处理）；
 - `ModuStatus` 由模块按原厂口径写入，但执行引擎在模块返回后仍会按「无异常即 OK」重写该端口（平台级缺口，非本工具特有）。
 
@@ -1261,8 +1262,9 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
 - `CumHistogram` 按 0→255 递增累计（原厂只证明写入了 256 项，未证明累计方向）；
 - 掩膜像素判定用「非 0 参与统计」（原厂只声明 Mono8 掩膜，未证明以 255 还是非 0 为有效）；
 - `OutMask` 内容为本工具生成的「区域∩掩膜」二值图（区域内 255）；原厂掩膜图由算法内核返回，内容口径未取证；
-- 位置修正（`FixtureInitPointX`/`FixtureRunPointX`）未迁移，连接即抛 `NotSupportedException`；
-  原生在位置修正生效时会额外输出 `OutputFixture*` 十个字段，本工具未实现（模块抛错在前，不会写出半套值）；
+- 位置修正（`FixtureInitPointX`/`FixtureRunPointX`）：**2026-12-09 已迁移**（提交 `e0bb1589`）——
+  连接夹具后按原厂语义把 10 个值透传到 `OutputFixture*`（10 项齐全才发，角度归一到 (-180,180]、
+  缩放 0 按 1），工具层不做坐标变换；原记录「连接即抛 `NotSupportedException`、不会写出半套值」已作废，保留作历史；
 - `ModuStatus` 由模块按判据写入，但执行引擎在模块返回后仍会按「无异常即 OK」重写该端口（平台级缺口，非本工具特有）。
 
 反编译取证产物（`artifacts/` 已被 gitignore，不入库）：`artifacts/decomp/managed/hist/IMVSHistToolModuCs.dll`

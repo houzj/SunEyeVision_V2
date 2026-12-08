@@ -164,6 +164,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:.95em}
 <p><b>实施</b>：每个工具新增 <code>PublishFixture()</code> + <code>FixtureNormalizeAngle()</code>，在 <code>ExecuteModule()</code> 末尾调用；同时删除 26 处「位置修正（夹具）尚未迁移」的 <code>NotSupportedException</code> 拦截（原先连接夹具即失败）。<br>
 <b>已构建通过</b>：ImageFilter、CircleEdgeInsp、CircleEdgePairInsp、CircleFind、ImageBinarization、ImageCombineProcess、ImageEnhance、ImageMorph、ImageNormalize、ImageSharpness、LineEdgeInsp、LineEdgePairInsp、LineFind、ShadeCorrect、AffineTransform、C2CMeasure、ColorExtract、ColorMeasure、DivideImage、EdgePairPosTrendAnaly、EdgePosTrendAnaly、GeometryCreate、HistTool、ImageResize、InverseAffineTransform、L2CMeasure、L2LMeasure、PolarUnwarp、RegionCopy（共 30 个，每个 <code>dotnet build</code> Release 0 错误）。<br>
 <b>未验证</b>：未实机执行「上游夹具 → 下游消费」链路；框架层仍无坐标变换能力（与原厂工具层语义一致，但若原厂平台在显示/下游另有变换，需另行取证）。</p>
+<p><b>ImageFixture 口径统一（2026-12-09）</b>：该工具原本已有夹具透传，但口径与批量模板不同——逐叶子发布、缺项写空数组、不做角度归一与缩放兜底。现统一为「10 项齐全才发布 + 角度归一到 (-180,180] + 缩放 0 按 1」，与其余 31 个工具一致，并删除旧的 <code>PublishPassed</code> 空数组路径。行为变化：只连两个点的链路不再写出夹具整组（原厂 <code>moduleState+0xc==1</code> 同样要求 10 项全部有效）；人工验收若发现下游取不到夹具，先查这一点。</p>
 <p><b>遗留（测量族写入条件）</b>：C2C/L2C/L2L/P2C/P2L/P2P 六个测量工具同时声明了夹具输入与输出。本侧当前口径是「输入 10 项齐全即透传输出」；
 但 <code>tools/SunEyeVision.Tool.C2CMeasure/C2CMeasureModule.cs</code> 既有注释记载「位置修正输出只在绘制方式/物理坐标系下写，本工具三种模式未迁移，整组不写」，
 说明原厂对测量族可能是<b>条件写入</b>而非无条件透传。这一点尚未逐工具取证，已在台账记录，收紧前不改。</p>

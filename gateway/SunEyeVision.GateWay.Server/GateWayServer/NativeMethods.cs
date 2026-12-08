@@ -214,8 +214,7 @@ public class NativeMethods
 
 	public static int GW_PF_GetEventId(int nEventTyp, ref GatewaySdkDefine.EVENT_ID pstEventIdList)
 	{
-		SevGatewayRuntime.ThrowNotMigrated("GW_PF_GetEventId");
-		return SevGatewayRuntime.InvalidParam;
+		return SevGatewayRuntime.Instance.GetEventId(nEventTyp, ref pstEventIdList);
 	}
 
 	public static int GW_PF_AddHeart(ref int nHeartId)

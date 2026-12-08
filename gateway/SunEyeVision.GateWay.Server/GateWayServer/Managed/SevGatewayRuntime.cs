@@ -617,23 +617,66 @@ internal sealed class SevGatewayRuntime
 		{
 			GatewaySdkDefine.PARAM_VALUE_INFO_LIST list = ReadParamList(paramList);
 			EnsureParamArray(ref list);
-			int index = 0;
-			foreach (KeyValuePair<string, string> pair in _normalParams)
+			// 按调用方给出的参数名逐项回值、保持顺序：原厂界面 GetAllEventParam 先填名字数组再按下标读回
+			// （GatewaySdkManager.cs:1446-1495），若按字典顺序回写会让 EventName 位置拿到别的值。
+			int count = Math.Min(list.nParamNum, list.stModuleParam.Length);
+			for (int i = 0; i < count; i++)
 			{
-				if (index >= list.stModuleParam.Length)
+				string name = FixedString(list.stModuleParam[i].strParamName);
+				_normalParams.TryGetValue(eventId + "#" + name, out string value);
+				list.stModuleParam[i].strParamValue = FixedBytes(value, 512);
+			}
+			list.nParamNum = count;
+			WriteParamList(paramList, list);
+			return Ok;
+		}
+	}
+
+	/// <summary>
+	/// 按事件类型取事件号列表，对应原厂 <c>SM_GetEventId</c>。
+	/// 类型取值见原厂界面：2=接收事件、3=发送事件、4=心跳
+	/// （<c>EventDataItemMgr.cs:616-624</c>、<c>HeartParams.cs:543</c>）。
+	/// 心跳表未迁移，类型 4 仍显式拒绝。
+	/// </summary>
+	internal int GetEventId(int eventType, ref GatewaySdkDefine.EVENT_ID eventIdList)
+	{
+		lock (_sync)
+		{
+			if (eventType == 4)
+			{
+				ThrowNotMigrated("GW_PF_GetEventId(心跳)");
+				return InvalidParam;
+			}
+			ICollection<int> ids;
+			if (eventType == 2)
+			{
+				ids = _recvEvents.Keys;
+			}
+			else if (eventType == 3)
+			{
+				ids = _sendEvents.Keys;
+			}
+			else
+			{
+				LogHelper.objLog.Error($"[网关托管] GW_PF_GetEventId 未知事件类型 {eventType}");
+				return InvalidParam;
+			}
+			int capacity = eventIdList.EventID == null ? 0 : eventIdList.EventID.Length;
+			if (capacity == 0)
+			{
+				eventIdList.EventID = new int[990];
+				capacity = eventIdList.EventID.Length;
+			}
+			int count = 0;
+			foreach (int id in ids)
+			{
+				if (count >= capacity)
 				{
 					break;
 				}
-				if (!TrySplitEventKey(pair.Key, out int id, out string name) || id != eventId)
-				{
-					continue;
-				}
-				list.stModuleParam[index].strParamName = FixedBytes(name, 128);
-				list.stModuleParam[index].strParamValue = FixedBytes(pair.Value, 512);
-				index++;
+				eventIdList.EventID[count++] = id;
 			}
-			list.nParamNum = index;
-			WriteParamList(paramList, list);
+			eventIdList.nParamNum = (uint)count;
 			return Ok;
 		}
 	}

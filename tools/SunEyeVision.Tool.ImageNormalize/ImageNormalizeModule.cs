@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.InteropServices;
@@ -211,7 +211,7 @@ public class ImageNormalizeModule : SevModule
 		PublishOutputValue(port.Children["DetectHeight"], new object[] { (float)roi.BoxHeight });
 		PublishOutputValue(port.Children["DetectAngle"], new object[] { (float)roi.BoxAngle });
 
-		SevIO annulus = Outputs["DetectAnnulus"];
+		SevIO annulus = Outputs["ROIAnnulus"];
 		if (annulus == null || !roi.HasAnnulus)
 		{
 			return;

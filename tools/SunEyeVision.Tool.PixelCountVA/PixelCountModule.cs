@@ -177,11 +177,6 @@ public class PixelCountModule : SevModule
 		{
 			throw new NotSupportedException("像素统计输入掩膜（InputMask）尚未迁移");
 		}
-		string inheritedBlind = Inputs["InputBlindPolygonString"]?.GetValue(ExecuteCount, 0) as string;
-		if (!string.IsNullOrWhiteSpace(inheritedBlind))
-		{
-			throw new NotSupportedException("像素统计屏蔽区继承尚未迁移（InputBlindPolygonString：上游屏蔽区字符串格式未取证）");
-		}
 	}
 
 	/// <summary>

@@ -23,8 +23,22 @@ if (!$OutDir) { $OutDir = Join-Path $Root 'artifacts/audit' }
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $csvPath = Join-Path $OutDir 'tool-ports.csv'
 
+function Add-PortNames($node, $result) {
+    foreach ($child in $node.ChildNodes) {
+        if ($child.NodeType -ne 'Element') { continue }
+        $childName = $child.GetAttribute('Name')
+        if (![string]::IsNullOrWhiteSpace($childName)) { $result[$childName] = $true }
+        Add-PortNames $child $result
+    }
+}
+
 function Get-DeclaredPorts([string]$xmlPath, [string]$categoryName) {
-    $result = @{}
+    # Top：顶层端口 → 其下所有嵌套字段名；All：该方向全部名字（递归）。
+    # 依据：SevIOCollection.GetIO / CheckIosTrans 会递归查找 Childs，
+    # 工具代码写 Inputs["InImage"]、Outputs["DetectCenterX"] 属于合法引用，
+    # 只比顶层名会把它们误判成 used-not-declared；而 declared-not-used 只在顶层判定，
+    # 避免把框架自动填充的叶子字段（图像宽高、像元格式等）当缺口。
+    $result = [pscustomobject]@{ Top = @{}; All = @{} }
     if (!(Test-Path -LiteralPath $xmlPath)) { return $result }
     [xml]$doc = Get-Content -LiteralPath $xmlPath -Raw
     $category = @($doc.SelectNodes("//Category[@Name='$categoryName']")) | Select-Object -First 1
@@ -33,7 +47,11 @@ function Get-DeclaredPorts([string]$xmlPath, [string]$categoryName) {
     foreach ($item in $items) {
         $name = $item.GetAttribute('Name')
         if ([string]::IsNullOrWhiteSpace($name)) { continue }
-        $result[$name] = @($item.SelectNodes("./Filters/*") | ForEach-Object { $_.GetAttribute('Name') } | Where-Object { $_ })
+        $only = @{}
+        Add-PortNames $item $only
+        $result.Top[$name] = @($only.Keys)
+        $result.All[$name] = $true
+        foreach ($k in $only.Keys) { $result.All[$k] = $true }
     }
     return $result
 }
@@ -63,19 +81,21 @@ foreach ($csproj in Get-ChildItem (Join-Path $Root 'tools') -Recurse -Filter '*.
     $usedOut = @([regex]::Matches($code, 'Outputs\["([^"]+)"\]') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
     $usedIn = @([regex]::Matches($code, 'Inputs\["([^"]+)"\]') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
 
-    foreach ($p in ($declaredOut.Keys | Sort-Object)) {
-        if ($usedOut -notcontains $p) { $rows += [pscustomobject]@{ Tool=$tool; Port=$p; Direction='Output'; Issue='declared-not-used'; Detail=$pkg } }
+    foreach ($p in ($declaredOut.Top.Keys | Sort-Object)) {
+        $hit = ($usedOut -contains $p) -or @($declaredOut.Top[$p] | Where-Object { $usedOut -contains $_ }).Count
+        if (!$hit) { $rows += [pscustomobject]@{ Tool=$tool; Port=$p; Direction='Output'; Issue='declared-not-used'; Detail=$pkg } }
     }
     foreach ($p in $usedOut) {
-        if (!$declaredOut.ContainsKey($p)) { $rows += [pscustomobject]@{ Tool=$tool; Port=$p; Direction='Output'; Issue='used-not-declared'; Detail=$pkg } }
+        if (!$declaredOut.All.ContainsKey($p)) { $rows += [pscustomobject]@{ Tool=$tool; Port=$p; Direction='Output'; Issue='used-not-declared'; Detail=$pkg } }
     }
-    foreach ($p in ($declaredIn.Keys | Sort-Object)) {
-        if ($usedIn -notcontains $p) { $rows += [pscustomobject]@{ Tool=$tool; Port=$p; Direction='Input'; Issue='declared-not-used'; Detail=$pkg } }
+    foreach ($p in ($declaredIn.Top.Keys | Sort-Object)) {
+        $hit = ($usedIn -contains $p) -or @($declaredIn.Top[$p] | Where-Object { $usedIn -contains $_ }).Count
+        if (!$hit) { $rows += [pscustomobject]@{ Tool=$tool; Port=$p; Direction='Input'; Issue='declared-not-used'; Detail=$pkg } }
     }
     foreach ($p in $usedIn) {
-        if (!$declaredIn.ContainsKey($p)) { $rows += [pscustomobject]@{ Tool=$tool; Port=$p; Direction='Input'; Issue='used-not-declared'; Detail=$pkg } }
+        if (!$declaredIn.All.ContainsKey($p)) { $rows += [pscustomobject]@{ Tool=$tool; Port=$p; Direction='Input'; Issue='used-not-declared'; Detail=$pkg } }
     }
-    if ($declaredOut.Count -eq 0 -and $declaredIn.Count -eq 0) {
+    if ($declaredOut.Top.Count -eq 0 -and $declaredIn.Top.Count -eq 0) {
         $rows += [pscustomobject]@{ Tool=$tool; Port=''; Direction=''; Issue='no-ports-declared'; Detail=$pkg }
     }
 }

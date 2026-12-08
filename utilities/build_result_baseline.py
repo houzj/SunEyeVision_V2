@@ -16,8 +16,23 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'plans', 'tool-result-baseline.json')
 
 
+def collect_names(node):
+    """递归收集组合端口下所有层级的名字（含嵌套 Combination 的叶子 Filter）。"""
+    names = []
+    for child in list(node):
+        child_name = child.get('Name')
+        if child_name:
+            names.append(child_name)
+        names.extend(collect_names(child))
+    return names
+
+
 def parse_ports(xml_path):
-    """返回 [(端口名, 方向, 子字段列表)]，方向来自 Category Name=Input/Output。"""
+    """返回 [(端口名, 方向, 子字段列表, 全部名字)]，方向来自 Category Name=Input/Output。
+
+    运行时会递归查找子端口（SevIOCollection.GetIO → CheckIosTrans），
+    因此工具代码写 Inputs["InImage"] 属于合法引用，判定覆盖必须用"全部名字"。
+    """
     ports = []
     if not os.path.exists(xml_path):
         return ports
@@ -34,7 +49,8 @@ def parse_ports(xml_path):
             if not port:
                 continue
             children = [f.get('Name') for f in item.findall('./Filters/*') if f.get('Name')]
-            ports.append((port, name, children))
+            names = [port] + collect_names(item)
+            ports.append((port, name, children, names))
     return ports
 
 
@@ -77,19 +93,21 @@ def main():
 
         entries = []
         missing = []
-        for port, direction, children in ports:
+        for port, direction, children, names in ports:
+            referenced = next((refs[n] for n in names if n in refs), None)
             entry = {
                 'port': port,
                 'direction': direction,
                 'children': children,
-                'referenced': refs.get(port),
+                'names': names,
+                'referenced': referenced,
                 'semantics': None,
             }
             entries.append(entry)
-            if not entry['referenced']:
+            if not referenced:
                 missing.append('%s:%s' % (direction, port))
 
-        declared = {p[0] for p in ports}
+        declared = {n for p in ports for n in p[3]}
         extra = sorted(set(refs) - declared) if declared else sorted(refs)
 
         tools.append({

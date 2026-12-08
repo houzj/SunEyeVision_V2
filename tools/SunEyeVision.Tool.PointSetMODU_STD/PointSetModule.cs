@@ -126,21 +126,12 @@ public class PointSetMODU_STDTool : SevModule
 
 	/// <summary>
 	/// 是否为「新一轮流程」的首次执行。
-	/// 原厂循环复位由 Group 的循环索引驱动；本包端口里没有循环索引，
-	/// 因此按流程执行号变化判定（SevExecutionEngine 每轮流程 ExecuteCount+1，同一轮内不变）。
-	/// 若声明包里存在 LoopIndex 输入且已连接，则优先用它（0 表示新一轮）。
+	/// 原厂循环复位由 Group 的循环索引驱动；本包声明里没有循环索引端口
+	/// （LoopIndex 是 Group 的私有 IO），因此按流程执行号变化判定
+	/// （SevExecutionEngine 每轮流程 ExecuteCount+1，同一轮内不变）。
 	/// </summary>
 	private bool IsNewRun()
 	{
-		SevIO loopIndex = Inputs["LoopIndex"];
-		if (loopIndex != null && loopIndex.RelateIO != null)
-		{
-			object raw = loopIndex.GetValue(ExecuteCount, 0);
-			if (PointSetLogic.TryToDouble(raw, out double value))
-			{
-				return value == 0.0;
-			}
-		}
 		bool newRun = !_hasLastExecuteCount || _lastExecuteCount != ExecuteCount;
 		_lastExecuteCount = ExecuteCount;
 		_hasLastExecuteCount = true;

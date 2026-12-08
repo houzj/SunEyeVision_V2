@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows.Media;
@@ -199,7 +199,7 @@ public class RegionCopyModule : SevModule
 		PublishOutputValue(port.Children["DetectHeight"], new object[] { (float)(row2 - row1 + 1) });
 		PublishOutputValue(port.Children["DetectAngle"], new object[] { 0f });
 
-		SevIO annulus = Outputs["DetectAnnulus"];
+		SevIO annulus = Outputs["ROIAnnulus"];
 		if (annulus == null || !roi.HasAnnulus)
 		{
 			return;

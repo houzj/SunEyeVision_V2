@@ -561,38 +561,33 @@ internal sealed class SevEventScriptModule : IDisposable
 			{
 				try
 				{
-					using (PyObject builtins = Py.Import("builtins"))
-					using (PyObject listType = builtins.GetAttr("list"))
+					using PyList list = new PyList();
+					for (int i = 0; i < values.Count; i++)
 					{
-						using PyObject created = listType.Invoke();
-						using PyList list = created.As<PyList>();
-						for (int i = 0; i < values.Count; i++)
+						SevEventScriptParam declared = _parameters[i];
+						if (values[i].Type != declared.Type)
 						{
-							SevEventScriptParam declared = _parameters[i];
-							if (values[i].Type != declared.Type)
-							{
-								reason = "第 " + (i + 1) + " 项类型 " + (int)values[i].Type + " 与声明 "
-									+ (int)declared.Type + " 不一致（原厂错误码 0xE0000018）";
-								return false;
-							}
-							using PyObject element = CreateSendArgument(values[i], declared.Name);
-							list.Append(element);
-						}
-
-						using PyObject returned = _handleMessage.Invoke(list);
-						if (returned == null || returned.IsNone())
-						{
-							reason = "脚本 handleMessage 未返回值（原厂错误码 0xE0000018）";
+							reason = "第 " + (i + 1) + " 项类型 " + (int)values[i].Type + " 与声明 "
+								+ (int)declared.Type + " 不一致（原厂错误码 0xE0000018）";
 							return false;
 						}
-						payload = ReadSendResult(returned, out string resultError);
-						if (resultError != null)
-						{
-							reason = resultError;
-							return false;
-						}
-						return true;
+						using PyObject element = CreateSendArgument(values[i], declared.Name);
+						list.Append(element);
 					}
+
+					using PyObject returned = _handleMessage.Invoke(list);
+					if (returned == null || returned.IsNone())
+					{
+						reason = "脚本 handleMessage 未返回值（原厂错误码 0xE0000018）";
+						return false;
+					}
+					payload = ReadSendResult(returned, out string resultError);
+					if (resultError != null)
+					{
+						reason = resultError;
+						return false;
+					}
+					return true;
 				}
 				catch (Exception ex)
 				{

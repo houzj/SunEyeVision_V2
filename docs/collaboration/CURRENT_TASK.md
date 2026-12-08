@@ -1223,6 +1223,10 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 并在描述中记录控件缺口。任务卡的 `blockedBy` 链仍按原编号保留（`#85 blocked by #84`），
 实际情况是「`#84` 等共享控件、`#85` 不依赖 `#84`」，以本节为准。
 
+> **2026-12-08 后续**：本表"第 2 档整体推后、等 `#161` 同族控件"的结论已被
+> 下文「工具线 A 派工（第 2 批：逻辑工具整类）」取代——用户批准 A 线全包并放开共享层，
+> 逻辑控件由 A 线自行迁移。本表作为当时的判断依据保留，不再作为现行口径。
+
 ## 旋转计算工具迁移（2026-12-08，本工作区 `feature/parallel-dev`）
 
 `Calculation/IMVSRotateCalculateModu` 按「输入类型分派 + 逐点/直线两端旋转」迁移：工具工程
@@ -1460,3 +1464,29 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 `IMVSImgStitchCalibModuControl.dll`，属共享控件缺口）、`#97`（图像处理，本工作区）。
 
 本条只派工，未改任何代码；A 线回报后由本线统一合并与集成回归。
+
+### 第 2 批：逻辑工具整类（2026-12-08，用户决定"逻辑工具都分出去"）
+
+用户决定：逻辑工具整类交给工具线 A，并**放开 A 线共享层**（参数页控件、控件模板、模块路径注册表由 A 线自行迁移）。
+派工单：[`handoff/2026/12/handoff-工具线A-逻辑工具整类-20261208-100500.md`](handoff/2026/12/handoff-工具线A-逻辑工具整类-20261208-100500.md)，基线 `8172a35d1`。
+
+派工范围：原厂 `Logic/` 分类 **19 包** = 第 2 档 `#71`–`#80` + 第 5 档 `#152`–`#160`（本单为该段卡号权威定义，
+按包名排序）。`IMVSGroup` 不派（Group 新增迁移暂停）。
+
+派工前实测（名级核对，非最终清单）：
+
+| 事项 | 结论 |
+|---|---|
+| 专属控件 dll | 19 包中 18 包带 `*Control.dll`（`DataFilterModule` 两个），仅 `TriggerModule` 无 |
+| 参数页控件缺口 | 约 37 个控件/节点类型在本方缺类（`Format`、`CurStatus`、`DataSortConfig/Param`、`DataClassificationConfig/Param`、`DataFilterConfig/Param`、`ButtonSelecter_IOVar(_Record)`、`ButtonSelecter_StringComp`、`ButtonSelecter_LogicItem`、`EnumerationLogicType`、`TimeConfig`、`Selecter_TimeStatistic`、`AddButton_Logic/If/PointSet/SaveText`、`RangeConditionF`、`ButtonSelecter_RangeConF/IfBranch/PyShell/Shell`、`ListParam(Str)`、`Textinshell`、`SaveTextItem`、`XCoord/YCoordButtonSelecter`、`GroupDisplayParamForGraphicsSet`、`Enumeration_IfModule`、`LogicOperationItem`、`EnumEntry_LogicType`、`InnerButtonSelecter`、`RelatedItems`、`DisplayTitle` 等） |
+| 路径注册表 | 17 包已注册；**缺 `DataSortModule` 与 `DataRecordModule` 两行**（表内 `SortModule`/`DataStatisticsModule` 在 4.4 安装目录无对应包），按派工单只追加这两行 |
+| 需平台能力 | `#77 TriggerModule` 是跨流程触发（`TriggerProcedureID`），`#158`/`#160` 是脚本执行；三者先取证，缺能力只出缺口记录，不改执行层 |
+
+碰撞规则（本批新增）：A 线新增控件类各写各文件；`paramusercontroldatatemplate.xaml` 只追加新键、不改既有块；
+`ModulePathGenerate.txt` 只追加两行；`framework/SunEyeVision.Core/**`、`host` csproj、`slnx`、
+`Directory.Build.*`、语言资源、本线已交付工具与 `modules/**` 既有包仍为禁区。
+
+可选扩展：`#81 CalculatorModule` 的 `ButtonSelecter_CalculatorPro` 与本次控件族同源，A 线控件批次顺手可一并接；
+`#82`/`#83` 仍待证据。
+
+本条只派工，未改任何代码；本线**不再接逻辑工具卡**。

@@ -142,5 +142,15 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:.95em}
 4) <code>C2C/L2C/L2L</code>：执行时继续不消费夹具（有证据），不加拦截。</p>
 <p><b>验证</b>：ImageMath / ImageResize / ContourMatch 三个工具 Release 构建 0 错误，宿主构建 0 错误；基线重跑后 <code>InputROI</code> 未引用数归零、端口全覆盖 38→39。<br>
 口径说明：台账把“代码引用端口”计为覆盖，<code>ImageMath/ImageResize/ContourMatch</code> 的 <code>Position Correction Info</code> 属“显式拒绝”而非已实现，读台账时需结合“含未实现标记”一并看。</p>
+<h2>12 几何类工具的 InputImage 语义（2026-12-09 抽样取证）</h2>
+<p>台账显示 10 个工具（C2CMeasure / CircleFit / L2CMeasure / L2LMeasure / LineFit / MedianLineFind / P2CMeasure / P2LMeasure / P2PMeasure / RotateCalculate）声明了 <code>InputImage</code> 但代码未引用。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>是否需要输出图像</td><td>10 个模块的 <code>*Modu.xml</code> 输出分类均<b>无任何 Image 端口</b>（脚本逐模块核对）</td><td>输入图像不用于结果图回传</td></tr>
+<tr><td>是否被读取</td><td><code>IMVSC2CMeasureModu.dll</code>（sha256 <code>10f4b40b454801ce1f8e0dc31904078ca918ac0b2e51a01911d907aa4ca69977</code>）：<code>'InImage'</code> 字符串 <code>0x180023738</code> 的引用点 <code>0x180007fe0</code>，位于 <code>FUN_180007fc0</code>（<code>0x180007fc0-0x1800080b0</code>）</td><td>原厂<b>会读</b>：<code>VM_M_GetImage(param_1, "InImage", 0, &amp;buf)</code>，返回码 <code>-0x1ffffce5</code>→状态 3（未连接）、<code>-0x1ffffce4</code>→状态 2、<code>0</code>→状态 1 并回传图像结构</td></tr>
+<tr><td>被谁调用</td><td>同模块：<code>FUN_1800080c0</code>（<code>0x1800080c0</code>）调用 <code>FUN_180007fc0</code></td><td>属于执行侧的一次“读图像 + 状态分级”，但<b>读取后的具体用途（校验 / 尺寸 / 坐标系）尚未确认</b></td></tr>
+</table>
+<p><b>判定</b>：这 10 个工具不是“声明了没用”，而是“原厂读图、我方未读”。由于模块无图像输出、且这些工具的计算输入是上游点/线/圆，最可能的用途是<b>输入校验与图像尺寸参考</b>，而不是参与几何计算；但用途未逐行确认，按 rule-023 暂不实现，也不在台账里当作已覆盖。</p>
+<p><b>用途已确认（同模块 <code>FUN_1800080c0</code> 伪代码）</b>：该函数先调 <code>FUN_180007fc0</code> 读 <code>InImage</code>，再分别 <code>VM_M_GetInt</code> 取 <code>InImageWidth</code> / <code>InImageHeight</code> / <code>InImagePixelFormat</code>，按像素格式算出<b>期望的缓冲区字节数</b>（Mono8 为 width、RGB 为 width×3、<code>0x2180021</code> 的四通道为 width×4 等），最后断言 <code>缓冲区长度 == 期望字节数</code>（不等返回 <code>-0x1ffffcec</code>），并据此给出“输入完整”标志。<br>结论：<b>图像只用于输入完整性校验</b>（存在、尺寸、像元格式、缓冲区长度），不参与几何坐标计算——测量输入是上游点/线/圆，坐标已是像素，不需要图像做换算。因此本侧不读 <code>InImage</code> <b>不产生错误几何结果</b>，差异仅在“缺少输入图像完整性校验”。</p><p><b>处置</b>：本轮不改代码。若要完全对齐，只需在这 10 个工具入口补一次“图像存在/尺寸/格式/缓冲区长度”校验；但本侧端口声明与原厂同为 <code>IsForce</code>，是否已由平台强制校验尚未确认，已在任务卡 B3f 记录，避免重复拦截。</p>
 </body>
 </html>

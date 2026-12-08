@@ -219,6 +219,8 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 
 	private DelegateCommand _exportProjectCommand;
 
+	private DelegateCommand _clearCompileResultCommand;
+
 	private DelegateCommand _enablePasswordCommand;
 
 	private DelegateCommand _disablePasswordCommand;
@@ -265,6 +267,15 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	/// （ShellRun.xaml:122 btnExportSoluion）；PyShellRun.xaml 无此按钮。
 	/// </summary>
 	public virtual bool SupportsProjectExport => false;
+
+	/// <summary>
+	/// 左栏形态：C# 脚本是「输入参数 / 输出参数」页签（ShellRun.xaml:68-91），
+	/// Python 脚本是上下分栏——输入在上、输出在下、中间分隔条（PyShellRun.xaml:54-65）。
+	/// </summary>
+	public virtual bool UsesSplitVariablePane => false;
+
+	/// <summary>页签形态（与 <see cref="UsesSplitVariablePane"/> 互斥，供模板控制可见性）。</summary>
+	public bool SupportsVariableTabs => !UsesSplitVariablePane;
 
 	public string ShellContentA
 	{
@@ -398,6 +409,9 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	/// 只有 C# 脚本控件有这个入口（PyShellRun.xaml:85-90 只有导入/导出）。
 	/// </summary>
 	public ICommand ExportProjectCommand => _exportProjectCommand ?? (_exportProjectCommand = new DelegateCommand(ExportProject));
+
+	/// <summary>编译结果区右键「清空」（原厂 ClearRichText_OnClick）：只清界面文本，不改脚本。</summary>
+	public ICommand ClearCompileResultCommand => _clearCompileResultCommand ?? (_clearCompileResultCommand = new DelegateCommand(ClearCompileResult));
 
 	/// <summary>启用脚本加密（原厂 btnEnablePermissions_Click）。</summary>
 	public ICommand EnablePasswordCommand => _enablePasswordCommand ?? (_enablePasswordCommand = new DelegateCommand(EnablePassword));
@@ -928,6 +942,12 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		}
 		IsPasswordEnabledA = enabled;
 		PasswordA = parts[1];
+	}
+
+	/// <summary>清空编译结果文本（原厂编译结果区右键菜单「清空」，ShellRun.xaml:146）。</summary>
+	private void ClearCompileResult()
+	{
+		CompileResultA = string.Empty;
 	}
 
 	/// <summary>预编译入口（原厂 CompileShellCode）：启用加密但密码为空时拒绝（原厂 CheckPasswordEnable）。</summary>

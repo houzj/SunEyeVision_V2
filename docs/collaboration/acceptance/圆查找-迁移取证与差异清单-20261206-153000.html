@@ -605,5 +605,23 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p><b>与原件差异（已登记）</b>：① 导出目录为 <code>data\UserScript\UserScript_&lt;ID&gt;</code>——原厂放模块目录下的 <code>UserScript\</code>，本产品安装目录写权限口径未定，沿用引用库 <code>data\ScriptRefs</code> 的同口径；② 工程为 SDK 风格 <code>net10.0-windows</code>（原厂 net461），并加 <code>AppendTargetFrameworkToOutputPath=false</code> 使产物与原厂一样落在上一级目录；③ 原厂导出后写 <code>Exportsln</code>，由服务端补 <code>UserProperty.cs</code>/引用并监视外部编辑回同步；本侧导出时一次写全，<b>外部编辑回同步未实现</b>；④ 系统程序集引用（类型 0，<code>mscorlib/System/System.Core/System.Windows.Forms</code>）不写进 SDK 工程，由框架隐式提供。</p>
 <p><b>验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（31 个既有警告）；<code>ShellModule.Tests</code> 48/48（新增「<code>int[]</code> 输入属性按元素转换」「<code>TryExpandArray</code> 展开数组/保留 bytes 与标量」2 项）、<code>PyShellModule.Tests</code> 74/74、<code>ImageBinarization.Tests</code> 6/6 通过；另在临时目录按导出工程同形构造 csproj + UserScript.cs + UserProperty.cs（含 int[]/image/roibox/polygon 属性），<code>dotnet build</code> 0 错误，产物落在上一级目录。</p>
 <p><b>未验证</b>：参数页实机点「导出工程」（资源管理器弹出、参数页编译结果提示）、VS 打开导出工程；Python 参数页该按钮隐藏的实际渲染。</p>
-<p><b>新发现（转 T94）</b>：原厂保存键不是同一个——C# 控件保存写二进制 <code>SetShellContent</code>（<code>ShellModuleControl.decompiled.cs:520</code>，服务端 <code>ScriptComponent.SetParam("SetShellContent")</code> 清空编译结果并异步编译），Python 控件保存写 <code>ShellContent</code>（<code>PyShellModuleControl.decompiled.cs:318</code>）；预编译靠轮询模块的 <code>CompileResult</code>：C# 读二进制参数 12 次 × 500ms（<code>ButtonSelecter_Shell.cs:554-608</code>），Python 读字符串参数 3 次 × 100ms（<code>PyShellModuleControl.decompiled.cs:443-486</code>），成功判定解析首行 <code>Compile complete -- N Errors</code>。本侧两个模块都写 <code>ShellContent</code>，且参数页「预编译 / 执行」目前只保存并提示，未真正编译/执行。</p></body>
+<p><b>新发现（转 T94）</b>：原厂保存键不是同一个——C# 控件保存写二进制 <code>SetShellContent</code>（<code>ShellModuleControl.decompiled.cs:520</code>，服务端 <code>ScriptComponent.SetParam("SetShellContent")</code> 清空编译结果并异步编译），Python 控件保存写 <code>ShellContent</code>（<code>PyShellModuleControl.decompiled.cs:318</code>）；预编译靠轮询模块的 <code>CompileResult</code>：C# 读二进制参数 12 次 × 500ms（<code>ButtonSelecter_Shell.cs:554-608</code>），Python 读字符串参数 3 次 × 100ms（<code>PyShellModuleControl.decompiled.cs:443-486</code>），成功判定解析首行 <code>Compile complete -- N Errors</code>。本侧两个模块都写 <code>ShellContent</code>，且参数页「预编译 / 执行」目前只保存并提示，未真正编译/执行。</p><h2>42 两脚本参数页左右栏形态对齐（2026-12-09）</h2>
+<p>问题：两个脚本共用同一模板，左栏都是「输入参数 / 输出参数」页签；右栏编译结果固定 72px 且无分隔条、无右键清空。原厂两个脚本控件布局并不相同。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>C# 左栏</td><td><code>ShellRun.xaml:68-91</code>：<code>TabControl</code> 三个页签（输入参数 / 输出参数 / 显示参数），页签可见性绑 <code>IsInputParamTabVisible</code> / <code>IsOutputParamTabVisible</code> / <code>IsDisplayParamTabVisible</code></td><td>页签形态</td></tr>
+<tr><td>Python 左栏</td><td><code>PyShellRun.xaml:54-65</code>：<code>Grid</code> 行 <code>* / 1 / *</code>，<code>InputParam</code> 在上、<code>OutParam</code> 在下、中间 <code>GridSplitter</code>，<b>无页签</b></td><td>上下分栏</td></tr>
+<tr><td>右栏比例</td><td><code>ShellRun.xaml:96-100</code> 与 <code>PyShellRun.xaml:66-70</code>：<code>376* / 1 / 160*</code>（MinHeight 100），中间 <code>GridSplitter</code>；<code>Row0</code> 内再分「工具栏 39px + 编辑器 *」</td><td>编译结果区按比例可拖</td></tr>
+<tr><td>编译结果右键</td><td><code>ShellRun.xaml:141-149</code>：<code>ScrollViewer</code> 内只读 TextBox，右键菜单「清空」（<code>ClearRichText_OnClick</code>）</td><td>清空只清界面文本</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>左栏形态开关</td><td><code>ShellScriptVarItem.UsesSplitVariablePane</code>（基类 false）+ <code>SupportsVariableTabs</code>；<code>ButtonSelecter_PyShell.UsesSplitVariablePane = true</code></td><td>模板按属性切换两套左栏</td></tr>
+<tr><td>左栏分栏</td><td><code>controls/SunEyeVision.XmlUi/styles/ParamTemplates.Shell.xaml</code></td><td>Python 侧输入/输出上下分栏 + 分隔条（各 MinHeight 100）；C# 侧保持页签</td></tr>
+<tr><td>右栏比例</td><td>同文件</td><td><code>376* / 1 / 160*</code> + <code>GridSplitter</code>，工具栏与编辑器收进行 0 内的「Auto + *」</td></tr>
+<tr><td>编译结果右键</td><td><code>ShellScriptVarItem.ClearCompileResultCommand</code> + XAML <code>ContextMenu</code></td><td>只清 <code>CompileResultA</code>，不动脚本；<code>ContextMenu</code> 经 <code>PlacementTarget.DataContext</code> 绑定</td></tr>
+</table>
+<p><b>验证</b>：<code>SunEyeVision.XmlParser</code> 与 <code>SunEyeVision.XmlUi</code> 单独构建 0 错误；全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误；<code>ShellModule.Tests</code> 48/48、<code>PyShellModule.Tests</code> 74/74 通过。</p>
+<p><b>未验证</b>：实际渲染——Python 左栏上下比例与分隔条拖动、右栏 376*/160* 比例、编译结果右键菜单能否弹到并清空（<code>ContextMenu</code> 的 DataContext 绑定只在运行时生效）。</p>
+<p><b>仍未做（差异保留）</b>：① C# 左栏第三个页签「显示参数」未挂载（原厂该页在 Shell 上为空列表，且 <code>GroupDisplayParam</code> 属 DynamicObjectConfigControl，需跨层注入）；② 页签可见性参数（<code>IsInputParamTabVisible</code> 等）未接入；③ C# 右栏编辑区右侧的图像渲染控件（<code>release:VmRenderControl</code>，绑 <code>CurImage</code>/<code>IsShowImage</code>）未挂载。</p></body>
 </html>

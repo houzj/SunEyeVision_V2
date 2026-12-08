@@ -34,4 +34,7 @@ public class ButtonSelecter_PyShell : ShellScriptParamItemBase
 
 	/// <summary>原厂 PyShellRun.xaml 没有「编辑引用程序集」入口（只有 Refrences 依赖属性），故不显示该按钮。</summary>
 	public override bool SupportsReferenceEditing => false;
+
+	/// <summary>原厂 Python 脚本页左栏是上下分栏（PyShellRun.xaml:54-65），不是输入/输出页签。</summary>
+	public override bool UsesSplitVariablePane => true;
 }

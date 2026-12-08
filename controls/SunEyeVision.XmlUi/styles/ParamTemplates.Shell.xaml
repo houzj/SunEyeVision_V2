@@ -67,28 +67,49 @@
           <ColumnDefinition Width="*" MinWidth="320" />
         </Grid.ColumnDefinitions>
 
-        <TabControl Grid.Column="0">
-          <TabItem Header="输入参数">
-            <DockPanel>
+        <Grid Grid.Column="0">
+          <!-- C# 脚本：输入/输出页签（原厂 ShellRun.xaml:68-91）。 -->
+          <TabControl Visibility="{Binding SupportsVariableTabs, Converter={StaticResource ShellBoolToVisibility}}">
+            <TabItem Header="输入参数">
+              <DockPanel>
+                <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,6,0,0" Width="60" Content="添加" Command="{Binding AddInputCommand}" />
+                <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding InputVars}" ItemTemplate="{StaticResource ShellScriptVarItem}" />
+              </DockPanel>
+            </TabItem>
+            <TabItem Header="输出参数">
+              <DockPanel>
+                <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,6,0,0" Width="60" Content="添加" Command="{Binding AddOutputCommand}" />
+                <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding OutputVars}" ItemTemplate="{StaticResource ShellScriptVarItem}" />
+              </DockPanel>
+            </TabItem>
+          </TabControl>
+
+          <!-- Python 脚本：输入在上、输出在下、中间可拖分隔（原厂 PyShellRun.xaml:54-65）。 -->
+          <Grid Visibility="{Binding UsesSplitVariablePane, Converter={StaticResource ShellBoolToVisibility}}">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="*" MinHeight="100" />
+              <RowDefinition Height="1" />
+              <RowDefinition Height="*" MinHeight="100" />
+            </Grid.RowDefinitions>
+            <DockPanel Grid.Row="0">
               <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,6,0,0" Width="60" Content="添加" Command="{Binding AddInputCommand}" />
               <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding InputVars}" ItemTemplate="{StaticResource ShellScriptVarItem}" />
             </DockPanel>
-          </TabItem>
-          <TabItem Header="输出参数">
-            <DockPanel>
+            <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="#FFE0DFDE" />
+            <DockPanel Grid.Row="2">
               <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,6,0,0" Width="60" Content="添加" Command="{Binding AddOutputCommand}" />
               <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding OutputVars}" ItemTemplate="{StaticResource ShellScriptVarItem}" />
             </DockPanel>
-          </TabItem>
-        </TabControl>
+          </Grid>
+        </Grid>
 
         <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="#FFE0DFDE" ResizeBehavior="PreviousAndNext" />
 
         <Grid Grid.Column="2">
           <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" MinHeight="120" />
-            <RowDefinition Height="Auto" />
+            <RowDefinition Height="376*" MinHeight="120" />
+            <RowDefinition Height="1" />
+            <RowDefinition Height="160*" MinHeight="80" />
           </Grid.RowDefinitions>
           <!-- 加密未解锁时整栏让位给「编辑脚本」覆盖入口（原厂 ShellRun.xaml:151-163）。 -->
           <Grid.Style>
@@ -102,36 +123,53 @@
             </Style>
           </Grid.Style>
 
-          <Grid Grid.Row="0" Margin="0,0,0,4">
-            <StackPanel Orientation="Horizontal">
-              <Button Width="70" Content="导入" Command="{Binding ImportScriptCommand}" />
-              <Button Width="70" Margin="8,0,0,0" Content="导出" Command="{Binding ExportScriptCommand}" />
-              <Button Width="100" Margin="8,0,0,0" Content="编辑引用程序集" Command="{Binding EditRefrencesCommand}"
-                      Visibility="{Binding SupportsReferenceEditing, Converter={StaticResource ShellBoolToVisibility}}" />
-              <Button Width="84" Margin="8,0,0,0" Content="导出工程" Command="{Binding ExportProjectCommand}"
-                      Visibility="{Binding SupportsProjectExport, Converter={StaticResource ShellBoolToVisibility}}" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-              <Button Width="70" Content="加密" Command="{Binding EnablePasswordCommand}" />
-              <Button Width="70" Margin="8,0,0,0" Content="解密" Command="{Binding DisablePasswordCommand}" />
-              <Button Width="78" Margin="8,0,0,0" Content="解锁编辑" Command="{Binding UnlockScriptCommand}" />
-            </StackPanel>
+          <Grid Grid.Row="0">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" MinHeight="80" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,4">
+              <StackPanel Orientation="Horizontal">
+                <Button Width="70" Content="导入" Command="{Binding ImportScriptCommand}" />
+                <Button Width="70" Margin="8,0,0,0" Content="导出" Command="{Binding ExportScriptCommand}" />
+                <Button Width="100" Margin="8,0,0,0" Content="编辑引用程序集" Command="{Binding EditRefrencesCommand}"
+                        Visibility="{Binding SupportsReferenceEditing, Converter={StaticResource ShellBoolToVisibility}}" />
+                <Button Width="84" Margin="8,0,0,0" Content="导出工程" Command="{Binding ExportProjectCommand}"
+                        Visibility="{Binding SupportsProjectExport, Converter={StaticResource ShellBoolToVisibility}}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Width="70" Content="加密" Command="{Binding EnablePasswordCommand}" />
+                <Button Width="70" Margin="8,0,0,0" Content="解密" Command="{Binding DisablePasswordCommand}" />
+                <Button Width="78" Margin="8,0,0,0" Content="解锁编辑" Command="{Binding UnlockScriptCommand}" />
+              </StackPanel>
+            </Grid>
+
+            <Border Grid.Row="1" BorderBrush="#A5D1D5DA" BorderThickness="1" Background="#FFFFFFFF">
+              <cc:ScriptTextEditor Language="{Binding ScriptEditorLanguage}"
+                                   MinHeight="80" VerticalAlignment="Stretch"
+                                   ScriptReadOnly="{Binding IsScriptReadOnly}"
+                                   Text="{Binding ShellContentA, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            </Border>
           </Grid>
 
-          <Border Grid.Row="1" BorderBrush="#A5D1D5DA" BorderThickness="1" Background="#FFFFFFFF">
-            <cc:ScriptTextEditor Language="{Binding ScriptEditorLanguage}"
-                                 MinHeight="120" VerticalAlignment="Stretch"
-                                 ScriptReadOnly="{Binding IsScriptReadOnly}"
-                                 Text="{Binding ShellContentA, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-          </Border>
+          <!-- 右栏上下可拖分隔（原厂 ShellRun.xaml:96-100 / PyShellRun.xaml:66-70：376* / 1 / 160*）。 -->
+          <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="#FFE0DFDE" />
 
-          <!-- 编译结果区（原厂 ShellRun.xaml:141-149 的 CompileResult 文本框）：预编译结果与执行期
-               编译错误、未解析引用都回写到该参数，参数页重开即可看到。 -->
-          <Border Grid.Row="2" Height="72" Margin="0,4,0,0" BorderBrush="#A5D1D5DA" BorderThickness="1" Background="#FFFFFFFF">
+          <!-- 编译结果区（原厂 ShellRun.xaml:141-149）：预编译结果与执行期编译错误、未解析引用
+               都回写到该参数；右键「清空」只清界面文本（原厂 ClearRichText_OnClick）。 -->
+          <Border Grid.Row="2" BorderBrush="#A5D1D5DA" BorderThickness="1" Background="#FFFFFFFF">
             <TextBox IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0"
                      Padding="8,6,8,6" Foreground="#666666"
                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                     Text="{Binding EngineStateA, Mode=OneWay}" />
+                     Text="{Binding EngineStateA, Mode=OneWay}">
+              <TextBox.ContextMenu>
+                <ContextMenu>
+                  <MenuItem Header="清空"
+                            Command="{Binding PlacementTarget.DataContext.ClearCompileResultCommand, RelativeSource={RelativeSource AncestorType={x:Type ContextMenu}}}" />
+                </ContextMenu>
+              </TextBox.ContextMenu>
+            </TextBox>
           </Border>
         </Grid>
 

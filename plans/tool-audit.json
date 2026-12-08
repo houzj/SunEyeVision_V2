@@ -11,7 +11,7 @@
       "aligned": 18,
       "placeholder": 1
     },
-    "withTests": 19
+    "withTests": 20
   },
   "tools": [
     {
@@ -263,13 +263,12 @@
       "grade": "partial",
       "portCount": 27,
       "publishCalls": 23,
-      "missingPortCount": 10,
+      "missingPortCount": 9,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
         "端口未引用:Input:Position Correction Info",
         "端口未引用:Input:InputMask",
-        "端口未引用:Input:InputBlindPolygonString",
         "端口未引用:Output:SkewX",
         "端口未引用:Output:ContourPoints",
         "端口未引用:Output:ContourIndex",
@@ -541,14 +540,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 17,
-      "publishCalls": 23,
-      "missingPortCount": 4,
+      "publishCalls": 35,
+      "missingPortCount": 1,
       "undeclaredRefCount": 0,
-      "hasTests": false,
+      "hasTests": true,
       "gaps": [
-        "端口未引用:Input:InputBlindPolygonString",
-        "端口未引用:Output:ROIAnnulus",
-        "端口未引用:Output:ROIAnnuluss",
         "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
@@ -571,13 +567,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 16,
-      "publishCalls": 17,
-      "missingPortCount": 3,
+      "publishCalls": 23,
+      "missingPortCount": 1,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Input:InputBlindPolygonString",
-        "端口未引用:Output:ROIAnnulus",
         "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
@@ -588,13 +582,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 15,
-      "publishCalls": 16,
-      "missingPortCount": 3,
+      "publishCalls": 22,
+      "missingPortCount": 1,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Input:InputBlindPolygonString",
-        "端口未引用:Output:ROIAnnulus",
         "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
@@ -605,13 +597,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 15,
-      "publishCalls": 16,
-      "missingPortCount": 3,
+      "publishCalls": 22,
+      "missingPortCount": 1,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Input:InputBlindPolygonString",
-        "端口未引用:Output:ROIAnnulus",
         "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
@@ -636,15 +626,13 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 10,
-      "publishCalls": 9,
-      "missingPortCount": 4,
+      "publishCalls": 15,
+      "missingPortCount": 2,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
         "端口未引用:Input:InputROI",
-        "端口未引用:Input:InputROIAnnulus",
         "端口未引用:Input:Position Correction Info",
-        "端口未引用:Output:ROIAnnulus",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
     },
@@ -654,13 +642,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 15,
-      "publishCalls": 16,
-      "missingPortCount": 3,
+      "publishCalls": 22,
+      "missingPortCount": 1,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Input:InputBlindPolygonString",
-        "端口未引用:Output:ROIAnnulus",
         "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
@@ -672,11 +658,10 @@
       "grade": "partial",
       "portCount": 15,
       "publishCalls": 22,
-      "missingPortCount": 2,
+      "missingPortCount": 1,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Input:InputBlindPolygonString",
         "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]
@@ -704,13 +689,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 16,
-      "publishCalls": 16,
-      "missingPortCount": 4,
+      "publishCalls": 22,
+      "missingPortCount": 2,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Input:InputBlindPolygonString",
-        "端口未引用:Output:ROIAnnulus",
         "端口未引用:Output:Output Position Correction Info",
         "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
@@ -1091,13 +1074,11 @@
       "packageStatus": "identical",
       "grade": "partial",
       "portCount": 15,
-      "publishCalls": 16,
-      "missingPortCount": 3,
+      "publishCalls": 22,
+      "missingPortCount": 1,
       "undeclaredRefCount": 0,
       "hasTests": false,
       "gaps": [
-        "端口未引用:Input:InputBlindPolygonString",
-        "端口未引用:Output:ROIAnnulus",
         "端口未引用:Output:Output Position Correction Info",
         "含未实现标记(NotSupported/NotImplemented)"
       ]

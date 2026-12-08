@@ -55,8 +55,8 @@ public class PyShellModuleModule : SevModule
 		}
 
 		StringBuilder debug = new StringBuilder();
-		PyIoHandle inHandle = CreateInputHandle(debug);
-		PyIoHandle outHandle = CreateOutputHandle(debug);
+		PyIoHandle inHandle = CreateInputHandle(debug, inputs);
+		PyIoHandle outHandle = CreateOutputHandle(debug, outputs);
 		PyIoHandle moduleHandle = CreateModuleHandle(debug);
 
 		int exitCode;
@@ -88,12 +88,12 @@ public class PyShellModuleModule : SevModule
 	}
 
 	/// <summary>输入句柄：只读（原厂约定输入变量对脚本只读）。</summary>
-	private PyIoHandle CreateInputHandle(StringBuilder debug)
+	private PyIoHandle CreateInputHandle(StringBuilder debug, List<ShellScriptIoRow> inputs)
 	{
 		return new PyIoHandle(
 			ReadPort,
 			(name, value) => throw new InvalidOperationException($"脚本试图写入输入变量：{name}（输入变量对脚本只读）"),
-			ReadFields,
+			name => ReadFields(inputs, name),
 			(name, value) => throw new InvalidOperationException($"脚本试图写入输入变量：{name}（输入变量对脚本只读）"),
 			ReadGlobal,
 			(moduleId, name, value) => throw new InvalidOperationException($"脚本试图通过输入句柄写入全局变量：{name}"),
@@ -103,13 +103,13 @@ public class PyShellModuleModule : SevModule
 	}
 
 	/// <summary>输出句柄：只写（原厂约定输出变量对脚本只写）。</summary>
-	private PyIoHandle CreateOutputHandle(StringBuilder debug)
+	private PyIoHandle CreateOutputHandle(StringBuilder debug, List<ShellScriptIoRow> outputs)
 	{
 		return new PyIoHandle(
 			name => throw new InvalidOperationException($"脚本试图读取输出变量：{name}（输出变量对脚本只写）"),
 			WritePort,
 			name => throw new InvalidOperationException($"脚本试图读取输出变量：{name}（输出变量对脚本只写）"),
-			WriteFields,
+			(name, value) => WriteFields(outputs, name, value),
 			(moduleId, name) => throw new InvalidOperationException($"脚本试图读取全局变量：{name}"),
 			WriteGlobal,
 			(moduleId, name) => throw new InvalidOperationException($"脚本试图读取全局变量：{name}"),
@@ -150,18 +150,51 @@ public class PyShellModuleModule : SevModule
 		PublishOutputValue(Outputs[name], new[] { value });
 	}
 
-	private IReadOnlyDictionary<string, object> ReadFields(string name)
+	private IReadOnlyDictionary<string, object> ReadFields(List<ShellScriptIoRow> rows, string name)
 	{
-		throw new NotSupportedException(
-			$"脚本组合类型变量尚未接通：{name}。当前支持 int / float / string / byte 及其数组；"
-			+ "IMAGE 与 ROI 族的字段桥在下一阶段接通。");
+		ShellScriptIoRow row = FindRow(rows, name);
+		if (Inputs[name] == null)
+		{
+			throw new InvalidOperationException($"脚本读取了未声明的输入变量：{name}");
+		}
+		if (string.Equals(row.ValueType, "IMAGE", StringComparison.Ordinal))
+		{
+			return ScriptCompositeTypes.ReadImage(Inputs[name], ExecuteCount);
+		}
+		if (ScriptCompositeTypes.IsSupported(row.ValueType))
+		{
+			return ScriptCompositeTypes.Read(Inputs[name], row.ValueType, ExecuteCount);
+		}
+		throw new NotSupportedException($"脚本组合类型变量尚未接通：{name}（类型 {row.ValueType}）");
 	}
 
-	private void WriteFields(string name, IReadOnlyDictionary<string, object> fields)
+	private void WriteFields(List<ShellScriptIoRow> rows, string name, IReadOnlyDictionary<string, object> fields)
 	{
-		throw new NotSupportedException(
-			$"脚本组合类型变量尚未接通：{name}。当前支持 int / float / string / byte 及其数组；"
-			+ "IMAGE 与 ROI 族的字段桥在下一阶段接通。");
+		ShellScriptIoRow row = FindRow(rows, name);
+		if (Outputs[name] == null)
+		{
+			throw new InvalidOperationException($"脚本写入了未声明的输出变量：{name}");
+		}
+		if (string.Equals(row.ValueType, "IMAGE", StringComparison.Ordinal))
+		{
+			throw new NotSupportedException($"脚本暂不支持输出图像变量：{name}（原厂 SetImageDataValue 的造图口径未取证）");
+		}
+		if (ScriptCompositeTypes.IsSupported(row.ValueType))
+		{
+			ScriptCompositeTypes.Write(Outputs[name], row.ValueType, fields, PublishOutputValue);
+			return;
+		}
+		throw new NotSupportedException($"脚本组合类型变量尚未接通：{name}（类型 {row.ValueType}）");
+	}
+
+	private static ShellScriptIoRow FindRow(List<ShellScriptIoRow> rows, string name)
+	{
+		ShellScriptIoRow row = rows.Find(r => string.Equals(r.Name, name, StringComparison.Ordinal));
+		if (row == null)
+		{
+			throw new InvalidOperationException($"脚本访问了未声明的变量：{name}");
+		}
+		return row;
 	}
 
 	private object ReadGlobal(int moduleId, string name)

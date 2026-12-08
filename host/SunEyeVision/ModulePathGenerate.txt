@@ -196,3 +196,5 @@ LineFind # Module(sp)\x64\Location\LineFind # NORMAL
 CircleFind # Module(sp)\x64\Location\CircleFind # NORMAL
 MedianLineFind # Module(sp)\x64\Location\MedianLineFind # NORMAL
 PixelCountVA # Module(sp)\x64\Measurement\PixelCountVA # NORMAL
+ImageFixture # Module(sp)\x64\ImageProcessing\ImageFixture # NORMAL
+ImageCombineProcess # Module(sp)\x64\ImageProcessing\ImageCombineProcess # NORMAL

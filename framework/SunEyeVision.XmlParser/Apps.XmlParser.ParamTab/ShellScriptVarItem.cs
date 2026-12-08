@@ -1,15 +1,20 @@
-using SunEyeVision.Controls.BaseInterface;
+﻿using SunEyeVision.Controls.BaseInterface;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text;
+using System.Windows;
 using System.Windows.Input;
+using Microsoft.Win32;
 using Mvvm.Commands;
+using SunEyeVision.Controls;
 using SunEyeVision.Core;
 using SunEyeVision.Data;
+using SunEyeVision.Localization;
 using SunEyeVision.Xml;
 
 namespace SunEyeVision.XmlParser.ParamTab;
@@ -180,6 +185,12 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	/// <summary>引用程序集清单参数（原厂 ShellModuleControl.decompiled.cs:273 写入同名键）。</summary>
 	public const string ScriptRefrenceKey = "ScriptRefrence";
 
+	/// <summary>
+	/// 脚本加密数据键（原厂拼写就是 passward，见 ShellModuleControl.decompiled.cs:3859/3242）。
+	/// 内容：UTF8 补零字节，格式 <c>true:密码</c> 或 <c>false:</c>。
+	/// </summary>
+	public const string PasswordKey = "passward";
+
 	private const int MaxVarCount = 64;
 
 	private string _shellContent = string.Empty;
@@ -199,6 +210,24 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	private DelegateCommand _executeScriptCommand;
 
 	private DelegateCommand _addRefrenceCommand;
+
+	private DelegateCommand _importScriptCommand;
+
+	private DelegateCommand _exportScriptCommand;
+
+	private DelegateCommand _enablePasswordCommand;
+
+	private DelegateCommand _disablePasswordCommand;
+
+	private DelegateCommand _unlockScriptCommand;
+
+	private bool _isPasswordEnabled;
+
+	private bool _isShowPassword;
+
+	private bool _isScriptUnlocked;
+
+	private string _password = string.Empty;
 
 	private ObservableCollection<ScriptReferenceRow> _refrenceItems;
 
@@ -340,6 +369,92 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	/// <summary>引用列表「添加」。</summary>
 	public ICommand AddRefrenceCommand => _addRefrenceCommand ?? (_addRefrenceCommand = new DelegateCommand(AddRefrenceExecute));
 
+	/// <summary>导入脚本文件（原厂 btnInportCode_Click，Shell=*.cs / PyShell=*.py，限 20MB）。</summary>
+	public ICommand ImportScriptCommand => _importScriptCommand ?? (_importScriptCommand = new DelegateCommand(ImportScript));
+
+	/// <summary>导出脚本文件（原厂 btnExportCode_Click）。</summary>
+	public ICommand ExportScriptCommand => _exportScriptCommand ?? (_exportScriptCommand = new DelegateCommand(ExportScript));
+
+	/// <summary>启用脚本加密（原厂 btnEnablePermissions_Click）。</summary>
+	public ICommand EnablePasswordCommand => _enablePasswordCommand ?? (_enablePasswordCommand = new DelegateCommand(EnablePassword));
+
+	/// <summary>解除脚本加密（原厂 btnCancelPermissions_Click）。</summary>
+	public ICommand DisablePasswordCommand => _disablePasswordCommand ?? (_disablePasswordCommand = new DelegateCommand(DisablePassword));
+
+	/// <summary>解锁编辑（原厂 btnEditCode_Click）。</summary>
+	public ICommand UnlockScriptCommand => _unlockScriptCommand ?? (_unlockScriptCommand = new DelegateCommand(UnlockScript));
+
+	/// <summary>是否启用脚本加密（原厂 IsPasswordEnabled）。</summary>
+	public bool IsPasswordEnabledA
+	{
+		get => _isPasswordEnabled;
+		set
+		{
+			if (_isPasswordEnabled == value)
+			{
+				return;
+			}
+			_isPasswordEnabled = value;
+			OnPropertyChanged("IsPasswordEnabledA");
+			OnPropertyChanged("PasswordStateA");
+			OnPropertyChanged("IsScriptReadOnly");
+		}
+	}
+
+	/// <summary>密码框是否明文显示（原厂 IsShowPassword，仅界面开关，不落库）。</summary>
+	public bool IsShowPasswordA
+	{
+		get => _isShowPassword;
+		set
+		{
+			if (_isShowPassword == value)
+			{
+				return;
+			}
+			_isShowPassword = value;
+			OnPropertyChanged("IsShowPasswordA");
+		}
+	}
+
+	/// <summary>脚本密码（原厂 Password，只在加密启用期间有效）。</summary>
+	public string PasswordA
+	{
+		get => _password;
+		set
+		{
+			if (_password == value)
+			{
+				return;
+			}
+			_password = value ?? string.Empty;
+			OnPropertyChanged("PasswordA");
+			OnPropertyChanged("PasswordStateA");
+			OnPropertyChanged("IsScriptReadOnly");
+		}
+	}
+
+	/// <summary>加密状态文案（界面底部提示）。</summary>
+	public string PasswordStateA
+	{
+		get
+		{
+			if (!IsPasswordEnabledA)
+			{
+				return "脚本未加密";
+			}
+			return _isScriptUnlocked ? "脚本已加密（本次已解锁）" : "脚本已加密（只读）";
+		}
+	}
+
+	/// <summary>正文是否只读：加密且本次会话未解锁时锁定（原厂 IsEditCode 切换 edit/display 容器）。</summary>
+	public bool IsScriptReadOnly => IsPasswordEnabledA && !_isScriptUnlocked;
+
+	/// <summary>密码校验（原厂 CheckPasswordEnable）：启用加密但密码为空视为未通过。</summary>
+	public bool CheckPasswordEnable()
+	{
+		return !IsPasswordEnabledA || !string.IsNullOrWhiteSpace(PasswordA);
+	}
+
 	public override void InniterBusiness()
 	{
 		base.InniterBusiness();
@@ -445,9 +560,169 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		SetParamUnit();
 	}
 
-	/// <summary>预编译入口（原厂 CompileShellCode）：保存参数并提示编译时机。</summary>
+	/// <summary>脚本文件扩展名：Shell 为 .cs，PyShell 为 .py（原厂两侧对话框过滤器）。</summary>
+	private string ScriptFileExtension => ScriptEditorLanguage == "C#" ? ".cs" : ".py";
+
+	/// <summary>脚本文件对话框显示名。</summary>
+	private string ScriptFileFilter => ScriptEditorLanguage == "C#"
+		? "Visual C# source files(*.cs)|*.cs"
+		: "python source files(*.py)|*.py";
+
+	/// <summary>导入脚本（原厂 btnInportCode_Click）：UTF8 读取、限 20MB、C# 侧补 public partial。</summary>
+	private void ImportScript()
+	{
+		Microsoft.Win32.OpenFileDialog dialog = new Microsoft.Win32.OpenFileDialog { Filter = ScriptFileFilter, RestoreDirectory = true };
+		if (dialog.ShowDialog() != true)
+		{
+			return;
+		}
+		if (!string.Equals(Path.GetExtension(dialog.FileName), ScriptFileExtension, StringComparison.OrdinalIgnoreCase))
+		{
+			SevMessageBox.Show("脚本文件格式错误！", MessageIcons.Error);
+			return;
+		}
+		FileInfo info = new FileInfo(dialog.FileName);
+		if (info.Length > 20971520L)
+		{
+			SevMessageBox.Show("脚本文件过大！", MessageIcons.Error);
+			return;
+		}
+
+		string script = File.ReadAllText(dialog.FileName, Encoding.UTF8);
+		if (ScriptEditorLanguage == "C#")
+		{
+			// 原厂 CheckShell：外部文件缺 public partial 时补在 class UserScript 之前。
+			if (!string.IsNullOrEmpty(script) && !script.Contains("public partial "))
+			{
+				int index = script.IndexOf("class UserScript", StringComparison.Ordinal);
+				if (index > 0)
+				{
+					script = script.Insert(index, "public partial ");
+				}
+			}
+		}
+
+		ShellContentA = script;
+		SetParamUnit();
+		CompileResultA = "脚本代码导入成功。";
+	}
+
+	/// <summary>导出脚本（原厂 btnExportCode_Click）。</summary>
+	private void ExportScript()
+	{
+		if (string.IsNullOrWhiteSpace(ShellContentA))
+		{
+			SevMessageBox.Show("脚本正文为空，无法导出！", MessageIcons.Error);
+			return;
+		}
+		Microsoft.Win32.SaveFileDialog dialog = new Microsoft.Win32.SaveFileDialog { Filter = ScriptFileFilter, RestoreDirectory = true };
+		if (dialog.ShowDialog() != true)
+		{
+			return;
+		}
+		File.WriteAllText(dialog.FileName, ShellContentA, new UTF8Encoding(false));
+		CompileResultA = "脚本代码导出成功。";
+	}
+
+	/// <summary>启用加密（原厂 btnEnablePermissions_Click）：设置密码 → 锁定正文 → 写 UserData。</summary>
+	private void EnablePassword()
+	{
+		string password;
+		if (!SevScriptPasswordWindow.TrySetPassword(GetOwnerWindow(), out password))
+		{
+			return;
+		}
+		PasswordA = password;
+		IsPasswordEnabledA = true;
+		_isScriptUnlocked = false;
+		OnPropertyChanged("IsScriptReadOnly");
+		SevModule module = GetSevModule();
+		if (module != null)
+		{
+			SavePassword(module);
+		}
+	}
+
+	/// <summary>解除加密（原厂 btnCancelPermissions_Click）：校验原密码后清空并写 UserData。</summary>
+	private void DisablePassword()
+	{
+		if (!IsPasswordEnabledA)
+		{
+			return;
+		}
+		if (!SevScriptPasswordWindow.Check(GetOwnerWindow(), PasswordA))
+		{
+			return;
+		}
+		IsPasswordEnabledA = false;
+		PasswordA = string.Empty;
+		_isScriptUnlocked = false;
+		OnPropertyChanged("IsScriptReadOnly");
+		SevModule module = GetSevModule();
+		if (module != null)
+		{
+			SavePassword(module);
+		}
+	}
+
+	/// <summary>本次会话解锁编辑（原厂 btnEditCode_Click → IsEditCode=true）。</summary>
+	private void UnlockScript()
+	{
+		if (!IsScriptReadOnly)
+		{
+			return;
+		}
+		if (!SevScriptPasswordWindow.Check(GetOwnerWindow(), PasswordA))
+		{
+			return;
+		}
+		_isScriptUnlocked = true;
+		OnPropertyChanged("IsScriptReadOnly");
+		OnPropertyChanged("PasswordStateA");
+	}
+
+	private Window GetOwnerWindow()
+	{
+		return Application.Current?.MainWindow;
+	}
+
+	/// <summary>写加密数据（原厂 UserData["passward"]，UTF8 补零，true:密码 / false:）。</summary>
+	private void SavePassword(SevModule module)
+	{
+		string text = IsPasswordEnabledA ? "true:" + PasswordA : "false:";
+		byte[] bytes = Encoding.UTF8.GetBytes(text);
+		byte[] buffer = new byte[bytes.Length + 1];
+		Buffer.BlockCopy(bytes, 0, buffer, 0, bytes.Length);
+		module.UserData[PasswordKey] = buffer;
+	}
+
+	/// <summary>读加密数据（原厂 InitPassward）：格式非法直接报错，不静默降级。</summary>
+	private void LoadPassword(SevModule module)
+	{
+		byte[] raw = module.UserData[PasswordKey];
+		if (raw == null || raw.Length == 0)
+		{
+			IsPasswordEnabledA = false;
+			PasswordA = string.Empty;
+			return;
+		}
+		string[] parts = DecodeText(raw).Split(':');
+		if (parts.Length < 2 || !bool.TryParse(parts[0], out bool enabled))
+		{
+			throw new InvalidOperationException($"脚本加密数据格式非法：{PasswordKey}");
+		}
+		IsPasswordEnabledA = enabled;
+		PasswordA = parts[1];
+	}
+
+	/// <summary>预编译入口（原厂 CompileShellCode）：启用加密但密码为空时拒绝（原厂 CheckPasswordEnable）。</summary>
 	public void CompileShellCode()
 	{
+		if (!CheckPasswordEnable())
+		{
+			SevMessageBox.Show("请输入密码！", MessageIcons.Error);
+			return;
+		}
 		SetParamUnit();
 		CompileResultA = ScriptLanguageName + "脚本已保存。编译在模块执行时进行，"
 			+ "编译错误与 PrintMsg 输出会回写到本面板（参数页不单独编译）。";
@@ -456,6 +731,11 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	/// <summary>执行一次入口（原厂 SelfExcuteModule）：参数页不单独执行，交由流程执行链。</summary>
 	public void SelfExcuteModule()
 	{
+		if (!CheckPasswordEnable())
+		{
+			SevMessageBox.Show("请输入密码！", MessageIcons.Error);
+			return;
+		}
 		SetParamUnit();
 		CompileResultA = ScriptLanguageName + "脚本已保存。请在流程中执行本模块以运行脚本"
 			+ "（参数页没有端口数据，不单独执行）。";
@@ -494,6 +774,7 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		ShellContentA = script.Length > 0 ? script : (Textinshell ?? string.Empty);
 		CompileResultA = DecodeText(ReadBinaryParam(module, CompileResultKey));
 		LoadRefrenceParam(module);
+		LoadPassword(module);
 		MyItemState = ItemState.Normal;
 		UpdateDisplayIndex();
 	}

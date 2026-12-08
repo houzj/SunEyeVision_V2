@@ -76,6 +76,7 @@
       <TabControl Grid.Row="1" Margin="0,8,0,0">
         <TabItem Header="脚本正文">
           <cc:ScriptTextEditor Language="{Binding ScriptEditorLanguage}" Height="320"
+                               ScriptReadOnly="{Binding IsScriptReadOnly}"
                                Text="{Binding ShellContentA, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
         </TabItem>
         <TabItem Header="输入变量">
@@ -101,6 +102,12 @@
       <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0">
         <Button Width="70" Content="预编译" Command="{Binding CompileScriptCommand}" />
         <Button Width="70" Margin="8,0,0,0" Content="执行" Command="{Binding ExecuteScriptCommand}" />
+        <Button Width="70" Margin="8,0,0,0" Content="导入" Command="{Binding ImportScriptCommand}" />
+        <Button Width="70" Margin="8,0,0,0" Content="导出" Command="{Binding ExportScriptCommand}" />
+        <Button Width="70" Margin="8,0,0,0" Content="加密" Command="{Binding EnablePasswordCommand}" />
+        <Button Width="70" Margin="8,0,0,0" Content="解密" Command="{Binding DisablePasswordCommand}" />
+        <Button Width="78" Margin="8,0,0,0" Content="解锁编辑" Command="{Binding UnlockScriptCommand}" />
+        <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" Foreground="#808080" Text="{Binding PasswordStateA}" />
       </StackPanel>
     </Grid>
   </DataTemplate>

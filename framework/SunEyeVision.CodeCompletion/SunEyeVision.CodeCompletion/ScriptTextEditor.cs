@@ -18,6 +18,11 @@ public class ScriptTextEditor : TextEditor
 		nameof(Language), typeof(string), typeof(ScriptTextEditor),
 		new PropertyMetadata("C#", OnLanguageChanged));
 
+	/// <summary>只读开关（密码保护时锁正文）。AvalonEdit 的 IsReadOnly 不是依赖属性，这里转接一层供绑定。</summary>
+	public static readonly DependencyProperty ScriptReadOnlyProperty = DependencyProperty.Register(
+		nameof(ScriptReadOnly), typeof(bool), typeof(ScriptTextEditor),
+		new PropertyMetadata(false, OnScriptReadOnlyChanged));
+
 	public ScriptTextEditor()
 	{
 		ShowLineNumbers = true;
@@ -35,6 +40,21 @@ public class ScriptTextEditor : TextEditor
 	{
 		get => (string)GetValue(LanguageProperty);
 		set => SetValue(LanguageProperty, value);
+	}
+
+	/// <summary>正文是否只读（脚本加密后未解锁时为 true）。</summary>
+	public bool ScriptReadOnly
+	{
+		get => (bool)GetValue(ScriptReadOnlyProperty);
+		set => SetValue(ScriptReadOnlyProperty, value);
+	}
+
+	private static void OnScriptReadOnlyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+	{
+		if (d is ScriptTextEditor editor)
+		{
+			editor.IsReadOnly = (bool)e.NewValue;
+		}
 	}
 
 	private static void OnLanguageChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

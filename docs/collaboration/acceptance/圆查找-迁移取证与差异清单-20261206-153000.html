@@ -77,5 +77,15 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:.95em}
 <tr><td>我方实现</td><td><code>tools/SunEyeVision.Tool.CircleFind/CircleFindModule.cs:402-406</code>（圆心 + 外径×2）；<code>tools/SunEyeVision.Tool.ContourMatch/ContourMatchModule.cs:187</code>（检测区域矩形）</td><td>与原厂同构：圆查找=检出圆包围盒，轮廓匹配=检测区域</td></tr>
 </table>
 <p><b>判定</b>：差异在工具执行层的结果语义，原厂同样如此；框架层与声明层不需要改动，圆查找当前行为不属对齐缺陷。</p>
+<h2>7 位置修正（夹具）语义取证（2026-12-09 原生反编译）</h2>
+<p>问题：32 个工具声明了 Output Position Correction Info，但代码从未发布；需要确认这个端口应该发什么、由谁计算。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>夹具输入的 10 个字段</td><td>IMVSImageFixtureModuCs.dll 的 ImageFixtureParam 构造：<code>InputItem(INPUT_TYPE_FIXTURE, new string[10]{ FixtureInitPointX, FixtureInitPointY, FixtureInitAngle, FixtureInitScaleX, FixtureInitScaleY, FixtureRunPointX, FixtureRunPointY, FixtureRunAngle, FixtureRunScaleX, FixtureRunScaleY })</code></td><td>夹具信息 = Init（示教位姿）+ Run（当前位姿）各 5 项，共 10 个 float</td></tr>
+<tr><td>读取与归一化</td><td>IMVSImageFixtureModu.dll（sha256 <code>87efc5c287ba486306cc7705dba8602d7cc27d85aa737e546abc1895b132e197</code>）<code>FUN_180008100 @0x180008100</code></td><td>逐项 <code>VM_M_GetFloat</code>；角度归一到 (-180,180]（大于 180 反复减 360，小于 -180 反复加 360）；缩放为 0 时按 1 处理；返回值是按位与的<b>有效性掩码</b>（全部存在才为 1）</td></tr>
+<tr><td>输出端口的填法</td><td>IMVSCircleFindModu.dll（sha256 <code>2ede9b6d137698c35f5eb16423399c3dbca46f3d6dd21e7769b3e3940df99d57</code>）<code>FUN_18000bba0 @0x18000bba0</code>（日志名 <code>CVmAlgModuleBase::ProcessOutput</code>），地址 <code>0x18000c75a</code> 处引用 <code>OutputFixtureInitPointX</code></td><td>仅当 <code>*(int*)(moduleState+0xc) == 1</code>（夹具有效）时，把模块状态里的 10 个值原样写入 OutputFixtureInitPointX/Y/Angle/ScaleX/ScaleY 与 OutputFixtureRunPointX/Y/Angle/ScaleX/ScaleY；<b>不做任何坐标换算</b>，是纯透传</td></tr>
+<tr><td>模块内是否有变换</td><td>IMVSCircleFindModu.dll 全字符串清单中与夹具相关的只有 10 个输入名、10 个输出名和 <code>FixtureInfo</code>，无矩阵/三角函数辅助名</td><td>坐标从 Init 位姿到 Run 位姿的变换不在模块算法里，落在基类/框架侧</td></tr>
+</table>
+<p><b>判定</b>：Output Position Correction Info 的语义 = <b>输入夹具 10 个值在校验有效后的透传</b>；未连接或无效时不发布。坐标变换属框架能力，公式尚未取得（需继续在 <code>CVmAlgModuleBase</code> 的输入侧函数取证），此外，ImageFixture 模块自身只读输入图像并校验宽度/高度/像元格式（<code>FUN_1800087b0 @0x1800087b0</code>：<code>InImageWidth</code>/<code>InImageHeight</code>/<code>InImagePixelFormat</code> + 缓冲区长度校验），同样没有出现夹具坐标变换，进一步说明变换发生在框架/平台层。因此本产品对夹具输入仍保持显式报错，不伪造结果。</p>
 </body>
 </html>

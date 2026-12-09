@@ -1,0 +1,235 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSLineFindGroupModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSLineFindGroupModuCs.LineFindGroupParam">
+            \addtogroup 直线查找组合
+            @{
+            <summary>
+            @~chinese 直线查找组合参数 @~english Line Search Group Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSLineFindGroupModuCs.LineFindGroupParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupParam.RejectNum">
+            <summary>
+            @~chinese 剔除点数，范围：[0,100] @~english Reject Number, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupParam.RejectDist">
+            <summary>
+            @~chinese 剔除距离，范围：[1,1000] @~english Distance to Remove, Range:[1,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupParam.InitType">
+            <summary>
+            @~chinese 初始化类型 @~english Init Type
+            </summary>
+        </member>
+        <member name="T:IMVSLineFindGroupModuCs.LineFindGroupParam.InitTypeEnum">
+            <summary>
+            @~chinese 初始化类型 @~english Init Type
+            </summary>
+        </member>
+        <member name="F:IMVSLineFindGroupModuCs.LineFindGroupParam.InitTypeEnum.Global">
+            <summary>
+            @~chinese 全局法 @~english Global Optimum
+            </summary>
+        </member>
+        <member name="F:IMVSLineFindGroupModuCs.LineFindGroupParam.InitTypeEnum.Exhaustion">
+            <summary>
+            @~chinese 局部最优 @~english Local Optimum
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupParam.WeightFunc">
+            <summary>
+            @~chinese 权重函数 @~english Weighting Function
+            </summary>
+        </member>
+        <member name="T:IMVSLineFindGroupModuCs.LineFindGroupParam.WeightFuncEnum">
+            <summary>
+            @~chinese 权重函数 @~english Weighting Function
+            </summary>
+        </member>
+        <member name="F:IMVSLineFindGroupModuCs.LineFindGroupParam.WeightFuncEnum.LeastSquare">
+            <summary>
+            @~chinese 最小二乘 @~english Least Squares
+            </summary>
+        </member>
+        <member name="F:IMVSLineFindGroupModuCs.LineFindGroupParam.WeightFuncEnum.Huber">
+            <summary>
+            @~chinese Huber函数 @~english Huber Function
+            </summary>
+        </member>
+        <member name="F:IMVSLineFindGroupModuCs.LineFindGroupParam.WeightFuncEnum.Tukey">
+            <summary>
+            @~chinese Tukey函数 @~english Tukey Function
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupParam.MaxIters">
+            <summary>
+            @~chinese 最大迭代次数，范围：[1,100] @~english Max Iteration, Range:[1,100]
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupParam.NumLimitEnable">
+            <summary>
+            @~chinese 匹配点数判断 @~english Fit Points Check
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupParam.NumLimitLow">
+            <summary>
+            @~chinese 拟合点数范围，范围：[0,100] @~english Fit Points Range, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupParam.NumLimitHigh">
+            <summary>
+            @~chinese 拟合点数范围，范围：[0,100] @~english Fit Points Range, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupParam.AngleLimitEnable">
+            <summary>
+            @~chinese 角度判断 @~english Angle Check
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupParam.AngleLimitLow">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupParam.AngleLimitHigh">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupParam.ScoreLimitEnable">
+            <summary>
+            @~chinese 拟合误差判断 @~english Fit Error Check
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupParam.ScoreLimitLow">
+            <summary>
+            @~chinese 拟合误差范围，范围：[0,9999] @~english Fit Error Range, Range:[0,9999]
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupParam.ScoreLimitHigh">
+            <summary>
+            @~chinese 拟合误差范围，范围：[0,9999] @~english Fit Error Range, Range:[0,9999]
+            </summary>
+        </member>
+        <member name="M:IMVSLineFindGroupModuCs.LineFindGroupParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSLineFindGroupModuCs.IMVSLineFindGroupModuTool">
+            \addtogroup 直线查找组合
+            @{
+            <summary>
+            @~chinese 直线查找组合工具 @~english Line Search Group Tool
+            </summary>
+        </member>
+        <member name="M:IMVSLineFindGroupModuCs.IMVSLineFindGroupModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSLineFindGroupModuCs.IMVSLineFindGroupModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.IMVSLineFindGroupModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.IMVSLineFindGroupModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSLineFindGroupModuCs.IMVSLineFindGroupModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.IMVSLineFindGroupModuTool.IsContainsModel">
+            @cond
+        </member>
+        <member name="T:IMVSLineFindGroupModuCs.IMVSLineFindGroupModelData">
+            @cond
+        </member>
+        <member name="T:IMVSLineFindGroupModuCs.LineFindGroupResult">
+            \addtogroup 直线查找组合
+            @{
+            <summary>
+            @~chinese 直线查找组合结果 @~english Line Search Group Result
+            </summary>
+        </member>
+        <member name="M:IMVSLineFindGroupModuCs.LineFindGroupResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupResult.OutputLine">
+            <summary>
+            @~chinese 输出直线 @~english OutputLine
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupResult.LineAngle">
+            <summary>
+            @~chinese 直线角度 @~english LineAngle
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupResult.OutputFittingPoint">
+            <summary>
+            @~chinese 输出拟合点 @~english OutputFittingPoint
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupResult.LineFitScore">
+            <summary>
+            @~chinese 拟合误差 @~english LineFitScore
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupResult.LineFitStatus">
+            <summary>
+            @~chinese 拟合状态 @~english LineFitStatus
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupResult.FitPointNum">
+            <summary>
+            @~chinese 拟合点数 @~english FitPointNum
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupResult.FitDist">
+            <summary>
+            @~chinese 拟合距离 @~english FitDist
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupResult.FitUsedPoint">
+            <summary>
+            @~chinese 匹配点 @~english FitUsedPoint
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupResult.FitUsedPointNum">
+            <summary>
+            @~chinese 匹配点数 @~english FitUsedPointNum
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupResult.MinBoudingRect">
+            <summary>
+            @~chinese 最小外接矩形 @~english MinBoudingRect
+            </summary>
+        </member>
+        <member name="P:IMVSLineFindGroupModuCs.LineFindGroupResult.DetectCaliperBox">
+            <summary>
+            @~chinese 卡尺框检测区 @~english Detect Caliper Box
+            </summary>
+        </member>
+    </members>
+</doc>

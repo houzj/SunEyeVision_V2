@@ -1319,5 +1319,17 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：构建 0 警告 0 错误；测试 18/18（真实运行 5：640×480 4×3 阵列格数/圆心±1px/半径 30±1/格序、缺一格该格状态 0 其余正常、RadNum=12+EdgeThresh=30、个数判据、90° 旋转布点）；CircleFind 回归构建 0/0。</p>
 <p><b>未验证</b>：实机 L3（端口发布、参数页绘制阵列圆）；逐格判定组合（<c>ModuStatus=全部格找到且通过判据</c>）为约定，原厂精确组合无证据；<c>CoarseDetectFlag/CCDSampleScale/CCDCircleThresh</c> 读入不参与布点；<c>RadWidth</c> 未消费；M/N=1 退化布点按画布公式，未与原厂实机对照。</p>
+
+<h2>88 直线查找组合 IMVSLineFindGroupModu 迁移（T151，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据/实现</th><th>结论</th></tr>
+<tr><td>定性纠正</td><td><c>ToolItemInfo.xml</c> 无 <c>displayType</c>；反编译 <c>Cs:348</c> 为 <c>IMVSLineFindGroupModuTool : VmModule</c></td><td><b>不是 Group 容器</b>；「组合」= 多把直线卡尺的点集合并后整体鲁棒拟合，不受 Group 暂停约束（但复用 <c>AddList_EdgeInspGroup</c> 控件族）</td></tr>
+<tr><td>声明包</td><td>9 份；SHA-256 前 16：<c>9876d0aaefd2621f</c>/<c>ff042d329339f123</c>/<c>235a73fa5d3153a0</c>/<c>bd27a31783433594</c>/<c>9ad6619354f4fad7</c>/<c>a8a64d9e58afd9b2</c>/<c>df76a96c4009b4bb</c>/<c>1404153d36457f67</c>/<c>ea15a583202be62c</c></td><td>输入 1 顶层/4 叶；输出 13 顶层/25 叶（<c>OutputLine</c> 单值，不是数组）</td></tr>
+<tr><td>参数/子项</td><td>组级 14 项默认 <c>AlgorithmTab.xml:336-449</c>（RejectNum 0/RejectDist 5/InitType 2/WeightFunc 2/MaxIters 20）；子项模板 10 项 <c>:19-283</c>；子项键 <c>&lt;参数名&gt;_&lt;Hash&gt;</c>（<c>Cs:353-359</c> 共 20 键），ROI 键 <c>RoiType_/ExternRoiType_/FixtureInfo_&lt;Hash&gt;</c>；列表命令 <c>AddList_EdgeInspGroup.cs:150</c>、<c>SubData_EdgeInspGroup.cs:55</c>、子项上限 3 <c>:120-127</c></td><td>子项读 <c>LineFindGroupParam.cs:162/213</c>；继承 ROI <c>:166/185</c>；写入 <c>LineFindGroupModule.cs:328/353</c></td></tr>
+<tr><td>算法</td><td>逐子项布卡尺（同 LineFind 的 (i+1)/(N+1)）→ <c>measure_pos</c>（FindMode 1..4、极性 1..3）→ 合并边缘点 → 组级鲁棒拟合（RejectDist 超差、RejectNum 单轮上限、最多 MaxIters）→ 延伸裁剪到像素边界 → 点数/角度/误差判据</td><td>实测本机 HALCON 只接受 <c>gauss/huber/tukey</c> 作为 weights，<c>algebraic/geometric</c> 报 #1301，故 InitType（ALS/LLS）统一落 gauss，不伪造两种最小二乘差异</td></tr>
+</table>
+<p><b>跨工具发现（影响其它 AddList 族）</b>：v2 的字符串参数表与二进制参数表是两张表（<c>SevEngineWorld.Parameters</c> / <c>BinaryParameters</c>），而 <c>AddList_EdgeInspGroup</c> 用 <c>IUserBytesData</c> 写列表命令、自身 <c>GetParamUnit</c> 却从字符串表读（<c>:299</c>）——不桥接就只剩最后一条 <c>Add:/Delete:</c> 命令。本工具在模块侧 <c>OnBinaryParamChanged</c> 消费并双写两表；<c>AddList_SaveImage</c>/<c>AddList_ImageStitch</c> 的消费者可能同样需要桥接（已登记待核）。</p>
+<p><b>验证</b>：构建 0 警告 0 错误；测试 18/18（真实运行 5：两段暗带合并成一条线、干扰项 + RejectDist/RejectNum 剔除、WeightFunc 三档；另 1 条非 Mono8 守卫 + 12 条参数键/命令/ROI/声明加载）。</p>
+<p><b>未验证</b>：参数页增删行实机（SevModule 构造依赖 SevSolution 静态初始化，单测环境起不来宿主）；GetModel/ImportModel 与原厂 XML 元素级一致（键格式一致、元素名自拟）；子项自身 RejectNum/RejectDist/InitType/FitFun 未参与组级拟合（无证据）；<c>FixtureInfo_&lt;Hash&gt;</c> 未消费；<c>MinBoudingRect</c> 与输出线取段为未取证近似。</p>
 </body>
 </html>

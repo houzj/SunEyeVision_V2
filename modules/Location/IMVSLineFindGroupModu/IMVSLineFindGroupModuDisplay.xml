@@ -1,0 +1,93 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Display" okcolor="#7cfc00" ngcolor="#ff0000">
+      <Items>
+        <Object Name="InImage" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="InImage" Value="{0}" />
+            <Feature Name="Height" Mapping="InImageHeight" Value="0" />
+            <Feature Name="Width" Mapping="InImageWidth" Value="0" />
+            <Feature Name="PixelFormat" Value="0" Mapping="InImagePixelFormat" />
+          </Features>
+        </Object>
+        <Object Name="Fit Line" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="false" arrowsize="10">
+          <Features>
+            <Feature Name="StartLineX" Mapping="LineStartPointX" Value="0" />
+            <Feature Name="StartLineY" Mapping="LineStartPointY" Value="0" />
+            <Feature Name="EndLineX" Mapping="LineEndPointX" Value="0" />
+            <Feature Name="EndLineY" Mapping="LineEndPointY" Value="0" />
+			<Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="LineStartPointX,LineStartPointY,LineEndPointX,LineEndPointY" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Through Line" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="false" NeedLabel="false" arrowsize="10">
+          <Features>
+            <Feature Name="StartLineX" Mapping="LineStartPointX" Value="0">
+            </Feature>
+            <Feature Name="StartLineY" Mapping="LineStartPointY" Value="0">
+            </Feature>
+            <Feature Name="EndLineX" Mapping="LineEndPointX" Value="0">
+            </Feature>
+            <Feature Name="EndLineY" Mapping="LineEndPointY" Value="0">
+            </Feature>
+            <!-- <Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="LineStartPointX,LineStartPointY,LineEndPointX,LineEndPointY"> -->
+            <!-- </Feature> -->
+            <Feature Name="Status" Value="0" Mapping="ModuStatus">
+            </Feature>
+            <Feature Name="IsThroughLine" Value="true" Mapping="NULL">
+            </Feature>
+          </Features>
+        </Object>
+        <Object Name="Input Point" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="FitPointX" Value="0" ArrayMatch="true" />
+            <Feature Name="CenterY" Mapping="FitPointY" Value="0" ArrayMatch="true" />
+            <Feature Name="Tips" Value="FittingPoint:({0},{1}) " Mapping="FitPointX,FitPointY" ArrayMatch="true" />
+            <Feature Name="Status" Value="0" Mapping="FitUsedPoint" ArrayMatch="true" />
+            <Feature Name="Num" Value="1" Mapping="FitPointNum" />
+          </Features>
+        </Object>
+        <Object Name="Data Record" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="ModuleStatus:{0}LineStartPointX:{1}:LineStartPointY:{2}LineEndPointX:{3}LineEndPointY:{4}LineAngle:{5}FittingStatus:{6}FittingErr:{7}" Mapping="ModuStatus,LineStartPointX,LineStartPointY,LineEndPointX,LineEndPointY,LineAngle,LineFitStatus,LineFitScore" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Result List" Type="datalist" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Colume" Value="LineStartPointX,LineStartPointY,LineEndPointX,LineEndPointY,LineAngle,LineFitStatus,LineFitScore,FitUsedPointNum" Mapping="NULL" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="DetectROI" Type="rect" okcolor="#0000ff" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" highLightEnable="false">
+          <Features>
+            <Feature Name="CenterX" Mapping="CenterX" Value="0" ArrayMatch="true" />
+            <Feature Name="CenterY" Mapping="CenterY" Value="0" ArrayMatch="true" />
+            <Feature Name="Width" Mapping="BoxWidth" Value="0" ArrayMatch="true" />
+            <Feature Name="Height" Mapping="BoxHeight" Value="0" ArrayMatch="true" />
+            <Feature Name="Angle" Value="0" Mapping="Angle" ArrayMatch="true" />
+            <Feature Name="Tips" Value="CenterX:{0},CenterY:{1} Width:{2} Height:{3} Angle:{4}" Mapping="CenterX,CenterY,BoxWidth,BoxHeight,Angle" ArrayMatch="true" />
+            <Feature Name="Status" Value="1" Mapping="ModuStatus" ArrayMatch="true" />
+          </Features>
+        </Object>
+		<Object Name="DetectCaliperBox" Type="rect" okcolor="#0000ff" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="DetectCaliperCenterX" Value="0" ArrayMatch="true">
+            </Feature>
+            <Feature Name="CenterY" Mapping="DetectCaliperCenterY" Value="0" ArrayMatch="true">
+            </Feature>
+            <Feature Name="Width" Mapping="DetectCaliperWidth" Value="0" ArrayMatch="true">
+            </Feature>
+            <Feature Name="Height" Mapping="DetectCaliperHeight" Value="0" ArrayMatch="true">
+            </Feature>
+            <Feature Name="Angle" Value="0" Mapping="DetectCaliperAngle" ArrayMatch="true">
+            </Feature>
+            <Feature Name="Status" Value="1" Mapping="ModuStatus">
+            </Feature>
+          </Features>
+        </Object>
+      </Items>
+    </Category>
+  </Categorys>
+</ParamRoot>

@@ -34,7 +34,7 @@ public static class BlobFindAlgorithm
 		using HObject domain = BuildDomain(rois, image.Width, image.Height);
 		using HObject effective = BuildEffectiveDomain(himage, domain, mask, blindAreas, image.Width, image.Height);
 
-		using HObject binaryRaw = Binarize(himage, options);
+		using HObject binaryRaw = Binarize(himage, effective, options);
 		using HObject binaryClipped = Intersect(binaryRaw, effective);
 		using HObject binary = FillHoles(binaryClipped, options.HoleMinArea);
 
@@ -70,7 +70,7 @@ public static class BlobFindAlgorithm
 						}
 					}
 
-					BlobItem item = ComputeBlob(region, himage);
+					BlobItem item = ComputeBlob(region, himage, options);
 					if (!PassesSelection(item, options))
 					{
 						region.Dispose();
@@ -95,6 +95,16 @@ public static class BlobFindAlgorithm
 				}
 				keptRegions.RemoveRange(options.FindNum, keptRegions.Count - options.FindNum);
 				items.RemoveRange(options.FindNum, items.Count - options.FindNum);
+			}
+
+			if (options.MaxAreaInnerRectNum > 0)
+			{
+				// 原厂只对排序后的前 N 个 Blob 计算最大内接矩形（探针 N=1..10 均只填前 N 项）。
+				int innerCount = Math.Min(options.MaxAreaInnerRectNum, items.Count);
+				for (int i = 0; i < innerCount; i++)
+				{
+					ComputeInscribedBox(items[i], keptRegions[i]);
+				}
 			}
 
 			using HObject union = UnionAll(keptRegions);
@@ -126,40 +136,20 @@ public static class BlobFindAlgorithm
 		}
 	}
 
-	/// <summary>声明包未覆盖/未取证的参数分支：显式拒绝，避免产出看似正常的结果。</summary>
+	/// <summary>参数范围校验。原厂 5/6 软阈值、SelectByHistInfo、MaxAreaInnerRectNum、ScoreLimit 已由原生探针取证并实现。</summary>
 	private static void Validate(BlobFindOptions options)
 	{
-		if (options.ThresholdType == 5 || options.ThresholdType == 6)
+		if (options.ThresholdType < 1 || options.ThresholdType > 6)
 		{
-			throw new NotSupportedException(
-				$"斑点查找阈值方式 {options.ThresholdType}（软阈值）尚未迁移：原厂按像素权重场（柔和度/尾部比例）计算面积与轮廓，" +
-				"HALCON 无等价算子且权重场判据未取证。请改用单阈值/双阈值/自动阈值。");
-		}
-		if (options.ThresholdType < 1 || options.ThresholdType > 4)
-		{
-			throw new InvalidOperationException($"斑点查找阈值方式 {options.ThresholdType} 不在 1..4（已支持）与 5..6（显式拒绝）范围内。");
+			throw new InvalidOperationException($"斑点查找阈值方式 {options.ThresholdType} 不在 1..6 范围内。");
 		}
 		if (options.Connectivity != 4 && options.Connectivity != 8)
 		{
 			throw new InvalidOperationException($"斑点查找连通性 {options.Connectivity} 无效：只支持 4 或 8。");
 		}
-		if (options.SelectByHistInfo)
+		if (options.MaxAreaInnerRectNum < 0 || options.MaxAreaInnerRectNum > 10)
 		{
-			throw new NotSupportedException("斑点查找「直方图信息输出/筛选」（SelectByHistInfo）尚未迁移：原厂判据未取证。");
-		}
-		if (options.MaxAreaInnerRectNum > 0)
-		{
-			throw new NotSupportedException(
-				$"斑点查找最大内接矩形输出数量={options.MaxAreaInnerRectNum} 尚未迁移：原厂内接矩形算法（旋转/轴对齐、逼近精度）未取证。");
-		}
-		if (options.OverlapRatio > 0)
-		{
-			throw new NotSupportedException($"斑点查找最小重叠比例={options.OverlapRatio} 尚未迁移：原厂重叠合并判据未取证。");
-		}
-		if (options.ScoreLimitEnable)
-		{
-			throw new NotSupportedException(
-				"斑点查找评分筛选（ScoreLimitEnable）尚未迁移：原厂 Score 由 Area/Perimeter/长轴/短轴/圆形度/矩形度/质心偏移等权重加权，公式未取证。");
+			throw new InvalidOperationException($"斑点查找最大内接矩形输出数量 {options.MaxAreaInnerRectNum} 不在 0..10 范围内。");
 		}
 	}
 
@@ -364,10 +354,16 @@ public static class BlobFindAlgorithm
 	/// <summary>
 	/// 阈值二值化（帮助 GUID-F5B9D37D...:130-189）：
 	/// 1 已二值化（非 0 为前景）；2 单阈值（亮于背景 ≥Low，暗于背景 &lt;Low）；
-	/// 3 双阈值（Low&lt;High 取区间内，否则取区间外）；4 自动阈值（HALCON max_separability，极性与 2 同向）。
-	/// 5/6 软阈值在 <see cref="Validate"/> 显式拒绝。
+	/// 3 双阈值；4 自动阈值（HALCON max_separability）。
+	/// 5/6 软阈值（探针实测，artifacts/vm-evidence/blob-probe）：
+	///   5 固定软阈值：过渡带 [LowSoftThreshold, HightSoftThreshold]，权重按像素灰度线性升到 255；
+	///   6 相对软阈值：先按直方图百分位求过渡带，左尾 SoftLeftRatio%、右尾 SoftRightRatio% 被排除，
+	///     低/高百分位 = 左尾 + SoftLowRatio/SoftHighRatio × 剩余区间；
+	///   连通域判据取「权重 &gt; 0」的外沿：亮目标 Softness&gt;0 用低阈值、Softness=0 用高阈值；
+	///   暗目标两种柔和度都取高阈值（探针 Polarity=1 实测）。
+	/// 注：原厂在此分支把权重场本身作为 BinaryImage 输出；本实现二值图仍输出 0/255，Blob 集合与面积一致。
 	/// </summary>
-	private static HObject Binarize(HObject image, BlobFindOptions options)
+	private static HObject Binarize(HObject image, HObject domain, BlobFindOptions options)
 	{
 		int low = Math.Clamp(options.LowThreshold, 0, 255);
 		int high = Math.Clamp(options.HightThreshold, 0, 255);
@@ -411,8 +407,7 @@ public static class BlobFindAlgorithm
 					below.Dispose();
 				}
 
-			default:
-				// 4 自动阈值；5/6 已在 Validate 拒绝。
+			case 4:
 				try
 				{
 					HOperatorSet.BinaryThreshold(image, out HObject otsu, "max_separability",
@@ -424,7 +419,60 @@ public static class BlobFindAlgorithm
 					throw new InvalidOperationException(
 						$"斑点查找自动阈值失败（图像灰度分布不足以自动分割，可能为单一灰度图）：{ex.Message}", ex);
 				}
+
+			default:
+			{
+				// 5/6 软阈值
+				int softLow = Math.Clamp(options.LowSoftThreshold, 0, 255);
+				int softHigh = Math.Clamp(options.HightSoftThreshold, 0, 255);
+				if (options.ThresholdType == 6)
+				{
+					ComputeRelativeThresholds(image, domain, options, out softLow, out softHigh);
+				}
+				bool smooth = options.Softness > 0;
+				if (options.Polarity == 0)
+				{
+					int start = smooth ? Math.Min(255, softLow + 1) : Math.Clamp(softHigh, 0, 255);
+					HOperatorSet.Threshold(image, out HObject softBright, start, 255);
+					return softBright;
+				}
+				HOperatorSet.Threshold(image, out HObject softDark, 0, Math.Max(0, softHigh - 1));
+				return softDark;
+			}
 		}
+	}
+
+	/// <summary>相对软阈值：在 ROI/掩膜有效域上取灰度直方图，按尾部比例与低/高比例求百分位灰度。</summary>
+	private static void ComputeRelativeThresholds(HObject image, HObject domain, BlobFindOptions options,
+		out int lowThreshold, out int highThreshold)
+	{
+		lowThreshold = 0;
+		highThreshold = 255;
+		HOperatorSet.MinMaxGray(domain, image, 0, out HTuple minGray, out HTuple maxGray, out HTuple _);
+		int minValue = 0;
+		int maxValue = 255;
+		using (minGray)
+		using (maxGray)
+		{
+			minValue = (int)Math.Clamp(minGray.D, 0d, 255d);
+			maxValue = (int)Math.Clamp(maxGray.D, 0d, 255d);
+		}
+		if (maxValue <= minValue)
+		{
+			lowThreshold = minValue;
+			highThreshold = maxValue;
+			return;
+		}
+		double span = maxValue - minValue + 1d;
+		double left = Math.Clamp(options.SoftLeftRatio, 0, 100);
+		double right = Math.Clamp(options.SoftRightRatio, 0, 100);
+		double remain = Math.Max(0d, 100d - left - right);
+		double lowPercent = Math.Clamp(left + options.SoftLowRatio * remain / 100d, 0d, 100d);
+		double highPercent = Math.Clamp(left + options.SoftHighRatio * remain / 100d, 0d, 100d);
+		lowThreshold = minValue + (int)Math.Floor(lowPercent / 100d * span);
+		highThreshold = minValue + (int)Math.Floor(highPercent / 100d * span);
+		lowThreshold = Math.Clamp(lowThreshold, 0, 255);
+		highThreshold = Math.Clamp(highThreshold, 0, 255);
 	}
 
 	/// <summary>孔洞填充：孔洞面积 ≤ HoleMinArea 时并入 Blob（帮助 :282-285）。HoleMinArea=0 不填充。</summary>
@@ -620,7 +668,7 @@ public static class BlobFindAlgorithm
 	}
 
 	/// <summary>逐 Blob 特征计算（字段与 BlobFindResult 逐项对应）。</summary>
-	private static BlobItem ComputeBlob(HObject region, HObject image)
+	private static BlobItem ComputeBlob(HObject region, HObject image, BlobFindOptions options)
 	{
 		BlobItem item = new BlobItem();
 		HOperatorSet.AreaCenter(region, out HTuple area, out HTuple row, out HTuple col);
@@ -686,14 +734,20 @@ public static class BlobFindAlgorithm
 			item.RectCenterY = (row1.D + row2.D) / 2d;
 		}
 
-		HOperatorSet.MinMaxGray(region, image, 0, out HTuple minGray, out HTuple maxGray, out HTuple _);
-		using (minGray)
-		using (maxGray)
+		// SelectByHistInfo=false 时原厂不计算灰度信息，三项恒 0；true 时对比度 = (Max-Min+1)/2
+		// （探针：灰度区间 100..200 → 50.5，100..201 → 51，100..255 → 78）。
+		if (options.SelectByHistInfo)
 		{
-			item.MinGray = minGray.D;
-			item.MaxGray = maxGray.D;
+			HOperatorSet.MinMaxGray(region, image, 0, out HTuple minGray, out HTuple maxGray, out HTuple _);
+			using (minGray)
+			using (maxGray)
+			{
+				item.MinGray = minGray.D;
+				item.MaxGray = maxGray.D;
+				// 灰度恒定时原厂 Contrast=0（探针 255/255 → 0），有跨度时 = (Max-Min+1)/2。
+				item.Contrast = maxGray.D > minGray.D ? (maxGray.D - minGray.D + 1d) / 2d : 0d;
+			}
 		}
-		item.Contrast = ComputeContrast(region, image);
 
 		HOperatorSet.GenContourRegionXld(region, out HObject contours, "border");
 		using (contours)
@@ -747,7 +801,70 @@ public static class BlobFindAlgorithm
 		{
 			item.AxisAngle = NormalizeAngle(RadToDeg(axisPhi.D));
 		}
+		item.Score = ComputeScore(item, options);
 		return item;
+	}
+
+	/// <summary>
+	/// Score 判据（原生探针取证，artifacts/vm-evidence/blob-probe）：
+	/// 对每个「SelectByX=true 且 WeightX&gt;0」的特征，sim = 1 - |x-mid|/mid，mid=(Min+Max)/2，截断 0..1；
+	/// Score = Σ(WeightX·sim) / Σ(WeightX)；无入选特征时 1。
+	/// 权重是 0..100 的相对权值（探针：Area=100/Circularity=100 → 0.2866，50 → 0.2051，1 → 0.0468）。
+	/// CenterBias 的区间固定为内核默认 0..10000（探针改 MaxCenterBias 不改变 Score）。
+	/// </summary>
+	private static double ComputeScore(BlobItem item, BlobFindOptions options)
+	{
+		double weighted = 0d;
+		double totalWeight = 0d;
+		void Include(bool selected, int weight, double min, double max, double value)
+		{
+			if (!selected || weight <= 0)
+			{
+				return;
+			}
+			double mid = (min + max) / 2d;
+			if (mid <= 0d)
+			{
+				return;
+			}
+			double sim = 1d - Math.Abs(value - mid) / mid;
+			weighted += weight * Clamp01(sim);
+			totalWeight += weight;
+		}
+		Include(options.SelectByArea, options.AreaWeight, options.MinArea, options.MaxArea, item.Area);
+		Include(options.SelectByPerimeter, options.PerimeterWeight, options.MinPerimeter, options.MaxPerimeter, item.Perimeter);
+		Include(options.SelectByShortAxis, options.ShortAxisWeight, options.MinShortAxis, options.MaxShortAxis, item.ShortAxis);
+		Include(options.SelectByLongAxis, options.LongAxisWeight, options.MinLongAxis, options.MaxLongAxis, item.LongAxis);
+		Include(options.AxisRatioEnable, options.RatioWeight, options.MinAxisRatio, options.MaxAxisRatio, item.AxisRatio);
+		Include(options.SelectByCircularuty, options.CircularityWeight, options.MinCircularity, options.MaxCircularity, item.Circularity);
+		Include(options.SelectByRectangularity, options.RectangularityWeight, options.MinRectangularity, options.MaxRectangularity, item.Rectangularity);
+		Include(options.SelectByCentraBias, options.CentraBiasWeight, 0d, 10000d, item.CenterBias);
+		Include(options.SelectByBoxAngle, options.BoxAngleWeight, options.MinBoxAngle, options.MaxBoxAngle, item.BoxAngle);
+		Include(options.SelectByRectWidth, options.RectWidthWeight, options.MinRectWidth, options.MaxRectWidth, item.RectWidth);
+		Include(options.SelectByRectHeight, options.RectHeightWeight, options.MinRectHeight, options.MaxRectHeight, item.RectHeight);
+		return totalWeight <= 0d ? 1d : Clamp01(weighted / totalWeight);
+	}
+
+	/// <summary>最大面积内接矩形：HALCON inner_rectangle1（轴对齐最大内接矩形），角度恒 0。
+	/// 原厂内接框在 L 形上会给出超出区域的 40×40（近似/不保证严格内接），本实现取严格内接矩形。</summary>
+	private static void ComputeInscribedBox(BlobItem item, HObject region)
+	{
+		HOperatorSet.InnerRectangle1(region, out HTuple row1, out HTuple col1, out HTuple row2, out HTuple col2);
+		using (row1)
+		using (col1)
+		using (row2)
+		using (col2)
+		{
+			if (row2.D < row1.D || col2.D < col1.D)
+			{
+				return;
+			}
+			item.InscribedCenterX = (col1.D + col2.D) / 2d;
+			item.InscribedCenterY = (row1.D + row2.D) / 2d;
+			item.InscribedWidth = col2.D - col1.D + 1d;
+			item.InscribedHeight = row2.D - row1.D + 1d;
+			item.InscribedAngle = 0d;
+		}
 	}
 
 	/// <summary>圆形度 = S / (π·d²)，d = 质心到轮廓点最大距离（帮助 :341-345）。</summary>
@@ -771,56 +888,13 @@ public static class BlobFindAlgorithm
 		return Clamp01(item.Area / (Math.PI * maxDistance));
 	}
 
-	/// <summary>对比度 = 区域内自动二值化后亮/暗两部分灰度均值差（帮助 :447-448）。</summary>
-	private static double ComputeContrast(HObject region, HObject image)
-	{
-		HOperatorSet.ReduceDomain(image, region, out HObject reduced);
-		try
-		{
-			HOperatorSet.BinaryThreshold(reduced, out HObject bright, "max_separability", "light", out HTuple _);
-			using (bright)
-			{
-				HOperatorSet.AreaCenter(bright, out HTuple brightArea, out HTuple _, out HTuple _);
-				using (brightArea)
-				{
-					if (brightArea.D <= 0)
-					{
-						return 0d;
-					}
-				}
-				HOperatorSet.Difference(region, bright, out HObject dark);
-				using (dark)
-				{
-					HOperatorSet.AreaCenter(dark, out HTuple darkArea, out HTuple _, out HTuple _);
-					using (darkArea)
-					{
-						if (darkArea.D <= 0)
-						{
-							return 0d;
-						}
-					}
-					HOperatorSet.Intensity(bright, image, out HTuple brightMean, out HTuple _);
-					HOperatorSet.Intensity(dark, image, out HTuple darkMean, out HTuple _);
-					using (brightMean)
-					using (darkMean)
-					{
-						return Math.Abs(brightMean.D - darkMean.D);
-					}
-				}
-			}
-		}
-		catch (HOperatorException)
-		{
-			return 0d;
-		}
-		finally
-		{
-			reduced.Dispose();
-		}
-	}
-
 	private static bool PassesSelection(BlobItem item, BlobFindOptions options)
 	{
+		if (options.ScoreLimitEnable
+			&& (item.Score < options.ScoreLimitLow || item.Score > options.ScoreLimitHigh))
+		{
+			return false;
+		}
 		if (options.SelectByArea && (item.Area < options.MinArea || item.Area > options.MaxArea))
 		{
 			return false;

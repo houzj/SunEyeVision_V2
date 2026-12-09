@@ -454,7 +454,18 @@ public class BlobFindModule : SevModule
 			RectangularityLimitHigh = ParseDouble("RectangularityLimitHigh"),
 			ScoreLimitEnable = ParseBoolDefault("ScoreLimitEnable", false),
 			ScoreLimitLow = ParseDoubleDefault("ScoreLimitLow", 0),
-			ScoreLimitHigh = ParseDoubleDefault("ScoreLimitHigh", 1)
+			ScoreLimitHigh = ParseDoubleDefault("ScoreLimitHigh", 1),
+			AreaWeight = ParseIntDefault("AreaWeight", 100),
+			PerimeterWeight = ParseIntDefault("PerimeterWeight", 100),
+			ShortAxisWeight = ParseIntDefault("ShortAxisWeight", 100),
+			LongAxisWeight = ParseIntDefault("LongAxisWeight", 100),
+			RatioWeight = ParseIntDefault("RatioWeight", 100),
+			CircularityWeight = ParseIntDefault("CircularityWeight", 100),
+			RectangularityWeight = ParseIntDefault("RectangularityWeight", 100),
+			CentraBiasWeight = ParseIntDefault("CentraBiasWeight", 100),
+			BoxAngleWeight = ParseIntDefault("BoxAngleWeight", 0),
+			RectWidthWeight = ParseIntDefault("RectWidthWeight", 0),
+			RectHeightWeight = ParseIntDefault("RectHeightWeight", 0)
 		};
 		if (options.BlobContourType < 0 || options.BlobContourType > 2)
 		{
@@ -491,13 +502,14 @@ public class BlobFindModule : SevModule
 		PublishOutputValue(RequireOutput("MaxGrayValue"), blobs.Select(b => (object)(float)b.MaxGray).ToArray());
 		PublishOutputValue(RequireOutput("GrayContrast"), blobs.Select(b => (object)(float)b.Contrast).ToArray());
 
-		// 最大内接矩形：MaxAreaInnerRectNum>0 已在 Validate 显式拒绝，此处输出空数组。
+		// 最大内接矩形：仅排序截断后的前 MaxAreaInnerRectNum 个 Blob 计算（原厂探针同口径）。
+		List<BlobItem> inscribed = blobs.Where(b => b.HasInscribed).ToList();
 		SevIO inner = RequireOutput("MaxAreaInnerRect");
-		PublishOutputValue(inner.Children["MaxAreaInnerRectCenterPoint"].Children["MaxAreaInnerRectCenterX"], Array.Empty<object>());
-		PublishOutputValue(inner.Children["MaxAreaInnerRectCenterPoint"].Children["MaxAreaInnerRectCenterY"], Array.Empty<object>());
-		PublishOutputValue(inner.Children["MaxAreaInnerRectWidth"], Array.Empty<object>());
-		PublishOutputValue(inner.Children["MaxAreaInnerRectHeight"], Array.Empty<object>());
-		PublishOutputValue(inner.Children["MaxAreaInnerRectAngle"], Array.Empty<object>());
+		PublishOutputValue(inner.Children["MaxAreaInnerRectCenterPoint"].Children["MaxAreaInnerRectCenterX"], inscribed.Select(b => (object)(float)b.InscribedCenterX).ToArray());
+		PublishOutputValue(inner.Children["MaxAreaInnerRectCenterPoint"].Children["MaxAreaInnerRectCenterY"], inscribed.Select(b => (object)(float)b.InscribedCenterY).ToArray());
+		PublishOutputValue(inner.Children["MaxAreaInnerRectWidth"], inscribed.Select(b => (object)(float)b.InscribedWidth).ToArray());
+		PublishOutputValue(inner.Children["MaxAreaInnerRectHeight"], inscribed.Select(b => (object)(float)b.InscribedHeight).ToArray());
+		PublishOutputValue(inner.Children["MaxAreaInnerRectAngle"], inscribed.Select(b => (object)(float)b.InscribedAngle).ToArray());
 
 		SevIO rect = RequireOutput("BlobRect");
 		PublishOutputValue(rect.Children["RectPoint"].Children["BlobRectX"], blobs.Select(b => (object)(float)b.RectCenterX).ToArray());
@@ -515,8 +527,8 @@ public class BlobFindModule : SevModule
 		PublishOutputValue(RequireOutput("ShortAxis"), blobs.Select(b => (object)(float)b.ShortAxis).ToArray());
 		PublishOutputValue(RequireOutput("Circularity"), blobs.Select(b => (object)(float)b.Circularity).ToArray());
 		PublishOutputValue(RequireOutput("Rectangularity"), blobs.Select(b => (object)(float)b.Rectangularity).ToArray());
-		// Score：原厂按 CircularityWeight/RectangularityWeight 等权重加权，权重未在声明包暴露、判据未取证 → 固定 0。
-		PublishOutputValue(RequireOutput("Score"), blobs.Select(_ => (object)0f).ToArray());
+		// Score：原厂判据见 BlobFindOptions.ScoreLimitEnable 注释（探针实测输入输出见 blob-probe）。
+		PublishOutputValue(RequireOutput("Score"), blobs.Select(b => (object)(float)b.Score).ToArray());
 
 		PublishImage(RequireOutput("BinaryImageComb"), "BinaryImage", "BinaryImageWidth", "BinaryImageHeight", "BinaryImagePixelFormat", outcome.BinaryImage);
 		PublishImage(RequireOutput("BlobImageComb"), "BlobImage", "BlobImageWidth", "BlobImageHeight", "BlobImagePixelFormat", outcome.BlobImage);

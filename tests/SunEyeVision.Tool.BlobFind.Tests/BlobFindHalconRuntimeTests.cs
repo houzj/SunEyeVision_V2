@@ -169,6 +169,152 @@ public class BlobFindHalconRuntimeTests
 		Assert.Equal(39.5, outcome.Blobs[0].CentroidX, 0.01);
 	}
 
+	[Fact]
+	public void Run_Score_UsesMidpointSimilarityAndNormalizedWeights()
+	{
+		ImageData image = BlobFindLogicTests.BuildMono8(80, 80, (buffer, width, _) =>
+		{
+			FillRect(buffer, width, 10, 10, 40, 40, 255);
+		});
+		BlobFindOptions options = SingleThresholdOptions();
+		options.MinArea = 0;
+		options.MaxArea = 5000;
+		options.ScoreLimitEnable = false;
+		ZeroWeights(options);
+		options.AreaWeight = 100;
+
+		BlobFindOutcome high = BlobFindAlgorithm.Run(image, null, new List<BlobRoi>(), null, options);
+		Assert.Single(high.Blobs);
+		// sim = 1 - |1600 - 2500| / 2500 = 0.64（Min=0,Max=5000）。
+		Assert.Equal(0.64d, high.Blobs[0].Score, 0.001);
+
+		// 再加圆形度特征：Score = (100·simArea + 50·simCirc) / 150。
+		options.CircularityWeight = 50;
+		options.SelectByCircularuty = true;
+		options.MinCircularity = 0;
+		options.MaxCircularity = 1;
+		BlobFindOutcome weighted = BlobFindAlgorithm.Run(image, null, new List<BlobRoi>(), null, options);
+		double simCirc = 1d - Math.Abs(weighted.Blobs[0].Circularity - 0.5d) / 0.5d;
+		Assert.Equal((0.64d * 100d + simCirc * 50d) / 150d, weighted.Blobs[0].Score, 0.001);
+	}
+
+	[Fact]
+	public void Run_ScoreLimit_FiltersBlobs()
+	{
+		ImageData image = BlobFindLogicTests.BuildMono8(80, 80, (buffer, width, _) =>
+		{
+			FillRect(buffer, width, 10, 10, 40, 40, 255);
+		});
+		BlobFindOptions options = SingleThresholdOptions();
+		options.MinArea = 0;
+		options.MaxArea = 5000;
+		ZeroWeights(options);
+		options.AreaWeight = 100;
+		options.ScoreLimitEnable = true;
+		options.ScoreLimitLow = 0.6;
+		options.ScoreLimitHigh = 0.7;
+		Assert.Single(BlobFindAlgorithm.Run(image, null, new List<BlobRoi>(), null, options).Blobs);
+
+		options.ScoreLimitLow = 0.9;
+		BlobFindOutcome rejected = BlobFindAlgorithm.Run(image, null, new List<BlobRoi>(), null, options);
+		Assert.Empty(rejected.Blobs);
+		Assert.Equal(0, rejected.ModuStatus);
+	}
+
+	[Fact]
+	public void Run_SelectByHistInfo_ComputesGrayRangeAndContrast()
+	{
+		ImageData image = BlobFindLogicTests.BuildMono8(100, 50, (buffer, width, _) =>
+		{
+			for (int y = 0; y < 50; y++)
+			{
+				for (int x = 0; x < width; x++)
+				{
+					buffer[y * width + x] = (byte)x;
+				}
+			}
+		});
+		BlobFindOptions options = SingleThresholdOptions();
+		options.SelectByArea = false;
+		options.SelectByHistInfo = true;
+		options.LowThreshold = 20;
+
+		BlobFindOutcome withHistory = BlobFindAlgorithm.Run(image, null, new List<BlobRoi>(), null, options);
+		Assert.Single(withHistory.Blobs);
+		Assert.Equal(20d, withHistory.Blobs[0].MinGray, 3);
+		Assert.Equal(99d, withHistory.Blobs[0].MaxGray, 3);
+		Assert.Equal(40d, withHistory.Blobs[0].Contrast, 3);
+
+		options.SelectByHistInfo = false;
+		BlobFindOutcome withoutHistory = BlobFindAlgorithm.Run(image, null, new List<BlobRoi>(), null, options);
+		Assert.Equal(0d, withoutHistory.Blobs[0].MinGray, 3);
+		Assert.Equal(0d, withoutHistory.Blobs[0].MaxGray, 3);
+		Assert.Equal(0d, withoutHistory.Blobs[0].Contrast, 3);
+	}
+
+	[Fact]
+	public void Run_MaxAreaInnerRect_ComputesForFirstBlobsOnly()
+	{
+		ImageData image = BlobFindLogicTests.BuildMono8(120, 120, (buffer, width, _) =>
+		{
+			FillRect(buffer, width, 10, 10, 40, 40, 255);
+			FillRect(buffer, width, 70, 70, 20, 20, 255);
+		});
+		BlobFindOptions options = SingleThresholdOptions();
+		options.MinArea = 0;
+		options.MaxArea = 5000;
+		options.SortFeature = 1;
+		options.SortMode = 2;
+		options.MaxAreaInnerRectNum = 1;
+
+		BlobFindOutcome one = BlobFindAlgorithm.Run(image, null, new List<BlobRoi>(), null, options);
+		Assert.True(one.Blobs[0].HasInscribed);
+		Assert.Equal(40d, one.Blobs[0].InscribedWidth, 0.01);
+		Assert.Equal(40d, one.Blobs[0].InscribedHeight, 0.01);
+		Assert.Equal(29.5d, one.Blobs[0].InscribedCenterX, 0.01);
+		Assert.False(one.Blobs[1].HasInscribed);
+
+		options.MaxAreaInnerRectNum = 2;
+		BlobFindOutcome two = BlobFindAlgorithm.Run(image, null, new List<BlobRoi>(), null, options);
+		Assert.True(two.Blobs[0].HasInscribed);
+		Assert.True(two.Blobs[1].HasInscribed);
+		Assert.Equal(20d, two.Blobs[1].InscribedWidth, 0.01);
+	}
+
+	[Fact]
+	public void Run_OverlapRatio_IsAcceptedAndHasNoEffect()
+	{
+		ImageData image = BlobFindLogicTests.BuildMono8(120, 120, (buffer, width, _) =>
+		{
+			FillRect(buffer, width, 10, 10, 20, 20, 255);
+			FillRect(buffer, width, 70, 70, 20, 20, 255);
+		});
+		BlobFindOptions options = SingleThresholdOptions();
+		options.MinArea = 0;
+		options.MaxArea = 5000;
+		BlobFindOutcome baseline = BlobFindAlgorithm.Run(image, null, new List<BlobRoi>(), null, options);
+
+		options.OverlapRatio = 100;
+		BlobFindOutcome withOverlap = BlobFindAlgorithm.Run(image, null, new List<BlobRoi>(), null, options);
+		Assert.Equal(baseline.Blobs.Count, withOverlap.Blobs.Count);
+		Assert.Equal(baseline.TotalArea, withOverlap.TotalArea, 3);
+	}
+
+	private static void ZeroWeights(BlobFindOptions options)
+	{
+		options.AreaWeight = 0;
+		options.PerimeterWeight = 0;
+		options.ShortAxisWeight = 0;
+		options.LongAxisWeight = 0;
+		options.RatioWeight = 0;
+		options.CircularityWeight = 0;
+		options.RectangularityWeight = 0;
+		options.CentraBiasWeight = 0;
+		options.BoxAngleWeight = 0;
+		options.RectWidthWeight = 0;
+		options.RectHeightWeight = 0;
+	}
+
 	private static BlobFindOptions SingleThresholdOptions()
 	{
 		return new BlobFindOptions

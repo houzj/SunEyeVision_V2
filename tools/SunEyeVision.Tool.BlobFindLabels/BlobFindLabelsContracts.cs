@@ -125,7 +125,7 @@ public sealed class BlobLabelsOptions
 
 	public int Connectivity { get; set; } = 8;
 
-	/// <summary>最小重叠比例（Algorithm.xml:124-126 默认 0）；&gt;0 语义未取证，拒绝。</summary>
+	/// <summary>最小重叠比例（Algorithm.xml:124-126 默认 0）；内核描述「VM431后废弃」，探针 0/10/50/100 输出一致，接受但不参与计算。</summary>
 	public int OverlapRatio { get; set; }
 
 	public bool MaxOutPixelNumEnable { get; set; }

@@ -44,31 +44,82 @@ public class BlobFindLogicTests
 	[Theory]
 	[InlineData(5)]
 	[InlineData(6)]
-	public void Run_SoftThreshold_IsRejectedExplicitly(int thresholdType)
+	public void Run_SoftThreshold_ExecutesAndSegmentsAtLowEdge(int thresholdType)
 	{
-		BlobFindOptions options = new BlobFindOptions { ThresholdType = thresholdType };
-		ImageData image = BuildMono8(8, 8);
-		NotSupportedException error = Assert.Throws<NotSupportedException>(
-			() => BlobFindAlgorithm.Run(image, null, new List<BlobRoi>(), null, options));
-		Assert.Contains("软阈值", error.Message);
+		// 64x8 横向灰度斜坡 value=x*4（0..252）；软阈值 80..128、柔和度>0 时原厂按权重>0 取 g>80（探针实测）。
+		ImageData image = BuildMono8(64, 8, (buffer, width, _) =>
+		{
+			for (int y = 0; y < 8; y++)
+			{
+				for (int x = 0; x < width; x++)
+				{
+					buffer[y * width + x] = (byte)Math.Min(255, x * 4);
+				}
+			}
+		});
+		BlobFindOptions options = new BlobFindOptions
+		{
+			ThresholdType = thresholdType,
+			Polarity = 0,
+			LowSoftThreshold = 80,
+			HightSoftThreshold = 128,
+			Softness = 254,
+			SoftLeftRatio = 5,
+			SoftRightRatio = 5,
+			SoftLowRatio = 10,
+			SoftHighRatio = 80,
+			SelectByArea = false,
+			SortMode = 3
+		};
+		if (thresholdType == 6)
+		{
+			// 相对软阈值按直方图百分位：0..252 均匀分布，低百分位 32% → 阈值 80，与固定软阈值 80 对齐。
+			options.SoftLeftRatio = 0;
+			options.SoftRightRatio = 0;
+			options.SoftLowRatio = 32;
+		}
+
+		BlobFindOutcome outcome = BlobFindAlgorithm.Run(image, null, new List<BlobRoi>(), null, options);
+
+		Assert.Single(outcome.Blobs);
+		Assert.Equal(43 * 8, outcome.Blobs[0].Area, 3);
+		Assert.Equal(255, outcome.BinaryImage.ImageBuffer[0 * 64 + 21]);
+		Assert.Equal(0, outcome.BinaryImage.ImageBuffer[0 * 64 + 20]);
 	}
 
 	[Fact]
-	public void Run_UnverifiedFilters_AreRejectedExplicitly()
+	public void Run_DocumentedFilters_ExecuteWithoutRejection()
 	{
-		ImageData image = BuildMono8(8, 8);
-		Assert.Throws<NotSupportedException>(() => BlobFindAlgorithm.Run(
-			image, null, new List<BlobRoi>(), null,
-			new BlobFindOptions { MaxAreaInnerRectNum = 1 }));
-		Assert.Throws<NotSupportedException>(() => BlobFindAlgorithm.Run(
-			image, null, new List<BlobRoi>(), null,
-			new BlobFindOptions { OverlapRatio = 10 }));
-		Assert.Throws<NotSupportedException>(() => BlobFindAlgorithm.Run(
-			image, null, new List<BlobRoi>(), null,
-			new BlobFindOptions { SelectByHistInfo = true }));
-		Assert.Throws<NotSupportedException>(() => BlobFindAlgorithm.Run(
-			image, null, new List<BlobRoi>(), null,
-			new BlobFindOptions { ScoreLimitEnable = true }));
+		ImageData image = BuildMono8(32, 32, (buffer, _, _) =>
+		{
+			for (int i = 0; i < buffer.Length; i++)
+			{
+				buffer[i] = 255;
+			}
+		});
+		BlobFindOptions options = new BlobFindOptions
+		{
+			ThresholdType = 2,
+			Polarity = 0,
+			LowThreshold = 128,
+			SelectByArea = false,
+			MaxAreaInnerRectNum = 1,
+			OverlapRatio = 10,
+			SelectByHistInfo = true,
+			ScoreLimitLow = 0,
+			ScoreLimitHigh = 1,
+			ScoreLimitEnable = true,
+			SortMode = 3
+		};
+
+		BlobFindOutcome outcome = BlobFindAlgorithm.Run(image, null, new List<BlobRoi>(), null, options);
+
+		Assert.Single(outcome.Blobs);
+		Assert.True(outcome.Blobs[0].HasInscribed);
+		Assert.Equal(255d, outcome.Blobs[0].MinGray, 3);
+		Assert.Equal(255d, outcome.Blobs[0].MaxGray, 3);
+		Assert.Equal(0d, outcome.Blobs[0].Contrast, 3);
+		Assert.InRange(outcome.Blobs[0].Score, 0d, 1d);
 	}
 
 	[Fact]

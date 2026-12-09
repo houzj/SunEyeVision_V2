@@ -156,10 +156,7 @@ public static class BlobLabelsAlgorithm
 		{
 			throw new InvalidOperationException($"Blob标签分析连通性 {options.Connectivity} 无效：只支持 4 或 8。");
 		}
-		if (options.OverlapRatio > 0)
-		{
-			throw new NotSupportedException($"Blob标签分析最小重叠比例={options.OverlapRatio} 尚未迁移：原厂重叠合并判据未取证。");
-		}
+		// OverlapRatio：内核描述「最小重叠率（VM431后废弃）」；原生探针 0/10/50/100 输出完全一致，不再拒绝。
 	}
 
 	/// <summary>非 8 位输入显式拒绝（同批口径：16bit/彩色不静默降级）。</summary>

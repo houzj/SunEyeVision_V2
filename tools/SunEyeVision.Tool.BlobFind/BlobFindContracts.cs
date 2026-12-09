@@ -157,13 +157,17 @@ public sealed class BlobFindOptions
 
 	public double MaxRectHeight { get; set; } = 200;
 
-	/// <summary>直方图信息筛选（Algorithm.xml:427-430 默认 False）；语义未取证，开启即拒绝。</summary>
+	/// <summary>直方图信息输出开关（Algorithm.xml:427-430 默认 False）。
+	/// 原厂语义为「是否输出直方图信息」：true 时逐 Blob 计算 MinGray/MaxGray/GrayContrast，
+	/// false 时三者恒 0（不参与筛选；探针 MaxAreaInnerRectNum 同批验证，见 artifacts/vm-evidence/blob-probe）。</summary>
 	public bool SelectByHistInfo { get; set; }
 
-	/// <summary>最大内接矩形输出数量（Algorithm.xml:431-434 默认 0）；&gt;0 语义未取证，拒绝。</summary>
+	/// <summary>最大内接矩形输出数量（Algorithm.xml:431-434 默认 0，范围 0..10）。
+	/// 原厂语义：仅对排序后的前 N 个 Blob 计算最大面积内接矩形，不是筛选条件。</summary>
 	public int MaxAreaInnerRectNum { get; set; }
 
-	/// <summary>Blob 重叠比例（Cs 参数类有该项；Algorithm.xml 已注释）；&gt;0 语义未取证，拒绝。</summary>
+	/// <summary>最小重叠率（Algorithm.xml 旧字段；内核描述「VM431后废弃」）。
+	/// 原厂 C++ RunParam 只接受 MinOverLapRatio，且该值对连通域结果无影响（探针 0/10/50/100 输出一致）。</summary>
 	public int OverlapRatio { get; set; }
 
 	public bool MaxOutPixelNumEnable { get; set; }
@@ -271,12 +275,39 @@ public sealed class BlobFindOptions
 	public double RectangularityLimitHigh { get; set; } = 1;
 
 	/// <summary>评分筛选（Algorithm.xml:187-190 默认为空值即不启用；Low/High 默认 0/1）。
-	/// 原厂加权得分公式（Area/Perimeter/长轴/短轴/圆形度/矩形度/质心偏移权重）未取证，开启即拒绝。</summary>
+	/// Score 判据已由原生探针取证：对每个「SelectByX=true 且 WeightX&gt;0」的特征，
+	/// sim = 1 - |x - mid| / mid（mid=(Min+Max)/2，截断到 0..1），Score = Σ(Weight·sim)/Σ(Weight)；
+	/// 无任何入选特征时 Score=1。权重为 0..100 相对权值（探针 100/50/1 分别给出 0.2866/0.2051/0.0468）。</summary>
 	public bool ScoreLimitEnable { get; set; }
 
 	public double ScoreLimitLow { get; set; }
 
 	public double ScoreLimitHigh { get; set; } = 1;
+
+	// —— 原生内核权重（MVD_Algorithm 参数表 AreaWeight..RectHeightWeight，0..100，0 表示不参与评分）——
+	// 声明包未暴露这些键；默认值与内核一致：前 8 项 100，BoxAngle/RectWidth/RectHeight 为 0。
+
+	public int AreaWeight { get; set; } = 100;
+
+	public int PerimeterWeight { get; set; } = 100;
+
+	public int ShortAxisWeight { get; set; } = 100;
+
+	public int LongAxisWeight { get; set; } = 100;
+
+	public int RatioWeight { get; set; } = 100;
+
+	public int CircularityWeight { get; set; } = 100;
+
+	public int RectangularityWeight { get; set; } = 100;
+
+	public int CentraBiasWeight { get; set; } = 100;
+
+	public int BoxAngleWeight { get; set; }
+
+	public int RectWidthWeight { get; set; }
+
+	public int RectHeightWeight { get; set; }
 }
 
 /// <summary>一个已通过筛选的 Blob（字段对应原厂 BlobFindResult 逐项）。</summary>
@@ -333,7 +364,7 @@ public sealed class BlobItem
 	/// <summary>二阶中心距主轴角度（SortFeatureAxisAngle 用），图像坐标顺时针为正。</summary>
 	public double AxisAngle { get; set; }
 
-	/// <summary>加权匹配得分；原厂权重参数未在声明包暴露，判据未取证，固定 0（登记未映射）。</summary>
+	/// <summary>加权匹配得分（见 <see cref="BlobFindOptions.ScoreLimitEnable"/> 的评分判据）。</summary>
 	public double Score { get; set; }
 
 	public double MinGray { get; set; }
@@ -341,6 +372,19 @@ public sealed class BlobItem
 	public double MaxGray { get; set; }
 
 	public double Contrast { get; set; }
+
+	/// <summary>最大面积内接矩形（仅前 MaxAreaInnerRectNum 个 Blob 计算；未计算时 Width/Height 为 0）。</summary>
+	public double InscribedCenterX { get; set; }
+
+	public double InscribedCenterY { get; set; }
+
+	public double InscribedWidth { get; set; }
+
+	public double InscribedHeight { get; set; }
+
+	public double InscribedAngle { get; set; }
+
+	public bool HasInscribed => InscribedWidth > 0 && InscribedHeight > 0;
 
 	/// <summary>有序轮廓点（图像坐标，X=列，Y=行）。</summary>
 	public List<(double X, double Y)> Contour { get; } = new List<(double X, double Y)>();

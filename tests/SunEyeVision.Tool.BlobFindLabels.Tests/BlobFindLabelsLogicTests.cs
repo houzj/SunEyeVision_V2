@@ -18,15 +18,17 @@ public class BlobFindLabelsLogicTests
 	}
 
 	[Fact]
-	public void Run_OverlapRatio_IsRejectedExplicitly()
+	public void Run_OverlapRatio_IsAcceptedAndHasNoEffect()
 	{
 		List<BlobLabelsClass> classes = new List<BlobLabelsClass>
 		{
 			new BlobLabelsClass { Name = "A", GrayValue = 1 }
 		};
-		Assert.Throws<NotSupportedException>(() => BlobLabelsAlgorithm.Run(
+		// 内核描述「最小重叠率（VM431后废弃）」，探针 0/10/50/100 输出一致，不再拒绝。
+		BlobLabelsOutcome outcome = BlobLabelsAlgorithm.Run(
 			BuildMono8(8, 8), null, new List<BlobLabelsRoi>(), null,
-			classes, new BlobLabelsOptions { OverlapRatio = 5 }));
+			classes, new BlobLabelsOptions { OverlapRatio = 5 });
+		Assert.NotNull(outcome);
 	}
 
 	[Fact]

@@ -181,29 +181,82 @@ internal static class ImageCorrectManualAlgorithm
 		}
 	}
 
-	/// <summary>Compose2 的第 1 通道为采样行、第 2 通道为采样列（HALCON map_image 的 Map 约定）。</summary>
+	/// <summary>
+	/// 生成 map_image 要求的 5 通道双线性映射（HALCON map_image 参考：通道 1 为 int4 线性化坐标，
+	/// 通道 2..5 为 uint2 权重，顺序 左上/右上/左下/右下，四者和为 65535，参考点=左上邻像素）。
+	/// 旧实现用 Compose2 的 2 通道 real 图不被 map_image 接受（HALCON error #9007 Wrong pixel type）。
+	/// </summary>
 	private static HObject GenMapImage(WarpMap map)
 	{
-		HObject rowImage = GenFloatImage(map.Row, map.Width, map.Height);
-		HObject colImage = GenFloatImage(map.Col, map.Width, map.Height);
+		int width = map.Width;
+		int height = map.Height;
+		int count = width * height;
+		int[] linear = new int[count];
+		ushort[] topLeft = new ushort[count];
+		ushort[] topRight = new ushort[count];
+		ushort[] bottomLeft = new ushort[count];
+		ushort[] bottomRight = new ushort[count];
+		for (int i = 0; i < count; i++)
+		{
+			int row0 = (int)Math.Floor(map.Row[i]);
+			int col0 = (int)Math.Floor(map.Col[i]);
+			row0 = Math.Clamp(row0, 0, height - 1);
+			col0 = Math.Clamp(col0, 0, width - 1);
+			double fractionY = Math.Clamp(map.Row[i] - row0, 0d, 1d);
+			double fractionX = Math.Clamp(map.Col[i] - col0, 0d, 1d);
+			linear[i] = row0 * width + col0;
+			int tl = (int)Math.Round((1d - fractionY) * (1d - fractionX) * 65535d);
+			int tr = (int)Math.Round((1d - fractionY) * fractionX * 65535d);
+			int bl = (int)Math.Round(fractionY * (1d - fractionX) * 65535d);
+			// 右下权重取差值，保证四通道和恰为 65535（参考要求 0..1 权重缩放到 uint2 且和尽量为 1）。
+			int br = 65535 - tl - tr - bl;
+			topLeft[i] = (ushort)tl;
+			topRight[i] = (ushort)tr;
+			bottomLeft[i] = (ushort)bl;
+			bottomRight[i] = (ushort)Math.Clamp(br, 0, 65535);
+		}
+
+		HObject linearImage = GenIntImage(linear, width, height);
+		HObject topLeftImage = GenUShortImage(topLeft, width, height);
+		HObject topRightImage = GenUShortImage(topRight, width, height);
+		HObject bottomLeftImage = GenUShortImage(bottomLeft, width, height);
+		HObject bottomRightImage = GenUShortImage(bottomRight, width, height);
 		try
 		{
-			HOperatorSet.Compose2(rowImage, colImage, out HObject mapImage);
+			HOperatorSet.Compose5(linearImage, topLeftImage, topRightImage, bottomLeftImage, bottomRightImage,
+				out HObject mapImage);
 			return mapImage;
 		}
 		finally
 		{
-			rowImage.Dispose();
-			colImage.Dispose();
+			linearImage.Dispose();
+			topLeftImage.Dispose();
+			topRightImage.Dispose();
+			bottomLeftImage.Dispose();
+			bottomRightImage.Dispose();
 		}
 	}
 
-	private static HObject GenFloatImage(float[] buffer, int width, int height)
+	private static HObject GenIntImage(int[] buffer, int width, int height)
 	{
 		GCHandle handle = GCHandle.Alloc(buffer, GCHandleType.Pinned);
 		try
 		{
-			HOperatorSet.GenImage1(out HObject image, "real", width, height, handle.AddrOfPinnedObject());
+			HOperatorSet.GenImage1(out HObject image, "int4", width, height, handle.AddrOfPinnedObject());
+			return image;
+		}
+		finally
+		{
+			handle.Free();
+		}
+	}
+
+	private static HObject GenUShortImage(ushort[] buffer, int width, int height)
+	{
+		GCHandle handle = GCHandle.Alloc(buffer, GCHandleType.Pinned);
+		try
+		{
+			HOperatorSet.GenImage1(out HObject image, "uint2", width, height, handle.AddrOfPinnedObject());
 			return image;
 		}
 		finally

@@ -97,7 +97,7 @@ internal sealed class BcrCodeType
 /// HALCON 映射（本仓口径，码制名按 HALCON find_bar_code 的 CodeType 字面量）：
 ///   CODE39→"Code 39"，CODE128→"Code 128"，CODE93→"Code 93"，CODABAR→"Codabar"，
 ///   EAN→"EAN-13"+"EAN-8"，ITF25→"2/5 Interleaved"。
-///   PPM 取 get_bar_code_result 的 "element_size_min"（最小模块像素宽，即 pixels per module）。
+///   PPM 取 get_bar_code_result 的 "element_size"（最小模块像素宽，即 pixels per module）。
 ///   CodeAngle 取 "orientation"（弧度→度）；Rect 由 smallest_rectangle2 给出。
 ///
 /// 未迁移分支：字符验证（VerifyEnable 及其子开关）语义无逐字证据，开启时显式抛 NotSupportedException。
@@ -252,7 +252,9 @@ internal static class BcrAlgorithm
 			}
 
 			HOperatorSet.GetBarCodeResult(handle, "all", "decoded_types", out HTuple decodedTypes);
-			HOperatorSet.GetBarCodeResult(handle, "all", "element_size_min", out HTuple elementSizes);
+			// 结果名是 "element_size"（实测 HALCON 24.05 returns 最小模块像素宽）；"element_size_min"
+			// 是 create/set_bar_code_param 的参数名而非结果名，取结果会抛 #1303。
+			HOperatorSet.GetBarCodeResult(handle, "all", "element_size", out HTuple elementSizes);
 			HOperatorSet.GetBarCodeResult(handle, "all", "orientation", out HTuple orientations);
 			HOperatorSet.CountObj(symbols, out HTuple symbolCount);
 

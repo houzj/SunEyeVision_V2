@@ -1128,5 +1128,28 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p><b>控件层</b>：新增 <c>FastFeaturepatMatchConfigPanalData</c>/<c>FastFeaturepatMatchDialogData</c>/<c>FastFeaturepatMatchDialogUI</c>/<c>FMBottomCommand</c>（只做加法，复用 HP 样式），<c>FeatureMatchModelEngine</c> 仅新增枚举值 Fast=2，HP/Pyramid 分支未动；ContourMatch 构建与既有路径无回归。</p>
 <p><b>验证</b>：HP/Fast/ContourMatch 构建 0 警告 0 错误；测试 20/20、7/7；端口名核对 HP 45/45、参数 51/51、Fast 仅缺 HP 专属项（运行期不读）；全量 Release 构建 0 错误。</p>
 <p><b>未验证</b>：实机 L3 未做（模块加载/参数页/训练窗/结果显示；Fast 复用 HP 样式是最大风险点）；原生 <c>ProcessAlg</c> 反编译超时，MatchScale 原厂赋值口径无汇编证据，各向异性单值 Scale 取 √(Sx·Sy) 属定义而非复刻；<c>MatchThresholdFlag/High</c>、<c>MatchExtentRate</c>、<c>SpotterFlag</c> 属建模期参数，训练引擎未接（非默认值时打日志登记）；InputMask 按「非 0 参与搜索」实现（无阈值语义证据，已打日志）。</p>
+
+<h2>73 真实 HALCON 运行验证：8 工具补运行用例并修 3 个缺陷（T134，2026-12-09）</h2>
+<p>口径前提：HALCON 许可走硬件加密狗，本机运行时可用（实测 <c>CreateBarCodeModel</c>/<c>CreateDataCode2dModel</c> 等直接成功）。8 个测试工程各加一行原生库复制（<c>libs/halcon/runtime/x64-win64/*.dll</c>），在测试进程内真实执行算子，不再只测纯逻辑。</p>
+<table>
+<tr><th>工具</th><th>合成场景</th><th>运行断言</th><th>结果</th></tr>
+<tr><td>PairLine</td><td>200×200 白底、行 95..104 水平暗带（宽 10px），检测区 100×40、20 卡尺</td><td>Status=1；两条线点各 20；线宽 9~11；两条线 y≈94.5/104.5；中线 98.5~100.5</td><td>14/14</td></tr>
+<tr><td>CaliperCorner</td><td>256² 白底右下黑块（行≥120 且列≥120），竖边/横边 x,y≈119.5</td><td>交点 (119.5,119.5)±1；交角 85~95；两侧点各 20</td><td>14/14</td></tr>
+<tr><td>RectFind</td><td>256² 白底 100×100 黑矩形（行 80..179 / 列 90..189）</td><td>中心 (139.5,129.5)±1；宽高 100±2；角 ≤1；拟合点 ≥40</td><td>14/14</td></tr>
+<tr><td>MultiLineFind</td><td>256² 白底水平暗带（行 110..119，列 20..235）</td><td>Lines=2；两条线 y≈109.5/119.5；每条角 ≤5、内点 >100</td><td>10/10</td></tr>
+<tr><td>PeakFind</td><td>256² 上半白/下半黑，阶梯 y≈127.5，ROI 160×120</td><td>峰值 y 126~129；极性 2；Score 30~255；Bias ±2；掩膜内 255/外 0</td><td>7/7</td></tr>
+<tr><td>ImageCorrectManual</td><td>201² 白底中心半径 35 黑盘，真实 <c>BuildMap</c>→<c>map_image</c></td><td>恒等映射逐像素相等；zoom±6400 面积比 1.4~1.7 / 0.45~0.65；warp±12800 收缩/扩张方向正确</td><td>15/15</td></tr>
+<tr><td>Bcr（一维码）</td><td>程序生成 Code39「*HELLO*」（窄 4px / 宽 8px、高 80、静区 40，440×120），仅启用 CODE39</td><td>解出 "HELLO"；CodeType=8；角 ≤5；Ppm=4∈[2,7]</td><td>17/17</td></tr>
+<tr><td>ColorSegment</td><td>8×8 RGB 绿底 + 2×2 红块，两个 HSV 范围 class1=15、class2=31</td><td>TotalArea=64、(0,0)=15、(2,5)=31、GrayValues=[15,31]；4×4 矩形 ROI=16</td><td>27/27</td></tr>
+</table>
+<p><b>实测暴露并修复的 3 个真实缺陷</b></p>
+<table>
+<tr><th>缺陷</th><th>现象</th><th>根因</th><th>修复</th></tr>
+<tr><td>RectFind 空 tuple 崩溃 <c>RectFindAlgorithm.cs:430</c></td><td>任一卡尺无边缘时抛 <c>HTupleAccessException</c>（Illegal operation on Tuple）</td><td><c>measure_pos</c> 无边缘返回空 void tuple，代码直接取 <c>rows.DArr</c></td><td>加 <c>count &gt; 0</c> 守卫（与 CaliperCorner 同口径）</td></tr>
+<tr><td>ImageCorrectManual 的 <c>map_image</c> 从未跑通 <c>ImageCorrectManualAlgorithm.cs:185-270</c></td><td>Run 恒抛 <c>#9007 Wrong pixel type</c></td><td>用 <c>Compose2</c> 造 2 通道 real 图，不是合法 Map</td><td>改为 5 通道双线性 Map（int4 线性化坐标 + 4 个 uint2 权重，顺序 TL/TR/BL/BR，和=65535）；权重顺序经探针标定（23 vs 28）</td></tr>
+<tr><td>Bcr 解码成功即崩 <c>BcrAlgorithm.cs:255-257</c></td><td>成功解码后抛 <c>#1303</c>（<c>get_bar_code_result</c> 参数 3）</td><td>把 <c>set_bar_code_param</c> 的参数名 <c>element_size_min</c> 当结果名</td><td>结果名改为 <c>element_size</c>（返回 4=窄模块宽）</td></tr>
+</table>
+<p><b>验证</b>：8 个测试工程合计 118 通过 0 失败；三个改动工具构建 0 错误；全量构建留待本批统一执行。</p>
+<p><b>仍未验证</b>：Bcr2d 需真实二维码图；Bcr 仅验证 CODE39（其余码制需各自校验位/图案）；ColorSegment 仅 HSV 绿/红场景（HSI/RGB、扇环 ROI、非零孔洞/杂斑未验）；ImageCorrectManual 与原厂 MVD 非逐像素等价；参数页交互与实机画布 L3 未覆盖。</p>
 </body>
 </html>

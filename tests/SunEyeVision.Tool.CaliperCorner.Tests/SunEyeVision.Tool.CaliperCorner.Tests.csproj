@@ -17,4 +17,16 @@
   <ItemGroup>
     <ProjectReference Include="..\..\tools\SunEyeVision.Tool.CaliperCorner\SunEyeVision.Tool.CaliperCorner.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- HALCON 原生运行库：本机许可走硬件加密狗，测试进程直接加载算法运行时（与宿主同一份部署源）。 -->
+    <None Include="..\..\libs\halcon\runtime\x64-win64\*.dll" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- HALCON 托管程序集（工具工程以 Private=false 引用，不随工具 dll 复制；测试工程直接引用以便真实调用）。 -->
+    <Reference Include="halcondotnetxl">
+      <HintPath>..\..\libs\halcon\net\halcondotnetxl.dll</HintPath>
+    </Reference>
+  </ItemGroup>
 </Project>

@@ -427,19 +427,24 @@ public static class RectFindAlgorithm
 				try
 				{
 					int count = rows.Length;
-					double[] rowArray = rows.DArr;
-					double[] columnArray = columns.DArr;
-					double[] amplitudeArray = amplitudes.DArr;
-					for (int at = 0; at < count; at++)
+					// 空 tuple（该卡尺没取到任何边缘）不能直接取 DArr：HALCON 返回 void tuple，
+					// 访问 DArr 会抛 HTupleAccessException（同族 CaliperCorner 已按 count==0 跳过）。
+					if (count > 0)
 					{
-						double x = columnArray[at];
-						double y = rowArray[at];
-						if (isBlindArea != null && isBlindArea(x, y))
+						double[] rowArray = rows.DArr;
+						double[] columnArray = columns.DArr;
+						double[] amplitudeArray = amplitudes.DArr;
+						for (int at = 0; at < count; at++)
 						{
-							continue;
+							double x = columnArray[at];
+							double y = rowArray[at];
+							if (isBlindArea != null && isBlindArea(x, y))
+							{
+								continue;
+							}
+							double offset = (x - caliper.CenterX) * normalX + (y - caliper.CenterY) * normalY;
+							edges.Add((offset, Math.Abs(amplitudeArray[at]), new RectFindPoint(x, y)));
 						}
-						double offset = (x - caliper.CenterX) * normalX + (y - caliper.CenterY) * normalY;
-						edges.Add((offset, Math.Abs(amplitudeArray[at]), new RectFindPoint(x, y)));
 					}
 				}
 				finally

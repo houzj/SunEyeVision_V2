@@ -1359,5 +1359,28 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p><b>改动</b>：新增 <c>AddListCommandValue.cs</c>（命令→规范列表，<c>HashFirst/ValueFirst</c> 两种顺序）；<c>AddList.cs:12/15/83-126</c>（<c>ListEntryOrder/ListAddPayloadValuePrefix/TrackListCommand/ApplyListCommand/RemoveListItemIo</c>）；<c>AddList_EdgeInspGroup.cs:260-264/347-352/383-392</c>；<c>AddList_ImageStitch.cs:29-32/170-174/310-315/344-353</c>；<c>SubData_EdgeInspGroup.cs:47-67</c>。</p>
 <p><b>验证</b>：新增 8 例（内存版双表）：两条 Add 后字符串表保留两项、二进制仍为最后一条命令、三条 Add 解析出 3 项、Delete 只删目标项、ImageStitch 存 <c>0_Hash 1_Hash</c>、走 <c>SubData_EdgeInspGroup.DeleteCommand</c> 删行覆盖空引用缺陷、非命令值整体替换、重复 Add 幂等、删未知 Hash 不动列表。测试 26/26（原 18 + 8）；XmlParser / LineFindGroup / SaveImage / ImageStitchCalib 构建 0 警告 0 错误。</p>
 <p><b>未验证</b>：参数页实机增删行（需宿主双进程）；撤销/重做会多注册一次参数撤销；ImageStitch 的 <c>UpdateRoiList</c> 直接删行不写 Delete 命令（原厂同形）；1016 写参数 → 服务端归一的双进程链路只做静态核实。</p>
+
+<h2>91 标定矩阵语义与 .iwcal 格式实机取证（T154，2026-12-09）</h2>
+<p>方法：在原厂 VisionMaster 4.4 实机新建带 <c>evi</c> 字样的方案，放入「标定 → 相机映射」，输入方式由「按点」切「按坐标」，填已知示教点/运行点 → 执行 → 读右侧当前结果 → 「生成标定文件」另存 <c>.iwcal</c>。截图 <c>artifacts/vm-evidence/shots/s00~s38</c>，汇总 <c>calib-matrix-findings.md</c>，样本 <c>artifacts/vm-evidence/samples/*.iwcal</c>。</p>
+<table>
+<tr><th>用例</th><th>输入（示教→运行）</th><th>结果表</th><th>文件 9 float</th></tr>
+<tr><td>1</td><td>(0,0)→(100,100)、(0,100)→(100,200)</td><td>1 / 1 / <b>-100</b> / <b>-100</b> / 0 / 0.9999999 / 0</td><td>1,0,100, 0,1,100, 0,0,1</td></tr>
+<tr><td>2</td><td>(0,0)→(0,0)、(100,0)→(200,200)</td><td><b>2.828427</b> / 2.828427 / 0 / 0 / <b>-0.7853982</b> / <b>0.3535533</b> / 0</td><td>2,-2,0, 2,2,0, 0,0,1</td></tr>
+</table>
+<p><b>结论（已证实）</b>：</p>
+<ol>
+<li>9 个 float = <b>行优先 3×3 齐次矩阵</b> <c>[m00 m01 m02 m10 m11 m12 m20 m21 m22]</c>，<c>m20=m21=0、m22=1</c>。</li>
+<li>变换式 <c>[x' y' 1]ᵀ = M · [x y 1]ᵀ</c>；<b>平移在第 3 列</b>（索引 2、5），列向量右乘。</li>
+<li>写盘矩阵方向 = <b>示教点 → 运行点</b>（用例 1 文件平移 +100 与输入一致）。</li>
+<li>结果表里的「平移」是<b>反变换偏移</b>（用例 1 报 -100）、「尺度」= <c>1/s</c>（1/2.828427 = 0.3535533），不能拿结果表当矩阵语义。</li>
+<li>结合「标定加载」参数命名（图像基准坐标 / 拍照基准坐标），口径判为 <b>CalibMatrix = 图像 pixel → 物理 world</b>；需要反查像素时必须求逆，不能直接用结果表平移。</li>
+</ol>
+<p><b>.iwcal 格式（已证实）</b>：36 字节 = 9×float32 小端，<b>无文件头、无版本、无校验、无尾</b>。样本 hex：</p>
+<pre>case1_translate100.iwcal
+0000803F 00000000 0000C842  00000000 0000803F 0000C842  00000000 00000000 0000803F
+case2_rot45_s2.828.iwcal
+00000040 000000C0 00000000  00000040 00000040 00000000  00000000 00000000 0000803F</pre>
+<p><b>对 B3d（MeasureCalibMatrix）的直接含义</b>：按 9 元素行优先取 <c>m02/m12</c> 作平移；<c>m20/m21/m22 = 0/0/1</c>；像素→物理直接 <c>M·p</c>，物理→像素必须求逆；不得把结果表的平移当矩阵平移。</p>
+<p><b>未完成/风险</b>：① <c>.iccal</c> 未取（N 图像标定需标定图序列与靶标）；②「坐标系」模块参数页被浮动空面板遮挡、两次双击未命中，<c>CorCalibMatrix</c>/原点/AxisX/Y 的输出视角未二次验证——方向结论靠「标定加载」命名 + 用例 1 符号反证；③ 取证期间同机有并发操作，<c>shots/</c> 混入非本次产出截图（<c>s01-main.png</c>、<c>s02-toolbox-calib.png</c>、<c>s08-coord-param.png</c>），主窗反复最大化/还原；④ 副作用：<c>流程1</c> 的 <c>3相机映射1</c> 参数被填入用例值（原为空），未保存方案、未删改任何方案。</p>
 </body>
 </html>

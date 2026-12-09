@@ -1,0 +1,922 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSCaliperModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSCaliperModuCs.IMVSCaliperModuTool">
+            \addtogroup 卡尺工具
+            @{
+            <summary>
+            @~chinese 卡尺工具工具 @~english Caliper Tool
+            </summary>
+        </member>
+        <member name="M:IMVSCaliperModuCs.IMVSCaliperModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSCaliperModuCs.IMVSCaliperModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSCaliperModuCs.IMVSCaliperModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.IMVSCaliperModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSCaliperModuCs.IMVSCaliperModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperModuCs.CaliperRoiManager">
+            \addtogroup 卡尺工具
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSCaliperModuCs.CaliperRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSCaliperModuCs.CaliperRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSCaliperModuCs.CaliperRoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCaliperModuCs.CaliperRoiManager.RoiAnnulus”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSCaliperModuCs.CaliperParam">
+            <summary>
+            @~chinese 卡尺工具参数 @~english Caliper Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSCaliperModuCs.CaliperParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSCaliperModuCs.CaliperParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.EdgeMode">
+            <summary>
+            @~chinese 边缘模式 @~english Edge Mode
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperModuCs.CaliperParam.EdgeModeEnum">
+            <summary>
+            @~chinese 边缘模式 @~english Edge Mode
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.EdgeModeEnum.SINGLE_EDGE">
+            <summary>
+            @~chinese 单边缘 @~english Single Edge
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.EdgeModeEnum.EDGE_PAIR">
+            <summary>
+            @~chinese 边缘对 @~english Edge Pair
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.HalfKernelSize">
+            <summary>
+            @~chinese 滤波尺寸，范围：[1,50] @~english Filter Size, Range:[1,50]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.ContrastTH">
+            <summary>
+            @~chinese 边缘阈值，范围：[0,255] @~english Edge Threshold, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.EdgePolarity">
+            <summary>
+            @~chinese 边缘0极性 @~english Edge 0 polarity
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperModuCs.CaliperParam.EdgePolarityEnum">
+            <summary>
+            @~chinese 边缘0极性 @~english Edge 0 polarity
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.EdgePolarityEnum.BlackToWhite">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.EdgePolarityEnum.WhiteToBlack">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.EdgePolarityEnum.Both">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.Edge1Polarity">
+            <summary>
+            @~chinese 边缘1极性 @~english Edge 1 polarity
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperModuCs.CaliperParam.Edge1PolarityEnum">
+            <summary>
+            @~chinese 边缘1极性 @~english Edge 1 polarity
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.Edge1PolarityEnum.BlackToWhite">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.Edge1PolarityEnum.WhiteToBlack">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.Edge1PolarityEnum.Both">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.EdgePairWidth">
+            <summary>
+            @~chinese 边缘对宽度，范围：[1,10000] @~english EdgePairWidth, Range:[1,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.Maximum">
+            <summary>
+            @~chinese 最大结果数，范围：[1,1000] @~english Max Result Number, Range:[1,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SortType">
+            <summary>
+            @~chinese 排序方式 @~english Sort Type
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperModuCs.CaliperParam.SortTypeEnum">
+            <summary>
+            @~chinese 排序方式 @~english Sort Type
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.SortTypeEnum.ScoreDescend">
+            <summary>
+            @~chinese 分数降序 @~english Score Descend
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.SortTypeEnum.ScoreAscend">
+            <summary>
+            @~chinese 分数升序 @~english Score Ascend
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.SortTypeEnum.OrientForward">
+            <summary>
+            @~chinese 方向正向 @~english Orient Forward
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.SortTypeEnum.OrientBackward">
+            <summary>
+            @~chinese 方向逆向 @~english Orient Backward
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.ContrastEnable">
+            <summary>
+            @~chinese 对比度 @~english HistContrast
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.ContrastPairEnable">
+            <summary>
+            @~chinese 边缘对对比度 @~english Edge Pair Contrast
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.ContrastDrop">
+            <summary>
+            @~chinese 曲线类型1 @~english Scoring1 Function
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperModuCs.CaliperParam.ContrastDropEnum">
+            <summary>
+            @~chinese 曲线类型1 @~english Scoring1 Function
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.ContrastDropEnum.Rise">
+            <summary>
+            @~chinese 递增 @~english Ascending
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.ContrastDropEnum.Drop">
+            <summary>
+            @~chinese 递减 @~english Descending
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.ContrastX0">
+            <summary>
+            @~chinese 起点，范围：[-100000,100000] @~english Startpoint, Range:[-100000,100000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.ContrastX1">
+            <summary>
+            @~chinese X中点，范围：[-100000,100000] @~english Midpoint, Range:[-100000,100000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.ContrastXC">
+            <summary>
+            @~chinese 终点，范围：[-100000,100000] @~english Endpoint, Range:[-100000,100000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.ContrastY0">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.ContrastY1">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.GrayscaleEnable">
+            <summary>
+            @~chinese 灰度 @~english Grayscale
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.GrayscaleDrop">
+            <summary>
+            @~chinese 曲线类型2 @~english Scoring2 Function
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperModuCs.CaliperParam.GrayscaleDropEnum">
+            <summary>
+            @~chinese 曲线类型2 @~english Scoring2 Function
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.GrayscaleDropEnum.Rise">
+            <summary>
+            @~chinese 递增 @~english Ascending
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.GrayscaleDropEnum.Drop">
+            <summary>
+            @~chinese 递减 @~english Descending
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.GrayscaleX0">
+            <summary>
+            @~chinese 起点，范围：[-100000,100000] @~english Startpoint, Range:[-100000,100000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.GrayscaleX1">
+            <summary>
+            @~chinese X中点，范围：[-100000,100000] @~english Midpoint, Range:[-100000,100000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.GrayscaleXC">
+            <summary>
+            @~chinese 终点，范围：[-100000,100000] @~english Endpoint, Range:[-100000,100000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.GrayscaleY0">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.GrayscaleY1">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionEnable">
+            <summary>
+            @~chinese 位置 @~english Position
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionDrop">
+            <summary>
+            @~chinese 曲线类型3 @~english Scoring3 Function
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperModuCs.CaliperParam.PositionDropEnum">
+            <summary>
+            @~chinese 曲线类型3 @~english Scoring3 Function
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.PositionDropEnum.Rise">
+            <summary>
+            @~chinese 递增 @~english Ascending
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.PositionDropEnum.Drop">
+            <summary>
+            @~chinese 递减 @~english Descending
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionX0">
+            <summary>
+            @~chinese 起点，范围：[-100000,100000] @~english Startpoint, Range:[-100000,100000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionX1">
+            <summary>
+            @~chinese X中点，范围：[-100000,100000] @~english Midpoint, Range:[-100000,100000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionXC">
+            <summary>
+            @~chinese 终点，范围：[-100000,100000] @~english Endpoint, Range:[-100000,100000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionY0">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionY1">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNegEnable">
+            <summary>
+            @~chinese 相对位置 @~english Relative Position
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNegDrop">
+            <summary>
+            @~chinese 曲线类型4 @~english Scoring4 Function
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperModuCs.CaliperParam.PositionNegDropEnum">
+            <summary>
+            @~chinese 曲线类型4 @~english Scoring4 Function
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.PositionNegDropEnum.Rise">
+            <summary>
+            @~chinese 递增 @~english Ascending
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.PositionNegDropEnum.Drop">
+            <summary>
+            @~chinese 递减 @~english Descending
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNegX0">
+            <summary>
+            @~chinese 起点，范围：[-100000,100000] @~english Startpoint, Range:[-100000,100000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNegX1">
+            <summary>
+            @~chinese X中点，范围：[-100000,100000] @~english Midpoint, Range:[-100000,100000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNegXC">
+            <summary>
+            @~chinese 终点，范围：[-100000,100000] @~english Endpoint, Range:[-100000,100000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNegY0">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNegY1">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNormEnable">
+            <summary>
+            @~chinese 归一位置 @~english Normalized Position
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNormDrop">
+            <summary>
+            @~chinese 曲线类型 @~english Scoring Function
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperModuCs.CaliperParam.PositionNormDropEnum">
+            <summary>
+            @~chinese 曲线类型 @~english Scoring Function
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.PositionNormDropEnum.Rise">
+            <summary>
+            @~chinese 递增 @~english Ascending
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.PositionNormDropEnum.Drop">
+            <summary>
+            @~chinese 递减 @~english Descending
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNormX0">
+            <summary>
+            @~chinese 起点，范围：[-10000,10000] @~english Startpoint, Range:[-10000,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNormX1">
+            <summary>
+            @~chinese X中点，范围：[-10000,10000] @~english Midpoint, Range:[-10000,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNormXC">
+            <summary>
+            @~chinese 终点，范围：[-10000,10000] @~english Endpoint, Range:[-10000,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNormY0">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNormY1">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNormNegEnable">
+            <summary>
+            @~chinese 归一相对位置 @~english Normalized Relative Pos.
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNormNegDrop">
+            <summary>
+            @~chinese 曲线类型 @~english Scoring Function
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperModuCs.CaliperParam.PositionNormNegDropEnum">
+            <summary>
+            @~chinese 曲线类型 @~english Scoring Function
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.PositionNormNegDropEnum.Rise">
+            <summary>
+            @~chinese 递增 @~english Ascending
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.PositionNormNegDropEnum.Drop">
+            <summary>
+            @~chinese 递减 @~english Descending
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNormNegX0">
+            <summary>
+            @~chinese 起点，范围：[-10000,10000] @~english Startpoint, Range:[-10000,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNormNegX1">
+            <summary>
+            @~chinese X中点，范围：[-10000,10000] @~english Midpoint, Range:[-10000,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNormNegXC">
+            <summary>
+            @~chinese 终点，范围：[-10000,10000] @~english Endpoint, Range:[-10000,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNormNegY0">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.PositionNormNegY1">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeNormEnable">
+            <summary>
+            @~chinese 间距 @~english Interval
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeNormDrop">
+            <summary>
+            @~chinese 曲线类型 @~english Scoring Function
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperModuCs.CaliperParam.SizeNormDropEnum">
+            <summary>
+            @~chinese 曲线类型 @~english Scoring Function
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.SizeNormDropEnum.Rise">
+            <summary>
+            @~chinese 递增 @~english Ascending
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.SizeNormDropEnum.Drop">
+            <summary>
+            @~chinese 递减 @~english Descending
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeNormX0">
+            <summary>
+            @~chinese 起点，范围：[-10000,10000] @~english Startpoint, Range:[-10000,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeNormX1">
+            <summary>
+            @~chinese X中点，范围：[-10000,10000] @~english Midpoint, Range:[-10000,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeNormXC">
+            <summary>
+            @~chinese 终点，范围：[-10000,10000] @~english Endpoint, Range:[-10000,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeNormY0">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeNormY1">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormEnable">
+            <summary>
+            @~chinese 间距差 @~english Interval Difference
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormDrop">
+            <summary>
+            @~chinese 曲线类型 @~english Scoring Function
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperModuCs.CaliperParam.SizeDiffNormDropEnum">
+            <summary>
+            @~chinese 曲线类型 @~english Scoring Function
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.SizeDiffNormDropEnum.Rise">
+            <summary>
+            @~chinese 递增 @~english Ascending
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.SizeDiffNormDropEnum.Drop">
+            <summary>
+            @~chinese 递减 @~english Descending
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormX0">
+            <summary>
+            @~chinese 起点，范围：[-10000,10000] @~english Startpoint, Range:[-10000,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormX1">
+            <summary>
+            @~chinese X中点，范围：[-10000,10000] @~english Midpoint, Range:[-10000,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormXC">
+            <summary>
+            @~chinese 终点，范围：[-10000,10000] @~english Endpoint, Range:[-10000,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormY0">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormY1">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormAsymEnable">
+            <summary>
+            @~chinese 相对间距差 @~english Relative Interval Diff.
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormAsymDrop">
+            <summary>
+            @~chinese 左曲线类型 @~english Left Scoring Function
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperModuCs.CaliperParam.SizeDiffNormAsymDropEnum">
+            <summary>
+            @~chinese 左曲线类型 @~english Left Scoring Function
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.SizeDiffNormAsymDropEnum.Rise">
+            <summary>
+            @~chinese 递增 @~english Ascending
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.SizeDiffNormAsymDropEnum.Drop">
+            <summary>
+            @~chinese 递减 @~english Descending
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormAsymX0">
+            <summary>
+            @~chinese 起点，范围：[-10000,10000] @~english Startpoint, Range:[-10000,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormAsymX1">
+            <summary>
+            @~chinese X中点，范围：[-10000,10000] @~english Midpoint, Range:[-10000,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormAsymXC">
+            <summary>
+            @~chinese 终点，范围：[-10000,10000] @~english Endpoint, Range:[-10000,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormAsymY0">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormAsymY1">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormAsymDropH">
+            <summary>
+            @~chinese 右曲线类型 @~english Right Scoring Function
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperModuCs.CaliperParam.SizeDiffNormAsymDropHEnum">
+            <summary>
+            @~chinese 右曲线类型 @~english Right Scoring Function
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.SizeDiffNormAsymDropHEnum.Rise">
+            <summary>
+            @~chinese 递增 @~english Ascending
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.SizeDiffNormAsymDropHEnum.Drop">
+            <summary>
+            @~chinese 递减 @~english Descending
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormAsymX0H">
+            <summary>
+            @~chinese 起点，范围：[-10000,10000] @~english Startpoint, Range:[-10000,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormAsymX1H">
+            <summary>
+            @~chinese X中点，范围：[-10000,10000] @~english Midpoint, Range:[-10000,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormAsymXCH">
+            <summary>
+            @~chinese 终点，范围：[-10000,10000] @~english Endpoint, Range:[-10000,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormAsymY0H">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.SizeDiffNormAsymY1H">
+            <summary>
+            @~chinese Y计分，范围：[0,100] @~english Scoring, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.ProjectionType">
+            <summary>
+            @~chinese 投影方向 @~english Projection Direction
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperModuCs.CaliperParam.ProjectionTypeEnum">
+            <summary>
+            @~chinese 投影方向 @~english Projection Direction
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.ProjectionTypeEnum.ProjectionToHeight">
+            <summary>
+            @~chinese 从左到右 @~english Left to Right
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperModuCs.CaliperParam.ProjectionTypeEnum.ProjectionToWidth">
+            <summary>
+            @~chinese 从上到下 @~english Top to Bottom
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.FuzzyedgeFlag">
+            <summary>
+            @~chinese 模糊边缘 @~english Fuzzy Edge
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.NumLimitEnable">
+            <summary>
+            @~chinese 数量判断 @~english Quantity Check
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.NumLimitLow">
+            <summary>
+            @~chinese 数量范围，范围：[0,99999] @~english Quantity Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.NumLimitHigh">
+            <summary>
+            @~chinese 数量范围，范围：[0,99999] @~english Quantity Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.EdgeWidthLimitEnable">
+            <summary>
+            @~chinese 宽度判断 @~english Width Check
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.EdgeWidthLimitLow">
+            <summary>
+            @~chinese 宽度范围，范围：[0,99999] @~english Width Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.EdgeWidthLimitHigh">
+            <summary>
+            @~chinese 宽度范围，范围：[0,99999] @~english Width Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.Edge0PointXLimitEnable">
+            <summary>
+            @~chinese 边缘点0X判断 @~english Edge Point 0X Check
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.Edge0PointXLimitLow">
+            <summary>
+            @~chinese 边缘点0X范围，范围：[-99999,99999] @~english Edge Point 0X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.Edge0PointXLimitHigh">
+            <summary>
+            @~chinese 边缘点0X范围，范围：[-99999,99999] @~english Edge Point 0X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.Edge0PointYLimitEnable">
+            <summary>
+            @~chinese 边缘点0Y判断 @~english Edge Point 0Y Check
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.Edge0PointYLimitLow">
+            <summary>
+            @~chinese 边缘点0Y范围，范围：[-99999,99999] @~english Edge Point 0Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.Edge0PointYLimitHigh">
+            <summary>
+            @~chinese 边缘点0Y范围，范围：[-99999,99999] @~english Edge Point 0Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.Edge1PointXLimitEnable">
+            <summary>
+            @~chinese 边缘点1X判断 @~english Edge Point 1X Check
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.Edge1PointXLimitLow">
+            <summary>
+            @~chinese 边缘点1X范围，范围：[-99999,99999] @~english Edge Point 1X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.Edge1PointXLimitHigh">
+            <summary>
+            @~chinese 边缘点1X范围，范围：[-99999,99999] @~english Edge Point 1X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.Edge1PointYLimitEnable">
+            <summary>
+            @~chinese 边缘点1Y判断 @~english Edge Point 1Y Check
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.Edge1PointYLimitLow">
+            <summary>
+            @~chinese 边缘点1Y范围，范围：[-99999,99999] @~english Edge Point 1Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperParam.Edge1PointYLimitHigh">
+            <summary>
+            @~chinese 边缘点1Y范围，范围：[-99999,99999] @~english Edge Point 1Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="M:IMVSCaliperModuCs.CaliperParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperModuCs.CaliperResult">
+            \addtogroup 卡尺工具
+            @{
+            <summary>
+            @~chinese 卡尺工具结果 @~english Caliper Result
+            </summary>
+        </member>
+        <member name="M:IMVSCaliperModuCs.CaliperResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.EdgeStatus">
+            <summary>
+            @~chinese 边缘状态 @~english EdgeStatus
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.CaliperEdgeNum">
+            <summary>
+            @~chinese 边缘个数 @~english CaliperEdgeNum
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.CaliperEdgeScore">
+            <summary>
+            @~chinese 分数 @~english CaliperEdgeScore
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.CaliperEdge0Polarity">
+            <summary>
+            @~chinese 边缘0极性 @~english CaliperEdge0Polarity
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.CaliperEdge0Bias">
+            <summary>
+            @~chinese 边缘0位置 @~english CaliperEdge0Bias
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.EdgePoint0">
+            <summary>
+            @~chinese 边缘点0 @~english Edge Point 0
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.CaliperEdge1Polarity">
+            <summary>
+            @~chinese 边缘1极性 @~english CaliperEdge1Polarity
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.CaliperEdge1Bias">
+            <summary>
+            @~chinese 边缘1位置 @~english CaliperEdge1Bias
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.EdgePoint1">
+            <summary>
+            @~chinese 边缘点1 @~english Edge Point 1
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.CaliperEdgePairWidth">
+            <summary>
+            @~chinese 测量宽度 @~english CaliperEdgePairWidth
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.Line0StartPoint">
+            <summary>
+            @~chinese 直线0起点 @~english Line0StartPoint
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.Line0EndPoint">
+            <summary>
+            @~chinese 直线0终点 @~english Line0EndPoint
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.Line0Angle">
+            <summary>
+            @~chinese 直线0角度 @~english Line0Angle
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.Line1StartPoint">
+            <summary>
+            @~chinese 直线1起点 @~english Line1StartPoint
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.Line1EndPoint">
+            <summary>
+            @~chinese 直线1终点 @~english Line1EndPoint
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.Line1Angle">
+            <summary>
+            @~chinese 直线1角度 @~english Line1Angle
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.Annulus0">
+            <summary>
+            @~chinese 圆弧0 @~english Annulus0
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.Annulus1">
+            <summary>
+            @~chinese 圆弧1 @~english Annulus1
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperModuCs.CaliperResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+    </members>
+</doc>

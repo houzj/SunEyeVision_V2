@@ -1219,5 +1219,16 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p>而主字典 <c>ParamUserControlDataTemplate.xaml:15</c> 已合并该文件，形成「主字典 → 本文件 → 主字典」包含环，WPF 加载资源字典时无限递归直至栈溢出。主树同位置已是注释并写明禁止回合并，故主树不崩溃。</p>
 <p><b>处置</b>：删除该反向合并（改为说明注释）；新增守卫脚本 <c>utilities/verify-xaml-resource-cycles.ps1</c>，注释感知地解析全部 XAML 的 <c>ResourceDictionary Source</c> 合并图并检测包含环：主树 677 个 XAML、修复后的并行树 788 个 XAML，均 0 环。</p>
 <p><b>未验证</b>：并行树重建需关闭正在运行的 <c>SunEyeVision.exe</c>（PID 30948，跨会话/提升权限，当前账号无权限结束），关闭后需重建并实点「设置」各页签确认。</p>
+
+<h2>79 卡尺工具 IMVSCaliperModu 迁移（T145，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据/实现</th><th>结论</th></tr>
+<tr><td>声明包</td><td>Location/IMVSCaliperModu 9 份；SHA-256 前 16：<c>69c9499c5f085235</c>/<c>113e9371e7d1e197</c>/<c>327632db51a558f9</c>/<c>efe201da9c98b9b0</c>/<c>161749bfa7d4f93a</c>/<c>0913496871309e43</c>/<c>dde1c54e13c42565</c>/<c>407d347b93515422</c>/<c>a6a162c8174af6d1</c></td><td>逐字节一致；AlgorithmTab 102,910B 原样</td></tr>
+<tr><td>端口/参数</td><td>输入 4 组合 25 叶子、输出 27 顶层 61 叶子、参数 98 项；默认值 <c>Algorithm.xml:12-65/72-73/136-137/280-281/300-301/308-313/324-325/340-341/352-393</c>；枚举 <c>CaliperParam.cs:13-253</c>；显隐 <c>AlgorithmTab.xml:14-23/37-124/261-284/1693-1849/1850-2105</c>；ROI 串 <c>"Full Box Sector"</c> <c>CaliperParam.cs:1940</c></td><td>61/61 输出叶子有发布路径，45 条输出 + 25 条输入路径在 XML 树中验证存在，44 个参数键 0 未声明</td></tr>
+<tr><td>算法</td><td><c>gen_measure_rectangle2</c> + <c>measure_pos("all")</c> → 分数/极性/偏差 → 模式 2 相邻配对（≤EdgePairWidth）→ SortType → Maximum → 宽度/点位/数量判据</td><td>ProjectionType 决定剖面轴；扇环用单径向卡尺；Bias 自算（HALCON distance 在本机返回空元组）</td></tr>
+</table>
+<p><b>显式拒绝（不静默忽略）</b>：<c>FuzzyedgeFlag=True</c>；<c>Position/PositionNeg/PositionNorm/PositionNormNeg/SizeNorm/SizeDiffNormAsym</c> 六组 Enable=True；<c>SizeDiffNorm</c> 只允许出厂恒通过曲线；曲线中点 <c>X1</c> 不参与计算（无证据）。共 54 项参数因此不读取。</p>
+<p><b>验证</b>：构建 0 警告 0 错误；测试 17/17（9 逻辑 + 3 像素格式 + 5 真实 HALCON：单边缘/极性过滤/边缘对/宽度判据/扇环 ROI）。</p>
+<p><b>未验证</b>：实机 L3；扇环多卡尺布局未取证（当前单径向卡尺，大角度扇区可能多检边）；评分曲线形状按 X0→XC 线性、Drop 反向，X1 未用；Position/Size 组判据未实现。</p>
 </body>
 </html>

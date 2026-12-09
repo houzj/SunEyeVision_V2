@@ -1254,5 +1254,18 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p><b>显式拒绝</b>：软阈值 5/6（权重场/柔和度无 HALCON 等价且判据未取证）；Score 加权（Score 恒 0，<c>ScoreLimitEnable=true</c> 拒绝）；<c>MaxAreaInnerRectNum&gt;0</c>、<c>SelectByHistInfo=true</c>、<c>OverlapRatio&gt;0</c>。</p>
 <p><b>验证</b>：两工具构建 0 警告 0 错误；测试 15/15（真实运行 7）与 10/10（真实运行 4）；16bit/彩色按同批口径显式拒绝。</p>
 <p><b>未验证</b>：实机 L3；Labels 无类别输入时的原厂兜底语义未取证；4 连通路径仅合成图验证；大图性能未测；BlobImage/BlobBlockImage 可视化约定与多边形 ROI 包围盒输出属未取证约定。</p>
+
+<h2>82 发送数据模块迁移（T143，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据/实现</th><th>结论</th></tr>
+<tr><td>声明包</td><td>Communication/SendDatasModule 10 份（含 <c>GetValueLen.cfg</c>）；SHA-256 前 16：<c>955062500d4bbe45</c>/<c>da7cb5182d8f320c</c>/<c>e3191ccc1687e690</c>/<c>da1c7213ed034e52</c>/<c>f7abad56abfbfdcb</c>/<c>c4641e359017e4b7</c>/<c>b7da3ee6a9aaf6a4</c>/<c>e0dd8ff359908748</c>/<c>a04c090a9337e7cc</c>/<c>dc2ea44f756e6201</c></td><td><c>verify-module-packages</c>：identical</td></tr>
+<tr><td>GetValueLen.cfg</td><td>原生读取 <c>FUN_180011a10</c>（字符串 <c>GetValueLen.cfg</c>@<c>0x18001d408</c>、xref <c>0x180011acd</c>），<c>sscanf(" Queue:%d; Var:%d; Comm:%d; ")</c>@<c>0x18001c660</c>；打开/读失败分别 <c>open …/read … use default value</c></td><td>队列 512B、变量 256B、通信帧 5120B 三类发送缓冲上限；工具据此校验 Comm=5120、Var=256（<c>SendDatasLogic.cs:167/606-612</c>），Queue=512 只声明</td></tr>
+<tr><td>端口/参数</td><td>输入 <c>SendData1..32</c>（string、Visible=false）+ 组合 <c>InputImage1..16</c>（<c>.xml:34-193</c>）；输出 <c>ModuRunTime/SendData/ModuStatus</c>（<c>:196-202</c>）；参数 398 项（<c>Algorithm.xml:3-398</c>）；页面 <c>AlgorithmTab.xml:8-39/652-679/741-798/964-975/1074-1900/1952-2824/2829-2835</c></td><td><c>FunctionCode=4</c> 唯一枚举项且可见性 Setter 被整段注释（<c>:216-219</c>）→ 等效固定 0x10 写多寄存器；<c>HexToHexSend</c> 声明但页面无控件，属遗留字段</td></tr>
+<tr><td>写通道</td><td>分派 <c>CMyAlgorithmManager::Process@0x18000bcf0</c>：0 队列 / 1 通信设备 / 2 变量 / 3 视觉控制器 IO / 4 发送事件；1 的二级分派设备类型 1/2/4/8→<c>WriteString-</c>@<c>0x18001c8f0</c>（HexSend→<c>WriteBytes-</c>）、0x10/0x20/0x40 各自分支</td><td>本仓落地：<c>SendDatasModule.cs:313-320</c> 经 <c>ModuleManager.SetBinaryData</c> 走既有写桥（<c>SevCommManagerModule.cs:36-116</c> → <c>SevCommWriteBridge</c> → 网关 <c>SevGatewayWriteService</c>）；变量写走 <c>SevScriptVariableChannel.WriteValue</c></td></tr>
+</table>
+<p><b>显式拒绝（不假成功）</b>：OutputType=0 数据队列（本仓无队列写接缝）、=3 视觉控制器 IO、=4 发送事件；=1 的 Modbus/PLC 分支（<c>WriteBlend-/WriteInt-/WriteFloat-</c> 寄存器映射与 0x10 组包未迁移）。</p>
+<p><b>参数页控件</b>：新增 <c>SendDatasItems.cs</c>（BooleanTip/ComboxEditSendData/EnumerationLightForSendData/QueueItemIn/GlobalVarItemIn/ModbusItemSend/PLCItemSend/BasicItemSend/SendDataAddButton 等）与 <c>SendDatasBridgeItems.cs</c>（IOSendData4/7/8/16/20、GateWaySendEventItem、ModbusItemsSend、BasicItemsSend）；<c>IOSendData*</c> 等复合控件目前仅占位，不建行。</p>
+<p><b>验证</b>：工具与 XmlParser 构建 0 错误；测试 18/18（OutputType 0..4 解析与越界、管道地址三形态、五类行解析、文本/二进制帧、Comm 5120 上限、EndInfo 枚举）。</p>
+<p><b>未验证</b>：真实设备写入与双进程往返、队列分支、参数页实机呈现；<c>SendData</c> 结果端口的显示过滤串（原生 <c>"%d-%s"/"%d-Hex-%s"</c>）为推断映射。</p>
 </body>
 </html>

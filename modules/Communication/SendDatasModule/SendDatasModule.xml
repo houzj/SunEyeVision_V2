@@ -1,0 +1,205 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>SendDatasModule</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>SendDatasModule</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="DisplayType">
+          <CurValue>ARROWRIGHT_MODULE</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>True</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Filter Name="SendData1" ValueType="string" IsForce="false" Visible="false" CustomVisible="false" AllowAutoSubscribe="false"></Filter>
+        <Filter Name="SendData2" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData3" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData4" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData5" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData6" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData7" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData8" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData9" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData10" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData11" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData12" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData13" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData14" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData15" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData16" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData17" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData18" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData19" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData20" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData21" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData22" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData23" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData24" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData25" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData26" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData27" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData28" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData29" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData30" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData31" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Filter Name="SendData32" ValueType="string" IsForce="false" Visible="false" CustomVisible="false"></Filter>
+        <Combination Name="InputImage1" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage1" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InImageWidth1" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImageHeight1" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImagePixelFormat1" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputImage2" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage2" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InImageWidth2" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImageHeight2" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImagePixelFormat2" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputImage3" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage3" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InImageWidth3" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImageHeight3" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImagePixelFormat3" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputImage4" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage4" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InImageWidth4" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImageHeight4" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImagePixelFormat4" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputImage5" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage5" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InImageWidth5" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImageHeight5" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImagePixelFormat5" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputImage6" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage6" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InImageWidth6" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImageHeight6" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImagePixelFormat6" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputImage7" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage7" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InImageWidth7" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImageHeight7" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImagePixelFormat7" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputImage8" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage8" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InImageWidth8" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImageHeight8" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImagePixelFormat8" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputImage9" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage9" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InImageWidth9" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImageHeight9" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImagePixelFormat9" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputImage10" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage10" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InImageWidth10" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImageHeight10" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImagePixelFormat10" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputImage11" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage11" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InImageWidth11" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImageHeight11" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImagePixelFormat11" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputImage12" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage12" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InImageWidth12" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImageHeight12" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImagePixelFormat12" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputImage13" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage13" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InImageWidth13" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImageHeight13" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImagePixelFormat13" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputImage14" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage14" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InImageWidth14" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImageHeight14" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImagePixelFormat14" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputImage15" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage15" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InImageWidth15" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImageHeight15" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImagePixelFormat15" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputImage16" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage16" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InImageWidth16" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImageHeight16" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImagePixelFormat16" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="SendData" ValueType="string" IsForce="true"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true"></Filter>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

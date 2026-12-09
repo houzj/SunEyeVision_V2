@@ -1,0 +1,94 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>SendDatasModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:SendDatasModuleCs.SendDatasModuleTool">
+            \addtogroup 发送数据
+            @{
+            <summary>
+            @~chinese 发送数据工具 @~english Send Data Tool
+            </summary>
+        </member>
+        <member name="M:SendDatasModuleCs.SendDatasModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:SendDatasModuleCs.SendDatasModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:SendDatasModuleCs.SendDatasModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:SendDatasModuleCs.SendDatasModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:SendDatasModuleCs.SendDatasModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:SendDatasModuleCs.SendDatasParam">
+            \addtogroup 发送数据
+            @{
+            <summary>
+            @~chinese 发送数据参数 @~english Send Data Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:SendDatasModuleCs.SendDatasParam.InputImage1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SendDatasModuleCs.SendDatasParam.InputImage2”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SendDatasModuleCs.SendDatasParam.InputImage3”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SendDatasModuleCs.SendDatasParam.InputImage4”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SendDatasModuleCs.SendDatasParam.InputImage5”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SendDatasModuleCs.SendDatasParam.InputImage6”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SendDatasModuleCs.SendDatasParam.InputImage7”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SendDatasModuleCs.SendDatasParam.InputImage8”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SendDatasModuleCs.SendDatasParam.InputImage9”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SendDatasModuleCs.SendDatasParam.InputImage10”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SendDatasModuleCs.SendDatasParam.InputImage11”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SendDatasModuleCs.SendDatasParam.InputImage12”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SendDatasModuleCs.SendDatasParam.InputImage13”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SendDatasModuleCs.SendDatasParam.InputImage14”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SendDatasModuleCs.SendDatasParam.InputImage15”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SendDatasModuleCs.SendDatasParam.InputImage16”忽略有格式错误的 XML 注释 -->
+        <member name="P:SendDatasModuleCs.SendDatasParam.IgnoreErroneousDataEnable">
+            <summary>
+            @~chinese 忽略错误数据 @~english Ignore Error Data
+            </summary>
+        </member>
+        <member name="M:SendDatasModuleCs.SendDatasParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:SendDatasModuleCs.SendDatasResult">
+            \addtogroup 发送数据
+            @{
+            <summary>
+            @~chinese 发送数据结果 @~english Send Data Result
+            </summary>
+        </member>
+        <member name="M:SendDatasModuleCs.SendDatasResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:SendDatasModuleCs.SendDatasResult.SendData">
+            @endcond
+            <summary>
+            @~chinese 发送数据 @~english SendData
+            </summary>
+        </member>
+        <member name="P:SendDatasModuleCs.SendDatasResult.ModuStatus">
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+    </members>
+</doc>

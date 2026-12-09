@@ -46,6 +46,17 @@
 
 **本轮无法自动验证**：本机桌面自动化工具 `E:\SunEyeVision_V2\.tools\agent-desktop` 报 `The path cannot be traversed because it contains an untrusted mount point`（复制亦失败），设计器打开/运行模式/保存重开/代码生成实跑四项只能人工验收，步骤见取证文档 §9.2。
 
+**第三批（2026-12-09 收口：IL 复核 + 解析链路探针）**
+
+| 项 | 结果 |
+|---|---|
+| IL 复核 | 4 个推断重建类型全部取证：`Resource` 枚举须为**嵌套**（IL 123 处 `Resource/CommandType`，含 `Enum.TryParse<Resource/CommandType>` 泛型实参）→ 已改为 `public class Resource` 内嵌三枚举，11 个消费文件加 `using static` 保持裸名；其余 3 个类型（`GrobalVariableHelper` 两个全局变量重载、`PropertyTransValidateEventArgs(string)`、`XamlPropertyValidationFunc.OnPropertyTransValidate(object, …)`）签名与 IL 一致，无需改。原始安装包 `Frontend.Base.dll` / `ICSharpCode.WpfDesign.XamlDom.dll` 均不含这些类型，且 WPF 的 AssemblyRef 记录 `XamlDom 5.1.6.0` 而安装包只有 1.0.0.0 无 bindingRedirect —— 原厂安装自身不自洽，本方重建属必要兼容层 |
+| 解析链路探针 | 新增 `tests/SunEyeVision.FrontendUI.Tests`（net10.0-windows + UseWPF + xunit，已登入 slnx `/Tests/`）：UT1 `DefaultDesign.xaml` → `FrontendWindow`；UT2 `DefaultSubDesign.xaml` → `SubRoot : RootControl`；UT3 实测对象树 8 节点含 `DockControl`/`FrontendTabControl`。`dotnet test` 3/3 通过 |
+| 构建 | `dotnet build SunEyeVision.slnx -c Release` 0 错误（含新测试工程） |
+| 产品耦合风险（登记） | `FrontendWindow` 构造触碰 `FrontendWindowData.Instance.DisplayMode`（`FrontendWindow.cs:190`）→ 无条件 `Init()` → `SevSolution`/`ActivatorWrap` 静态构造，要求 `<exe>/ModulePathGenerate.txt` 与 `<exe>/myLibs/Librarys.Config` 就位；宿主启动会先初始化，运行态无影响，但任何非宿主入口在构造该窗口前必须先初始化核心运行时，否则真实原因被 `XamlParseException` 掩盖。探针已在测试侧隔离，产品代码未改 |
+
+探针结论边界：只证明「设计数据 → 真实 WPF 对象树」，**不证明**渲染布局、鼠标交互、保存往返；窗口未 Show，UT3 走逻辑树。
+
 ## 工具任务总表（2026-12-08 重建，现行唯一台账）
 
 本节取代此前全部工具卡清单：会话卡 `#1`–`#162`、「五档实施顺序」表、「第 3 档收尾状态」表、「任务计划重排」表。

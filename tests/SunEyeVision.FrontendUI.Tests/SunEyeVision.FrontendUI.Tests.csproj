@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 运行界面设计数据解析探针：无 UI 自动化环境下，用 XamlReader 反证 DefaultDesign.xaml 能被解析成真实窗口。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>SunEyeVision.FrontendUI.Tests</AssemblyName>
+    <RootNamespace>SunEyeVision.FrontendUI.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\controls\SunEyeVision.FrontendUI.Design\SunEyeVision.FrontendUI.Design.csproj" />
+    <ProjectReference Include="..\..\controls\SunEyeVision.FrontendUI.WPF\SunEyeVision.FrontendUI.WPF.csproj" />
+  </ItemGroup>
+</Project>

@@ -292,5 +292,194 @@ li{margin:3px 0}
 <tr><td>代码生成实跑</td><td>迁移仅验证编译；导出二次开发工程需人工点「生成」并检查输出工程可打开。</td></tr>
 </table>
 
+<h2>10 重建类型的 IL 复核（2026-12-09）</h2>
+<p>范围：上一轮迁移中 4 处「反编译未导出定义、按调用点推断重建」的类型。本轮为只读取证，未改动任何 .cs/.csproj/配置；工具为 .NET 全局工具 <code>ilspycmd</code>，对象是原厂安装目录 <code>C:\Program Files\VisionMaster4.4.0</code> 下的 DLL。</p>
+<pre>ilspycmd.cmd &lt;dll&gt; -l c            # 列类（含嵌套类）
+ilspycmd.cmd &lt;dll&gt; -l s            # 列结构体（本版本把 enum 计入 struct 表）
+ilspycmd.cmd &lt;dll&gt; -t &lt;全名&gt; -il   # 单类型 IL</pre>
+<p>IL 全文导出：<code>ilspycmd "...\myLibs\FrontendUI.WPF.dll" -il &gt; %TEMP%\fe_wpf.il</code>（134,761 行、5.05 MB）。下文「IL 第 N 行」均指该文件；设计程序集 IL 另导出为 <code>%TEMP%\fe_design.il</code>（11.2 MB）。</p>
+
+<h3>10.1 判定总表</h3>
+<table>
+<tr><th style="width:15%">类型</th><th style="width:28%">原厂是否存在（程序集 / 查了什么）</th><th style="width:20%">本方重建签名</th><th style="width:19%">与 IL 调用点是否一致</th><th style="width:18%">判定</th></tr>
+<tr>
+<td><code>Frontend.Base.Utility.Resource</code>（含 3 枚举 + 5 方法）</td>
+<td><b>安装目录不存在</b>。查 <code>myLibs\Frontend.Base.dll</code>：<code>-l c</code> 33 行、<code>-l s</code> 0 行均无；<code>-t</code> 报 not found（exit 65）。但消费点 IL 的作用域写作 <code>[Frontend.Base]</code>，说明运行期确有该类型，只是安装包里的 <code>Frontend.Base.dll</code> 与运行界面控件非同一次构建。唯一同名逻辑实现是设计程序集 <code>FrontendUI.Design.Common.CommonResource</code>。</td>
+<td>命名空间顶层 <code>enum CommandType/Pattern/EnumValueType</code> + <code>public static class Resource</code> 的 5 个静态方法（形参为顶层枚举）</td>
+<td><b>部分一致</b>：方法名/参数个数/返回类型/枚举成员名与方法体一致；<b>类型嵌套不一致</b>：IL 全部 123 处引用都是 <code>Resource/CommandType</code> 这类嵌套形态</td>
+<td><b>不一致需改</b>（仅类型标识；方法语义已证实）</td>
+</tr>
+<tr>
+<td><code>Frontend.Base.Utility.GrobalVariableHelper</code></td>
+<td><b>安装目录不存在</b>（<code>Frontend.Base.dll</code> 的 <code>-l c</code> 无该类型，<code>-t</code> not found）；消费点 IL 作用域同为 <code>[Frontend.Base]</code>。设计程序集另有 <code>FrontendUI.Design.Data.GrobalVariableHelper</code>，只提供 uint 重载。</td>
+<td><code>SunEyeVision.Frontend.Base.Utility.GrobalVariableHelper</code>：4 个设计侧同名方法 + <code>GetGlobalVar(string)</code> + <code>SetGlobalVar(string,string)</code></td>
+<td><b>一致</b>：<code>GetGlobalVar(string)→string</code> 2 处、<code>SetGlobalVar(string,string)→void</code> 2 处，命名空间/类型名/返回类型逐项对上</td>
+<td><b>已证实（签名）</b>；方法实现仍为推断</td>
+</tr>
+<tr>
+<td><code>ICSharpCode.WpfDesign.XamlDom.PropertyTransValidateEventArgs</code></td>
+<td><b>不存在</b>。<code>3rdLib\ICSharpCode\ICSharpCode.WpfDesign.XamlDom.dll</code>（1.0.0.0，<code>-l c</code> 67 行类型清单）无此类，<code>-t</code> not found；<code>Development\V4.x\ComControls\Assembly\</code> 副本 SHA256 完全相同。而 <code>FrontendUI.WPF.dll</code> 引用的 XamlDom 版本是 <b>5.1.6.0</b>，安装目录没有该版本、<code>VisionMaster.exe.config</code> 也无 bindingRedirect。</td>
+<td><code>public class PropertyTransValidateEventArgs : EventArgs</code>，只读 <code>PropertyName</code>，<code>ctor(string)</code></td>
+<td><b>构造签名一致</b>：IL 21 处 <code>newobj ...::.ctor(string)</code>，实参为 <code>ldstr "OverRideWidth"</code> 等字符串</td>
+<td><b>已证实（ctor）</b>；基类与 <code>PropertyName</code> 成员仍为推断</td>
+</tr>
+<tr>
+<td><code>ICSharpCode.WpfDesign.XamlDom.XamlPropertyValidationFunc.OnPropertyTransValidate</code></td>
+<td><b>不存在</b>（同上 DLL、同 SHA256，<code>-t</code> not found）</td>
+<td><code>public static void OnPropertyTransValidate(object, PropertyTransValidateEventArgs)</code>，另含 <code>static event EventHandler&lt;PropertyTransValidateEventArgs&gt; PropertyTransValidate</code></td>
+<td><b>方法一致</b>：IL 21 处 <code>call void ...OnPropertyTransValidate(object, class ...PropertyTransValidateEventArgs)</code>，静态调用、返回 void、两参数类型全对上</td>
+<td><b>已证实（方法签名）</b>；类是否 static、事件成员是否存在仍为推断</td>
+</tr>
+</table>
+
+<h3>10.2 逐条证据</h3>
+
+<h4>10.2.1 Resource：类型在哪儿、缺在哪、IL 要什么</h4>
+<p>① 安装目录 <code>Frontend.Base.dll</code> 里没有：</p>
+<pre>&gt; ilspycmd.cmd "C:\Program Files\VisionMaster4.4.0\Applications\myLibs\Frontend.Base.dll" -l c
+Class Frontend.Base.Utility.DataSourceHelper
+Class Frontend.Base.Utility.PropertyFilter
+Class Frontend.Base.Utility.CustomPropertyDescriptor
+Class Frontend.Base.Utility.DecimalFormatter
+Class Frontend.Base.Utility.Formatter
+...（共 33 行，无 Resource、无 GrobalVariableHelper）
+
+&gt; ilspycmd.cmd "...\Frontend.Base.dll" -l s
+（0 行输出）
+
+&gt; ilspycmd.cmd "...\Frontend.Base.dll" -t "Frontend.Base.Utility.Resource" -il
+Could not find a type named 'Frontend.Base.Utility.Resource'.   （exit 65）</pre>
+<p>② 同一逻辑唯一可对照的原厂实现是设计程序集里的 <code>CommonResource</code>（<code>-t FrontendUI.Design.Common.CommonResource</code>），其结构为 <code>public class CommonResource</code> + <b>嵌套</b> <code>enum CommandType/Pattern/EnumValueType</code> + 5 个静态方法（<code>EnumValueTypeConvertsToString</code>、<code>StringToEnumValueTypeConverts</code>、<code>CommandTypeConvertsToString</code>、<code>StringToCommandTypeConverts</code>、<code>StringToPatternTypeConverts</code>）。方法体与本方 <code>Resource.cs</code> 逐字相同（含 <code>StringToPatternTypeConverts</code> 里 <code>"intT"</code> 这个原厂笔误），差异只在：原厂方法带 <code>[EnumDisplay]</code> 特性、且类型是嵌套而非顶层。</p>
+<p>③ 运行界面控件的 IL 只认嵌套形态（全文 123 处引用 <code>Frontend.Base.Utility.Resource</code>，全部带 <code>/</code>；其中静态方法调用 12 处）：</p>
+<pre>IL 32479:  [2] valuetype [Frontend.Base]Frontend.Base.Utility.Resource/CommandType,      // CommandTypeEditor
+IL 32775:  IL_0032: call bool [mscorlib]System.Enum::TryParse&lt;valuetype [Frontend.Base]Frontend.Base.Utility.Resource/CommandType&gt;(string, !!0&amp;)
+IL 32926:  [2] valuetype [Frontend.Base]Frontend.Base.Utility.Resource/Pattern,           // PatternEditor
+IL 33223:  IL_0032: call bool [mscorlib]System.Enum::TryParse&lt;valuetype [Frontend.Base]Frontend.Base.Utility.Resource/Pattern&gt;(string, !!0&amp;)
+IL 46751:  .field private valuetype [Frontend.Base]Frontend.Base.Utility.Resource/CommandType _type      // CommandButton
+IL 47056:  IL_0040: call valuetype [Frontend.Base]Frontend.Base.Utility.Resource/CommandType [Frontend.Base]Frontend.Base.Utility.Resource::StringToCommandTypeConverts(string)
+IL 49322:  .field private valuetype [Frontend.Base]Frontend.Base.Utility.Resource/Pattern _paramType     // ConditionalLightControl
+IL 50692:  IL_0040: call valuetype [Frontend.Base]Frontend.Base.Utility.Resource/Pattern [Frontend.Base]Frontend.Base.Utility.Resource::StringToPatternTypeConverts(string)
+IL 44228:  IL_016f: callvirt instance void FrontendUI.WPF.Controls.NumbericTextBox::set_CurrentPattern(valuetype [Frontend.Base]Frontend.Base.Utility.Resource/Pattern)
+IL 61152:  .field ... valuetype [Frontend.Base]Frontend.Base.Utility.Resource/EnumValueType _vtype       // Label
+IL 61153:  IL_00d0: call string [Frontend.Base]Frontend.Base.Utility.Resource::EnumValueTypeConvertsToString(valuetype [Frontend.Base]Frontend.Base.Utility.Resource/EnumValueType)
+IL 64081:  IL_0040: call valuetype [Frontend.Base]Frontend.Base.Utility.Resource/EnumValueType [Frontend.Base]Frontend.Base.Utility.Resource::StringToEnumValueTypeConverts(string)</pre>
+<p>四种被调方法签名去重后只有 4 条（<code>CommandTypeConvertsToString</code> 在 WPF.dll 中无调用，仅设计侧调用其 <code>CommonResource</code> 同名方法）：</p>
+<pre>string Resource::EnumValueTypeConvertsToString(valuetype Resource/EnumValueType)
+valuetype Resource/EnumValueType Resource::StringToEnumValueTypeConverts(string)
+valuetype Resource/CommandType   Resource::StringToCommandTypeConverts(string)
+valuetype Resource/Pattern       Resource::StringToPatternTypeConverts(string)</pre>
+<p><b>结论</b>：方法语义与枚举成员已证实；<b>类型标识不一致</b>——原厂是「<code>Resource</code> 容器 + 嵌套枚举」，本方是「顶层枚举 + <code>Resource</code> 静态类」。IL 里没有任何一处引用顶层的 <code>Frontend.Base.Utility.CommandType</code>，连 <code>Enum.TryParse&lt;T&gt;</code> 的泛型实参也写死嵌套类型。</p>
+
+<h4>10.2.2 GrobalVariableHelper：新增的两个重载正是原厂运行期契约</h4>
+<p>① 设计侧同名类只有 uint 重载：</p>
+<pre>&gt; ilspycmd.cmd "...\myLibs\FrontendUI.Design.dll" -t "FrontendUI.Design.Data.GrobalVariableHelper" | Select-String 'public static'
+public static VariableManager GlobalVariableManager
+public static string[] GetArrayGlobalVar(string varName)
+public static string[] GetArrayLocalVar(IVmModule localVarModule, string varName)
+public static string GetArray2StringGloabalVar(string strVarName)
+public static string GetArray2StringLocalVar(IVmModule localVarModule, string strVarName)
+public static void   SetGlobalVar(uint moduleID, string strParam, string strVal)
+public static string GetGlobalVar(uint moduleID, string strParam)</pre>
+<p>即：设计程序集里<b>没有</b> <code>GetGlobalVar(string)</code>、<code>SetGlobalVar(string,string)</code>，且命名空间是 <code>FrontendUI.Design.Data</code> 而非 <code>Frontend.Base.Utility</code>。</p>
+<p>② 运行界面控件的 IL 明确要求这两个便捷重载，且作用域是 <code>[Frontend.Base]</code>：</p>
+<pre>IL 61089:  Label/&lt;&gt;c__DisplayClass23_0.&lt;GetGlobalVarParamUnit&gt;b__0
+           IL_0010: call string [Frontend.Base]Frontend.Base.Utility.GrobalVariableHelper::GetGlobalVar(string)
+IL 100409: StringParamControl/&lt;&gt;c__DisplayClass36_0.&lt;GetGlobalVarParamUnit&gt;b__0
+           IL_0010: call string [Frontend.Base]Frontend.Base.Utility.GrobalVariableHelper::GetGlobalVar(string)
+IL 101891: StringParamControl::StringTextBox_LostFocus
+           IL_00ff: call void [Frontend.Base]Frontend.Base.Utility.GrobalVariableHelper::SetGlobalVar(string, string)
+IL 102177: StringParamControl::StringTextBox_LostKeyboardFocus
+           IL_0105: call void [Frontend.Base]Frontend.Base.Utility.GrobalVariableHelper::SetGlobalVar(string, string)</pre>
+<p><b>结论</b>：本方 <code>GetGlobalVar(string)</code> / <code>SetGlobalVar(string,string)</code> 的命名空间、类型名、参数、返回类型与 IL 完全一致，<b>签名已证实</b>；但原厂这两个方法体不可见（安装包缺 <code>Frontend.Base.dll</code> 对应构建），本方用 <code>SevModuleExtern.GetGlobalVarModule()</code> 再转调 uint 重载的实现属推断，语义合理（与「无模块即抛异常」的自定义行为一致，原厂行为未知）。</p>
+
+<h4>10.2.3 PropertyTransValidateEventArgs：安装包版本不自洽</h4>
+<pre>&gt; ilspycmd.cmd "...\3rdLib\ICSharpCode\ICSharpCode.WpfDesign.XamlDom.dll" -l c
+（67 行类型清单：XamlDocument / XamlParser / XamlProperty / XamlTypeFinder ... 无 PropertyTransValidateEventArgs、无 XamlPropertyValidationFunc）
+&gt; ilspycmd.cmd "...\ICSharpCode.WpfDesign.XamlDom.dll" -t "ICSharpCode.WpfDesign.XamlDom.PropertyTransValidateEventArgs" -il
+Could not find a type named 'ICSharpCode.WpfDesign.XamlDom.PropertyTransValidateEventArgs'.   （exit 65）</pre>
+<p>两份 XamlDom 副本（<code>Applications\3rdLib\ICSharpCode\</code> 与 <code>Development\V4.x\ComControls\Assembly\</code>）SHA256 均为 <code>BF7C4EAEB9B9A7A893A9FE94C9CE31A7B3427E1F8A704FCFF80169D2173BA42F</code>，版本 1.0.0.0。而 WPF.dll 的 AssemblyRef 是 5.1.6.0：</p>
+<pre>&gt; [Reflection.Assembly]::ReflectionOnlyLoadFrom("...\FrontendUI.WPF.dll").GetReferencedAssemblies()
+Name                          Version
+Frontend.Base                 1.0.0.0
+ICSharpCode.WpfDesign.XamlDom 5.1.6.0
+&gt; grep -i "WpfDesign|Frontend.Base|bindingRedirect" "...\Applications\VisionMaster.exe.config"
+（无输出）</pre>
+<p>消费点 IL（21 处，全部成对出现）：</p>
+<pre>IL_0017: ldstr "OverRideWidth"
+IL_001c: newobj instance void [ICSharpCode.WpfDesign.XamlDom]ICSharpCode.WpfDesign.XamlDom.PropertyTransValidateEventArgs::.ctor(string)
+IL_0021: call void [ICSharpCode.WpfDesign.XamlDom]ICSharpCode.WpfDesign.XamlDom.XamlPropertyValidationFunc::OnPropertyTransValidate(object, class [ICSharpCode.WpfDesign.XamlDom]ICSharpCode.WpfDesign.XamlDom.PropertyTransValidateEventArgs)</pre>
+<p>首参在调用点由 <code>newobj instance void [mscorlib]System.Object::.ctor()</code> 产生，即 <code>new object()</code>。</p>
+<p><b>结论</b>：<code>ctor(string)</code> 与本方一致，<b>已证实</b>；<code>: EventArgs</code> 基类与 <code>PropertyName</code> 成员在消费点 IL 中不可见（只出现 <code>class</code> 类型），<b>仍为推断</b>。原厂安装包本身引用 5.1.6.0 却实装 1.0.0.0 且无绑定重定向，说明该类型来自未随安装包发布的新版 XamlDom，本方重建是必要的兼容层。</p>
+
+<h4>10.2.4 XamlPropertyValidationFunc.OnPropertyTransValidate：只有静态方法被证实</h4>
+<p>同上：<code>-t "ICSharpCode.WpfDesign.XamlDom.XamlPropertyValidationFunc" -il</code> 报 <code>Could not find a type named ...</code>（exit 65），两份副本均无。</p>
+<p>IL 中 21 处调用签名唯一：</p>
+<pre>call void [ICSharpCode.WpfDesign.XamlDom]ICSharpCode.WpfDesign.XamlDom.XamlPropertyValidationFunc::OnPropertyTransValidate(object, class [ICSharpCode.WpfDesign.XamlDom]ICSharpCode.WpfDesign.XamlDom.PropertyTransValidateEventArgs)</pre>
+<p><b>结论</b>：静态方法签名（2 参数、返回 void）<b>已证实</b>；类是否 <code>static</code>、是否另有 <code>PropertyTransValidate</code> 事件均无 IL 证据——全文检索 <code>add_PropertyTransValidate</code> / <code>remove_PropertyTransValidate</code> 为 0 处，<b>事件成员仍为推断</b>（不影响消费点，可保留）。</p>
+
+<h3>10.3 需改代码条目（本轮只记录，未改动）</h3>
+<p>唯一「不一致需改」的是 <code>Resource</code> 的类型嵌套。要还原原厂类型标识，应改 <code>framework/SunEyeVision.Frontend.Base/Frontend.Base.Utility/Resource.cs</code>：把三个枚举移进 <code>Resource</code>，方法签名的形参类型随之变成嵌套类型，方法体保持不变：</p>
+<pre>public class Resource   // 原厂是否 static 不可证；设计侧镜像 CommonResource 是 public class
+{
+    public enum CommandType   { ParameterConfiguration, ParameterReset }
+    public enum Pattern       { intType, floatType }
+    public enum EnumValueType { stringType, intType, floatType }
+
+    public static string EnumValueTypeConvertsToString(EnumValueType enumValueType) { ... }
+    public static EnumValueType StringToEnumValueTypeConverts(string enumValueType) { ... }
+    public static string CommandTypeConvertsToString(CommandType commandType) { ... }
+    public static CommandType StringToCommandTypeConverts(string commandType) { ... }
+    public static Pattern StringToPatternTypeConverts(string patternType) { ... }
+}</pre>
+<p>随之需要动的是 11 个消费文件（现状用裸名 <code>CommandType</code>/<code>Pattern</code>/<code>EnumValueType</code>）。改动量最小的做法是在各文件加 <code>using static SunEyeVision.Frontend.Base.Utility.Resource;</code>，裸名即可继续编译；否则需全部改为 <code>Resource.Pattern</code> 形式。</p>
+<table>
+<tr><th style="width:52%">文件</th><th style="width:14%">引用处数</th><th style="width:34%">涉及的枚举</th></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Controls/Label.cs</code></td><td>12</td><td><code>EnumValueType</code></td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Controls/CommandButton.xaml.cs</code></td><td>6</td><td><code>CommandType</code></td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Editors/CommandTypeConvert.cs</code></td><td>6</td><td><code>CommandType</code></td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Editors/CommandTypeEditor.cs</code></td><td>4</td><td><code>CommandType</code></td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Controls/ConditionalLightControl.xaml.cs</code></td><td>3</td><td><code>Pattern</code></td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Controls/NumbericTextBox.cs</code></td><td>3</td><td><code>Pattern</code>（含 <code>DependencyProperty.Register(typeof(Pattern))</code>）</td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Controls/NumbericParamControl.xaml.cs</code></td><td>3</td><td><code>Pattern</code></td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Editors/PatternConvert.cs</code></td><td>3</td><td><code>Pattern</code></td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Editors/PatternEditor.cs</code></td><td>2</td><td><code>Pattern</code></td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Controls/StringParamControl.xaml.cs</code></td><td>1</td><td><code>Pattern</code>（私有字段）</td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Controls/CalculatorParamControl.xaml.cs</code></td><td>1</td><td><code>Pattern</code></td></tr>
+</table>
+<p>另外两点如实记录，不列为「需改」：</p>
+<ul>
+<li><code>Resource</code> 是否还带 <code>CommonResource</code> 那 18 个 <code>const</code>（<code>CONTROLLER_FILTER</code>、<code>GLOBALVARIABLEMODULEID=13000</code> 等）：消费点 IL 中常量已内联，无法取证，<b>仍为推断</b>。本方当前 <code>Resource</code> 未带常量；若后续有反射/序列化按名取值需求再补。</li>
+<li><code>PropertyTransValidateEventArgs</code> 的基类与 <code>XamlPropertyValidationFunc</code> 的事件成员：无 IL 证据，<b>仍为推断</b>，但当前实现满足全部 21 个消费点，且无订阅者时事件转发无副作用。</li>
+</ul>
+
+<h3>10.4 影响面与结论</h3>
+<p>扫描原厂安装目录全部 2,540 个 DLL（其中 <code>Applications</code> 子树 1,104 个）里的 5 个 Resource 转换方法名，命中只有 <code>FrontendUI.WPF.dll</code> 与 <code>FrontendUI.Design.dll</code>（以及 Development 下的 Design 副本）；对 <code>Applications</code> 子树再扫 <code>GrobalVariableHelper</code> 类型名，同样只命中这两个程序集。也就是说这些契约的消费方全部在本方已迁移、已重编译的两个工程内，<b>嵌套差异不会导致本方产物运行期失败</b>，但会破坏与原厂二进制的类型标识兼容（外部插件按 <code>Resource+CommandType</code> 绑定、或持久化中出现枚举全名时会失效）。</p>
+<p>4 条复核结果汇总：签名层面 3 条已证实（GrobalVariableHelper 两个重载、PropertyTransValidateEventArgs.ctor、OnPropertyTransValidate 方法），1 条结构不一致（Resource 的枚举嵌套）；实现层面 Resource 的方法体有原厂 <code>CommonResource</code> 逐字对照，GrobalVariableHelper 的便捷重载实现、EventArgs 基类/属性、事件成员仍属推断，已在 §10.2、§10.3 逐条标注。</p>
+
+<h2>11 复核结论已落地 + 解析链路探针（2026-12-09 收口）</h2>
+
+<h3>11.1 第 10 节「需改」项已按 IL 证据改正</h3>
+<table>
+<tr><th style="width:30%">项</th><th style="width:70%">处置</th></tr>
+<tr><td><code>Frontend.Base.Utility.Resource</code> 枚举层级</td><td>按 IL「<code>Resource/CommandType</code> 嵌套形态（123 处，含 <code>Enum.TryParse&lt;Resource/CommandType&gt;</code> 泛型实参）」把 <code>CommandType</code> / <code>Pattern</code> / <code>EnumValueType</code> 移入 <code>public class Resource</code> 内部（<code>framework/SunEyeVision.Frontend.Base/Frontend.Base.Utility/Resource.cs</code>）；11 个消费文件加 <code>using static SunEyeVision.Frontend.Base.Utility.Resource;</code> 保持裸名可编译。</td></tr>
+<tr><td>其余 3 个类型</td><td>IL 复核已证实签名一致（<code>GrobalVariableHelper.GetGlobalVar(string)</code>/<code>SetGlobalVar(string,string)</code>、<code>PropertyTransValidateEventArgs(string)</code>、<code>XamlPropertyValidationFunc.OnPropertyTransValidate(object, …)</code>），无需改动。</td></tr>
+<tr><td>构建</td><td><code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误。</td></tr>
+</table>
+<p class="note">补充事实（来自复核）：安装目录 <code>myLibs\Frontend.Base.dll</code> 与 <code>3rdLib\ICSharpCode\ICSharpCode.WpfDesign.XamlDom.dll</code> 均不含上述类型；WPF 的 AssemblyRef 记录 <code>XamlDom 5.1.6.0</code> 而安装包只有 1.0.0.0 且无 bindingRedirect —— 原厂安装自身不自洽，本方重建属必要兼容层，不是改名引入的缺失。</p>
+
+<h3>11.2 解析链路探针（替代无法进行的 UI 自动化）</h3>
+<table>
+<tr><th style="width:26%">项</th><th style="width:74%">结果</th></tr>
+<tr><td>测试工程</td><td><code>tests/SunEyeVision.FrontendUI.Tests</code>（net10.0-windows + UseWPF + xunit，已登入 <code>SunEyeVision.slnx</code> 的 <code>/Tests/</code>）</td></tr>
+<tr><td>UT1 默认主界面</td><td><code>Config/DefaultDesign.xaml</code> 经 <code>XamlReader.Load</code> 得到 <code>Window</code>，根类型 <code>SunEyeVision.FrontendUI.Design.Controls.FrontendWindow</code> — 通过</td></tr>
+<tr><td>UT2 默认子界面</td><td><code>Config/DefaultSubDesign.xaml</code> 根类型 <code>…Controls.SubRoot</code> 且 <code>is RootControl</code> — 通过</td></tr>
+<tr><td>UT3 控制树</td><td>实测对象树 8 节点：<code>FrontendWindow → DockControl → TitleBar → FrontendTabControl → FrontendTabItem → SubRoot → GridBlockRender → GridCellLineRender</code>，断言 <code>DockControl</code>/<code>FrontendTabControl</code> 存在 — 通过</td></tr>
+<tr><td>执行结果</td><td><code>dotnet test tests/SunEyeVision.FrontendUI.Tests/… -c Release</code>：总计 3，通过 3，失败 0</td></tr>
+</table>
+<p class="note">结论范围：本探针证明「设计数据 → 真实 WPF 对象树」，<strong>不证明</strong>渲染布局、鼠标交互与保存往返。窗口未 Show，UT3 走逻辑树 + 白名单内容属性。</p>
+
+<h3>11.3 产品侧耦合风险（登记，未改代码）</h3>
+<p><code>FrontendWindow</code> 构造函数触碰 <code>FrontendWindowData.Instance.DisplayMode</code>（<code>FrontendWindow.cs:190</code>），而 <code>FrontendWindowData</code> 构造无条件 <code>Init()</code> → <code>AddHandlerVM()</code> → <code>SevSolution</code> 静态构造，要求 <code>&lt;exe&gt;/ModulePathGenerate.txt</code>（<code>SevSolution.cs:1488</code>）与 <code>&lt;exe&gt;/myLibs/Librarys.Config</code>（<code>ActivatorWrap.cs:467/492</code>）就位。正常宿主启动会先完成这些初始化，运行态无影响；但任何「非宿主入口」（设计器预览宿主、单元测试、外部工具）在构造该窗口前必须先初始化核心运行时，否则真实原因会被 <code>XamlParseException</code>（构造函数抛异常）掩盖。探针已在测试侧用 <code>RuntimeHelpers.GetUninitializedObject</code> 隔离该前置依赖，产品代码未改。</p>
+
 </body>
 </html>

@@ -13,6 +13,7 @@ using SunEyeVision.Controls;
 using SunEyeVision.Core;
 using SunEyeVision.Controls.BaseInterface;
 using SunEyeVision.Controls.Interface;
+using static SunEyeVision.Frontend.Base.Utility.Resource;
 
 namespace SunEyeVision.FrontendUI.WPF.Controls;
 

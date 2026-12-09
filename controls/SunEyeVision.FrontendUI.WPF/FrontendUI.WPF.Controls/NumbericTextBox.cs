@@ -9,6 +9,7 @@ using SunEyeVision.Log;
 using SunEyeVision.Frontend.Base.Utility;
 using SunEyeVision.FrontendUI.WPF.Editors;
 using SunEyeVision.FrontendUI.WPF.Extension;
+using static SunEyeVision.Frontend.Base.Utility.Resource;
 
 namespace SunEyeVision.FrontendUI.WPF.Controls;
 

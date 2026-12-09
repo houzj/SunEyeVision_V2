@@ -1442,5 +1442,20 @@ case2_rot45_s2.828.iwcal
 <p><b>未取得的运行时数值</b>：<c>CorCalibMatrix</c>/原点/两轴三组数值未取到。原因链已排除操作失误：① <c>InputImage</c> 必填，而流程 1 无图像源模块；② 按矩阵/按点的入参是链接框，候选为空；③ 画布端口拖拽在本机不生效（两次尝试都只选中节点、无连线）；④ 参数窗为模态且节点位于画布右缘被裁。</p>
 <p><b>环境经验（后续取证可省大量时间）</b>：每次工具调用会把 IDE 提前台导致双击退化成单击 → 需同一次调用内 <c>SetWindowPos(HWND_TOPMOST, SWP_NOACTIVATE)</c> → 双击 → 截图 → 还原；画布“空白”用所有 <c>ScrollViewer</c> 的 ScrollPattern <c>SetScrollPercent(0,0)</c> 复位；参数窗用 UIA <c>AutomationId=CloseWinButton</c> 的 InvokePattern 关闭；双击要点节点左侧图标；另存为用 Set-Clipboard + Ctrl+V 避开输入法。</p>
 <p><b>下一步前置</b>：要拿 <c>CorCalibMatrix</c> 与 <code>.xml</code> 样本，需新建 <c>evi2</c> 方案并加「读取图像」模块 + 一次成功连线；或改用本方模块喂常数矩阵做对照（但那样只能验证本方口径，不是原厂真值）。</p>
+
+<h2>96 边缘对缺陷检测 IMVSEdgePairFlawInspModu 迁移（T159，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据/实现</th><th>结论</th></tr>
+<tr><td>声明包</td><td>9 份；SHA-256 前 16：<c>0de30f1fc30a4133</c>/<c>0e8aa1fcb36e6b0f</c>/<c>88164850f0e4212b</c>/<c>7170fe2712db2949</c>/<c>7eb1f029fc992426</c>/<c>55cd2476a1aac9c1</c>/<c>ef541e43b9e6c244</c>/<c>5ef5a9d7d8ff6423</c>/<c>32668037f2ad56a8</c></td><td>前 6 个 XML 与 <c>legacy/.../resources.json</c> 一致；<c>verify-module-packages</c> identical</td></tr>
+<tr><td>端口</td><td>输入 2 项/14 叶（InputImage + 夹具，无 ROI/Mask）；输出 <b>28 顶层/56 叶</b>（<c>xml:60-184</c>）：FlawNum、WidthPairNum、Max/Min/AvgWidth、EdgePairWidth[]、CaliperBox/DefectBox、DefectCaliperStart/End/DefectType/FlawLen、Edge0/1/MiddlePoint 三组点+状态、EdgePointNum、IdeaEdge0/1Point、CalTrajPoint/IdeaTrajPoint/IdeaTrajCaliper/CalTrajFlag、夹具</td><td>参数 <b>47 项有效</b>（另 10 项被注释停用）</td></tr>
+<tr><td>与 EdgeFlaw 差异</td><td>模型容器 <c>SEVEDG02</c>：每卡尺 2 条参考边（edge0/edge1 + 状态）+ 理想宽度 + 宽限百分比 + 气泡参数快照，与 <c>SEVEDG01</c> 互不相通；训练产物 <c>EDGEINSP_EDGE_PAIR_PRC_RESULT</c>（<c>EdgeflawAlgorithmDef.cs:104-129</c>，5,200,012B，面板 <c>Panel_EdgePairpatMatch.cs:450-497</c> 按此读回）；求边用 <c>measure_pairs</c> + 双极性过滤 + 3 种查找类型（<c>Cs.xml:15-34</c>）</td><td>本包不复用 EdgeFlaw 的 6/8/9 值域（见下）</td></tr>
+<tr><td>DefectType</td><td><c>MVD_AlgoParamDefine.h:451-458</c>：<b>1 宽度 / 2 偏移 / 3 阶梯 / 4 断裂 / 10 气泡</b></td><td>与 EdgeFlaw 的 6/7/8/9 不同，不能混用</td></tr>
+<tr><td>点状态</td><td><c>EdgePairFlawInspCpp.h:498-513</c>：<b>0=正常 / 1=缺陷</b>（EdgeFlaw 是 1=找到）</td><td>已按本包语义实现</td></tr>
+<tr><td>宽度判据</td><td>合格区间 <c>[EdgePairIdealWidth×WidthLowOffset%, ×WidthHighOffset%]</c>；CHM：LowOffset [0,500] 默认 50、HighOffset 默认 150、MaxFlawNum [1,1000] 500、<c>FlawTrackEnable</c> 默认 0</td><td>百分比为乘法口径；默认 30/50/150 下与「ideal±ideal×%」数值相同，未取到区分证据</td></tr>
+<tr><td>AutoTrajAutoCfg 冲突</td><td><c>Algorithm.xml:161-163</c>=True、CHM 运行参数表=1（True，范围 [0,1]，语义「参数自动化设置使能」）；<code>AlgorithmTab.xml:68-71</code> 的 False 只是页签 UI 初值</td><td><b>按 True 实现</b>，并加测试 <c>AutoTrajAutoCfg_ConflictIsRegistered</c> 钉住两处取值</td></tr>
+</table>
+<p><b>显式拒绝</b>：<c>GrayTrackEnable=true</c>（<c>Cs.xml:191-195</c> 只有名词）、<c>GrayTrackDistol≠0</c>（<c>:201-205</c> 只有范围）、<c>BubbleEnable=true</c>（<c>:161-190</c> 四参数无灰度突变+长度聚合口径，DefectType 10 声明但不产出）、<c>ModFineEdgeEnable=true</c>、<b><c>CreateAutoTraj</c> 命令</b>（<c>Panel_EdgePairpatMatch.cs:413-418</c> 写该键；实现体在 <c>MVD_Algorithm.dll</c> 的 <c>IAutoGetTrajTool</c> 未取到，训练页该按钮抛 NotSupported，保留手绘轨迹）。</p>
+<p><b>验证</b>：构建 0 警告 0 错误；测试 28/28（真实运行 9：宽度合规→0 缺陷且统计≈30、WidthPairNum=17；宽度 60→1 个类型 1；遮挡→类型 4；开关关断→缺陷消失；整段偏移 20→类型 2；极性反向→0 边缘对；三亮带 Nearest→全选 30；Trainer 参考边 y≈100/130）。</p>
+<p><b>未验证</b>：未装宿主端到端；<c>CalTraj/EdgeMiddlePoint</c> 的输出门控无单测（需 SevModule 实例）；未实机确认页签 UI 初值；<c>TrackEnable</c> 为推断接线（True 输出 CalTrajPoint/CalTrajFlag，False 空数组）已登记；<c>verify-tool-ports.ps1</c> 在 PS 5.1 下解析报错（脚本用了 PS7 语法），与本改无关。</p>
 </body>
 </html>

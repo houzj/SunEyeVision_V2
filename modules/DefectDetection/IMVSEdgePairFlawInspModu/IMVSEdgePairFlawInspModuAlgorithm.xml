@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>	<ParamItem>
+            <Name>MaxFlawNum</Name>
+              <DefaultValue>500</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>CaliperHeight</Name>
+              <DefaultValue>50</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>CaliperWidth</Name>
+              <DefaultValue>5</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>EdgePairIdealWidth</Name>
+              <DefaultValue>30</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>EdgeStrength</Name>
+              <DefaultValue>25</DefaultValue>
+	</ParamItem>	<!--ParamItem>
+            <Name>ModifyWrongPts</Name>
+              <DefaultValue>True</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>ModifyThresh</Name>
+              <DefaultValue>5</DefaultValue>
+	</ParamItem-->	<ParamItem>
+            <Name>LenThresh</Name>
+              <DefaultValue>2</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>OffsetThresh</Name>
+              <DefaultValue>50</DefaultValue>
+	</ParamItem>	<!--ParamItem>
+            <Name>CrackThresh</Name>
+              <DefaultValue>2</DefaultValue>
+	</ParamItem-->	<!--ParamItem>
+            <Name>AreaThresh</Name>
+              <DefaultValue>10</DefaultValue>
+	</ParamItem-->	<ParamItem>
+            <Name>EdgePairEdge0Polarity</Name>
+              <DefaultValue>3</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>EdgePairEdge1Polarity</Name>
+              <DefaultValue>3</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>HalfKernelSize</Name>
+              <DefaultValue>1</DefaultValue>
+	</ParamItem>	<!--ParamItem>
+            <Name>ModifyPtsNum</Name>
+              <DefaultValue>5</DefaultValue>
+	</ParamItem-->	<!--ParamItem>
+            <Name>ModifyBreakPtDist</Name>
+              <DefaultValue>10</DefaultValue>
+	</ParamItem-->	<ParamItem>
+            <Name>WidthEnable</Name>
+              <DefaultValue>True</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>WidthLowOffset</Name>
+              <DefaultValue>50</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>WidthHighOffset</Name>
+              <DefaultValue>150</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>OffsetEnable</Name>
+              <DefaultValue>True</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>CrackEnable</Name>
+              <DefaultValue>True</DefaultValue>
+	</ParamItem>	<!--ParamItem>
+            <Name>RoughEnable</Name>
+              <DefaultValue>True</DefaultValue>
+	</ParamItem-->	<ParamItem>
+            <Name>TrackEnable</Name>
+              <DefaultValue>True</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+            <Name>GradEnable</Name>
+              <DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+            <Name>GradLen</Name>
+              <DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+            <Name>GradThresh</Name>
+              <DefaultValue>3</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+            <Name>GrayTrackEnable</Name>
+              <DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+            <Name>EdgePairFindMode</Name>
+              <DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+            <Name>BubbleEnable</Name>
+              <DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+            <Name>BubbleHighOffset</Name>
+              <DefaultValue>150</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+            <Name>BubbleLowOffset</Name>
+              <DefaultValue>75</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+            <Name>BubbleChangeThresh</Name>
+              <DefaultValue>25</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+            <Name>BubbleLen</Name>
+              <DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+            <Name>BubbleGrayChangeNum</Name>
+              <DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+            <Name>GrayTrackDistol</Name>
+              <DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+            <Name>ModEdgePairFindMode</Name>
+              <DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+            <Name>ModFineEdgeEnable</Name>
+              <DefaultValue>False</DefaultValue>
+	</ParamItem>
+	  <ParamItem>		<Name>ModCaliperDistCourse</Name>
+		<DefaultValue>5</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>		<Name>ModCaliperHeight</Name>
+		<DefaultValue>50</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>		<Name>ModCaliperWidth</Name>
+		<DefaultValue>5</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>		<Name>ModEdgePairIdealWidth</Name>
+		<DefaultValue>30</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>		<Name>ModEdgeStrength</Name>
+		<DefaultValue>25</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>		<Name>ModEdgePairEdge0Polarity</Name>
+		<DefaultValue>3</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>		<Name>ModEdgePairEdge1Polarity</Name>
+		<DefaultValue>3</DefaultValue>
+	  </ParamItem>
+	  <!--ParamItem>		<Name>ModModifyWrongPts</Name>
+		<DefaultValue>False</DefaultValue>
+	  </ParamItem-->
+	  <!--ParamItem>		<Name>ModModifyThresh</Name>
+		<DefaultValue>5</DefaultValue>
+	  </ParamItem-->
+	  <!--ParamItem>		<Name>ModCaliperDetectOrient</Name>
+		<DefaultValue>1</DefaultValue>
+	  </ParamItem-->
+	  <ParamItem>		<Name>ModHalfKernelSize</Name>
+		<DefaultValue>1</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>
+		<Name>AutoTrajAutoCfg</Name>
+		<DefaultValue>True</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>
+		<Name>AutoTrajStartEdge0Polarity</Name>
+		<DefaultValue>3</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>
+		<Name>AutoTrajStartEdge1Polarity</Name>
+		<DefaultValue>3</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>
+		<Name>AutoTrajStartEdgeStrength</Name>
+		<DefaultValue>25</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>
+		<Name>AutoTrajStartIdeaWidth</Name>
+		<DefaultValue>40</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>
+		<Name>AutoTrajMaxWidthBias</Name>
+		<DefaultValue>50</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>
+		<Name>AutoTrajSmoCoef</Name>
+		<DefaultValue>0</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>
+		<Name>StartIndicate</Name>
+		<DefaultValue>0 0 0</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>
+		<Name>MidPointEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	  </ParamItem>
+</AlgorithmParamList>

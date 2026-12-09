@@ -1,0 +1,401 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSEdgePairFlawInspModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam">
+            \addtogroup 边缘对模型缺陷检测
+            @{
+            <summary>
+            @~chinese 边缘对模型缺陷检测参数 @~english Edge-pair Model Defect Detection Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.EdgePairFindMode">
+            <summary>
+            @~chinese 边缘查找类型 @~english Edge Search Type
+            </summary>
+        </member>
+        <member name="T:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.EdgePairFindModeEnum">
+            <summary>
+            @~chinese 边缘查找类型 @~english Edge Search Type
+            </summary>
+        </member>
+        <member name="F:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.EdgePairFindModeEnum.Widest">
+            <summary>
+            @~chinese 最宽边缘对 @~english Widest edge pair
+            </summary>
+        </member>
+        <member name="F:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.EdgePairFindModeEnum.Nearest">
+            <summary>
+            @~chinese 最接近边缘对 @~english Nearest edge pair
+            </summary>
+        </member>
+        <!-- 对于成员“F:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.EdgePairFindModeEnum.StrongestNearest”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.CaliperHeight">
+            <summary>
+            @~chinese 卡尺高度，范围：[1,1500] @~english CaliperHeight, Range:[1,1500]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.CaliperWidth">
+            <summary>
+            @~chinese 卡尺宽度，范围：[1,500] @~english CaliperWidth, Range:[1,500]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.EdgePairIdealWidth">
+            <summary>
+            @~chinese 理想宽度，范围：[1,20000] @~english Ideal Width, Range:[1,20000]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.EdgeStrength">
+            <summary>
+            @~chinese 边缘强度，范围：[1,255] @~english Edge Intensity, Range:[1,255]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.EdgePairEdge0Polarity">
+            <summary>
+            @~chinese 边缘0极性 @~english Edge 0 polarity
+            </summary>
+        </member>
+        <member name="T:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.EdgePairEdge0PolarityEnum">
+            <summary>
+            @~chinese 边缘0极性 @~english Edge 0 polarity
+            </summary>
+        </member>
+        <member name="F:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.EdgePairEdge0PolarityEnum.B2W">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.EdgePairEdge0PolarityEnum.W2B">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.EdgePairEdge0PolarityEnum.All">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.EdgePairEdge1Polarity">
+            <summary>
+            @~chinese 边缘1极性 @~english Edge 1 polarity
+            </summary>
+        </member>
+        <member name="T:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.EdgePairEdge1PolarityEnum">
+            <summary>
+            @~chinese 边缘1极性 @~english Edge 1 polarity
+            </summary>
+        </member>
+        <member name="F:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.EdgePairEdge1PolarityEnum.B2W">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.EdgePairEdge1PolarityEnum.W2B">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.EdgePairEdge1PolarityEnum.All">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.MidPointEnable">
+            <summary>
+            @~chinese 中心点使能 @~english Midpoint Enable
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.LenThresh">
+            <summary>
+            @~chinese 缺陷长度阈值，范围：[1,10000] @~english Defect Length Threshold, Range:[1,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.WidthEnable">
+            <summary>
+            @~chinese 宽度缺陷使能 @~english Width Defect Enable
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.WidthLowOffset">
+            <summary>
+            @~chinese 宽度合格比例，范围：[1,500] @~english Width Eligibility Ratio, Range:[1,500]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.WidthHighOffset">
+            <summary>
+            @~chinese 宽度合格比例，范围：[1,500] @~english Width Eligibility Ratio, Range:[1,500]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.OffsetEnable">
+            <summary>
+            @~chinese 位置缺陷使能 @~english Location Defect Enable
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.OffsetThresh">
+            <summary>
+            @~chinese 位置偏移阈值，范围：[1,10000] @~english Location Deviation Threshold, Range:[1,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.CrackEnable">
+            <summary>
+            @~chinese 断裂缺陷使能 @~english Fracture Defect Enable
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.GradEnable">
+            <summary>
+            @~chinese 阶梯缺陷使能 @~english Enable Hierarchical Defect
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.GradThresh">
+            <summary>
+            @~chinese 阶梯偏离高度，范围：[1,10000] @~english Hierarchy Deviation Height, Range:[1,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.GradLen">
+            <summary>
+            @~chinese 最小阶梯长度，范围：[1,10000] @~english Min. Hierarchy Length, Range:[1,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.BubbleEnable">
+            <summary>
+            @~chinese 气泡缺陷检测 @~english Bubble Defect Detect
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.BubbleLowOffset">
+            <summary>
+            @~chinese 灰度合格阈值，范围：[1,500] @~english Grayscale acceptance threshold, Range:[1,500]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.BubbleHighOffset">
+            <summary>
+            @~chinese 灰度合格阈值，范围：[1,500] @~english Grayscale acceptance threshold, Range:[1,500]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.BubbleChangeThresh">
+            <summary>
+            @~chinese 灰度突变阈值，范围：[10,255] @~english Grayscale change threshold, Range:[10,255]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.BubbleLen">
+            <summary>
+            @~chinese 气泡缺陷长度，范围：[0,10000] @~english Bubble defect length, Range:[0,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.BubbleGrayChangeNum">
+            <summary>
+            @~chinese 最大突变次数，范围：[0,100] @~english Maximum number of mutations, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.GrayTrackEnable">
+            <summary>
+            @~chinese 灰度辅助检测 @~english Grayscale assisted detection
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.HalfKernelSize">
+            <summary>
+            @~chinese 滤波尺寸，范围：[1,50] @~english Filter Size, Range:[1,50]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.GrayTrackDistol">
+            <summary>
+            @~chinese 追踪容忍，范围：[0,100] @~english Track Distol, Range:[0,100]
+            </summary>
+        </member>
+        <member name="M:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult">
+            \addtogroup 边缘对模型缺陷检测
+            @{
+            <summary>
+            @~chinese 边缘对模型缺陷检测结果 @~english Edge-pair Model Defect Detection Result
+            </summary>
+        </member>
+        <member name="M:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.FlawNum">
+            <summary>
+            @~chinese 缺陷个数 @~english FlawNum
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.WidthPairNum">
+            <summary>
+            @~chinese 边缘对个数 @~english WidthPairNum
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.MaxWidth">
+            <summary>
+            @~chinese 最大宽度 @~english Maximal Width
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.MinWidth">
+            <summary>
+            @~chinese 最小宽度 @~english Minimal Width
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.AvgWidth">
+            <summary>
+            @~chinese 平均宽度 @~english AvgWidth
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.EdgePairWidth">
+            <summary>
+            @~chinese 边缘对宽度 @~english EdgePairWidth
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.CaliperBox">
+            <summary>
+            @~chinese 卡尺框 @~english Caliper Box
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.DefectBox">
+            <summary>
+            @~chinese 缺陷框 @~english DefectBox
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.DefectCaliperStart">
+            <summary>
+            @~chinese 缺陷卡尺起始索引 @~english DefectCaliperStart
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.DefectCaliperEnd">
+            <summary>
+            @~chinese 缺陷卡尺终止索引 @~english DefectCaliperEnd
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.DefectType">
+            <summary>
+            @~chinese 缺陷类型 @~english DefectType
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.FlawLen">
+            <summary>
+            @~chinese 缺陷长度 @~english FlawLen
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.Edge0Point">
+            <summary>
+            @~chinese 边缘0轮廓点 @~english Edge 0 Point
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.Edge1Point">
+            <summary>
+            @~chinese 边缘1轮廓点 @~english Edge 1 Point
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.EdgeMiddlePoint">
+            <summary>
+            @~chinese 边缘中点 @~english Edge Middle Point
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.Edge0PointStatus">
+            <summary>
+            @~chinese 边缘0轮廓点状态 @~english Edge0PointStatus
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.Edge1PointStatus">
+            <summary>
+            @~chinese 边缘1轮廓点状态 @~english Edge1PointStatus
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.EdgeMiddlePointStatus">
+            <summary>
+            @~chinese 边缘中点状态 @~english Edge Middle Point Status
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.EdgePointNum">
+            <summary>
+            @~chinese 边缘点个数 @~english EdgePointNum
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.IdeaEdge0Point">
+            <summary>
+            @~chinese 理想边缘0边缘点 @~english IdeaEdge0Point
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.IdeaEdge1Point">
+            <summary>
+            @~chinese 理想边缘1边缘点 @~english IdeaEdge1Point
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.CalTrajPoint">
+            <summary>
+            @~chinese 优化轨迹点 @~english CalTrajPoint
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.IdeaTrajPoint">
+            <summary>
+            @~chinese 理想轨迹点 @~english IdeaTrajPoint
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.IdeaTrajCaliper">
+            <summary>
+            @~chinese 理想轨迹卡尺 @~english IdeaTrajCaliper
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.EdgePairFlawInspResult.CalTrajFlag">
+            <summary>
+            @~chinese 优化轨迹状态 @~english CalTrajFlag
+            </summary>
+        </member>
+        <member name="T:IMVSEdgePairFlawInspModuCs.IMVSEdgePairFlawInspModuTool">
+            \addtogroup 边缘对模型缺陷检测
+            @{
+            <summary>
+            @~chinese 边缘对模型缺陷检测工具 @~english Edge-pair Model Defect Detection Tool
+            </summary>
+        </member>
+        <member name="M:IMVSEdgePairFlawInspModuCs.IMVSEdgePairFlawInspModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSEdgePairFlawInspModuCs.IMVSEdgePairFlawInspModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.IMVSEdgePairFlawInspModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.IMVSEdgePairFlawInspModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSEdgePairFlawInspModuCs.IMVSEdgePairFlawInspModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairFlawInspModuCs.IMVSEdgePairFlawInspModuTool.IsContainsModel">
+            @cond
+        </member>
+        <member name="M:IMVSEdgePairFlawInspModuCs.IMVSEdgePairFlawInspModuTool.ImportModelData(System.String)">
+            @endcond
+            <summary>
+            @~chinese 导入数据 @~english Import Module Data
+            </summary>
+            <param name="strPath">文件路径</param>
+        </member>
+        <member name="T:IMVSEdgePairFlawInspModuCs.IMVSEdgePairFlawInspModelData">
+            @cond
+            <summary>
+            模型缓存数据 用于撤销重做
+            </summary>
+        </member>
+    </members>
+</doc>

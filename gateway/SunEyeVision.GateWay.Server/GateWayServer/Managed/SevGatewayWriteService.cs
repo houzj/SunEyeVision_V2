@@ -12,16 +12,20 @@ using SunEyeVision.GateWay.CommonLib;
 namespace SunEyeVision.GateWay.Server;
 
 /// <summary>
-/// 本机回环写服务：把「11000 通信模块」的 <c>WriteXxx-{dev}#{addr}</c> 参数键转成网关写设备。
+/// 本机回环通信服务：把「11000 通信模块」的 <c>WriteXxx-{dev}#{addr}</c> 参数键转成网关写设备，
+/// 并把 <c>ReadData-{dev}#{addr}</c> 键转成网关读设备（T135 新增读方向）。
 ///
 /// 背景（证据见验收文档第 50/51 节）：引擎（<c>SevCorePlatformBackend</c>）在平台服务端进程，
 /// 网关在主程序进程，脚本写通信必须跨进程。原厂网关是独立应用、平台内核经
-/// <c>GW-PlatformSDK.dll</c> 客户端封装下发；本侧选「网关留在主程序 + 本机回环写服务」这一形态，
+/// <c>GW-PlatformSDK.dll</c> 客户端封装下发；本侧选「网关留在主程序 + 本机回环服务」这一形态，
 /// 不改平台请求-应答协议（避免服务端读线程阻塞等回包）。
 ///
-/// 协议：单行 JSON 请求 <c>{"Token":"…","Key":"WriteString-1#2","Value":"&lt;Base64&gt;"}</c>，
-/// 单行 JSON 应答 <c>{"Code":0}</c>；端口与令牌写入
-/// <c>%LOCALAPPDATA%\SunEyeVision\gateway-write.json</c>，服务端只读该文件。
+/// 协议：单行 JSON 请求
+/// <c>{"Token":"…","Op":"Write","Key":"WriteString-1#2","Value":"&lt;Base64&gt;"}</c> 或
+/// <c>{"Token":"…","Op":"Read","Key":"ReadData-1#-1","Size":1024}</c>；
+/// 单行 JSON 应答 <c>{"Code":0}</c>（写）或 <c>{"Code":0,"Data":"&lt;Base64&gt;"}</c>（读）。
+/// <c>Op</c> 缺省按写处理（兼容既有写桥客户端）。
+/// 端口与令牌写入 <c>%LOCALAPPDATA%\SunEyeVision\gateway-write.json</c>，服务端只读该文件。
 /// 文件路径可用环境变量 <c>SUNEYEVISION_GATEWAY_WRITE_FILE</c> 覆盖（测试隔离用）。
 /// </summary>
 internal static class SevGatewayWriteService
@@ -208,8 +212,11 @@ internal static class SevGatewayWriteService
 						AutoFlush = true
 					};
 					string request = reader.ReadLine();
-					int code = HandleRequest(request);
-					writer.WriteLine(JsonSerializer.Serialize(new { Code = code }));
+					int code = HandleRequest(request, out byte[] readData);
+					object response = readData == null
+						? new { Code = code }
+						: new { Code = code, Data = Convert.ToBase64String(readData) };
+					writer.WriteLine(JsonSerializer.Serialize(response));
 				}
 			}
 			catch (Exception ex)
@@ -219,9 +226,10 @@ internal static class SevGatewayWriteService
 		}
 	}
 
-	/// <summary>解析一行请求并执行写设备；返回网关错误码（不抛异常）。</summary>
-	private static int HandleRequest(string request)
+	/// <summary>解析一行请求：<c>Op</c> 为 Read 时读设备，否则按写设备；返回网关错误码（不抛异常）。</summary>
+	private static int HandleRequest(string request, out byte[] readData)
 	{
+		readData = null;
 		if (string.IsNullOrWhiteSpace(request))
 		{
 			return SevGatewayRuntime.InvalidParam;
@@ -233,7 +241,7 @@ internal static class SevGatewayWriteService
 		}
 		catch (JsonException ex)
 		{
-			LogHelper.objLog.Error("[网关托管] 本机写服务请求格式错误：" + ex.Message);
+			LogHelper.objLog.Error("[网关托管] 本机通信服务请求格式错误：" + ex.Message);
 			return SevGatewayRuntime.InvalidParam;
 		}
 		if (parsed == null || string.IsNullOrEmpty(parsed.Token) || string.IsNullOrEmpty(parsed.Key))
@@ -244,10 +252,15 @@ internal static class SevGatewayWriteService
 		{
 			if (!_running || _token == null || !string.Equals(parsed.Token, _token, StringComparison.Ordinal))
 			{
-				LogHelper.objLog.Error("[网关托管] 本机写服务令牌校验失败");
+				LogHelper.objLog.Error("[网关托管] 本机通信服务令牌校验失败");
 				return SevGatewayRuntime.InvalidParam;
 			}
 		}
+		if (string.Equals(parsed.Op, "Read", StringComparison.OrdinalIgnoreCase))
+		{
+			return HandleRead(parsed, out readData);
+		}
+
 		byte[] value;
 		try
 		{
@@ -255,11 +268,47 @@ internal static class SevGatewayWriteService
 		}
 		catch (FormatException ex)
 		{
-			LogHelper.objLog.Error("[网关托管] 本机写服务的值不是合法 Base64：" + ex.Message);
+			LogHelper.objLog.Error("[网关托管] 本机通信服务的值不是合法 Base64：" + ex.Message);
 			return SevGatewayRuntime.InvalidParam;
 		}
 		return SevGatewayRuntime.Instance.TryWriteCommKey(parsed.Key, value);
 	}
+
+	/// <summary>
+	/// 读请求：键必须是 <c>ReadData-{dev}#{addr}</c>（地址缺省/ -1 = 设备级），
+	/// 落到 <see cref="SevGatewayRuntime.ReadDataBytes"/>；设备不存在/未连接/读失败一律非 0。
+	/// </summary>
+	private static int HandleRead(WriteRequest request, out byte[] data)
+	{
+		data = null;
+		if (!TryParseReadKey(request.Key, out uint moduleId, out int addressId))
+		{
+			LogHelper.objLog.Error($"[网关托管] 本机读服务键格式非法：{request.Key}（应为 ReadData-设备#地址）");
+			return SevGatewayRuntime.InvalidParam;
+		}
+		int size = request.Size > 0 ? request.Size : DefaultReadSize;
+		try
+		{
+			int code = SevGatewayRuntime.Instance.ReadDataBytes(moduleId, addressId, size, out data);
+			if (code != SevGatewayRuntime.Ok)
+			{
+				data = null;
+				LogHelper.objLog.Error(
+					$"[网关托管] 本机读服务读设备失败 键={request.Key} 设备={moduleId} 地址={addressId} 错误码=0x{code:X8}");
+			}
+			return code;
+		}
+		catch (Exception ex)
+		{
+			// 缺传输参数/传输类型未迁移等属配置或未实现：返回失败码，不让服务线程无应答。
+			LogHelper.objLog.Error($"[网关托管] 本机读服务处理异常 键={request.Key}：{ex.Message}");
+			data = null;
+			return SevGatewayRuntime.InvalidParam;
+		}
+	}
+
+	/// <summary>单次读设备默认缓冲（ReadDatasModule 默认 RowNum=1 × 1024 字节）。</summary>
+	internal const int DefaultReadSize = 1024;
 
 	/// <summary>请求体（字段名与 JSON 一致，大小写不敏感）。</summary>
 	private sealed class WriteRequest
@@ -269,6 +318,12 @@ internal static class SevGatewayWriteService
 		public string Key { get; set; }
 
 		public string Value { get; set; }
+
+		/// <summary><c>Read</c> 读设备；缺省/其他值按写处理（兼容既有写桥客户端）。</summary>
+		public string Op { get; set; }
+
+		/// <summary>读请求的缓冲字节数（≤1 MiB，超出由运行时按上限截断）。</summary>
+		public int Size { get; set; }
 	}
 
 	/// <summary>
@@ -310,6 +365,38 @@ internal static class SevGatewayWriteService
 		{
 			return false;
 		}
+		string[] parts = rest.Split('#');
+		if (parts.Length > 2 || parts.Length == 0)
+		{
+			return false;
+		}
+		if (!uint.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out moduleId))
+		{
+			return false;
+		}
+		if (parts.Length == 2
+			&& !int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out addressId))
+		{
+			return false;
+		}
+		return true;
+	}
+
+	/// <summary>
+	/// 解析通信读键：<c>ReadData-{dev}#{addr}</c>（地址缺省 = 设备级 -1）。
+	/// 键格式证据：原厂内核 <c>ReadData-%d#%d</c>（<c>ReadDatasModule.dll</c> 字符串表
+	/// <c>ReadData-%d#</c>/<c>ReadData-%d</c>，见 <c>ReadDatasModule.cs:18</c>），
+	/// 平台取数入口 <c>GetBinaryDataForDataqueue(ID, nDataSize, "ReadData-设备#地址")</c>。
+	/// </summary>
+	internal static bool TryParseReadKey(string key, out uint moduleId, out int addressId)
+	{
+		moduleId = 0u;
+		addressId = -1;
+		if (string.IsNullOrEmpty(key) || !key.StartsWith("ReadData-", StringComparison.Ordinal))
+		{
+			return false;
+		}
+		string rest = key.Substring("ReadData-".Length);
 		string[] parts = rest.Split('#');
 		if (parts.Length > 2 || parts.Length == 0)
 		{

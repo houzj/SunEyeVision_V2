@@ -1507,6 +1507,27 @@ internal sealed class SevGatewayRuntime
 
 	internal int ReadData(uint moduleId, uint addressId, uint dataSize, ref int dataLength, IntPtr data)
 	{
+		int code = ReadDataBytes(moduleId, unchecked((int)addressId), (int)Math.Min(dataSize, int.MaxValue), out byte[] payload);
+		if (code != Ok)
+		{
+			dataLength = 0;
+			return code;
+		}
+		if (payload.Length > 0 && data != IntPtr.Zero)
+		{
+			global::System.Runtime.InteropServices.Marshal.Copy(payload, 0, data, payload.Length);
+		}
+		dataLength = payload.Length;
+		return Ok;
+	}
+
+	/// <summary>
+	/// 托管侧按地址读设备（<see cref="ReadData"/> 与本机回环读服务共用）。
+	/// 返回 0 表示成功；<paramref name="payload"/> 为设备字节（失败时为 null，绝不以空数组冒充成功）。
+	/// </summary>
+	internal int ReadDataBytes(uint moduleId, int addressId, int maxBytes, out byte[] payload)
+	{
+		payload = null;
 		lock (_sync)
 		{
 			if (!TryGetModule(moduleId, "GW_PF_ReadData", out SevGatewayModuleEntry entry))
@@ -1517,24 +1538,29 @@ internal sealed class SevGatewayRuntime
 			// 按设备类型分派：Modbus 等协议设备是「按地址发请求-等响应」；TCP/UDP/串口透传设备取接收队列。
 			// 依据 CommunicationDevice.DataSynCmdExecute → GW_ReadData(moduleId, addressId, 2*元素数)。
 			SevGatewayDeviceDriver driver = SevGatewayDeviceDriver.Create(entry);
-			int size = (int)Math.Min(dataSize, int.MaxValue);
+			int size = Math.Max(0, Math.Min(maxBytes, MaxReadDataBytes));
 			// 本次问答绑定该地址：接收事件按 模块/地址 匹配（原厂数据头带 moduleId/addressId）。
-			transport.CurrentAddressId = unchecked((int)addressId);
-			int code = driver.Read(entry, transport, unchecked((int)addressId), size, out byte[] payload);
+			transport.CurrentAddressId = addressId;
+			int code = driver.Read(entry, transport, addressId, size, out payload);
 			if (code != Ok)
 			{
-				dataLength = 0;
+				payload = null;
 				return code;
 			}
-			int copy = payload == null ? 0 : Math.Min(payload.Length, size);
-			if (copy > 0 && data != IntPtr.Zero)
+			if (payload == null)
 			{
-				global::System.Runtime.InteropServices.Marshal.Copy(payload, 0, data, copy);
+				payload = Array.Empty<byte>();
 			}
-			dataLength = copy;
+			else if (payload.Length > size)
+			{
+				Array.Resize(ref payload, size);
+			}
 			return Ok;
 		}
 	}
+
+	/// <summary>单次读设备缓冲上限（1 MiB）：回环读请求的 Size 由客户端给，超出按该上限截断。</summary>
+	private const int MaxReadDataBytes = 1024 * 1024;
 
 	/// <summary>
 	/// 浏览 OPC UA 节点的子节点（新增能力，非原厂对标）。

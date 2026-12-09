@@ -1151,5 +1151,17 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：8 个测试工程合计 118 通过 0 失败；三个改动工具构建 0 错误；全量构建留待本批统一执行。</p>
 <p><b>仍未验证</b>：Bcr2d 需真实二维码图；Bcr 仅验证 CODE39（其余码制需各自校验位/图案）；ColorSegment 仅 HSV 绿/红场景（HSI/RGB、扇环 ROI、非零孔洞/杂斑未验）；ImageCorrectManual 与原厂 MVD 非逐像素等价；参数页交互与实机画布 L3 未覆盖。</p>
+
+<h2>74 双进程读设备桥：ReadData- 键跨进程取回字节（T135，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>实现/证据</th><th>结论</th></tr>
+<tr><td>客户端桥</td><td>新增 <c>framework/SunEyeVision.Core/Sev.Core/SevCommReadBridge.cs</c>：<c>IsCommReadKey</c>（:54）、<c>TryRead</c>（:60/:71）、端点解析（:140-196）</td><td>与写桥同一通道约定：本机回环 + 令牌 + <c>%LOCALAPPDATA%\SunEyeVision\gateway-write.json</c>（同文件、同环境变量覆盖），不新增端口/文件/生命周期</td></tr>
+<tr><td>键与协议</td><td>请求 <c>{"Token","Op":"Read","Key":"ReadData-5#-1","Size":1024}</c>；应答 <c>{"Code":0,"Data":"&lt;Base64&gt;"}</c>，失败无 Data；写请求无 <c>Op</c> 按写处理（旧写桥不受影响）</td><td>键格式 <c>ReadData-{dev}[#{addr}]</c>，地址缺省 -1（设备级）；dev 必须 uint、addr 必须 int、最多一个 <c>#</c>，否则 <c>0xE0000001</c>；原厂键 <c>ReadData-%d#%d</c> 见 <c>ReadDatasModule.dll</c> 字符串表，平台入口 <c>SevCommManagerModule.cs:121-129</c></td></tr>
+<tr><td>服务端</td><td><c>SevGatewayWriteService.cs</c>：协议注释（:14-31）、<c>HandleRequest</c> 双路径（:230）、<c>HandleRead</c>（:281）、<c>DefaultReadSize=1024</c>（:311）、<c>TryParseReadKey</c>（:391）；<c>SevGatewayRuntime.ReadData</c> 抽薄（:1508）+ 新增 <c>ReadDataBytes</c>（:1528，上限 1 MiB）</td><td>复用写服务的监听/令牌/端口文件/启停，只加一个 Op 分支；写路径语义未变；原生 <c>GW_PF_ReadData</c> 行为不变</td></tr>
+<tr><td>接入点</td><td><c>SevCorePlatformBackend.cs:2123-2134</c>：<c>TryGetBinaryParam</c> 的 11000 + <c>ReadData-</c> 分流</td><td>与写桥对称（写桥在 <c>SetBinaryParam</c>）；本地主机路径与 3027 远端路径都经过它，一处覆盖两种宿主形态。不放 <c>ModuleManager</c> 是因为 PlatformSDKCS 不能反向引用 Core</td></tr>
+<tr><td>失败语义</td><td>键不匹配→false；端口文件缺失/解析失败/连接或 IO 超时/无应答→false；Code≠0→true+透传错误码（data=null）；Code=0 但无 Data→false（协议违约）</td><td>一律不返回空数组冒充成功（rule-015）</td></tr>
+</table>
+<p><b>验证</b>：Core 与网关 Release 构建 0 错误；<c>RecvEvent.Tests</c> 173/173（原 165 + 8：键识别/键解析正反例/端口文件缺失/fake 服务端成功解码与令牌 Op Size 校验/错误码透传/Code=0 无 Data 拒绝/无应答拒绝/真实服务端拒绝路径）。</p>
+<p><b>未验证/限制</b>：① 无真实设备与双进程实机，正向设备字节只经 fake 服务端验证；② 读缓冲固定 1024（<c>RowNum=1×1024</c>），平台 3027 请求不带调用方缓冲大小，<c>RowNum&gt;1</c> 需后续把 Size 透传到后端；③ <c>DataQueue-&lt;索引&gt;</c> 键仍走原平台队列通道，不在本任务；④ &gt;1 MiB 按上限截断，未分片；⑤ 读成功但设备返回 0 字节时工具侧按失败处理（不假成功）。</p>
 </body>
 </html>

@@ -2116,6 +2116,20 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		{
 			return false;
 		}
+		// 通信模块（11000）的读命令：原厂内核按 ReadData-{dev}#{addr} 从网关数据队列取设备字节
+		//（键格式证据 ReadDatasModule.dll 字符串表 ReadData-%d#/ReadData-%d，ReadDatasModule.cs:18）。
+		// 本侧引擎在服务端进程、网关在主程序进程，经本机回环读服务转发（与写桥同一通道约定）。
+		// 通道不可用或网关返回非 0 一律按失败处理，不返回空数组冒充成功。
+		if (moduleId == SevSolution.CommManagerModuleId && SevCommReadBridge.IsCommReadKey(key))
+		{
+			if (!SevCommReadBridge.TryRead(key, out byte[] deviceData, out int readCode) || readCode != 0)
+			{
+				LogHelper.Error($"[通信读] 键 {key} 未能从网关读到设备数据（通道不可用或网关返回 0x{readCode:X8}）。");
+				return false;
+			}
+			value = deviceData ?? Array.Empty<byte>();
+			return true;
+		}
 		return SevEngineWorld.Instance.BinaryParams(moduleId).TryGetValue(key, out value);
 	}
 

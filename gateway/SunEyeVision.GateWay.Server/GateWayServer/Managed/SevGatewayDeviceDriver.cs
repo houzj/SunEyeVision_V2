@@ -14,7 +14,10 @@ namespace SunEyeVision.GateWay.Server;
 /// 因此带 <c>addressId</c> 的读取必须是「按地址向设备要数据」，不是从接收队列取。
 /// 队列那条路属于界面「接收数据」（<c>SevCommManagerModule.GetReadData</c> → dataqueue 通道），两者不可混用。
 ///
-/// 当前只实现 Modbus（<c>DEVICE_TYPE_MODBUS</c>）；PLC/EIP 与灯控族在对应批次接入并在此扩展，
+/// 已接入的驱动族：透传（TCP/UDP/串口，批量写拼文本）、Modbus（RTU/ASCII/TCP，
+/// 读 0x03/0x04 与写 0x10）、S7（RFC1006，读与 Write Var）、欧姆龙（FINS/TCP 与 UDP、
+/// HostLink 写；CIP 拒绝）、三菱 MC 3E/3C 与 FX、松下 MewTocol、横河 PClink、基恩士 KV、
+/// 汇川 H2U。灯控/IO 17 族与 OPC UA 的批量写仍显式拒绝（帧在各自原生 DLL 内，未取证）。
 /// 未接入的类型一律走通用管道（保持原有透传语义），不伪造协议应答。
 /// </summary>
 internal abstract class SevGatewayDeviceDriver

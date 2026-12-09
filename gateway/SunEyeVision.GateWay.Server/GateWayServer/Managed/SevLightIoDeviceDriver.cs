@@ -179,6 +179,63 @@ internal sealed class SevLightIoDeviceDriver : SevGatewayDeviceDriver
 		};
 	}
 
+	/// <summary>原厂「不支持的写模式」失败码 <c>0xE0000007</c>：该模块组不出可写的设备报文。</summary>
+	private const int ErrorUnsupportedWriteMode = -0x1ffffff9;
+
+	/// <summary>
+	/// 批量写（原厂模块虚表 <c>+0x48</c>）：本族显式拒绝。
+	///
+	/// 取证（2026-12 只读抽样，安装目录 <c>C:\Program Files\VisionMaster4.4.0\Applications\ModuleProxy\x64\Module\</c>）：
+	/// <list type="bullet">
+	/// <item>17 个灯控/IO 设备目录里**没有任何 <c>&lt;设备&gt;.py</c>**，只有 <c>&lt;设备&gt;.dll</c> 与
+	/// <c>&lt;设备&gt;Param.xml</c>（<c>GENERNAL_LIGHT</c>/<c>GPIO</c>/<c>DPS2</c>/<c>VC2000</c>/<c>VC3000(Light)</c>/
+	/// <c>VC3000(IO)</c>/<c>VC3000H</c>/<c>VC4000</c>/<c>VC5000</c>/<c>VB2200</c>/<c>VB2230</c>/<c>VT2000</c>/<c>VT3000</c>/
+	/// <c>MV-AP1024-2T</c>/<c>MV-LEVD-125-4-SY</c>/<c>MV-LEVD-200-6-SY</c> 逐个核对；<c>MV-LECML-PROTO</c> 在安装目录不存在）。
+	/// 与 PLC 族（<c>&lt;模块&gt;.py</c> + 1MB 共享宿主 DLL，sha256 2db966…dfe9）不同，本族没有可对齐的组帧脚本。</item>
+	/// <item>各灯控 DLL 的 sha256 互不相同（如 GENERNAL_LIGHT=283857…、GPIO=2ff18a…、VC5000=f9560f…）
+	/// 且都含 <c>WriteBlendData</c> 字符串——即帧编码在各自原生模块内部，尚未反编译取证。</item>
+	/// <item>声明包（<c>*Param.xml</c>）只声明通信参数、通道亮度与 IO 电气语义，仍无命令字/帧布局/校验方式
+	/// （见 <see cref="BuildSpecs"/> 的逐设备清单）。</item>
+	/// </list>
+	///
+	/// 因此批量写返回 <c>0xE0000007</c>（组不出可写报文），不按猜测的命令字/字节序发送：灯控为厂家私有协议，
+	/// 编造帧会把错误数据当成亮度/IO 输出写进现场设备。补齐路径：反编译对应 <c>&lt;设备&gt;.dll</c> 取
+	/// <c>WriteBlendData</c> 的字节布局与应答校验，或在声明包补出帧字段。
+	/// </summary>
+	internal override int SendValues(SevGatewayModuleEntry entry, SevGatewayTransport transport,
+		IReadOnlyList<SevSendValue> values, string separator, int addressId)
+	{
+		if (entry == null || transport == null)
+		{
+			LogHelper.objLog.Error("[网关灯控] 批量写入参为空（entry/transport），无法组帧。");
+			return SevGatewayRuntime.InvalidParam;
+		}
+		if (addressId < 0)
+		{
+			LogHelper.objLog.Error(
+				$"[网关灯控] 设备 {entry.Name}（id={entry.Id}）的批量写没有地址节点（addressId={addressId}），原厂返回 0xE0000001。");
+			return SevGatewayRuntime.InvalidParam;
+		}
+		if (!transport.IsOpen)
+		{
+			LogHelper.objLog.Error($"[网关灯控] 设备 {entry.Name}（id={entry.Id}）未连接，无法写地址 {addressId}（原厂返回 0xE0000105）。");
+			return SevGatewayRuntime.ErrorDeviceNotReady;
+		}
+
+		string name = entry.Name ?? string.Empty;
+		if (!Specs.TryGetValue(name, out SevLightDeviceSpec spec))
+		{
+			LogHelper.objLog.Error($"[网关灯控] 设备 {name}（id={entry.Id}）不在灯控/IO 驱动支持范围，拒绝组帧。");
+			return SevGatewayRuntime.InvalidParam;
+		}
+
+		LogHelper.objLog.Error(
+			$"[网关灯控] {name} 不支持批量写（返回 0xE0000007）：安装目录 ModuleProxy\\x64\\Module\\{name}\\ 下没有 {name}.py 组帧脚本"
+			+ $"（只有 {name}.dll 与 *Param.xml），帧编码在原生 DLL 内且未反编译取证；声明包 {spec.XmlPath} 仅声明 {spec.DeclaredParams}，"
+			+ $"无命令字/帧布局/校验字段，拒绝按猜测发送 {values?.Count ?? 0} 项。");
+		return ErrorUnsupportedWriteMode;
+	}
+
 	/// <summary>一个灯控/IO 设备的声明包信息：证据路径 + 已声明参数清单。</summary>
 	private sealed class SevLightDeviceSpec
 	{

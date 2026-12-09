@@ -10,8 +10,8 @@ namespace SunEyeVision.GateWay.Server;
 
 /// <summary>
 /// 欧姆龙驱动：<c>OmronFinsTcpModule</c> / <c>OmronFinsUdpModule</c> / <c>OmronHostLinkSerialModule</c> 的「按地址读」，
-/// 以及 FINS 族批量写（<c>SendValues</c>，原厂模块虚表 <c>+0x48</c>）。
-/// <c>OmronCIPModule</c> 与 HostLink 写保持显式拒绝，缺失项见 <see cref="ReadCip"/> 与 <see cref="SendValues"/>。
+/// 以及 FINS 族与 HostLink 串口的批量写（<c>SendValues</c>，原厂模块虚表 <c>+0x48</c>）。
+/// <c>OmronCIPModule</c> 写保持显式拒绝，缺失项见 <see cref="ReadCip"/> 与 <see cref="SendValues"/>。
 ///
 /// 设备名证据：<c>modules/GateWay/Module/DeviceItemInfo.xml:36-45</c>（OmronCIPModule / OmronFinsTcpModule /
 /// OmronHostLinkSerialModule / OmronFinsUdpModule）；常量见 <c>GatewaySdkDefine.cs:674-678</c>。
@@ -561,6 +561,8 @@ internal sealed class SevOmronDeviceDriver : SevGatewayDeviceDriver
 	/// FINS 族按 <c>OmronFinsTcpModule.py:179-367</c> 组 0102 MEMORY AREA WRITE：
 	/// 区域(1) + 3 字节地址（字地址高/低 + 位号 0）+ 个数(2) + 数据；字节序由地址参数 <c>FloatSequence</c> 决定，
 	/// 逐字节规则见 <see cref="SevFinsFrame"/>。
+	/// <c>OmronFinsUdpModule.py:158-321</c> 的写帧与 TCP 同体（<c>80 00 02 00 | DA1 | 00 00 | SA1 | 00 00 | 01 02 | ...</c>），
+	/// 只是不带 FINS/TCP 头，故这里按承载（<see cref="SevUdpTransport"/>）决定是否包 TCP 头，帧体共用同一实现。
 	/// 原厂失败码：未连接 <c>0xE0000105</c>、地址节点不存在 <c>0xE0000001</c>、
 	/// 不支持的写模式 <c>0xE0000007</c>、组帧/回包失败 <c>0xE0000018</c>。
 	/// 分隔符对 PLC 协议族完全未使用。
@@ -597,23 +599,35 @@ internal sealed class SevOmronDeviceDriver : SevGatewayDeviceDriver
 
 		if (module == ModuleCip)
 		{
+			// 取证结论（OmronCIPModule.py）：会话句柄由连接期 HandShake 的 0x65 RegisterSession 建立并存进全局
+			// SessionHandle（42-70 行），写帧 275-277 行要求 SessionHandle 已有 4 字节；本驱动与传输层没有
+			// 连接期握手钩子，写路径也没有模块级会话状态。另外写帧在写入数据之后又追加了 b"\x01\x00\x01" + Slot
+			// （383-384 行），而 CIP 请求数据长度把它算进请求体（389-395 行），与 CIP Write Tag 的字段顺序
+			// （服务 0x4D + 路径 + 类型 + 数量 + 数据）不一致——无实机无法判定是脚本缺陷还是设备容忍。
+			// 因此 CIP 写保持显式拒绝（0xE0000007），不伪造报文。
 			LogHelper.objLog.Error(
 				$"[网关 欧姆龙 CIP] 地址 {addressId} 不支持写入：原厂走 EtherNet/IP 显式报文（0x65 RegisterSession + "
 				+ "0x6F SendRRData + 0xB2 未连接数据项 + CIP 0x4D Write Tag，见 OmronCIPModule.py:42-70/265-403），"
-				+ $"当前驱动与裸 TCP 传输未实现该会话/封装层（设备={entry.Name} id={entry.Id}）。");
+				+ "缺口有两处：①会话句柄需连接期握手（42-70 行），当前传输层无连接期钩子；"
+				+ "②写帧把 \"01 00 01\"+Slot 追加在写入数据之后并计入 CIP 请求长度（383-395 行），与 CIP Write Tag 布局不符，"
+				+ $"无实机无法判定设备是否容忍（设备={entry.Name} id={entry.Id}）。");
 			return ErrorUnsupportedWriteMode;
+		}
+
+		if (module == ModuleHostLink)
+		{
+			// 原厂串口模块的写帧是完全确定的 HostLink-FINS（FA000）帧：
+			// OmronHostLinkSerialModule.py:105-208 组 "0102" 写帧，211-220 行按 RecvData[19:23]=="0000" 判成功。
+			// 读侧仍是 C-mode RD（既有缺口：脚本 47-79/94-100 行用同一族 FA000 帧），两端帧族不一需另行迁移。
+			return SendHostLink(entry, transport, addressId, values);
 		}
 
 		if (transport is SevSerialTransport)
 		{
-			// 原厂 HostLink 模块脚本已改用 FA000 帧（OmronHostLinkSerialModule.py:105-208），
-			// 与现驱动的 C-mode RD 读帧不同族；且脚本 WritePrase 用 RecvData[19:23]=="0000" 判成功，
-			// 与 11 字符 C-mode 请求头不自洽，需实机抓包确认完整读写帧后再整体迁移，本任务只做 FINS 写。
+			// 非 HostLink 模块被配成串口承载时，读走 C-mode RD，写没有对应的帧族，保持显式拒绝。
 			LogHelper.objLog.Error(
-				$"[网关 欧姆龙 HostLink] 地址 {addressId} 写未实现：原厂串口模块用 \"@\"+站号+\"FA000\"+单元号+"
-				+ "\"0101\"/\"0102\"+区域+地址+位+个数+BCC+\"*\\r\"（OmronHostLinkSerialModule.py:63-79/124-156），"
-				+ "现驱动读仍是 C-mode RD，响应帧偏移与脚本不一致（ReadPrase 19..23 判 \"0000\"、数据从 23 起），"
-				+ $"需实机抓包后同时迁移读写（设备={entry.Name} id={entry.Id}）。");
+				$"[网关 欧姆龙] 设备 {module}（id={entry.Id}）配成串口承载，但只有 OmronHostLinkSerialModule 有串口写帧，"
+				+ $"其余模块的串口写未实现（设备={entry.Name}）。");
 			return ErrorUnsupportedWriteMode;
 		}
 
@@ -739,6 +753,81 @@ internal sealed class SevOmronDeviceDriver : SevGatewayDeviceDriver
 			return SevGatewayRuntime.ErrorValueMismatch;
 		}
 		return SevGatewayRuntime.Ok;
+	}
+
+	/// <summary>
+	/// HostLink 串口批量写（原厂 <c>OmronHostLinkSerialModule.py:105-208</c>）：
+	/// <c>@ + 站号 + "FA000" + PLC 单元号 + 上位机单元号 + 设备标识号 + "0102" + "82"(DM 区) + 起始地址 +
+	/// 位(00) + 个数 + 数据 + BCC + '*' + CR</c>，BCC 为从 <c>'@'</c> 起逐字节异或；
+	/// 回包按 211-220 行判 <c>RecvData[19:23]=="0000"</c>。
+	/// 地址参数（<c>OmronHostLinkSerialModuleAddressParam.xml</c>）：<c>IntDataType</c>、<c>SoftElementAddress</c>、
+	/// <c>SoftElementNum</c>（上限）、<c>StationNum</c>、<c>PLCNum</c>、<c>VMNum</c>、<c>DeviceNum</c>、<c>OverTime</c>。
+	/// </summary>
+	private int SendHostLink(SevGatewayModuleEntry entry, SevGatewayTransport transport, int addressId,
+		IReadOnlyList<SevSendValue> values)
+	{
+		int dataType = GetAddressInt(entry, addressId, "IntDataType", 1);
+		int station = GetAddressInt(entry, addressId, "StationNum", 0);
+		int plcNum = GetAddressInt(entry, addressId, "PLCNum", 0);
+		int vmNum = GetAddressInt(entry, addressId, "VMNum", 0);
+		int deviceNum = GetAddressInt(entry, addressId, "DeviceNum", 0);
+		int address = GetAddressInt(entry, addressId, "SoftElementAddress", 100);
+		int maxPoints = GetAddressInt(entry, addressId, "SoftElementNum", 10);
+		int timeoutMs = Math.Clamp(GetAddressInt(entry, addressId, "OverTime", 200), 50, 10000);
+
+		if (!SevHostLinkWriteFrame.TryBuild(dataType, station, address, maxPoints, plcNum, vmNum, deviceNum, values,
+			out byte[] request, out string error))
+		{
+			LogHelper.objLog.Error(
+				$"[网关 欧姆龙 HostLink] 地址 {addressId} 批量写组帧失败（设备={entry.Name} id={entry.Id}，原厂返回 0xE0000018）：{error}");
+			return SevGatewayRuntime.ErrorValueMismatch;
+		}
+
+		transport.ClearReceived();
+		try
+		{
+			transport.Send(request);
+		}
+		catch (Exception ex)
+		{
+			LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 写请求发送失败（设备={entry.Name} id={entry.Id}）：{ex.Message}");
+			return SevGatewayRuntime.ErrorDeviceNotReady;
+		}
+
+		long deadline = Environment.TickCount64 + timeoutMs;
+		while (Environment.TickCount64 < deadline)
+		{
+			int available = transport.ReceivedCount;
+			if (available > 0)
+			{
+				byte[] peek = transport.PeekReceived(Math.Min(available, 1024));
+				int cr = Array.IndexOf(peek, (byte)'\r');
+				if (cr >= 0)
+				{
+					if (!SevHostLinkWriteFrame.TryParseAck(peek, cr + 1, out error))
+					{
+						transport.TakeReceived(cr + 1);
+						LogHelper.objLog.Error(
+							$"[网关 欧姆龙 HostLink] 地址 {addressId} 批量写回包校验失败（设备={entry.Name} id={entry.Id}，原厂返回 0xE0000018）：{error}");
+						return SevGatewayRuntime.ErrorValueMismatch;
+					}
+					transport.TakeReceived(cr + 1);
+					return SevGatewayRuntime.Ok;
+				}
+				if (peek.Length >= 1024)
+				{
+					LogHelper.objLog.Error(
+						$"[网关 欧姆龙 HostLink] 地址 {addressId} 回包已收 {peek.Length} 字节仍无 CR，判为帧异常（设备={entry.Name} id={entry.Id}）。");
+					transport.TakeReceived(peek.Length);
+					return SevGatewayRuntime.ErrorValueMismatch;
+				}
+			}
+			Thread.Sleep(5);
+		}
+
+		LogHelper.objLog.Error(
+			$"[网关 欧姆龙 HostLink] 地址 {addressId} 批量写回包超时 {timeoutMs}ms（设备={entry.Name} id={entry.Id} 请求 {request.Length} 字符 单元号={station} 起始={address}）。");
+		return SevGatewayRuntime.ErrorValueMismatch;
 	}
 
 	private static int GetAddressInt(SevGatewayModuleEntry entry, int addressId, string name, int fallback)

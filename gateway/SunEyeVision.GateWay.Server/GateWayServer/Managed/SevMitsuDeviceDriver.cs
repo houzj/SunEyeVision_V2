@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using System.Threading;
@@ -131,6 +132,276 @@ internal sealed class SevMitsuDeviceDriver : SevGatewayDeviceDriver
 		default:
 			return Fail($"[网关 日系协议] 设备名 {entry?.Name} 不在本驱动范围（MitsuModule / MitsuFxModule / MewTocolModule / PClinkModule），不猜协议。");
 		}
+	}
+
+	/// <summary>
+	/// 批量写（原厂模块虚表 <c>+0x48</c> = <c>CMitsuModule::WriteBlendData@0x180013240</c>），四族分别按随包脚本组帧：
+	/// <list type="bullet">
+	/// <item><c>MitsuModule</c> → <c>MitsuModule.py:240-631</c> <c>WriteArrayAssembly</c>：3E/3C/4C、ASCII/二进制，
+	/// 帧内长度与点数回填，回包按 <c>WritePrase</c>（634-684 行）判结束代码（<c>0000</c> / <c>00 00</c> / <c>QACK</c>）。</item>
+	/// <item><c>MitsuFxModule</c> → <c>MitsuFxModule.py:83-159</c>：<c>05 + 站号 + "FFWW0D" + 地址 + 数据 + 点数 + 校验和</c>，
+	/// 回包长度必须恰好 5（162-180 行）。</item>
+	/// <item><c>MewTocolModule</c> → <c>MewTocolModule.py:100-210</c>：D 区 <c>#WD</c>、R 区 <c>#WCP</c>，BCC 为逐字节异或，
+	/// 回包第 4 字节为 <c>'$'</c>（213-222 行）。</item>
+	/// <item><c>PClinkModule</c> → <c>PClinkModule.py:51-210</c>：RTU <c>0x12</c> / ASCII <c>WWR</c> 两种写帧，
+	/// 回包按 264-300 行校验 <c>0x92 00</c> 或 <c>OK</c>。</item>
+	/// </list>
+	/// 原厂失败码口径：未连接 <c>0xE0000105</c>、地址节点不存在 <c>0xE0000001</c>、
+	/// 组帧或回包解析失败 <c>0xE0000018</c>；分隔符对 PLC 协议族不使用。
+	/// </summary>
+	internal override int SendValues(SevGatewayModuleEntry entry, SevGatewayTransport transport,
+		IReadOnlyList<SevSendValue> values, string separator, int addressId)
+	{
+		if (entry == null || transport == null)
+		{
+			LogHelper.objLog.Error("[网关 日系协议] 批量写入参为空（entry/transport），无法组帧。");
+			return SevGatewayRuntime.InvalidParam;
+		}
+		if (addressId < 0)
+		{
+			LogHelper.objLog.Error(
+				$"[网关 日系协议] 设备 {entry.Name}（id={entry.Id}）的批量写没有地址节点（addressId={addressId}），原厂返回 0xE0000001。");
+			return SevGatewayRuntime.InvalidParam;
+		}
+		if (!transport.IsOpen)
+		{
+			LogHelper.objLog.Error(
+				$"[网关 日系协议] 设备 {entry.Name}（id={entry.Id}）未连接，无法写地址 {addressId}（原厂返回 0xE0000105）。");
+			return SevGatewayRuntime.ErrorDeviceNotReady;
+		}
+		if (values == null || values.Count < 1)
+		{
+			LogHelper.objLog.Error($"[网关 日系协议] 设备 {entry.Name} 的批量写值列表为空（原厂返回 0xE0000105）。");
+			return SevGatewayRuntime.ErrorDeviceNotReady;
+		}
+
+		switch (entry.Name)
+		{
+		case "MitsuModule":
+			return SendMc(entry, transport, addressId, values);
+		case "MitsuFxModule":
+			return SendFx(entry, transport, addressId, values);
+		case "MewTocolModule":
+			return SendMewTocol(entry, transport, addressId, values);
+		case "PClinkModule":
+			return SendPcLink(entry, transport, addressId, values);
+		default:
+			LogHelper.objLog.Error($"[网关 日系协议] 设备名 {entry.Name} 不在本驱动批量写范围，不猜协议。");
+			return SevGatewayRuntime.InvalidParam;
+		}
+	}
+
+	/// <summary>三菱 MC 批量写：参数同读（<c>FrameFormat</c> / <c>DataCode</c> / <c>SoftElementType</c> / <c>IntDataType</c> /
+	/// <c>SoftElementAddress</c> / <c>SoftElementNum</c> / <c>OverTime</c>）。</summary>
+	private static int SendMc(SevGatewayModuleEntry entry, SevGatewayTransport transport, int addressId,
+		IReadOnlyList<SevSendValue> values)
+	{
+		int frameFormat = GetInt(entry, addressId, "FrameFormat", 1);
+		int dataCode = GetInt(entry, addressId, "DataCode", 1);
+		int elementType = GetInt(entry, addressId, "SoftElementType", 1);
+		int intDataType = GetInt(entry, addressId, "IntDataType", 1);
+		int address = GetInt(entry, addressId, "SoftElementAddress", 100);
+		int maxPoints = GetInt(entry, addressId, "SoftElementNum", 10);
+		if (!SevMitsuWriteFrame.TryBuildMc(frameFormat, dataCode, elementType, intDataType, address, maxPoints, values,
+			out byte[] request, out string error))
+		{
+			return RejectBuild(entry, addressId, "三菱MC", error);
+		}
+		int timeoutMs = Timeout(entry, addressId);
+		return ExchangeWrite(entry, transport, addressId, request, timeoutMs, "三菱MC",
+			(byte[] buffer, int length, out string parseError) => ParseMcAck(frameFormat, dataCode, buffer, length, out parseError));
+	}
+
+	/// <summary>三菱 FX 编程口批量写：<c>SoftElementType</c>（只接受 D）、<c>IntDataType</c>、<c>SoftElementAddress</c>、
+	/// <c>SoftElementNum</c>、<c>StationNum</c>、<c>OverTime</c>。</summary>
+	private static int SendFx(SevGatewayModuleEntry entry, SevGatewayTransport transport, int addressId,
+		IReadOnlyList<SevSendValue> values)
+	{
+		int elementType = GetInt(entry, addressId, "SoftElementType", 1);
+		int intDataType = GetInt(entry, addressId, "IntDataType", 1);
+		int station = GetInt(entry, addressId, "StationNum", 0);
+		int address = GetInt(entry, addressId, "SoftElementAddress", 100);
+		int maxPoints = GetInt(entry, addressId, "SoftElementNum", 2);
+		if (!SevMitsuWriteFrame.TryBuildFx(elementType, intDataType, station, address, maxPoints, values,
+			out byte[] request, out string error))
+		{
+			return RejectBuild(entry, addressId, "三菱FX", error);
+		}
+		int timeoutMs = Timeout(entry, addressId);
+		return ExchangeWrite(entry, transport, addressId, request, timeoutMs, "三菱FX", ParseFxWriteAck);
+	}
+
+	/// <summary>松下 MewTocol 批量写：<c>StationNum</c>、<c>SoftElementType</c>（1=D、2=R）、<c>IntDataType</c>、
+	/// <c>SoftElementAddress</c>、<c>SoftElementNum</c>、<c>OverTime</c>。</summary>
+	private static int SendMewTocol(SevGatewayModuleEntry entry, SevGatewayTransport transport, int addressId,
+		IReadOnlyList<SevSendValue> values)
+	{
+		int station = GetInt(entry, addressId, "StationNum", 238);
+		int elementType = GetInt(entry, addressId, "SoftElementType", 1);
+		int intDataType = GetInt(entry, addressId, "IntDataType", 1);
+		int address = GetInt(entry, addressId, "SoftElementAddress", 100);
+		int maxPoints = GetInt(entry, addressId, "SoftElementNum", 10);
+		if (!SevMewTocolWriteFrame.TryBuild(station, elementType, intDataType, address, maxPoints, values,
+			out byte[] request, out string error))
+		{
+			return RejectBuild(entry, addressId, "松下 MewTocol", error);
+		}
+		int timeoutMs = Timeout(entry, addressId);
+		return ExchangeWrite(entry, transport, addressId, request, timeoutMs, "松下 MewTocol", ParseMewTocolWriteAck);
+	}
+
+	/// <summary>横河 PClink 批量写：<c>CpuNo</c>、<c>ProtocolType</c>（1=RTU、2=ASCII）、<c>IntType</c>、
+	/// <c>SoftElementType</c>（ASCII 分支选 D/M/X/Y）、<c>RegisterAddress</c>、<c>RegisterNum</c>、<c>OverTime</c>。</summary>
+	private static int SendPcLink(SevGatewayModuleEntry entry, SevGatewayTransport transport, int addressId,
+		IReadOnlyList<SevSendValue> values)
+	{
+		int cpuNo = GetInt(entry, addressId, "CpuNo", 1);
+		int protocolType = GetInt(entry, addressId, "ProtocolType", 1);
+		int intType = GetInt(entry, addressId, "IntType", 1);
+		int elementType = GetInt(entry, addressId, "SoftElementType", 1);
+		int address = GetInt(entry, addressId, "RegisterAddress", 0);
+		int registerNum = GetInt(entry, addressId, "RegisterNum", 2);
+		if (!SevPClinkWriteFrame.TryBuild(cpuNo, protocolType, intType, elementType, address, registerNum, values,
+			out byte[] request, out string error))
+		{
+			return RejectBuild(entry, addressId, "横河PClink", error);
+		}
+		int timeoutMs = Timeout(entry, addressId);
+		string protocol = protocolType == 2 ? "横河PClink/ASCII" : "横河PClink/RTU";
+		return ExchangeWrite(entry, transport, addressId, request, timeoutMs, protocol,
+			(byte[] buffer, int length, out string parseError) => ParsePcLinkWriteAck(cpuNo, protocolType, buffer, length, out parseError));
+	}
+
+	/// <summary>MC 回包的「够不够一帧」判定与校验（帧宽由 <c>FrameFormat</c>/<c>DataCode</c> 决定，见脚本 <c>WritePrase</c>）。</summary>
+	private static ParseState ParseMcAck(int frameFormat, int dataCode, byte[] buffer, int length, out string error)
+	{
+		error = null;
+		int required;
+		if (frameFormat == 1)
+		{
+			required = dataCode == 1 ? 22 : 11;
+		}
+		else if (frameFormat == 2 && dataCode == 1)
+		{
+			required = 15;
+		}
+		else if (frameFormat == 3 && dataCode == 2)
+		{
+			required = 16;
+		}
+		else
+		{
+			error = $"FrameFormat={frameFormat}/DataCode={dataCode} 没有回包校验分支";
+			return ParseState.Error;
+		}
+		if (length < required)
+		{
+			return ParseState.Incomplete;
+		}
+		return SevMitsuWriteFrame.TryParseMcAck(frameFormat, dataCode, buffer, length, out error)
+			? ParseState.Valid
+			: ParseState.Error;
+	}
+
+	/// <summary>FX 回包：至少 5 字节才判（脚本要求恰好 5 字节）。</summary>
+	private static ParseState ParseFxWriteAck(byte[] buffer, int length, out string error)
+	{
+		error = null;
+		if (length < 5)
+		{
+			return ParseState.Incomplete;
+		}
+		return SevMitsuWriteFrame.TryParseFxAck(buffer, length, out error) ? ParseState.Valid : ParseState.Error;
+	}
+
+	/// <summary>MewTocol 回包以 CR 结尾，收到 CR 后再判定（脚本只检查第 4 字节）。</summary>
+	private static ParseState ParseMewTocolWriteAck(byte[] buffer, int length, out string error)
+	{
+		error = null;
+		int cr = Array.IndexOf(buffer, MewCr, 0, length);
+		if (cr < 0)
+		{
+			return ParseState.Incomplete;
+		}
+		return SevMewTocolWriteFrame.TryParseAck(buffer, cr + 1, out error) ? ParseState.Valid : ParseState.Error;
+	}
+
+	/// <summary>PClink 回包：RTU 按 4 字节判定，ASCII 以 CR 定帧尾。</summary>
+	private static ParseState ParsePcLinkWriteAck(int cpuNo, int protocolType, byte[] buffer, int length, out string error)
+	{
+		error = null;
+		if (protocolType == 1)
+		{
+			if (length < 4)
+			{
+				return ParseState.Incomplete;
+			}
+			return SevPClinkWriteFrame.TryParseAck(cpuNo, protocolType, buffer, length, out error)
+				? ParseState.Valid
+				: ParseState.Error;
+		}
+		int cr = Array.IndexOf(buffer, MewCr, 0, length);
+		if (cr < 0)
+		{
+			return ParseState.Incomplete;
+		}
+		return SevPClinkWriteFrame.TryParseAck(cpuNo, protocolType, buffer, cr + 1, out error)
+			? ParseState.Valid
+			: ParseState.Error;
+	}
+
+	/// <summary>写帧组帧失败：统一按原厂「组帧或解析失败」<c>0xE0000018</c> 返回并记录原因。</summary>
+	private static int RejectBuild(SevGatewayModuleEntry entry, int addressId, string protocol, string error)
+	{
+		LogHelper.objLog.Error(
+			$"[网关 {protocol}] 地址 {addressId} 批量写组帧失败（设备={entry?.Name} id={entry?.Id}，原厂返回 0xE0000018）：{error}");
+		return SevGatewayRuntime.ErrorValueMismatch;
+	}
+
+	/// <summary>写应答的解析委托：数据不足继续等、成功取走、明确失败报错。</summary>
+	private delegate ParseState WriteAckParser(byte[] buffer, int length, out string error);
+
+	/// <summary>一问一答：清残留 → 发送 → 轮询窥视并按解析结论继续等 / 取走 / 报错（与读路径同口径）。</summary>
+	private static int ExchangeWrite(SevGatewayModuleEntry entry, SevGatewayTransport transport, int addressId,
+		byte[] request, int timeoutMs, string protocol, WriteAckParser parser)
+	{
+		transport.ClearReceived();
+		try
+		{
+			transport.Send(request);
+		}
+		catch (Exception ex)
+		{
+			return Fail($"[网关 {protocol}] 地址 {addressId} 写请求发送失败（设备={entry?.Name}）：{ex.Message}");
+		}
+
+		long deadline = Environment.TickCount64 + timeoutMs;
+		while (Environment.TickCount64 < deadline)
+		{
+			int available = transport.ReceivedCount;
+			if (available > 0)
+			{
+				byte[] peek = transport.PeekReceived(Math.Min(available, PeekWindow));
+				ParseState state = parser(peek, peek.Length, out string parseError);
+				if (state == ParseState.Valid)
+				{
+					transport.TakeReceived(peek.Length);
+					return SevGatewayRuntime.Ok;
+				}
+				if (state == ParseState.Error)
+				{
+					transport.TakeReceived(peek.Length);
+					LogHelper.objLog.Error(
+						$"[网关 {protocol}] 地址 {addressId} 批量写回包校验失败（设备={entry?.Name} 请求 {request.Length} 字节，原厂返回 0xE0000018）：{parseError}");
+					return SevGatewayRuntime.ErrorValueMismatch;
+				}
+			}
+			Thread.Sleep(5);
+		}
+
+		LogHelper.objLog.Error(
+			$"[网关 {protocol}] 地址 {addressId} 批量写回包超时 {timeoutMs}ms（设备={entry?.Name} 请求 {request.Length} 字节）。");
+		return SevGatewayRuntime.ErrorValueMismatch;
 	}
 
 	/// <summary>

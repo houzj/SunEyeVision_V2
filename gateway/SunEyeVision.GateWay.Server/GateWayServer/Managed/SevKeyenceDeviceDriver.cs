@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using System.Threading;
@@ -524,5 +525,182 @@ internal sealed class SevKeyenceDeviceDriver : SevGatewayDeviceDriver
 			return parsed;
 		}
 		return fallback;
+	}
+
+	/// <summary>
+	/// 批量写（原厂模块虚表 <c>+0x48</c>）：
+	/// <list type="bullet">
+	/// <item><c>KeyenceModule</c> → <c>KeyenceModule.py:60-189</c>：固定 <c>WRS</c> 命令（脚本不读 <c>OrderType</c>），
+	/// 帧 <c>"WRS " + 软元件名 + 地址 + " " + 点数 + 每值 " 值" + CR</c>，回包必须恰好 <c>"OK\r\n"</c>（220-225 行）。</item>
+	/// <item><c>InovanceH2UModule</c> → <c>InovanceH2UModule.py:146-222</c>：<c>05 + 站号 + "FFWW" + "E" + "D" + 地址 +
+	/// 点数 + 数据</c>，回包首字节 <c>0x06</c> 且长度 ≥5（225-240 行）。</item>
+	/// </list>
+	/// 原厂失败码口径：未连接 <c>0xE0000105</c>、地址节点不存在 <c>0xE0000001</c>、组帧或回包解析失败 <c>0xE0000018</c>。
+	/// </summary>
+	internal override int SendValues(SevGatewayModuleEntry entry, SevGatewayTransport transport,
+		IReadOnlyList<SevSendValue> values, string separator, int addressId)
+	{
+		if (entry == null || transport == null)
+		{
+			LogHelper.objLog.Error("[网关 PLC] 批量写入参为空（entry/transport），无法组帧。");
+			return SevGatewayRuntime.InvalidParam;
+		}
+		if (addressId < 0)
+		{
+			LogHelper.objLog.Error(
+				$"[网关 PLC] 设备 {entry.Name}（id={entry.Id}）的批量写没有地址节点（addressId={addressId}），原厂返回 0xE0000001。");
+			return SevGatewayRuntime.InvalidParam;
+		}
+		if (!transport.IsOpen)
+		{
+			LogHelper.objLog.Error($"[网关 PLC] 设备 {entry.Name}（id={entry.Id}）未连接，无法写地址 {addressId}（原厂返回 0xE0000105）。");
+			return SevGatewayRuntime.ErrorDeviceNotReady;
+		}
+		if (values == null || values.Count < 1)
+		{
+			LogHelper.objLog.Error($"[网关 PLC] 设备 {entry.Name} 的批量写值列表为空（原厂返回 0xE0000105）。");
+			return SevGatewayRuntime.ErrorDeviceNotReady;
+		}
+
+		if (string.Equals(entry.Name, ModuleKeyence, StringComparison.Ordinal))
+		{
+			return SendKeyence(entry, transport, addressId, values);
+		}
+		if (string.Equals(entry.Name, ModuleInovanceH2U, StringComparison.Ordinal))
+		{
+			return SendInovanceH2U(entry, transport, addressId, values);
+		}
+		LogHelper.objLog.Error($"[网关 PLC] 设备 {entry.Name}（id={entry.Id}）不在本驱动批量写范围，不猜协议。");
+		return SevGatewayRuntime.InvalidParam;
+	}
+
+	/// <summary>基恩士 KV 批量写：<c>IntDataType</c>、<c>SoftElementType</c>、<c>SoftElementAddress</c>、<c>SoftElementNum</c>、<c>OverTime</c>。</summary>
+	private static int SendKeyence(SevGatewayModuleEntry entry, SevGatewayTransport transport, int addressId,
+		IReadOnlyList<SevSendValue> values)
+	{
+		if (transport is SevUdpTransport)
+		{
+			LogHelper.objLog.Error($"[网关 Keyence] 设备 {entry.Name} 当前承载为 UDP，KV 上位链路不支持 UDP，无法写地址 {addressId}。");
+			return SevGatewayRuntime.InvalidParam;
+		}
+
+		int intDataType = GetAddressInt(entry, addressId, "IntDataType", 1);
+		int elementType = GetAddressInt(entry, addressId, "SoftElementType", 1);
+		int address = GetAddressInt(entry, addressId, "SoftElementAddress", 100);
+		int maxPoints = GetAddressInt(entry, addressId, "SoftElementNum", 10);
+		if (!SevKeyenceWriteFrame.TryBuildKeyence(intDataType, elementType, address, maxPoints, values,
+			out byte[] request, out string error))
+		{
+			return RejectBuild(entry, addressId, "Keyence", error);
+		}
+		int timeoutMs = Math.Clamp(GetAddressInt(entry, addressId, "OverTime", 200), 50, 10000);
+		return ExchangeWrite(entry, transport, addressId, request, timeoutMs, "Keyence", ParseKeyenceWriteAck);
+	}
+
+	/// <summary>汇川 H2U 批量写：<c>StationNum</c>、<c>SoftElementType</c>（只接受 D）、<c>IntDataType</c>、<c>SoftElementAddress</c>、<c>OverTime</c>。</summary>
+	private static int SendInovanceH2U(SevGatewayModuleEntry entry, SevGatewayTransport transport, int addressId,
+		IReadOnlyList<SevSendValue> values)
+	{
+		int station = GetAddressInt(entry, addressId, "StationNum", 0);
+		int elementType = GetAddressInt(entry, addressId, "SoftElementType", 1);
+		int intDataType = GetAddressInt(entry, addressId, "IntDataType", 1);
+		int address = GetAddressInt(entry, addressId, "SoftElementAddress", 100);
+		if (!SevKeyenceWriteFrame.TryBuildInovance(station, elementType, intDataType, address, values,
+			out byte[] request, out string error))
+		{
+			return RejectBuild(entry, addressId, "汇川H2U", error);
+		}
+		int timeoutMs = Math.Clamp(GetAddressInt(entry, addressId, "OverTime", 200), 50, 10000);
+		return ExchangeWrite(entry, transport, addressId, request, timeoutMs, "汇川H2U", ParseInovanceWriteAck);
+	}
+
+	/// <summary>KV 回包以 CR 结尾，收到后要求恰好 5 字节 <c>"OK\r\n"</c>。</summary>
+	private static AckState ParseKeyenceWriteAck(byte[] buffer, int length, out string error)
+	{
+		error = null;
+		int cr = Array.IndexOf(buffer, TerminatorCr, 0, length);
+		if (cr < 0)
+		{
+			if (length >= 64)
+			{
+				error = $"回包已收 {length} 字节仍无 CR，判定帧异常";
+				return AckState.Error;
+			}
+			return AckState.Incomplete;
+		}
+		return SevKeyenceWriteFrame.TryParseKeyenceAck(buffer, cr + 1, out error) ? AckState.Ok : AckState.Error;
+	}
+
+	/// <summary>汇川回包首字节 ACK，长度 ≥5 即可判定。</summary>
+	private static AckState ParseInovanceWriteAck(byte[] buffer, int length, out string error)
+	{
+		error = null;
+		if (length < 5)
+		{
+			return AckState.Incomplete;
+		}
+		return SevKeyenceWriteFrame.TryParseInovanceAck(buffer, length, out error) ? AckState.Ok : AckState.Error;
+	}
+
+	/// <summary>写帧组帧失败：统一按原厂「组帧或解析失败」<c>0xE0000018</c> 返回并记录原因。</summary>
+	private static int RejectBuild(SevGatewayModuleEntry entry, int addressId, string protocol, string error)
+	{
+		LogHelper.objLog.Error(
+			$"[网关 {protocol}] 地址 {addressId} 批量写组帧失败（设备={entry?.Name} id={entry?.Id}，原厂返回 0xE0000018）：{error}");
+		return SevGatewayRuntime.ErrorValueMismatch;
+	}
+
+	/// <summary>写应答解析状态。</summary>
+	private enum AckState
+	{
+		Incomplete,
+		Ok,
+		Error
+	}
+
+	private delegate AckState WriteAckParser(byte[] buffer, int length, out string error);
+
+	/// <summary>一问一答：清残留 → 发送 → 轮询窥视并按解析结论继续等 / 取走 / 报错。</summary>
+	private static int ExchangeWrite(SevGatewayModuleEntry entry, SevGatewayTransport transport, int addressId,
+		byte[] request, int timeoutMs, string protocol, WriteAckParser parser)
+	{
+		transport.ClearReceived();
+		try
+		{
+			transport.Send(request);
+		}
+		catch (Exception ex)
+		{
+			LogHelper.objLog.Error($"[网关 {protocol}] 地址 {addressId} 写请求发送失败（设备={entry?.Name}）：{ex.Message}");
+			return SevGatewayRuntime.InvalidParam;
+		}
+
+		long deadline = Environment.TickCount64 + timeoutMs;
+		while (Environment.TickCount64 < deadline)
+		{
+			int available = transport.ReceivedCount;
+			if (available > 0)
+			{
+				byte[] peek = transport.PeekReceived(Math.Min(available, 256));
+				AckState state = parser(peek, peek.Length, out string parseError);
+				if (state == AckState.Ok)
+				{
+					transport.TakeReceived(peek.Length);
+					return SevGatewayRuntime.Ok;
+				}
+				if (state == AckState.Error)
+				{
+					transport.TakeReceived(peek.Length);
+					LogHelper.objLog.Error(
+						$"[网关 {protocol}] 地址 {addressId} 批量写回包校验失败（设备={entry?.Name} 请求 {request.Length} 字节，原厂返回 0xE0000018）：{parseError}");
+					return SevGatewayRuntime.ErrorValueMismatch;
+				}
+			}
+			Thread.Sleep(5);
+		}
+
+		LogHelper.objLog.Error(
+			$"[网关 {protocol}] 地址 {addressId} 批量写回包超时 {timeoutMs}ms（设备={entry?.Name} 请求 {request.Length} 字节）。");
+		return SevGatewayRuntime.ErrorValueMismatch;
 	}
 }

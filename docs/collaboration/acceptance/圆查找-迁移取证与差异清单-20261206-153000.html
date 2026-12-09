@@ -942,5 +942,29 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p><b>决策</b>：未注册出口时保留「调用即抛 <c>NotSupportedException</c>」，不改原厂「无控件返回 false」。理由：右栏未挂载属依赖缺失，若返回 false 会把「没接」伪装成普通失败（违反报错优先）。</p>
 <p><b>验证</b>：<c>ShellModule</c> 0 错误 0 警告；<c>ShellModule.Tests</c> 77/77。</p>
 <p><b>未做</b>：客户端参数页右栏渲染宿主、跨进程图像/形状回传、<c>CheckVersion</c> 授权门控（本侧无加密狗能力）——另立任务 T121。</p>
+<h2>59 日系/灯控/欧姆龙承载：按随包 .py 逐字节实现与拒绝清单（T117，2026-12-09）</h2>
+<p>承接第 55 节：同一份 <c>CMitsuModule</c> 宿主，族差异全在随包 <c>.py</c> 的 <c>WriteArrayAssembly</c>/<c>WritePrase</c>。本轮把日系与欧姆龙剩余承载逐字节落地，并用原厂脚本现场生成期望字节做测试基准。</p>
+<table>
+<tr><th>族/模块</th><th>原厂 .py 行号</th><th>帧要点</th><th>结论</th></tr>
+<tr><td>三菱 MC 3E + ASCII</td><td><c>MitsuModule.py:257-340</c>；回包 634-684</td><td><c>500000FF03FF00</c>+长度+<c>0010</c>，<c>1401</c>+子指令+<c>D*/M*</c>，地址 6 位、点数 4 位；回包 [18:22]==<c>"0000"</c></td><td>实现</td></tr>
+<tr><td>三菱 MC 3E + 二进制</td><td>343-439</td><td>11 字节头（长度 [7,8]）+<c>01 14</c>+子指令+地址 3+软元件码+点数 [19,20]+数据（M 位每字节 2 点）；回包 [9:11]==<c>00 00</c></td><td>实现</td></tr>
+<tr><td>三菱 MC 3C + ASCII</td><td>442-523</td><td><c>02</c>+<c>F90000FF00</c>+指令+地址+点数+数据+<c>03</c>；回包 [11:15]==<c>"QACK"</c></td><td>实现</td></tr>
+<tr><td>三菱 MC 4C / X-Y 软元件 / FX 字符串</td><td>528-622（4C：545 对字符串点数调 <c>.to_bytes</c> 抛异常、555 起 nDataSize 未初始化）；262-267/346-355/446-451/531-544（X/Y 写分支静默丢弃）；<c>MitsuFxModule.py:138/148</c>（str 抛 ValueError）</td><td>原厂脚本自身组不出帧</td><td><b>拒绝</b>（不按读分支臆造帧）</td></tr>
+<tr><td>三菱 FX（D 区）</td><td><c>MitsuFxModule.py:83-159</c>；回包 162-180</td><td><c>05</c>+站号+<c>FFWW0D</c>+地址 4+数据+点数+校验和（除 0x05 外求和低 8 位）；回包恰好 5 字节</td><td>实现（仅 D）</td></tr>
+<tr><td>松下 MewTocol D 区</td><td><c>MewTocolModule.py:100-186</c>；回包 213-222</td><td><c>%</c>+站号 X2+<c>#WD</c>+<c>D</c>+起始 5+结束 5+数据+BCC+CR；奇数尾 <c>{:0&lt;4X}</c> 左补 0</td><td>实现；D+BOOL 拒绝</td></tr>
+<tr><td>松下 MewTocol R 区</td><td>187-205</td><td><c>%</c>+站号+<c>#WCP</c>+个数+每点 <c>R</c>+4 位地址+0/1</td><td>实现（仅 BOOL）</td></tr>
+<tr><td>横河 PClink RTU / ASCII</td><td><c>PClinkModule.py:70-132</c> / 134-202；回包 264-300</td><td>RTU：<c>0x12</c>+CPU+长度(8+2n)+<c>0004</c>+起始 4+个数 2+数据；ASCII：CPU(2 位十进制)+<c>WWR</c>+区域+起始 5+<c>,</c>+个数 2+<c>,</c>+十六进制+CRLF</td><td>实现</td></tr>
+<tr><td>基恩士 KV</td><td><c>KeyenceModule.py:60-189</c>；回包 220-225</td><td>固定 <c>WRS </c>（不读 OrderType）+区域+地址+点数+每值 <c> 值</c>+CR；MR/R 仅 BOOL；回包必须恰好 <c>"OK
+"</c></td><td>实现</td></tr>
+<tr><td>汇川 H2U</td><td><c>InovanceH2UModule.py:146-222</c>；回包 225-240</td><td><c>05</c>+站号+<c>FFWW</c>+<c>E</c>+<c>D</c>+地址 4+个数 X2+数据（16 位 4 位十六进制、float 成对交换）</td><td>实现（仅 D）；32 位整数拒绝（脚本 190-192 只加个数不加数据）</td></tr>
+<tr><td>欧姆龙 FINS/UDP</td><td><c>OmronFinsUdpModule.py:158-321</c></td><td>与 TCP 同帧体，仅无 FINS/TCP 头</td><td>既有 FINS 实现覆盖，本轮补字节级用例</td></tr>
+<tr><td>欧姆龙 HostLink 串口写</td><td><c>OmronHostLinkSerialModule.py:105-208</c>；回包 211-220</td><td><c>@</c>+站号 X2+<c>FA000</c>+PLC/上位机/设备号+<c>0102</c>+<c>82</c>+地址 4+<c>00</c>+个数 4+数据+BCC+<c>*</c>+CR；回包 [19:23]==<c>"0000"</c></td><td>写实现；<b>读仍是 C-mode RD</b>（脚本 47-79/94-100 用 FA000），列为缺口</td></tr>
+<tr><td>欧姆龙 CIP</td><td><c>OmronCIPModule.py:265-403</c>；回包 406-424</td><td>需连接期 0x65 RegisterSession 的 SessionHandle；写帧把 <c>01 00 01</c>+Slot 追加在数据后并计入请求长度（383-395），与 Write Tag 布局不符</td><td><b>拒绝</b> <c>0xE0000007</c></td></tr>
+<tr><td>灯控/IO 17 族</td><td>各模块目录无 <c>.py</c>，只有 DLL+Param.xml</td><td>DLL 哈希互不相同且都含 <c>WriteBlendData</c> 字符串，帧在原生 DLL 内</td><td><b>拒绝</b> <c>0xE0000007</c>，需反编译各 DLL 才能实现</td></tr>
+</table>
+<p><b>测试基准</b>：期望字节不是手算，而是用 Python 直接 <c>import</c> 原厂 <c>&lt;模块&gt;.py</c> 调 <c>WriteArrayAssembly(paramlist, datalist)</c> 生成（paramlist 用字符串、datalist 用 int/float/str/bytes，与原厂宿主同口径），用例注释附实数。过程中由字节对照暴露并修正两处真实偏差：MC ASCII 指令应为 <c>"1401"</c>（曾写 <c>"0014"</c>）、MC 二进制 M 子指令字节序 <c>01 00</c>（曾写 <c>00 01</c>）。</p>
+<p><b>改动</b>：<c>SevMitsuDeviceDriver.cs</c>、<c>SevKeyenceDeviceDriver.cs</c>、<c>SevOmronDeviceDriver.cs</c>、<c>SevLightIoDeviceDriver.cs</c>（拒绝与取证说明）；新增 <c>SevMitsuWriteFrame.cs</c>、<c>SevMewTocolWriteFrame.cs</c>、<c>SevPClinkWriteFrame.cs</c>、<c>SevKeyenceWriteFrame.cs</c>、<c>SevHostLinkWriteFrame.cs</c>；新增 <c>SevGatewayBatchWriteFamiliesTests.cs</c>（57 个用例方法 / 58 个 case）。</p>
+<p><b>验证</b>：网关构建 0 错误 0 警告；<c>RecvEvent.Tests</c> 140/140（原 82 + 58）。</p>
+<p><b>未验证/未做</b>：无实机 PLC，结论只到「与原厂脚本字节一致 + 回包校验按 WritePrase」；HostLink 读仍为 C-mode；CIP 与灯控 17 族拒绝；协议族单地址写（+0x40）仍直发原始字节。</p>
 </body>
 </html>

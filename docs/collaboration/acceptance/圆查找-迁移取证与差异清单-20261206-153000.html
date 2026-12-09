@@ -1296,5 +1296,17 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p><b>输出赋值</b>：原生 <c>ProcessOutput@0x18000c4c0</c> 状态≠1 只写状态；=1 依次写 DeltaX/DeltaY/DeltaTheta（结果块 +0x10/+0x18/+0x8）。</p>
 <p><b>验证</b>：构建 0 错误；测试 15/15（纯平移、90° 旋转+平移断言度、端点变换回代 &lt;1e-6、平行线纯平移、单线报 0xE0000001、零长线拒绝、数量不等拒绝、闭口三角形通过、闭口目标不闭合拒绝、角度归一 6 组）。</p>
 <p><b>未验证</b>：<c>MVD_Algorithm.dll</c> 类型 5 数值实现未取到（AlgorithmUnconfirmed）；AlignMode 闭口要求首尾相接的 1e-3 px 容差为工程自定、无原厂证据；<c>RotateCenter/AlignLine*Index</c> 未暴露未实现；实机方案对照未做。</p>
+
+<h2>86 数据分析 / 数据组装迁移（T148，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据/实现</th><th>结论</th></tr>
+<tr><td>声明包与脚本</td><td>DataAnalysisModule：9 份 + <c>Receive.py</c>（<c>eaf2573a593ef27f</c>）；DataAssembleModule：9 份 + <c>Send.py</c>（<c>3c14149044c8b63b</c>）；其余哈希见提交说明</td><td><c>verify-module-packages</c> 两包 identical；脚本作为算法本体原样保留</td></tr>
+<tr><td>原厂脚本方式</td><td>两原生模块静态导入 <c>python37.dll</c>；入口名 <c>getOutputParam</c>@<c>0x18e40</c>、<c>handleMessage</c>@<c>0x18b80</c>（分析）、<c>packMessage</c>@<c>0x13bc8</c>（组装）；<c>sys.path.append(r'%s')</c>、<c>not find function,name:%s</c>、<c>outParams is empty</c>；失败串 <c>get dict is error</c>/<c>not find output params</c>/<c>Get input [%s] error</c></td><td>端口 <c>DataAnalysisModule.xml:28-34</c>、<c>DataAssembleModule.xml:26-36</c>；参数 <c>Algorithm.xml:3-14</c>、页面 <c>AlgorithmTab.xml:11-30/151-170/194-226</c> 与 <c>:9-24/95-106/125-135</c></td></tr>
+<tr><td>脚本契约</td><td><c>Receive.py:6-21</c> <c>getOutputParam()</c> 返回名称→类型；<c>:24-41</c> <c>handleMessage(info)</c> 收十六进制文本、返回名称→值；<c>Send.py:8-31</c> <c>packMessage(info)</c> 收列表字符串、<c>struct.Struct('&gt;HBii')</c> 返回字节串</td><td>OutputField 格式 <c>DataAnalysisModuleControl.decompiled.cs:418-435</c>；BytesData <c>:628-663</c>；SubscribeField <c>DataAssembleModuleControl.decompiled.cs:227-267/298-342</c></td></tr>
+<tr><td>复用</td><td>pythonnet 3.2.1（与 PyShellModule/网关同一运行时，初始化沿用 <c>PythonScriptHost.cs:236-320</c> 与 <c>SevEventScriptHost.cs:280-388</c>）；字节切片/字节序复用 <c>SevRecvEventProcessor.cs:298-529</c>（ABCD=1/BADC=2/DCBA=3/CDAB=4）；动态端口沿用 Calculator 的持久化 + <c>OnParamsRestored</c> 重建</td><td>新增 <c>tools/Shared/PythonDataScriptHost.cs</c>，两工具 Compile Link 共用，不新增程序集</td></tr>
+</table>
+<p><b>显式缺口</b>：参数页 Control 未迁移（原厂动态增删项 UI 不在本批，新模块只能靠方案里已保存的 <c>OutputField/BytesData/SubscribeField</c>）；<c>PyShellContent</c> 内联脚本文本不支持（只按 <c>PyScriptPath</c> 文件加载，路径无效即 <c>FileNotFoundException</c>）；分析脚本输出端口在无 <c>OutputField</c> 时首次执行后建立并回写，不把方案标脏。</p>
+<p><b>验证</b>：两工具构建 0 错误；测试 28/28 与 14/14（含真实执行随包脚本：分析 <c>"0000006400000012"</c>→100/18；组装 <c>['1','2']</c>→<c>10 00 3A 00000001 00000002</c>）。</p>
+<p><b>未验证</b>：未启动原厂 VM 逐值对照；未跑真实设备/双进程整链（<c>artifacts/Release/SunEyeVision.PlatformService</c> 未铺 <c>Module(sp)</c> 声明）；字节端序语义来自网关同枚举实现，未对原厂单步复核；脚本入参「十六进制文本直传」由端口类型 + 脚本 docstring 支撑，未做函数级反汇编确认（REA 两次 60s 超时）。</p>
 </body>
 </html>

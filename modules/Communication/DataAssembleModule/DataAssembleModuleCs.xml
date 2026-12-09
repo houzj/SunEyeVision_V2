@@ -1,0 +1,106 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>DataAssembleModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:DataAssembleModuleCs.DataAssembleModuleTool">
+            \addtogroup 协议组装
+            @{
+            <summary>
+            @~chinese 协议组装工具 @~english Protocol Assembly Tool
+            </summary>
+        </member>
+        <member name="M:DataAssembleModuleCs.DataAssembleModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:DataAssembleModuleCs.DataAssembleModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:DataAssembleModuleCs.DataAssembleModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:DataAssembleModuleCs.DataAssembleModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:DataAssembleModuleCs.DataAssembleModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="P:DataAssembleModuleCs.DataAssembleModuleTool.IsDynamicModu">
+            @cond
+        </member>
+        <member name="T:DataAssembleModuleCs.DataAssembleParam">
+            \addtogroup 协议组装
+            @{
+            <summary>
+            @~chinese 协议组装参数 @~english Protocol Assembly Param
+            </summary>
+        </member>
+        <member name="P:DataAssembleModuleCs.DataAssembleParam.AssembleType">
+            <summary>
+            @~chinese 方式选择 @~english Handler Mode
+            </summary>
+        </member>
+        <member name="T:DataAssembleModuleCs.DataAssembleParam.AssembleTypeEnum">
+            <summary>
+            @~chinese 方式选择 @~english Handler Mode
+            </summary>
+        </member>
+        <member name="F:DataAssembleModuleCs.DataAssembleParam.AssembleTypeEnum.TxtAssemble">
+            <summary>
+            @~chinese 文本组装 @~english Text
+            </summary>
+        </member>
+        <member name="F:DataAssembleModuleCs.DataAssembleParam.AssembleTypeEnum.ScriptAssemble">
+            <summary>
+            @~chinese 脚本组装 @~english Script
+            </summary>
+        </member>
+        <member name="P:DataAssembleModuleCs.DataAssembleParam.Separator">
+            <summary>
+            @~chinese 分隔符 @~english Split Symbol
+            </summary>
+        </member>
+        <member name="P:DataAssembleModuleCs.DataAssembleParam.PyScriptPath">
+            <summary>
+            @~chinese 路径选择 @~english Select Path
+            </summary>
+        </member>
+        <member name="M:DataAssembleModuleCs.DataAssembleParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:DataAssembleModuleCs.DataAssembleResult">
+            \addtogroup 协议组装
+            @{
+            <summary>
+            @~chinese 协议组装结果 @~english Protocol Assembly Result
+            </summary>
+        </member>
+        <member name="M:DataAssembleModuleCs.DataAssembleResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:DataAssembleModuleCs.DataAssembleResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:DataAssembleModuleCs.DataAssembleResult.AssembleResult">
+            <summary>
+            @~chinese 组装结果 @~english AssembleResult
+            </summary>
+        </member>
+    </members>
+</doc>

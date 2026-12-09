@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>AssembleType</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>Separator</Name>
+		<DefaultValue>,</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>SubscribeField</Name>
+		<DefaultValue></DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

@@ -1,0 +1,150 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>DataAnalysisModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:DataAnalysisModuleCs.DataAnalysisModuleTool">
+            \addtogroup 协议解析
+            @{
+            <summary>
+            @~chinese 协议解析工具 @~english Protocol Parsing Tool
+            </summary>
+        </member>
+        <member name="M:DataAnalysisModuleCs.DataAnalysisModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:DataAnalysisModuleCs.DataAnalysisModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:DataAnalysisModuleCs.DataAnalysisModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:DataAnalysisModuleCs.DataAnalysisModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:DataAnalysisModuleCs.DataAnalysisModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="P:DataAnalysisModuleCs.DataAnalysisModuleTool.IsDynamicModu">
+            @cond
+        </member>
+        <member name="T:DataAnalysisModuleCs.DataAnalysisParam">
+            \addtogroup 协议解析
+            @{
+            <summary>
+            @~chinese 协议解析参数 @~english Protocol Parsing Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:DataAnalysisModuleCs.DataAnalysisParam.Analysis”忽略有格式错误的 XML 注释 -->
+        <member name="P:DataAnalysisModuleCs.DataAnalysisParam.AnalysisType">
+            <summary>
+            @~chinese 方式选择 @~english Handler Mode
+            </summary>
+        </member>
+        <member name="T:DataAnalysisModuleCs.DataAnalysisParam.AnalysisTypeEnum">
+            <summary>
+            @~chinese 方式选择 @~english Handler Mode
+            </summary>
+        </member>
+        <member name="F:DataAnalysisModuleCs.DataAnalysisParam.AnalysisTypeEnum.TxtAnalytic">
+            <summary>
+            @~chinese 文本解析 @~english Text
+            </summary>
+        </member>
+        <member name="F:DataAnalysisModuleCs.DataAnalysisParam.AnalysisTypeEnum.ScriptAnalytic">
+            <summary>
+            @~chinese 脚本解析 @~english Script
+            </summary>
+        </member>
+        <member name="F:DataAnalysisModuleCs.DataAnalysisParam.AnalysisTypeEnum.ByteAnalytic">
+            <summary>
+            @~chinese 字节解析 @~english Byte
+            </summary>
+        </member>
+        <member name="P:DataAnalysisModuleCs.DataAnalysisParam.Separator">
+            <summary>
+            @~chinese 分隔符 @~english Split Symbol
+            </summary>
+        </member>
+        <member name="P:DataAnalysisModuleCs.DataAnalysisParam.PyScriptPath">
+            <summary>
+            @~chinese 路径选择 @~english Select Path
+            </summary>
+        </member>
+        <member name="M:DataAnalysisModuleCs.DataAnalysisParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:DataAnalysisModuleCs.DataAnalysisResult">
+            \addtogroup 协议解析
+            @{
+            <summary>
+            @~chinese 协议解析结果 @~english Protocol Parsing Result
+            </summary>
+        </member>
+        <member name="M:DataAnalysisModuleCs.DataAnalysisResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="M:DataAnalysisModuleCs.DataAnalysisResult.#ctor(System.UInt32)">
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:DataAnalysisModuleCs.DataAnalysisResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:DataAnalysisModuleCs.DataAnalysisResult.ModuleResult">
+            @cond
+            <summary>
+            结果缓存 加速获取
+            </summary>
+        </member>
+        <member name="F:DataAnalysisModuleCs.DataAnalysisResult.m_nModuleId">
+            <summary>
+            模块ID
+            </summary>
+        </member>
+        <member name="M:DataAnalysisModuleCs.DataAnalysisResult.DeleteSpecifyChar(System.String,System.String)">
+            <summary>
+            剔除指定字符
+            </summary>
+        </member>
+        <member name="M:DataAnalysisModuleCs.DataAnalysisResult.GetOutputInt(System.String)">
+            @endcond
+            <summary>
+            @~chinese 整型结果 @~english Int Result Data
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataAnalysisModuleCs.DataAnalysisResult.GetOutputFloat(System.String)">
+            <summary>
+            @~chinese 浮点型结果 @~english Float Result Data
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:DataAnalysisModuleCs.DataAnalysisResult.GetOutputString(System.String)">
+            <summary>
+            @~chinese 字符型结果 @~english String Result Data
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+    </members>
+</doc>

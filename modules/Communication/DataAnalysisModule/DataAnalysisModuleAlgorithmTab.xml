@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <ZHCustomTabHeight>500</ZHCustomTabHeight>
+  <ZHCustomTabWidth>490</ZHCustomTabWidth>
+  <ENCustomTabWidth>500</ENCustomTabWidth>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <Category Name="Tab_Analytic mode">
+          <Items>
+            <RadioSelecterAnaly Name="AnalysisType">
+              <Description>RunParam_Handler Mode</Description>
+              <DisplayName>RunParam_Handler Mode</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="TxtAnalytic">
+                  <DisplayName>Txt Analytic</DisplayName>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="ScriptAnalytic">
+                  <DisplayName>Script Analytic</DisplayName>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="ByteAnalytic">
+                  <DisplayName>Byte Analytic</DisplayName>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Separator</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>txtOutputParams</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>PyScriptPath</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>shellOutputParams</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>2</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>AsciiToHex</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>byteOutputParams</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </RadioSelecterAnaly>
+            <ButtonSelecterAnaly Name="AnalyticText">
+              <Description>RunParam_Analytic Text</Description>
+              <DisplayName>RunParam_Analytic Text</DisplayName>
+              <AccessMode>O</AccessMode>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>byte;string</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>Analysis</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>Analysis</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecterAnaly>
+            <ComboxEditDataAnalysis Name="Separator">
+              <Description>RunParam_Split Symbol</Description>
+              <DisplayName>RunParam_Split Symbol</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0</AlgorithmIndex>
+              <CurValue>,</CurValue>
+              <DefaultValue>,</DefaultValue>
+              <CustomVisible>False</CustomVisible>
+              <EnumEntrys>
+                <EnumEntryStr Name="Dot">
+                  <Description>Dot</Description>
+                  <DisplayName>RunParam_Dot</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>,</Value>
+                </EnumEntryStr>
+                <EnumEntryStr Name="Title">
+                  <Description>Title</Description>
+                  <DisplayName>RunParam_Title</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>;</Value>
+                </EnumEntryStr>
+                <EnumEntryStr Name="Underline">
+                  <Description>Underline</Description>
+                  <DisplayName>RunParam_Underline</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>_</Value>
+                </EnumEntryStr>
+                <EnumEntryStr Name="EnterR">
+                  <Description>Underline</Description>
+                  <DisplayName>RunParam_Underline</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>\r</Value>
+                </EnumEntryStr>
+                <EnumEntryStr Name="EnterN">
+                  <Description>Underline</Description>
+                  <DisplayName>RunParam_Underline</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>\n</Value>
+                </EnumEntryStr>
+                <EnumEntryStr Name="EnterRN">
+                  <Description>Underline</Description>
+                  <DisplayName>RunParam_Underline</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>\r\n</Value>
+                </EnumEntryStr>
+              </EnumEntrys>
+            </ComboxEditDataAnalysis>
+            <OpenFileForDataShellDialogAnaly Name="PyScriptPath">
+              <Description>RunParam_Select Path</Description>
+              <DisplayName>RunParam_Select Path</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DefaultValue>cmd</DefaultValue>
+              <FileOption>
+                <IsMultiselect>true</IsMultiselect>
+                <FilterName>脚本文件|*.py</FilterName>
+              </FileOption>
+            </OpenFileForDataShellDialogAnaly>
+            <BooleanInt Name="AsciiToHex" IsGenerate="false">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Hex Convert</Description>
+              <DisplayName>RunParam_Hex Convert</DisplayName>
+              <CustomVisible>False</CustomVisible>
+              <AccessMode>RW</AccessMode>
+            </BooleanInt>
+          </Items>
+        </Category>
+        <Category Name="Tab_Output List">
+          <Items>
+            <!-- 		    <HeadBar Name="FiledHead">
+              <Visibility>Beginner</Visibility>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>True</CustomVisible>
+              <EnumEntrys>
+                <HeadItem>
+                  <DisplayName>Number</DisplayName>
+                  <Width>85</Width>
+                </HeadItem>
+                <HeadItem>
+                  <DisplayName>Lang_Name</DisplayName>
+                  <Width>125</Width>
+                </HeadItem>
+				<HeadItem>
+                  <DisplayName>Lang_Type</DisplayName>
+                  <Width>100</Width>
+                </HeadItem>
+              </EnumEntrys>
+            </HeadBar> -->
+            <ProtocolOutputParam Name="txtOutputParams">
+              <Description>Output Params</Description>
+              <DisplayName>Lang_OutputParam</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetCategoryOperation</OperationName>
+                <OperationParams>Output</OperationParams>
+              </BrigdgeSetter>
+            </ProtocolOutputParam>
+            <ProtocolOutputParam_Shell Name="shellOutputParams">
+              <Description>Output Params</Description>
+              <DisplayName>Lang_OutputParam</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetCategoryOperation</OperationName>
+                <OperationParams>Output</OperationParams>
+              </BrigdgeSetter>
+            </ProtocolOutputParam_Shell>
+            <ProtocolOutputParam_Byte Name="byteOutputParams">
+              <Description>Output Params</Description>
+              <DisplayName>Lang_OutputParam</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetCategoryOperation</OperationName>
+                <OperationParams>Output</OperationParams>
+              </BrigdgeSetter>
+            </ProtocolOutputParam_Byte>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtons>
+    <ExecuteOnceBottomCommand Name="Execute">
+      <Description>Execute</Description>
+      <DisplayName>Execute</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>SelfExcuteModule</OperationParams>
+      </CommandSetter>
+    </ExecuteOnceBottomCommand>
+    <BottomCommand>
+      <Description>Confirm</Description>
+      <DisplayName>Confirm</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>CloseParamsTabControl</OperationParams>
+      </CommandSetter>
+    </BottomCommand>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <CustomTabHeight>448</CustomTabHeight>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <Category Name="Tab_Assemble mode">
+          <Items>
+            <RadioSelecterEx2 Name="AssembleType">
+              <Description>RunParam_Handler Mode</Description>
+              <DisplayName>RunParam_Handler Mode</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="TxtAssemble">
+                  <DisplayName>Txt Assemble</DisplayName>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="ScriptAssemble">
+                  <DisplayName>Script Assemble</DisplayName>
+                  <Value>0x1</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Separator</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>PyScriptPath</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </RadioSelecterEx2>
+            <ComboxEditDataAssembly Name="Separator">
+              <Description>RunParam_Split Symbol</Description>
+              <DisplayName>RunParam_Split Symbol</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0</AlgorithmIndex>
+              <CurValue>,</CurValue>
+              <DefaultValue>,</DefaultValue>
+              <CustomVisible>False</CustomVisible>
+              <EnumEntrys>
+                <EnumEntryStr Name="Dot">
+                  <Description>Dot</Description>
+                  <DisplayName>RunParam_Dot</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>,</Value>
+                </EnumEntryStr>
+                <EnumEntryStr Name="Title">
+                  <Description>Title</Description>
+                  <DisplayName>RunParam_Title</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>;</Value>
+                </EnumEntryStr>
+                <EnumEntryStr Name="Underline">
+                  <Description>Underline</Description>
+                  <DisplayName>RunParam_Underline</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>_</Value>
+                </EnumEntryStr>
+                <EnumEntryStr Name="EnterR">
+                  <Description>Underline</Description>
+                  <DisplayName>RunParam_Underline</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>\r</Value>
+                </EnumEntryStr>
+                <EnumEntryStr Name="EnterN">
+                  <Description>Underline</Description>
+                  <DisplayName>RunParam_Underline</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>\n</Value>
+                </EnumEntryStr>
+                <EnumEntryStr Name="EnterRN">
+                  <Description>Underline</Description>
+                  <DisplayName>RunParam_Underline</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>\r\n</Value>
+                </EnumEntryStr>
+              </EnumEntrys>
+            </ComboxEditDataAssembly>
+            <OpenFileForDataShellDialog Name="PyScriptPath">
+              <Description>RunParam_Select Path</Description>
+              <DisplayName>RunParam_Select Path</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DefaultValue>cmd</DefaultValue>
+              <CustomHeight>35</CustomHeight>
+              <FileOption>
+                <IsMultiselect>true</IsMultiselect>
+                <FilterName>脚本文件|*.py</FilterName>
+              </FileOption>
+            </OpenFileForDataShellDialog>
+          </Items>
+        </Category>
+        <Category Name="Tab_Assemble List">
+          <Items>
+            <HeadBar Name="FiledHead">
+              <AccessMode>O</AccessMode>
+              <CustomVisible>True</CustomVisible>
+              <EnumEntrys>
+                <HeadItem>
+                  <DisplayName>Number</DisplayName>
+                  <Width>100</Width>
+                </HeadItem>
+                <HeadItem>
+                  <DisplayName>RunParam_Content</DisplayName>
+                  <Width>70</Width>
+                </HeadItem>
+              </EnumEntrys>
+            </HeadBar>
+            <ProtocolInputParam Name="InputParams">
+              <Description>Input Params</Description>
+              <DisplayName>Input Params</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>True</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetCategoryOperation</OperationName>
+                <OperationParams>Input</OperationParams>
+              </BrigdgeSetter>
+            </ProtocolInputParam>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtons>
+    <ExecuteOnceBottomCommand Name="Execute">
+      <Description>Execute</Description>
+      <DisplayName>Execute</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>SelfExcuteModule</OperationParams>
+      </CommandSetter>
+    </ExecuteOnceBottomCommand>
+    <BottomCommand>
+      <Description>Confirm</Description>
+      <DisplayName>Confirm</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>CloseParamsTabControl</OperationParams>
+      </CommandSetter>
+    </BottomCommand>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

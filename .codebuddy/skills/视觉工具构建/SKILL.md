@@ -63,6 +63,8 @@ S1 取证据          → 原厂模块目录逐文件定性（01-evidence.md）
 S1.5 预检          → 08-pitfalls.md A 段 + 06 的 L0 清单：已知坑逐条确认不会踩
 S2 抄声明包        → modules/<分类>/<工具>/ 六件 + 图标，改名不改内容（02-declaration.md）
 S2.5 查框架能力    → 07-framework-capabilities.md：能用的一律复用；缺的先补框架再开工
+S2.6 UI 面板       → 包内有 <模块>Control.dll 才做：10-ui-panel-migration.md
+                    （ilspycmd 反编译 → 脚本改名/补垫层 → 结构对比；无 Control.dll 则纯声明驱动，跳过本步）
 S3 建工程骨架      → templates/ 四个模板 + 根 slnx 登记（05-build-deploy.md）
 S4 接通参数/端口    → Params/二进制/ROI；Inputs/Outputs 名与声明对齐（03-params-io.md）
 S5 实现算法        → HALCON 算子链，参数语义对齐 Algorithm.xml（04-algorithm.md）
@@ -101,6 +103,7 @@ S7 静态验收 + 回填  → L2 六项核对（06）；分类卡与框架能力
 | [07-framework-capabilities](references/07-framework-capabilities.md) | 框架共享能力地图：执行/端口/参数/ROI/持久化/重做/日志/错误码/多语言，含实现状态 | S2.5 |
 | [08-pitfalls](references/08-pitfalls.md) | 错误台账：症状 → 根因 → 一次性查法（证据/构建/执行/算法/协作五段） | **S1.5 必扫、S7 复查** |
 | [09-evolution](references/09-evolution.md) | 回填时机、四类内容、删除规则、升级阶梯、成熟度指标 | S7 收口 |
+| [10-ui-panel-migration](references/10-ui-panel-migration.md) | 模块专属 Control.dll 的 UI 迁移：ilspycmd 反编译、改名映射、垫层、资源映射、结构对比 | **S2.6（有 Control.dll 时必读）** |
 | [categories/](references/categories/README.md) | 分类 → 代表工具 → 同类清单 → 迁移顺序 | S0 |
 | [templates/](templates/README.md) | csproj / Module / Param / Algorithm 模板与复制清单 | S3 |
 
@@ -110,7 +113,7 @@ S7 静态验收 + 回填  → L2 六项核对（06）；分类卡与框架能力
 |---|---|---|
 | L0 预检 | `08` 台账 A 段 + `06` 的 L0 清单逐条确认；框架能力（`07`）已查 | AI，**开工前** |
 | L1 构建 | 单工具（必要时 + 宿主）0 错误 | AI，**分支闭口条件** |
-| L2 静态 | 参数名/端口名/`Mapping`/实例化/声明齐全/包无污染 六项 + 台账复查 | AI，脚本或命令 |
+| L2 静态 | 参数名/端口名/`Mapping`/实例化/声明齐全/包无污染 六项 + 台账复查；有专属面板的另做**结构对比**（元素数/`x:Name`/触发器/绑定路径） | AI，脚本或命令 |
 | L3 实机 | 工具箱→拖拽→参数页→执行→结果→保存重开 | 用户统一安排，AI 不自行启动 |
 
 > **闭口与验收节奏（2026-12-03 用户要求）**：一个工具**完整闭口**（L1 + L2 + 差异清单 + 技能回填）后，
@@ -120,6 +123,8 @@ S7 静态验收 + 回填  → L2 六项核对（06）；分类卡与框架能力
 
 - 禁止按旧技能（`ToolDebugControlBase` / `ParamValue<T>` / 三 Tab XAML / `src/Plugin.Wpf`）写任何代码
 - 禁止工具自带 WPF 面板、禁止自解析参数页 XML
+- 禁止手抄/重画原厂面板：有 `Control.dll` 就从模块包反编译 + 改名（见 `10-ui-panel-migration.md`）
+- 禁止为「能编译」删控件、改布局、改触发器或简化面板；缺依赖补垫层或登记缺口
 - 禁止用"能打开/能编译"代替对齐结论
 - 禁止在未取证时写默认值、阈值、文案、显隐条件
 - 禁止把未实现写成 `return` / 空集合 / 默认成功

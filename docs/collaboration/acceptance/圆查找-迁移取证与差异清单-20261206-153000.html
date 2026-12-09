@@ -1512,5 +1512,15 @@ case2_rot45_s2.828.iwcal
 <p><b>证据</b>：C++ 探针直调原厂 <c>MVDSinglePointAlignCpp.dll</c>（<c>artifacts/vm-evidence/singlepoint-probe/</c>）：<c>10 0 90 0 0 0</c> → <c>-90, ~0, 10</c>，即 <c>Δθ=θ1−θ2</c> 为度、<c>Δ=T−R(Δθ)·P</c>；归一化 180→180、−180→180、190→−170、−190→170。</p>
 <p><b>测试</b>：重写为度制 6 例（无旋转平移；探针用例 对象角 90 → Δθ−90、ΔY=10；目标角 90 → Δθ=90；跨 ±180 归一化 179.9−(−179.9)→−0.2；边界表 360/−360/±180/±190；30° 旋转+平移）；6/6 通过，构建 0 错误。</p>
 <p><b>同族排查（只读，未改）</b>：<c>MultiPointAlign</c> 直接把 HALCON <c>HomMat2dToAffinePar</c> 的 <c>phi.D</c>（弧度）作为 DeltaTheta 输出、模块层无度换算，存在同类口径问题（且其头注释称 N=1 退化为单点对位闭式，现会与单点工具差 180/π 倍）；原厂 <c>MVDPointSetAlignCpp.dll</c> 的度制尚未探针取证，已另立任务。 <c>CoordinateTransform</c> 只有平移、无角度项，不受影响。</p>
+
+<h2>101 MultiPointAlign 角度单位取证与修正（T167，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据/实现</th><th>结论</th></tr>
+<tr><td>原生接口</td><td><c>MVDPointSetAlignCpp.dll</c> 导出 <c>CreatePointSetAlignToolInstance</c>/<c>Destroy...</c>；tool vtable[3]=Process → <c>MVD_Algorithm_Process(handle,8,{objArr,tgtArr,count},out 4 floats)</c>；<c>AddPointPair</c> 第 1 参为运行点、第 2 参为示教点；点数 &lt;2 失败码 <c>0x80100004</c></td><td>探针产物 <c>artifacts/vm-evidence/pointset-probe/</c>（probe.cpp/exe/results/asm/imp）</td></tr>
+<tr><td>单位与区间</td><td>90° 旋转 → 输出 <c>90</c>（非 1.5708）；200→−160、270→−90、180→180</td><td><b>Δθ 为度，归一化 (−180,180]</b>；ΔX/ΔY 与 HALCON translateX/Y 同口径</td></tr>
+<tr><td>修正</td><td><c>MultiPointAlignAlgorithm.cs:79</c> 改前直接返回 <c>phi.D</c>（弧度）→ 改后 <c>RadiansToDegreesNormalized(phi.D)</c>；<c>:82-103</c> 新增换算与折返；头注释写入探针证据并删掉「N=1 退化为单点闭式」的错误说法</td><td>N&lt;2 异常补上 <c>0x80100004</c> 并提示改用 <c>SinglePointAlign</c></td></tr>
+</table>
+<p><b>验证</b>：构建 0 警告 0 错误；测试 13/13（纯平移、±90、180、200→−160、45、3 点一致对原厂 30.000/Δ(2,−1)、2 对与单点解一致、N=1 抛错含两个错误码、空集/重合点）。</p>
+<p><b>已登记差异</b>：N≥3 且点对不严格一致时，原厂角度估计与本实现最小二乘略有差异（原厂 29.8047° vs 本实现 29.7335°，探针 3 点扰动用例）；点对严格一致时两者一致。未擅自改拟合方法。</p>
 </body>
 </html>

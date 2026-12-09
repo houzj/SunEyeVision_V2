@@ -1564,5 +1564,19 @@ case2_rot45_s2.828.iwcal
 </table>
 <p><b>验证</b>：两工具 Debug/Release 构建 0 警告 0 错误；测试 19/19 与 18/18（含 2 条 HALCON 实跑：两条 <c>LineEdgeIns</c> 合并 EdgePointNum=40/Caliper=40/StandardLine=2；两条 <c>LinePairIns</c> 合并 Min/MaxWidth 25~35、<c>MidPointEnable=True</c> 输出 20 个中点）。</p>
 <p><b>未验证</b>：参数页真实渲染与增删子项点击（结构只证明能解析）；继承 ROI 的像素 vs 归一化口径（证据显示 <c>SetInheritRoi/SetInputValue</c> 无归一化，但参数页编辑框写入口径未实机取证）；合并顺序/空组文案为重建口径，原厂是否另排序待实机；<c>DefectGeneralInfo</c> 每子项一条（组声明 IsArray=true）；<c>EdgeMiddlePoint</c> 取两边点均值为据声明实现；<c>ModuStatus</c> 沿用引擎默认。</p>
+
+<h2>105 原厂网关进程模型与 GW-PlatformSDK 协议取证（T172，2026-12-09）</h2>
+<p>结论先行：原厂网关<b>没有独立进程/exe</b>，引擎跟着「通信管理模块 11000」走；`GW-PlatformSDK` 只是「通信管理界面 → 网关引擎」的 TCP 客户端。我们自建的本机回环写桥/读桥源于把引擎留在了主程序进程，方向与原厂相反。</p>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>进程形态</td><td><c>Server.log:140866</c> 加模块 11000 <c>CommManagerModule</c>；<c>Modules.log:4711</c> 同线程调 <c>GP_Init</c>、<c>:4697/4705</c> 启 <c>GateWayProxy</c> 与 <c>StartCmdRepThread</c>；网关 UI 与 VM 同 PID（<c>GateWay.log</c> 前缀 <c>ProcessID-10840-</c>）；全安装 exe 清单无网关 exe</td><td>单进程实测；双进程为推断（11000 随平台模块进 vServerApp）</td></tr>
+<tr><td>传输</td><td><c>GW-PlatformSDK.log</c>：<c>tcp://127.0.0.1:10000</c>（cmd）、<c>tcp://0.0.0.0:10001</c>（pubsub）；报文 <c>{"head":{"command":1001,"description":"AddModule","type":"request","requestId":...},"body":{...}}</c>；端口池 <c>ModuleProxy.log:17</c> <c>MinPort:10000;MaxPort:10040</c></td><td><b>TCP 回环 + 行式 JSON</b>，不是管道/共享内存/COM</td></tr>
+<tr><td>依赖方向</td><td><c>GW-PlatformSDK.dll</c> 只导入 <c>scommunication.dll</c>(HKR_COMM_*)+<c>hkr.dll</c>，55 个 <c>GW_PF_*</c> 导出；<c>GateWayProxy.dll</c>(27 个 <c>GP_*</c>) 导入 <c>GateWayFrame.dll</c> 引擎 API + RPC 服务；<c>GateWayFrame.dll</c> 无 socket；<c>CommManagerModule.dll</c> 直接调 <c>GP_WriteString/GP_WriteBytes/GP_ReadData</c></td><td>界面是纯客户端；引擎在模块 11000 同进程</td></tr>
+<tr><td>写键链路</td><td><c>CClientManager::PF_SetBinaryData</c>（<c>.testdata/rea/imvs6000-pseudocode/04994_…:115/117/142/169/209</c>）按类型码拼 <c>WriteString-/WriteInt-/WriteFloat-/WriteBytes-%d#%d</c>，<c>:117</c> 硬编码模块 <b>11000</b>，走平台命令 <c>0xbd2(3026)</c>；<b>无额外序列化</b>，键原样作为二进制参数名</td><td>只要模块 11000 与引擎同进程，键就能直接落引擎，<b>不需要任何新通道</b></td></tr>
+<tr><td>本仓差距</td><td><c>XmlParser.csproj:68</c> 引 <c>GateWay.Server</c>（引擎在主程序）；<c>SevCorePlatformBackend.cs:2146-2153/2123-2132</c> 命中键拐进 <c>SevCommWriteBridge/ReadBridge</c>；端口靠 <c>%LOCALAPPDATA%\…\gateway-write.json</c>+Token，而原厂用模块 11000 参数 <c>GetProxyInitPort</c>（<c>GlobalCommunication.xaml.cs:621</c>）；<c>ToolControl.xaml.cs:495</c> 因缺原生 DLL 直接禁用通信管理</td><td>多一次跨进程、多令牌/文件；平台 IPC 本已可承载这些键</td></tr>
+</table>
+<p><b>同构目标（修正）</b>：不是「网关独立进程」，而是「<b>引擎随模块 11000 进平台服务端进程</b> + 界面用 GW-PlatformSDK 式 TCP JSON 连过去」。落地后写桥/读桥/令牌/端口文件全部消失。</p>
+<p><b>最小改动面</b>：① <c>host/SunEyeVision.Server</c> 引 <c>GateWay.Server</c> 并启动 <c>SevGatewayRuntime</c>，在模块 11000 发布 <c>GetProxyInitPort</c>；② <c>SevCorePlatformBackend</c> 去掉两个 Bridge、直接调 runtime，删 <c>SevGatewayWriteService</c> 与 <c>gateway-write.json</c>；③ <c>GatewaySdkManager</c> 拆成 TCP JSON 客户端 + 服务端 JSON-RPC 分发（命令码按 <c>GW_PF_*</c> 对齐）；④ UI 端口改读模块 11000 的 <c>GetProxyInitPort</c>，去掉 <c>ToolControl.CommSet</c> 的原生 DLL 检查；⑤ 事件/结果回调走 10001 pub 通道。</p>
+<p><b>未确认</b>：原厂 <c>scommunication.dll</c> 的帧封装（若要和原生 SDK 二进制互通需复刻帧头）；<c>RemoteMode=1</c>/<c>ThirdOwnr</c> 语义与 pub 订阅细节未取证；双进程下 vServerApp 是否真装 11000+引擎无运行证据（标推断）。工作量粗估：阶段一（引擎进服务端+删桥）小，阶段二（UI 改 JSON-RPC）中型。</p>
 </body>
 </html>

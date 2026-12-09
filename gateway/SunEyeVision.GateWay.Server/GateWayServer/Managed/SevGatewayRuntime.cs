@@ -1062,7 +1062,7 @@ internal sealed class SevGatewayRuntime
 			int eventType = GetEventIntParam(entry.Id, "EventType", 1);
 			int moduleId = GetEventIntParam(entry.Id, "SelectDeviceID", -1);
 			int addressId = GetEventIntParam(entry.Id, "SelectAddressID", -1);
-			string separator = GetEventStringParam(entry.Id, "Separator", ";");
+			string separator = GetEventSeparator(entry.Id, "Separator", ";");
 
 			if (handleType == 2)
 			{
@@ -1863,8 +1863,8 @@ internal sealed class SevGatewayRuntime
 		context.ReplyDevice = GetEventIntParam(entry.Id, "ReplyDevice", 0) == 1;
 		context.AsciiToHex = GetEventIntParam(entry.Id, "AsciiToHex", 0) == 1;
 		context.LogicOr = GetEventIntParam(entry.Id, "Logic", 0) == 1;
-		context.Separator = GetEventStringParam(entry.Id, "AnalysisSeparator", ";");
-		context.ReplySeparator = GetEventStringParam(entry.Id, "ReplySeparator", ";");
+		context.Separator = GetEventSeparator(entry.Id, "AnalysisSeparator", ";");
+		context.ReplySeparator = GetEventSeparator(entry.Id, "ReplySeparator", ";");
 		// 脚本型接收事件（HandleType=2）：脚本在设置 SrciptPath 时已编译并解析输出参数。
 		context.ScriptPath = GetEventStringParam(entry.Id, GatewaySdkDefine.SrciptPath, null);
 		context.Script = entry.Script;
@@ -1888,6 +1888,15 @@ internal sealed class SevGatewayRuntime
 			&& !string.IsNullOrEmpty(value)
 			? value
 			: fallback;
+	}
+
+	/// <summary>
+	/// 分隔符读取：区分「参数从未设置」（返回 <paramref name="fallback"/>）与「参数被用户清空」
+	/// （原厂 <c>SendEventDataItem.cs:75</c> 会把空分隔符原样写入，组装时就是空串，不能回退成 ";"）。
+	/// </summary>
+	private string GetEventSeparator(int eventId, string name, string fallback)
+	{
+		return _normalParams.TryGetValue(eventId + "#" + name, out string value) ? value : fallback;
 	}
 
 	/// <summary>

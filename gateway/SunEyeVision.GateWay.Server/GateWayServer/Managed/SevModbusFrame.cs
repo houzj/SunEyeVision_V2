@@ -80,9 +80,11 @@ internal static class SevModbusFrame
 	/// <summary>构造写多寄存器请求帧（功能码 0x10），<paramref name="payload"/> 为寄存器字节（每寄存器 2 字节）。</summary>
 	internal static byte[] BuildWriteMultiRequest(byte slave, ushort startAddress, byte[] payload, bool ascii)
 	{
-		if (payload == null || payload.Length == 0 || payload.Length % 2 != 0)
+		// 原厂 ModbusModule.py 在值全为空串/空字节时仍会组出「0 个寄存器」的帧并发送
+		// （:418-442 的 nCount 只按实际写入累加，:449-459 不做非空校验），因此这里允许空载荷。
+		if (payload == null || payload.Length % 2 != 0)
 		{
-			throw new ArgumentException("写多寄存器的载荷必须是非空且长度为 2 的整数倍。", nameof(payload));
+			throw new ArgumentException("写多寄存器的载荷必须是非 null 且长度为 2 的整数倍。", nameof(payload));
 		}
 		ushort registerCount = (ushort)(payload.Length / 2);
 		// 正文 = 从站 + 功能码 + 起始(2) + 数量(2) + 字节数(1) + 数据，故缓冲是 7 + payload。
@@ -211,9 +213,10 @@ internal static class SevModbusFrame
 	/// </summary>
 	internal static byte[] BuildWriteMultiRequestTcp(ushort transactionId, byte unitId, ushort startAddress, byte[] payload)
 	{
-		if (payload == null || payload.Length == 0 || payload.Length % 2 != 0)
+		// 与 RTU/ASCII 同口径：值全为空时原厂仍组 0 寄存器帧，这里不因空载荷抛异常。
+		if (payload == null || payload.Length % 2 != 0)
 		{
-			throw new ArgumentException("写多寄存器的载荷必须是非空且长度为 2 的整数倍。", nameof(payload));
+			throw new ArgumentException("写多寄存器的载荷必须是非 null 且长度为 2 的整数倍。", nameof(payload));
 		}
 		ushort registerCount = (ushort)(payload.Length / 2);
 		byte[] pdu = new byte[6 + payload.Length];

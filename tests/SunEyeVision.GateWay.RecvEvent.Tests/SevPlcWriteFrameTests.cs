@@ -381,6 +381,18 @@ public class SevPlcWriteFrameTests
 		Assert.Empty(transport.Sent);
 	}
 
+	[Fact]
+	public void S7Write_8BitOutOfRange_RejectedInsteadOfTruncated()
+	{
+		// 原厂脚本对 8bit 走 to_bytes(1, signed=False)：300 会抛错使整帧失败，不能截断成 44。
+		List<SevSendValue> values = new List<SevSendValue> { Int(300) };
+
+		bool ok = SevS7WriteFrame.TryBuild(0x84, 1, 0, 4, 1, false, values, 1, out _, out string error);
+
+		Assert.False(ok);
+		Assert.Contains("0..255", error);
+	}
+
 	private static SevSendValue Int(int value)
 	{
 		return new SevSendValue

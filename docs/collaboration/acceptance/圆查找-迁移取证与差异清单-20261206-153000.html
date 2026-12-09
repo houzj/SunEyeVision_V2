@@ -843,7 +843,7 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <tr><td>批量写调用口径</td><td><c>CSendEventNode::WriteSendEvent@0x180033150</c>：<c>(**(code**)(*模块+0x48))(模块, 分隔符, 值数组, 项数)</c>；<c>CRecvEventMgr::DoRecvDataWork@0x18002a850</c> 回发分支：<c>(**(code**)(*模块+0x48))(模块, ReplySeparator, 值数组, 项数)</c></td><td><b>批量写只传「分隔符 + 值数组 + 项数」</b>，不传地址数组；地址由事件绑定的收发设备/地址决定</td></tr>
 <tr><td>脚本写单地址</td><td><c>CSendEventNode::HandleOutputByPython@0x180033a30</c>：<c>(**(code**)(*模块+0x40))(模块, 返回字节, 长度, 节点+0x1c)</c></td><td>脚本返回一个数据块，按事件绑定的 <c>SelectAddressID</c> 单地址写</td></tr>
 <tr><td>值项布局</td><td>入参 <c>SEND_EVENT_VALUE_SINGLE</c> 长 <c>0x2c8</c>：名字 +0、类型 +0x80、长度 +0x84、值 +0x88；发送缓冲项长 <c>0x248</c>：类型 +0、长度 +4、值 +8</td><td>与托管结构 <c>SEND_EVENT_VALUE_SINGLE</c>（128+4+4+512+64）一致</td></tr>
-<tr><td>透传族批量写</td><td><c>TcpClientModule.dll FUN_180003c30@0x180003c30</c> 与 <c>SerialModule.dll FUN_1800065d0@0x1800065d0</c>：同一实现（4400 伪代码单元 / 184 指令 / 42 基本块）。逐项 <c>%d%s</c>（int）、<c>%f%s</c>（float）、<c>%s%s</c>（string）、长度字节 + 分隔符（byte），累计到 8192 字节后一次 <c>Send</c>；通信对象为空、未连接或项数 &lt; 1 返回 <c>0xE0000105</c></td><td>透传族 = 拼文本/字节后一次发送；分隔符每项都追加（含最后一项）</td></tr>
+<tr><td>透传族批量写</td><td><c>TcpClientModule.dll FUN_180003c30@0x180003c30</c> 与 <c>SerialModule.dll FUN_1800065d0@0x1800065d0</c>：同一实现（4400 伪代码单元 / 184 指令 / 42 基本块）。逐项 <c>%d%s</c>（int）、<c>%f%s</c>（float）、<c>%s%s</c>（string）、按长度 memcpy 原始字节（无长度前缀）+ 分隔符（byte），累计到 8192 字节后一次 <c>Send</c>；通信对象为空、未连接或项数 &lt; 1 返回 <c>0xE0000105</c></td><td>透传族 = 拼文本/字节后一次发送；分隔符每项都追加（含最后一项）</td></tr>
 <tr><td>文本直出</td><td><c>FUN_180034130</c>：入参项数须等于输入规则数（节点 +0x340），逐项类型须等于规则声明（规则步长 <c>0xc4</c>，类型 +0x80），否则 <c>0xE0000018</c>；类型 1/2 拷 4 字节、3 按 NUL 文本、4 取入参长度；数量写节点 +0x350</td><td>直出 = 入参原样转发送项</td></tr>
 <tr><td>文本组装</td><td><c>FUN_180033580</c>：遍历输出规则（节点 +0x348，步长 <c>0x2cc</c>：名字 +0、类型 +0x80、数据源 +0x84、长度 +0x88、值 +0x8c）。<c>DATA_SOURCE_INPUT</c>=直接值：按类型解析规则文本，int/float 解析失败即失败；<c>DATA_SOURCE_SUB</c>=按名字引用入参：用规则文本在入参名字里查找并按规则类型取值；任一条取不到返回 <c>0xE0000018</c></td><td>组装没有部分成功：全部取到才发送</td></tr>
 <tr><td>数据源语义</td><td>托管侧规则构造：<c>SendTextAssembly.cs:38-70</c> —— 规则文本与输入参数同名 → <c>DATA_SOURCE_SUB</c>，非空但不同名 → <c>DATA_SOURCE_INPUT</c>，空 → <c>DATA_SOURCE_INVALID</c>；<c>pOutputValue</c> 恒为文本（<c>nValueLength</c> 未赋值）</td><td>1=直接值文本，2=引用输入参数名</td></tr>
@@ -955,6 +955,7 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <tr><td>松下 MewTocol R 区</td><td>187-205</td><td><c>%</c>+站号+<c>#WCP</c>+个数+每点 <c>R</c>+4 位地址+0/1</td><td>实现（仅 BOOL）</td></tr>
 <tr><td>横河 PClink RTU / ASCII</td><td><c>PClinkModule.py:70-132</c> / 134-202；回包 264-300</td><td>RTU：<c>0x12</c>+CPU+长度(8+2n)+<c>0004</c>+起始 4+个数 2+数据；ASCII：CPU(2 位十进制)+<c>WWR</c>+区域+起始 5+<c>,</c>+个数 2+<c>,</c>+十六进制+CRLF</td><td>实现</td></tr>
 <tr><td>基恩士 KV</td><td><c>KeyenceModule.py:60-189</c>；回包 220-225</td><td>固定 <c>WRS </c>（不读 OrderType）+区域+地址+点数+每值 <c> 值</c>+CR；MR/R 仅 BOOL；回包必须恰好 <c>"OK
+
 "</c></td><td>实现</td></tr>
 <tr><td>汇川 H2U</td><td><c>InovanceH2UModule.py:146-222</c>；回包 225-240</td><td><c>05</c>+站号+<c>FFWW</c>+<c>E</c>+<c>D</c>+地址 4+个数 X2+数据（16 位 4 位十六进制、float 成对交换）</td><td>实现（仅 D）；32 位整数拒绝（脚本 190-192 只加个数不加数据）</td></tr>
 <tr><td>欧姆龙 FINS/UDP</td><td><c>OmronFinsUdpModule.py:158-321</c></td><td>与 TCP 同帧体，仅无 FINS/TCP 头</td><td>既有 FINS 实现覆盖，本轮补字节级用例</td></tr>
@@ -966,5 +967,18 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p><b>改动</b>：<c>SevMitsuDeviceDriver.cs</c>、<c>SevKeyenceDeviceDriver.cs</c>、<c>SevOmronDeviceDriver.cs</c>、<c>SevLightIoDeviceDriver.cs</c>（拒绝与取证说明）；新增 <c>SevMitsuWriteFrame.cs</c>、<c>SevMewTocolWriteFrame.cs</c>、<c>SevPClinkWriteFrame.cs</c>、<c>SevKeyenceWriteFrame.cs</c>、<c>SevHostLinkWriteFrame.cs</c>；新增 <c>SevGatewayBatchWriteFamiliesTests.cs</c>（57 个用例方法 / 58 个 case）。</p>
 <p><b>验证</b>：网关构建 0 错误 0 警告；<c>RecvEvent.Tests</c> 140/140（原 82 + 58）。</p>
 <p><b>未验证/未做</b>：无实机 PLC，结论只到「与原厂脚本字节一致 + 回包校验按 WritePrase」；HostLink 读仍为 C-mode；CIP 与灯控 17 族拒绝；协议族单地址写（+0x40）仍直发原始字节。</p>
+<h2>60 独立复核（T120）发现的问题与修正（2026-12-09）</h2>
+<p>问题：由独立复核线对 f9eabe45 / dbf1547a / 17a7bd04 / db8d407a 逐条对照原厂脚本与反编译行号，发现 1 个高、2 个中、若干低风险问题。本轮先修高危与证据冲突项。</p>
+<table>
+<tr><th>级别</th><th>问题</th><th>处置</th></tr>
+<tr><td>高</td><td>Modbus 批量写：值列表非空但全为空字符串/空字节时，<c>TryBuildWritePayload</c> 返回空载荷 + 0 寄存器，随后 <c>BuildWriteMultiRequest</c> 因「载荷必须非空」抛 <c>ArgumentException</c>，可穿出原生导出边界</td><td>按原厂 <c>ModbusModule.py:418-459</c>（空值仍组 0 寄存器帧）改为允许空载荷组帧；新增用例断言 RTU/TCP 的 0 寄存器帧字节，避免抛异常（<c>SevModbusFrame.cs:81-98/212-245</c>、<c>SevModbusBatchWriteTests</c>）</td></tr>
+<tr><td>中</td><td>第 54 节 evidence 曾把透传族 byte 写成「长度字节 + 分隔符」，与实现（只拷原始字节）冲突</td><td>复核原函数（类型 4 只按长度 <c>memcpy</c>，无长度前缀），修正第 54 节表述；实现与测试原本正确</td></tr>
+<tr><td>中</td><td>空分隔符被静默回退成 <c>";"</c>：<c>GetEventStringParam</c> 把空值当缺失</td><td>新增 <c>GetEventSeparator</c>：参数缺失才取默认 <c>";"</c>，参数被用户清空则按空串组帧（证据：<c>SendEventDataItem.cs:75</c> 原样写入空值）</td></tr>
+<tr><td>低</td><td>S7 <c>IntDataType=4</c> 且值 &gt;255 时静默截断（原厂 <c>to_bytes(1)</c> 会失败）</td><td>改为显式拒绝并写清原厂失败口径，新增用例断言 300 被拒</td></tr>
+<tr><td>低</td><td>GateWayFrame 分派函数（<c>0x180033150/0x180033580/0x180034130/0x180033a30/0x18002c850</c>）伪代码未落盘，仓库同名文件与结论不符</td><td>已记录为证据缺口，待补存 GateWayFrame 伪代码后再引用；行为本身仍由模块 DLL 字符串与用例支撑</td></tr>
+<tr><td>低</td><td>变量链接缓存 <c>XDocument.Parse</c> 无异常保护；Shell <c>DisplayItemsA</c> 构建 catch-all 吞异常</td><td>待变量/参数页下一批收敛：前者改为「解析失败记录并回退空缓存」，后者收窄到可恢复异常并留日志（当前 Shell 显示项恒空，不掩盖真实功能）</td></tr>
+</table>
+<p><b>验证</b>：<c>RecvEvent.Tests</c> 142/142（原 140 + 新增空载荷与 S7 8bit 两项）；网关构建 0 错误 0 警告。</p>
+<p><b>复核结论保留</b>：测试覆盖缺口（参数页整块、回发端到端、WriteBySendEvent 成功路径）已在任务板登记，不因本次修正视为已覆盖。</p>
 </body>
 </html>

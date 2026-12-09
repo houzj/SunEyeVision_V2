@@ -149,6 +149,27 @@ public class SevModbusBatchWriteTests
 	}
 
 	[Fact]
+	public void Payload_AllEmptyStrings_StillBuildsZeroRegisterFrame()
+	{
+		// 原厂 ModbusModule.py 对全空值仍会组出「0 个寄存器」的帧并发送，不抛异常。
+		bool ok = SevModbusFrame.TryBuildWritePayload(
+			new List<SevSendValue> { Text("s", string.Empty) }, 1, 1,
+			out byte[] payload, out int count, out string error);
+
+		Assert.True(ok, error);
+		Assert.Equal(0, count);
+		Assert.Empty(payload);
+
+		byte[] request = SevModbusFrame.BuildWriteMultiRequest(1, 0x0010, payload, false);
+		Assert.Equal(new byte[] { 0x01, 0x10, 0x00, 0x10, 0x00, 0x00, 0x00 }, request.Take(7).ToArray());
+		Assert.Equal(9, request.Length);
+
+		byte[] tcp = SevModbusFrame.BuildWriteMultiRequestTcp(0, 1, 0x0010, payload);
+		Assert.Equal(new byte[] { 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x01, 0x10, 0x00, 0x10, 0x00, 0x00, 0x00 },
+			tcp.Take(13).ToArray());
+	}
+
+	[Fact]
 	public void Payload_EmptyValues_Fails()
 	{
 		bool ok = SevModbusFrame.TryBuildWritePayload(

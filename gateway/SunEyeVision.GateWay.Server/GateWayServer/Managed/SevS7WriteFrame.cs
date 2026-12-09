@@ -278,7 +278,14 @@ internal static class SevS7WriteFrame
 			return true;
 
 		default: // 4 = 8bit
-			buffer.Add((byte)(number & 0xFF));
+			// 原厂脚本对 8bit 走 to_bytes(length=1, signed=False)：值 >255 或 <0 会抛错使整帧失败，
+			// 这里同口径直接拒绝，不静默截断（截断会把 300 写成 44）。
+			if (number > 255 || number < 0)
+			{
+				error = $"8bit 值 {number} 超出 0..255（原厂 to_bytes(1) 会失败）";
+				return false;
+			}
+			buffer.Add((byte)number);
 			bits += 8;
 			return true;
 		}

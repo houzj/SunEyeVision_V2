@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>EllipseFindMode</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>EdgePolarity</Name>
+		<DefaultValue>3</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>EdgeThresh</Name>
+		<DefaultValue>15</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>RaysNum</Name>
+		<DefaultValue>50</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>EdgeWidth</Name>
+		<DefaultValue>5</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>ScaleInside</Name>
+		<DefaultValue>0.9</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>ScaleOutside</Name>
+		<DefaultValue>1.0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>RegionWidth</Name>
+		<DefaultValue>5</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>FitErrorTolerance</Name>
+		<DefaultValue>3</DefaultValue>
+	</ParamItem>
+	
+</AlgorithmParamList>

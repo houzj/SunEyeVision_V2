@@ -1,0 +1,131 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSAngleBisectorFindModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSAngleBisectorFindModuCs.IMVSAngleBisectorFindModuTool">
+            \addtogroup 角平分线查找
+            @{
+            <summary>
+            @~chinese 角平分线查找工具 @~english Find Angle Bisector Tool
+            </summary>
+        </member>
+        <member name="M:IMVSAngleBisectorFindModuCs.IMVSAngleBisectorFindModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSAngleBisectorFindModuCs.IMVSAngleBisectorFindModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSAngleBisectorFindModuCs.IMVSAngleBisectorFindModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSAngleBisectorFindModuCs.IMVSAngleBisectorFindModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSAngleBisectorFindModuCs.IMVSAngleBisectorFindModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSAngleBisectorFindModuCs.AngleBisectorFindParam">
+            \addtogroup 角平分线查找
+            @{
+            <summary>
+            @~chinese 角平分线查找参数 @~english Find Angle Bisector Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSAngleBisectorFindModuCs.AngleBisectorFindParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSAngleBisectorFindModuCs.AngleBisectorFindParam.InputLine1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSAngleBisectorFindModuCs.AngleBisectorFindParam.InputLine2”忽略有格式错误的 XML 注释 -->
+        <member name="M:IMVSAngleBisectorFindModuCs.AngleBisectorFindParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSAngleBisectorFindModuCs.AngleBisectorFindResult">
+            \addtogroup 角平分线查找
+            @{
+            <summary>
+            @~chinese 角平分线查找结果 @~english Find Angle Bisector Result
+            </summary>
+        </member>
+        <member name="M:IMVSAngleBisectorFindModuCs.AngleBisectorFindResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSAngleBisectorFindModuCs.AngleBisectorFindResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSAngleBisectorFindModuCs.AngleBisectorFindResult.MeasureLine1">
+            <summary>
+            @~chinese 测量直线1 @~english MeasureLine1
+            </summary>
+        </member>
+        <member name="P:IMVSAngleBisectorFindModuCs.AngleBisectorFindResult.InputLine1Angle">
+            <summary>
+            @~chinese 测量直线1角度 @~english Measure Line 1 Angle
+            </summary>
+        </member>
+        <member name="P:IMVSAngleBisectorFindModuCs.AngleBisectorFindResult.MeasureLine2">
+            <summary>
+            @~chinese 测量直线2 @~english MeasureLine2
+            </summary>
+        </member>
+        <member name="P:IMVSAngleBisectorFindModuCs.AngleBisectorFindResult.InputLine2Angle">
+            <summary>
+            @~chinese 测量直线2角度 @~english Measure Line 2 Angle
+            </summary>
+        </member>
+        <member name="P:IMVSAngleBisectorFindModuCs.AngleBisectorFindResult.Intersection">
+            <summary>
+            @~chinese 交点 @~english Intersection
+            </summary>
+        </member>
+        <member name="P:IMVSAngleBisectorFindModuCs.AngleBisectorFindResult.L2LAngle">
+            <summary>
+            @~chinese 夹角 @~english L2LAngle
+            </summary>
+        </member>
+        <member name="P:IMVSAngleBisectorFindModuCs.AngleBisectorFindResult.AngleBisector">
+            <summary>
+            @~chinese 角平分线 @~english Angle Bisector
+            </summary>
+        </member>
+        <member name="P:IMVSAngleBisectorFindModuCs.AngleBisectorFindResult.ShowAnglePoint1">
+            <summary>
+            @~chinese 角度标识点1 @~english ShowAnglePoint1
+            </summary>
+        </member>
+        <member name="P:IMVSAngleBisectorFindModuCs.AngleBisectorFindResult.ShowAnglePoint2">
+            <summary>
+            @~chinese 角度标识点2 @~english ShowAnglePoint2
+            </summary>
+        </member>
+        <member name="P:IMVSAngleBisectorFindModuCs.AngleBisectorFindResult.ShowAnglePoint3">
+            <summary>
+            @~chinese 角度标识点3 @~english ShowAnglePoint3
+            </summary>
+        </member>
+        <member name="P:IMVSAngleBisectorFindModuCs.AngleBisectorFindResult.ShowAnglePoint4">
+            <summary>
+            @~chinese 角度标识点4 @~english ShowAnglePoint4
+            </summary>
+        </member>
+        <member name="P:IMVSAngleBisectorFindModuCs.AngleBisectorFindResult.ShowAnglePoint5">
+            <summary>
+            @~chinese 角度标识点5 @~english ShowAnglePoint5
+            </summary>
+        </member>
+    </members>
+</doc>

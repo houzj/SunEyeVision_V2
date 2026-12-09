@@ -1,0 +1,222 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSEllipseFindModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSEllipseFindModuCs.IMVSEllipseFindModuTool">
+            \addtogroup 椭圆查找
+            @{
+            <summary>
+            @~chinese 椭圆查找工具 @~english Ellipse Find Tool
+            </summary>
+        </member>
+        <member name="M:IMVSEllipseFindModuCs.IMVSEllipseFindModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSEllipseFindModuCs.IMVSEllipseFindModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.IMVSEllipseFindModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.IMVSEllipseFindModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSEllipseFindModuCs.IMVSEllipseFindModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSEllipseFindModuCs.EllipseFindRoiManager">
+            \addtogroup 椭圆查找
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSEllipseFindModuCs.EllipseFindRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSEllipseFindModuCs.EllipseFindRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSEllipseFindModuCs.EllipseFindRoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSEllipseFindModuCs.EllipseFindRoiManager.BlindPolygonString”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSEllipseFindModuCs.EllipseFindParam">
+            <summary>
+            @~chinese 椭圆查找参数 @~english Ellipse Find Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSEllipseFindModuCs.EllipseFindParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindParam.ScaleInside">
+            <summary>
+            @~chinese 缩放范围，范围：[0.1,2] @~english Zoom Range, Range:[0.1,2]
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindParam.ScaleOutside">
+            <summary>
+            @~chinese 缩放范围，范围：[0.1,2] @~english Zoom Range, Range:[0.1,2]
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindParam.EllipseFindMode">
+            <summary>
+            @~chinese 边缘类型 @~english Edge Type
+            </summary>
+        </member>
+        <member name="T:IMVSEllipseFindModuCs.EllipseFindParam.EllipseFindModeEnum">
+            <summary>
+            @~chinese 边缘类型 @~english Edge Type
+            </summary>
+        </member>
+        <member name="F:IMVSEllipseFindModuCs.EllipseFindParam.EllipseFindModeEnum.Best">
+            <summary>
+            @~chinese 最强 @~english Strongest Edge
+            </summary>
+        </member>
+        <member name="F:IMVSEllipseFindModuCs.EllipseFindParam.EllipseFindModeEnum.Largest">
+            <summary>
+            @~chinese 最后一条 @~english Last Edge
+            </summary>
+        </member>
+        <member name="F:IMVSEllipseFindModuCs.EllipseFindParam.EllipseFindModeEnum.SMALLEST">
+            <summary>
+            @~chinese 第一条 @~english First Edge
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindParam.EdgePolarity">
+            <summary>
+            @~chinese 边缘极性 @~english EdgePolarity
+            </summary>
+        </member>
+        <member name="T:IMVSEllipseFindModuCs.EllipseFindParam.EdgePolarityEnum">
+            <summary>
+            @~chinese 边缘极性 @~english EdgePolarity
+            </summary>
+        </member>
+        <member name="F:IMVSEllipseFindModuCs.EllipseFindParam.EdgePolarityEnum.BlackToWhite">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSEllipseFindModuCs.EllipseFindParam.EdgePolarityEnum.WhiteToBlack">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSEllipseFindModuCs.EllipseFindParam.EdgePolarityEnum.Both">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindParam.EdgeThresh">
+            <summary>
+            @~chinese 边缘阈值，范围：[1,255] @~english Edge Threshold, Range:[1,255]
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindParam.RaysNum">
+            <summary>
+            @~chinese 卡尺数量，范围：[6,1000] @~english Caliper Number, Range:[6,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindParam.EdgeWidth">
+            <summary>
+            @~chinese 滤波尺寸，范围：[1,50] @~english Filter Size, Range:[1,50]
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindParam.RegionWidth">
+            <summary>
+            @~chinese 投影宽度，范围：[1,100] @~english Projection Width, Range:[1,100]
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindParam.FitErrorTolerance">
+            <summary>
+            @~chinese 误差容忍度，范围：[1,200] @~english ErrorTolerance, Range:[1,200]
+            </summary>
+        </member>
+        <member name="M:IMVSEllipseFindModuCs.EllipseFindParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSEllipseFindModuCs.EllipseFindResult">
+            \addtogroup 椭圆查找
+            @{
+            <summary>
+            @~chinese 椭圆查找结果 @~english Ellipse Find Result
+            </summary>
+        </member>
+        <member name="M:IMVSEllipseFindModuCs.EllipseFindResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindResult.EllipseCoutourPoint">
+            <summary>
+            @~chinese 椭圆轮廓点 @~english Ellipse Coutour Points
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindResult.EdgePointStatus">
+            <summary>
+            @~chinese 轮廓点状态 @~english EdgePointStatus
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindResult.EdgePointNum">
+            <summary>
+            @~chinese 边缘点个数 @~english EdgePointNum
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindResult.OutputEllipse">
+            <summary>
+            @~chinese 输出椭圆 @~english OutputEllipse
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindResult.OutputEllipseRing">
+            <summary>
+            @~chinese 椭圆环 @~english Ellipse Ring
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindResult.BlindPolygonPointNum">
+            <summary>
+            @~chinese 多边形点数 @~english PolygonPointNum
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindResult.BlindPolygonPoints">
+            <summary>
+            @~chinese 多边形点集 @~english PolygonPoints
+            </summary>
+        </member>
+        <member name="P:IMVSEllipseFindModuCs.EllipseFindResult.BlindPolygonString">
+            <summary>
+            @~chinese 屏蔽区字符串 @~english BlindPolygonString
+            </summary>
+        </member>
+    </members>
+</doc>

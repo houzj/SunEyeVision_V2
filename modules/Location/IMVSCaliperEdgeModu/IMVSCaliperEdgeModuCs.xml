@@ -1,0 +1,311 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSCaliperEdgeModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSCaliperEdgeModuCs.IMVSCaliperEdgeModuTool">
+            \addtogroup 边缘查找
+            @{
+            <summary>
+            @~chinese 边缘查找工具 @~english Edge Search Tool
+            </summary>
+        </member>
+        <member name="M:IMVSCaliperEdgeModuCs.IMVSCaliperEdgeModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSCaliperEdgeModuCs.IMVSCaliperEdgeModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.IMVSCaliperEdgeModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.IMVSCaliperEdgeModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSCaliperEdgeModuCs.IMVSCaliperEdgeModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperEdgeModuCs.CaliperEdgeRoiManager">
+            \addtogroup 边缘查找
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSCaliperEdgeModuCs.CaliperEdgeRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSCaliperEdgeModuCs.CaliperEdgeRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSCaliperEdgeModuCs.CaliperEdgeRoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSCaliperEdgeModuCs.CaliperEdgeParam">
+            <summary>
+            @~chinese 边缘查找参数 @~english Edge Search Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSCaliperEdgeModuCs.CaliperEdgeParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeParam.HalfKernelSize">
+            <summary>
+            @~chinese 滤波尺寸，范围：[1,50] @~english Filter Size, Range:[1,50]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeParam.ContrastTH">
+            <summary>
+            @~chinese 边缘阈值，范围：[0,255] @~english Edge Threshold, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeParam.EdgePolarity">
+            <summary>
+            @~chinese 边缘极性 @~english EdgePolarity
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperEdgeModuCs.CaliperEdgeParam.EdgePolarityEnum">
+            <summary>
+            @~chinese 边缘极性 @~english EdgePolarity
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperEdgeModuCs.CaliperEdgeParam.EdgePolarityEnum.BlackToWhite">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperEdgeModuCs.CaliperEdgeParam.EdgePolarityEnum.WhiteToBlack">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperEdgeModuCs.CaliperEdgeParam.EdgePolarityEnum.Both">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeParam.FindMode">
+            <summary>
+            @~chinese 边缘选择方式 @~english Edge Choose Mode
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperEdgeModuCs.CaliperEdgeParam.FindModeEnum">
+            <summary>
+            @~chinese 边缘选择方式 @~english Edge Choose Mode
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperEdgeModuCs.CaliperEdgeParam.FindModeEnum.Best">
+            <summary>
+            @~chinese 按强度 @~english By Strength
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperEdgeModuCs.CaliperEdgeParam.FindModeEnum.First">
+            <summary>
+            @~chinese 从前往后 @~english Front to Back
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperEdgeModuCs.CaliperEdgeParam.FindModeEnum.Last">
+            <summary>
+            @~chinese 从后往前 @~english Back to Front
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperEdgeModuCs.CaliperEdgeParam.FindModeEnum.All">
+            <summary>
+            @~chinese 所有 @~english All
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeParam.Maximum">
+            <summary>
+            @~chinese 最大结果数，范围：[1,1000] @~english Max Result Number, Range:[1,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeParam.SortType">
+            <summary>
+            @~chinese 排序方式 @~english Sort Type
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperEdgeModuCs.CaliperEdgeParam.SortTypeEnum">
+            <summary>
+            @~chinese 排序方式 @~english Sort Type
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperEdgeModuCs.CaliperEdgeParam.SortTypeEnum.ScoreDescend">
+            <summary>
+            @~chinese 分数降序 @~english Score Descend
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperEdgeModuCs.CaliperEdgeParam.SortTypeEnum.ScoreAscend">
+            <summary>
+            @~chinese 分数升序 @~english Score Ascend
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperEdgeModuCs.CaliperEdgeParam.SortTypeEnum.OrientForward">
+            <summary>
+            @~chinese 方向正向 @~english Orient Forward
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperEdgeModuCs.CaliperEdgeParam.SortTypeEnum.OrientBackward">
+            <summary>
+            @~chinese 方向逆向 @~english Orient Backward
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeParam.FindOrient">
+            <summary>
+            @~chinese 查找方向 @~english Search Direction
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperEdgeModuCs.CaliperEdgeParam.FindOrientEnum">
+            <summary>
+            @~chinese 查找方向 @~english Search Direction
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperEdgeModuCs.CaliperEdgeParam.FindOrientEnum.UpToDown">
+            <summary>
+            @~chinese 从上到下 @~english Top to Bottom
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperEdgeModuCs.CaliperEdgeParam.FindOrientEnum.LeftToRight">
+            <summary>
+            @~chinese 从左到右 @~english Left to Right
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeParam.MinScore">
+            <summary>
+            @~chinese 最小边缘分数，范围：[0,1.0] @~english Min Edge Score, Range:[0,1.0]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeParam.NumLimitEnable">
+            <summary>
+            @~chinese 数量判断 @~english Quantity Check
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeParam.NumLimitLow">
+            <summary>
+            @~chinese 数量判断，范围：[0,99999] @~english Quantity Check, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeParam.NumLimitHigh">
+            <summary>
+            @~chinese 数量判断，范围：[0,99999] @~english Quantity Check, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeParam.EdgePointXLimitEnable">
+            <summary>
+            @~chinese 边缘点X判断 @~english Edge Point X Check
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeParam.EdgePointXLimitLow">
+            <summary>
+            @~chinese 边缘点X判断，范围：[0,99999] @~english Edge Point X Check, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeParam.EdgePointXLimitHigh">
+            <summary>
+            @~chinese 边缘点X判断，范围：[0,99999] @~english Edge Point X Check, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeParam.EdgePointYLimitEnable">
+            <summary>
+            @~chinese 边缘点Y判断 @~english Edge Point Y Check
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeParam.EdgePointYLimitLow">
+            <summary>
+            @~chinese 边缘点Y判断，范围：[0,99999] @~english Edge Point Y Check, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeParam.EdgePointYLimitHigh">
+            <summary>
+            @~chinese 边缘点Y判断，范围：[0,99999] @~english Edge Point Y Check, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="M:IMVSCaliperEdgeModuCs.CaliperEdgeParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperEdgeModuCs.CaliperEdgeResult">
+            \addtogroup 边缘查找
+            @{
+            <summary>
+            @~chinese 边缘查找结果 @~english Edge Search Result
+            </summary>
+        </member>
+        <member name="M:IMVSCaliperEdgeModuCs.CaliperEdgeResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeResult.EdgeStatus">
+            <summary>
+            @~chinese 边缘状态 @~english EdgeStatus
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeResult.CaliperEdgeNum">
+            <summary>
+            @~chinese 边缘个数 @~english CaliperEdgeNum
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeResult.CaliperEdgeScore">
+            <summary>
+            @~chinese 分数 @~english CaliperEdgeScore
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeResult.CaliperEdgePolarity">
+            <summary>
+            @~chinese 边缘极性 @~english CaliperEdgePolarity
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeResult.CaliperEdgeBias">
+            <summary>
+            @~chinese 边缘位置 @~english CaliperEdgeBias
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeResult.EdgePoint">
+            <summary>
+            @~chinese 边缘点 @~english Edge Point
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeResult.LineStartPoint">
+            <summary>
+            @~chinese 直线起点 @~english LineStartPoint
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeResult.LineEndPoint">
+            <summary>
+            @~chinese 直线终点 @~english LineEndPoint
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeResult.LineAngle">
+            <summary>
+            @~chinese 直线角度 @~english LineAngle
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperEdgeModuCs.CaliperEdgeResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+    </members>
+</doc>

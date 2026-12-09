@@ -1,0 +1,82 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Display" okcolor="#7cfc00" ngcolor="#ff0000">
+      <Items>
+        <Object Name="InputImage" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="InImage" Value="{0}" />
+            <Feature Name="Height" Mapping="InImageHeight" Value="0" />
+            <Feature Name="Width" Mapping="InImageWidth" Value="0" />
+            <Feature Name="PixelFormat" Value="0" Mapping="InImagePixelFormat" />
+          </Features>
+        </Object>
+        <Object Name="Edge Line" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="false" arrowsize="10">
+          <Features>
+            <Feature Name="StartLineX" Mapping="LineStartPointX" Value="0" ArrayMatch="true" />
+            <Feature Name="StartLineY" Mapping="LineStartPointY" Value="0" ArrayMatch="true" />
+            <Feature Name="EndLineX" Mapping="LineEndPointX" Value="0" ArrayMatch="true" />
+            <Feature Name="EndLineY" Mapping="LineEndPointY" Value="0" ArrayMatch="true" />
+            <Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="LineStartPointX,LineStartPointY,LineEndPointX,LineEndPointY" ArrayMatch="true" />
+            <Feature Name="Status" Value="0" Mapping="EdgeStatus" ArrayMatch="true" />
+            <Feature Name="Num" Value="0" Mapping="CaliperEdgeNum" />
+          </Features>
+        </Object>
+        <Object Name="Edge Point Result" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="CaliperEdgePointX" Value="0" ArrayMatch="true" />
+            <Feature Name="CenterY" Mapping="CaliperEdgePointY" Value="0" ArrayMatch="true" />
+            <Feature Name="Tips" Value="Edge CrossPoint:({0},{1}) " Mapping="CaliperEdgePointX,CaliperEdgePointY" ArrayMatch="true" />
+            <Feature Name="Status" Value="0" Mapping="EdgeStatus" ArrayMatch="true" />
+            <Feature Name="Num" Value="0" Mapping="CaliperEdgeNum" />
+          </Features>
+        </Object>
+        <Object Name="Data Record" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="ModuleStatus:{0}Edge Num:{1}" Mapping="ModuStatus,CaliperEdgeNum" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="ROI" Type="rect" okcolor="#0000ff" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" highLightEnable="false">
+          <Features>
+            <Feature Name="CenterX" Mapping="DetectCenterX" Value="0" />
+            <Feature Name="CenterY" Mapping="DetectCenterY" Value="0" />
+            <Feature Name="Width" Mapping="DetectWidth" Value="0" />
+            <Feature Name="Height" Mapping="DetectHeight" Value="0" />
+            <Feature Name="Angle" Value="0" Mapping="DetectAngle" />
+            <Feature Name="Tips" Value="CenterX:{0},CenterY:{1} Width:{2} Height:{3} Angle:{4}" Mapping="DetectCenterX,DetectCenterY,DetectWidth,DetectHeight,DetectAngle" />
+            <Feature Name="Status" Value="1" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Fixtured Point" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="OutputFixtureInitPointX" Value="0" />
+            <Feature Name="CenterY" Mapping="OutputFixtureInitPointY" Value="0" />
+            <Feature Name="Tips" Value="Fixture BasePoint:({0},{1}) " Mapping="OutputFixtureInitPointX,OutputFixtureInitPointY" />
+            <Feature Name="Status" Mapping="NULL" Value="1" />
+          </Features>
+        </Object>
+        <Object Name="Unfixtured Point" Type="point" okcolor="#ff0000" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="OutputFixtureRunPointX" Value="0" />
+            <Feature Name="CenterY" Mapping="OutputFixtureRunPointY" Value="0" />
+            <Feature Name="Tips" Value="Fixture RunPoint:({0},{1}) " Mapping="OutputFixtureRunPointX,OutputFixtureRunPointY" />
+            <Feature Name="Status" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Data Record" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="Edge Info{ID}:EdgePoint({0},{1}) Score = {2} Polarity = {3} Status = {4}" Mapping="CaliperEdgePointX,CaliperEdgePointY,CaliperEdgeScore,CaliperEdgePolarity,EdgeStatus" ArrayMatch="true" />
+            <Feature Name="Num" Value="0" Mapping="CaliperEdgeNum" />
+          </Features>
+        </Object>
+        <Object Name="Result List" Type="datalist" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Colume" Value="CaliperEdgePointX,CaliperEdgePointY,CaliperEdgeScore,CaliperEdgePolarity,EdgeStatus" Mapping="NULL" ArrayMatch="true" />
+            <Feature Name="Num" Value="0" Mapping="CaliperEdgeNum" />
+          </Features>
+        </Object>
+      </Items>
+    </Category>
+  </Categorys>
+</ParamRoot>

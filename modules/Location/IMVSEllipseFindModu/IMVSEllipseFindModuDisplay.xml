@@ -1,0 +1,185 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Display" okcolor="#7cfc00" ngcolor="#ff0000">
+      <Items>
+        <Object Name="InputImage" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="InImage" Value="{0}">
+            </Feature>
+            <Feature Name="Height" Mapping="InImageHeight" Value="0">
+            </Feature>
+            <Feature Name="Width" Mapping="InImageWidth" Value="0">
+            </Feature>
+            <Feature Name="PixelFormat" Value="0" Mapping="InImagePixelFormat">
+            </Feature>
+          </Features>
+        </Object>
+        
+        <!--椭圆结果-->
+        <Object Name="Ellipse Result" Type="ellipse" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="OutputEllipseCenterX" Value="0">
+            </Feature>
+            <Feature Name="CenterY" Mapping="OutputEllipseCenterY" Value="0">
+            </Feature>
+            <Feature Name="MajorRadius" Mapping="OutputEllipseMajorRadius" Value="0">
+            </Feature>
+            <Feature Name="MinorRadius" Mapping="OutputEllipseMinorRadius" Value="0">
+            </Feature>
+			<Feature Name="Angle" Mapping="OutputEllipseAngle" Value="0">
+            </Feature>
+            <Feature Name="Tips" Value="EllipseSite:Center({0},{1}) MajorRadius={2},MinorRadius{3},Theta:{4}" Mapping="OutputEllipseCenterX,OutputEllipseCenterY,OutputEllipseMajorRadius,OutputEllipseMinorRadius,OutputEllipseAngle">
+            </Feature>
+            <Feature Name="Status" Value="0" Mapping="ModuStatus">
+            </Feature>
+          </Features>
+        </Object>
+		
+		<!-- 椭圆环 -->
+		<Object Name="EllipseRing Result" Type="ellipse" okcolor="#0000ff" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="OutputEllipseRingCenterX" Value="0">
+            </Feature>
+            <Feature Name="CenterY" Mapping="OutputEllipseRingCenterY" Value="0">
+            </Feature>
+            <Feature Name="MajorRadius" Mapping="OutputEllipseRingMajorRadius" Value="0">
+            </Feature>
+            <Feature Name="MinorRadius" Mapping="OutputEllipseRingMinorRadius" Value="0">
+            </Feature>
+			<Feature Name="Angle" Mapping="OutputEllipseRingAngle" Value="0">
+            </Feature>
+            <!-- <Feature Name="Tips" Value="EllipseRingSite:Center({0},{1}) MajorRadius={2},MinorRadius{3},Theta:{4}" Mapping="OutputEllipseRingCenterX,OutputEllipseRingCenterY,OutputEllipseRingMajorRadius,OutputEllipseRingMinorRadius,OutputEllipseRingAngle"> -->
+            <!-- </Feature> -->
+            <Feature Name="Status" Value="0" Mapping="ModuStatus">
+            </Feature>
+          </Features>
+        </Object>
+		
+		<!-- 椭圆中心点 -->
+		<Object Name="Center Point" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="OutputEllipseCenterX" Value="0">
+            </Feature>
+            <Feature Name="CenterY" Mapping="OutputEllipseCenterY" Value="0">
+            </Feature>
+            <Feature Name="Tips" Value="EllipseCenter:({0},{1})" Mapping="OutputEllipseCenterX,OutputEllipseCenterY">
+            </Feature>
+            <Feature Name="Status" Value="0" Mapping="ModuStatus">
+            </Feature>
+          </Features>
+        </Object>
+		
+		
+		<!-- 轮廓点 -->
+		 <Object Name="Contour Point" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="EllipseCoutourPointX" Value="0" ArrayMatch="true">
+            </Feature>
+            <Feature Name="CenterY" Mapping="EllipseCoutourPointY" Value="0" ArrayMatch="true">
+            </Feature>
+            <Feature Name="Tips" Value="CountourPoint:({0},{1}) " Mapping="EllipseCoutourPointX,EllipseCoutourPointY" ArrayMatch="true">
+            </Feature>
+            <Feature Name="Status" Value="0" Mapping="EdgePointStatus" ArrayMatch="true">
+            </Feature>
+            <Feature Name="Num" Value="0" Mapping="EdgePointNum">
+            </Feature>
+          </Features>
+        </Object>
+		
+		 <Object Name="Fixtured Point" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="OutputFixtureInitPointX" Value="0">
+            </Feature>
+            <Feature Name="CenterY" Mapping="OutputFixtureInitPointY" Value="0">
+            </Feature>
+            <Feature Name="Tips" Value="Fixture BasePoint:({0},{1}) " Mapping="OutputFixtureInitPointX,OutputFixtureInitPointY">
+            </Feature>
+            <Feature Name="Status" Mapping="NULL" Value="1">
+            </Feature>
+          </Features>
+        </Object>
+		
+        <Object Name="Unfixtured Point" Type="point" okcolor="#ff0000" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="OutputFixtureRunPointX" Value="0">
+            </Feature>
+            <Feature Name="CenterY" Mapping="OutputFixtureRunPointY" Value="0">
+            </Feature>
+            <Feature Name="Tips" Value="Fixture RunPoint:({0},{1}) " Mapping="OutputFixtureRunPointX,OutputFixtureRunPointY">
+            </Feature>
+            <Feature Name="Status" Value="1" Mapping="NULL">
+            </Feature>
+          </Features>
+        </Object>
+        
+		 <Object Name="ExternROI" Type="polygon" okcolor="#0000ff" ngcolor="#ff0000" hotcolor="#66ff00" opacity="0.5" linetype="1" linewidth="2" IsDisplay="true" highLightEnable="false">
+          <Features>
+            <Feature Name="PointNum" Mapping="BlindPolygonPointNum" Value="0" />
+            <Feature Name="PointXArray" Mapping="BlindPolygonPointsX" Value="NULL" Type="Array" />
+            <Feature Name="PointYArray" Mapping="BlindPolygonPointsY" Value="NULL" Type="Array" />
+            <Feature Name="FillColor" Mapping="NULL" Value="#FF5400" />
+            <Feature Name="Status" Value="1" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+		
+		 <Object Name="ROI" Type="rect" okcolor="#0000ff" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" highLightEnable="false">
+          <Features>
+            <Feature Name="CenterX" Mapping="DetectCenterX" Value="0">
+            </Feature>
+            <Feature Name="CenterY" Mapping="DetectCenterY" Value="0">
+            </Feature>
+            <Feature Name="Width" Mapping="DetectWidth" Value="0">
+            </Feature>
+            <Feature Name="Height" Mapping="DetectHeight" Value="0">
+            </Feature>
+            <Feature Name="Angle" Value="0" Mapping="DetectAngle">
+            </Feature>
+            <Feature Name="Tips" Value="CenterX:{0},CenterY:{1} Width:{2} Height:{3} Angle:{4}" Mapping="DetectCenterX,DetectCenterY,DetectWidth,DetectHeight,DetectAngle">
+            </Feature>
+            <Feature Name="Status" Value="1" Mapping="ModuStatus">
+            </Feature>
+          </Features>
+        </Object>
+		
+        <!--椭圆度文本-->
+        <Object Name="Show Text" Type="text" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" IsDisplay="true">
+          <Features>
+            <Feature Name="PositionX" Mapping="NULL" Value="0">
+            </Feature>
+            <Feature Name="PositionY" Mapping="NULL" Value="0">
+            </Feature>
+            <Feature Name="FontSize" Mapping="NULL" Value="10">
+            </Feature>
+            <Feature Name="Angle" Mapping="NULL" Value="0">
+            </Feature>
+            <Feature Name="Content" Value="MajorAxis:{0} MinorAxis{1}" Mapping="OutputEllipseMajorRadius,OutputEllipseMinorRadius">
+            </Feature>
+            <Feature Name="Status" Value="0" Mapping="ModuStatus">
+            </Feature>
+          </Features>
+        </Object>
+        
+        <!--历史结果-->
+        <Object Name="Data Record" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="Module State:{0} Ellipse Point X:{1} Ellipse Point Y:{2} MajorAxis:{3} MinorAxis:{4} Theta:{5}" Mapping="ModuStatus,OutputEllipseCenterX,OutputEllipseCenterY,OutputEllipseMajorRadius,OutputEllipseMinorRadius,OutputEllipseAngle">
+            </Feature>
+            <Feature Name="Num" Value="1" Mapping="NULL">
+            </Feature>
+          </Features>
+        </Object>
+        
+        <!--结果列表-->
+        <Object Name="Result List" Type="datalist" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Colume" Value="OutputEllipseCenterX,OutputEllipseCenterY,OutputEllipseMajorRadius,OutputEllipseMinorRadius,OutputEllipseAngle" Mapping="NULL">
+            </Feature>
+            <Feature Name="Num" Value="1" Mapping="NULL">
+            </Feature>
+          </Features>
+        </Object>
+      </Items>
+    </Category>
+  </Categorys>
+</ParamRoot>

@@ -1,0 +1,214 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSEllipseFindModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSEllipseFindModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="InputImage" Style="IMAGE" AccessMode="RW">
+          <Filters>
+            <Filter Name="InImage" ValueType="image" IsForce="true" IsShow="true" AccessMode="RO">
+            </Filter>
+            <Filter Name="InImageWidth" ValueType="int" IsForce="true" IsShow="true" AccessMode="RO">
+            </Filter>
+            <Filter Name="InImageHeight" ValueType="int" IsForce="true" IsShow="true" AccessMode="RO">
+            </Filter>
+            <Filter Name="InImagePixelFormat" ValueType="int" IsForce="true" IsShow="true" AccessMode="RO">
+            </Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputROI" Style="ROIBOX" AccessMode="RW">
+          <Filters>
+            <Combination Name="ROI CenterPoint" Style="POINT" AccessMode="RW">
+              <Filters>
+                <Filter Name="roicenterx" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+                </Filter>
+                <Filter Name="roicentery" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+                </Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="roiwidth" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+            </Filter>
+            <Filter Name="roiheight" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+            </Filter>
+            <Filter Name="roiangle" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+            </Filter>
+          </Filters>
+        </Combination>		
+		<Combination Name="Position Correction Info" Style="FIXTURE">
+          <Filters>
+            <Combination Name="Fixtured Point" Style="POINT">
+              <Filters>
+                <Filter Name="FixtureInitPointX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="FixtureInitPointY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="FixtureInitAngle" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureInitScaleX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureInitScaleY" ValueType="float" IsForce="false"></Filter>
+            <Combination Name="Unfixtured Point" Style="POINT">
+              <Filters>
+                <Filter Name="FixtureRunPointX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="FixtureRunPointY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="FixtureRunAngle" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureRunScaleX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureRunScaleY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="InputBlindPolygonString" ValueType="string" IsForce="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW">
+        </Filter>
+        
+        <!--椭圆度-->
+        <!-- <Filter Name="Ovality" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW"> -->
+        <!-- </Filter> -->
+		
+		<!-- 轮廓点 -->
+		<Combination Name="EllipseCoutourPoint" Style="POINT" AccessMode="RW" IsArray="true">
+          <Filters>
+            <Filter Name="EllipseCoutourPointX" ValueType="float" AutoSubscribe="false" IsForce="false" IsShow="true" AccessMode="RW">
+            </Filter>
+            <Filter Name="EllipseCoutourPointY" ValueType="float" AutoSubscribe="false" IsForce="false" IsShow="true" AccessMode="RW">
+            </Filter>
+          </Filters>
+        </Combination>
+		
+		<!-- 轮廓点状态 -->
+		 <Filter Name="EdgePointStatus" ValueType="int" IsForce="false" AutoSubscribe="false" IsArray="true"></Filter>
+		
+		<!-- 轮廓点个数 -->
+        <Filter Name="EdgePointNum" ValueType="int" IsForce="false" IsShow="true" AccessMode="RW" AutoSubscribe="false">
+        </Filter>
+        
+        <Combination Name="OutputEllipse" Style="ELLIPSE" AccessMode="RW">
+          <Filters>
+            <!--椭圆的中心点-->
+            <Combination Name="Center Point" Style="POINT" AccessMode="RW">
+              <Filters>
+                <Filter Name="OutputEllipseCenterX" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+                </Filter>
+                <Filter Name="OutputEllipseCenterY" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+                </Filter>
+              </Filters>
+            </Combination>
+            <!--椭圆长轴-->
+            <Filter Name="OutputEllipseMajorRadius" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+            </Filter>
+            <!--椭圆短轴-->
+            <Filter Name="OutputEllipseMinorRadius" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+            </Filter>
+            <!--椭圆角度-->
+            <Filter Name="OutputEllipseAngle" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+            </Filter>
+          </Filters>
+        </Combination>
+		
+		<Combination Name="OutputEllipseRing" Style="ELLIPSE" AccessMode="RW" IsArray="true">
+          <Filters>
+            <!--椭圆的中心点-->
+            <Combination Name="RCenter Point" Style="POINT" AccessMode="RW">
+              <Filters>
+                <Filter Name="OutputEllipseRingCenterX" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" >
+                </Filter>
+                <Filter Name="OutputEllipseRingCenterY" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" >
+                </Filter>
+              </Filters>
+            </Combination>
+            <!--椭圆长轴-->
+            <Filter Name="OutputEllipseRingMajorRadius" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" >
+            </Filter>
+            <!--椭圆短轴-->
+            <Filter Name="OutputEllipseRingMinorRadius" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" >
+            </Filter>
+            <!--椭圆角度-->
+            <Filter Name="OutputEllipseRingAngle" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" >
+            </Filter>
+          </Filters>
+        </Combination>
+		
+		<Combination Name="ROI" Style="ROIBOX">
+          <Filters>
+            <Combination Name="DetectRectCenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="DetectCenterX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="DetectCenterY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="DetectWidth" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="DetectHeight" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="DetectAngle" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+		
+		<Combination Name="BlindPolygon" Style="ROIPOLYGON" IsArray="true">
+          <Filters>
+            <Filter Name="BlindPolygonPointNum" ValueType="int" IsForce="false" IsArray="true"></Filter>
+            <Combination Name="BlindPolygonPoints" Style="POINT" IsArray="true">
+              <Filters>
+                <Filter Name="BlindPolygonPointsX" ValueType="float" IsForce="false" IsArray="true"></Filter>
+                <Filter Name="BlindPolygonPointsY" ValueType="float" IsForce="false" IsArray="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="BlindPolygonString" ValueType="string" IsForce="false" IsArray="true"></Filter>
+
+		 <Combination Name="Output Position Correction Info" Style="FIXTURE" Visible="false">
+          <Filters>
+            <Combination Name="Output Fixtured Point" Style="POINT" Visible="false">
+              <Filters>
+                <Filter Name="OutputFixtureInitPointX" ValueType="float" IsForce="false" Visible="false"></Filter>
+                <Filter Name="OutputFixtureInitPointY" ValueType="float" IsForce="false" Visible="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutputFixtureInitAngle" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureInitScaleX" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureInitScaleY" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Combination Name="Output Unfixtured Point" Style="POINT" Visible="false">
+              <Filters>
+                <Filter Name="OutputFixtureRunPointX" ValueType="float" IsForce="false" Visible="false"></Filter>
+                <Filter Name="OutputFixtureRunPointY" ValueType="float" IsForce="false" Visible="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutputFixtureRunAngle" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureRunScaleX" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureRunScaleY" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo">
+    </Category>
+  </Categorys>
+</ParamRoot>

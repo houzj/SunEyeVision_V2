@@ -1,0 +1,406 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_ROI Area" CanTriggerRun = "TRUE">
+          <Items>
+            <GroupLinkItem Name="RoiSelectGroup">
+              <LinkName>RoiSelectGroup</LinkName>
+            </GroupLinkItem>
+			<ROISelecter Name="RoiType">
+              <Description>Shape</Description>
+              <DisplayName>Shape</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+			  <FullScreenEnable>True</FullScreenEnable>
+			  <SelectType>Single</SelectType>
+              <ROISelection>Box</ROISelection>
+            </ROISelecter>
+			<GroupLinkItem Name="InheritWayGroup">
+              <LinkName>InheritWayGroup</LinkName>
+            </GroupLinkItem>			
+			<GroupLinkItem Name="ExternROITypeGroup">
+              <LinkName>ExternROITypeGroup</LinkName>
+            </GroupLinkItem>	
+			<GroupLinkItem Name="AssistGroup">
+              <LinkName>AssistGroup</LinkName>
+            </GroupLinkItem>			
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Run Params" CanTriggerRun = "TRUE">
+          <Items>   
+		    <!-- <Float Name="ScaleInside"> -->
+              <!-- <Description>RunParam_Scale Inside</Description> -->
+              <!-- <DisplayName>RunParam_Scale Inside</DisplayName> -->
+              <!-- <Visibility>Beginner</Visibility> -->
+              <!-- <AccessMode>RW</AccessMode> -->
+              <!-- <AlgorithmIndex>0x0301</AlgorithmIndex> -->
+              <!-- <CurValue>0.9</CurValue> -->
+              <!-- <DefaultValue>0.9</DefaultValue> -->
+              <!-- <MinValue>0.1</MinValue> -->
+              <!-- <MaxValue>2</MaxValue> -->
+              <!-- <IncValue>0.01</IncValue> -->
+            <!-- </Float>			 -->
+			<!-- <Float Name="ScaleOutside"> -->
+              <!-- <Description>RunParam_Scale Outside</Description> -->
+              <!-- <DisplayName>RunParam_Scale Outside</DisplayName> -->
+              <!-- <Visibility>Beginner</Visibility> -->
+              <!-- <AccessMode>RW</AccessMode> -->
+              <!-- <AlgorithmIndex>0x0301</AlgorithmIndex> -->
+              <!-- <CurValue>1.0</CurValue> -->
+              <!-- <DefaultValue>1.0</DefaultValue> -->
+              <!-- <MinValue>0.1</MinValue> -->
+              <!-- <MaxValue>2</MaxValue> -->
+              <!-- <IncValue>0.01</IncValue> -->
+            <!-- </Float>	 -->
+			<FloatBettween Name="RangZoom">            
+              <Description>Zoom Range</Description>
+              <DisplayName>Zoom Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0000</AlgorithmIndex>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>0.1</MinValue>
+              <MaxValue>2</MaxValue>
+              <IncValue>0.01</IncValue>
+              <Floats>
+                <Float Name="ScaleInside">
+				  <Description>RunParam_Scale Inside</Description>
+				  <DisplayName>RunParam_Scale Inside</DisplayName>
+				  <Visibility>Beginner</Visibility>
+				  <AccessMode>RW</AccessMode>
+				  <AlgorithmIndex>0x0301</AlgorithmIndex>
+				  <CurValue>0.9</CurValue>
+				  <DefaultValue>0.9</DefaultValue>
+				  <MinValue>0.1</MinValue>
+				  <MaxValue>2</MaxValue>
+				  <IncValue>0.01</IncValue>
+				</Float>	
+				<Float Name="ScaleOutside"> 
+				  <Description>RunParam_Scale Outside</Description> 
+				  <DisplayName>RunParam_Scale Outside</DisplayName>
+				  <Visibility>Beginner</Visibility> 
+				  <AccessMode>RW</AccessMode>
+				  <AlgorithmIndex>0x0301</AlgorithmIndex>
+				  <CurValue>1.0</CurValue>
+				  <DefaultValue>1.0</DefaultValue>
+				  <MinValue>0.1</MinValue>
+				  <MaxValue>2</MaxValue>
+				  <IncValue>0.01</IncValue>
+				</Float>
+              </Floats>
+            </FloatBettween>			
+            <Enumeration Name="EllipseFindMode" NameSpace="Standard">
+              <Description>Ellipse Find Type</Description>
+              <DisplayName>Edge Type</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x00020404</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="Best" NameSpace="Standard">
+                  <Description>Circle Find Type</Description>
+                  <DisplayName>RunParam_Max</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Largest" NameSpace="Standard">
+                  <Description>RunParam_Last</Description>
+                  <DisplayName>RunParam_Last</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="SMALLEST" NameSpace="Standard">
+                  <Description>First Edge</Description>
+                  <DisplayName>First Edge</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Enumeration Name="EdgePolarity" NameSpace="Standard">
+              <Description>Indicates Edge Polarity, including 3 types:1 Dark to Light 2 Light to Dark 3 Both</Description>
+              <DisplayName>EdgePolarity</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x00020403</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="BlackToWhite" NameSpace="Standard">
+                  <Description>Dark to Light</Description>
+                  <DisplayName>Dark to Light</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="WhiteToBlack" NameSpace="Standard">
+                  <Description>Light to Dark</Description>
+                  <DisplayName>Light to Dark</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="Both" NameSpace="Standard">
+                  <Description>Both</Description>
+                  <DisplayName>RunParam_Both</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="EdgeThresh" NameSpace="Standard">
+              <Description>EdgeThreshold</Description>
+              <DisplayName>EdgeThreshold</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x00020405</AlgorithmIndex>
+              <CurValue>0xf</CurValue>
+              <DefaultValue>0xf</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0xff</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="RaysNum" NameSpace="Standard">
+              <Description>Caliper Number</Description>
+              <DisplayName>Caliper Number</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x00020406</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x32</DefaultValue>
+              <MinValue>0x6</MinValue>
+              <MaxValue>0x3E8</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>			
+            <Expand>
+              <CurValue>False</CurValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>True</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>EdgeWidth</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>RegionWidth</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>FitErrorTolerance</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>  					           
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Expand>
+            <Integer Name="EdgeWidth" NameSpace="Standard">
+              <Description>Edge Width</Description>
+              <DisplayName>KernelSize</DisplayName>
+              <Visibility>Expert</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x00020407</AlgorithmIndex>
+              <CurValue>5</CurValue>
+              <DefaultValue>5</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x32</MaxValue>
+              <IncValue>0x1</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Integer>
+            <!-- <Integer Name="RegionWidth" NameSpace="Standard"> -->
+              <!-- <Description>Projection Width</Description> -->
+              <!-- <DisplayName>Projection Width</DisplayName> -->
+              <!-- <Visibility>Expert</Visibility> -->
+              <!-- <AccessMode>RW</AccessMode> -->
+              <!-- <AlgorithmIndex>0x00020408</AlgorithmIndex> -->
+              <!-- <CurValue>0x5</CurValue> -->
+              <!-- <DefaultValue>0x5</DefaultValue> -->
+              <!-- <MinValue>0x1</MinValue> -->
+              <!-- <MaxValue>0x64</MaxValue> -->
+              <!-- <IncValue>0x1</IncValue> -->
+              <!-- <CustomVisible>False</CustomVisible> -->
+            <!-- </Integer>  -->
+            <Integer Name="RegionWidth">
+              <Description>Projection Width</Description>
+              <DisplayName>Projection Width</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000E</AlgorithmIndex>
+              <CurValue>0x5</CurValue>
+              <DefaultValue>0x5</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x64</MaxValue>
+              <IncValue>0x1</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Integer>
+		    <Integer Name="FitErrorTolerance" NameSpace="Standard"> 
+			   <Description>RunParam_ErrorTolerance</Description>
+			   <DisplayName>RunParam_ErrorTolerance</DisplayName> 
+			   <Visibility>Expert</Visibility>
+			   <AccessMode>RW</AccessMode>
+			   <AlgorithmIndex>0x00020409</AlgorithmIndex>
+			   <CurValue>0x3</CurValue>
+			   <DefaultValue>0x3</DefaultValue>
+			   <MinValue>0x1</MinValue>
+			   <MaxValue>0xC8</MaxValue> 
+			   <IncValue>0x1</IncValue>
+			   <CustomVisible>False</CustomVisible>
+            </Integer>   									
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="EllipseFiled">
+              <Description>Ellipse Result</Description>
+              <DisplayName>Ellipse Result</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Ellipse Result</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+			<ImageViewConfig Name="EllipseRingFiled">
+              <Description>EllipseRing</Description>
+              <DisplayName>EllipseRing</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>EllipseRing Result</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="CenterPoint">
+              <Description>EllipseCenter Point</Description>
+              <DisplayName>EllipseCenter Point</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Center Point</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>                
+			<ImageViewConfig Name="OutlinePoint">
+              <Description>Contour Point</Description>
+              <DisplayName>Contour Point</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Contour Point</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>	
+            <ImageViewConfig Name="FixtureInitPoint">
+              <Description>Fixtured Point</Description>
+              <DisplayName>Fixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Fixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Fixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureRunPoint">
+              <Description>Unfixtured Point</Description>
+              <DisplayName>Unfixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Unfixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Unfixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>	
+			 <ImageViewConfig Name="CheckZone">
+              <Description>ROI</Description>
+              <DisplayName>ROI</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+			<ImageViewConfig Name="BlindZone">
+              <Description>ExternROI</Description>
+              <DisplayName>ExternROI</DisplayName>
+              <PanVisible>True</PanVisible>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ExternROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>	
+            <ImageViewConfig Name="ResutlText">
+              <Description>Text</Description>
+              <DisplayName>RunParam_Text</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>O</AccessMode>
+              <PanVisible>False</PanVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Show Text</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+			
+          </Items>
+        </Category>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+	<Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+	  <Visibility>Beginner</Visibility>
+	  <AccessMode>O</AccessMode>
+	</Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

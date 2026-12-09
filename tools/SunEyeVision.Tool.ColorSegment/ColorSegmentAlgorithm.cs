@@ -144,6 +144,9 @@ internal static class ColorSegmentAlgorithm
 
 	public const uint Rgb24PixelFormat = 35127316u;
 
+	/// <summary>RGB24 三平面（P3）协议码：PixelFormat 与交织 RGB24 同值，但缓冲布局不同，不能按交织读取。</summary>
+	public const uint Rgb24P3PixelFormat = 35127329u;
+
 	/// <summary>颜色范围上限 16（原厂帮助「支持1 ~ 16个颜色范围」、ColorSegmentList.MAX_NUMBER=16）。</summary>
 	public const int MaxRangeCount = 16;
 
@@ -442,6 +445,12 @@ internal static class ColorSegmentAlgorithm
 		if (source.PixelFormat != System.Windows.Media.PixelFormats.Rgb24)
 		{
 			throw new NotSupportedException($"颜色分割需要 RGB 彩色图像（输入像素格式 {source.PixelFormat}）");
+		}
+		// RGB24_P3 是三平面布局，却与交织 RGB24 同为 PixelFormat=Rgb24；按交织读取会静默错位，必须显式拒绝。
+		if (source.DetailedPixelFormat == Rgb24P3PixelFormat)
+		{
+			throw new NotSupportedException(
+				"颜色分割不支持 RGB24_P3（三平面）输入，仅支持交织 RGB24；请先转换为交织 RGB24。");
 		}
 
 		int width = source.Width;

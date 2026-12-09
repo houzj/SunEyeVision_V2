@@ -117,6 +117,15 @@ internal static class ImageCorrectManualAlgorithm
 	/// <summary>把输入图像统一转成 MONO8；不支持的像素格式显式拒绝。</summary>
 	internal static byte[] ToGrayBytes(ImageData image)
 	{
+		// framework 的 GetPixelFormatByProtocol 把未知码折叠成 Gray8，16bit（2 字节/像素）会落入下面的 Gray8 分支被截断；
+		// RGB24_P3 是 3 平面，却与交织 RGB24 共用 PixelFormat=Rgb24。两者都必须按 DetailedPixelFormat 显式拒绝。
+		if (image.DetailedPixelFormat != 0
+			&& image.DetailedPixelFormat != Mono8PixelFormat
+			&& image.DetailedPixelFormat != Rgb24PixelFormat)
+		{
+			throw new NotSupportedException(
+				$"图像矫正不支持像素格式 {image.DetailedPixelFormat}（仅 Mono8 / 交织 RGB24 等 8 位格式）；16bit 或 RGB24_P3 请先转换。");
+		}
 		int width = (int)image.Width;
 		int height = (int)image.Height;
 		int pixels = width * height;
@@ -166,6 +175,9 @@ internal static class ImageCorrectManualAlgorithm
 
 	/// <summary>MONO8 输出像素格式号（与原厂协议口径一致，ColorSegmentAlgorithm:143 同值）。</summary>
 	internal const uint Mono8PixelFormat = 17301505u;
+
+	/// <summary>交织 RGB24 协议码。</summary>
+	internal const uint Rgb24PixelFormat = 35127316u;
 
 	private static HObject GenByteImage(byte[] buffer, int width, int height)
 	{

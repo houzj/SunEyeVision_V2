@@ -1198,5 +1198,17 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：GrayVA 构建 0 警告 0 错误；测试 9/9（5 条纯逻辑 + 4 条真实 HALCON NCC：模型往返+命中、手动金字塔/结束层拒绝/极性拒绝、TimeOut、外来字节拒绝）；HP 20/20、Fast 7/7 回归通过；ContourMatch 构建 0/0；全量 Release 构建 0 错误。</p>
 <p><b>未验证</b>：实机 L3（模块加载/参数页/训练窗/跑图/结果显示）；<c>EndPyramidLevel</c> 映射按参数名与 HALCON 两值语义推导，无原生 <c>ProcessAlg</c> 汇编证据；训练链只做编译级接线（无控件层测试宿主），未自动验证 <c>CandidateData</c> 为 SEVNCC01 容器；极性为建模期属性，运行期改动报「请重新训练」；fix point 语义按相对重心实现，未与原厂模型数值比对；匹配框按模板外接框旋转，未复刻原厂可能的非矩形框。</p>
+
+<h2>77 非 8 位输入处理：16bit/彩色统一改显式拒绝（T139，2026-12-09）</h2>
+<p>共性质疑得到证实：多个图像工具用 <c>GenImage1("byte", W, H, ptr)</c> 固定按 1 字节/像素读缓冲，而 <c>GetPixelFormatByProtocol</c>（<c>ImageData.cs:466-478</c>）会把 16bit、RGB_P3 与未知协议码都折叠成 <c>Gray8</c>，只能靠 <c>DetailedPixelFormat</c> 分辨。修复前 16bit（2B/px）只读到一半字节、RGB（3B/px）只读到三分之一，属**静默错读**。</p>
+<table>
+<tr><th>工具</th><th>原取图口径</th><th>16bit 实测</th><th>彩色实测</th></tr>
+<tr><td>PairLine / CaliperCorner / RectFind / MultiLineFind / PeakFind / EllipseFind / CaliperEdge</td><td><c>GenImage1 byte</c>：<c>:211/:219/:241/:205/:151/:202/:203</c></td><td>改为显式拒绝（修复前静默截断）</td><td>RGB24 显式拒绝</td></tr>
+<tr><td>ImageCorrectManual</td><td>Gray8 分支按 1B/px（<c>ToGrayBytes</c>）；:122</td><td>显式拒绝</td><td>交织 RGB24 正常转灰；RGB24_P3 显式拒绝</td></tr>
+<tr><td>ColorSegment</td><td><c>PixelFormat==Rgb24</c> 检查 :445/:450</td><td>显式拒绝（非 RGB）</td><td>交织 RGB24 正常；RGB24_P3 显式拒绝</td></tr>
+</table>
+<p><b>处置口径</b>：原厂逐工具是否内部转 8 位**未取得证据**（MVD 像素格式枚举含 Mono8/12/16、RGB/BGR/YUV/Bayer <c>MVD_ImageParamDefine.h:17-99</c>，<c>MVDImageCpp.h:178</c> 提供 <c>ConvertImagePixelFormat</c>，但具体工具是否转换无证据）。按 rule-015「禁止静默处理」并沿用本仓既有同族处置先例（<c>AffineTransformAlgorithm.cs:65-67</c>、<c>BoxFilterModule.cs:34-36</c>、<c>CircleEdgeInspAlgorithm.cs:222-224</c> 等），统一改为显式拒绝，不实现未取证的转换。</p>
+<p><b>验证</b>：9 个工具构建 0 警告 0 错误；9 个套件 150 通过 0 失败（PairLine 17、CaliperCorner 17、RectFind 17、MultiLineFind 13、PeakFind 10、EllipseFind 11、CaliperEdge 16、ImageCorrectManual 18、ColorSegment 31）；ColorSegment 另加 RGB/HSV/HSI 三空间运行用例（RGB 纯红 4 像素、HSI 纯绿 60 像素）。</p>
+<p><b>未验证/缺口</b>：未实现 16bit/彩色→Mono8 转换（能力缺口，若原厂确支持需另立任务并补证据）；BGR/BGRA/YUV/Bayer、10/12bit 未验证；全部合成图，未用真实相机 16bit 图。</p>
 </body>
 </html>

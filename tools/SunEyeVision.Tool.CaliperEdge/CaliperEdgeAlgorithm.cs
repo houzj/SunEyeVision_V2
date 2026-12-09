@@ -181,8 +181,22 @@ public static class CaliperEdgeAlgorithm
 	private const double ScoreScale = 255.0;
 
 	/// <summary>把 8 位输入图像转成 HALCON 图像（同 LineFind/CircleFind 口径，byte 单通道）。</summary>
+	/// <summary>Mono8 协议码（ImageData.IMVS_PIX_MONO8）。</summary>
+	private const uint Mono8PixelFormat = 17301505u;
+
 	public static HObject ToHImage(ImageData image)
 	{
+		if (image == null)
+		{
+			throw new ArgumentNullException(nameof(image));
+		}
+		// framework 的 GetPixelFormatByProtocol 会把未知协议码折叠成 Gray8，16bit/彩色只能从 DetailedPixelFormat 分辨：
+		// 本工具只迁移了 Mono8 链路，非 Mono8 显式拒绝，不能按 8 位把 2/3 字节每像素的缓冲静默截断。
+		if (image.DetailedPixelFormat != 0 && image.DetailedPixelFormat != Mono8PixelFormat)
+		{
+			throw new NotSupportedException(
+				$"卡尺测边只支持黑白 8 位（Mono8）输入，当前像素格式 {image.DetailedPixelFormat}；请先转换为 Mono8。");
+		}
 		GCHandle handle = GCHandle.Alloc(image.ImageBuffer, GCHandleType.Pinned);
 		try
 		{

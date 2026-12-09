@@ -1210,5 +1210,14 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p><b>处置口径</b>：原厂逐工具是否内部转 8 位**未取得证据**（MVD 像素格式枚举含 Mono8/12/16、RGB/BGR/YUV/Bayer <c>MVD_ImageParamDefine.h:17-99</c>，<c>MVDImageCpp.h:178</c> 提供 <c>ConvertImagePixelFormat</c>，但具体工具是否转换无证据）。按 rule-015「禁止静默处理」并沿用本仓既有同族处置先例（<c>AffineTransformAlgorithm.cs:65-67</c>、<c>BoxFilterModule.cs:34-36</c>、<c>CircleEdgeInspAlgorithm.cs:222-224</c> 等），统一改为显式拒绝，不实现未取证的转换。</p>
 <p><b>验证</b>：9 个工具构建 0 警告 0 错误；9 个套件 150 通过 0 失败（PairLine 17、CaliperCorner 17、RectFind 17、MultiLineFind 13、PeakFind 10、EllipseFind 11、CaliperEdge 16、ImageCorrectManual 18、ColorSegment 31）；ColorSegment 另加 RGB/HSV/HSI 三空间运行用例（RGB 纯红 4 像素、HSI 纯绿 60 像素）。</p>
 <p><b>未验证/缺口</b>：未实现 16bit/彩色→Mono8 转换（能力缺口，若原厂确支持需另立任务并补证据）；BGR/BGRA/YUV/Bayer、10/12bit 未验证；全部合成图，未用真实相机 16bit 图。</p>
+
+<h2>78 设置菜单崩溃根因：资源字典包含环导致栈溢出（2026-12-09）</h2>
+<p>现象：点击「设置」菜单（权限设置/软件设置/方案设置/运行策略/采集策略任一）进程直接退出，无托管异常记录。Windows 事件日志：<c>SunEyeVision.exe</c>、<c>coreclr.dll</c>、异常码 <c>0xc00000fd</c>（栈溢出）。</p>
+<p><b>转储定位</b>（<c>dotnet-dump analyze</c>，dump：<c>%LOCALAPPDATA%\CrashDumps\SunEyeVision.exe.68532.dmp</c>）：故障线程栈底部为 <c>TitleMenueItemData.SevSet()</c> → <c>SoftwareSetDlgShow()</c> → <c>SoftwareSetDlg..ctor()</c> → <c>SoftwarePage.InitializeComponent()</c>，随后数千层重复 <c>ResourceDictionary.set_Source</c> → <c>XamlReader.LoadBaml</c> → <c>WpfXamlLoader.TransformNodes</c>。</p>
+<p><b>根因</b>：并行工作树 <c>SunEyeVision_V2-dev-parallel</c> 的 <c>controls/SunEyeVision.XmlUi/Styles/ParamTemplates.FormatSaveText.xaml:15-17</c> 反向合并了主字典：</p>
+<pre>&lt;ResourceDictionary Source="/SunEyeVision.XmlUi;component/styles/paramusercontroldatatemplate.xaml" /&gt;</pre>
+<p>而主字典 <c>ParamUserControlDataTemplate.xaml:15</c> 已合并该文件，形成「主字典 → 本文件 → 主字典」包含环，WPF 加载资源字典时无限递归直至栈溢出。主树同位置已是注释并写明禁止回合并，故主树不崩溃。</p>
+<p><b>处置</b>：删除该反向合并（改为说明注释）；新增守卫脚本 <c>utilities/verify-xaml-resource-cycles.ps1</c>，注释感知地解析全部 XAML 的 <c>ResourceDictionary Source</c> 合并图并检测包含环：主树 677 个 XAML、修复后的并行树 788 个 XAML，均 0 环。</p>
+<p><b>未验证</b>：并行树重建需关闭正在运行的 <c>SunEyeVision.exe</c>（PID 30948，跨会话/提升权限，当前账号无权限结束），关闭后需重建并实点「设置」各页签确认。</p>
 </body>
 </html>

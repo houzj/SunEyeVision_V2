@@ -1501,5 +1501,16 @@ case2_rot45_s2.828.iwcal
 <p><b>显式拒绝</b>：<c>.xml/.txt/.iccal</c> 标定文件（只支持 <c>.iwcal</c> 36B）；<c>ScaleTransform</c> 的 <c>PixelEquivalentCorrectInfo</c> 有值；<c>Rectify</c> 的 <c>SnapPointRotateEnable</c> 且 <c>CalibType≠0</c>（累计角语义未取证）；Grab/Rectify 未建参考点。</p>
 <p><b>验证</b>：5 工程构建 0 警告 0 错误；测试 7/4/5/5/4 共 25 通过。代码引用名与声明反向核对 0 未声明（仅图像叶子与 ModuStatus 由引擎上报）。</p>
 <p><b>未验证</b>：<c>CalibTransform</c> 的 <c>CoordType</c> 方向、<c>PixelScale=sqrt|det|</c>、<c>CoordinatePoint</c> 逆变换为端口名+页面位置推断；<c>MapAlign</c> 的「先 Map 再 NPoint」由调用顺序得出、无运行时数值；<c>Rectify</c> 的 .xml 累计/旋转中心分支未实现（已拒绝）；未做 GUI/双进程联调。</p>
+
+<h2>100 SinglePointAlign 角度单位修正为度（T166，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>改前</th><th>改后</th></tr>
+<tr><td>角度归一化</td><td><c>NormalizeToPi(TargetAngle−ObjectAngle)</c>，弧度 [-π,π)</td><td><c>NormalizeTo180Degrees(...)</c>，度 (-180,180]</td></tr>
+<tr><td>HALCON 调用</td><td>Δθ 直接当弧度传 <c>HomMat2dRotate</c></td><td><c>deltaTheta * DegreesToRadians</c>，仅调用点换算</td></tr>
+<tr><td>输出 DeltaTheta</td><td>弧度</td><td>度（模块层不换算，端口直接按度读写）</td></tr>
+</table>
+<p><b>证据</b>：C++ 探针直调原厂 <c>MVDSinglePointAlignCpp.dll</c>（<c>artifacts/vm-evidence/singlepoint-probe/</c>）：<c>10 0 90 0 0 0</c> → <c>-90, ~0, 10</c>，即 <c>Δθ=θ1−θ2</c> 为度、<c>Δ=T−R(Δθ)·P</c>；归一化 180→180、−180→180、190→−170、−190→170。</p>
+<p><b>测试</b>：重写为度制 6 例（无旋转平移；探针用例 对象角 90 → Δθ−90、ΔY=10；目标角 90 → Δθ=90；跨 ±180 归一化 179.9−(−179.9)→−0.2；边界表 360/−360/±180/±190；30° 旋转+平移）；6/6 通过，构建 0 错误。</p>
+<p><b>同族排查（只读，未改）</b>：<c>MultiPointAlign</c> 直接把 HALCON <c>HomMat2dToAffinePar</c> 的 <c>phi.D</c>（弧度）作为 DeltaTheta 输出、模块层无度换算，存在同类口径问题（且其头注释称 N=1 退化为单点对位闭式，现会与单点工具差 180/π 倍）；原厂 <c>MVDPointSetAlignCpp.dll</c> 的度制尚未探针取证，已另立任务。 <c>CoordinateTransform</c> 只有平移、无角度项，不受影响。</p>
 </body>
 </html>

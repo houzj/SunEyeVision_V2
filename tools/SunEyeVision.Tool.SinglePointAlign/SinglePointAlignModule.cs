@@ -12,6 +12,8 @@ namespace SunEyeVision.Tool.SinglePointAlign;
 /// 原厂 GetProcessInput 逐个读 6 个 float（TargetPointX/Y、TargetAngle、ObjectPointX/Y、ObjectAngle），
 /// 任一读失败即返回错误；ProcessAlg 把点与角度交给 MVDSinglePointAlignCpp，ProcessOutput 依次写
 /// DeltaX / DeltaY / DeltaTheta，状态恒为 1（成功）。
+/// 角度口径：原厂核心为度（探针证据见 SinglePointAlignAlgorithm 注释），两个角度输入与 DeltaTheta
+/// 输出都直接按度读写，模块层不做度/弧度换算。
 /// ModuStatus / ModuRunTime 由执行引擎统一上报（SevExecutionEngine.ReportModuleState），模块不重复发布。
 /// </summary>
 public class SinglePointAlignModule : SevModule

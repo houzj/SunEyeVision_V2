@@ -83,7 +83,12 @@ public static class ReadDatasLogic
 		int deviceId = 0;
 		if (source == ReadDataSource.Communication)
 		{
-			deviceId = ParseInt(deviceText, ReadDatasParam.CommunicationModuleIdKey, 1, int.MaxValue);
+			deviceId = ParseCommunicationAddress(deviceText);
+			if (deviceId <= 0)
+			{
+				throw new InvalidOperationException(
+					$"接收数据缺少有效的通信设备（参数 {ReadDatasParam.CommunicationModuleIdKey} 取值：{deviceText}）");
+			}
 		}
 		return new ReadDatasRequest
 		{
@@ -164,6 +169,31 @@ public static class ReadDatasLogic
 				throw new InvalidOperationException($"接收数据 OutputFilter 类型码 {baseCode} 未取证：{outputFilter}");
 		}
 		return info;
+	}
+
+	/// <summary>
+	/// 解析参数页写入的通信设备管道地址
+	/// <c>&lt;节点ID&gt;+&lt;模块名&gt;#&lt;设备序号&gt;#&lt;设备类型&gt;</c>
+	/// （EnumerationCommunication.GetPipeAddress，EnumerationCommunication.cs:297-314；
+	/// 原生同形格式串 <c>%s#%d#%s</c>）。只给裸序号时按设备序号解析。
+	/// 旧实现按纯整数解析，真实方案里参数页写的是管道地址，会导致 OutputType=1 直接抛
+	/// 「取值无法解析」——本方法修正该口径（与发送模块 SendDatasLogic.ParseCommunicationAddress 同语义）。
+	/// </summary>
+	public static int ParseCommunicationAddress(string communication)
+	{
+		if (string.IsNullOrWhiteSpace(communication))
+		{
+			return 0;
+		}
+		string text = communication.Trim();
+		string[] parts = text.Split('#');
+		if (parts.Length == 1)
+		{
+			return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int single) ? single : 0;
+		}
+		return int.TryParse(parts[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int deviceId)
+			? deviceId
+			: 0;
 	}
 
 	private static int ParseModuleId(string dataCenter)

@@ -1267,5 +1267,10 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p><b>参数页控件</b>：新增 <c>SendDatasItems.cs</c>（BooleanTip/ComboxEditSendData/EnumerationLightForSendData/QueueItemIn/GlobalVarItemIn/ModbusItemSend/PLCItemSend/BasicItemSend/SendDataAddButton 等）与 <c>SendDatasBridgeItems.cs</c>（IOSendData4/7/8/16/20、GateWaySendEventItem、ModbusItemsSend、BasicItemsSend）；<c>IOSendData*</c> 等复合控件目前仅占位，不建行。</p>
 <p><b>验证</b>：工具与 XmlParser 构建 0 错误；测试 18/18（OutputType 0..4 解析与越界、管道地址三形态、五类行解析、文本/二进制帧、Comm 5120 上限、EndInfo 枚举）。</p>
 <p><b>未验证</b>：真实设备写入与双进程往返、队列分支、参数页实机呈现；<c>SendData</c> 结果端口的显示过滤串（原生 <c>"%d-%s"/"%d-Hex-%s"</c>）为推断映射。</p>
+
+<h2>83 读数据模块设备地址解析修正（2026-12-09）</h2>
+<p>交叉缺陷：<c>ReadDatasLogic.ParseRequest</c> 原先把 <c>CommunicationModuleID</c> 当纯整数解析，而参数页 <c>EnumerationCommunication.GetPipeAddress</c>（<c>EnumerationCommunication.cs:297-314</c>）实际写的是管道地址 <c>&lt;节点ID&gt;+&lt;模块名&gt;#&lt;设备序号&gt;#&lt;设备类型&gt;</c>（原生同形格式串 <c>%s#%d#%s</c>）。后果：真实方案里 OutputType=1 会抛「取值无法解析」。</p>
+<p><b>修正</b>：新增 <c>ReadDatasLogic.ParseCommunicationAddress</c>（与发送模块 <c>SendDatasLogic.ParseCommunicationAddress</c> 同语义）：含 <c>#</c> 时取第二段为设备序号，裸整数按原样；解析不出有效序号时显式报错，不再静默取 0。</p>
+<p><b>验证</b>：新增 2 条用例（管道地址 → DeviceId=3 且键为 <c>ReadData-3#-1</c>/<c>ReadData-3</c>；无有效序号 → 抛异常）；读数据测试 15/15 通过。</p>
 </body>
 </html>

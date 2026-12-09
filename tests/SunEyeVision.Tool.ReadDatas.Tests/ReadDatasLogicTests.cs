@@ -175,4 +175,42 @@ public class ReadDatasLogicTests
 		Assert.Throws<InvalidOperationException>(() => ReadDatasLogic.NormalizePayload(
 			System.Text.Encoding.ASCII.GetBytes("ABC"), true));
 	}
+
+	[Fact]
+	public void ParseRequest_ParsesPipeAddressWrittenByParamPage()
+	{
+		// 参数页 EnumerationCommunication.GetPipeAddress 写的是「节点ID+模块名#设备序号#设备类型」，
+		// 不是裸整数；旧实现按 int 解析会让 OutputType=1 在真实方案里直接失败。
+		Dictionary<string, string> values = new Dictionary<string, string>
+		{
+			{ "OutputType", "1" },
+			{ "RowNum", "1" },
+			{ "CommunicationModuleID", "11000+CommManagerModule#3#Serial" },
+			{ "HexReceive", "False" },
+			{ "DataCenter", "" },
+			{ "GlobalVarId", "" },
+			{ "LocalVarId", "" }
+		};
+
+		ReadDatasRequest request = ReadDatasLogic.ParseRequest(key => values.TryGetValue(key, out string value) ? value : null);
+
+		Assert.Equal(ReadDataSource.Communication, request.Source);
+		Assert.Equal(3, request.DeviceId);
+		Assert.Equal(new[] { "ReadData-3#-1", "ReadData-3" }, ReadDatasLogic.BuildCommunicationKeys(request.DeviceId));
+	}
+
+	[Fact]
+	public void ParseRequest_RejectsPipeAddressWithoutDeviceIndex()
+	{
+		Dictionary<string, string> values = new Dictionary<string, string>
+		{
+			{ "OutputType", "1" },
+			{ "RowNum", "1" },
+			{ "CommunicationModuleID", "11000+CommManagerModule#abc#Serial" },
+			{ "HexReceive", "False" }
+		};
+
+		Assert.Throws<InvalidOperationException>(
+			() => ReadDatasLogic.ParseRequest(key => values.TryGetValue(key, out string value) ? value : null));
+	}
 }

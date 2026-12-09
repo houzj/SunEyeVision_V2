@@ -19,7 +19,11 @@ public class SubRootPlacementBehavior : GridPlacementSupport
 		{
 			return false;
 		}
-		return ((DefaultPlacementBehavior)this).CanEnterContainer(operation, shouldAlwaysEnter);
+		// 原件此处是对基类的非虚调用（IL: call DefaultPlacementBehavior::CanEnterContainer）。
+		// 反编译按 ((DefaultPlacementBehavior)this).X() 直译会在重编译后变成 callvirt，
+		// 虚分派回本类重写 → 无限自递归（实测栈里该帧重复 10611 次后栈溢出）。
+		// 用 base. 还原原件的非虚调用语义。
+		return base.CanEnterContainer(operation, shouldAlwaysEnter);
 	}
 
 	public override bool CanPlace(IEnumerable<DesignItem> childItems, PlacementType type, PlacementAlignment position)
@@ -35,7 +39,8 @@ public class SubRootPlacementBehavior : GridPlacementSupport
 				return false;
 			}
 		}
-		return ((DefaultPlacementBehavior)this).CanPlace(childItems, type, position);
+		// 同上：原件是对基类的非虚调用，必须用 base. 而不是强转后调用。
+		return base.CanPlace(childItems, type, position);
 	}
 
 	protected override int GetColumnIndex(double x, double y, out FrameworkElement inBorder)
@@ -94,12 +99,13 @@ public class SubRootPlacementBehavior : GridPlacementSupport
 
 	public override void SetPosition(PlacementInformation info)
 	{
-		((GridPlacementSupport)this).SetPosition(info);
+		// 原件是对基类的非虚调用；强转直译会变 callvirt 回到本类重写造成自递归，改用 base.。
+		base.SetPosition(info);
 	}
 
 	public override void EnterContainer(PlacementOperation operation)
 	{
-		((GridPlacementSupport)this).EnterContainer(operation);
+		base.EnterContainer(operation);
 		if (!(operation.ExternParam is Vector vector) || 1 == 0 || operation.Type != PlacementType.PasteItem)
 		{
 			return;

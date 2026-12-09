@@ -17,7 +17,9 @@ public class FrontendTabPlacementBehavior : DefaultPlacementBehavior
 		{
 			return false;
 		}
-		return ((DefaultPlacementBehavior)this).CanPlace(childItems, type, position);
+		// 原件此处是对基类的非虚调用；直译成强转调用会被编译为 callvirt，
+		// 虚分派回本类重写造成自递归（同 SubRootPlacementBehavior 的栈溢出问题）。
+		return base.CanPlace(childItems, type, position);
 	}
 
 	public override bool CanEnterContainer(PlacementOperation operation, bool shouldAlwaysEnter)

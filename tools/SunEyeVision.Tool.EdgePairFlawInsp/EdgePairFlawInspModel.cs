@@ -60,6 +60,17 @@ internal sealed class EdgePairFlawCaliper
 	public double Reference1X;
 	public double Reference1Y;
 	public int Reference1Status;
+
+	/// <summary>
+	/// 训练期边缘对连线上的平均灰度（模型灰度信息，用于气泡缺陷的
+	/// 「灰度合格阈值」比较与「灰度辅助检测」评分；见 VM 手册 13.5.5 气泡缺陷检测）。
+	/// </summary>
+	public double ReferenceGray;
+
+	/// <summary>模型边缘对连线上等距 5 点的灰度采样（邻域评分用，见 VM 手册 13.5.5）。</summary>
+	public double[] ReferenceGraySamples = new double[5];
+
+	public bool HasReferenceGray;
 }
 
 /// <summary>
@@ -94,6 +105,8 @@ internal sealed class EdgePairFlawCaliper
 /// [4]  int32  掩膜高
 /// [4]  int32  掩膜字节数
 /// [n]  byte[] 掩膜（行优先，宽×高）
+/// [4]  int32  灰度条数 = 卡尺个数（v2 起）
+/// 每条：[4] int32 hasGray [8] 连线平均灰度 [8]×5 连线等距采样灰度
 /// </code>
 /// </summary>
 internal sealed class EdgePairFlawInspModel
@@ -106,7 +119,7 @@ internal sealed class EdgePairFlawInspModel
 
 	public const int MaxCaliperCount = 100000;
 
-	private const int ContainerVersion = 1;
+	private const int ContainerVersion = 2;
 
 	public int TrainingWidth { get; set; }
 
@@ -214,6 +227,17 @@ internal sealed class EdgePairFlawInspModel
 			{
 				writer.Write(Mask);
 			}
+			// v2：逐卡尺模型边缘对平均灰度（气泡判据 / 灰度辅助检测用）。
+			writer.Write(Calipers.Count);
+			foreach (EdgePairFlawCaliper caliper in Calipers)
+			{
+				writer.Write(caliper.HasReferenceGray ? 1 : 0);
+				writer.Write(caliper.HasReferenceGray ? caliper.ReferenceGray : 0d);
+				for (int at = 0; at < 5; at++)
+				{
+					writer.Write(caliper.HasReferenceGray ? caliper.ReferenceGraySamples[at] : 0d);
+				}
+			}
 		}
 		return stream.ToArray();
 	}
@@ -230,7 +254,7 @@ internal sealed class EdgePairFlawInspModel
 		using BinaryReader reader = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
 		reader.ReadBytes(8);
 		int version = reader.ReadInt32();
-		if (version != ContainerVersion)
+		if (version != ContainerVersion && version != 1)
 		{
 			throw new InvalidOperationException($"边缘对模型缺陷检测模型版本 {version} 不受支持（当前 {ContainerVersion}）");
 		}
@@ -325,6 +349,25 @@ internal sealed class EdgePairFlawInspModel
 			if (model.Mask.Length != maskLength)
 			{
 				throw new InvalidOperationException("模型掩膜字节被截断");
+			}
+		}
+		if (version >= 2)
+		{
+			int grayCount = reader.ReadInt32();
+			if (grayCount != model.Calipers.Count)
+			{
+				throw new InvalidOperationException(
+					$"模型灰度条数 {grayCount} 与卡尺个数 {model.Calipers.Count} 不一致");
+			}
+			for (int i = 0; i < grayCount; i++)
+			{
+				EdgePairFlawCaliper caliper = model.Calipers[i];
+				caliper.HasReferenceGray = reader.ReadInt32() != 0;
+				caliper.ReferenceGray = reader.ReadDouble();
+				for (int at = 0; at < 5; at++)
+				{
+					caliper.ReferenceGraySamples[at] = reader.ReadDouble();
+				}
 			}
 		}
 		if (stream.Position != stream.Length)

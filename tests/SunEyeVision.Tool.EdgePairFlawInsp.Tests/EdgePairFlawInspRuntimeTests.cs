@@ -212,15 +212,188 @@ public class EdgePairFlawInspRuntimeTests
 	}
 
 	[Fact]
-	public void UnsupportedBubbleAndGrayTrackOptions_AreRejectedLoudly()
+	public void BubbleEnable_ReportsGrayMutationRunAsType10AndLengthGatesIt()
+	{
+		// x∈[130,170) 的亮带内部按行交替 30/200：连线灰度均值 115（57.5%<75%），
+		// 相邻采样差 170>25 → 4 个连续候选卡尺；BubbleLen=0 命中，BubbleLen=10 不命中。
+		ImageData image = BuildBubbleImage();
+		EdgePairFlawInspModel model = BuildModel();
+
+		EdgePairFlawInspOptions off = NewOptions();
+		Assert.Empty(EdgePairFlawInspAlgorithm.Run(image, model, off).Flaws);
+
+		EdgePairFlawInspOptions on = NewOptions(options => options.BubbleEnable = true);
+		EdgePairFlawInspResultData result = EdgePairFlawInspAlgorithm.Run(image, model, on);
+		Assert.Single(result.Flaws);
+		Assert.Equal(10, result.Flaws[0].DefectType);
+		Assert.InRange(result.Flaws[0].CaliperStart, 8, 11);
+
+		EdgePairFlawInspOptions strict = NewOptions(options =>
+		{
+			options.BubbleEnable = true;
+			options.BubbleLen = 10;
+		});
+		Assert.Empty(EdgePairFlawInspAlgorithm.Run(image, model, strict).Flaws);
+	}
+
+	[Fact]
+	public void BubbleEnable_IgnoresMutationsWhenGrayInsideRange()
+	{
+		// 同样的突变，但亮带灰度 200/240（均值 220 = 110%，在 [75,150]% 内）→ 不判气泡。
+		ImageData image = BuildBubbleImage(baseGray: 200, stripeDelta: 40);
+		EdgePairFlawInspResultData result = EdgePairFlawInspAlgorithm.Run(image, BuildModel(),
+			NewOptions(options => options.BubbleEnable = true));
+		Assert.Empty(result.Flaws);
+	}
+
+	[Fact]
+	public void GrayTrackEnable_PicksGrayMatchingPairOverClosestWidth()
+	{
+		// 上带 y=100..132（宽 32，灰 200 = 模型灰度）；下带 y=170..200（宽 30，灰 255）。
+		// 不开灰度按「最接近理想宽度」选 30 宽那条；开启后按模型灰度选 32 宽那条。
+		ImageData image = BuildGrayTrackImage();
+		EdgePairFlawInspModel model = BuildModel();
+
+		EdgePairFlawInspResultData plain = EdgePairFlawInspAlgorithm.Run(image, model, NewOptions());
+		Assert.All(plain.Hits, hit => Assert.InRange(hit.Width, 29.0, 31.0));
+
+		EdgePairFlawInspResultData gray = EdgePairFlawInspAlgorithm.Run(image, model,
+			NewOptions(options => options.GrayTrackEnable = true));
+		Assert.All(gray.Hits, hit => Assert.InRange(hit.Width, 31.0, 33.0));
+	}
+
+	[Fact]
+	public void GrayTrackDistol_CorrectsIsolatedPairOffset()
+	{
+		ImageData image = BuildImage(BandBottom, 0, 0, 20, 135, 145);
+		EdgePairFlawInspModel model = BuildModel();
+
+		EdgePairFlawInspResultData off = EdgePairFlawInspAlgorithm.Run(image, model,
+			NewOptions(options => options.OffsetThresh = 5));
+		Assert.Contains(off.Hits, hit => hit.Found && Math.Abs(hit.Deviation) > 15);
+
+		EdgePairFlawInspResultData corrected = EdgePairFlawInspAlgorithm.Run(image, model,
+			NewOptions(options =>
+			{
+				options.OffsetThresh = 5;
+				options.GrayTrackDistol = 10;
+			}));
+		Assert.Empty(corrected.Flaws);
+		Assert.All(corrected.Hits, hit => Assert.InRange(hit.Deviation, -1.0, 1.0));
+	}
+
+	[Fact]
+	public void Trainer_FineEdgeReSeedsCalipersAlongSlantedBand()
+	{
+		ImageData image = BuildSlantBandImage();
+		List<EdgePairFlawTrajectory> trajectories = new List<EdgePairFlawTrajectory>
+		{
+			new EdgePairFlawTrajectory()
+		};
+		trajectories[0].Elements.Add(new EdgePairFlawTrajectoryElement
+		{
+			ElementType = EdgePairFlawTrajectoryElement.TypeLine,
+			StartX = 20,
+			StartY = 115,
+			EndX = 236,
+			EndY = 115
+		});
+		EdgePairFlawTrainOptions coarseOptions = new EdgePairFlawTrainOptions
+		{
+			CaliperDistance = 20,
+			IdealWidth = 30,
+			CaliperHeight = 80
+		};
+		EdgePairFlawInspModel coarse = EdgePairFlawInspTrainer.Build(image.ImageBuffer, image.Width, image.Height,
+			trajectories, null, 0, 0, coarseOptions);
+		EdgePairFlawInspModel fine = EdgePairFlawInspTrainer.Build(image.ImageBuffer, image.Width, image.Height,
+			trajectories, null, 0, 0, new EdgePairFlawTrainOptions
+			{
+				CaliperDistance = 20,
+				IdealWidth = 30,
+				CaliperHeight = 80,
+				FineEdgeEnable = true
+			});
+		Assert.All(coarse.Calipers, caliper => Assert.InRange(caliper.CenterY, 114.99, 115.01));
+		Assert.Contains(fine.Calipers, caliper => Math.Abs(caliper.CenterY - 115) > 1);
+		Assert.All(fine.Calipers, caliper => Assert.True(caliper.HasReferenceGray));
+	}
+
+	[Fact]
+	public void CreateAutoTrajectory_TracesBandCenterlineAcrossImage()
 	{
 		ImageData image = BuildImage(BandBottom, 0, 0);
-		Assert.Throws<NotSupportedException>(() =>
-			EdgePairFlawInspAlgorithm.Run(image, BuildModel(), NewOptions(options => options.BubbleEnable = true)));
-		Assert.Throws<NotSupportedException>(() =>
-			EdgePairFlawInspAlgorithm.Run(image, BuildModel(), NewOptions(options => options.GrayTrackEnable = true)));
-		Assert.Throws<NotSupportedException>(() =>
-			EdgePairFlawInspAlgorithm.Run(image, BuildModel(), NewOptions(options => options.GrayTrackDistol = 5)));
+		List<EdgePairFlawTrajectory> trajectories = EdgePairFlawInspTrainer.CreateAutoTrajectory(
+			image.ImageBuffer, image.Width, image.Height, 128, 115, 30,
+			new EdgePairFlawInspTrainer.EdgePairAutoTrajOptions { StartIdealWidth = 30 });
+		Assert.Single(trajectories);
+		Assert.True(trajectories[0].Elements.Count >= 4);
+		EdgePairFlawTrajectoryElement first = trajectories[0].Elements[0];
+		EdgePairFlawTrajectoryElement last = trajectories[0].Elements[trajectories[0].Elements.Count - 1];
+		Assert.InRange(first.StartY, 114.0, 116.0);
+		Assert.InRange(last.EndY, 114.0, 116.0);
+		Assert.True(Math.Abs(last.EndX - first.StartX) > 200);
+	}
+
+	[Fact]
+	public void CreateAutoTrajectory_FollowsCurvedBand()
+	{
+		// 圆环带：圆心 (128,128)，半径 60..90（宽 30）；起始点取环上 (128,188)。
+		byte[] buffer = new byte[Width * Height];
+		for (int y = 0; y < Height; y++)
+		{
+			for (int x = 0; x < Width; x++)
+			{
+				double dx = x - 128;
+				double dy = y - 128;
+				double r = Math.Sqrt(dx * dx + dy * dy);
+				buffer[y * Width + x] = (byte)(r >= 60 && r < 90 ? 200 : 30);
+			}
+		}
+		ImageData image = new ImageData(Width, Height, buffer, "gray8");
+		List<EdgePairFlawTrajectory> trajectories = EdgePairFlawInspTrainer.CreateAutoTrajectory(
+			image.ImageBuffer, image.Width, image.Height, 128, 203, 20,
+			new EdgePairFlawInspTrainer.EdgePairAutoTrajOptions { StartIdealWidth = 30 });
+		Assert.Single(trajectories);
+		Assert.True(trajectories[0].Elements.Count >= 8);
+		Assert.All(trajectories[0].Elements, element =>
+		{
+			double r = Math.Sqrt(Math.Pow(element.StartX - 128, 2) + Math.Pow(element.StartY - 128, 2));
+			Assert.InRange(r, 70.0, 80.0);
+		});
+	}
+
+	[Fact]
+	public void CreateAutoTrajectory_ReturnsEmptyWithoutEdgePair()
+	{
+		byte[] buffer = new byte[Width * Height];
+		for (int y = 0; y < Height; y++)
+		{
+			for (int x = 0; x < Width; x++)
+			{
+				buffer[y * Width + x] = (byte)(y < 100 ? 30 : 200);
+			}
+		}
+		ImageData image = new ImageData(Width, Height, buffer, "gray8");
+		List<EdgePairFlawTrajectory> trajectories = EdgePairFlawInspTrainer.CreateAutoTrajectory(
+			image.ImageBuffer, image.Width, image.Height, 128, 100, 30,
+			new EdgePairFlawInspTrainer.EdgePairAutoTrajOptions { StartIdealWidth = 30 });
+		Assert.Empty(trajectories);
+	}
+
+	/// <summary>斜亮带：上边 y=100+(x-128)*0.2，宽 30。</summary>
+	private static ImageData BuildSlantBandImage()
+	{
+		byte[] buffer = new byte[Width * Height];
+		for (int y = 0; y < Height; y++)
+		{
+			for (int x = 0; x < Width; x++)
+			{
+				double top = 100 + (x - 128) * 0.2;
+				buffer[y * Width + x] = (byte)(y >= top && y < top + 30 ? 200 : 30);
+			}
+		}
+		return new ImageData(Width, Height, buffer, "gray8");
 	}
 
 	[Fact]
@@ -267,7 +440,8 @@ public class EdgePairFlawInspRuntimeTests
 	/// 亮带上下边由 <paramref name="bandBottom"/> 决定；<paramref name="occludeStart"/>..<paramref name="occludeEnd"/>
 	/// 区间整列变暗（制造断裂）；<paramref name="shift"/> 使整段亮带下移（制造位置偏移）。
 	/// </summary>
-	private static ImageData BuildImage(int bandBottom, int occludeStart, int occludeEnd, int shift = 0)
+	private static ImageData BuildImage(int bandBottom, int occludeStart, int occludeEnd, int shift = 0,
+		int shiftXStart = -1, int shiftXEnd = -1)
 	{
 		byte[] buffer = new byte[Width * Height];
 		for (int y = 0; y < Height; y++)
@@ -275,8 +449,62 @@ public class EdgePairFlawInspRuntimeTests
 			for (int x = 0; x < Width; x++)
 			{
 				bool occluded = occludeStart < occludeEnd && x >= occludeStart && x < occludeEnd;
-				bool bright = !occluded && y >= BandTop + shift && y < bandBottom + shift;
+				int applied = shift;
+				if (shiftXStart >= 0 && shiftXEnd > shiftXStart && (x < shiftXStart || x >= shiftXEnd))
+				{
+					applied = 0;
+				}
+				bool bright = !occluded && y >= BandTop + applied && y < bandBottom + applied;
 				buffer[y * Width + x] = (byte)(bright ? 200 : 30);
+			}
+		}
+		return new ImageData(Width, Height, buffer, "gray8");
+	}
+
+	/// <summary>
+	/// 气泡用例：x∈[130,170) 的亮带内部按行交替 baseGray / baseGray+delta（制造灰度突变），
+	/// 其余列仍为 30/200 的合规亮带。
+	/// </summary>
+	private static ImageData BuildBubbleImage(int baseGray = 30, int stripeDelta = 170)
+	{
+		byte[] buffer = new byte[Width * Height];
+		for (int y = 0; y < Height; y++)
+		{
+			for (int x = 0; x < Width; x++)
+			{
+				bool bright = y >= BandTop && y < BandBottom;
+				byte value = (byte)(bright ? 200 : 30);
+				if (x >= 130 && x < 170 && bright)
+				{
+					value = (byte)((y % 2 == 0) ? baseGray : Math.Min(255, baseGray + stripeDelta));
+				}
+				buffer[y * Width + x] = value;
+			}
+		}
+		return new ImageData(Width, Height, buffer, "gray8");
+	}
+
+	/// <summary>
+	/// 灰度辅助检测用例：上带 100..132（宽 32，灰 200 = 模型灰度）、
+	/// 下带 170..200（宽 30 = 理想宽度，灰 255）。
+	/// </summary>
+	private static ImageData BuildGrayTrackImage()
+	{
+		byte[] buffer = new byte[Width * Height];
+		for (int y = 0; y < Height; y++)
+		{
+			for (int x = 0; x < Width; x++)
+			{
+				byte value = 30;
+				if (y >= 100 && y < 132)
+				{
+					value = 200;
+				}
+				else if (y >= 170 && y < 200)
+				{
+					value = 255;
+				}
+				buffer[y * Width + x] = value;
 			}
 		}
 		return new ImageData(Width, Height, buffer, "gray8");
@@ -345,7 +573,11 @@ public class EdgePairFlawInspRuntimeTests
 				Reference0Status = 1,
 				Reference1X = x,
 				Reference1Y = BandBottom,
-				Reference1Status = 1
+				Reference1Status = 1,
+				// 模型边缘对连线灰度：亮带 200（BuildImage）。
+				ReferenceGray = 200,
+				ReferenceGraySamples = new[] { 200d, 200d, 200d, 200d, 200d },
+				HasReferenceGray = true
 			});
 		}
 		return model;

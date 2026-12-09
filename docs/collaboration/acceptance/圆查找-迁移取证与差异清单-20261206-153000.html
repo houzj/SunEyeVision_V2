@@ -1644,5 +1644,19 @@ case2_rot45_s2.828.iwcal
 <p><b>高危 9 条（页签与内核一致、模块 XML 却不同，疑似抄错）</b>：HP/Fast/Contour 的 <c>AngleStart/End</c> 全是 ±45 而内核与 Tab 都是 ±180；BoxMerge <c>Dx/Dy=50</c> 而内核/Tab=5；GrayMatch <c>MaxOverlap=80</c> 而内核/Tab=40。对应代码确实用 XML 值（<c>BoxMergeAlgorithm.cs:31</c>、<c>HPFeatureMatchModule.cs:44-45</c>、<c>ContourMatchModule.cs:1277-1278</c>）。</p>
 <p><b>抽样复核</b>：① BlobFind（资源 401）属<b>模块层覆盖</b>，内核直调得 Polarity=1/Low=80/High=128（<c>probe-blobfind-keys.txt</c>），模块 XML/Tab 是 0/100/150/40，按内核改反而偏离原厂 UI；② EdgeFlaw（656）<c>MaxFlawNum</c> 内核 500、本仓 128，且 Tab 的 500 声明<b>被注释掉</b>（<c>:522-534</c>），疑实现偏差；③ EdgeWidthFind（407）内核 HalfKernelSize=2/极性 1，模块 XML/Tab 是 1/3/3，属模块层覆盖。</p>
 <p><b>未覆盖/风险</b>：资源 ID≠SDK type 枚举（401 而非 50），内核表无算法名字段，映射仍是「参数名+算法族+AlgorithmIndex」推断，已标置信度；27 份空表与 90 个未映射模块不能硬判差异。</p>
+
+<h2>111 缺陷判据探针与落地（T179，2026-12-09）</h2>
+<p>样本：<c>MVDEdgeFlawInspCpp.dll</c> <c>cc15b97e…</c>、<c>MVDEdgePairFlawInspCpp.dll</c> <c>050c6cff…</c>、<c>MVD_Algorithm.dll</c> <c>b81d314f…</c>；导出：EdgeFlaw <c>CreatePattern@0x1000/CreateTool@0x1080</c>，EdgePair <c>CreatePattern@0x3590/CreateTool@0x3600/CreateAutoGetTraj@0x36E0</c>。探针与结论：<c>artifacts/vm-evidence/defect-probe/</c>（probe_defect.cpp/exe、dump.txt、run_*.txt、findings.md）。<b>真实参数键与模块 XML 不同</b>（如 <c>HalfKernenlSize</c>、<c>FlawGrayTrackDisTol</c>），从实例 <c>SaveConfiguration</c> XML 取得。</p>
+<table>
+<tr><th>判据</th><th>实测结论</th></tr>
+<tr><td>灰度辅助检测</td><td>按模型边灰度给候选边评分：<c>score=0.5(1−|Δμ|/255)+0.5(1−mean|Δg|/255)</c>，后继候选 <c>×0.8^i</c>；探针 twogray：关闭时选 305.5 的强错灰边并报 type6，开启改选 319.5 正确边、无缺陷</td></tr>
+<tr><td>追踪容忍</td><td>只修正孤立干扰点：单卡尺偏 12/20px 时 <c>Distol=10</c> 拉回 319.5、<c>Distol=25</c> 不动；偏 3/6px 不动；<b>连续 5 卡尺整体偏移不动</b>；实现取邻域(±4)偏离中位数，残差&gt;Distol 才替换；<c>0=不修正</c></td></tr>
+<tr><td>气泡（EdgePair）</td><td><c>candidate = (连线平均灰度/模型灰度% 超出[Low,High]) AND (相邻采样灰度差&gt;ChangeThresh 的次数&gt;GrayChangeNum)</c>；连续 candidate 个数 <c>&gt; BubbleLen</c> → type10。实测：30/200 条纹→type10；200/240（110% 在范围内）→无；均匀 120 无突变→无（len 0/1/10/100 都无）；局部 6 卡尺条纹 len0/3/5 命中、len8/20 不命中；thr=255 无、GrayChangeNum=100 无</td></tr>
+<tr><td>边缘精细检测</td><td>Boolean 参数必须传 <c>"True"</c>（传 <c>"1"</c> 被忽略）；EdgeFlaw wave：关闭 64 卡尺 x=320，开启 63 卡尺 x=319.5（<b>第二遍用第一遍边缘点重布卡尺</b>）</td></tr>
+<tr><td>CreateAutoTraj</td><td>圆域只给起始点：按起始宽度找边缘对，沿中心线 48px 步距向两侧延伸到图像边界；水平带→水平轨迹、圆环带→沿圆弧 21 顶点；单边/宽度不符(w=10)/强度 200/smo=4 → status=0；smo 0/1/2/3 → 15/7/5/4 顶点。<b>AutoTrajAutoCfg=1 的自动宽度判定未解出</b>（两次运行分别 3 顶点沿左边缘 / 11 顶点中心线，不稳定），只实现显式宽度可复现路径，AutoCfg 仅读取不改几何</td></tr>
+</table>
+<p><b>实施</b>：EdgeFlaw <c>Algorithm.cs:395/433/369</c>（灰度选边、干扰点修正、接入）、<c>Trainer.cs:201/247</c>（精细两遍、灰度采样）、<c>Model.cs</c> 容器 v2 灰度段（兼容 v1）、<c>Module.cs:147</c> 取消拒绝；EdgePair <c>Algorithm.cs:466-505/677/602/697/377</c>（气泡、灰度评分、容忍）、<c>Trainer.cs:213/267/674/936</c>（精细、自动轨迹、ModelTranj 序列化）、<c>Module.cs:211-263</c>（CreateAutoTraj 接线）。</p>
+<p><b>验证</b>：EdgeFlawInsp 20/20、EdgePairFlawInsp 35/35；两工具构建 0 错误。新增用例：灰度选边、Distol 修正、气泡长度/灰度范围/突变次数、精细重布卡尺（单边与边缘对）、自动轨迹直线/圆环/无边对。</p>
+<p><b>仍受限</b>：EdgePair 的 <c>ModFineEdgeEnable</c> 未单独探针（按手册 13.5.5 与单边实测同口径实现）；<c>AutoTrajAutoCfg=1</c> 未解出（已注明）；<c>HalfKernelSize</c>/<c>FlawGrayTrackDisTol</c> 等真实键名与模块 XML 命名不同，实现按内核键读取。</p>
 </body>
 </html>

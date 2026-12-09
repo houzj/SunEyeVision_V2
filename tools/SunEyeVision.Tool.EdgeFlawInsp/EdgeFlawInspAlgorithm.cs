@@ -51,13 +51,14 @@ internal sealed class EdgeFlawInspOptions
 /// <summary>单个卡尺的求边结果（失败时坐标置为卡尺中心点，与原厂「卡尺中心点作为边缘点」口径一致）。</summary>
 internal readonly struct EdgeFlawHit
 {
-	public EdgeFlawHit(int caliperIndex, double x, double y, double deviation, bool found)
+	public EdgeFlawHit(int caliperIndex, double x, double y, double deviation, bool found, double[] gray = null)
 	{
 		CaliperIndex = caliperIndex;
 		X = x;
 		Y = y;
 		Deviation = deviation;
 		Found = found;
+		Gray = gray;
 	}
 
 	public int CaliperIndex { get; }
@@ -70,6 +71,36 @@ internal readonly struct EdgeFlawHit
 	public double Deviation { get; }
 
 	public bool Found { get; }
+
+	/// <summary>边缘两侧灰度采样：[0]=-1px [1]=-2px [2]=+1px [3]=+2px（轨迹法向）。</summary>
+	public double[] Gray { get; }
+}
+
+/// <summary>
+/// 边缘灰度采样（原厂「灰度辅助检测」的平均灰度/灰度邻域信息）：
+/// 沿轨迹法向在边缘点 ±1、±2 像素处双线性取灰度，顺序固定为
+/// [0]=-1px [1]=-2px [2]=+1px [3]=+2px（与训练模型 <c>ReferenceGray</c> 同序）。
+/// </summary>
+internal static class EdgeFlawGraySampler
+{
+	public static double[] Sample(HObject image, int width, int height, double x, double y,
+		double normalX, double normalY)
+	{
+		double[] samples = new double[4];
+		double[] offsets = { -1d, -2d, 1d, 2d };
+		for (int at = 0; at < 4; at++)
+		{
+			double px = Math.Clamp(x + normalX * offsets[at], 0d, width - 1d);
+			double py = Math.Clamp(y + normalY * offsets[at], 0d, height - 1d);
+			HOperatorSet.GetGrayval(image, (int)Math.Round(py, MidpointRounding.AwayFromZero),
+				(int)Math.Round(px, MidpointRounding.AwayFromZero), out HTuple value);
+			using (value)
+			{
+				samples[at] = value.D;
+			}
+		}
+		return samples;
+	}
 }
 
 /// <summary>一段缺陷（连续卡尺聚合）。</summary>
@@ -123,10 +154,12 @@ internal sealed class EdgeFlawInspResultData
 /// EdgePointPolarity 1 黑到白 / 2 白到黑 / 3 任意：Cs.xml:45-64。</item>
 /// </list>
 ///
-/// 显式拒绝（判据口径无原厂证据，不猜）：
+/// 灰度辅助检测与追踪容忍（证据：defect-probe 探针 + VM 用户手册 13.5.4）：
 /// <list type="bullet">
-/// <item>GrayTrackEnable=灰度辅助检测（Cs.xml:115-119）：只有名词没有跟踪算法口径。</item>
-/// <item>GrayTrackDistol=追踪容忍（Cs.xml:125-129）：只有范围 [0,100]，没有窗口/邻域口径。</item>
+/// <item>GrayTrackEnable：按模型边缘灰度信息给卡尺输出的候选边评分，平均灰度与灰度邻域各占 0.5，
+/// 后续候选权重依次递减 20%，取最高分（见 <see cref="PickByGrayTrack"/>）。</item>
+/// <item>GrayTrackDistol：距离阈值，0=不修正；&gt;0 时把偏离邻域趋势超过该值的孤立干扰点拉回趋势
+/// （见 <see cref="CorrectInterferencePoints"/>）。</item>
 /// </list>
 /// </summary>
 internal static class EdgeFlawInspAlgorithm
@@ -162,7 +195,6 @@ internal static class EdgeFlawInspAlgorithm
 		{
 			throw new ArgumentNullException(nameof(options));
 		}
-		RejectUnsupportedOptions(options);
 
 		double caliperWidth = Math.Clamp(options.CaliperWidth, 1, 500);
 		double caliperHeight = Math.Clamp(options.CaliperHeight, 3, 1500);
@@ -179,7 +211,9 @@ internal static class EdgeFlawInspAlgorithm
 				Height = caliperHeight,
 				ReferenceX = reference.ReferenceX,
 				ReferenceY = reference.ReferenceY,
-				ReferenceStatus = reference.ReferenceStatus
+				ReferenceStatus = reference.ReferenceStatus,
+				ReferenceGray = (double[])reference.ReferenceGray.Clone(),
+				HasReferenceGray = reference.HasReferenceGray
 			});
 		}
 
@@ -204,6 +238,11 @@ internal static class EdgeFlawInspAlgorithm
 			edgeStatus.Add(hit.Found ? 1 : 0);
 		}
 
+		if (options.GrayTrackDistol > 0)
+		{
+			CorrectInterferencePoints(runtimeCalipers, edges, options.GrayTrackDistol);
+		}
+
 		int[] category = Classify(runtimeCalipers, edges, options);
 		List<EdgeFlawRun> runs = BuildRuns(runtimeCalipers, edges, category, caliperWidth, caliperHeight);
 		List<EdgeFlawRun> flaws = FilterRuns(runs, options);
@@ -223,18 +262,8 @@ internal static class EdgeFlawInspAlgorithm
 
 	private static void RejectUnsupportedOptions(EdgeFlawInspOptions options)
 	{
-		if (options.GrayTrackEnable)
-		{
-			throw new NotSupportedException(
-				"边缘模型缺陷检测的「灰度辅助检测」(GrayTrackEnable) 尚未迁移：原厂只声明该项为布尔开关" +
-				"（IMVSEdgeFlawInspModuCs.xml:115-119），没有跟踪算法口径，按证据不足显式拒绝");
-		}
-		if (options.GrayTrackDistol != 0)
-		{
-			throw new NotSupportedException(
-				"边缘模型缺陷检测的「追踪容忍」(GrayTrackDistol) 尚未迁移：原厂只声明范围 [0,100]" +
-				"（IMVSEdgeFlawInspModuCs.xml:125-129），没有窗口/邻域口径，按证据不足显式拒绝");
-		}
+		// GrayTrackEnable / GrayTrackDistol 的判据已由 MVDEdgeFlawInspCpp.dll 探针取到
+		// （artifacts/vm-evidence/defect-probe），不再拒绝；保留方法作为后续新增参数的挂点。
 	}
 
 	/// <summary>
@@ -336,7 +365,9 @@ internal static class EdgeFlawInspAlgorithm
 				{
 					return new EdgeFlawHit(index, reference.CenterX, reference.CenterY, 0, false);
 				}
-				int pick = PickEdge(options.EdgePointFindMode, amplitudes.DArr, rows.Length);
+				int pick = options.GrayTrackEnable && reference.HasReferenceGray
+					? PickByGrayTrack(reference, columns.DArr, rows.DArr, rows.Length, imageWidth, imageHeight, gray)
+					: PickEdge(options.EdgePointFindMode, amplitudes.DArr, rows.Length);
 				double hitX = columns.DArr[pick];
 				double hitY = rows.DArr[pick];
 				double radians = reference.AngleDeg * Math.PI / 180d;
@@ -350,6 +381,92 @@ internal static class EdgeFlawInspAlgorithm
 		{
 			HOperatorSet.CloseMeasure(measure);
 			measure.Dispose();
+		}
+	}
+
+	/// <summary>
+	/// 灰度辅助检测的候选边评分（原厂 VM 手册 13.5.4「灰度辅助检测」）：
+	/// 根据模型边缘灰度信息对卡尺输出的边缘评分，平均灰度与灰度邻域各占 0.5 权重，
+	/// 后续边缘权重依次递减 20%，取最高分。<br/>
+	/// 本实现：avgScore=1-|候选四采样均值−模型四采样均值|/255；
+	/// 邻域评分=1−四个对应采样点灰度差的均值/255；总分=(avgScore+邻域分)/2×0.8^候选序号。
+	/// 实测（defect-probe twogray 用例）：开启后从 305.5 的强错灰边改选 319.5 的正确灰边。
+	/// </summary>
+	private static int PickByGrayTrack(EdgeFlawCaliper reference, double[] columns, double[] rows,
+		int count, int imageWidth, int imageHeight, HObject gray)
+	{
+		double radians = reference.AngleDeg * Math.PI / 180d;
+		double normalX = -Math.Sin(radians);
+		double normalY = Math.Cos(radians);
+		double modelAverage = (reference.ReferenceGray[0] + reference.ReferenceGray[1]
+			+ reference.ReferenceGray[2] + reference.ReferenceGray[3]) / 4d;
+		int best = 0;
+		double bestScore = double.MinValue;
+		for (int at = 0; at < count; at++)
+		{
+			double[] samples = EdgeFlawGraySampler.Sample(gray, imageWidth, imageHeight,
+				columns[at], rows[at], normalX, normalY);
+			double average = (samples[0] + samples[1] + samples[2] + samples[3]) / 4d;
+			double averageScore = Math.Clamp(1d - Math.Abs(average - modelAverage) / 255d, 0d, 1d);
+			double difference = 0;
+			for (int k = 0; k < 4; k++)
+			{
+				difference += Math.Abs(samples[k] - reference.ReferenceGray[k]);
+			}
+			double neighborhoodScore = Math.Clamp(1d - difference / 4d / 255d, 0d, 1d);
+			double score = (averageScore + neighborhoodScore) / 2d * Math.Pow(0.8, at);
+			if (score > bestScore)
+			{
+				bestScore = score;
+				best = at;
+			}
+		}
+		return best;
+	}
+
+	/// <summary>
+	/// 追踪容忍（原厂值域 [0,100]，0=不做边缘点修正）：把明显偏离局部趋势的孤立干扰点
+	/// 拉回趋势位置。探针实测（defect-probe outliers12/20）：单卡尺偏移 12/20px 在
+	/// Distol=10 时被修正到参考位置，Distol=25 时不修正；3/6px 与连续 5 卡尺的整体偏移
+	/// 不受影响，因此趋势取「邻域（±4 卡尺）偏离中位数」，只有残差 > Distol 才修正。
+	/// </summary>
+	private static void CorrectInterferencePoints(List<EdgeFlawCaliper> calipers, List<EdgeFlawHit> edges,
+		int tolerance)
+	{
+		List<double> deviations = new List<double>(edges.Count);
+		foreach (EdgeFlawHit hit in edges)
+		{
+			deviations.Add(hit.Deviation);
+		}
+		for (int index = 0; index < edges.Count; index++)
+		{
+			if (!edges[index].Found)
+			{
+				continue;
+			}
+			List<double> neighbors = new List<double>();
+			for (int at = Math.Max(0, index - 4); at <= Math.Min(edges.Count - 1, index + 4); at++)
+			{
+				if (at != index && edges[at].Found)
+				{
+					neighbors.Add(deviations[at]);
+				}
+			}
+			if (neighbors.Count < 2)
+			{
+				continue;
+			}
+			neighbors.Sort();
+			double median = neighbors[neighbors.Count / 2];
+			if (Math.Abs(deviations[index] - median) <= tolerance)
+			{
+				continue;
+			}
+			EdgeFlawCaliper caliper = calipers[index];
+			double radians = caliper.AngleDeg * Math.PI / 180d;
+			edges[index] = new EdgeFlawHit(index,
+				caliper.ReferenceX + -Math.Sin(radians) * median,
+				caliper.ReferenceY + Math.Cos(radians) * median, median, true);
 		}
 	}
 

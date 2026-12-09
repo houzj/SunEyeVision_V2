@@ -145,12 +145,6 @@ public class EdgeFlawInspModule : SevModule
 		}
 
 		bool modFineEdge = ReadBool("ModFineEdgeEnable", false);
-		if (modFineEdge)
-		{
-			throw new NotSupportedException(
-				"边缘模型缺陷检测的「精细边缘」(ModFineEdgeEnable) 尚未迁移：原厂只声明布尔默认值" +
-				"（IMVSEdgeFlawInspModuAlgorithm.xml:24-27），没有细化边缘的算法口径");
-		}
 
 		EdgeFlawTrainOptions trainOptions = new EdgeFlawTrainOptions
 		{
@@ -160,7 +154,8 @@ public class EdgeFlawInspModule : SevModule
 			CaliperWidth = ReadInt("ModCaliperWidth", 5),
 			CaliperDistance = ReadInt("ModCaliperDist", 3),
 			HalfKernelSize = ReadInt("ModHalfKernelSize", 1),
-			EdgePointFindMode = ReadInt("ModEdgePointFindMode", ReadInt("EdgePointFindMode", 1))
+			EdgePointFindMode = ReadInt("ModEdgePointFindMode", ReadInt("EdgePointFindMode", 1)),
+			FineEdgeEnable = modFineEdge
 		};
 
 		List<EdgeFlawTrajectory> trajectories = EdgeFlawInspTrainer.ParseTrajectoryList(trajectoryData);

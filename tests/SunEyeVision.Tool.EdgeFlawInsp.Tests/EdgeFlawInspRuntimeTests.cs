@@ -149,13 +149,123 @@ public class EdgeFlawInspRuntimeTests
 	}
 
 	[Fact]
-	public void UnsupportedGrayTrackOptions_AreRejectedLoudly()
+	public void GrayTrackEnable_PicksGrayMatchingEdgeInsteadOfStrongerMismatch()
 	{
-		ImageData image = BuildImage(x => x, 0);
-		Assert.Throws<NotSupportedException>(() =>
-			EdgeFlawInspAlgorithm.Run(image, BuildModel(), new EdgeFlawInspOptions { GrayTrackEnable = true }));
-		Assert.Throws<NotSupportedException>(() =>
-			EdgeFlawInspAlgorithm.Run(image, BuildModel(), new EdgeFlawInspOptions { GrayTrackDistol = 5 }));
+		// x∈[130,170) 内人为加一条更强但灰度不符的边（200→0，对比 200），
+		// 正确边在 y=100（30→200，对比 170）。不开灰度辅助时取最强边（y=115）。
+		ImageData image = BuildGrayTrackImage();
+		EdgeFlawInspModel model = BuildModel();
+
+		EdgeFlawInspOptions plain = new EdgeFlawInspOptions { OffsetThresh = 5 };
+		EdgeFlawInspResultData plainResult = EdgeFlawInspAlgorithm.Run(image, model, plain);
+		Assert.Contains(plainResult.Edges, hit => hit.Found && hit.Y > EdgeY + 10);
+
+		EdgeFlawInspOptions gray = new EdgeFlawInspOptions { OffsetThresh = 5, GrayTrackEnable = true };
+		EdgeFlawInspResultData grayResult = EdgeFlawInspAlgorithm.Run(image, model, gray);
+		Assert.Empty(grayResult.Flaws);
+		Assert.All(grayResult.Edges, hit => Assert.InRange(hit.Y, EdgeY - 1.0, EdgeY + 1.0));
+	}
+
+	[Fact]
+	public void GrayTrackDistol_CorrectsIsolatedOutlierWithinTolerance()
+	{
+		// 只有一个卡尺（x=140）的边缘偏 20 像素：Distol=0 不修正，Distol=10 拉回邻域趋势。
+		ImageData image = BuildSingleOutlierImage();
+		EdgeFlawInspModel model = BuildModel();
+
+		EdgeFlawInspOptions off = new EdgeFlawInspOptions { OffsetThresh = 5, GrayTrackDistol = 0 };
+		EdgeFlawInspResultData offResult = EdgeFlawInspAlgorithm.Run(image, model, off);
+		Assert.Contains(offResult.Edges, hit => hit.Found && hit.Y > EdgeY + 15);
+
+		EdgeFlawInspOptions corrected = new EdgeFlawInspOptions { OffsetThresh = 5, GrayTrackDistol = 10 };
+		EdgeFlawInspResultData correctedResult = EdgeFlawInspAlgorithm.Run(image, model, corrected);
+		Assert.Empty(correctedResult.Flaws);
+		Assert.All(correctedResult.Edges, hit => Assert.InRange(hit.Y, EdgeY - 1.0, EdgeY + 1.0));
+	}
+
+	[Fact]
+	public void Trainer_FineEdgeReSeedsCalipersAlongFoundPoints()
+	{
+		// 斜边：y = 100 + (x-128)*0.25。第一遍按手绘水平轨迹布卡尺；
+		// 精细检测用第一遍边缘点重新布卡尺，卡尺中心应偏离原始 y=100。
+		ImageData image = BuildSlantImage();
+		List<EdgeFlawTrajectory> trajectories = new List<EdgeFlawTrajectory>
+		{
+			new EdgeFlawTrajectory()
+		};
+		trajectories[0].Elements.Add(new EdgeFlawTrajectoryElement
+		{
+			ElementType = EdgeFlawTrajectoryElement.TypeLine,
+			StartX = 20,
+			StartY = EdgeY,
+			EndX = 236,
+			EndY = EdgeY
+		});
+		EdgeFlawInspModel coarse = EdgeFlawInspTrainer.Build(image.ImageBuffer, image.Width, image.Height,
+			trajectories, null, 0, 0, new EdgeFlawTrainOptions { CaliperDistance = 20 });
+		EdgeFlawInspModel fine = EdgeFlawInspTrainer.Build(image.ImageBuffer, image.Width, image.Height,
+			trajectories, null, 0, 0, new EdgeFlawTrainOptions { CaliperDistance = 20, FineEdgeEnable = true });
+
+		Assert.All(coarse.Calipers, caliper => Assert.InRange(caliper.CenterY, EdgeY - 0.01, EdgeY + 0.01));
+		Assert.Contains(fine.Calipers, caliper => Math.Abs(caliper.CenterY - EdgeY) > 3);
+		Assert.All(fine.Calipers, caliper =>
+		{
+			Assert.Equal(1, caliper.ReferenceStatus);
+			Assert.True(caliper.HasReferenceGray);
+			double expected = 100 + (caliper.CenterX - 128) * 0.25;
+			Assert.InRange(caliper.ReferenceY, expected - 2.0, expected + 2.0);
+		});
+	}
+
+	/// <summary>y=100 为正确边（30→200），x∈[130,170) 的 y≥115 换成 0，制造更强错灰边。</summary>
+	private static ImageData BuildGrayTrackImage()
+	{
+		byte[] buffer = new byte[Width * Height];
+		for (int y = 0; y < Height; y++)
+		{
+			for (int x = 0; x < Width; x++)
+			{
+				byte value;
+				if (x >= 130 && x < 170)
+				{
+					value = y < 100 ? (byte)30 : (y < 115 ? (byte)200 : (byte)0);
+				}
+				else
+				{
+					value = y < EdgeY ? (byte)30 : (byte)200;
+				}
+				buffer[y * Width + x] = value;
+			}
+		}
+		return new ImageData(Width, Height, buffer, "gray8");
+	}
+
+	private static ImageData BuildSingleOutlierImage()
+	{
+		byte[] buffer = new byte[Width * Height];
+		for (int y = 0; y < Height; y++)
+		{
+			for (int x = 0; x < Width; x++)
+			{
+				int edgeY = x >= 135 && x < 145 ? EdgeY + 20 : EdgeY;
+				buffer[y * Width + x] = (byte)(y >= edgeY ? 200 : 30);
+			}
+		}
+		return new ImageData(Width, Height, buffer, "gray8");
+	}
+
+	private static ImageData BuildSlantImage()
+	{
+		byte[] buffer = new byte[Width * Height];
+		for (int y = 0; y < Height; y++)
+		{
+			for (int x = 0; x < Width; x++)
+			{
+				double edgeY = 100 + (x - 128) * 0.25;
+				buffer[y * Width + x] = (byte)(y >= edgeY ? 200 : 30);
+			}
+		}
+		return new ImageData(Width, Height, buffer, "gray8");
 	}
 
 	/// <summary>
@@ -211,7 +321,10 @@ public class EdgeFlawInspRuntimeTests
 				Height = 50,
 				ReferenceX = x,
 				ReferenceY = EdgeY,
-				ReferenceStatus = 1
+				ReferenceStatus = 1,
+				// 参考边两侧灰度：上侧 -1/-2px = 30，下侧 +1/+2px = 200（BuildImage 的暗/亮）。
+				ReferenceGray = new[] { 30d, 30d, 200d, 200d },
+				HasReferenceGray = true
 			});
 		}
 		return model;

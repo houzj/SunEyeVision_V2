@@ -44,14 +44,7 @@ public class EdgePairFlawInspModule : SevModule
 		}
 		else if (key == "CreateAutoTraj")
 		{
-			// 训练页「自动生成轨迹」按钮（AlgorithmTab.xml:59-62）由面板写 CreateAutoTraj 键并回读
-			// ModelTranj（Panel_EdgePairpatMatch.cs:413-418）。原厂该算法在独立算子
-			// IAutoGetTrajTool（EdgePairFlawInspCpp.h:744-904，CreateAutoGetTrajToolInstance），
-			// 实现体在 MVD_Algorithm.dll，本次未取到轨迹生成口径，显式拒绝而不是静默不写。
-			throw new NotSupportedException(
-				"边缘对模型缺陷检测的「自动生成轨迹」(CreateAutoTraj) 尚未迁移：原厂该算法位于独立算子 " +
-				"IAutoGetTrajTool（EdgePairFlawInspCpp.h:744-904），轨迹生成口径未取到；" +
-				"请保留手绘轨迹路径（训练页绘制轨迹 → CreateModel）");
+			BuildAutoTrajectory();
 		}
 	}
 
@@ -171,13 +164,7 @@ public class EdgePairFlawInspModule : SevModule
 			}
 		}
 
-		if (ReadBool("ModFineEdgeEnable", false))
-		{
-			throw new NotSupportedException(
-				"边缘对模型缺陷检测的「边缘精细检测」(ModFineEdgeEnable) 尚未迁移：原厂只声明布尔默认值" +
-				"（IMVSEdgePairFlawInspModuAlgorithm.xml:124-127）与名称「是否进行边缘精细检测」" +
-				"（CHM 参数表），没有细化边缘的算法口径");
-		}
+		bool modFineEdge = ReadBool("ModFineEdgeEnable", false);
 
 		EdgePairFlawTrainOptions trainOptions = new EdgePairFlawTrainOptions
 		{
@@ -189,7 +176,8 @@ public class EdgePairFlawInspModule : SevModule
 			CaliperDistance = ReadInt("ModCaliperDistCourse", 5),
 			HalfKernelSize = ReadInt("ModHalfKernelSize", 1),
 			FindMode = ReadInt("ModEdgePairFindMode", 2),
-			IdealWidth = ReadDouble("ModEdgePairIdealWidth", 30)
+			IdealWidth = ReadDouble("ModEdgePairIdealWidth", 30),
+			FineEdgeEnable = modFineEdge
 		};
 
 		List<EdgePairFlawTrajectory> trajectories = EdgePairFlawInspTrainer.ParseTrajectoryList(trajectoryData);
@@ -213,6 +201,64 @@ public class EdgePairFlawInspModule : SevModule
 		SetBinaryParamValue("ModelData", processResult);
 		SetBinaryParamValue("ModelProcessResult", processResult);
 		SetParamValue(ModelExistKey, "True");
+	}
+
+	/// <summary>
+	/// 训练页「自动生成轨迹」：读 StartIndicate 圆域 + 训练图 + AutoTraj* 参数，
+	/// 生成边缘对中心线轨迹并回写原厂 ModelTranj（Panel_EdgePairpatMatch.cs:413-418）。
+	/// 轨迹生成口径见 <see cref="EdgePairFlawInspTrainer.CreateAutoTrajectory"/>。
+	/// </summary>
+	private void BuildAutoTrajectory()
+	{
+		if (!TryGetParam("StartIndicate", out string startText) || string.IsNullOrWhiteSpace(startText))
+		{
+			throw new InvalidOperationException("自动生成轨迹失败：请先在模型图上绘制起始范围（StartIndicate）");
+		}
+		string[] parts = startText.Split(new[] { ' ', ',', ';', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+		if (parts.Length < 3 ||
+			!double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double centerX) ||
+			!double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double centerY) ||
+			!double.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out double radius))
+		{
+			throw new InvalidOperationException($"自动生成轨迹失败：起始范围无法解析（{startText}）");
+		}
+		if (radius <= 0)
+		{
+			throw new InvalidOperationException("自动生成轨迹失败：起始范围半径为 0，请先绘制圆形起始范围");
+		}
+		if (!TryGetBinaryParam("ModelImageData", out byte[] imageData) || imageData == null || imageData.Length == 0)
+		{
+			throw new InvalidOperationException("自动生成轨迹失败：训练图为空（ModelImageData）");
+		}
+		TryGetParam("ModelImageWidth", out string widthText);
+		TryGetParam("ModelImageHeight", out string heightText);
+		if (!int.TryParse(widthText, NumberStyles.Integer, CultureInfo.InvariantCulture, out int width) ||
+			!int.TryParse(heightText, NumberStyles.Integer, CultureInfo.InvariantCulture, out int height))
+		{
+			throw new InvalidOperationException(
+				$"自动生成轨迹失败：训练图尺寸无法解析（{widthText}x{heightText}）");
+		}
+
+		EdgePairFlawInspTrainer.EdgePairAutoTrajOptions autoOptions = new EdgePairFlawInspTrainer.EdgePairAutoTrajOptions
+		{
+			StartIdealWidth = Math.Max(1d, ReadDouble("AutoTrajStartIdeaWidth", 40)),
+			StartEdgeStrength = ReadInt("AutoTrajStartEdgeStrength", 25),
+			Edge0Polarity = ReadInt("AutoTrajStartEdge0Polarity", 3),
+			Edge1Polarity = ReadInt("AutoTrajStartEdge1Polarity", 3),
+			MaxWidthBias = ReadInt("AutoTrajMaxWidthBias", 50),
+			SmoCoef = ReadInt("AutoTrajSmoCoef", 0)
+		};
+		// AutoTrajAutoCfg=1 时原厂自动决定起始宽度；此处用参数表宽度（未取到自动配置的判定式，
+		// 只做「按参数宽度搜索」，与探针 auto=0 的可复现口径一致）。
+		List<EdgePairFlawTrajectory> trajectories = EdgePairFlawInspTrainer.CreateAutoTrajectory(
+			imageData, width, height, centerX, centerY, radius, autoOptions);
+		if (trajectories.Count == 0 || trajectories[0].Elements.Count == 0)
+		{
+			throw new InvalidOperationException(
+				"自动生成轨迹失败：起始范围内未找到符合条件的边缘对（探针口径同 status=0）；" +
+				"请检查起始宽度 AutoTrajStartIdeaWidth / 起始点搜索强度 / 起始点极性");
+		}
+		SetBinaryParamValue("ModelTranj", EdgePairFlawInspTrainer.SerializeTrajectoryList(trajectories));
 	}
 
 	/// <summary>模型快照（撤销重做用）：本方容器，不与原厂模型文件互通。</summary>

@@ -29,6 +29,12 @@ internal sealed class EdgeFlawTrainOptions
 	/// <summary>ModEdgePointFindMode 仅出现在原厂 GetParam/SetParam（0x18001eb90.c:178-181），
 	/// Algorithm.xml 未声明；缺省按最强边缘（1）。</summary>
 	public int EdgePointFindMode = 1;
+
+	/// <summary>
+	/// ModFineEdgeEnable=是否进行边缘精细检测（原厂 Algorithm.xml:24-27 / VM 手册 13.5.4）：
+	/// 开启后先用绘制轨迹布卡尺取边缘点，再用这些边缘点组成新轨迹重新布卡尺取一次边缘点。
+	/// </summary>
+	public bool FineEdgeEnable;
 }
 
 /// <summary>
@@ -186,10 +192,32 @@ internal static class EdgeFlawInspTrainer
 		}
 
 		using HObject image = ToHImage(imageBuffer, width, height);
+		List<EdgeFlawHit> hits = new List<EdgeFlawHit>(seeds.Count);
 		foreach (CaliperSeed seed in seeds)
 		{
-			EdgeFlawHit hit = Measure(image, width, height, seed, caliperWidth, caliperHeight, options);
-			model.Calipers.Add(new EdgeFlawCaliper
+			hits.Add(Measure(image, width, height, seed, caliperWidth, caliperHeight, options));
+		}
+
+		if (options.FineEdgeEnable)
+		{
+			// 原厂「边缘精细检测」：用第一遍边缘点组成新轨迹，再布卡尺取第二遍（VM 手册 13.5.4）。
+			List<CaliperSeed> refined = ResampleFromHits(hits, caliperWidth, spacing);
+			if (refined.Count > 0)
+			{
+				seeds = refined;
+				hits = new List<EdgeFlawHit>(seeds.Count);
+				foreach (CaliperSeed seed in seeds)
+				{
+					hits.Add(Measure(image, width, height, seed, caliperWidth, caliperHeight, options));
+				}
+			}
+		}
+
+		for (int index = 0; index < seeds.Count; index++)
+		{
+			CaliperSeed seed = seeds[index];
+			EdgeFlawHit hit = hits[index];
+			EdgeFlawCaliper caliper = new EdgeFlawCaliper
 			{
 				CenterX = seed.CenterX,
 				CenterY = seed.CenterY,
@@ -199,10 +227,83 @@ internal static class EdgeFlawInspTrainer
 				ReferenceX = hit.X,
 				ReferenceY = hit.Y,
 				ReferenceStatus = hit.Found ? 1 : 0
-			});
+			};
+			if (hit.Found && hit.Gray != null)
+			{
+				Array.Copy(hit.Gray, caliper.ReferenceGray, 4);
+				caliper.HasReferenceGray = true;
+			}
+			model.Calipers.Add(caliper);
 		}
 		model.Validate();
 		return model;
+	}
+
+	/// <summary>
+	/// 用第一遍边缘点按原卡尺间距重新采样出卡尺位置（精细检测第二遍轨迹）。
+	/// 连续找到的点构成折线；每段独立累加弧长，按 <paramref name="spacing"/> 步进，
+	/// 卡尺角度取所在折线段的切向（与原厂「使用边缘点形成新的轨迹」口径一致）。
+	/// </summary>
+	private static List<CaliperSeed> ResampleFromHits(List<EdgeFlawHit> hits, int caliperWidth, int spacing)
+	{
+		List<CaliperSeed> seeds = new List<CaliperSeed>();
+		int at = 0;
+		while (at < hits.Count)
+		{
+			if (!hits[at].Found)
+			{
+				at++;
+				continue;
+			}
+			int start = at;
+			int end = at;
+			while (end + 1 < hits.Count && hits[end + 1].Found)
+			{
+				end++;
+			}
+			if (end > start)
+			{
+				// 折线总长
+				double length = 0;
+				for (int index = start; index < end; index++)
+				{
+					double dx = hits[index + 1].X - hits[index].X;
+					double dy = hits[index + 1].Y - hits[index].Y;
+					length += Math.Sqrt(dx * dx + dy * dy);
+				}
+				double usable = Math.Max(0d, length - caliperWidth);
+				int count = usable <= 0 ? 1 : (int)Math.Floor(usable / spacing) + 1;
+				for (int k = 0; k < count; k++)
+				{
+					double along = count == 1 ? length / 2d : caliperWidth / 2d + usable * k / (count - 1);
+					double walked = 0;
+					for (int index = start; index < end; index++)
+					{
+						double dx = hits[index + 1].X - hits[index].X;
+						double dy = hits[index + 1].Y - hits[index].Y;
+						double segment = Math.Sqrt(dx * dx + dy * dy);
+						if (segment < 1e-9)
+						{
+							continue;
+						}
+						if (walked + segment >= along || index == end - 1)
+						{
+							double ratio = Math.Clamp((along - walked) / segment, 0d, 1d);
+							seeds.Add(new CaliperSeed
+							{
+								CenterX = hits[index].X + dx * ratio,
+								CenterY = hits[index].Y + dy * ratio,
+								AngleDeg = Math.Atan2(dy, dx) * 180d / Math.PI
+							});
+							break;
+						}
+						walked += segment;
+					}
+				}
+			}
+			at = end + 1;
+		}
+		return seeds;
 	}
 
 	private static void SeedLine(EdgeFlawTrajectoryElement element, int caliperWidth, int spacing,
@@ -292,7 +393,12 @@ internal static class EdgeFlawInspTrainer
 					return new EdgeFlawHit(0, seed.CenterX, seed.CenterY, 0, false);
 				}
 				int pick = PickEdge(options.EdgePointFindMode, amplitudes.DArr, rows.Length);
-				return new EdgeFlawHit(0, columns.DArr[pick], rows.DArr[pick], 0, true);
+				double hitX = columns.DArr[pick];
+				double hitY = rows.DArr[pick];
+				double radians = seed.AngleDeg * Math.PI / 180d;
+				double[] gray = EdgeFlawGraySampler.Sample(image, width, height, hitX, hitY,
+					-Math.Sin(radians), Math.Cos(radians));
+				return new EdgeFlawHit(0, hitX, hitY, 0, true, gray);
 			}
 		}
 		finally

@@ -130,7 +130,70 @@ internal sealed class EdgePairHit
 	/// <summary>边缘对中点相对训练参考中点的带符号法向偏差（像素，轨迹法向为正）。</summary>
 	public double Deviation;
 
+	/// <summary>本次边缘对连线上的平均灰度（气泡灰度合格阈值比较，VM 手册 13.5.5）。</summary>
+	public double AverageGray;
+
+	/// <summary>本次边缘对连线上相邻采样点灰度差 &gt; BubbleChangeThresh 的次数（灰度突变个数）。</summary>
+	public int GrayMutations;
+
 	public bool Found;
+}
+
+/// <summary>
+/// 边缘对连线灰度采样：沿 edge0→edge1 等距取点（双线性/整数取整），
+/// 用于气泡缺陷（平均灰度 + 灰度突变次数）与灰度辅助检测评分。
+/// 口径来源：VM 用户手册 13.5.5「气泡缺陷检测」——平均灰度指边缘点对连线上所有点的灰度均值。
+/// </summary>
+internal static class EdgePairGraySampler
+{
+	public const int DefaultSampleCount = 9;
+
+	public static double[] SampleLine(HObject image, int width, int height, double x0, double y0,
+		double x1, double y1, int count)
+	{
+		if (count < 2)
+		{
+			count = 2;
+		}
+		double[] samples = new double[count];
+		for (int at = 0; at < count; at++)
+		{
+			double t = (double)at / (count - 1);
+			double x = x0 + (x1 - x0) * t;
+			double y = y0 + (y1 - y0) * t;
+			int column = Math.Clamp((int)Math.Round(x, MidpointRounding.AwayFromZero), 0, width - 1);
+			int row = Math.Clamp((int)Math.Round(y, MidpointRounding.AwayFromZero), 0, height - 1);
+			HOperatorSet.GetGrayval(image, row, column, out HTuple value);
+			using (value)
+			{
+				samples[at] = value.D;
+			}
+		}
+		return samples;
+	}
+
+	public static double Average(double[] samples)
+	{
+		double sum = 0;
+		foreach (double sample in samples)
+		{
+			sum += sample;
+		}
+		return samples.Length == 0 ? 0 : sum / samples.Length;
+	}
+
+	public static int Mutations(double[] samples, int threshold)
+	{
+		int count = 0;
+		for (int at = 1; at < samples.Length; at++)
+		{
+			if (Math.Abs(samples[at] - samples[at - 1]) > threshold)
+			{
+				count++;
+			}
+		}
+		return count;
+	}
 }
 
 /// <summary>一段缺陷（连续卡尺聚合）。</summary>
@@ -201,12 +264,12 @@ internal sealed class EdgePairFlawInspResultData
 /// MVD_AlgoParamDefine.h:451-458）：1 宽度 / 2 位置偏移 / 3 阶梯 / 4 断裂 / 10 气泡。
 /// 注意这与边缘模型缺陷检测（6/7/8/9，MVD_AlgoParamDefine.h:440-446）不是同一套值域。
 ///
-/// 显式拒绝（原厂只给名词与范围，未取到判据口径，不猜）：
+/// 灰度/气泡判据（证据：defect-probe 探针 + VM 用户手册 13.5.5）：
 /// <list type="bullet">
-/// <item>GrayTrackEnable（Cs.xml:191-195）：灰度辅助检测，无跟踪算法口径。</item>
-/// <item>GrayTrackDistol≠0（Cs.xml:201-205）：追踪容忍，无窗口/邻域口径。</item>
-/// <item>BubbleEnable（Cs.xml:161-165）及其四个气泡参数（Cs.xml:166-190）：只有名词/范围，
-/// 无灰度突变与长度聚合口径。</item>
+/// <item>气泡：连线平均灰度超出模型灰度 [BubbleLowOffset%, BubbleHighOffset%] 且
+/// 相邻采样灰度突变次数 &gt; BubbleGrayChangeNum 记为候选，连续候选卡尺个数 &gt; BubbleLen 判 type 10。</item>
+/// <item>GrayTrackEnable：模型灰度评分（平均灰度 + 五点半邻域各 0.5，后续候选 ×0.8）。</item>
+/// <item>GrayTrackDistol：0=不修正；&gt;0 时把偏离邻域中位数超过该值的孤立点拉回趋势。</item>
 /// </list>
 /// </summary>
 internal static class EdgePairFlawInspAlgorithm
@@ -278,7 +341,10 @@ internal static class EdgePairFlawInspAlgorithm
 				Reference0Status = reference.Reference0Status,
 				Reference1X = reference.Reference1X,
 				Reference1Y = reference.Reference1Y,
-				Reference1Status = reference.Reference1Status
+				Reference1Status = reference.Reference1Status,
+				ReferenceGray = reference.ReferenceGray,
+				ReferenceGraySamples = (double[])reference.ReferenceGraySamples.Clone(),
+				HasReferenceGray = reference.HasReferenceGray
 			});
 		}
 
@@ -304,6 +370,11 @@ internal static class EdgePairFlawInspAlgorithm
 			{
 				widths.Add(hit.Width);
 			}
+		}
+
+		if (options.GrayTrackDistol > 0)
+		{
+			CorrectInterferencePoints(runtimeCalipers, hits, options.GrayTrackDistol);
 		}
 
 		int[] category = Classify(runtimeCalipers, hits, options);
@@ -350,26 +421,8 @@ internal static class EdgePairFlawInspAlgorithm
 
 	private static void RejectUnsupportedOptions(EdgePairFlawInspOptions options)
 	{
-		if (options.GrayTrackEnable)
-		{
-			throw new NotSupportedException(
-				"边缘对模型缺陷检测的「灰度辅助检测」(GrayTrackEnable) 尚未迁移：原厂只声明该项为布尔开关" +
-				"（IMVSEdgePairFlawInspModuCs.xml:191-195），没有跟踪算法口径，按证据不足显式拒绝");
-		}
-		if (options.GrayTrackDistol != 0)
-		{
-			throw new NotSupportedException(
-				"边缘对模型缺陷检测的「追踪容忍」(GrayTrackDistol) 尚未迁移：原厂只声明范围 [0,100]" +
-				"（IMVSEdgePairFlawInspModuCs.xml:201-205），没有窗口/邻域口径，按证据不足显式拒绝");
-		}
-		if (options.BubbleEnable)
-		{
-			throw new NotSupportedException(
-				"边缘对模型缺陷检测的「气泡缺陷检测」(BubbleEnable) 尚未迁移：原厂只声明开关与四个参数的" +
-				"名称/范围（气泡灰度值上下限比例 [1,500]、突变阈值 [10,255]、缺陷长度 [0,10000]、" +
-				"突变最大次数 [0,100]，IMVSEdgePairFlawInspModuCs.xml:161-190），没有灰度突变与长度聚合口径，" +
-				"按证据不足显式拒绝");
-		}
+		// GrayTrackEnable / GrayTrackDistol / BubbleEnable 的判据已由 MVDEdgePairFlawInspCpp.dll
+		// 探针与 VM 手册 13.5.5 取到（artifacts/vm-evidence/defect-probe），不再拒绝。
 	}
 
 	/// <summary>
@@ -400,6 +453,56 @@ internal static class EdgePairFlawInspAlgorithm
 			if (options.OffsetEnable && Math.Abs(hit.Deviation) > options.OffsetThresh)
 			{
 				category[index] = DefectTypeOffset;
+			}
+		}
+
+		// 气泡缺陷（VM 手册 13.5.5）：
+		// 平均灰度 = 边缘对连线上等距采样均值；灰度突变 = 相邻采样点灰度差 > BubbleChangeThresh。
+		// 候选卡尺 = 平均灰度超出模型灰度的 [BubbleLowOffset%, BubbleHighOffset%]
+		//           且 突变次数 > BubbleGrayChangeNum（探针实测两者取交集：
+		//           defect-probe pairg120 只有灰度越界、无突变 → 无气泡；
+		//           pairsg200 有突变、灰度在范围内 → 无气泡；pairsg100 两者都满足 → type 10）。
+		// 连续候选卡尺个数 > BubbleLen 才落成气泡缺陷（stripelocal：6 个候选，len 5 命中 / len 8 不命中）。
+		if (options.BubbleEnable)
+		{
+			bool[] bubbleCandidate = new bool[hits.Count];
+			double lowRatio = Math.Max(0, options.BubbleLowOffset);
+			double highRatio = Math.Max(0, options.BubbleHighOffset);
+			for (int index = 0; index < hits.Count; index++)
+			{
+				EdgePairFlawCaliper caliper = calipers[index];
+				if (!hits[index].Found || !caliper.HasReferenceGray)
+				{
+					continue;
+				}
+				double modelGray = Math.Max(1d, caliper.ReferenceGray);
+				double ratio = hits[index].AverageGray / modelGray * 100d;
+				bool grayOutOfRange = ratio < lowRatio || ratio > highRatio;
+				bool mutated = hits[index].GrayMutations > options.BubbleGrayChangeNum;
+				bubbleCandidate[index] = grayOutOfRange && mutated;
+			}
+			int indexBubble = 0;
+			while (indexBubble < hits.Count)
+			{
+				if (!bubbleCandidate[indexBubble])
+				{
+					indexBubble++;
+					continue;
+				}
+				int start = indexBubble;
+				int end = indexBubble;
+				while (end + 1 < hits.Count && bubbleCandidate[end + 1])
+				{
+					end++;
+				}
+				if (end - start + 1 > options.BubbleLen)
+				{
+					for (int mark = start; mark <= end; mark++)
+					{
+						category[mark] = DefectTypeBubble;
+					}
+				}
+				indexBubble = end + 1;
 			}
 		}
 
@@ -480,6 +583,9 @@ internal static class EdgePairFlawInspAlgorithm
 			{
 				int best = -1;
 				int candidateCount = row0.Length;
+				int grayBest = -1;
+				double grayBestScore = double.MinValue;
+				bool useGray = options.GrayTrackEnable && reference.HasReferenceGray;
 				for (int at = 0; at < candidateCount; at++)
 				{
 					int polarity0 = PolarityAt(gray, imageWidth, imageHeight,
@@ -491,11 +597,26 @@ internal static class EdgePairFlawInspAlgorithm
 					{
 						continue;
 					}
+					if (useGray)
+					{
+						double score = ScorePairByGray(gray, imageWidth, imageHeight,
+							column0.DArr[at], row0.DArr[at], column1.DArr[at], row1.DArr[at], reference);
+						score *= Math.Pow(0.8, at);
+						if (score > grayBestScore)
+						{
+							grayBestScore = score;
+							grayBest = at;
+						}
+					}
 					if (best < 0 || IsBetterPair(options, intraDistance.DArr, amplitude0.DArr,
 						amplitude1.DArr, at, best))
 					{
 						best = at;
 					}
+				}
+				if (useGray && grayBest >= 0)
+				{
+					best = grayBest;
 				}
 
 				if (best < 0)
@@ -521,6 +642,8 @@ internal static class EdgePairFlawInspAlgorithm
 				double deviation = (midX - referenceMidX) * -Math.Sin(radians)
 					+ (midY - referenceMidY) * Math.Cos(radians);
 
+				double[] line = EdgePairGraySampler.SampleLine(gray, imageWidth, imageHeight,
+					edge0X, edge0Y, edge1X, edge1Y, EdgePairGraySampler.DefaultSampleCount);
 				return new EdgePairHit
 				{
 					CaliperIndex = index,
@@ -529,6 +652,8 @@ internal static class EdgePairFlawInspAlgorithm
 					Edge1X = edge1X,
 					Edge1Y = edge1Y,
 					Width = intraDistance.DArr[best],
+					AverageGray = EdgePairGraySampler.Average(line),
+					GrayMutations = EdgePairGraySampler.Mutations(line, options.BubbleChangeThresh),
 					MidX = midX,
 					MidY = midY,
 					Deviation = deviation,
@@ -540,6 +665,79 @@ internal static class EdgePairFlawInspAlgorithm
 		{
 			HOperatorSet.CloseMeasure(measure);
 			measure.Dispose();
+		}
+	}
+
+	/// <summary>
+	/// 灰度辅助检测的边缘对评分（VM 手册 13.5.5「灰度辅助检测」）：
+	/// 基于模型边缘对灰度信息评分，平均灰度与灰度邻域各占 0.5，后续候选权重依次递减 20%。
+	/// 本实现：avgScore=1-|候选连线均值−模型连线均值|/255；
+	/// 邻域评分=1−五个对应采样点灰度差均值/255；总分=(avg+邻域)/2。
+	/// </summary>
+	private static double ScorePairByGray(HObject gray, int width, int height,
+		double x0, double y0, double x1, double y1, EdgePairFlawCaliper reference)
+	{
+		double[] samples = EdgePairGraySampler.SampleLine(gray, width, height, x0, y0, x1, y1, 5);
+		double average = EdgePairGraySampler.Average(samples);
+		double averageScore = Math.Clamp(1d - Math.Abs(average - reference.ReferenceGray) / 255d, 0d, 1d);
+		double difference = 0;
+		for (int at = 0; at < 5; at++)
+		{
+			difference += Math.Abs(samples[at] - reference.ReferenceGraySamples[at]);
+		}
+		double neighborhoodScore = Math.Clamp(1d - difference / 5d / 255d, 0d, 1d);
+		return (averageScore + neighborhoodScore) / 2d;
+	}
+
+	/// <summary>
+	/// 追踪容忍（[0,100]，0=不做修正）：与 EdgeFlaw 同口径——把偏离邻域（±4 卡尺）
+	/// 中心偏差中位数超过 Distol 的孤立干扰点拉回趋势位置（探针 defect-probe outliers12/20：
+	/// Distol=10 修正 12/20px 孤立偏移，Distol=25 不修正；连续 5 卡尺整体偏移不修正）。
+	/// </summary>
+	private static void CorrectInterferencePoints(List<EdgePairFlawCaliper> calipers,
+		List<EdgePairHit> hits, int tolerance)
+	{
+		List<double> deviations = new List<double>(hits.Count);
+		foreach (EdgePairHit hit in hits)
+		{
+			deviations.Add(hit.Deviation);
+		}
+		for (int index = 0; index < hits.Count; index++)
+		{
+			EdgePairHit hit = hits[index];
+			if (!hit.Found)
+			{
+				continue;
+			}
+			List<double> neighbors = new List<double>();
+			for (int at = Math.Max(0, index - 4); at <= Math.Min(hits.Count - 1, index + 4); at++)
+			{
+				if (at != index && hits[at].Found)
+				{
+					neighbors.Add(deviations[at]);
+				}
+			}
+			if (neighbors.Count < 2)
+			{
+				continue;
+			}
+			neighbors.Sort();
+			double median = neighbors[neighbors.Count / 2];
+			if (Math.Abs(hit.Deviation - median) <= tolerance)
+			{
+				continue;
+			}
+			double delta = median - hit.Deviation;
+			double radians = calipers[index].AngleDeg * Math.PI / 180d;
+			double normalX = -Math.Sin(radians);
+			double normalY = Math.Cos(radians);
+			hit.Edge0X += normalX * delta;
+			hit.Edge0Y += normalY * delta;
+			hit.Edge1X += normalX * delta;
+			hit.Edge1Y += normalY * delta;
+			hit.MidX += normalX * delta;
+			hit.MidY += normalY * delta;
+			hit.Deviation = median;
 		}
 	}
 

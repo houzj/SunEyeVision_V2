@@ -29,6 +29,14 @@ public sealed class ShellScriptRuntimeServices
 	/// 未注入时退回 <c>SevScriptVariableChannel</c> 的平台实现。
 	/// </summary>
 	public Func<uint, string, string, int> WriteVariable { get; set; }
+
+	/// <summary>
+	/// 脚本 ShowImage / DrawShape 的渲染出口（原厂 <c>Script.Render.IRender</c>，
+	/// <c>IRender.cs:5-13</c>；由参数页注册，<c>ShellRun.xaml.cs:415/471</c>）。
+	/// 未注入表示跨进程渲染通道未接入，调用脚本渲染方法时显式抛
+	/// <see cref="NotSupportedException"/>，不伪造显示成功。
+	/// </summary>
+	public ISevScriptRenderSink RenderSink { get; set; }
 }
 
 /// <summary>

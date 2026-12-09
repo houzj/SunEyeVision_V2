@@ -923,5 +923,24 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：全量 <c>dotnet build SunEyeVision.slnx -c Release</c> 0 错误（39 个既有警告）；<c>GlobalVariableModule.Tests</c> 48/48、<c>RecvEvent.Tests</c> 82/82、<c>ShellModule.Tests</c> 61/61、<c>PyShellModule.Tests</c> 76/76。</p>
 <p><b>未验证/未做</b>：未在 Release 双进程下走「保存→重开」（任务禁止自行启动程序），byte 重开为空只在 store 往返单测验证；image/pointset/几何当前值按原厂不落盘；数组只落首元素；兜底 <c>SevGlobalVariableModule</c> 的尾部载荷路径只有编译验证。</p>
+<h2>58 C# 脚本 ShowImage/DrawShape 语义落地与显式拒绝（T88，2026-12-09）</h2>
+<p>问题：C# 模块脚本的 <c>ShowImage</c>/<c>DrawShape</c> 在本侧不存在，脚本调用即编译失败。本轮按原厂 <c>Script.Methods</c> 落地语义与分派，并把「无渲染宿主」做成显式异常，不假成功。</p>
+<table>
+<tr><th>项</th><th>原厂证据</th><th>结论</th></tr>
+<tr><td>ShowImage</td><td><c>Script.Methods.decompiled.cs:1492-1508</c>：RGB24→<c>"Rgb24"</c>、其余→<c>"Gray8"</c>；null 图下发 0×0</td><td>按颜色空间判格式；空图走空载荷</td></tr>
+<tr><td>DrawShape 分派</td><td>同文件:1510-1740：按精确类型分派 Roibox/Annulus/Polygon/Point/Line/Fixture/Circle/Rect/Ellipse/string/byte[]；标量与数组都接受；不支持类型仅记日志返回 false</td><td>逐条照搬；不支持类型返回 false</td></tr>
+<tr><td>默认样式</td><td>同文件:1742-1953（Polygon 无配置 Blue/OrangeRed/2.0/50；Text 负坐标归 0、字号 6~72）；:1991-2229 ConvertColor 覆盖 141 个颜色名</td><td>默认色/线宽/透明度与夹取一致；颜色全量映射</td></tr>
+<tr><td>渲染宿主</td><td><c>RenderManager.cs:16-63/65-302</c>（单例持 <c>IRender</c>，Gray8 需 w*h、其它 3*w*h）、<c>IRender.cs:5-13</c>；参数页 <c>ShellRun.xaml.cs:415/471</c> Loaded 注册 / Unloaded 注销；<c>ShellRun.xaml.cs:40</c> 默认不显示右栏</td><td>本侧无客户端渲染宿主与跨进程图像回传，脚本调用显式 <c>NotSupportedException</c></td></tr>
+<tr><td>全局脚本</td><td><c>UserGlobalMethods.cs</c> 无 ShowImage/DrawShape</td><td>仅模块脚本有该 API，全局脚本不加</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th></tr>
+<tr><td>API 与分派</td><td><c>ScriptApi.cs</c>（ShowImage/DrawShape 与逐形状分派）、<c>ScriptRenderTypes.cs</c>（CircleData/ShapeColor 142 项/各 Config 默认值）</td></tr>
+<tr><td>服务端出口契约</td><td><c>ScriptRenderManager.cs</c>（ShowImage/Draw*/ConvertColor）、<c>ScriptModuleAccess.cs</c>（每执行线程隔离注册 RenderSink）、新增 <c>framework/SunEyeVision.Core/Sev.Core/ISevScriptRenderSink.cs</c></td></tr>
+<tr><td>测试</td><td><c>ScriptRenderTests.cs</c>（15 项）：无出口抛异常、MONO8/RGB24、缓冲长度、null 图、各形状默认样式、Polygon&lt;3、Text 夹取、byte[] 点集固定红色、不支持类型、出口返回 false 不翻成成功、颜色全量</td></tr>
+</table>
+<p><b>决策</b>：未注册出口时保留「调用即抛 <c>NotSupportedException</c>」，不改原厂「无控件返回 false」。理由：右栏未挂载属依赖缺失，若返回 false 会把「没接」伪装成普通失败（违反报错优先）。</p>
+<p><b>验证</b>：<c>ShellModule</c> 0 错误 0 警告；<c>ShellModule.Tests</c> 77/77。</p>
+<p><b>未做</b>：客户端参数页右栏渲染宿主、跨进程图像/形状回传、<c>CheckVersion</c> 授权门控（本侧无加密狗能力）——另立任务 T121。</p>
 </body>
 </html>

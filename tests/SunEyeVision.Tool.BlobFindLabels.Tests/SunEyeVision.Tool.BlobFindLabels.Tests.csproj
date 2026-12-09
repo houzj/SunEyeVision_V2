@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 标签斑点查找自测：纯逻辑 + 真实 HALCON 运行链 + 像素格式守卫。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>SunEyeVision.Tool.BlobFindLabels.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\SunEyeVision.Tool.BlobFindLabels\SunEyeVision.Tool.BlobFindLabels.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- HALCON 原生运行库：本机许可走硬件加密狗。 -->
+    <None Include="..\..\libs\halcon\runtime\x64-win64\*.dll" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>..\..\libs\halcon\net\halcondotnetxl.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

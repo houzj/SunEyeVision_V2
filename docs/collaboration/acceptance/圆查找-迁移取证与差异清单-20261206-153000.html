@@ -1241,5 +1241,18 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：构建 0 警告 0 错误；测试 10/10（7 逻辑 + 3 真实 HALCON：模型往返+命中 2 条、多边形检测域裁剪 1 条）；VA 回归 9/9 通过。</p>
 <p><b>未验证</b>：实机 L3（模块构造/参数页/训练窗仅编译级）；多边形 ROI 的输出取外接框、DetectAngle=0 沿用 HP 口径而非原厂证据；训练窗未移植原厂 DrawMask 自绘掩膜与画笔细化；UI 模型数据仅存 name/selected/data（与 VA 一致）；真实图像上步长 8 的命中率与 TimeOut 行为未验。</p>
+
+<h2>81 斑点查找 / 标签斑点查找迁移（T144，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据/实现</th><th>结论</th></tr>
+<tr><td>声明包</td><td>IMVSBlobFindModu：<c>f1b2f279717dce3e</c>/<c>d5de2d5888d07675</c>/<c>34a0cc5423a3d66b</c>/<c>c3c46d0dd1cf4765</c>/<c>b3bc63e6cf7c8ca1</c>…；IMVSBlobFindLabelsModu：<c>e12ad2148f80ac6d</c>/<c>daac71acf58bd272</c>/<c>8fa4cb4efe25196a</c>/<c>a487fcaf2f3aacf7</c>/<c>ded89ea50f76df05</c>…</td><td>9/9 逐字节一致；<c>verify-module-packages</c> 两包 identical</td></tr>
+<tr><td>规模</td><td>BlobFind：输出 33 顶层/75 叶子、输入 6 顶层/30 叶子、参数 105；Labels：输出 26/61、输入 7/32、参数 78</td><td>Filter 叶子与参数键机械核对 0 缺失</td></tr>
+<tr><td>证据</td><td>默认值 <c>Algorithm.xml:3-10/27-30/107-110/339-342/387-390</c>（ThresholdType=2、Polarity=0、FindNum=100、HoleMinArea=0、connectivity=8）；枚举 <c>AlgorithmTab.xml:240/281/515/1283/1378/1401</c>；ROI 多条目 <c>:99-110</c>（RoiMaxNum=16、Box SectorRing Polygon Sector）；Labels 动态参数 <c>反编译:1653-1681</c></td><td>显隐与互斥（ThresholdType 触发、SelectByArea 与 LabelWise 互斥）按页面声明实现</td></tr>
+<tr><td>算法</td><td>域生成（多 ROI 并集 − 屏蔽区 ∩ 掩膜）→ 六种阈值（1 已二值化/2 单阈值/3 双阈值/4 自动 max_separability）→ 连通域（8→<c>connection</c>，4→自研并查集标号）→ 特征（面积/周长/最小外接矩形/灰度/轮廓/圆度/矩形度/质心偏移/轴比/对比度）→ 9 类筛选 → 排序截断 → 判据</td><td>原厂 native 为自研库（MVDBlobFindCpp→MVD_Algorithm.dll）无 halcon 依赖不可反编译，执行链按原生符号 + 帮助语义重建；长/短轴按 HALCON 像素中心补 1 使轴对齐矩形矩形度=1</td></tr>
+<tr><td>Labels 差异</td><td>不做阈值二值化：按 <c>ClassName/GrayValue</c> 用灰度等值分割 → 连通域；标签级面积 Min_/Max_/Inverse_ 与全局互斥、标签级优先；<c>BolbOutLineEnable</c> 控制有序轮廓</td><td><c>LabelValue</c>=类别灰度值</td></tr>
+</table>
+<p><b>显式拒绝</b>：软阈值 5/6（权重场/柔和度无 HALCON 等价且判据未取证）；Score 加权（Score 恒 0，<c>ScoreLimitEnable=true</c> 拒绝）；<c>MaxAreaInnerRectNum&gt;0</c>、<c>SelectByHistInfo=true</c>、<c>OverlapRatio&gt;0</c>。</p>
+<p><b>验证</b>：两工具构建 0 警告 0 错误；测试 15/15（真实运行 7）与 10/10（真实运行 4）；16bit/彩色按同批口径显式拒绝。</p>
+<p><b>未验证</b>：实机 L3；Labels 无类别输入时的原厂兜底语义未取证；4 连通路径仅合成图验证；大图性能未测；BlobImage/BlobBlockImage 可视化约定与多边形 ROI 包围盒输出属未取证约定。</p>
 </body>
 </html>

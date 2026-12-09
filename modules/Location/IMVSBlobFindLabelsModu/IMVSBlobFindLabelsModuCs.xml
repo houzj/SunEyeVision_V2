@@ -1,0 +1,776 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSBlobFindLabelsModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSBlobFindLabelsModuCs.IMVSBlobFindLabelsModuTool">
+            \addtogroup BLOB标签分析
+            @{
+            <summary>
+            @~chinese BLOB标签分析工具 @~english Blob Label Analysis Tool
+            </summary>
+        </member>
+        <member name="M:IMVSBlobFindLabelsModuCs.IMVSBlobFindLabelsModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSBlobFindLabelsModuCs.IMVSBlobFindLabelsModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.IMVSBlobFindLabelsModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.IMVSBlobFindLabelsModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSBlobFindLabelsModuCs.IMVSBlobFindLabelsModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSBlobFindLabelsModuCs.BlobFindLabelsRoiManager">
+            \addtogroup Blob标签分析
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSBlobFindLabelsModuCs.BlobFindLabelsRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSBlobFindLabelsModuCs.BlobFindLabelsRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSBlobFindLabelsModuCs.BlobFindLabelsRoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSBlobFindLabelsModuCs.BlobFindLabelsRoiManager.RoiAnnulus”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSBlobFindLabelsModuCs.BlobFindLabelsRoiManager.BlindPolygonString”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSBlobFindLabelsModuCs.BlobFindLabelsRoiManager.MaskImage”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam">
+            <summary>
+            @~chinese Blob标签分析参数 @~english Blob Label Analysis Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.ClassName”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.GrayValue”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.LabelWiseAreaSelectEnable">
+            <summary>
+            @~chinese 标签面积使能 @~english Label-Level Area Filtering
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.FindNum">
+            <summary>
+            @~chinese 查找个数，范围：[1,200] @~english Number of Fund Blobs, Range:[1,200]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SelectByArea">
+            <summary>
+            @~chinese 全局面积使能 @~english Global Area
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.MinArea">
+            <summary>
+            @~chinese 全局面积范围，范围：[1,999999999] @~english Global Area Range, Range:[1,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.MaxArea">
+            <summary>
+            @~chinese 全局面积范围，范围：[1,999999999] @~english Global Area Range, Range:[1,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.BolbOutLineEnable">
+            <summary>
+            @~chinese 轮廓输出使能 @~english Contour Output
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.BolbImageEnable">
+            <summary>
+            @~chinese Blob图像输出 @~english Blob Image Output
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SelectByPerimeter">
+            <summary>
+            @~chinese 周长使能 @~english Perimeter
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.MinPerimeter">
+            <summary>
+            @~chinese 周长范围，范围：[1,999999999] @~english Perimeter Range, Range:[1,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.MaxPerimeter">
+            <summary>
+            @~chinese 周长范围，范围：[1,999999999] @~english Perimeter Range, Range:[1,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SelectByShortAxis">
+            <summary>
+            @~chinese 短轴使能 @~english Minor Axis
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.MinShortAxis">
+            <summary>
+            @~chinese 短轴范围，范围：[1,999999999] @~english Minor Axis Range, Range:[1,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.MaxShortAxis">
+            <summary>
+            @~chinese 短轴范围，范围：[1,999999999] @~english Minor Axis Range, Range:[1,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SelectByLongAxis">
+            <summary>
+            @~chinese 长轴使能 @~english Major Axis
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.MinLongAxis">
+            <summary>
+            @~chinese 长轴范围，范围：[1,999999999] @~english Major Axis Range, Range:[1,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.MaxLongAxis">
+            <summary>
+            @~chinese 长轴范围，范围：[1,999999999] @~english Major Axis Range, Range:[1,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SelectByCircularuty">
+            <summary>
+            @~chinese 圆形度使能 @~english Circularity
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.MinCircularity">
+            <summary>
+            @~chinese 圆形度范围，范围：[0,1] @~english Circularity Range, Range:[0,1]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.MaxCircularity">
+            <summary>
+            @~chinese 圆形度范围，范围：[0,1] @~english Circularity Range, Range:[0,1]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SelectByRectangularity">
+            <summary>
+            @~chinese 矩形度使能 @~english Rectangularity
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.MinRectangularity">
+            <summary>
+            @~chinese 矩形度范围，范围：[0,1] @~english Rectangularity Range, Range:[0,1]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.MaxRectangularity">
+            <summary>
+            @~chinese 矩形度范围，范围：[0,1] @~english Rectangularity Range, Range:[0,1]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SelectByCentraBias">
+            <summary>
+            @~chinese 质心偏移使能 @~english Barycenter Offset
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.MinCenterBias">
+            <summary>
+            @~chinese 质心偏移范围，范围：[0,9999999.99] @~english Barycenter Offset Range, Range:[0,9999999.99]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.MaxCenterBias">
+            <summary>
+            @~chinese 质心偏移范围，范围：[0,9999999.99] @~english Barycenter Offset Range, Range:[0,9999999.99]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.AxisRatioEnable">
+            <summary>
+            @~chinese 轴比范围 @~english Axial Ratio
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.MinAxisRatio">
+            <summary>
+            @~chinese 轴比范围，范围：[0.01,1] @~english Axial Ratio, Range:[0.01,1]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.MaxAxisRatio">
+            <summary>
+            @~chinese 轴比范围，范围：[0.01,1] @~english Axial Ratio, Range:[0.01,1]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortFeature">
+            <summary>
+            @~chinese 排序特征 @~english Sort Feature
+            </summary>
+        </member>
+        <member name="T:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortFeatureEnum">
+            <summary>
+            @~chinese 排序特征 @~english Sort Feature
+            </summary>
+        </member>
+        <member name="F:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortFeatureEnum.SortFeatureArea">
+            <summary>
+            @~chinese 面积 @~english Area
+            </summary>
+        </member>
+        <member name="F:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortFeatureEnum.SortFeaturePerimeter">
+            <summary>
+            @~chinese 周长 @~english Perimeter
+            </summary>
+        </member>
+        <member name="F:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortFeatureEnum.SortFeatureCircularity">
+            <summary>
+            @~chinese 圆形度 @~english CircleScore
+            </summary>
+        </member>
+        <member name="F:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortFeatureEnum.SortFeatureRect">
+            <summary>
+            @~chinese 矩形度 @~english RectScore
+            </summary>
+        </member>
+        <member name="F:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortFeatureEnum.SortFeatureCentroidX">
+            <summary>
+            @~chinese 连通域中心x @~english Connectivity center X
+            </summary>
+        </member>
+        <member name="F:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortFeatureEnum.SortFeatureCentroidY">
+            <summary>
+            @~chinese 连通域中心y @~english Connectivity center Y
+            </summary>
+        </member>
+        <member name="F:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortFeatureEnum.SortFeatureBoxAngle">
+            <summary>
+            @~chinese box角度 @~english box angle
+            </summary>
+        </member>
+        <member name="F:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortFeatureEnum.SortFeatureBoxWidth">
+            <summary>
+            @~chinese box宽 @~english box width
+            </summary>
+        </member>
+        <member name="F:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortFeatureEnum.SortFeatureBoxHeight">
+            <summary>
+            @~chinese box高 @~english box height
+            </summary>
+        </member>
+        <member name="F:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortFeatureEnum.SortFeatureRectX">
+            <summary>
+            @~chinese 矩形左上顶点x @~english Rectangle left upper x
+            </summary>
+        </member>
+        <member name="F:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortFeatureEnum.SortFeatureRectY">
+            <summary>
+            @~chinese 矩形左上顶点y @~english Rectangle left upper y
+            </summary>
+        </member>
+        <member name="F:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortFeatureEnum.SortFeatureAxisAngle">
+            <summary>
+            @~chinese 二阶中心距主轴角度 @~english Two step spindle angle
+            </summary>
+        </member>
+        <member name="F:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortFeatureEnum.SortFeatureAxisRatio">
+            <summary>
+            @~chinese 轴比(box短轴/box长轴) @~english MinAxis / LongAxis
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortMode">
+            <summary>
+            @~chinese 排序方式 @~english Sort Type
+            </summary>
+        </member>
+        <member name="T:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortModeEnum">
+            <summary>
+            @~chinese 排序方式 @~english Sort Type
+            </summary>
+        </member>
+        <member name="F:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortModeEnum.SortModeAscend">
+            <summary>
+            @~chinese 升序 @~english Ascending
+            </summary>
+        </member>
+        <member name="F:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortModeEnum.SortModeDecend">
+            <summary>
+            @~chinese 降序 @~english Descending
+            </summary>
+        </member>
+        <member name="F:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.SortModeEnum.SortModeNotSort">
+            <summary>
+            @~chinese 不排序 @~english Not Sorted
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.Connectivity">
+            <summary>
+            @~chinese 连通性 @~english Connectivity 
+            </summary>
+        </member>
+        <member name="T:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.ConnectivityEnum">
+            <summary>
+            @~chinese 连通性 @~english Connectivity 
+            </summary>
+        </member>
+        <member name="F:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.ConnectivityEnum.Connected_8">
+            <summary>
+            @~chinese 8连通 @~english 8-connected
+            </summary>
+        </member>
+        <member name="F:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.ConnectivityEnum.Connected_4">
+            <summary>
+            @~chinese 4连通 @~english 4-connected
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.OverlapRatio">
+            <summary>
+            @~chinese 最小重叠率，范围：[0,100] @~english Min. Overlap Rate, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.MaxOutPixelNumEnable">
+            <summary>
+            @~chinese 像素超界使能 @~english RunParam_MaxOutPixelNumEnable
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.MaxOutPixelNum">
+            <summary>
+            @~chinese 最大超界像素，范围：[0,9000000] @~english MaxOutPixelNum, Range:[0,9000000]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.BlobNumLimitEnable">
+            <summary>
+            @~chinese Blob个数判断 @~english Blob Number Check
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.BlobNumLimitLow">
+            <summary>
+            @~chinese Blob个数范围，范围：[1,99999] @~english Blob Number Range, Range:[1,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.BlobNumLimitHigh">
+            <summary>
+            @~chinese Blob个数范围，范围：[1,99999] @~english Blob Number Range, Range:[1,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.BlobAreaLimitEnable">
+            <summary>
+            @~chinese Blob面积判断 @~english Blob Area Check
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.BlobAreaLimitLow">
+            <summary>
+            @~chinese Blob面积范围，范围：[1,999999999] @~english Blob Area Range, Range:[1,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.BlobAreaLimitHigh">
+            <summary>
+            @~chinese Blob面积范围，范围：[1,999999999] @~english Blob Area Range, Range:[1,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.BlobTotalAreaLimitEnable">
+            <summary>
+            @~chinese Blob总面积 @~english Blob Total Area Check
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.BlobTotalAreaLimitLow">
+            <summary>
+            @~chinese 总面积范围，范围：[1,999999999] @~english Blob Total Area Range, Range:[1,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.BlobTotalAreaLimitHigh">
+            <summary>
+            @~chinese 总面积范围，范围：[1,999999999] @~english Blob Total Area Range, Range:[1,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.CentroidXLimitEnable">
+            <summary>
+            @~chinese 质心X判断 @~english Barycenter X Check
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.CentroidXLimitLow">
+            <summary>
+            @~chinese 质心X范围，范围：[-99999,99999] @~english Barycenter X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.CentroidXLimitHigh">
+            <summary>
+            @~chinese 质心X范围，范围：[-99999,99999] @~english Barycenter X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.CentroidYLimitEnable">
+            <summary>
+            @~chinese 质心Y判断 @~english Barycenter Y Check
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.CentroidYLimitLow">
+            <summary>
+            @~chinese 质心Y范围，范围：[-99999,99999] @~english Barycenter Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.CentroidYLimitHigh">
+            <summary>
+            @~chinese 质心Y范围，范围：[-99999,99999] @~english Barycenter Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.AngleLimitEnable">
+            <summary>
+            @~chinese Box角度判断 @~english BoxAngle Check
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.AngleLimitLow">
+            <summary>
+            @~chinese Box角度范围，范围：[-180,180] @~english BoxAngle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.AngleLimitHigh">
+            <summary>
+            @~chinese Box角度范围，范围：[-180,180] @~english BoxAngle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.CenterXLimitEnable">
+            <summary>
+            @~chinese 中心X判断 @~english Center X Check
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.CenterXLimitLow">
+            <summary>
+            @~chinese 中心X范围，范围：[-99999,99999] @~english Center X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.CenterXLimitHigh">
+            <summary>
+            @~chinese 中心X范围，范围：[-99999,99999] @~english Center X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.CenterYLimitEnable">
+            <summary>
+            @~chinese 中心Y判断 @~english Center Y Check
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.CenterYLimitLow">
+            <summary>
+            @~chinese 中心Y范围，范围：[-99999,99999] @~english Center Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.CenterYLimitHigh">
+            <summary>
+            @~chinese 中心Y范围，范围：[-99999,99999] @~english Center Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.BoxHeightLimitEnable">
+            <summary>
+            @~chinese Box高度判断 @~english Box Height Check
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.BoxHeightLimitLow">
+            <summary>
+            @~chinese Box高度范围，范围：[1,99999] @~english Box Height Range, Range:[1,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.BoxHeightLimitHigh">
+            <summary>
+            @~chinese Box高度范围，范围：[1,99999] @~english Box Height Range, Range:[1,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.BoxWidthLimitEnable">
+            <summary>
+            @~chinese Box宽度判断 @~english Box Width Check
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.BoxWidthLimitLow">
+            <summary>
+            @~chinese Box宽度范围，范围：[1,99999] @~english Box Width Range, Range:[1,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.BoxWidthLimitHigh">
+            <summary>
+            @~chinese Box宽度范围，范围：[1,99999] @~english Box Width Range, Range:[1,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.PerimeterLimitEnable">
+            <summary>
+            @~chinese 周长判断 @~english Perimeter Check
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.PerimeterLimitLow">
+            <summary>
+            @~chinese 周长范围，范围：[1,999999999] @~english Perimeter Range, Range:[1,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.PerimeterLimitHigh">
+            <summary>
+            @~chinese 周长范围，范围：[1,999999999] @~english Perimeter Range, Range:[1,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.LongAxisLimitEnable">
+            <summary>
+            @~chinese 长轴判断 @~english Major Axis Check
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.LongAxisLimitLow">
+            <summary>
+            @~chinese 长轴范围，范围：[1,999999999] @~english Major Axis Range, Range:[1,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.LongAxisLimitHigh">
+            <summary>
+            @~chinese 长轴范围，范围：[1,999999999] @~english Major Axis Range, Range:[1,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.ShortAxisLimitEnable">
+            <summary>
+            @~chinese 短轴判断 @~english Minor Axis Check
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.ShortAxisLimitLow">
+            <summary>
+            @~chinese 短轴范围，范围：[1,999999999] @~english Minor Axis Range, Range:[1,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.ShortAxisLimitHigh">
+            <summary>
+            @~chinese 短轴范围，范围：[1,999999999] @~english Minor Axis Range, Range:[1,999999999]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.CircularityLimitEnable">
+            <summary>
+            @~chinese 圆形度判断 @~english Circularity Check
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.CircularityLimitLow">
+            <summary>
+            @~chinese 圆形度范围，范围：[0,1] @~english Circularity Range, Range:[0,1]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.CircularityLimitHigh">
+            <summary>
+            @~chinese 圆形度范围，范围：[0,1] @~english Circularity Range, Range:[0,1]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.RectangularityLimitEnable">
+            <summary>
+            @~chinese 矩形度判断 @~english Rectangularity Check
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.RectangularityLimitLow">
+            <summary>
+            @~chinese 矩形度范围，范围：[0,1] @~english Rectangularity Range, Range:[0,1]
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.RectangularityLimitHigh">
+            <summary>
+            @~chinese 矩形度范围，范围：[0,1] @~english Rectangularity Range, Range:[0,1]
+            </summary>
+        </member>
+        <member name="M:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="M:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.GetAreaThreadHoldItemNum">
+            @cond
+            <summary>
+            CH: 获取取面积阈值动态参数项数量  | EN: Get The Number Of Area Threshold Dynamic Parameter Items
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.DynamicParams">
+            <summary>
+            CH: 动态参数集合 | EN: Dynamic Parameters Set
+            </summary>
+        </member>
+        <!-- 对于成员“M:IMVSBlobFindLabelsModuCs.BlobFindLabelsParam.GetAreaThresholdItemParam(System.String)”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSBlobFindLabelsModuCs.AreaThresholdItemParam">
+            @cond
+            @endcond
+            <summary>
+            @~chinese 面积阈值动态参数项 @~english Area Threshold Dynamic Parameter Items
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.AreaThresholdItemParam.GrayValue">
+            <summary>
+            @~chinese 灰度值 @~english Gray Value
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.AreaThresholdItemParam.ZreaMaxValue">
+            <summary>
+            @~chinese 面积范围最大值 @~english Area Range Max Value
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.AreaThresholdItemParam.ZreaMinValue">
+            <summary>
+            @~chinese 面积范围最小值 @~english Area Range Min Value
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.AreaThresholdItemParam.InverseValue">
+            <summary>
+            @~chinese 反选 @~english Inverse
+            </summary>
+        </member>
+        <member name="M:IMVSBlobFindLabelsModuCs.AreaThresholdItemParam.#ctor">
+            @cond
+            <summary>
+            CH: 构造函数 | EN: Constructor
+            </summary>
+        </member>
+        <member name="M:IMVSBlobFindLabelsModuCs.AreaThresholdItemParam.#ctor(VM.PlatformSDKCS.ParamItem,VM.PlatformSDKCS.ParamItem,VM.PlatformSDKCS.ParamItem,VM.PlatformSDKCS.ParamItem)">
+            <summary>
+            CH: 构造函数 | EN: Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult">
+            \addtogroup Blob标签分析
+            @{
+            <summary>
+            @~chinese Blob标签分析结果 @~english Blob Label Analysis Result
+            </summary>
+        </member>
+        <member name="M:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.BlobStatus">
+            <summary>
+            @~chinese 单体状态 @~english BlobStatus
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.BlobNum">
+            <summary>
+            @~chinese Blob个数 @~english BlobNum
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.Area">
+            <summary>
+            @~chinese 面积 @~english Area
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.TotalArea">
+            <summary>
+            @~chinese 总面积 @~english TotalArea
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.CentroidPoint">
+            <summary>
+            @~chinese 质心点 @~english CentroidPoint
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.MinBoudingRect">
+            <summary>
+            @~chinese 最小外接矩形 @~english MinBoudingRect
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.BlobAngle">
+            <summary>
+            @~chinese 主轴角度 @~english BlobAngle
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.Perimeter">
+            <summary>
+            @~chinese 周长 @~english Perimeter
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.LongAxis">
+            <summary>
+            @~chinese 长轴 @~english LongAxis
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.ShortAxis">
+            <summary>
+            @~chinese 短轴 @~english ShortAxis
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.AxisRatio">
+            <summary>
+            @~chinese 轴比（短轴/长轴） @~english AxisRatio(ShortAxis/LongAxis)
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.Circularity">
+            <summary>
+            @~chinese 圆形度 @~english Circularity
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.Rectangularity">
+            <summary>
+            @~chinese 矩形度 @~english Rectangularity
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.Score">
+            <summary>
+            @~chinese 分数 @~english Score
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.BlobBinImage">
+            <summary>
+            @~chinese 二值化图像 @~english BlobBinaryImage
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.BlobBlockImage">
+            <summary>
+            @~chinese Blob图像 @~english BlobBlockImage
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.OutputMask">
+            <summary>
+            @~chinese 输出掩膜 @~english Output Mask
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.ROIAnnulus">
+            <summary>
+            @~chinese ROI圆弧 @~english ROIAnnulus
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.ContourInfo">
+            <summary>
+            @~chinese 轮廓信息 @~english ContourInfo
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.ContourNum">
+            <summary>
+            @~chinese 轮廓点个数 @~english ContourNum
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.ClassLabel">
+            <summary>
+            @~chinese 类别标签 @~english ClassLabel
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.LabelValue">
+            <summary>
+            @~chinese 灰度值 @~english GrayValue
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.BlindPolygonPointNum">
+            <summary>
+            @~chinese 多边形点数 @~english PolygonPointNum
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.BlindPolygonPoints">
+            <summary>
+            @~chinese 多边形点集 @~english PolygonPoints
+            </summary>
+        </member>
+        <member name="P:IMVSBlobFindLabelsModuCs.BlobFindLabelsResult.BlindPolygonString">
+            <summary>
+            @~chinese 屏蔽区字符串 @~english BlindPolygonString
+            </summary>
+        </member>
+    </members>
+</doc>

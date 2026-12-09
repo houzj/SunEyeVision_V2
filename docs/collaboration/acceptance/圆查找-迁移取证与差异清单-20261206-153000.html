@@ -1631,5 +1631,18 @@ case2_rot45_s2.828.iwcal
 <p><b>实施</b>：<c>BlobFindAlgorithm.cs:140/366/446/671/803/814/849/892</c>（范围校验、软阈值 5/6、百分位、Score、内接矩形、ScoreLimit 过滤）；<c>BlobFindContracts.cs:167/281/290-316/367-383</c>（11 权重默认值、Score/Inscribed）；<c>BlobFindModule.cs:458/508/531</c>；<c>BlobFindLabelsAlgorithm.cs:159</c> 去掉 OverlapRatio 拒绝。</p>
 <p><b>验证</b>：BlobFind 20/20、BlobFindLabels 10/10（含 Score 加权、ScoreLimit、HistInfo、内接矩形 N、OverlapRatio、软阈值 5/6 分割、五类参数不再拒绝）。</p>
 <p><b>仍未精确复刻</b>：软阈值时原厂把权重场本身作为 BinaryImage 输出，我方 BinaryImage 仍 0/255（Blob 集合/面积一致）；最大内接矩形原厂旋转/逼近算法未复刻；ScoreLimit 过滤位置属模块层推断（C++ 无该键），按 FindNum 截断前过滤。</p>
+
+<h2>110 算法参数总账与默认值差异（T180，2026-12-09）</h2>
+<p>真源：<c>MVD_Algorithm.dll</c>（<c>b81d314fc42a3d39…</c>）的 PE **资源目录 type=XML**（139 项、语言 2052），不是 <c>GetParamInfo</c> 接口。可复跑：<c>python utilities/algo/extract_algo_schema.py</c> → <c>artifacts/algo-schema/kernel/</c>（139 份 + index.json）；<c>python utilities/algo/compare_algo_schema.py</c> → <c>INDEX.md</c>/<c>DIFF.md</c>。</p>
+<table>
+<tr><th>统计</th><th>数值</th></tr>
+<tr><td>内核表</td><td>139 份，其中 <b>27 份为空表</b>（只有 <c>&lt;Category/&gt;</c>，算法不暴露参数）</td></tr>
+<tr><td>映射</td><td>本仓 132 个模块包中 42 个按参数名 F1≥0.40 稳定映射；90 个未映射（19 个 <c>Algorithm.xml</c> 无 ParamItem，其余命名体系差异大或纯逻辑/通信模块）</td></tr>
+<tr><td>逐参数比对（42 模块）</td><td>一致 424；<b>默认值不同 93</b>（其中 81 条在同包 <c>AlgorithmTab.xml</c> 找到相同 DefaultValue = 模块层覆盖；<b>12 条无覆盖</b>）；范围/枚举异常 1；拼写差异 34；本仓缺参 83；内核无此参 544</td></tr>
+</table>
+<p><b>无模块层覆盖的 12 条默认值差异</b>：EdgeFlaw <c>MaxFlawNum</c> 128 vs 内核 500；EdgePairFlaw <c>TrackEnable</c> True vs 0；ImgStitchCalib <c>ModelOptSampleNum</c> 40 vs 50；ContourMatch/Fast/HP 的 <c>AngleStart/End</c> ∓45 vs 内核 ∓180；GrayMatch <c>MaxOverlap</c> 80 vs 40；BoxMerge <c>DxThresh/DyThresh</c> 50 vs 5。</p>
+<p><b>高危 9 条（页签与内核一致、模块 XML 却不同，疑似抄错）</b>：HP/Fast/Contour 的 <c>AngleStart/End</c> 全是 ±45 而内核与 Tab 都是 ±180；BoxMerge <c>Dx/Dy=50</c> 而内核/Tab=5；GrayMatch <c>MaxOverlap=80</c> 而内核/Tab=40。对应代码确实用 XML 值（<c>BoxMergeAlgorithm.cs:31</c>、<c>HPFeatureMatchModule.cs:44-45</c>、<c>ContourMatchModule.cs:1277-1278</c>）。</p>
+<p><b>抽样复核</b>：① BlobFind（资源 401）属<b>模块层覆盖</b>，内核直调得 Polarity=1/Low=80/High=128（<c>probe-blobfind-keys.txt</c>），模块 XML/Tab 是 0/100/150/40，按内核改反而偏离原厂 UI；② EdgeFlaw（656）<c>MaxFlawNum</c> 内核 500、本仓 128，且 Tab 的 500 声明<b>被注释掉</b>（<c>:522-534</c>），疑实现偏差；③ EdgeWidthFind（407）内核 HalfKernelSize=2/极性 1，模块 XML/Tab 是 1/3/3，属模块层覆盖。</p>
+<p><b>未覆盖/风险</b>：资源 ID≠SDK type 枚举（401 而非 50），内核表无算法名字段，映射仍是「参数名+算法族+AlgorithmIndex」推断，已标置信度；27 份空表与 90 个未映射模块不能硬判差异。</p>
 </body>
 </html>

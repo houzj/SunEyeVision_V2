@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 四边形查找工具自测：纯逻辑（边缘挑选 / 直线求交 / 内角 / 质心 / 判据）+ 真实 HALCON 运行链。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>SunEyeVision.Tool.QuadrangleFind.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\SunEyeVision.Tool.QuadrangleFind\SunEyeVision.Tool.QuadrangleFind.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- HALCON 原生运行库：本机许可走硬件加密狗，测试进程直接加载算法运行时（与宿主同一份部署源）。 -->
+    <None Include="..\..\libs\halcon\runtime\x64-win64\*.dll" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- HALCON 托管程序集（工具工程以 Private=false 引用，不随工具 dll 复制；测试工程直接引用以便真实调用）。 -->
+    <Reference Include="halcondotnetxl">
+      <HintPath>..\..\libs\halcon\net\halcondotnetxl.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

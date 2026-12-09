@@ -1,0 +1,334 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Display" okcolor="#7cfc00" ngcolor="#ff0000">
+      <Items>
+        <Object Name="InputImage" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="InImage" Value="{0}" />
+            <Feature Name="Height" Mapping="InImageHeight" Value="0" />
+            <Feature Name="Width" Mapping="InImageWidth" Value="0" />
+            <Feature Name="PixelFormat" Value="0" Mapping="InImagePixelFormat" />
+          </Features>
+        </Object>
+        <Object Name="Line1Result" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="false" arrowsize="10">
+          <Features>
+            <Feature Name="StartLineX" Mapping="Line1StartPointX" Value="0" />
+            <Feature Name="StartLineY" Mapping="Line1StartPointY" Value="0" />
+            <Feature Name="EndLineX" Mapping="Line1EndPointX" Value="0" />
+            <Feature Name="EndLineY" Mapping="Line1EndPointY" Value="0" />
+            <Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="Line1StartPointX,Line1StartPointY,Line1EndPointX,Line1EndPointY" />
+            <Feature Name="Status" Value="0" Mapping="LineStatusFirst" />
+          </Features>
+        </Object>
+        <Object Name="Line2Result" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="false" arrowsize="10">
+          <Features>
+            <Feature Name="StartLineX" Mapping="Line2StartPointX" Value="0" />
+            <Feature Name="StartLineY" Mapping="Line2StartPointY" Value="0" />
+            <Feature Name="EndLineX" Mapping="Line2EndPointX" Value="0" />
+            <Feature Name="EndLineY" Mapping="Line2EndPointY" Value="0" />
+            <Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="Line2StartPointX,Line2StartPointY,Line2EndPointX,Line2EndPointY" />
+            <Feature Name="Status" Value="0" Mapping="LineStatusSecond" />
+          </Features>
+        </Object>
+        <Object Name="Line3Result" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="false" arrowsize="10">
+          <Features>
+            <Feature Name="StartLineX" Mapping="Line3StartPointX" Value="0" />
+            <Feature Name="StartLineY" Mapping="Line3StartPointY" Value="0" />
+            <Feature Name="EndLineX" Mapping="Line3EndPointX" Value="0" />
+            <Feature Name="EndLineY" Mapping="Line3EndPointY" Value="0" />
+            <Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="Line3StartPointX,Line3StartPointY,Line3EndPointX,Line3EndPointY" />
+            <Feature Name="Status" Value="0" Mapping="LineStatusThird" />
+          </Features>
+        </Object>
+        <Object Name="Line4Result" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="false" arrowsize="10">
+          <Features>
+            <Feature Name="StartLineX" Mapping="Line4StartPointX" Value="0" />
+            <Feature Name="StartLineY" Mapping="Line4StartPointY" Value="0" />
+            <Feature Name="EndLineX" Mapping="Line4EndPointX" Value="0" />
+            <Feature Name="EndLineY" Mapping="Line4EndPointY" Value="0" />
+            <Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="Line4StartPointX,Line4StartPointY,Line4EndPointX,Line4EndPointY" />
+            <Feature Name="Status" Value="0" Mapping="LineStatusFourth" />
+          </Features>
+        </Object>
+        <Object Name="DiagonalLine1Result" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="false" arrowsize="10">
+          <Features>
+            <Feature Name="StartLineX" Mapping="DiagonalLine1StartPointX" Value="0" />
+            <Feature Name="StartLineY" Mapping="DiagonalLine1StartPointY" Value="0" />
+            <Feature Name="EndLineX" Mapping="DiagonalLine1EndPointX" Value="0" />
+            <Feature Name="EndLineY" Mapping="DiagonalLine1EndPointY" Value="0" />
+            <Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="DiagonalLine1StartPointX,DiagonalLine1StartPointY,DiagonalLine1EndPointX,DiagonalLine1EndPointY" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="DiagonalLine2Result" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="false" arrowsize="10">
+          <Features>
+            <Feature Name="StartLineX" Mapping="DiagonalLine2StartPointX" Value="0" />
+            <Feature Name="StartLineY" Mapping="DiagonalLine2StartPointY" Value="0" />
+            <Feature Name="EndLineX" Mapping="DiagonalLine2EndPointX" Value="0" />
+            <Feature Name="EndLineY" Mapping="DiagonalLine2EndPointY" Value="0" />
+            <Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="DiagonalLine2StartPointX,DiagonalLine2StartPointY,DiagonalLine2EndPointX,DiagonalLine2EndPointY" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="MedianLine1Result" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="false" arrowsize="10">
+          <Features>
+            <Feature Name="StartLineX" Mapping="MedianLine1StartPointX" Value="0" />
+            <Feature Name="StartLineY" Mapping="MedianLine1StartPointY" Value="0" />
+            <Feature Name="EndLineX" Mapping="MedianLine1EndPointX" Value="0" />
+            <Feature Name="EndLineY" Mapping="MedianLine1EndPointY" Value="0" />
+            <Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="MedianLine1StartPointX,MedianLine1StartPointY,MedianLine1EndPointX,MedianLine1EndPointY" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="MedianLine2Result" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="false" arrowsize="10">
+          <Features>
+            <Feature Name="StartLineX" Mapping="MedianLine2StartPointX" Value="0" />
+            <Feature Name="StartLineY" Mapping="MedianLine2StartPointY" Value="0" />
+            <Feature Name="EndLineX" Mapping="MedianLine2EndPointX" Value="0" />
+            <Feature Name="EndLineY" Mapping="MedianLine2EndPointY" Value="0" />
+            <Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="MedianLine2StartPointX,MedianLine2StartPointY,MedianLine2EndPointX,MedianLine2EndPointY" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Vertex1Result" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="Vertex1PointX" Value="0" />
+            <Feature Name="CenterY" Mapping="Vertex1PointY" Value="0" />
+            <Feature Name="Angle" Mapping="Angle1" Value="0" />
+            <Feature Name="Tips" Value="Edge CrossPoint:({0},{1}) Angle: {2}" Mapping="Vertex1PointX,Vertex1PointY, Angle1" />
+            <Feature Name="Status" Value="0" Mapping="LineStatusFirst" />
+          </Features>
+        </Object>
+        <Object Name="Vertex2Result" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="Vertex2PointX" Value="0" />
+            <Feature Name="CenterY" Mapping="Vertex2PointY" Value="0" />
+            <Feature Name="Angle" Mapping="Angle2" Value="0" />
+            <Feature Name="Tips" Value="Edge CrossPoint:({0},{1}) Angle: {2}" Mapping="Vertex2PointX,Vertex2PointY, Angle2" />
+            <Feature Name="Status" Value="0" Mapping="LineStatusSecond" />
+          </Features>
+        </Object>
+        <Object Name="Vertex3Result" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="Vertex3PointX" Value="0" />
+            <Feature Name="CenterY" Mapping="Vertex3PointY" Value="0" />
+            <Feature Name="Angle" Mapping="Angle3" Value="0" />
+            <Feature Name="Tips" Value="Edge CrossPoint:({0},{1}) Angle: {2}" Mapping="Vertex3PointX,Vertex3PointY, Angle3" />
+            <Feature Name="Status" Value="0" Mapping="LineStatusThird" />
+          </Features>
+        </Object>
+        <Object Name="Vertex4Result" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="Vertex4PointX" Value="0" />
+            <Feature Name="CenterY" Mapping="Vertex4PointY" Value="0" />
+            <Feature Name="Angle" Mapping="Angle4" Value="0" />
+            <Feature Name="Tips" Value="Edge CrossPoint:({0},{1}) Angle: {2}" Mapping="Vertex4PointX,Vertex4PointY, Angle4" />
+            <Feature Name="Status" Value="0" Mapping="LineStatusFourth" />
+          </Features>
+        </Object>
+        <Object Name="DiagonalIntersectionResult" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="DiagonalLineIntersectionX" Value="0" />
+            <Feature Name="CenterY" Mapping="DiagonalLineIntersectionY" Value="0" />
+            <Feature Name="Tips" Value="Edge CrossPoint:({0},{1}) " Mapping="DiagonalLineIntersectionX,DiagonalLineIntersectiony" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="MedianIntersectionResult" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="MedianLineIntersectionX" Value="0" />
+            <Feature Name="CenterY" Mapping="MedianLineIntersectionY" Value="0" />
+            <Feature Name="Tips" Value="Edge CrossPoint:({0},{1}) " Mapping="MedianLineIntersectionX,MedianLineIntersectionY" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="CentralPointResult" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="CentralPointX" Value="0" />
+            <Feature Name="CenterY" Mapping="CentralPointY" Value="0" />
+            <Feature Name="Tips" Value="Edge CrossPoint:({0},{1}) " Mapping="CentralPointX,CentralPointY" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Line1ContourPoint" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="Edge1PointX" Value="0" ArrayMatch="true" />
+            <Feature Name="CenterY" Mapping="Edge1PointY" Value="0" ArrayMatch="true" />
+            <Feature Name="Tips" Value="CountourPoint:({0},{1}) " Mapping="Edge1PointX,Edge1PointY" ArrayMatch="true" />
+            <Feature Name="Status" Value="0" Mapping="Edge1PointStatus" ArrayMatch="true" />
+            <Feature Name="Num" Value="0" Mapping="Edge1PointNum" />
+          </Features>
+        </Object>
+        <Object Name="Line2ContourPoint" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="Edge2PointX" Value="0" ArrayMatch="true" />
+            <Feature Name="CenterY" Mapping="Edge2PointY" Value="0" ArrayMatch="true" />
+            <Feature Name="Tips" Value="CountourPoint:({0},{1}) " Mapping="Edge2PointX,Edge2PointY" ArrayMatch="true" />
+            <Feature Name="Status" Value="0" Mapping="Edge2PointStatus" ArrayMatch="true" />
+            <Feature Name="Num" Value="0" Mapping="Edge2PointNum" />
+          </Features>
+        </Object>
+        <Object Name="Line3ContourPoint" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="Edge3PointX" Value="0" ArrayMatch="true" />
+            <Feature Name="CenterY" Mapping="Edge3PointY" Value="0" ArrayMatch="true" />
+            <Feature Name="Tips" Value="CountourPoint:({0},{1}) " Mapping="Edge3PointX,Edge3PointY" ArrayMatch="true" />
+            <Feature Name="Status" Value="0" Mapping="Edge3PointStatus" ArrayMatch="true" />
+            <Feature Name="Num" Value="0" Mapping="Edge3PointNum" />
+          </Features>
+        </Object>
+        <Object Name="Line4ContourPoint" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="Edge4PointX" Value="0" ArrayMatch="true" />
+            <Feature Name="CenterY" Mapping="Edge4PointY" Value="0" ArrayMatch="true" />
+            <Feature Name="Tips" Value="CountourPoint:({0},{1}) " Mapping="Edge4PointX,Edge4PointY" ArrayMatch="true" />
+            <Feature Name="Status" Value="0" Mapping="Edge4PointStatus" ArrayMatch="true" />
+            <Feature Name="Num" Value="0" Mapping="Edge4PointNum" />
+          </Features>
+        </Object>
+        <Object Name="OutputMask" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="OutMask" Value="{0}" />
+            <Feature Name="Height" Mapping="OutMaskHeight" Value="0" />
+            <Feature Name="Width" Mapping="OutMaskWidth" Value="0" />
+            <Feature Name="PixelFormat" Value="0" Mapping="OutMaskPixelFormat" />
+          </Features>
+        </Object>
+        <Object Name="ROI1" Type="rect" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" highLightEnable="false">
+          <Features>
+            <Feature Name="CenterX" Mapping="Detect1CenterX" Value="0" />
+            <Feature Name="CenterY" Mapping="Detect1CenterY" Value="0" />
+            <Feature Name="Width" Mapping="Detect1Width" Value="0" />
+            <Feature Name="Height" Mapping="Detect1Height" Value="0" />
+            <Feature Name="Angle" Value="0" Mapping="Detect1Angle" />
+            <Feature Name="Tips" Value="CenterX:{0},CenterY:{1} Width:{3} Height:{4} Angle:{5}" Mapping="Detect1CenterX,Detect1CenterY,Detect1Width,Detect1Height,Detect1Angle" />
+            <Feature Name="Status" Value="1" Mapping="LineStatusFirst" />
+          </Features>
+        </Object>
+        <Object Name="ROI2" Type="rect" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" highLightEnable="false">
+          <Features>
+            <Feature Name="CenterX" Mapping="Detect2CenterX" Value="0" />
+            <Feature Name="CenterY" Mapping="Detect2CenterY" Value="0" />
+            <Feature Name="Width" Mapping="Detect2Width" Value="0" />
+            <Feature Name="Height" Mapping="Detect2Height" Value="0" />
+            <Feature Name="Angle" Value="0" Mapping="Detect2Angle" />
+            <Feature Name="Tips" Value="CenterX:{0},CenterY:{1} Width:{3} Height:{4} Angle:{5}" Mapping="Detect2CenterX,Detect2CenterY,Detect2Width,Detect2Height,Detect2Angle" />
+            <Feature Name="Status" Value="1" Mapping="LineStatusSecond" />
+          </Features>
+        </Object>
+        <Object Name="ROI3" Type="rect" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" highLightEnable="false">
+          <Features>
+            <Feature Name="CenterX" Mapping="Detect3CenterX" Value="0" />
+            <Feature Name="CenterY" Mapping="Detect3CenterY" Value="0" />
+            <Feature Name="Width" Mapping="Detect3Width" Value="0" />
+            <Feature Name="Height" Mapping="Detect3Height" Value="0" />
+            <Feature Name="Angle" Value="0" Mapping="Detect3Angle" />
+            <Feature Name="Tips" Value="CenterX:{0},CenterY:{1} Width:{3} Height:{4} Angle:{5}" Mapping="Detect3CenterX,Detect3CenterY,Detect3Width,Detect3Height,Detect3Angle" />
+            <Feature Name="Status" Value="1" Mapping="LineStatusThird" />
+          </Features>
+        </Object>
+        <Object Name="ROI4" Type="rect" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" highLightEnable="false">
+          <Features>
+            <Feature Name="CenterX" Mapping="Detect4CenterX" Value="0" />
+            <Feature Name="CenterY" Mapping="Detect4CenterY" Value="0" />
+            <Feature Name="Width" Mapping="Detect4Width" Value="0" />
+            <Feature Name="Height" Mapping="Detect4Height" Value="0" />
+            <Feature Name="Angle" Value="0" Mapping="Detect4Angle" />
+            <Feature Name="Tips" Value="CenterX:{0},CenterY:{1} Width:{3} Height:{4} Angle:{5}" Mapping="Detect4CenterX,Detect4CenterY,Detect4Width,Detect4Height,Detect4Angle" />
+            <Feature Name="Status" Value="1" Mapping="LineStatusFourth" />
+          </Features>
+        </Object>
+        <Object Name="Fixtured Point" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="OutputFixtureInitPointX" Value="0" />
+            <Feature Name="CenterY" Mapping="OutputFixtureInitPointY" Value="0" />
+            <Feature Name="Tips" Value="Fixture BasePoint:({0},{1}) " Mapping="OutputFixtureInitPointX,OutputFixtureInitPointY" />
+            <Feature Name="Status" Mapping="NULL" Value="1" />
+          </Features>
+        </Object>
+        <Object Name="Unfixtured Point" Type="point" okcolor="#ff0000" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="OutputFixtureRunPointX" Value="0" />
+            <Feature Name="CenterY" Mapping="OutputFixtureRunPointY" Value="0" />
+            <Feature Name="Tips" Value="Fixture RunPoint:({0},{1}) " Mapping="OutputFixtureRunPointX,OutputFixtureRunPointY" />
+            <Feature Name="Status" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Data Record0" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="ModuleStatus:{0} CentralPoint:({1},{2})" Mapping="ModuStatus,CentralPointX,CentralPointY" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Data Record1" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="Line1StartPointX:{0}:Line1StartPointY:{1}Line1EndPointX:{2}Line1EndPointY:{3}Line1Angle:{4}" Mapping="Line1StartPointX,Line1StartPointY,Line1EndPointX,Line1EndPointY,Line1Angle" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Data Record2" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="Line2StartPointX:{0}:Line2StartPointY:{1}Line2EndPointX:{2}Line2EndPointY:{3}Line2Angle:{4}" Mapping="Line2StartPointX,Line2StartPointY,Line2EndPointX,Line2EndPointY,Line2Angle" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Data Record3" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="Line3StartPointX:{0}:Line3StartPointY:{1}Line3EndPointX:{2}Line3EndPointY:{3}Line3Angle:{4}" Mapping="Line3StartPointX,Line3StartPointY,Line3EndPointX,Line3EndPointY,Line3Angle" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Data Record4" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="Line4StartPointX:{0}:Line4StartPointY:{1}Line4EndPointX:{2}Line4EndPointY:{3}Line4Angle:{4}" Mapping="Line4StartPointX,Line4StartPointY,Line4EndPointX,Line4EndPointY,Line4Angle" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Result List" Type="datalist" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Colume" Value="CentralPointX,CentralPointY" Mapping="NULL" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="AngleBisector1Result" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="false" arrowsize="10">
+          <Features>
+            <Feature Name="StartLineX" Mapping="AngleBisector1StartPointX" Value="0" />
+            <Feature Name="StartLineY" Mapping="AngleBisector1StartPointY" Value="0" />
+            <Feature Name="EndLineX" Mapping="AngleBisector1EndPointX" Value="0" />
+            <Feature Name="EndLineY" Mapping="AngleBisector1EndPointY" Value="0" />
+            <Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="AngleBisector1StartPointX,AngleBisector1StartPointY,AngleBisector1EndPointX,AngleBisector1EndPointY" />
+            <Feature Name="Status" Value="0" Mapping="LineStatusFirst" />
+          </Features>
+        </Object>
+        <Object Name="AngleBisector2Result" Type="line" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="false" arrowsize="10">
+          <Features>
+            <Feature Name="StartLineX" Mapping="AngleBisector2StartPointX" Value="0" />
+            <Feature Name="StartLineY" Mapping="AngleBisector2StartPointY" Value="0" />
+            <Feature Name="EndLineX" Mapping="AngleBisector2EndPointX" Value="0" />
+            <Feature Name="EndLineY" Mapping="AngleBisector2EndPointY" Value="0" />
+            <Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="AngleBisector2StartPointX,AngleBisector2StartPointY,AngleBisector2EndPointX,AngleBisector2EndPointY" />
+            <Feature Name="Status" Value="0" Mapping="LineStatusSecond" />
+          </Features>
+        </Object>
+        <Object Name="AngleBisectorIntersectionResult" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="AngleBisectorIntersectionX" Value="0" />
+            <Feature Name="CenterY" Mapping="AngleBisectorIntersectionY" Value="0" />
+            <Feature Name="Tips" Value="Fixture RunPoint:({0},{1}) " Mapping="AngleBisectorIntersectionX,AngleBisectorIntersectionY" />
+            <Feature Name="Status" Value="1" Mapping="LineStatusThird" />
+          </Features>
+        </Object>
+        <Object Name="ExternROI" Type="polygon" okcolor="#0000ff" ngcolor="#ff0000" hotcolor="#66ff00" opacity="0.5" linetype="1" linewidth="2" IsDisplay="true" highLightEnable="false">
+          <Features>
+            <Feature Name="PointNum" Mapping="BlindPolygonPointNum" Value="0" />
+            <Feature Name="PointXArray" Mapping="BlindPolygonPointsX" Value="NULL" Type="Array" />
+            <Feature Name="PointYArray" Mapping="BlindPolygonPointsY" Value="NULL" Type="Array" />
+            <Feature Name="FillColor" Mapping="NULL" Value="#FF5400" />
+            <Feature Name="Status" Value="1" Mapping="LineStatusFourth" />
+          </Features>
+        </Object>
+      </Items>
+    </Category>
+  </Categorys>
+</ParamRoot>

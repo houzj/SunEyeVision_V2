@@ -1,0 +1,488 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSQuadrangleFindModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSQuadrangleFindModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="InputImage" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="InImageWidth" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImageHeight" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImagePixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputMask" Style="IMAGE">
+          <Filters>
+            <Filter Name="InMask" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InMaskWidth" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InMaskHeight" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InMaskPixelFormat" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputROI0" Style="ROIBOX">
+          <Filters>
+            <Combination Name="ROI0CenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Roi0CenterX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="Roi0CenterY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="Roi0Width" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Roi0Height" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Roi0Angle" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputROI1" Style="ROIBOX">
+          <Filters>
+            <Combination Name="ROI1CenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Roi1CenterX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="Roi1CenterY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="Roi1Width" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Roi1Height" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Roi1Angle" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputROI2" Style="ROIBOX">
+          <Filters>
+            <Combination Name="ROI2CenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Roi2CenterX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="Roi2CenterY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="Roi2Width" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Roi2Height" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Roi2Angle" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputROI3" Style="ROIBOX">
+          <Filters>
+            <Combination Name="ROI3CenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Roi3CenterX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="Roi3CenterY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="Roi3Width" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Roi3Height" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Roi3Angle" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Position Correction Info" Style="FIXTURE">
+          <Filters>
+            <Combination Name="Fixtured Point" Style="POINT">
+              <Filters>
+                <Filter Name="FixtureInitPointX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="FixtureInitPointY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="FixtureInitAngle" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureInitScaleX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureInitScaleY" ValueType="float" IsForce="false"></Filter>
+            <Combination Name="Unfixtured Point" Style="POINT">
+              <Filters>
+                <Filter Name="FixtureRunPointX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="FixtureRunPointY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="FixtureRunAngle" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureRunScaleX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureRunScaleY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="InputBlindPolygonString" ValueType="string" IsForce="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="LineStatusFirst" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="LineStatusSecond" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="LineStatusThird" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="LineStatusFourth" ValueType="int" IsForce="true"></Filter>
+        <Combination Name="EdgeLine1" Style="LINE">
+          <Filters>
+            <Combination Name="Line1StartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Line1StartPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="Line1StartPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="Line1EndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Line1EndPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="Line1EndPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="Line1Angle" ValueType="float" IsForce="true"></Filter>
+        <Combination Name="EdgeLine2" Style="LINE">
+          <Filters>
+            <Combination Name="Line2StartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Line2StartPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="Line2StartPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="Line2EndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Line2EndPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="Line2EndPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="Line2Angle" ValueType="float" IsForce="true"></Filter>
+        <Combination Name="EdgeLine3" Style="LINE">
+          <Filters>
+            <Combination Name="Line3StartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Line3StartPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="Line3StartPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="Line3EndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Line3EndPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="Line3EndPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="Line3Angle" ValueType="float" IsForce="true"></Filter>
+        <Combination Name="EdgeLine4" Style="LINE">
+          <Filters>
+            <Combination Name="Line4StartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Line4StartPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="Line4StartPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="Line4EndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Line4EndPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="Line4EndPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="Line4Angle" ValueType="float" IsForce="true"></Filter>
+        <Filter Name="Line1FitError" ValueType="float" IsForce="true"></Filter>
+        <Filter Name="Line2FitError" ValueType="float" IsForce="true"></Filter>
+        <Filter Name="Line3FitError" ValueType="float" IsForce="true"></Filter>
+        <Filter Name="Line4FitError" ValueType="float" IsForce="true"></Filter>
+        <Combination Name="Line1ContourPoint" Style="POINT" IsArray="true">
+          <Filters>
+            <Filter Name="Edge1PointX" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+            <Filter Name="Edge1PointY" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="Edge1PointNum" ValueType="int" IsForce="false" AutoSubscribe="false"></Filter>
+        <Filter Name="Edge1PointStatus" ValueType="int" IsForce="false" AutoSubscribe="false" IsArray="true"></Filter>
+        <Combination Name="Line2ContourPoint" Style="POINT" IsArray="true">
+          <Filters>
+            <Filter Name="Edge2PointX" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+            <Filter Name="Edge2PointY" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="Edge2PointNum" ValueType="int" IsForce="false" AutoSubscribe="false"></Filter>
+        <Filter Name="Edge2PointStatus" ValueType="int" IsForce="false" AutoSubscribe="false" IsArray="true"></Filter>
+        <Combination Name="Line3ContourPoint" Style="POINT" IsArray="true">
+          <Filters>
+            <Filter Name="Edge3PointX" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+            <Filter Name="Edge3PointY" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="Edge3PointNum" ValueType="int" IsForce="false" AutoSubscribe="false"></Filter>
+        <Filter Name="Edge3PointStatus" ValueType="int" IsForce="false" AutoSubscribe="false" IsArray="true"></Filter>
+        <Combination Name="Line4ContourPoint" Style="POINT" IsArray="true">
+          <Filters>
+            <Filter Name="Edge4PointX" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+            <Filter Name="Edge4PointY" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="Edge4PointNum" ValueType="int" IsForce="false" AutoSubscribe="false"></Filter>
+        <Filter Name="Edge4PointStatus" ValueType="int" IsForce="false" AutoSubscribe="false" IsArray="true"></Filter>
+        <Combination Name="OutputMask" Style="IMAGE" IsArray="false">
+          <Filters>
+            <Filter Name="OutMask" ValueType="image" IsForce="false" AllowAutoSubscribeByOther="False" IsArray="false"></Filter>
+            <Filter Name="OutMaskWidth" ValueType="int" IsForce="false" AllowAutoSubscribeByOther="False" IsArray="false"></Filter>
+            <Filter Name="OutMaskHeight" ValueType="int" IsForce="false" AllowAutoSubscribeByOther="False" IsArray="false"></Filter>
+            <Filter Name="OutMaskPixelFormat" ValueType="int" IsForce="false" AllowAutoSubscribeByOther="False" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="ROI1" Style="ROIBOX">
+          <Filters>
+            <Combination Name="Detect1RectCenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Detect1CenterX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="Detect1CenterY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="Detect1Width" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Detect1Height" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Detect1Angle" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="ROI2" Style="ROIBOX">
+          <Filters>
+            <Combination Name="Detect2RectCenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Detect2CenterX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="Detect2CenterY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="Detect2Width" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Detect2Height" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Detect2Angle" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="ROI3" Style="ROIBOX">
+          <Filters>
+            <Combination Name="Detect3RectCenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Detect3CenterX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="Detect3CenterY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="Detect3Width" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Detect3Height" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Detect3Angle" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="ROI4" Style="ROIBOX">
+          <Filters>
+            <Combination Name="Detect4RectCenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Detect4CenterX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="Detect4CenterY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="Detect4Width" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Detect4Height" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Detect4Angle" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="DiagonalLine1" Style="LINE">
+          <Filters>
+            <Combination Name="DiagonalLine1StartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="DiagonalLine1StartPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="DiagonalLine1StartPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="DiagonalLine1EndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="DiagonalLine1EndPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="DiagonalLine1EndPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="DiagonalLine1Angle" ValueType="float" IsForce="true"></Filter>
+        <Combination Name="DiagonalLine2" Style="LINE">
+          <Filters>
+            <Combination Name="DiagonalLine2StartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="DiagonalLine2StartPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="DiagonalLine2StartPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="DiagonalLine2EndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="DiagonalLine2EndPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="DiagonalLine2EndPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="DiagonalLine2Angle" ValueType="float" IsForce="true"></Filter>
+        <Combination Name="MedianLine1" Style="LINE">
+          <Filters>
+            <Combination Name="MedianLine1StartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="MedianLine1StartPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="MedianLine1StartPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="MedianLine1EndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="MedianLine1EndPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="MedianLine1EndPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="MedianLine1Angle" ValueType="float" IsForce="true"></Filter>
+        <Combination Name="MedianLine2" Style="LINE">
+          <Filters>
+            <Combination Name="MedianLine2StartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="MedianLine2StartPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="MedianLine2StartPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="MedianLine2EndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="MedianLine2EndPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="MedianLine2EndPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="MedianLine2Angle" ValueType="float" IsForce="true"></Filter>
+        <Filter Name="LineIntersectionAngle1" ValueType="float" IsForce="true"></Filter>
+        <Filter Name="LineIntersectionAngle2" ValueType="float" IsForce="true"></Filter>
+        <Filter Name="LineIntersectionAngle3" ValueType="float" IsForce="true"></Filter>
+        <Filter Name="LineIntersectionAngle4" ValueType="float" IsForce="true"></Filter>
+        <Combination Name="Vertex1" Style="POINT">
+          <Filters>
+            <Filter Name="Vertex1PointX" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+            <Filter Name="Vertex1PointY" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Vertex2" Style="POINT">
+          <Filters>
+            <Filter Name="Vertex2PointX" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+            <Filter Name="Vertex2PointY" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Vertex3" Style="POINT">
+          <Filters>
+            <Filter Name="Vertex3PointX" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+            <Filter Name="Vertex3PointY" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Vertex4" Style="POINT">
+          <Filters>
+            <Filter Name="Vertex4PointX" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+            <Filter Name="Vertex4PointY" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="DiagonalLineIntersection" Style="POINT">
+          <Filters>
+            <Filter Name="DiagonalLineIntersectionX" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+            <Filter Name="DiagonalLineIntersectionY" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="MedianLineIntersection" Style="POINT">
+          <Filters>
+            <Filter Name="MedianLineIntersectionX" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+            <Filter Name="MedianLineIntersectionY" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="CentralPoint" Style="POINT">
+          <Filters>
+            <Filter Name="CentralPointX" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+            <Filter Name="CentralPointY" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="AngleBisectorIntersection" Style="POINT">
+          <Filters>
+            <Filter Name="AngleBisectorIntersectionX" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+            <Filter Name="AngleBisectorIntersectionY" ValueType="float" IsForce="false" AutoSubscribe="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="AngleBisector1" Style="LINE">
+          <Filters>
+            <Combination Name="AngleBisector1StartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="AngleBisector1StartPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="AngleBisector1StartPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="AngleBisector1EndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="AngleBisector1EndPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="AngleBisector1EndPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="AngleBisector1Angle" ValueType="float" IsForce="true"></Filter>
+        <Combination Name="AngleBisector2" Style="LINE">
+          <Filters>
+            <Combination Name="AngleBisector2StartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="AngleBisector2StartPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="AngleBisector2StartPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="AngleBisector2EndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="AngleBisector2EndPointX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="AngleBisector2EndPointY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="AngleBisector2Angle" ValueType="float" IsForce="true"></Filter>
+        <Combination Name="BlindPolygon" Style="ROIPOLYGON" IsArray="true">
+          <Filters>
+            <Filter Name="BlindPolygonPointNum" ValueType="int" IsForce="false" IsArray="true"></Filter>
+            <Combination Name="BlindPolygonPoints" Style="POINT" IsArray="true">
+              <Filters>
+                <Filter Name="BlindPolygonPointsX" ValueType="float" IsForce="false" IsArray="true"></Filter>
+                <Filter Name="BlindPolygonPointsY" ValueType="float" IsForce="false" IsArray="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="BlindPolygonString" ValueType="string" IsForce="false" IsArray="true"></Filter>
+        <Combination Name="Output Position Correction Info" Style="FIXTURE" Visible="false">
+          <Filters>
+            <Combination Name="Output Fixtured Point" Style="POINT" Visible="false">
+              <Filters>
+                <Filter Name="OutputFixtureInitPointX" ValueType="float" IsForce="false" Visible="false"></Filter>
+                <Filter Name="OutputFixtureInitPointY" ValueType="float" IsForce="false" Visible="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutputFixtureInitAngle" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureInitScaleX" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureInitScaleY" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Combination Name="Output Unfixtured Point" Style="POINT" Visible="false">
+              <Filters>
+                <Filter Name="OutputFixtureRunPointX" ValueType="float" IsForce="false" Visible="false"></Filter>
+                <Filter Name="OutputFixtureRunPointY" ValueType="float" IsForce="false" Visible="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutputFixtureRunAngle" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureRunScaleX" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureRunScaleY" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

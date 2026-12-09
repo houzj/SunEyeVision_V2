@@ -1,0 +1,987 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSQuadrangleFindModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSQuadrangleFindModuCs.IMVSQuadrangleFindModuTool">
+            \addtogroup 四边形查找
+            @{
+            <summary>
+            @~chinese 四边形查找工具 @~english Quadrilateral Search Tool
+            </summary>
+        </member>
+        <member name="M:IMVSQuadrangleFindModuCs.IMVSQuadrangleFindModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.IMVSQuadrangleFindModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.IMVSQuadrangleFindModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.IMVSQuadrangleFindModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSQuadrangleFindModuCs.IMVSQuadrangleFindModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSQuadrangleFindModuCs.QuadrangleFindRoiManager">
+            \addtogroup 四边形查找
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSQuadrangleFindModuCs.QuadrangleFindRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSQuadrangleFindModuCs.QuadrangleFindRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSQuadrangleFindModuCs.QuadrangleFindRoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <member name="M:IMVSQuadrangleFindModuCs.QuadrangleFindRoiManager.SetInheritRoi4QuadrangleFind(System.Collections.Generic.List{VM.PlatformSDKCS.RectBox})">
+            <summary>
+            设置继承ROI
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSQuadrangleFindModuCs.QuadrangleFindRoiManager.BlindPolygonString”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSQuadrangleFindModuCs.QuadrangleFindParam">
+            <summary>
+            @~chinese 四边形查找参数 @~english Quadrilateral Search Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode0">
+            <summary>
+            @~chinese 边缘类型1 @~english Edge Type1
+            </summary>
+        </member>
+        <member name="T:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode0Enum">
+            <summary>
+            @~chinese 边缘类型1 @~english Edge Type1
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode0Enum.Best">
+            <summary>
+            @~chinese 最强 @~english Strongest Edge
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode0Enum.First">
+            <summary>
+            @~chinese 第一条 @~english First Edge
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode0Enum.Last">
+            <summary>
+            @~chinese 最后一条 @~english Last Edge
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity0">
+            <summary>
+            @~chinese 边缘极性1 @~english Edge Polarity1
+            </summary>
+        </member>
+        <member name="T:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity0Enum">
+            <summary>
+            @~chinese 边缘极性1 @~english Edge Polarity1
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity0Enum.BlackToWhite">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity0Enum.WhiteToBlack">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity0Enum.Both">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgeThreshold0">
+            <summary>
+            @~chinese 边缘阈值1，范围：[1,255] @~english Contrast Threshold1, Range:[1,255]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.KernelSize0">
+            <summary>
+            @~chinese 滤波尺寸1，范围：[1,50] @~english Filter Size1, Range:[1,50]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.CaliperNum0">
+            <summary>
+            @~chinese 卡尺数量1，范围：[2,1000] @~english Caliper Number1, Range:[2,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.RejectNum0">
+            <summary>
+            @~chinese 剔除点数1，范围：[0,998] @~english Reject Number1, Range:[0,998]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.RejectDist0">
+            <summary>
+            @~chinese 剔除距离1，范围：[1,1000] @~english Distance to remove1, Range:[1,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.RegionWidth0">
+            <summary>
+            @~chinese 投影宽度1，范围：[1,100] @~english Projection Width1, Range:[1,100]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.InitType0">
+            <summary>
+            @~chinese 初始拟合1 @~english Initial Fit1
+            </summary>
+        </member>
+        <member name="T:IMVSQuadrangleFindModuCs.QuadrangleFindParam.InitType0Enum">
+            <summary>
+            @~chinese 初始拟合1 @~english Initial Fit1
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.InitType0Enum.ALS">
+            <summary>
+            @~chinese 全局 @~english Global
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.InitType0Enum.LLS">
+            <summary>
+            @~chinese 局部 @~english Local
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun0">
+            <summary>
+            @~chinese 拟合方式1 @~english Fit Mode1
+            </summary>
+        </member>
+        <member name="T:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun0Enum">
+            <summary>
+            @~chinese 拟合方式1 @~english Fit Mode1
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun0Enum.LS">
+            <summary>
+            @~chinese 最小二乘 @~english Least Squares
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun0Enum.Huber">
+            <summary>
+            @~chinese huber @~english huber
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun0Enum.Tukey">
+            <summary>
+            @~chinese tukey @~english tukey
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode1">
+            <summary>
+            @~chinese 边缘类型2 @~english Edge Type2
+            </summary>
+        </member>
+        <member name="T:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode1Enum">
+            <summary>
+            @~chinese 边缘类型2 @~english Edge Type2
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode1Enum.Best">
+            <summary>
+            @~chinese 最强 @~english Strongest Edge
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode1Enum.First">
+            <summary>
+            @~chinese 第一条 @~english First Edge
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode1Enum.Last">
+            <summary>
+            @~chinese 最后一条 @~english Last Edge
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity1">
+            <summary>
+            @~chinese 边缘极性2 @~english Edge Polarity2
+            </summary>
+        </member>
+        <member name="T:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity1Enum">
+            <summary>
+            @~chinese 边缘极性2 @~english Edge Polarity2
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity1Enum.BlackToWhite">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity1Enum.WhiteToBlack">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity1Enum.Both">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgeThreshold1">
+            <summary>
+            @~chinese 边缘阈值2，范围：[1,255] @~english Contrast Threshold2, Range:[1,255]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.KernelSize1">
+            <summary>
+            @~chinese 滤波尺寸2，范围：[1,50] @~english Filter Size2, Range:[1,50]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.CaliperNum1">
+            <summary>
+            @~chinese 卡尺数量2，范围：[2,1000] @~english Caliper Number2, Range:[2,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.RejectNum1">
+            <summary>
+            @~chinese 剔除点数2，范围：[0,998] @~english Reject Number2, Range:[0,998]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.RejectDist1">
+            <summary>
+            @~chinese 剔除距离2，范围：[1,1000] @~english Distance to remove2, Range:[1,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.RegionWidth1">
+            <summary>
+            @~chinese 投影宽度2，范围：[1,100] @~english Projection Width2, Range:[1,100]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.InitType1">
+            <summary>
+            @~chinese 初始拟合2 @~english Initial Fit2
+            </summary>
+        </member>
+        <member name="T:IMVSQuadrangleFindModuCs.QuadrangleFindParam.InitType1Enum">
+            <summary>
+            @~chinese 初始拟合2 @~english Initial Fit2
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.InitType1Enum.ALS">
+            <summary>
+            @~chinese 全局 @~english Global
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.InitType1Enum.LLS">
+            <summary>
+            @~chinese 局部 @~english Local
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun1">
+            <summary>
+            @~chinese 拟合方式2 @~english Fit Mode2
+            </summary>
+        </member>
+        <member name="T:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun1Enum">
+            <summary>
+            @~chinese 拟合方式2 @~english Fit Mode2
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun1Enum.LS">
+            <summary>
+            @~chinese 最小二乘 @~english Least Squares
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun1Enum.Huber">
+            <summary>
+            @~chinese huber @~english huber
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun1Enum.Tukey">
+            <summary>
+            @~chinese tukey @~english tukey
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode2">
+            <summary>
+            @~chinese 边缘类型3 @~english Edge Type3
+            </summary>
+        </member>
+        <member name="T:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode2Enum">
+            <summary>
+            @~chinese 边缘类型3 @~english Edge Type3
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode2Enum.Best">
+            <summary>
+            @~chinese 最强 @~english Strongest Edge
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode2Enum.First">
+            <summary>
+            @~chinese 第一条 @~english First Edge
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode2Enum.Last">
+            <summary>
+            @~chinese 最后一条 @~english Last Edge
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity2">
+            <summary>
+            @~chinese 边缘极性3 @~english Edge Polarity3
+            </summary>
+        </member>
+        <member name="T:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity2Enum">
+            <summary>
+            @~chinese 边缘极性3 @~english Edge Polarity3
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity2Enum.BlackToWhite">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity2Enum.WhiteToBlack">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity2Enum.Both">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgeThreshold2">
+            <summary>
+            @~chinese 边缘阈值3，范围：[1,255] @~english Contrast Threshold3, Range:[1,255]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.KernelSize2">
+            <summary>
+            @~chinese 滤波尺寸3，范围：[1,50] @~english Filter Kernel Half-Width3, Range:[1,50]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.CaliperNum2">
+            <summary>
+            @~chinese 卡尺数量3，范围：[2,1000] @~english Caliper Number3, Range:[2,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.RejectNum2">
+            <summary>
+            @~chinese 剔除点数3，范围：[0,998] @~english Reject Number3, Range:[0,998]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.RejectDist2">
+            <summary>
+            @~chinese 剔除距离3，范围：[1,1000] @~english Distance to remove3, Range:[1,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.RegionWidth2">
+            <summary>
+            @~chinese 投影宽度3，范围：[1,100] @~english Projection Width3, Range:[1,100]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.InitType2">
+            <summary>
+            @~chinese 初始拟合3 @~english Initial Fit3
+            </summary>
+        </member>
+        <member name="T:IMVSQuadrangleFindModuCs.QuadrangleFindParam.InitType2Enum">
+            <summary>
+            @~chinese 初始拟合3 @~english Initial Fit3
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.InitType2Enum.ALS">
+            <summary>
+            @~chinese 全局 @~english Global
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.InitType2Enum.LLS">
+            <summary>
+            @~chinese 局部 @~english Local
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun2">
+            <summary>
+            @~chinese 拟合方式3 @~english Fit Mode3
+            </summary>
+        </member>
+        <member name="T:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun2Enum">
+            <summary>
+            @~chinese 拟合方式3 @~english Fit Mode3
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun2Enum.LS">
+            <summary>
+            @~chinese 最小二乘 @~english Least Squares
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun2Enum.Huber">
+            <summary>
+            @~chinese huber @~english huber
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun2Enum.Tukey">
+            <summary>
+            @~chinese tukey @~english tukey
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode3">
+            <summary>
+            @~chinese 边缘类型4 @~english Edge Type4
+            </summary>
+        </member>
+        <member name="T:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode3Enum">
+            <summary>
+            @~chinese 边缘类型4 @~english Edge Type4
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode3Enum.Best">
+            <summary>
+            @~chinese 最强 @~english Strongest Edge
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode3Enum.First">
+            <summary>
+            @~chinese 第一条 @~english First Edge
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FindMode3Enum.Last">
+            <summary>
+            @~chinese 最后一条 @~english Last Edge
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity3">
+            <summary>
+            @~chinese 边缘极性4 @~english Edge Polarity4
+            </summary>
+        </member>
+        <member name="T:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity3Enum">
+            <summary>
+            @~chinese 边缘极性4 @~english Edge Polarity4
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity3Enum.BlackToWhite">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity3Enum.WhiteToBlack">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgePolarity3Enum.Both">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.EdgeThreshold3">
+            <summary>
+            @~chinese 边缘阈值4，范围：[1,255] @~english Contrast Threshold4, Range:[1,255]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.KernelSize3">
+            <summary>
+            @~chinese 滤波尺寸4，范围：[1,50] @~english Filter Kernel Half-Width4, Range:[1,50]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.CaliperNum3">
+            <summary>
+            @~chinese 卡尺数量4，范围：[2,1000] @~english Caliper Number4, Range:[2,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.RejectNum3">
+            <summary>
+            @~chinese 剔除点数4，范围：[0,998] @~english Reject Number4, Range:[0,998]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.RejectDist3">
+            <summary>
+            @~chinese 剔除距离4，范围：[1,1000] @~english Distance to remove4, Range:[1,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.RegionWidth3">
+            <summary>
+            @~chinese 投影宽度4，范围：[1,100] @~english Projection Width4, Range:[1,100]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.InitType3">
+            <summary>
+            @~chinese 初始拟合4 @~english Initial Fit4
+            </summary>
+        </member>
+        <member name="T:IMVSQuadrangleFindModuCs.QuadrangleFindParam.InitType3Enum">
+            <summary>
+            @~chinese 初始拟合4 @~english Initial Fit4
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.InitType3Enum.ALS">
+            <summary>
+            @~chinese 全局 @~english Global
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.InitType3Enum.LLS">
+            <summary>
+            @~chinese 局部 @~english Local
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun3">
+            <summary>
+            @~chinese 拟合方式4 @~english Fit Mode4
+            </summary>
+        </member>
+        <member name="T:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun3Enum">
+            <summary>
+            @~chinese 拟合方式4 @~english Fit Mode4
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun3Enum.LS">
+            <summary>
+            @~chinese 最小二乘 @~english Least Squares
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun3Enum.Huber">
+            <summary>
+            @~chinese huber @~english huber
+            </summary>
+        </member>
+        <member name="F:IMVSQuadrangleFindModuCs.QuadrangleFindParam.FitFun3Enum.Tukey">
+            <summary>
+            @~chinese tukey @~english tukey
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.CentralPointXLimitEnable">
+            <summary>
+            @~chinese 中心点X判断 @~english Central Point X Check
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.CentralPointXLimitLow">
+            <summary>
+            @~chinese 中心点X范围，范围：[-99999,99999] @~english Central Point X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.CentralPointXLimitHigh">
+            <summary>
+            @~chinese 中心点X范围，范围：[-99999,99999] @~english Central Point X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.CentralPointYLimitEnable">
+            <summary>
+            @~chinese 中心点Y判断 @~english Central Point Y Check
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.CentralPointYLimitLow">
+            <summary>
+            @~chinese 中心点Y范围，范围：[-99999,99999] @~english Central Point Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.CentralPointYLimitHigh">
+            <summary>
+            @~chinese 中心点Y范围，范围：[-99999,99999] @~english Central Point Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.AngleLimitFirstEnable">
+            <summary>
+            @~chinese 直线1角度判断 @~english Line 1 Angle Check
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.AngleLimitFirstLow">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.AngleLimitFirstHigh">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.AngleLimitSecondEnable">
+            <summary>
+            @~chinese 直线2角度判断 @~english Line 2 Angle Check
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.AngleLimitSecondLow">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.AngleLimitSecondHigh">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.AngleLimitThirdEnable">
+            <summary>
+            @~chinese 直线3角度判断 @~english Line 3 Angle Check
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.AngleLimitThirdLow">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.AngleLimitThirdHigh">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.AngleLimitFourthEnable">
+            <summary>
+            @~chinese 直线4角度判断 @~english Line 4 Angle Check
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.AngleLimitFourthLow">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindParam.AngleLimitFourthHigh">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="M:IMVSQuadrangleFindModuCs.QuadrangleFindParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSQuadrangleFindModuCs.QuadrangleFindResult">
+            \addtogroup 四边形查找
+            @{
+            <summary>
+            @~chinese 四边形查找结果 @~english Quadrilateral Search Result
+            </summary>
+        </member>
+        <member name="M:IMVSQuadrangleFindModuCs.QuadrangleFindResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.LineStatusFirst">
+            <summary>
+            @~chinese 直线1状态 @~english LineStatusFirst
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.LineStatusSecond">
+            <summary>
+            @~chinese 直线2状态 @~english LineStatusSecond
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.LineStatusThird">
+            <summary>
+            @~chinese 直线3状态 @~english LineStatusThird
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.LineStatusFourth">
+            <summary>
+            @~chinese 直线4状态 @~english LineStatusFourth
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.EdgeLine1">
+            <summary>
+            @~chinese 边缘直线1 @~english EdgeLine1
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Line1Angle">
+            <summary>
+            @~chinese 直线1角度 @~english Line1Angle
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.EdgeLine2">
+            <summary>
+            @~chinese 边缘直线2 @~english EdgeLine2
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Line2Angle">
+            <summary>
+            @~chinese 直线2角度 @~english Line2Angle
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.EdgeLine3">
+            <summary>
+            @~chinese 边缘直线3 @~english EdgeLine3
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Line3Angle">
+            <summary>
+            @~chinese 直线3角度 @~english Line3Angle
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.EdgeLine4">
+            <summary>
+            @~chinese 边缘直线4 @~english EdgeLine4
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Line4Angle">
+            <summary>
+            @~chinese 直线4角度 @~english Line4Angle
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Line1FitError">
+            <summary>
+            @~chinese 直线1拟合误差 @~english Line1FitError
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Line2FitError">
+            <summary>
+            @~chinese 直线2拟合误差 @~english Line2FitError
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Line3FitError">
+            <summary>
+            @~chinese 直线3拟合误差 @~english Line3FitError
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Line4FitError">
+            <summary>
+            @~chinese 直线4拟合误差 @~english Line4FitError
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Line1ContourPoint">
+            <summary>
+            @~chinese 直线1轮廓点 @~english Line1ContourPoint
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Edge1PointNum">
+            <summary>
+            @~chinese 边缘1轮廓点数 @~english Edge1PointNum
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Edge1PointStatus">
+            <summary>
+            @~chinese 边缘1轮廓点状态 @~english Edge1PointStatus
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Line2ContourPoint">
+            <summary>
+            @~chinese 直线2轮廓点 @~english Line2ContourPoint
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Edge2PointNum">
+            <summary>
+            @~chinese 直线2轮廓点数 @~english Edge2PointNum
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Edge2PointStatus">
+            <summary>
+            @~chinese 直线2轮廓点状态 @~english Edge2PointStatus
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Line3ContourPoint">
+            <summary>
+            @~chinese 直线3轮廓点 @~english Line3ContourPoint
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Edge3PointNum">
+            <summary>
+            @~chinese 直线3轮廓点数 @~english Edge3PointNum
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Edge3PointStatus">
+            <summary>
+            @~chinese 直线3轮廓点状态 @~english Edge3PointStatus
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Line4ContourPoint">
+            <summary>
+            @~chinese 直线4轮廓点 @~english Line4ContourPoint
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Edge4PointNum">
+            <summary>
+            @~chinese 直线4轮廓点数 @~english Edge4PointNum
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Edge4PointStatus">
+            <summary>
+            @~chinese 直线4轮廓点状态 @~english Edge4PointStatus
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.OutputMask">
+            <summary>
+            @~chinese 输出掩膜 @~english Output Mask
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.ROI1">
+            <summary>
+            @~chinese 检测区域1 @~english Detection Area 1
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.ROI2">
+            <summary>
+            @~chinese 检测区域2 @~english Detection Area 2
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.ROI3">
+            <summary>
+            @~chinese 检测区域3 @~english Detection Area 3
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.ROI4">
+            <summary>
+            @~chinese 检测区域4 @~english Detection Area 4
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.DiagonalLine1">
+            <summary>
+            @~chinese 对角线1 @~english DiagonalLine1
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.DiagonalLine1Angle">
+            <summary>
+            @~chinese 对角线1角度 @~english DiagonalLine1Angle
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.DiagonalLine2">
+            <summary>
+            @~chinese 对角线2 @~english DiagonalLine2
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.DiagonalLine2Angle">
+            <summary>
+            @~chinese 对角线2角度 @~english DiagonalLine2Angle
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.MedianLine1">
+            <summary>
+            @~chinese 中点线1 @~english MedianLine1
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.MedianLine1Angle">
+            <summary>
+            @~chinese 中点线1角度 @~english MedianLine1Angle
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.MedianLine2">
+            <summary>
+            @~chinese 中点线2 @~english MedianLine2
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.MedianLine2Angle">
+            <summary>
+            @~chinese 中点线2角度 @~english MedianLine2Angle
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.LineIntersectionAngle1">
+            <summary>
+            @~chinese 临边夹角1 @~english LineIntersectionAngle1
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.LineIntersectionAngle2">
+            <summary>
+            @~chinese 临边夹角2 @~english LineIntersectionAngle2
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.LineIntersectionAngle3">
+            <summary>
+            @~chinese 临边夹角3 @~english LineIntersectionAngle3
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.LineIntersectionAngle4">
+            <summary>
+            @~chinese 临边夹角4 @~english LineIntersectionAngle4
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Vertex1">
+            <summary>
+            @~chinese 顶点1 @~english Vertex1
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Vertex2">
+            <summary>
+            @~chinese 顶点2 @~english Vertex2
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Vertex3">
+            <summary>
+            @~chinese 顶点3 @~english Vertex3
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.Vertex4">
+            <summary>
+            @~chinese 顶点4 @~english Vertex4
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.DiagonalLineIntersection">
+            <summary>
+            @~chinese 对角线交点 @~english DiagonalLineIntersection
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.MedianLineIntersection">
+            <summary>
+            @~chinese 中点线交点 @~english MedianLineIntersection
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.CentralPoint">
+            <summary>
+            @~chinese 中心点 @~english CentralPoint
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.AngleBisectorIntersection">
+            <summary>
+            @~chinese 对边角平分线交点 @~english AngleBisectorIntersection
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.AngleBisector1">
+            <summary>
+            @~chinese 对边角平分线1 @~english AngleBisector1
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.AngleBisector1Angle">
+            <summary>
+            @~chinese 对边角平分线1角度 @~english AngleBisector1Angle
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.AngleBisector2">
+            <summary>
+            @~chinese 对边角平分线2 @~english AngleBisector2
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.AngleBisector2Angle">
+            <summary>
+            @~chinese 对边角平分线2角度 @~english AngleBisector2Angle
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.BlindPolygonPointNum">
+            <summary>
+            @~chinese 多边形点数 @~english PolygonPointNum
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.BlindPolygonPoints">
+            <summary>
+            @~chinese 多边形点集 @~english PolygonPoints
+            </summary>
+        </member>
+        <member name="P:IMVSQuadrangleFindModuCs.QuadrangleFindResult.BlindPolygonString">
+            <summary>
+            @~chinese 屏蔽区字符串 @~english BlindPolygonString
+            </summary>
+        </member>
+    </members>
+</doc>

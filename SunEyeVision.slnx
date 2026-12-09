@@ -203,6 +203,8 @@
     <Project Path="tests/SunEyeVision.Tool.BlobFindLabels.Tests/SunEyeVision.Tool.BlobFindLabels.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.SendDatas/SunEyeVision.Tool.SendDatas.csproj" />
     <Project Path="tests/SunEyeVision.Tool.SendDatas.Tests/SunEyeVision.Tool.SendDatas.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.QuadrangleFind/SunEyeVision.Tool.QuadrangleFind.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.QuadrangleFind.Tests/SunEyeVision.Tool.QuadrangleFind.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.PairLine/SunEyeVision.Tool.PairLine.csproj" />
     <Project Path="tests/SunEyeVision.Tool.PairLine.Tests/SunEyeVision.Tool.PairLine.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.RectFind/SunEyeVision.Tool.RectFind.csproj" />

@@ -1272,5 +1272,17 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p>交叉缺陷：<c>ReadDatasLogic.ParseRequest</c> 原先把 <c>CommunicationModuleID</c> 当纯整数解析，而参数页 <c>EnumerationCommunication.GetPipeAddress</c>（<c>EnumerationCommunication.cs:297-314</c>）实际写的是管道地址 <c>&lt;节点ID&gt;+&lt;模块名&gt;#&lt;设备序号&gt;#&lt;设备类型&gt;</c>（原生同形格式串 <c>%s#%d#%s</c>）。后果：真实方案里 OutputType=1 会抛「取值无法解析」。</p>
 <p><b>修正</b>：新增 <c>ReadDatasLogic.ParseCommunicationAddress</c>（与发送模块 <c>SendDatasLogic.ParseCommunicationAddress</c> 同语义）：含 <c>#</c> 时取第二段为设备序号，裸整数按原样；解析不出有效序号时显式报错，不再静默取 0。</p>
 <p><b>验证</b>：新增 2 条用例（管道地址 → DeviceId=3 且键为 <c>ReadData-3#-1</c>/<c>ReadData-3</c>；无有效序号 → 抛异常）；读数据测试 15/15 通过。</p>
+
+<h2>84 四边形查找 IMVSQuadrangleFindModu 迁移（T146，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据/实现</th><th>结论</th></tr>
+<tr><td>声明包</td><td>Location/IMVSQuadrangleFindModu 9 份；SHA-256 前 16：<c>91a2a92266c4f025</c>/<c>eb3c7ac7206e4a88</c>/<c>ad14ed5d33b7c88f</c>/<c>20ca2bc23aec188f</c>/<c>3179480bdb7b2f06</c>/<c>352e84b895ddf32d</c>/<c>3e3419ddc3c10b12</c>/<c>1d476604849ede89</c>/<c>b41bc4e23562d8d9</c></td><td>逐字节一致；输入 8 顶层、输出 62 顶层、参数 59 项</td></tr>
+<tr><td>证据</td><td>参数构造/ROI <c>QuadrangleFindParam.cs:1303-1366</c>；默认值 <c>Algorithm.xml:7-50/183-210</c>；枚举 <c>QuadrangleFindParam.cs:13-80</c>（FindMode/EdgePolarity/InitType/FitFun）；显隐 <c>AlgorithmTab.xml:20-57/1006-1248</c></td><td>LineChoose 只切页签（<c>IsGenerate=False</c>），InheritWay 0/1 决定检测区来源</td></tr>
+<tr><td>算法</td><td>每边检测区长轴均布 CaliperNum 卡尺 → <c>measure_pos</c> 取边（最强/首/末 + 极性）→ 按剔除距离与剔除点数最多三轮剔除 → <c>fit_line_contour_xld</c>（LS/Huber/Tukey）→ 顶点=相邻直线交点、对角线/中点线、临边内角 → 角度与中心点判据</td><td>62 个输出中 <b>56 落地 / 6 拒绝</b>；机械核对 242 个端口名除拒绝项 0 缺失</td></tr>
+</table>
+<p><b>拒绝的 6 项</b>：<c>OutputMask</c>（掩膜内容三种解释无证据，开关默认 False）；<c>AngleBisectorIntersection/AngleBisector1/AngleBisector1Angle/AngleBisector2/AngleBisector2Angle</c>（对边角平分线有两种同样合理的定义，且直线起点/终点由拟合点序决定不稳定）→ 发布空数组，不造假值。</p>
+<p><b>实现要点</b>：4 个检测区优先取 InputROI0..3 继承值，否则解析 <c>RoiType</c> 二进制（SevRoiCodec，条目为归一化 RoiBox 5 float），必须是恰好 4 个否则显式报错；未代填 QuadraBox 出厂四框（无证据）。<b>实测 HALCON <c>measure_pos</c> 第 4 输出 Distance 返回空元组</b>，工具改为按剖面投影自算带符号距离（与 Caliper/CaliperEdge 同口径）。</p>
+<p><b>验证</b>：构建 0 警告 0 错误；测试 18/18（真实运行 5：实心矩形四角/边长/线角/中心、30° 旋转正方形、10px 框 First vs Last 内外边、角度限值越界、中心点限值越界）。</p>
+<p><b>未验证</b>：实机 L3（模块实例化/112 控件联动/62 端口发布/Display 渲染）；顶点编号（顶点 i=直线 i∩直线 i+1）与「角度判据→LineStatusN」为名称+结构推断；InputMask 未消费；LineChoose 只读不消费。</p>
 </body>
 </html>

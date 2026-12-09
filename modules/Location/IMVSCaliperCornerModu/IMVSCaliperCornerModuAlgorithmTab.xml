@@ -1,0 +1,1147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_ROI Area" CanTriggerRun = "TRUE">
+          <Items>
+            <GroupLinkItem Name="OutputMaskImageGroup">
+              <LinkName>OutputMaskImageGroup</LinkName>
+            </GroupLinkItem>
+            <!--<GroupLinkItem Name="InputMaskImageGroup">
+              <LinkName>InputMaskImageGroup</LinkName>
+            </GroupLinkItem>-->
+            <GroupLinkItem Name="RoiSelectGroup">
+              <LinkName>RoiSelectGroup</LinkName>
+            </GroupLinkItem>
+            <ROISelecter Name="RoiType">
+              <Description>Shape</Description>
+              <DisplayName>Shape</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <FullScreenEnable>False</FullScreenEnable>
+              <IsDisplaySeq>True</IsDisplaySeq>
+              <SelectType>Single</SelectType>
+              <ROISelection>SeqBox DoubleBox</ROISelection>
+            </ROISelecter>
+            <RadioSelecter Name="InheritWay">
+              <Description>Inheritance Mode</Description>
+              <DisplayName>Inheritance Mode</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <CustomVisible>False</CustomVisible>
+              <EnumEntrys>
+                <EnumEntry>
+                  <DisplayName>RunParam_By Region</DisplayName>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry>
+                  <DisplayName>RunParam_By Parameter</DisplayName>
+                  <Value>0x1</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>0</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Region1</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Region1</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Region2</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Region2</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>1</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ROI1Width</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROI1Height</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROI1CenterX</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROI1CenterY</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROI1Angle</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROI1Width</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROI1Height</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROI1CenterX</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROI1CenterY</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROI1Angle</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROI2Width</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROI2Height</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROI2CenterX</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROI2CenterY</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROI2Angle</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROI2Width</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROI2Height</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROI2CenterX</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROI2CenterY</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROI2Angle</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Region1</TargetName>
+                      <OperationName>SetValueNullOperaion</OperationName>
+                      <OperationParams>CurValue</OperationParams>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Region2</TargetName>
+                      <OperationName>SetValueNullOperaion</OperationName>
+                      <OperationParams>CurValue</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </RadioSelecter>
+            <ButtonSelecter Name="Region1">
+              <Description>RunParam_Region1</Description>
+              <DisplayName>RunParam_Region1</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontCombinationTreeOperation</OperationName>
+                <OperationParams>ROIBOX</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>InputROI1</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedCombinationOperation</OperationName>
+                  <OperationParams>InputROI1</OperationParams>
+                </Setter>
+                <Setter>
+                  <TargetName>RoiSelect</TargetName>
+                  <OperationName>SetInitValueByCurValue</OperationName>
+                  <OperationParams>1</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="ROI1Width">
+              <Description>Roi1Width</Description>
+              <DisplayName>Roi1Width</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>Roi1Width</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>Roi1Width</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="ROI1Height">
+              <Description>Roi1Height</Description>
+              <DisplayName>Roi1Height</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>Roi1Height</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>Roi1Height</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="ROI1CenterX">
+              <Description>Roi1CenterX</Description>
+              <DisplayName>Roi1CenterX</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>Roi1CenterX</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>Roi1CenterX</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="ROI1CenterY">
+              <Description>Roi1CenterY</Description>
+              <DisplayName>Roi1CenterY</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>Roi1CenterY</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>Roi1CenterY</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="ROI1Angle">
+              <Description>Roi1Angle</Description>
+              <DisplayName>Roi1Angle</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>Roi1Angle</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>Roi1Angle</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="Region2">
+              <Description>RunParam_Region2</Description>
+              <DisplayName>RunParam_Region2</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontCombinationTreeOperation</OperationName>
+                <OperationParams>ROIBOX</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>InputROI2</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedCombinationOperation</OperationName>
+                  <OperationParams>InputROI2</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="ROI2Width">
+              <Description>Roi2Width</Description>
+              <DisplayName>Roi2Width</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>Roi2Width</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>Roi2Width</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="ROI2Height">
+              <Description>Roi2Height</Description>
+              <DisplayName>Roi2Height</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>Roi2Height</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>Roi2Height</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="ROI2CenterX">
+              <Description>Roi2CenterX</Description>
+              <DisplayName>Roi2CenterX</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>Roi2CenterX</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>Roi2CenterX</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="ROI2CenterY">
+              <Description>Roi2CenterY</Description>
+              <DisplayName>Roi2CenterY</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>Roi2CenterY</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>Roi2CenterY</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="ROI2Angle">
+              <Description>Roi2Angle</Description>
+              <DisplayName>Roi2Angle</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>Roi2Angle</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>Roi2Angle</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <GroupLinkItem Name="ExternROITypeGroup">
+              <LinkName>ExternROITypeGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="AssistGroup">
+              <LinkName>AssistGroup</LinkName>
+            </GroupLinkItem>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Run Params" CanTriggerRun = "TRUE">
+          <Items>
+            <Enumeration Name="Edge0Type">
+              <Description>Edge1 Search Type</Description>
+              <DisplayName>RunParam_Edge 1 Type</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0A01</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="Best">
+                  <Description>RunParam_Max</Description>
+                  <DisplayName>RunParam_Max</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="First">
+                  <Description>First Edge</Description>
+                  <DisplayName>First Edge</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="Last">
+                  <Description>RunParam_Last</Description>
+                  <DisplayName>RunParam_Last</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <!-- <Enumeration Name="Edge0Orient" NameSpace="Standard"> -->
+            <!-- <Description>Edge0 Search Direction</Description> -->
+            <!-- <DisplayName>RunParam_Find Direction0</DisplayName> -->
+            <!-- <Visibility>Beginner</Visibility> -->
+            <!-- <AccessMode>RW</AccessMode> -->
+            <!-- <AlgorithmIndex>0x0A02</AlgorithmIndex> -->
+            <!-- <CurValue>0x1</CurValue> -->
+            <!-- <DefaultValue>0x1</DefaultValue> -->
+            <!-- <EnumEntrys> -->
+            <!-- <EnumEntry Name="UpToDown" NameSpace="Standard"> -->
+            <!-- <Description>Top to Bottom</Description> -->
+            <!-- <DisplayName>Top to Bottom</DisplayName> -->
+            <!-- <IsImplemented>0x1</IsImplemented> -->
+            <!-- <Value>0x1</Value> -->
+            <!-- </EnumEntry> -->
+            <!-- <EnumEntry Name="LeftToRight" NameSpace="Standard"> -->
+            <!-- <Description>Left to Right</Description> -->
+            <!-- <DisplayName>Left to Right</DisplayName> -->
+            <!-- <IsImplemented>0x1</IsImplemented> -->
+            <!-- <Value>0x2</Value> -->
+            <!-- </EnumEntry> -->
+            <!-- </EnumEntrys> -->
+            <!-- </Enumeration> -->
+            <Enumeration Name="Edge0Polarity">
+              <Description>Edge 1 Polarity: 1 Dark to Light 2 Light to Dark 3 Both</Description>
+              <DisplayName>Edge1_Polarity</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0A03</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="BlackToWhite">
+                  <Description>Dark to Light.</Description>
+                  <DisplayName>Dark to Light</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="WhiteToBlack">
+                  <Description>Light to Dark.</Description>
+                  <DisplayName>Light to Dark</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="Both">
+                  <Description>Both.</Description>
+                  <DisplayName>RunParam_Both</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Enumeration Name="Edge1Type">
+              <Description>Edge2 Search Type</Description>
+              <DisplayName>RunParam_Edge 2 Type</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0A04</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="Best">
+                  <Description>RunParam_Max</Description>
+                  <DisplayName>RunParam_Max</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="First">
+                  <Description>First Edge</Description>
+                  <DisplayName>First Edge</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="Last">
+                  <Description>RunParam_Last</Description>
+                  <DisplayName>RunParam_Last</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <!-- <Enumeration Name="Edge1Orient" NameSpace="Standard"> -->
+            <!-- <Description>Edge1 Search Direction</Description> -->
+            <!-- <DisplayName>RunParam_Find Direction1</DisplayName> -->
+            <!-- <Visibility>Beginner</Visibility> -->
+            <!-- <AccessMode>RW</AccessMode> -->
+            <!-- <AlgorithmIndex>0x0A05</AlgorithmIndex> -->
+            <!-- <CurValue>0x2</CurValue> -->
+            <!-- <DefaultValue>0x2</DefaultValue> -->
+            <!-- <EnumEntrys> -->
+            <!-- <EnumEntry Name="UpToDown" NameSpace="Standard"> -->
+            <!-- <Description>Top to Bottom</Description> -->
+            <!-- <DisplayName>Top to Bottom</DisplayName> -->
+            <!-- <IsImplemented>0x1</IsImplemented> -->
+            <!-- <Value>0x1</Value> -->
+            <!-- </EnumEntry> -->
+            <!-- <EnumEntry Name="LeftToRight" NameSpace="Standard"> -->
+            <!-- <Description>Left to Right</Description> -->
+            <!-- <DisplayName>Left to Right</DisplayName> -->
+            <!-- <IsImplemented>0x1</IsImplemented> -->
+            <!-- <Value>0x2</Value> -->
+            <!-- </EnumEntry> -->
+            <!-- </EnumEntrys> -->
+            <!-- </Enumeration> -->
+            <Enumeration Name="Edge1Polarity">
+              <Description>Edge 2 Polarity: 1 Dark to Light 2 Light to Dark 3 Both</Description>
+              <DisplayName>RunParam_Edge 2 Polarity</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0A06</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="BlackToWhite">
+                  <Description>Dark to Light.</Description>
+                  <DisplayName>Dark to Light</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="WhiteToBlack">
+                  <Description>Light to Dark.</Description>
+                  <DisplayName>Light to Dark</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="Both">
+                  <Description>Both.</Description>
+                  <DisplayName>RunParam_Both</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="EdgeStrength">
+              <Description>EdgeThreshold</Description>
+              <DisplayName>EdgeThreshold</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0A07</AlgorithmIndex>
+              <CurValue>0x5</CurValue>
+              <DefaultValue>0x5</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0xff</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="CaliperNum">
+              <Description>Caliper Number</Description>
+              <DisplayName>Caliper Number</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0A09</AlgorithmIndex>
+              <CurValue>30</CurValue>
+              <DefaultValue>30</DefaultValue>
+              <MinValue>0x2</MinValue>
+              <MaxValue>0x3e8</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="KernelSize">
+              <Description>KernelSize</Description>
+              <DisplayName>KernelSize</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0A08</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x32</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="ProjectLen">
+              <Description>Projection Width</Description>
+              <DisplayName>Projection Width</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0A0A</AlgorithmIndex>
+              <CurValue>0x5</CurValue>
+              <DefaultValue>0x5</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x64</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="RejectNum">
+              <Description>Number of Points to remove</Description>
+              <DisplayName>Number of Points to remove</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0A0D</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0x64</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="RejectDist">
+              <Description>Distance to remove</Description>
+              <DisplayName>Distance to remove</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0A0E</AlgorithmIndex>
+              <CurValue>5</CurValue>
+              <DefaultValue>5</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>1000</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Enumeration Name="FitInitType">
+              <Description>RunParam_Initial Fit</Description>
+              <DisplayName>RunParam_Initial Fit</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0A0B</AlgorithmIndex>
+              <CurValue>0x2</CurValue>
+              <DefaultValue>0x2</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="ALS">
+                  <Description>RunParam_Global</Description>
+                  <DisplayName>RunParam_Global</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="LLS">
+                  <Description>RunParam_Local</Description>
+                  <DisplayName>RunParam_Local</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Enumeration Name="FitFun">
+              <Description>Fit Type</Description>
+              <DisplayName>RunParam_Fit Mode</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0A0C</AlgorithmIndex>
+              <CurValue>0x2</CurValue>
+              <DefaultValue>0x2</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="LS">
+                  <Description>Least Square</Description>
+                  <DisplayName>Least Squares</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Huber">
+                  <Description>huber</Description>
+                  <DisplayName>huber</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="Tukey">
+                  <Description>tukey</Description>
+                  <DisplayName>tukey</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Check Result" SubscribeVisible="False" CanTriggerRun = "TRUE">
+          <Items>
+            <Boolean Name="CornerPointXLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Caliper Corner X Check</Description>
+              <DisplayName>Intersection X Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangCornerPointXLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangCornerPointXLimit">
+              <Description>Caliper Corner X Range</Description>
+              <DisplayName>Intersection X Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>-99999</MinValue>
+              <MaxValue>99999</MaxValue>
+              <IncValue>0.1</IncValue>
+              <Floats>
+                <Float Name="CornerPointXLimitLow">
+                  <Description>Caliper Corner X Lower Limit</Description>
+                  <DisplayName>Intersection X Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>-99999</CurValue>
+                  <DefaultValue>-99999</DefaultValue>
+                  <MinValue>-99999</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+                <Float Name="CornerPointXLimitHigh">
+                  <Description>Caliper Corner X Upper Limit</Description>
+                  <DisplayName>Intersection X Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>99999</CurValue>
+                  <DefaultValue>99999</DefaultValue>
+                  <MinValue>-99999</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+            <Boolean Name="CornerPointYLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Caliper Corner Y Check</Description>
+              <DisplayName>Intersection Y Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangCornerPointYLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangCornerPointYLimit">
+              <Description>Caliper Corner Y Range</Description>
+              <DisplayName>Intersection Y Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>-99999</MinValue>
+              <MaxValue>99999</MaxValue>
+              <IncValue>0.1</IncValue>
+              <Floats>
+                <Float Name="CornerPointYLimitLow">
+                  <Description>Caliper Corner Y Lower Limit</Description>
+                  <DisplayName>Intersection Y Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>-99999</CurValue>
+                  <DefaultValue>-99999</DefaultValue>
+                  <MinValue>-99999</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+                <Float Name="CornerPointYLimitHigh">
+                  <Description>Caliper Corner Y Upper Limit</Description>
+                  <DisplayName>Intersection Y Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>99999</CurValue>
+                  <DefaultValue>99999</DefaultValue>
+                  <MinValue>-99999</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+            <Boolean Name="CornerAngleLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Caliper Corner Angle Check</Description>
+              <DisplayName>RunParam_Intersection Angle Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangCornerAngleLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangCornerAngleLimit">
+              <Description>Caliper Corner Angle Range</Description>
+              <DisplayName>RunParam_Intersection Angle Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>-180</MinValue>
+              <MaxValue>180</MaxValue>
+              <IncValue>0.1</IncValue>
+              <Floats>
+                <Float Name="CornerAngleLimitLow">
+                  <Description>Caliper Corner Angle Lower Limit</Description>
+                  <DisplayName>RunParam_Intersection Angle Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>-180</CurValue>
+                  <DefaultValue>-180</DefaultValue>
+                  <MinValue>-180</MinValue>
+                  <MaxValue>180</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+                <Float Name="CornerAngleLimitHigh">
+                  <Description>Caliper Corner Angle Upper Limit</Description>
+                  <DisplayName>RunParam_Intersection Angle Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>180</CurValue>
+                  <DefaultValue>180</DefaultValue>
+                  <MinValue>-180</MinValue>
+                  <MaxValue>180</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+          </Items>
+        </Category>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="CaliperPointFiled">
+              <Description>Edge Intersection Result</Description>
+              <DisplayName>Edge Intersection Result</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Edge Intersection Result</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="Line0Result">
+              <Description>Line1Result</Description>
+              <DisplayName>Line1Result</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Line 1 Result</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="Line1Result">
+              <Description>Line2Result</Description>
+              <DisplayName>Line2Result</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Line 2 Result</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="Line0Point">
+              <Description>Line1ContourPoint</Description>
+              <DisplayName>Line1ContourPoint</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Line 1 Contour Point Result</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="Line1Point">
+              <Description>Line2ContourPoint</Description>
+              <DisplayName>Line2ContourPoint</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Line 2 Contour Point Result</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="CheckZone1">
+              <Description>ROI1</Description>
+              <DisplayName>ROI1</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ROI1</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="CheckZone2">
+              <Description>ROI2</Description>
+              <DisplayName>ROI2</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ROI2</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureInitPoint">
+              <Description>Fixtured Point</Description>
+              <DisplayName>Fixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Fixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <!--<Value>False</Value>-->
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Fixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureRunPoint">
+              <Description>Unfixtured Point</Description>
+              <DisplayName>Unfixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Unfixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <!--<Value>False</Value>-->
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Unfixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="BlindZone">
+              <Description>ExternROI</Description>
+              <DisplayName>ExternROI</DisplayName>
+              <PanVisible>True</PanVisible>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ExternROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

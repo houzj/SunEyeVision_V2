@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<!-- <ParamItem> -->
+		<!-- <Name>FixtureInfo</Name> -->
+		<!-- <DefaultValue></DefaultValue> -->
+	<!-- </ParamItem> -->
+	<ParamItem>
+		<Name>Edge1Type</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>RejectDist</Name>
+		<DefaultValue>5</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>ProjectLen</Name>
+		<DefaultValue>5</DefaultValue>
+	</ParamItem>
+	<!-- <ParamItem> -->
+		<!-- <Name>Edge1Orient</Name> -->
+		<!-- <DefaultValue>2</DefaultValue> -->
+	<!-- </ParamItem> -->
+	<ParamItem>
+		<Name>Edge1Polarity</Name>
+		<DefaultValue>3</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CornerPointYLimitHigh</Name>
+		<DefaultValue>99999</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CornerPointXLimitEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>FitInitType</Name>
+		<DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CornerPointXLimitHigh</Name>
+		<DefaultValue>99999</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>FitFun</Name>
+		<DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>EdgeStrength</Name>
+		<DefaultValue>5</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CornerAngleLimitLow</Name>
+		<DefaultValue>-180</DefaultValue>
+	</ParamItem>
+	<!-- <ParamItem> -->
+		<!-- <Name>Edge0Orient</Name> -->
+		<!-- <DefaultValue>1</DefaultValue> -->
+	<!-- </ParamItem> -->
+	<ParamItem>
+		<Name>CornerPointXLimitLow</Name>
+		<DefaultValue>-99999</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>RejectNum</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CornerAngleLimitHigh</Name>
+		<DefaultValue>180</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CornerPointYLimitEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>KernelSize</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>Edge0Type</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>Edge0Polarity</Name>
+		<DefaultValue>3</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CornerAngleLimitEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CaliperNum</Name>
+		<DefaultValue>30</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CornerPointYLimitLow</Name>
+		<DefaultValue>-99999</DefaultValue>
+	</ParamItem>
+	<!-- <ParamItem> -->
+		<!-- <Name>RoiType</Name> -->
+		<!-- <DefaultValue>0 Box 0.5 0.5 1.0 1.0 0.0 DoubleBox 0.5 0.5 1.0 1.0 0.0 0.5 0.5 1.0 1.0 0.0</DefaultValue> -->
+	<!-- </ParamItem> -->
+</AlgorithmParamList>

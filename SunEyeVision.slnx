@@ -192,6 +192,12 @@
     <Project Path="tests/SunEyeVision.Tool.EdgeWidthFind.Tests/SunEyeVision.Tool.EdgeWidthFind.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.IntensityMeasure/SunEyeVision.Tool.IntensityMeasure.csproj" />
     <Project Path="tests/SunEyeVision.Tool.IntensityMeasure.Tests/SunEyeVision.Tool.IntensityMeasure.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.CaliperCorner/SunEyeVision.Tool.CaliperCorner.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.CaliperCorner.Tests/SunEyeVision.Tool.CaliperCorner.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.PairLine/SunEyeVision.Tool.PairLine.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.PairLine.Tests/SunEyeVision.Tool.PairLine.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.RectFind/SunEyeVision.Tool.RectFind.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.RectFind.Tests/SunEyeVision.Tool.RectFind.Tests.csproj" />
   </Folder>
 
   <Folder Name="/GateWay/">

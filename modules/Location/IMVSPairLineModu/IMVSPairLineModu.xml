@@ -1,0 +1,223 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSPairLineModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSPairLineModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="InputImage" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="InImageWidth" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImageHeight" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImagePixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputMask" Style="IMAGE">
+          <Filters>
+            <Filter Name="InMask" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InMaskWidth" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InMaskHeight" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InMaskPixelFormat" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputROI" Style="ROIBOX">
+          <Filters>
+            <Combination Name="ROI CenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="roicenterx" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="roicentery" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="roiwidth" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="roiheight" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="roiangle" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Position Correction Info" Style="FIXTURE">
+          <Filters>
+            <Combination Name="Fixtured Point" Style="POINT">
+              <Filters>
+                <Filter Name="FixtureInitPointX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="FixtureInitPointY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="FixtureInitAngle" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureInitScaleX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureInitScaleY" ValueType="float" IsForce="false"></Filter>
+            <Combination Name="Unfixtured Point" Style="POINT">
+              <Filters>
+                <Filter Name="FixtureRunPointX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="FixtureRunPointY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="FixtureRunAngle" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureRunScaleX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureRunScaleY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="InputBlindPolygonString" ValueType="string" IsForce="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="DetectStatus" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="LineWidth" ValueType="float" IsForce="true"></Filter>
+        <Combination Name="OutputMask" Style="IMAGE" IsArray="false">
+          <Filters>
+            <Filter Name="OutMask" ValueType="image" IsForce="false" AllowAutoSubscribeByOther="False" IsArray="false"></Filter>
+            <Filter Name="OutMaskWidth" ValueType="int" IsForce="false" AllowAutoSubscribeByOther="False" IsArray="false"></Filter>
+            <Filter Name="OutMaskHeight" ValueType="int" IsForce="false" AllowAutoSubscribeByOther="False" IsArray="false"></Filter>
+            <Filter Name="OutMaskPixelFormat" ValueType="int" IsForce="false" AllowAutoSubscribeByOther="False" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="EdgeLine0" Style="LINE">
+          <Filters>
+            <Combination Name="Line0StartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Line0StartPointX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="Line0StartPointY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="Line0EndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Line0EndPointX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="Line0EndPointY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="Line0Angle" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="EdgeLine1" Style="LINE">
+          <Filters>
+            <Combination Name="Line1StartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Line1StartPointX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="Line1StartPointY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="Line1EndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Line1EndPointX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="Line1EndPointY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="Line1Angle" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="EdgeMidLine" Style="LINE">
+          <Filters>
+            <Combination Name="MidLineStartPoint" Style="POINT">
+              <Filters>
+                <Filter Name="LineMidStartPointX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="LineMidStartPointY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="MidLineEndPoint" Style="POINT">
+              <Filters>
+                <Filter Name="LineMidEndPointX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="LineMidEndPointY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="LineMidAngle" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="Line 0 Contour Point" Style="POINT" IsArray="true">
+          <Filters>
+            <Filter Name="Edge0PointX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Edge0PointY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="EdgePointNum" ValueType="int" IsForce="false"></Filter>
+        <Filter Name="Edge0PointStatus" ValueType="int" IsForce="false" IsArray="true"></Filter>
+        <Combination Name="Line 1 Contour Point" Style="POINT" IsArray="true">
+          <Filters>
+            <Filter Name="Edge1PointX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Edge1PointY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="Edge1PointStatus" ValueType="int" IsForce="false" IsArray="true"></Filter>
+        <Combination Name="MidLineCoutourPoint" Style="POINT" IsArray="true">
+          <Filters>
+            <Filter Name="EdgeMidPointX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="EdgeMidPointY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="EdgeMidPointStatus" ValueType="int" IsForce="false" IsArray="true"></Filter>
+        <Combination Name="ROI" Style="ROIBOX">
+          <Filters>
+            <Combination Name="DetectRectCenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="DetectCenterX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="DetectCenterY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="DetectWidth" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="DetectHeight" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="DetectAngle" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="BlindPolygon" Style="ROIPOLYGON" IsArray="true">
+          <Filters>
+            <Filter Name="BlindPolygonPointNum" ValueType="int" IsForce="false" IsArray="true"></Filter>
+            <Combination Name="BlindPolygonPoints" Style="POINT" IsArray="true">
+              <Filters>
+                <Filter Name="BlindPolygonPointsX" ValueType="float" IsForce="false" IsArray="true"></Filter>
+                <Filter Name="BlindPolygonPointsY" ValueType="float" IsForce="false" IsArray="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="BlindPolygonString" ValueType="string" IsForce="false" IsArray="true"></Filter>
+        <Combination Name="Output Position Correction Info" Style="FIXTURE" Visible="false">
+          <Filters>
+            <Combination Name="Output Fixtured Point" Style="POINT" Visible="false">
+              <Filters>
+                <Filter Name="OutputFixtureInitPointX" ValueType="float" IsForce="false" Visible="false"></Filter>
+                <Filter Name="OutputFixtureInitPointY" ValueType="float" IsForce="false" Visible="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutputFixtureInitAngle" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureInitScaleX" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureInitScaleY" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Combination Name="Output Unfixtured Point" Style="POINT" Visible="false">
+              <Filters>
+                <Filter Name="OutputFixtureRunPointX" ValueType="float" IsForce="false" Visible="false"></Filter>
+                <Filter Name="OutputFixtureRunPointY" ValueType="float" IsForce="false" Visible="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutputFixtureRunAngle" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureRunScaleX" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureRunScaleY" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

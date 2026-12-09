@@ -1,0 +1,423 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSPairLineModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSPairLineModuCs.IMVSPairLineModuTool">
+            \addtogroup 平行线查找
+            @{
+            <summary>
+            @~chinese 平行线查找工具 @~english Parallel Line Search Tool
+            </summary>
+        </member>
+        <member name="M:IMVSPairLineModuCs.IMVSPairLineModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSPairLineModuCs.IMVSPairLineModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSPairLineModuCs.IMVSPairLineModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.IMVSPairLineModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSPairLineModuCs.IMVSPairLineModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSPairLineModuCs.PairLineRoiManager">
+            \addtogroup 平行线查找
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSPairLineModuCs.PairLineRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSPairLineModuCs.PairLineRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSPairLineModuCs.PairLineRoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSPairLineModuCs.PairLineRoiManager.BlindPolygonString”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSPairLineModuCs.PairLineRoiManager.MaskImage”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSPairLineModuCs.PairLineParam">
+            <summary>
+            @~chinese 平行线查找参数 @~english Parallel Line Search Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSPairLineModuCs.PairLineParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSPairLineModuCs.PairLineParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.EdgeType">
+            <summary>
+            @~chinese 边缘对类型 @~english Edge Pair Type
+            </summary>
+        </member>
+        <member name="T:IMVSPairLineModuCs.PairLineParam.EdgeTypeEnum">
+            <summary>
+            @~chinese 边缘对类型 @~english Edge Pair Type
+            </summary>
+        </member>
+        <member name="F:IMVSPairLineModuCs.PairLineParam.EdgeTypeEnum.Widest">
+            <summary>
+            @~chinese 最宽 @~english Widest Rect
+            </summary>
+        </member>
+        <member name="F:IMVSPairLineModuCs.PairLineParam.EdgeTypeEnum.Narrowest">
+            <summary>
+            @~chinese 最窄 @~english Narrowest Rect
+            </summary>
+        </member>
+        <member name="F:IMVSPairLineModuCs.PairLineParam.EdgeTypeEnum.Strongest">
+            <summary>
+            @~chinese 最强 @~english Strongest Edge
+            </summary>
+        </member>
+        <member name="F:IMVSPairLineModuCs.PairLineParam.EdgeTypeEnum.Worst">
+            <summary>
+            @~chinese 最弱 @~english Min Contrast
+            </summary>
+        </member>
+        <member name="F:IMVSPairLineModuCs.PairLineParam.EdgeTypeEnum.First">
+            <summary>
+            @~chinese 第一对 @~english The First Pair
+            </summary>
+        </member>
+        <member name="F:IMVSPairLineModuCs.PairLineParam.EdgeTypeEnum.Last">
+            <summary>
+            @~chinese 最后一对 @~english The Last Pair
+            </summary>
+        </member>
+        <member name="F:IMVSPairLineModuCs.PairLineParam.EdgeTypeEnum.Nearest">
+            <summary>
+            @~chinese 最接近 @~english Best Rectangularity
+            </summary>
+        </member>
+        <member name="F:IMVSPairLineModuCs.PairLineParam.EdgeTypeEnum.Farthest">
+            <summary>
+            @~chinese 最不接近 @~english Worst Rectangularity
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.Edge0Polarity">
+            <summary>
+            @~chinese 边缘0极性 @~english Edge 0 polarity
+            </summary>
+        </member>
+        <member name="T:IMVSPairLineModuCs.PairLineParam.Edge0PolarityEnum">
+            <summary>
+            @~chinese 边缘0极性 @~english Edge 0 polarity
+            </summary>
+        </member>
+        <member name="F:IMVSPairLineModuCs.PairLineParam.Edge0PolarityEnum.BlackToWhite">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSPairLineModuCs.PairLineParam.Edge0PolarityEnum.WhiteToBlack">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSPairLineModuCs.PairLineParam.Edge0PolarityEnum.Both">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.Edge1Polarity">
+            <summary>
+            @~chinese 边缘1极性 @~english Edge 1 polarity
+            </summary>
+        </member>
+        <member name="T:IMVSPairLineModuCs.PairLineParam.Edge1PolarityEnum">
+            <summary>
+            @~chinese 边缘1极性 @~english Edge 1 polarity
+            </summary>
+        </member>
+        <member name="F:IMVSPairLineModuCs.PairLineParam.Edge1PolarityEnum.BlackToWhite">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSPairLineModuCs.PairLineParam.Edge1PolarityEnum.WhiteToBlack">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSPairLineModuCs.PairLineParam.Edge1PolarityEnum.Both">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.EdgeStrength">
+            <summary>
+            @~chinese 边缘阈值，范围：[0,255] @~english Edge Threshold, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.CaliperNum">
+            <summary>
+            @~chinese 卡尺数量，范围：[2,1000] @~english Caliper Number, Range:[2,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.IdeaWidth">
+            <summary>
+            @~chinese 理想间距，范围：[1,10000] @~english Ideal Distance, Range:[1,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.AngleTol">
+            <summary>
+            @~chinese 最大角度差，范围：[0,180] @~english Max. Angle Difference, Range:[0,180]
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.RejectNum">
+            <summary>
+            @~chinese 剔除点数，范围：[0,100] @~english Reject Number, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.RejectDist">
+            <summary>
+            @~chinese 剔除距离，范围：[1,1000] @~english Distance to Remove, Range:[1,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.KernelSize">
+            <summary>
+            @~chinese 滤波尺寸，范围：[1,50] @~english Filter Size, Range:[1,50]
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.ProjectLen">
+            <summary>
+            @~chinese 投影宽度，范围：[1,100] @~english Projection Width, Range:[1,100]
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.FitInitType">
+            <summary>
+            @~chinese 初始拟合 @~english Initial Fit
+            </summary>
+        </member>
+        <member name="T:IMVSPairLineModuCs.PairLineParam.FitInitTypeEnum">
+            <summary>
+            @~chinese 初始拟合 @~english Initial Fit
+            </summary>
+        </member>
+        <member name="F:IMVSPairLineModuCs.PairLineParam.FitInitTypeEnum.ALS">
+            <summary>
+            @~chinese 全局 @~english Global
+            </summary>
+        </member>
+        <member name="F:IMVSPairLineModuCs.PairLineParam.FitInitTypeEnum.LLS">
+            <summary>
+            @~chinese 局部 @~english Local
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.FitFun">
+            <summary>
+            @~chinese 拟合方式 @~english Fit Mode
+            </summary>
+        </member>
+        <member name="T:IMVSPairLineModuCs.PairLineParam.FitFunEnum">
+            <summary>
+            @~chinese 拟合方式 @~english Fit Mode
+            </summary>
+        </member>
+        <member name="F:IMVSPairLineModuCs.PairLineParam.FitFunEnum.LS">
+            <summary>
+            @~chinese 最小二乘 @~english Least Squares
+            </summary>
+        </member>
+        <member name="F:IMVSPairLineModuCs.PairLineParam.FitFunEnum.Huber">
+            <summary>
+            @~chinese huber @~english huber
+            </summary>
+        </member>
+        <member name="F:IMVSPairLineModuCs.PairLineParam.FitFunEnum.Tukey">
+            <summary>
+            @~chinese tukey @~english tukey
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.LineWidthLimitEnable">
+            <summary>
+            @~chinese 线对宽度 @~english Line Pair Width
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.LineWidthLimitLow">
+            <summary>
+            @~chinese 宽度范围，范围：[0,9999] @~english Width Range, Range:[0,9999]
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.LineWidthLimitHigh">
+            <summary>
+            @~chinese 宽度范围，范围：[0,9999] @~english Width Range, Range:[0,9999]
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.Angle0LimitEnable">
+            <summary>
+            @~chinese 直线0角度 @~english Line0Angle
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.Angle0LimitLow">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.Angle0LimitHigh">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.Angle1LimitEnable">
+            <summary>
+            @~chinese 直线1角度 @~english Line1Angle
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.Angle1LimitLow">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineParam.Angle1LimitHigh">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="M:IMVSPairLineModuCs.PairLineParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSPairLineModuCs.PairLineResult">
+            \addtogroup 平行线查找
+            @{
+            <summary>
+            @~chinese 平行线查找结果 @~english Parallel Line Search Result
+            </summary>
+        </member>
+        <member name="M:IMVSPairLineModuCs.PairLineResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.DetectStatus">
+            <summary>
+            @~chinese 检测状态 @~english DetectStatus
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.LineWidth">
+            <summary>
+            @~chinese 直线宽度 @~english LineWidth
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.OutputMask">
+            <summary>
+            @~chinese 输出掩膜 @~english Output Mask
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.EdgeLine0">
+            <summary>
+            @~chinese 边缘直线0 @~english EdgeLine0
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.Line0Angle">
+            <summary>
+            @~chinese 直线0角度 @~english Line0Angle
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.EdgeLine1">
+            <summary>
+            @~chinese 边缘直线1 @~english EdgeLine1
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.Line1Angle">
+            <summary>
+            @~chinese 直线1角度 @~english Line1Angle
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.EdgeMidLine">
+            <summary>
+            @~chinese 边缘中线 @~english EdgeMidLine
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.LineMidAngle">
+            <summary>
+            @~chinese 中线角度 @~english LineMidAngle
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.Line0ContourPoint">
+            <summary>
+            @~chinese 直线0轮廓点 @~english Line 0 Contour Point
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.EdgePointNum">
+            <summary>
+            @~chinese 边缘点个数 @~english EdgePointNum
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.Edge0PointStatus">
+            <summary>
+            @~chinese 边缘0轮廓点状态 @~english Edge0PointStatus
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.Line1ContourPoint">
+            <summary>
+            @~chinese 直线1轮廓点 @~english Line 1 Contour Point
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.Edge1PointStatus">
+            <summary>
+            @~chinese 边缘1轮廓点状态 @~english Edge1PointStatus
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.MidLineCoutourPoint">
+            <summary>
+            @~chinese 中线轮廓点 @~english MidLineCoutourPoint
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.EdgeMidPointStatus">
+            <summary>
+            @~chinese 中线轮廓点状态 @~english EdgeMidPointStatus
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.BlindPolygonPointNum">
+            <summary>
+            @~chinese 多边形点数 @~english PolygonPointNum
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.BlindPolygonPoints">
+            <summary>
+            @~chinese 多边形点集 @~english PolygonPoints
+            </summary>
+        </member>
+        <member name="P:IMVSPairLineModuCs.PairLineResult.BlindPolygonString">
+            <summary>
+            @~chinese 屏蔽区字符串 @~english BlindPolygonString
+            </summary>
+        </member>
+    </members>
+</doc>

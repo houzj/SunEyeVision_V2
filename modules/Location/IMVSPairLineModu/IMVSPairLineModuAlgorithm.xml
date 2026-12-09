@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<!-- <ParamItem> -->
+		<!-- <Name>FixtureInfo</Name> -->
+		<!-- <DefaultValue></DefaultValue> -->
+	<!-- </ParamItem> -->
+	<ParamItem>
+		<Name>EdgeType</Name>
+		<DefaultValue>3</DefaultValue>
+	</ParamItem>
+	<!-- <ParamItem> -->
+		<!-- <Name>EdgeOrient</Name> -->
+		<!-- <DefaultValue>1</DefaultValue> -->
+	<!-- </ParamItem> -->
+	<ParamItem>
+		<Name>Edge0Polarity</Name>
+		<DefaultValue>3</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>Edge1Polarity</Name>
+		<DefaultValue>3</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>EdgeStrength</Name>
+		<DefaultValue>15</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CaliperNum</Name>
+		<DefaultValue>20</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>IdeaWidth</Name>
+		<DefaultValue>10</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>AngleTol</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>RejectNum</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>RejectDist</Name>
+		<DefaultValue>5</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>KernelSize</Name>
+		<DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>ProjectLen</Name>
+		<DefaultValue>5</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>FitInitType</Name>
+		<DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>FitFun</Name>
+		<DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>LineWidthLimitEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>LineWidthLimitLow</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>LineWidthLimitHigh</Name>
+		<DefaultValue>9999</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>Angle0LimitEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>Angle0LimitLow</Name>
+		<DefaultValue>-180</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>Angle0LimitHigh</Name>
+		<DefaultValue>180</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>Angle1LimitEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>Angle1LimitLow</Name>
+		<DefaultValue>-180</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>Angle1LimitHigh</Name>
+		<DefaultValue>180</DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

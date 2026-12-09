@@ -1,0 +1,407 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSCaliperCornerModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSCaliperCornerModuCs.CaliperCornerRoiManager">
+            \addtogroup 边缘交点
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSCaliperCornerModuCs.CaliperCornerRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSCaliperCornerModuCs.CaliperCornerRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSCaliperCornerModuCs.CaliperCornerRoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <member name="M:IMVSCaliperCornerModuCs.CaliperCornerRoiManager.SetInheritRoi4CaliperCorner(System.Collections.Generic.List{VM.PlatformSDKCS.RectBox})">
+            <summary>
+            设置继承ROI
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSCaliperCornerModuCs.CaliperCornerRoiManager.BlindPolygonString”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSCaliperCornerModuCs.CaliperCornerParam">
+            <summary>
+            @~chinese 边缘交点参数 @~english Edge Intersection Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSCaliperCornerModuCs.CaliperCornerParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge0Type">
+            <summary>
+            @~chinese 边缘1类型 @~english Edge 1 Type
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge0TypeEnum">
+            <summary>
+            @~chinese 边缘1类型 @~english Edge 1 Type
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge0TypeEnum.Best">
+            <summary>
+            @~chinese 最强 @~english Strongest Edge
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge0TypeEnum.First">
+            <summary>
+            @~chinese 第一条 @~english First Edge
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge0TypeEnum.Last">
+            <summary>
+            @~chinese 最后一条 @~english Last Edge
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge0Polarity">
+            <summary>
+            @~chinese 边缘1极性 @~english Edge 1 polarity
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge0PolarityEnum">
+            <summary>
+            @~chinese 边缘1极性 @~english Edge 1 polarity
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge0PolarityEnum.BlackToWhite">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge0PolarityEnum.WhiteToBlack">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge0PolarityEnum.Both">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge1Type">
+            <summary>
+            @~chinese 边缘2类型 @~english Edge 2 Type
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge1TypeEnum">
+            <summary>
+            @~chinese 边缘2类型 @~english Edge 2 Type
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge1TypeEnum.Best">
+            <summary>
+            @~chinese 最强 @~english Strongest Edge
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge1TypeEnum.First">
+            <summary>
+            @~chinese 第一条 @~english First Edge
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge1TypeEnum.Last">
+            <summary>
+            @~chinese 最后一条 @~english Last Edge
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge1Polarity">
+            <summary>
+            @~chinese 边缘2极性 @~english Edge 2 Polarity
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge1PolarityEnum">
+            <summary>
+            @~chinese 边缘2极性 @~english Edge 2 Polarity
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge1PolarityEnum.BlackToWhite">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge1PolarityEnum.WhiteToBlack">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperCornerModuCs.CaliperCornerParam.Edge1PolarityEnum.Both">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.EdgeStrength">
+            <summary>
+            @~chinese 边缘阈值，范围：[0,255] @~english Edge Threshold, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.CaliperNum">
+            <summary>
+            @~chinese 卡尺数量，范围：[2,1000] @~english Caliper Number, Range:[2,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.KernelSize">
+            <summary>
+            @~chinese 滤波尺寸，范围：[1,50] @~english Filter Size, Range:[1,50]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.ProjectLen">
+            <summary>
+            @~chinese 投影宽度，范围：[1,100] @~english Projection Width, Range:[1,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.RejectNum">
+            <summary>
+            @~chinese 剔除点数，范围：[0,100] @~english Reject Number, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.RejectDist">
+            <summary>
+            @~chinese 剔除距离，范围：[1,1000] @~english Distance to Remove, Range:[1,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.FitInitType">
+            <summary>
+            @~chinese 初始拟合 @~english Initial Fit
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperCornerModuCs.CaliperCornerParam.FitInitTypeEnum">
+            <summary>
+            @~chinese 初始拟合 @~english Initial Fit
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperCornerModuCs.CaliperCornerParam.FitInitTypeEnum.ALS">
+            <summary>
+            @~chinese 全局 @~english Global
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperCornerModuCs.CaliperCornerParam.FitInitTypeEnum.LLS">
+            <summary>
+            @~chinese 局部 @~english Local
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.FitFun">
+            <summary>
+            @~chinese 拟合方式 @~english Fit Mode
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperCornerModuCs.CaliperCornerParam.FitFunEnum">
+            <summary>
+            @~chinese 拟合方式 @~english Fit Mode
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperCornerModuCs.CaliperCornerParam.FitFunEnum.LS">
+            <summary>
+            @~chinese 最小二乘 @~english Least Squares
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperCornerModuCs.CaliperCornerParam.FitFunEnum.Huber">
+            <summary>
+            @~chinese huber @~english huber
+            </summary>
+        </member>
+        <member name="F:IMVSCaliperCornerModuCs.CaliperCornerParam.FitFunEnum.Tukey">
+            <summary>
+            @~chinese tukey @~english tukey
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.CornerPointXLimitEnable">
+            <summary>
+            @~chinese 交点X判断 @~english Intersection X Check
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.CornerPointXLimitLow">
+            <summary>
+            @~chinese 交点X范围，范围：[-99999,99999] @~english Intersection X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.CornerPointXLimitHigh">
+            <summary>
+            @~chinese 交点X范围，范围：[-99999,99999] @~english Intersection X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.CornerPointYLimitEnable">
+            <summary>
+            @~chinese 交点Y判断 @~english Intersection Y Check
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.CornerPointYLimitLow">
+            <summary>
+            @~chinese 交点Y范围，范围：[-99999,99999] @~english Intersection Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.CornerPointYLimitHigh">
+            <summary>
+            @~chinese 交点Y范围，范围：[-99999,99999] @~english Intersection Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.CornerAngleLimitEnable">
+            <summary>
+            @~chinese 交点角度判断 @~english Intersection Angle Check
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.CornerAngleLimitLow">
+            <summary>
+            @~chinese 交点角度范围，范围：[-180,180] @~english Intersection Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerParam.CornerAngleLimitHigh">
+            <summary>
+            @~chinese 交点角度范围，范围：[-180,180] @~english Intersection Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="M:IMVSCaliperCornerModuCs.CaliperCornerParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperCornerModuCs.IMVSCaliperCornerModuTool">
+            \addtogroup 边缘交点
+            @{
+            <summary>
+            @~chinese 边缘交点工具 @~english Edge Intersection Tool
+            </summary>
+        </member>
+        <member name="M:IMVSCaliperCornerModuCs.IMVSCaliperCornerModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSCaliperCornerModuCs.IMVSCaliperCornerModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.IMVSCaliperCornerModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.IMVSCaliperCornerModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSCaliperCornerModuCs.IMVSCaliperCornerModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSCaliperCornerModuCs.CaliperCornerResult">
+            \addtogroup 边缘交点
+            @{
+            <summary>
+            @~chinese 边缘交点结果 @~english Edge Intersection Result
+            </summary>
+        </member>
+        <member name="M:IMVSCaliperCornerModuCs.CaliperCornerResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerResult.CaliperCorner">
+            <summary>
+            @~chinese 边缘交点 @~english Caliper Corner
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerResult.CornerAngle">
+            <summary>
+            @~chinese 边缘交点角度 @~english CornerAngle
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerResult.EdgeLine1">
+            <summary>
+            @~chinese 边缘直线1 @~english EdgeLine1
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerResult.Line1Angle">
+            <summary>
+            @~chinese 直线1角度 @~english Line1Angle
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerResult.EdgeLine2">
+            <summary>
+            @~chinese 边缘直线2 @~english EdgeLine2
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerResult.Line2Angle">
+            <summary>
+            @~chinese 直线2角度 @~english Line2Angle
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerResult.Line1ContourPoint">
+            <summary>
+            @~chinese 直线1轮廓点 @~english Line 1 Contour Point
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerResult.Edge1PointNum">
+            <summary>
+            @~chinese 边缘1轮廓点数 @~english Edge1PointNum
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerResult.Edge1PointStatus">
+            <summary>
+            @~chinese 边缘1轮廓点状态 @~english Edge1PointStatus
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerResult.Line2ContourPoint">
+            <summary>
+            @~chinese 直线2轮廓点 @~english Line 2 Contour Point
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerResult.Edge2PointNum">
+            <summary>
+            @~chinese 直线2轮廓点数 @~english Edge2PointNum
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerResult.Edge2PointStatus">
+            <summary>
+            @~chinese 直线2轮廓点状态 @~english Edge2PointStatus
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerResult.OutputMask">
+            <summary>
+            @~chinese 输出掩膜 @~english Output Mask
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerResult.ROI1">
+            <summary>
+            @~chinese 检测区域1 @~english Detection Area 1
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerResult.ROI2">
+            <summary>
+            @~chinese 检测区域2 @~english Detection Area 2
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerResult.BlindPolygonPointNum">
+            <summary>
+            @~chinese 多边形点数 @~english PolygonPointNum
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerResult.BlindPolygonPoints">
+            <summary>
+            @~chinese 多边形点集 @~english PolygonPoints
+            </summary>
+        </member>
+        <member name="P:IMVSCaliperCornerModuCs.CaliperCornerResult.BlindPolygonString">
+            <summary>
+            @~chinese 屏蔽区字符串 @~english BlindPolygonString
+            </summary>
+        </member>
+    </members>
+</doc>

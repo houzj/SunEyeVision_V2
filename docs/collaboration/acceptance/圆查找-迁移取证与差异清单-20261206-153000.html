@@ -1536,5 +1536,20 @@ case2_rot45_s2.828.iwcal
 </table>
 <p><b>验证</b>：两个控件工程、两个工具工程 Release 构建 0 错误；测试 20/20 与 21/21（18 个声明哈希、无 ToolInfo、端口/参数计数、默认值一致、模型容器往返与变体拒绝、无模型拒绝、亮/暗缺陷与 FlawType 门控、非 MONO8、VA 局部二值化与 3 种 SegmentMode）。</p>
 <p><b>未验证</b>：未联调/未启 GUI/未实机；UI 只验证 build、BAML 资源存在与结构指标；训练页右侧参数区为占位、原厂 PatCreate 定位模型训练未接入；未逐项点击参数控件。</p>
+
+<h2>103 控件侧基类垫层与改名/资源映射（T165，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>结果</th><th>说明</th></tr>
+<tr><td>外部类型清单</td><td>三个 Control.dll 共 <b>111</b> 个外部 TypeRef（剔除 BCL/WPF）；本仓已有同名同命名空间 77，缺 34</td><td>34 = 改名 13 + 换命名空间 1 + NuGet 3 + 垫层 14 + 不垫层 3；全表见 <c>utilities/migrate/README.md</c> §2</td></tr>
+<tr><td>改名（13）</td><td><c>HikMenuItem/HikMessageBox/HikContextMenu→Sev*</c>；<c>HikImageView/HikCross/HikCoverRoiParameter/HikCoverCircleRoiParameter/HikPolygonRoiParameter→Sev*</c>；<c>VmModule/VmIO/VmFrameTreeBase→Sev*</c>；<c>IVmModule/IVMRun→ISevModule/ISevRun</c>；<c>VmException→SevCoreException</c></td><td>成员逐条 diff 一致（<c>IVmModule</c> 与 <c>ISevModule</c>、<c>VmException</c> 与 <c>SevCoreException</c>）</td></tr>
+<tr><td>垫层工程</td><td><c>framework/SunEyeVision.ControlCompat/</c>（14 文件，构建 0 错误，已登记 slnx）：<c>ModelTrainStep/GuideButton/ProgressDialog( Context)/ModuleDefine/MVBI_BOX_F/ImageEntity/FullScreen/ResultOverviewPopupButton/OkNgSlider</c>、<c>PatCreate</c> 结构体族与 <c>PatCreateManager</c>、<c>EncryptionAndDecryptionHelper</c></td><td>中性命名；进度框/全屏/下拉按钮/OK-NG 滑块为等价实现（原厂无视觉资源）；<c>PatCreate</c> 原生库未部署，建模入口显式 NotSupported</td></tr>
+<tr><td>不垫层（3）</td><td><c>ModuleCommonMethodMgr</c>（签名含 PcUi 与 XmlParser 类型，越界）、<c>FeaturepatMatchDataBase</c>、<c>FeaturepatMatchDialogData</c>（FeatureMatch 域已有实现）</td><td>各面板自带（<c>InspectModuleCommon</c>/<c>MarkInspModuleCommon</c>）</td></tr>
+<tr><td>映射表</td><td><c>utilities/migrate/control-rename-map.json</c>：namespaces 43 / assemblies 28 / xmlns 2 / types 15 / members 20 / prefixes+elementMoves 1 / resources 2</td><td>按 key 长度降序替换，程序集名先于命名空间；<c>PxSlider→moduleLayoutPx</c> 自动补 xmlns</td></tr>
+<tr><td>脚本增强</td><td><c>Invoke-ControlXamlMigration.ps1</c>：新增 <c>-RenameMapFile</c>、<c>-NamespaceMapSpec</c> 改为可选并与表合并；新增元素类型检查（解析 xmlns → 查「本仓 程序集|命名空间|类型」索引），专治「程序集对但类型不在该程序集」</td><td>不给映射表时行为与旧版一致</td></tr>
+<tr><td>资源三分类</td><td>三个面板共 57 处 pack URI（<c>Apps.XmlUI</c> 53 + <c>Apps.Style</c> 4）：已有 55、需新增映射 2、无对应 0</td><td>2 处是原厂引用名带空格、本仓落盘成连字符：<c>ic_add rectangle_normal.png</c>、<c>不统计当前图像 copy.png</c>（前者原厂安装目录也没有带空格文件，本就是断链）</td></tr>
+<tr><td>DryRun 效果</td><td><c>IMVSInspectModuControl</c> 22→<b>0</b>；<c>IMVSMarkInspModuControl</c> 25→<b>0</b>；<c>IMVSMarkInspModuVAControl</c> 25→<b>0</b></td><td>同一脚本同一参数复跑验证</td></tr>
+</table>
+<p><b>未解决（已登记）</b>：① <c>ModuleCommonMethodMgr</c> 因依赖边界仍由各面板自带；② <c>FullScreen</c> 双份（FeatureMatchUI 已有一份，后续应改引垫层并删自身副本）；③ <c>PatCreate</c> 原生建模未接通（建模显式拒绝）；④ <c>EncryptionAndDecryptionHelper</c> 三份（垫层 + XmlUi.ModelLibCrypto + MarkInspVAUI）行为一致待统一；⑤ 垫层类型与各面板内本地 shim 尚未收敛，需一次清理（另立任务）。</p>
+<p><b>验证</b>：垫层工程构建 0 错误；三个 Control.dll 的迁移 <c>-DryRun</c> 未解析引用全部归零。</p>
 </body>
 </html>

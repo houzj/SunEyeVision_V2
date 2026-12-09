@@ -1578,5 +1578,16 @@ case2_rot45_s2.828.iwcal
 <p><b>同构目标（修正）</b>：不是「网关独立进程」，而是「<b>引擎随模块 11000 进平台服务端进程</b> + 界面用 GW-PlatformSDK 式 TCP JSON 连过去」。落地后写桥/读桥/令牌/端口文件全部消失。</p>
 <p><b>最小改动面</b>：① <c>host/SunEyeVision.Server</c> 引 <c>GateWay.Server</c> 并启动 <c>SevGatewayRuntime</c>，在模块 11000 发布 <c>GetProxyInitPort</c>；② <c>SevCorePlatformBackend</c> 去掉两个 Bridge、直接调 runtime，删 <c>SevGatewayWriteService</c> 与 <c>gateway-write.json</c>；③ <c>GatewaySdkManager</c> 拆成 TCP JSON 客户端 + 服务端 JSON-RPC 分发（命令码按 <c>GW_PF_*</c> 对齐）；④ UI 端口改读模块 11000 的 <c>GetProxyInitPort</c>，去掉 <c>ToolControl.CommSet</c> 的原生 DLL 检查；⑤ 事件/结果回调走 10001 pub 通道。</p>
 <p><b>未确认</b>：原厂 <c>scommunication.dll</c> 的帧封装（若要和原生 SDK 二进制互通需复刻帧头）；<c>RemoteMode=1</c>/<c>ThirdOwnr</c> 语义与 pub 订阅细节未取证；双进程下 vServerApp 是否真装 11000+引擎无运行证据（标推断）。工作量粗估：阶段一（引擎进服务端+删桥）小，阶段二（UI 改 JSON-RPC）中型。</p>
+
+<h2>106 网关同构阶段一：引擎进服务端 + 删除自建桥（T175，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>实现</th><th>与原厂关系</th></tr>
+<tr><td>引擎宿主</td><td>新增 <c>gateway/.../Managed/SevGatewayEngine.cs</c>（<c>Initialize(ip, cmdPort)</c>、<c>GetProxyInitPort()</c>）；<c>host/SunEyeVision.Server/Program.cs:43-54</c> 启动时初始化，并公布 <c>GetProxyInitPort</c></td><td>与原厂一致：引擎与模块 11000 同进程；端口经模块参数对外（<c>GlobalCommunication.xaml.cs:621</c> 同名键）</td></tr>
+<tr><td>键直调</td><td><c>SevCorePlatformBackend.cs:2086-2092</c> 的 <c>GetProxyInitPort</c> 由引擎给值；<c>SetBinaryParam/TryGetBinaryParam</c> 命中 <c>WriteXxx-/ReadData-</c> 后同进程直调 <c>SevGatewayEngine</c></td><td>原厂 <c>PF_SetBinaryData</c> 硬编码模块 11000、键原样透传；不再多一次跨进程</td></tr>
+<tr><td>删除</td><td><c>SevCommWriteBridge.cs</c>、<c>SevCommReadBridge.cs</c>、<c>SevGatewayWriteService.cs</c>、<c>gateway-write.json</c>/Token 及测试 <c>SevCommWriteBridgeTests/SevCommReadBridgeTests/SevGatewayWriteServiceTests/TestEnvironment</c> 全删；新增 <c>SevCommParamKey.cs</c> 承载键解析</td><td>零兼容：不留回环服务与端口文件</td></tr>
+<tr><td>测试</td><td><c>SevCommParamKeyTests</c> 替代桥测试；<c>RecvEvent.Tests</c> 172/172 通过</td><td>覆盖键解析、非法键、错误码透传语义</td></tr>
+</table>
+<p><b>验证</b>：全量 Release 构建 0 错误；<c>RecvEvent.Tests</c> 172/172。</p>
+<p><b>未完成（阶段二）</b>：界面侧仍进程内直调 <c>SevGatewayRuntime</c>，未改成原厂 <c>GW-PlatformSDK</c> 式 TCP JSON 客户端（10000 cmd / 10001 pubsub）；<c>ToolControl.xaml.cs:495</c> 的「缺原生 DLL 禁用通信管理」尚未按新通道解除；<c>scommunication.dll</c> 帧封装未复刻（两端都用托管裸 JSON 时非字节级同构）；<c>RemoteMode=1</c>/<c>ThirdOwnr</c> 与 pub 订阅细节未取证。</p>
 </body>
 </html>

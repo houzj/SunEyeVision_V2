@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using SunEyeVision.Controls.Interface;
+using SunEyeVision.GateWay.Server;
 using SunEyeVision.Log;
 using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Utility;
@@ -2082,6 +2083,15 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	public bool TryGetParamValue(uint moduleId, string key, out string value)
 	{
 		value = null;
+		// 通信模块 11000 的 GetProxyInitPort 由网关引擎运行时给值：原厂该参数不在模块 XML 声明内，
+		// 由原生 CommManagerModule 的 GetParam 在运行时提供（验收文档第 105 节；界面侧
+		// GlobalCommunication.xaml.cs:621 读它建 GW-PlatformSDK 客户端）。引擎未初始化时按参数不存在处理。
+		if (moduleId == SevSolution.CommManagerModuleId
+			&& string.Equals(key, SevGatewayEngine.ProxyInitPortParameterName, StringComparison.Ordinal))
+		{
+			value = SevGatewayEngine.GetProxyInitPort();
+			return value != null;
+		}
 		// 与界面参数/二进制参数同源：参数表挂在引擎世界（按对象 ID）。
 		// 服务端不建方案对象图，只按文件还原引擎表；查对象图会一律返回「参数不存在」，
 		// 参数页与界面显示（如 ImageSourceType）随之全空。
@@ -2118,13 +2128,14 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		}
 		// 通信模块（11000）的读命令：原厂内核按 ReadData-{dev}#{addr} 从网关数据队列取设备字节
 		//（键格式证据 ReadDatasModule.dll 字符串表 ReadData-%d#/ReadData-%d，ReadDatasModule.cs:18）。
-		// 本侧引擎在服务端进程、网关在主程序进程，经本机回环读服务转发（与写桥同一通道约定）。
-		// 通道不可用或网关返回非 0 一律按失败处理，不返回空数组冒充成功。
-		if (moduleId == SevSolution.CommManagerModuleId && SevCommReadBridge.IsCommReadKey(key))
+		// 模块 11000 与网关引擎同处本进程（原厂口径，验收文档第 105 节），键直接落到网关运行时读设备；
+		// 非法键、模块/设备不存在、未连接、读失败一律按失败处理，不返回空数组冒充成功。
+		if (moduleId == SevSolution.CommManagerModuleId && SevGatewayEngine.IsCommReadKey(key))
 		{
-			if (!SevCommReadBridge.TryRead(key, out byte[] deviceData, out int readCode) || readCode != 0)
+			int readCode = SevGatewayEngine.ReadCommKey(key, out byte[] deviceData);
+			if (readCode != 0)
 			{
-				LogHelper.Error($"[通信读] 键 {key} 未能从网关读到设备数据（通道不可用或网关返回 0x{readCode:X8}）。");
+				LogHelper.Error($"[通信读] 键 {key} 未能读到设备数据（网关返回 0x{readCode:X8}）。");
 				return false;
 			}
 			value = deviceData ?? Array.Empty<byte>();
@@ -2139,15 +2150,16 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		{
 			return false;
 		}
-		// 通信模块（11000）的写命令：原厂由平台内核拼 WriteXxx-{dev}#{addr} 后经网关写设备
-		//（证据 iMVS-6000PlatformSDK.dll CClientManager::PF_SetBinaryData，验收文档第 50 节）。
-		// 本侧引擎在服务端进程、网关在主程序进程，经本机回环写服务转发（第 51 节方案 3）。
-		// 通道不可用或网关返回非 0 一律按失败处理，不落库、不返回成功。
-		if (moduleId == SevSolution.CommManagerModuleId && SevCommWriteBridge.IsCommWriteKey(key))
+		// 通信模块（11000）的写命令：原厂由平台内核拼 WriteXxx-{dev}#{addr} 后作为模块 11000 的
+		// 二进制参数名下发（证据 iMVS-6000PlatformSDK.dll CClientManager::PF_SetBinaryData，
+		// 验收文档第 105 节）。模块 11000 与网关引擎同处本进程，键直接落到网关运行时写设备；
+		// 非法键、模块/设备不存在、未连接、传输失败一律按失败处理，不落库、不返回成功。
+		if (moduleId == SevSolution.CommManagerModuleId && SevGatewayEngine.IsCommWriteKey(key))
 		{
-			if (!SevCommWriteBridge.TryWrite(key, value, out int writeCode) || writeCode != 0)
+			int writeCode = SevGatewayEngine.WriteCommKey(key, value);
+			if (writeCode != 0)
 			{
-				LogHelper.Error("[通信写] 键 " + key + " 未能写到设备（通道或网关返回失败）。");
+				LogHelper.Error($"[通信写] 键 {key} 未能写到设备（网关返回 0x{writeCode:X8}）。");
 				return false;
 			}
 		}

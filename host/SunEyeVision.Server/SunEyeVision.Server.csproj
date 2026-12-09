@@ -35,6 +35,8 @@
     <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
     <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
     <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+    <!-- 通信网关引擎随模块 11000 在本进程内（原厂口径，验收文档第 105 节）：启动时初始化并公布 GetProxyInitPort。 -->
+    <ProjectReference Include="..\..\gateway\SunEyeVision.GateWay.Server\SunEyeVision.GateWay.Server.csproj" />
   </ItemGroup>
 
   <ItemGroup>

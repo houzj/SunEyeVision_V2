@@ -12,9 +12,12 @@
 // 端口与原厂区分：默认 15556/端口池 15000 起（SunEyeVisionServer.ini 配置），同机与原厂共存。
 
 using System;
+using System.Net;
+using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
+using SunEyeVision.GateWay.Server;
 using SunEyeVision.Log;
 using SunEyeVision.PlatformSDKCS;
 
@@ -35,6 +38,26 @@ internal static class Program
 				+ $" 公共库={config.PublicFilePath}");
 
 			(int ipInteger, ushort port) = config.ParseListenAddress();
+
+			// 通信网关引擎随模块 11000 在平台服务端进程内（原厂无独立网关进程，验收文档第 105 节）：
+			// 引擎在此初始化，cmd 端口从模块代理端口池分配并公布到模块 11000 参数 GetProxyInitPort。
+			// 必须早于监听启动与方案装载：首个客户端查询/首个脚本执行前引擎就绪。
+			int gatewayCmdPort = ResolveGatewayCmdPort(config);
+			int gatewayCode = SevGatewayEngine.Initialize("127.0.0.1", gatewayCmdPort);
+			if (gatewayCode != 0)
+			{
+				LogHelper.Error($"[Server] 通信网关引擎初始化失败：0x{gatewayCode:X8}");
+			}
+			else if (gatewayCmdPort <= 0)
+			{
+				LogHelper.Error($"[Server] 端口池 [{config.PortPoolMin},{config.PortPoolMax}] 无可用端口，"
+					+ "通信网关 cmd 端口未分配（模块 11000 参数 GetProxyInitPort 不可用）。");
+			}
+			else
+			{
+				LogHelper.Info($"[Server] 通信网关引擎已初始化：cmd 端口 {gatewayCmdPort}"
+					+ $"（模块 11000 参数 {SevGatewayEngine.ProxyInitPortParameterName}）");
+			}
 
 			// 触发引擎侧静态构造（引擎后端就绪；与往返测试台 server 角色同链）。
 			RuntimeHelpers.RunClassConstructor(typeof(CSevObjectBase).TypeHandle);
@@ -59,6 +82,7 @@ internal static class Program
 			WaitForShutdown();
 
 			int destroyCode = ServerSDKAPI.IMVS_DestroyHandleWithServer(serverHandle);
+			SevGatewayEngine.Shutdown();
 			LogHelper.Info($"[Server] 服务端对象已回收：IMVS_DestroyHandleWithServer -> 0x{destroyCode:X8}，进程退出");
 			return 0;
 		}
@@ -75,5 +99,49 @@ internal static class Program
 	{
 		LogHelper.Info("[Server] 服务运行中：结束进程即退出（服务壳接入后支持优雅关停）");
 		Thread.Sleep(Timeout.Infinite);
+	}
+
+	/// <summary>
+	/// 选通信网关 cmd 端口：原厂该端口由模块代理从端口池分配（ModuleProxy MinPort:10000，
+	/// 网关 cmd 监听 127.0.0.1:10000，验收文档第 105 节），本产品取服务端 ini 端口池内首个可用端口。
+	/// 池内无可用端口返回 0（由调用方报错，不编造端口）。
+	/// </summary>
+	private static int ResolveGatewayCmdPort(ServerConfig config)
+	{
+		for (int candidate = config.PortPoolMin; candidate <= config.PortPoolMax; candidate++)
+		{
+			if (IsLoopbackPortFree(candidate))
+			{
+				return candidate;
+			}
+		}
+		return 0;
+	}
+
+	/// <summary>端口是否可绑定（仅探测端口占用，不保留监听：监听由阶段二的网关 cmd 服务建立）。</summary>
+	private static bool IsLoopbackPortFree(int port)
+	{
+		TcpListener probe = null;
+		try
+		{
+			probe = new TcpListener(IPAddress.Loopback, port);
+			probe.Start();
+			return true;
+		}
+		catch (SocketException)
+		{
+			return false;
+		}
+		finally
+		{
+			try
+			{
+				probe?.Stop();
+			}
+			catch (SocketException)
+			{
+				// 探测监听释放失败不影响结论：端口已被本次探测占用过，后续由阶段二真实监听接管。
+			}
+		}
 	}
 }

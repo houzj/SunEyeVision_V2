@@ -128,11 +128,32 @@ internal sealed class SevGatewayRuntime
 		}
 	}
 
+	/// <summary>
+	/// 网关 cmd 端口（<see cref="Init"/> 收到的 <c>port</c>）。
+	/// 原厂由平台模块代理从端口池分配后交给网关引擎，界面侧再经模块 11000 参数
+	/// <c>GetProxyInitPort</c> 读回（验收文档第 105 节）；未初始化/未给端口时为 0。
+	/// </summary>
+	internal int CmdPort
+	{
+		get
+		{
+			lock (_sync)
+			{
+				return _serverPort;
+			}
+		}
+	}
+
 	#region 生命周期
 
 	/// <summary>
 	/// 对应原件 <c>SM_Init</c>：初始化收发缓冲、请求通道与代理订阅。
 	/// 托管实现不需要服务子进程，只记录会话参数；重复调用保持幂等。
+	/// <para>
+	/// 进程形态按原厂口径（验收文档第 105 节）：引擎随模块 11000 在平台服务端进程内，
+	/// <paramref name="isServer"/> 为 true 时 <paramref name="port"/> 即网关 cmd 端口，
+	/// 经模块 11000 参数 <c>GetProxyInitPort</c> 公布给界面侧（<c>GlobalCommunication.xaml.cs:621</c>）。
+	/// </para>
 	/// </summary>
 	internal int Init(bool isServer, string ip, int port)
 	{
@@ -142,9 +163,6 @@ internal sealed class SevGatewayRuntime
 			_serverIp = ip;
 			_serverPort = port;
 			_isInitialized = true;
-			// 引擎在平台服务端进程、网关在本进程，脚本写通信经本机回环服务转过来（验收文档第 51 节方案 3）。
-			// 服务端进程不调 GW_PF_Init，因此这里启动只会发生在主程序进程。
-			SevGatewayWriteService.Start();
 			LogHelper.objLog.Info($"[网关托管] 初始化完成 isServer={isServer} ip={ip} port={port}");
 			return Ok;
 		}
@@ -165,7 +183,7 @@ internal sealed class SevGatewayRuntime
 			_sendEvents.Clear();
 			_hearts.Clear();
 			_normalParams.Clear();
-			SevGatewayWriteService.Stop();
+			_serverPort = 0;
 			_isInitialized = false;
 			LogHelper.objLog.Info("[网关托管] 已注销");
 			return Ok;
@@ -1461,7 +1479,7 @@ internal sealed class SevGatewayRuntime
 		return WritePayload(moduleId, addressId, payload, "GW_PF_WriteBytes");
 	}
 
-	/// <summary>托管侧字节写入口（供 11000 通信键消费使用，等价 <see cref="WriteBytes"/> 但直接收托管缓冲）。</summary>
+	/// <summary>托管侧字节写入口（供模块 11000 通信键与脚本发送事件使用，等价 <see cref="WriteBytes"/> 但直接收托管缓冲）。</summary>
 	internal int WriteBytesBuffer(uint moduleId, int addressId, byte[] payload)
 	{
 		if (payload == null || payload.Length == 0)
@@ -1473,35 +1491,75 @@ internal sealed class SevGatewayRuntime
 	}
 
 	/// <summary>
-	/// 11000 通信模块的写键消费：<c>WriteString-/WriteInt-/WriteFloat-/WriteBytes-{dev}#{addr}</c>
-	/// （键格式证据：<c>iMVS-6000PlatformSDK.dll</c> <c>CClientManager::PF_SetBinaryData</c> 拼
-	/// <c>WriteXxx-%d#%d</c>，验收文档第 50 节）。
+	/// 模块 11000 通信写键的进程内消费：<c>WriteString-/WriteInt-/WriteFloat-/WriteBytes-{dev}#{addr}</c>。
+	/// 键格式证据：<c>iMVS-6000PlatformSDK.dll</c> <c>CClientManager::PF_SetBinaryData</c> 拼
+	/// <c>WriteXxx-%d#%d</c>、硬编码模块 11000，键原样作为二进制参数名下发，无额外序列化
+	/// （验收文档第 105 节）。模块 11000 与引擎同进程时该键直接落到本运行时，不需要任何中间通道。
 	/// </summary>
-	internal int TryWriteCommKey(string key, byte[] value)
+	internal int WriteCommKey(string key, byte[] value)
 	{
-		if (!SevGatewayWriteService.TryParseCommKey(key, out string operation, out uint moduleId, out int addressId))
+		if (!SevCommParamKey.TryParseWriteKey(key, out string operation, out uint moduleId, out int addressId))
 		{
+			LogHelper.objLog.Error($"[网关托管] 通信写键格式非法：{key}（应为 WriteXxx-设备#地址）");
 			return InvalidParam;
 		}
 		byte[] payload = value ?? Array.Empty<byte>();
-		switch (operation)
+		try
 		{
-			case "WriteString":
-				return WriteString(moduleId, addressId, Encoding.UTF8.GetString(payload));
+			switch (operation)
+			{
+				case "WriteString":
+					return WriteString(moduleId, addressId, Encoding.UTF8.GetString(payload));
 
-			case "WriteBytes":
-				return WriteBytesBuffer(moduleId, addressId, payload);
+				case "WriteBytes":
+					return WriteBytesBuffer(moduleId, addressId, payload);
 
-			case "WriteInt":
-				return WriteInt(moduleId, unchecked((uint)addressId), payload.Length / 4,
-					SevGatewayWriteService.FormatInts(payload));
+				case "WriteInt":
+					return WriteInt(moduleId, unchecked((uint)addressId), payload.Length / 4,
+						SevCommParamKey.FormatInts(payload));
 
-			case "WriteFloat":
-				return WriteFloat(moduleId, unchecked((uint)addressId), payload.Length / 4,
-					SevGatewayWriteService.FormatFloats(payload));
+				case "WriteFloat":
+					return WriteFloat(moduleId, unchecked((uint)addressId), payload.Length / 4,
+						SevCommParamKey.FormatFloats(payload));
 
-			default:
-				return InvalidParam;
+				default:
+					return InvalidParam;
+			}
+		}
+		catch (Exception ex)
+		{
+			// 缺传输参数、传输类型未迁移等属配置/未实现：返回失败码，绝不把异常抛给平台命令线程。
+			LogHelper.objLog.Error($"[网关托管] 通信写键 {key} 处理失败：{ex.Message}");
+			return InvalidParam;
+		}
+	}
+
+	/// <summary>
+	/// 模块 11000 通信读键的进程内消费：<c>ReadData-{dev}#{addr}</c>（地址缺省为设备级 -1）。
+	/// 键格式证据：原厂内核 <c>ReadData-%d#%d</c>（<c>ReadDatasModule.dll</c> 字符串表
+	/// <c>ReadData-%d#</c>/<c>ReadData-%d</c>），平台取数入口
+	/// <c>GetBinaryDataForDataqueue(ID, nDataSize, "ReadData-设备#地址")</c>。
+	/// <paramref name="maxBytes"/> 不为正时按默认缓冲 1024 字节读；失败时 <paramref name="data"/> 为 null。
+	/// </summary>
+	internal int ReadCommKey(string key, int maxBytes, out byte[] data)
+	{
+		data = null;
+		if (!SevCommParamKey.TryParseReadKey(key, out uint moduleId, out int addressId))
+		{
+			LogHelper.objLog.Error($"[网关托管] 通信读键格式非法：{key}（应为 ReadData-设备#地址）");
+			return InvalidParam;
+		}
+		int size = maxBytes > 0 ? maxBytes : SevCommParamKey.DefaultReadSize;
+		try
+		{
+			return ReadDataBytes(moduleId, addressId, size, out data);
+		}
+		catch (Exception ex)
+		{
+			// 缺传输参数、传输类型未迁移等属配置/未实现：返回失败码而非抛给平台命令线程。
+			LogHelper.objLog.Error($"[网关托管] 通信读键 {key} 处理失败：{ex.Message}");
+			data = null;
+			return InvalidParam;
 		}
 	}
 
@@ -1522,7 +1580,7 @@ internal sealed class SevGatewayRuntime
 	}
 
 	/// <summary>
-	/// 托管侧按地址读设备（<see cref="ReadData"/> 与本机回环读服务共用）。
+	/// 托管侧按地址读设备（<see cref="ReadData"/> 与 <see cref="ReadCommKey"/> 共用）。
 	/// 返回 0 表示成功；<paramref name="payload"/> 为设备字节（失败时为 null，绝不以空数组冒充成功）。
 	/// </summary>
 	internal int ReadDataBytes(uint moduleId, int addressId, int maxBytes, out byte[] payload)
@@ -1559,7 +1617,7 @@ internal sealed class SevGatewayRuntime
 		}
 	}
 
-	/// <summary>单次读设备缓冲上限（1 MiB）：回环读请求的 Size 由客户端给，超出按该上限截断。</summary>
+	/// <summary>单次读设备缓冲上限（1 MiB）：调用方给的 Size 超出该上限时按此截断。</summary>
 	private const int MaxReadDataBytes = 1024 * 1024;
 
 	/// <summary>

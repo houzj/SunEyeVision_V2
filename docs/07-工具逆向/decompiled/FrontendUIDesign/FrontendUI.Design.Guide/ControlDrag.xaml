@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="FrontendUI.Design.Guide.ControlDrag" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:Color="clr-namespace:Apps.ColorFun;assembly=Apps.ColorFun" xmlns:local="clr-namespace:FrontendUI.Design.Guide" x:Name="cd" Height="478" Width="523">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Apps.XmlUI;component/Styles/ParamUserControlDataTemplate.xaml" />
+        <x:StaticExtension Member="Color:ColorThemesResourceDictionary.Instance" />
+      </ResourceDictionary.MergedDictionaries>
+      <Style x:Key="content" TargetType="{x:Type TextBlock}">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="FontSize" Value="14px" />
+        <Setter Property="FontFamily" Value="Microsoft YaHei" />
+        <Setter Property="Foreground" Value="#4D4D4D" />
+        <Setter Property="FrameworkElement.ToolTip" Value="{Binding Path=Text, RelativeSource={RelativeSource Self}}" />
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid>
+    <FrameworkElement.Style>
+      <Style TargetType="{x:Type Grid}">
+        <Setter Property="Background">
+          <Setter.Value>
+            <ImageBrush ImageSource="/FrontendUI.Design;component/Guide/Resources/bg_guide_controldrag.png" Stretch="Fill" />
+          </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+          <DataTrigger Value="True" Binding="{Binding ElementName=cd, Path=IsEnglish}">
+            <Setter Property="Background">
+              <Setter.Value>
+                <ImageBrush ImageSource="/FrontendUI.Design;component/Guide/Resources/bg_guide_controldrag_En.png" Stretch="Fill" />
+              </Setter.Value>
+            </Setter>
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+    </FrameworkElement.Style>
+    <TextBlock Style="{DynamicResource content}" Margin="23,384,23,56" Text="{DynamicResource ControlDrag_Tips}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
+  </Grid>
+</UserControl>

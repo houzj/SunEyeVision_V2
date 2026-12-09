@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:FrontendUI.Design.Controls" xmlns:vmcontrol="clr-namespace:VM.Controls;assembly=VM.Controls">
+  <Style x:Key="FrontendWindow" TargetType="{x:Type local:FrontendWindow}" BasedOn="{StaticResource {x:Type vmcontrol:BaseWindow}}">
+    <Setter Property="vmcontrol:BaseWindow.CornerRadius" Value="0" />
+    <Setter Property="BorderThickness" Value="0.5" />
+    <Setter Property="BorderBrush" Value="#FF000000" />
+  </Style>
+</ResourceDictionary>

@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:FrontendUI.Design.Extensions" xmlns:baseControl="clr-namespace:Apps.PcUI.Common;assembly=Apps.PcUI">
+  <Style x:Key="{x:Type local:AttachButton}" TargetType="{x:Type local:AttachButton}">
+    <Setter Property="Width" Value="26" />
+    <Setter Property="Height" Value="26" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Button}">
+          <Border Name="iBorder" Padding="{TemplateBinding Control.Padding}" CornerRadius="2" BorderBrush="#28292B" BorderThickness="1">
+            <UIElement.Effect>
+              <DropShadowEffect Color="Black" BlurRadius="2" ShadowDepth="1" Opacity="0.5" />
+            </UIElement.Effect>
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#B0B1B8" Offset="0" />
+                <GradientStop Color="#797982" Offset="1" />
+              </LinearGradientBrush>
+            </Border.Background>
+            <Image Name="con" Source="{TemplateBinding FrameworkElement.Tag}" Stretch="None" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="iBorder" Property="Border.Background">
+                <Setter.Value>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#64666A" Offset="0" />
+                    <GradientStop Color="#3B3D3F" Offset="1" />
+                  </LinearGradientBrush>
+                </Setter.Value>
+              </Setter>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

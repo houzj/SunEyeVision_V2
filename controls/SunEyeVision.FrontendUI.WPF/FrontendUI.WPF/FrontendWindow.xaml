@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<VMControl:BaseWindow x:Class="SunEyeVision.FrontendUI.WPF.FrontendWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.FrontendUI.WPF" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:VMControl="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:Controls="clr-namespace:SunEyeVision.FrontendUI.WPF.Controls" xmlns:Design="clr-namespace:SunEyeVision.FrontendUI.WPF.Controls.Design" xmlns:themes="clr-namespace:Microsoft.Windows.Themes;assembly=PresentationFramework.Aero" xmlns:sd="http://sharpdevelop.net" x:Name="frontend" MinButtonVisibility="Visible" MaxButtonVisibility="Visible" Height="680" Width="1173" ResizeMode="CanMinimize" SizeAble="True" AllowsTransparency="False" Title="{DynamicResource Lang_FrontTitle}">
+<SevControl:BaseWindow x:Class="SunEyeVision.FrontendUI.WPF.FrontendWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.FrontendUI.WPF" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:SevControl="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:Controls="clr-namespace:SunEyeVision.FrontendUI.WPF.Controls" xmlns:Design="clr-namespace:SunEyeVision.FrontendUI.WPF.Controls.Design" xmlns:themes="clr-namespace:Microsoft.Windows.Themes;assembly=PresentationFramework.Aero" xmlns:sd="http://sharpdevelop.net" x:Name="frontend" MinButtonVisibility="Visible" MaxButtonVisibility="Visible" Height="680" Width="1173" ResizeMode="CanMinimize" SizeAble="True" AllowsTransparency="False" Title="{DynamicResource Lang_FrontTitle}">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
@@ -22,7 +22,7 @@
         <Setter Property="Width" Value="32" />
         <Setter Property="Height" Value="32" />
         <Setter Property="VerticalAlignment" Value="Top" />
-        <Setter Property="FrameworkElement.ToolTip" Value="{Binding RestoreTip, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type VMControl:BaseWindow}}}" />
+        <Setter Property="FrameworkElement.ToolTip" Value="{Binding RestoreTip, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type SevControl:BaseWindow}}}" />
         <Setter Property="Template">
           <Setter.Value>
             <ControlTemplate TargetType="{x:Type Button}">
@@ -44,7 +44,7 @@
                 </Trigger>
                 <DataTrigger Value="False" Binding="{Binding IsMaxed, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}">
                   <Setter TargetName="fore" Property="Image.Source" Value="/SunEyeVision.Controls;component/Resources/windowshift_ic_maximize.png" />
-                  <Setter Property="FrameworkElement.ToolTip" Value="{Binding MaximizeTip, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type VMControl:BaseWindow}}}" />
+                  <Setter Property="FrameworkElement.ToolTip" Value="{Binding MaximizeTip, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type SevControl:BaseWindow}}}" />
                 </DataTrigger>
                 <DataTrigger Value="True" Binding="{Binding IsMaxed, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}">
                   <Setter TargetName="fore" Property="Image.Source" Value="/SunEyeVision.Controls;component/Resources/windowshift_ic_normal.png" />
@@ -57,7 +57,7 @@
       <BooleanToVisibilityConverter x:Key="bv" />
     </ResourceDictionary>
   </FrameworkElement.Resources>
-  <VMControl:BaseWindow.TitleBar>
+  <SevControl:BaseWindow.TitleBar>
     <Grid WindowChrome.IsHitTestVisibleInChrome="True">
       <Grid.ColumnDefinitions>
         <ColumnDefinition />
@@ -67,9 +67,9 @@
       </Grid.ColumnDefinitions>
       <FrameworkElement.Resources>
         <ResourceDictionary>
-          <Style x:Key="baseIc" TargetType="{x:Type VMControl:IconMenuItem}">
+          <Style x:Key="baseIc" TargetType="{x:Type SevControl:IconMenuItem}">
             <Setter Property="Foreground" Value="{color:ColorResourceBinding Col_Menubar_Foreground}" />
-            <Setter Property="VMControl:IconMenuItem.PopupStyle">
+            <Setter Property="SevControl:IconMenuItem.PopupStyle">
               <Setter.Value>
                 <Style TargetType="{x:Type Border}">
                   <Setter Property="Background" Value="{color:ColorResourceBinding Col_Menubar_Background}" />
@@ -80,28 +80,28 @@
                 </Style>
               </Setter.Value>
             </Setter>
-            <Setter Property="VMControl:IconMenuItem.TopMaskNormal">
+            <Setter Property="SevControl:IconMenuItem.TopMaskNormal">
               <Setter.Value>
                 <Style TargetType="{x:Type Border}">
                   <Setter Property="Background" Value="#00FFFFFF" />
                 </Style>
               </Setter.Value>
             </Setter>
-            <Setter Property="VMControl:IconMenuItem.TopMaskHover">
+            <Setter Property="SevControl:IconMenuItem.TopMaskHover">
               <Setter.Value>
                 <Style TargetType="{x:Type Border}">
                   <Setter Property="Background" Value="#99626266" />
                 </Style>
               </Setter.Value>
             </Setter>
-            <Setter Property="VMControl:IconMenuItem.TopMaskClick">
+            <Setter Property="SevControl:IconMenuItem.TopMaskClick">
               <Setter.Value>
                 <Style TargetType="{x:Type Border}">
                   <Setter Property="Background" Value="#99626266" />
                 </Style>
               </Setter.Value>
             </Setter>
-            <Setter Property="VMControl:IconMenuItem.SubMaskNormal">
+            <Setter Property="SevControl:IconMenuItem.SubMaskNormal">
               <Setter.Value>
                 <Style TargetType="{x:Type Border}">
                   <Setter Property="Height" Value="30" />
@@ -111,7 +111,7 @@
                 </Style>
               </Setter.Value>
             </Setter>
-            <Setter Property="VMControl:IconMenuItem.SubMaskHover">
+            <Setter Property="SevControl:IconMenuItem.SubMaskHover">
               <Setter.Value>
                 <Style TargetType="{x:Type Border}">
                   <Setter Property="Height" Value="30" />
@@ -123,7 +123,7 @@
                 </Style>
               </Setter.Value>
             </Setter>
-            <Setter Property="VMControl:IconMenuItem.SubMaskClick">
+            <Setter Property="SevControl:IconMenuItem.SubMaskClick">
               <Setter.Value>
                 <Style TargetType="{x:Type Border}">
                   <Setter Property="Height" Value="30" />
@@ -144,7 +144,7 @@
               </Trigger>
             </Style.Triggers>
           </Style>
-          <Style x:Key="{x:Type VMControl:IconMenuItem}" TargetType="{x:Type VMControl:IconMenuItem}" BasedOn="{StaticResource baseIc}">
+          <Style x:Key="{x:Type SevControl:IconMenuItem}" TargetType="{x:Type SevControl:IconMenuItem}" BasedOn="{StaticResource baseIc}">
             <Setter Property="HeaderTemplate">
               <Setter.Value>
                 <DataTemplate>
@@ -153,7 +153,7 @@
               </Setter.Value>
             </Setter>
           </Style>
-          <Style x:Key="ic3" TargetType="{x:Type VMControl:IconMenuItem}" BasedOn="{StaticResource baseIc}">
+          <Style x:Key="ic3" TargetType="{x:Type SevControl:IconMenuItem}" BasedOn="{StaticResource baseIc}">
             <Style.Triggers>
               <Trigger Property="UIElement.IsMouseOver" Value="True">
                 <Setter Property="Foreground" Value="{color:ColorResourceBinding Col_Menubar_Selected_Foreground}" />
@@ -166,7 +166,7 @@
               </DataTrigger>
             </Style.Triggers>
           </Style>
-          <Style x:Key="ic0" TargetType="{x:Type VMControl:IconMenuItem}" BasedOn="{StaticResource baseIc}">
+          <Style x:Key="ic0" TargetType="{x:Type SevControl:IconMenuItem}" BasedOn="{StaticResource baseIc}">
             <Setter Property="Visibility" Value="Collapsed" />
             <Style.Triggers>
               <Trigger Property="UIElement.IsMouseOver" Value="True">
@@ -243,7 +243,7 @@
               </MultiDataTrigger>
             </Style.Triggers>
           </Style>
-          <Style x:Key="busyIc" TargetType="{x:Type VMControl:IconMenuItem}" BasedOn="{StaticResource baseIc}">
+          <Style x:Key="busyIc" TargetType="{x:Type SevControl:IconMenuItem}" BasedOn="{StaticResource baseIc}">
             <Style.Triggers>
               <DataTrigger Value="True" Binding="{Binding IsBusy, ElementName=frontend}">
                 <Setter Property="IsEnabled" Value="False" />
@@ -253,10 +253,10 @@
               </DataTrigger>
             </Style.Triggers>
           </Style>
-          <Style x:Key="ic2" TargetType="{x:Type VMControl:IconMenuItem}">
+          <Style x:Key="ic2" TargetType="{x:Type SevControl:IconMenuItem}">
             <Setter Property="Foreground" Value="{color:ColorResourceBinding Col_Menubar_Foreground}" />
             <Setter Property="Visibility" Value="Collapsed" />
-            <Setter Property="VMControl:IconMenuItem.PopupStyle">
+            <Setter Property="SevControl:IconMenuItem.PopupStyle">
               <Setter.Value>
                 <Style TargetType="{x:Type Border}">
                   <Setter Property="Border.Padding" Value="0,5,0,5" />
@@ -266,28 +266,28 @@
                 </Style>
               </Setter.Value>
             </Setter>
-            <Setter Property="VMControl:IconMenuItem.TopMaskNormal">
+            <Setter Property="SevControl:IconMenuItem.TopMaskNormal">
               <Setter.Value>
                 <Style TargetType="{x:Type Border}">
                   <Setter Property="Background" Value="#00FFFFFF" />
                 </Style>
               </Setter.Value>
             </Setter>
-            <Setter Property="VMControl:IconMenuItem.TopMaskHover">
+            <Setter Property="SevControl:IconMenuItem.TopMaskHover">
               <Setter.Value>
                 <Style TargetType="{x:Type Border}">
                   <Setter Property="Background" Value="#99626266" />
                 </Style>
               </Setter.Value>
             </Setter>
-            <Setter Property="VMControl:IconMenuItem.TopMaskClick">
+            <Setter Property="SevControl:IconMenuItem.TopMaskClick">
               <Setter.Value>
                 <Style TargetType="{x:Type Border}">
                   <Setter Property="Background" Value="#99626266" />
                 </Style>
               </Setter.Value>
             </Setter>
-            <Setter Property="VMControl:IconMenuItem.SubMaskNormal">
+            <Setter Property="SevControl:IconMenuItem.SubMaskNormal">
               <Setter.Value>
                 <Style TargetType="{x:Type Border}">
                   <Setter Property="Height" Value="30" />
@@ -297,7 +297,7 @@
                 </Style>
               </Setter.Value>
             </Setter>
-            <Setter Property="VMControl:IconMenuItem.SubMaskHover">
+            <Setter Property="SevControl:IconMenuItem.SubMaskHover">
               <Setter.Value>
                 <Style TargetType="{x:Type Border}">
                   <Setter Property="Height" Value="30" />
@@ -309,7 +309,7 @@
                 </Style>
               </Setter.Value>
             </Setter>
-            <Setter Property="VMControl:IconMenuItem.SubMaskClick">
+            <Setter Property="SevControl:IconMenuItem.SubMaskClick">
               <Setter.Value>
                 <Style TargetType="{x:Type Border}">
                   <Setter Property="Height" Value="30" />
@@ -458,36 +458,36 @@
             </Style.Triggers>
           </Style>
         </FrameworkElement.Style>
-        <VMControl:IconMenuItem ShowMask="True" Foreground="#FFBEBEBE" Height="28" Width="30" IconPadding="2,0,0,0" Padding="-4,-2,0,0" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/menu_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/menu_normal.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/menu_normal.png" WindowChrome.IsHitTestVisibleInChrome="True" SubmenuOpened="IconMenuItem_SubmenuOpened">
-          <VMControl:IconMenuItem.TopMaskHover>
+        <SevControl:IconMenuItem ShowMask="True" Foreground="#FFBEBEBE" Height="28" Width="30" IconPadding="2,0,0,0" Padding="-4,-2,0,0" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/menu_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/menu_normal.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/menu_normal.png" WindowChrome.IsHitTestVisibleInChrome="True" SubmenuOpened="IconMenuItem_SubmenuOpened">
+          <SevControl:IconMenuItem.TopMaskHover>
             <Style TargetType="{x:Type Border}">
               <Setter Property="Background" Value="{color:ColorResourceBinding Col_SubForm_CloseButton_Selected_Background}" />
               <Setter Property="Border.CornerRadius" Value="2" />
               <Setter Property="BorderThickness" Value="1" />
               <Setter Property="BorderBrush" Value="{color:ColorResourceBinding Col_SubForm_CloseButton_Selected_BorderBrush}" />
             </Style>
-          </VMControl:IconMenuItem.TopMaskHover>
-          <VMControl:IconMenuItem.TopMaskClick>
+          </SevControl:IconMenuItem.TopMaskHover>
+          <SevControl:IconMenuItem.TopMaskClick>
             <Style TargetType="{x:Type Border}">
               <Setter Property="Background" Value="{color:ColorResourceBinding Col_SubForm_CloseButton_Selected_Background}" />
               <Setter Property="Border.CornerRadius" Value="2" />
               <Setter Property="BorderThickness" Value="1" />
               <Setter Property="BorderBrush" Value="{color:ColorResourceBinding Col_SubForm_CloseButton_Selected_BorderBrush}" />
             </Style>
-          </VMControl:IconMenuItem.TopMaskClick>
-          <VMControl:IconMenuItem Name="user" WindowChrome.IsHitTestVisibleInChrome="True" Style="{StaticResource ic0}" Command="{Binding LogoutCommand, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:FrontendWindow}}}" Click="User_Click">
+          </SevControl:IconMenuItem.TopMaskClick>
+          <SevControl:IconMenuItem Name="user" WindowChrome.IsHitTestVisibleInChrome="True" Style="{StaticResource ic0}" Command="{Binding LogoutCommand, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:FrontendWindow}}}" Click="User_Click">
             <HeaderedItemsControl.Header>
               <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0" Text="{Binding UserName, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}" />
                 <Image HorizontalAlignment="Right" Source="/SunEyeVision.Style;component/Resources/windowAUZ.png" VerticalAlignment="Top" Height="30" Width="30" Margin="100,-4,0,0" />
               </Grid>
             </HeaderedItemsControl.Header>
-          </VMControl:IconMenuItem>
-          <VMControl:IconMenuItem Header="{DynamicResource Lang_MainWindow}" Style="{StaticResource ic2}" Click="Login_OnClick" />
+          </SevControl:IconMenuItem>
+          <SevControl:IconMenuItem Header="{DynamicResource Lang_MainWindow}" Style="{StaticResource ic2}" Click="Login_OnClick" />
           <Separator Style="{StaticResource sp}" Visibility="{Binding Visibility, ElementName=user}" />
-          <VMControl:IconMenuItem Header="{DynamicResource Lang_OpenSol}" Click="OpenSol_OnClick">
+          <SevControl:IconMenuItem Header="{DynamicResource Lang_OpenSol}" Click="OpenSol_OnClick">
             <FrameworkElement.Style>
-              <Style BasedOn="{StaticResource busyIc}" TargetType="{x:Type VMControl:IconMenuItem}">
+              <Style BasedOn="{StaticResource busyIc}" TargetType="{x:Type SevControl:IconMenuItem}">
                 <Setter Property="Visibility" Value="Visible" />
                 <Style.Triggers>
                   <DataTrigger Value="True" Binding="{Binding IsRemoteMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}">
@@ -499,12 +499,12 @@
                 </Style.Triggers>
               </Style>
             </FrameworkElement.Style>
-          </VMControl:IconMenuItem>
-          <VMControl:IconMenuItem Header="{DynamicResource Lang_OpenSol}">
-            <VMControl:IconMenuItem Header="{DynamicResource Remote}" Click="OpenSolRemote_OnClick" />
-            <VMControl:IconMenuItem Header="{DynamicResource Local}" Click="OpenSolLocal_OnClick" />
+          </SevControl:IconMenuItem>
+          <SevControl:IconMenuItem Header="{DynamicResource Lang_OpenSol}">
+            <SevControl:IconMenuItem Header="{DynamicResource Remote}" Click="OpenSolRemote_OnClick" />
+            <SevControl:IconMenuItem Header="{DynamicResource Local}" Click="OpenSolLocal_OnClick" />
             <FrameworkElement.Style>
-              <Style BasedOn="{StaticResource busyIc}" TargetType="{x:Type VMControl:IconMenuItem}">
+              <Style BasedOn="{StaticResource busyIc}" TargetType="{x:Type SevControl:IconMenuItem}">
                 <Setter Property="Visibility" Value="Visible" />
                 <Style.Triggers>
                   <DataTrigger Value="False" Binding="{Binding IsRemoteMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}">
@@ -516,11 +516,11 @@
                 </Style.Triggers>
               </Style>
             </FrameworkElement.Style>
-          </VMControl:IconMenuItem>
-          <VMControl:IconMenuItem Name="subSol" Header="{DynamicResource Lang_OpenLastSol}" Style="{StaticResource busyIc}" />
-          <VMControl:IconMenuItem Header="{DynamicResource Lang_SaveSol}" Click="SaveSolution_Click">
+          </SevControl:IconMenuItem>
+          <SevControl:IconMenuItem Name="subSol" Header="{DynamicResource Lang_OpenLastSol}" Style="{StaticResource busyIc}" />
+          <SevControl:IconMenuItem Header="{DynamicResource Lang_SaveSol}" Click="SaveSolution_Click">
             <FrameworkElement.Style>
-              <Style BasedOn="{StaticResource busyIc}" TargetType="{x:Type VMControl:IconMenuItem}">
+              <Style BasedOn="{StaticResource busyIc}" TargetType="{x:Type SevControl:IconMenuItem}">
                 <Setter Property="Visibility" Value="Visible" />
                 <Style.Triggers>
                   <DataTrigger Value="True" Binding="{Binding IsRemoteMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}">
@@ -532,12 +532,12 @@
                 </Style.Triggers>
               </Style>
             </FrameworkElement.Style>
-          </VMControl:IconMenuItem>
-          <VMControl:IconMenuItem Header="{DynamicResource Lang_SaveSol}">
-            <VMControl:IconMenuItem Header="{DynamicResource Remote}" Click="SaveSolutionRemote_Click" />
-            <VMControl:IconMenuItem Header="{DynamicResource Local}" Click="SaveSolutionLocal_Click" />
+          </SevControl:IconMenuItem>
+          <SevControl:IconMenuItem Header="{DynamicResource Lang_SaveSol}">
+            <SevControl:IconMenuItem Header="{DynamicResource Remote}" Click="SaveSolutionRemote_Click" />
+            <SevControl:IconMenuItem Header="{DynamicResource Local}" Click="SaveSolutionLocal_Click" />
             <FrameworkElement.Style>
-              <Style BasedOn="{StaticResource busyIc}" TargetType="{x:Type VMControl:IconMenuItem}">
+              <Style BasedOn="{StaticResource busyIc}" TargetType="{x:Type SevControl:IconMenuItem}">
                 <Setter Property="Visibility" Value="Visible" />
                 <Style.Triggers>
                   <DataTrigger Value="False" Binding="{Binding IsRemoteMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}">
@@ -549,18 +549,18 @@
                 </Style.Triggers>
               </Style>
             </FrameworkElement.Style>
-          </VMControl:IconMenuItem>
-          <VMControl:IconMenuItem Header="{DynamicResource Lang_SolSet}" Style="{StaticResource ic3}" Click="Solset_OnClick" />
+          </SevControl:IconMenuItem>
+          <SevControl:IconMenuItem Header="{DynamicResource Lang_SolSet}" Style="{StaticResource ic3}" Click="Solset_OnClick" />
           <Separator Style="{StaticResource sp}" Visibility="{Binding Visibility, ElementName=subSol}" />
-          <VMControl:IconMenuItem Header="{DynamicResource Lang_Exit}" Click="Close_OnClick" />
-        </VMControl:IconMenuItem>
+          <SevControl:IconMenuItem Header="{DynamicResource Lang_Exit}" Click="Close_OnClick" />
+        </SevControl:IconMenuItem>
       </Menu>
       <StackPanel Grid.Column="3" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True" Visibility="{Binding IsHideTaskBar, ElementName=frontend, Converter={StaticResource bv}}">
         <Button Name="WindowMinBtn" Style="{StaticResource WinMinBtnStyle}" Click="WindowMinBtn_Click" />
         <Button Name="WindowMaxBtn" Style="{StaticResource FrontWinMaxBtnStyle}" Click="WindowMaxBtn_Click" />
       </StackPanel>
     </Grid>
-  </VMControl:BaseWindow.TitleBar>
+  </SevControl:BaseWindow.TitleBar>
   <Grid Name="MyView" Background="{color:ColorResourceBinding Col_FrontendUI_Control_DesignPanel_Background}">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="53*" />
@@ -573,31 +573,31 @@
     <Border Name="TitleBar" Panel.ZIndex="100" BorderThickness="0,0,0,1" BorderBrush="#CCC7C6" Height="42" Grid.ColumnSpan="2" Background="{color:ColorResourceBinding Col_FrontendUI_Control_DesignPanel_Background}">
       <Grid>
         <Menu Name="Menu" Template="{DynamicResource MenuControlTemplate1}" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="10,0,0,0" UseLayoutRounding="True">
-          <VMControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_文件.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_文件_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_文件_click.png" ToolTip="{DynamicResource Open}" Click="OpenBtn_OnClick" />
-          <VMControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_保存_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_保存_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_保存_click.png" ToolTip="{DynamicResource Save}" Click="SaveAsBtn_Click" />
+          <SevControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_文件.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_文件_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_文件_click.png" ToolTip="{DynamicResource Open}" Click="OpenBtn_OnClick" />
+          <SevControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_保存_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_保存_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_保存_click.png" ToolTip="{DynamicResource Save}" Click="SaveAsBtn_Click" />
           <Separator Style="{StaticResource sp2}" />
-          <VMControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_顶层_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_顶层_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_顶层_click.png" ToolTip="{DynamicResource Lang_TopLay}" Click="SetTopBtn_OnClick" />
-          <VMControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_上一层_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_上一层_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_上一层_click.png" ToolTip="{DynamicResource Lang_UpLay}" Click="SetFrontBtn_OnClick" />
-          <VMControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_底层_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_底层_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_底层_click.png" ToolTip="{DynamicResource Lang_BtmLay}" Click="SetBottomBtn_OnClick" />
-          <VMControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_下一层_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_下一层_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_下一层_click.png" ToolTip="{DynamicResource Lang_DownLay}" Click="SetBackBtn_OnClick" />
+          <SevControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_顶层_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_顶层_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_顶层_click.png" ToolTip="{DynamicResource Lang_TopLay}" Click="SetTopBtn_OnClick" />
+          <SevControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_上一层_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_上一层_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_上一层_click.png" ToolTip="{DynamicResource Lang_UpLay}" Click="SetFrontBtn_OnClick" />
+          <SevControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_底层_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_底层_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_底层_click.png" ToolTip="{DynamicResource Lang_BtmLay}" Click="SetBottomBtn_OnClick" />
+          <SevControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_下一层_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_下一层_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_下一层_click.png" ToolTip="{DynamicResource Lang_DownLay}" Click="SetBackBtn_OnClick" />
           <Separator Style="{StaticResource sp2}" />
-          <VMControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_对齐方式_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_对齐方式_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_对齐方式_click.png" ToolTip="{DynamicResource Lang_Align}">
-            <VMControl:IconMenuItem Header="{DynamicResource Lang_LeftAlg}" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_左对齐.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_左对齐.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_左对齐.png" Click="AlignLeftBtn_OnClick" />
-            <VMControl:IconMenuItem Header="{DynamicResource Lang_HorMid}" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_水平居中.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_水平居中.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_水平居中.png" Click="AlignCentertBtn_OnClick" />
-            <VMControl:IconMenuItem Header="{DynamicResource Lang_RightAlg}" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_右对齐.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_右对齐.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_右对齐.png" Click="AlignRightBtn_OnClick" />
+          <SevControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_对齐方式_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_对齐方式_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_对齐方式_click.png" ToolTip="{DynamicResource Lang_Align}">
+            <SevControl:IconMenuItem Header="{DynamicResource Lang_LeftAlg}" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_左对齐.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_左对齐.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_左对齐.png" Click="AlignLeftBtn_OnClick" />
+            <SevControl:IconMenuItem Header="{DynamicResource Lang_HorMid}" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_水平居中.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_水平居中.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_水平居中.png" Click="AlignCentertBtn_OnClick" />
+            <SevControl:IconMenuItem Header="{DynamicResource Lang_RightAlg}" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_右对齐.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_右对齐.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_右对齐.png" Click="AlignRightBtn_OnClick" />
             <Separator Style="{StaticResource sp1}" />
-            <VMControl:IconMenuItem Header="{DynamicResource Lang_TopAlg}" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_顶部对齐.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_顶部对齐.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_顶部对齐.png" Click="AlignUptBtn_OnClick" />
-            <VMControl:IconMenuItem Header="{DynamicResource Lang_VerMid}" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_垂直居中.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_垂直居中.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_垂直居中.png" Click="AlignVCentertBtn_OnClick" />
-            <VMControl:IconMenuItem Header="{DynamicResource Lang_BtmAlg}" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_底部对齐.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_底部对齐.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_底部对齐.png" Click="AlignDowntBtn_OnClick" />
+            <SevControl:IconMenuItem Header="{DynamicResource Lang_TopAlg}" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_顶部对齐.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_顶部对齐.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_顶部对齐.png" Click="AlignUptBtn_OnClick" />
+            <SevControl:IconMenuItem Header="{DynamicResource Lang_VerMid}" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_垂直居中.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_垂直居中.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_垂直居中.png" Click="AlignVCentertBtn_OnClick" />
+            <SevControl:IconMenuItem Header="{DynamicResource Lang_BtmAlg}" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_底部对齐.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_底部对齐.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_底部对齐.png" Click="AlignDowntBtn_OnClick" />
             <Separator Style="{StaticResource sp1}" />
-            <VMControl:IconMenuItem Header="{DynamicResource Lang_HorLay}" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_水平居中对齐.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_水平居中对齐.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_水平居中对齐.png" Click="HCenter_OnClick" />
-            <VMControl:IconMenuItem Header="{DynamicResource Lang_VerLay}" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_垂直居中对齐.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_垂直居中对齐.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_垂直居中对齐.png" Click="VCenter_OnClick" />
-          </VMControl:IconMenuItem>
+            <SevControl:IconMenuItem Header="{DynamicResource Lang_HorLay}" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_水平居中对齐.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_水平居中对齐.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_水平居中对齐.png" Click="HCenter_OnClick" />
+            <SevControl:IconMenuItem Header="{DynamicResource Lang_VerLay}" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_垂直居中对齐.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_垂直居中对齐.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_垂直居中对齐.png" Click="VCenter_OnClick" />
+          </SevControl:IconMenuItem>
           <Separator Style="{StaticResource sp2}" />
-          <VMControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/back_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/back_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/back_click.png" ToolTip="{DynamicResource Lang_Undo}" Click="UndoBtn_OnClick" />
-          <VMControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/preview_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/preview_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/preview_click.png" ToolTip="{DynamicResource Lang_Redo}" Click="RedoBtn_OnClick" />
+          <SevControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/back_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/back_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/back_click.png" ToolTip="{DynamicResource Lang_Undo}" Click="UndoBtn_OnClick" />
+          <SevControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/preview_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/preview_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/preview_click.png" ToolTip="{DynamicResource Lang_Redo}" Click="RedoBtn_OnClick" />
           <Separator Style="{StaticResource sp2}" />
-          <VMControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_delete_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_delete_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_delete_click.png" ToolTip="{DynamicResource Lang_Delet}" Click="DeleteBtn_OnClick" />
+          <SevControl:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_delete_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_delete_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_delete_click.png" ToolTip="{DynamicResource Lang_Delet}" Click="DeleteBtn_OnClick" />
         </Menu>
         <StackPanel HorizontalAlignment="Right" Margin="0,0,14,0" Orientation="Horizontal" VerticalAlignment="Center">
           <Button Name="PreViewBtn" Height="25" Content="{DynamicResource Lang_PreView}" Visibility="Collapsed" Style="{StaticResource FrontEditButtonStyle}" Click="PreViewBtn_OnClick" />
@@ -650,7 +650,7 @@
           <Design:FrontTabControl x:Name="designHost" Locked="{Binding IsBusy, ElementName=frontend}">
             <FrameworkElement.Resources>
               <ResourceDictionary>
-                <Style x:Key="{x:Type designer:DesignSurface}" xmlns:designer="clr-namespace:ICSharpCode.WpfDesign.Designer;assembly=ICSharpCode.WpfDesign.Designer" TargetType="{x:Type designer:DesignSurface}">
+                <Style x:Key="{x:Type designer:DesignSurface}" xmlns:designer="clr-namespace:ICSharpCode.WpfDesign.Designer;assembly=SunEyeVision.WpfDesign.Designer" TargetType="{x:Type designer:DesignSurface}">
                   <Setter Property="designer:DesignSurface.GridLineThickness" Value="0.1" />
                   <Setter Property="Control.Background" Value="{color:ColorResourceBinding Col_FrontendUI_FrontTabControl_Background}" />
                   <Setter Property="designer:DesignSurface.GridLineBrush" Value="{color:ColorResourceBinding Col_FrontendUI_FrontTabControl_GridLineBrush}" />
@@ -659,14 +659,14 @@
               </ResourceDictionary>
             </FrameworkElement.Resources>
             <Design:FrontTabItem Header="{DynamicResource Lang_MainWindow}">
-              <DesignSurface xmlns="clr-namespace:ICSharpCode.WpfDesign.Designer;assembly=ICSharpCode.WpfDesign.Designer" />
+              <DesignSurface xmlns="clr-namespace:ICSharpCode.WpfDesign.Designer;assembly=SunEyeVision.WpfDesign.Designer" />
             </Design:FrontTabItem>
           </Design:FrontTabControl>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Grid.Row="1" Margin="10,0" Background="#00FFFFFF">
             <FrameworkElement.Resources>
               <ResourceDictionary>
-                <designer:ScaleConvert x:Key="ScaleConvert" xmlns:designer="clr-namespace:ICSharpCode.WpfDesign.Designer;assembly=ICSharpCode.WpfDesign.Designer" />
-                <designer:SliderValueConvert x:Key="SliderValueConvert" xmlns:designer="clr-namespace:ICSharpCode.WpfDesign.Designer;assembly=ICSharpCode.WpfDesign.Designer" />
+                <designer:ScaleConvert x:Key="ScaleConvert" xmlns:designer="clr-namespace:ICSharpCode.WpfDesign.Designer;assembly=SunEyeVision.WpfDesign.Designer" />
+                <designer:SliderValueConvert x:Key="SliderValueConvert" xmlns:designer="clr-namespace:ICSharpCode.WpfDesign.Designer;assembly=SunEyeVision.WpfDesign.Designer" />
               </ResourceDictionary>
             </FrameworkElement.Resources>
             <Slider Name="Slider" VerticalAlignment="Center" Orientation="Horizontal" Height="12" Minimum="0" Maximum="1" Width="100" Margin="2,0" Value="{Binding Scale, Converter={StaticResource SliderValueConvert}, Mode=TwoWay}" DataContext="{Binding SelectedContent, ElementName=designHost}">
@@ -750,7 +750,7 @@
         </Grid>
       </Border>
       <Border Grid.Column="4" BorderThickness="1,0,0,0" BorderBrush="#E0DFDE" Padding="5" Grid.ColumnSpan="2">
-        <propertygrid:PropertyGridView xmlns:propertygrid="clr-namespace:ICSharpCode.WpfDesign.Designer.PropertyGrid;assembly=ICSharpCode.WpfDesign.Designer" Name="propertyGrid" FrameworkElement.Style="{StaticResource busyStyle}">
+        <propertygrid:PropertyGridView xmlns:propertygrid="clr-namespace:ICSharpCode.WpfDesign.Designer.PropertyGrid;assembly=SunEyeVision.WpfDesign.Designer" Name="propertyGrid" FrameworkElement.Style="{StaticResource busyStyle}">
           <!--Unknown connection ID: 47-->
         </propertygrid:PropertyGridView>
       </Border>
@@ -767,4 +767,4 @@
       </Style>
     </FrameworkElement.Style>
   </Grid>
-</VMControl:BaseWindow>
+</SevControl:BaseWindow>

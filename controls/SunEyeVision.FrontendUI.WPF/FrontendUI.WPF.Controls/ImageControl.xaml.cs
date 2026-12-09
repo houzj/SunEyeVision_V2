@@ -23,8 +23,8 @@ using SunEyeVision.XmlParser;
 using SunEyeVision.XmlParser.ParamTab;
 using SunEyeVision.FrontendUI.WPF.Convert;
 using SunEyeVision.FrontendUI.WPF.Editors;
-using SevPcUI.Controls;
-using SevPcUI.ImageView;
+using SunEyeVision.PcUi.Controls;
+using SunEyeVision.PcUi.ImageView;
 using ICSharpCode.WpfDesign.XamlDom;
 using Mvvm.Commands;
 using SunEyeVision.Controls;
@@ -33,7 +33,7 @@ using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.BaseControls;
 using SunEyeVision.BaseControls.Base.ImageView.Shape;
 using SunEyeVision.Controls.Interface;
-using VMControls.RenderInterface;
+using SunEyeVision.Controls.RenderInterface;
 using SunEyeVision.Controls.Wpf.DataForUI;
 
 namespace SunEyeVision.FrontendUI.WPF.Controls;
@@ -70,7 +70,7 @@ public partial class ImageControl : BaseControl, IComponentConnector
 
 	private bool NeedFixedSpare = false;
 
-	public static readonly DependencyProperty ImageSourceProperty = DependencyProperty.Register("ImageSource", typeof(IVmDisplayObject), typeof(ImageControl), new PropertyMetadata(null, OnImageSourceChanged));
+	public static readonly DependencyProperty ImageSourceProperty = DependencyProperty.Register("ImageSource", typeof(ISevDisplayObject), typeof(ImageControl), new PropertyMetadata(null, OnImageSourceChanged));
 
 	private object imageDataSource;
 
@@ -114,11 +114,11 @@ public partial class ImageControl : BaseControl, IComponentConnector
 
 	private const int IMAGE_DEFAULT_HEIGHT = 517;
 
-	public static readonly DependencyProperty LayerOverlayInfo1SourceProperty = DependencyProperty.Register("LayerOverlayInfo1Source", typeof(IVmDisplayObject), typeof(ImageControl), new PropertyMetadata(null, OnLayerOverlayInfo1SourceChanged));
+	public static readonly DependencyProperty LayerOverlayInfo1SourceProperty = DependencyProperty.Register("LayerOverlayInfo1Source", typeof(ISevDisplayObject), typeof(ImageControl), new PropertyMetadata(null, OnLayerOverlayInfo1SourceChanged));
 
-	public static readonly DependencyProperty LayerOverlayInfo2SourceProperty = DependencyProperty.Register("LayerOverlayInfo2Source", typeof(IVmDisplayObject), typeof(ImageControl), new PropertyMetadata(null, OnLayerOverlayInfo2SourceChanged));
+	public static readonly DependencyProperty LayerOverlayInfo2SourceProperty = DependencyProperty.Register("LayerOverlayInfo2Source", typeof(ISevDisplayObject), typeof(ImageControl), new PropertyMetadata(null, OnLayerOverlayInfo2SourceChanged));
 
-	public static readonly DependencyProperty LayerOverlayInfo3SourceProperty = DependencyProperty.Register("LayerOverlayInfo3Source", typeof(IVmDisplayObject), typeof(ImageControl), new PropertyMetadata(null, OnLayerOverlayInfo3SourceChanged));
+	public static readonly DependencyProperty LayerOverlayInfo3SourceProperty = DependencyProperty.Register("LayerOverlayInfo3Source", typeof(ISevDisplayObject), typeof(ImageControl), new PropertyMetadata(null, OnLayerOverlayInfo3SourceChanged));
 
 	private string layerOverlayInfo1;
 
@@ -184,11 +184,11 @@ public partial class ImageControl : BaseControl, IComponentConnector
 
 	public uint SpareExecuteCount { get; set; }
 
-	public IVmDisplayObject ImageSource
+	public ISevDisplayObject ImageSource
 	{
 		get
 		{
-			return (IVmDisplayObject)GetValue(ImageSourceProperty);
+			return (ISevDisplayObject)GetValue(ImageSourceProperty);
 		}
 		set
 		{
@@ -548,11 +548,11 @@ public partial class ImageControl : BaseControl, IComponentConnector
 
 	public ICommand ShapesConfigCommand => (ICommand)(shapesConfigCommand ?? (shapesConfigCommand = new DelegateCommand<IList>((Action<IList>)ShapesConfigCommandExecute)));
 
-	public IVmDisplayObject LayerOverlayInfo1Source
+	public ISevDisplayObject LayerOverlayInfo1Source
 	{
 		get
 		{
-			return (IVmDisplayObject)GetValue(LayerOverlayInfo1SourceProperty);
+			return (ISevDisplayObject)GetValue(LayerOverlayInfo1SourceProperty);
 		}
 		set
 		{
@@ -560,11 +560,11 @@ public partial class ImageControl : BaseControl, IComponentConnector
 		}
 	}
 
-	public IVmDisplayObject LayerOverlayInfo2Source
+	public ISevDisplayObject LayerOverlayInfo2Source
 	{
 		get
 		{
-			return (IVmDisplayObject)GetValue(LayerOverlayInfo2SourceProperty);
+			return (ISevDisplayObject)GetValue(LayerOverlayInfo2SourceProperty);
 		}
 		set
 		{
@@ -572,11 +572,11 @@ public partial class ImageControl : BaseControl, IComponentConnector
 		}
 	}
 
-	public IVmDisplayObject LayerOverlayInfo3Source
+	public ISevDisplayObject LayerOverlayInfo3Source
 	{
 		get
 		{
-			return (IVmDisplayObject)GetValue(LayerOverlayInfo3SourceProperty);
+			return (ISevDisplayObject)GetValue(LayerOverlayInfo3SourceProperty);
 		}
 		set
 		{
@@ -1092,8 +1092,8 @@ public partial class ImageControl : BaseControl, IComponentConnector
 	private static void OnImageSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		ImageControl imageControl = (ImageControl)d;
-		IVmDisplayObject vmDisplayObject = e.OldValue as IVmDisplayObject;
-		IVmDisplayObject vmDisplayObject2 = e.NewValue as IVmDisplayObject;
+		ISevDisplayObject vmDisplayObject = e.OldValue as ISevDisplayObject;
+		ISevDisplayObject vmDisplayObject2 = e.NewValue as ISevDisplayObject;
 		if (vmDisplayObject != null)
 		{
 			imageControl.RemoveImageSource();
@@ -1101,7 +1101,7 @@ public partial class ImageControl : BaseControl, IComponentConnector
 		imageControl.imageSourceInfo = null;
 		if (vmDisplayObject2 != null)
 		{
-			imageControl.imageSourceInfo = (vmDisplayObject2 as IVmFullPath)?.FullPath;
+			imageControl.imageSourceInfo = (vmDisplayObject2 as ISevFullPath)?.FullPath;
 			imageControl.UpdateImageSource();
 		}
 	}
@@ -1154,7 +1154,7 @@ public partial class ImageControl : BaseControl, IComponentConnector
 		List<Holder> leafNode = GetLeafNode(list);
 		ShapeObjectPath = string.Join(";", (leafNode != null) ? (from p in (from p in leafNode
 				where p.OutputEnabled
-				select p.HolderTarget).OfType<IVmFullPath>()
+				select p.HolderTarget).OfType<ISevFullPath>()
 			select p.FullPath) : null);
 	}
 
@@ -1271,8 +1271,8 @@ public partial class ImageControl : BaseControl, IComponentConnector
 		if (ImageSource != null)
 		{
 			(ImageSource as SunEyeVision.XmlParser.Object)?.SetOutputFilter();
-			WeakEventManager<IVmDisplayObject, EventArgs>.RemoveHandler(ImageSource, "ValueChanged", P_ValueChanged);
-			WeakEventManager<IVmDisplayObject, EventArgs>.AddHandler(ImageSource, "ValueChanged", P_ValueChanged);
+			WeakEventManager<ISevDisplayObject, EventArgs>.RemoveHandler(ImageSource, "ValueChanged", P_ValueChanged);
+			WeakEventManager<ISevDisplayObject, EventArgs>.AddHandler(ImageSource, "ValueChanged", P_ValueChanged);
 			LogHelper.frontedLog.Info((object)("Register ImageSource OK. SunEyeVision.XmlParser.Object[" + (ImageSource as SunEyeVision.XmlParser.Object)?.FullName + "]"));
 		}
 	}
@@ -1296,7 +1296,7 @@ public partial class ImageControl : BaseControl, IComponentConnector
 		if (ImageSource != null)
 		{
 			(ImageSource as SunEyeVision.XmlParser.Object)?.RemoveOutputFilter();
-			WeakEventManager<IVmDisplayObject, EventArgs>.RemoveHandler(ImageSource, "ValueChanged", P_ValueChanged);
+			WeakEventManager<ISevDisplayObject, EventArgs>.RemoveHandler(ImageSource, "ValueChanged", P_ValueChanged);
 		}
 	}
 
@@ -1314,11 +1314,11 @@ public partial class ImageControl : BaseControl, IComponentConnector
 	private static void OnLayerOverlayInfo1SourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		ImageControl imageControl = (ImageControl)d;
-		IVmDisplayObject vmDisplayObject = e.OldValue as IVmDisplayObject;
-		IVmDisplayObject vmDisplayObject2 = e.NewValue as IVmDisplayObject;
+		ISevDisplayObject vmDisplayObject = e.OldValue as ISevDisplayObject;
+		ISevDisplayObject vmDisplayObject2 = e.NewValue as ISevDisplayObject;
 		if (vmDisplayObject != null)
 		{
-			string text = (vmDisplayObject as IVmFullPath)?.FullPath;
+			string text = (vmDisplayObject as ISevFullPath)?.FullPath;
 			if (!string.IsNullOrWhiteSpace(text))
 			{
 				imageControl.RemoveLayerOverlayImageSource(text);
@@ -1328,7 +1328,7 @@ public partial class ImageControl : BaseControl, IComponentConnector
 		imageControl.layerOverlayInfo1 = null;
 		if (vmDisplayObject2 != null)
 		{
-			imageControl.layerOverlayInfo1 = (vmDisplayObject2 as IVmFullPath)?.FullPath;
+			imageControl.layerOverlayInfo1 = (vmDisplayObject2 as ISevFullPath)?.FullPath;
 			if (!string.IsNullOrWhiteSpace(imageControl.layerOverlayInfo1))
 			{
 				imageControl.AddCheckImage(imageControl.layerOverlayInfo1, 0);
@@ -1340,11 +1340,11 @@ public partial class ImageControl : BaseControl, IComponentConnector
 	private static void OnLayerOverlayInfo2SourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		ImageControl imageControl = (ImageControl)d;
-		IVmDisplayObject vmDisplayObject = e.OldValue as IVmDisplayObject;
-		IVmDisplayObject vmDisplayObject2 = e.NewValue as IVmDisplayObject;
+		ISevDisplayObject vmDisplayObject = e.OldValue as ISevDisplayObject;
+		ISevDisplayObject vmDisplayObject2 = e.NewValue as ISevDisplayObject;
 		if (vmDisplayObject != null)
 		{
-			string text = (vmDisplayObject as IVmFullPath)?.FullPath;
+			string text = (vmDisplayObject as ISevFullPath)?.FullPath;
 			if (!string.IsNullOrWhiteSpace(text))
 			{
 				imageControl.RemoveLayerOverlayImageSource(text);
@@ -1354,7 +1354,7 @@ public partial class ImageControl : BaseControl, IComponentConnector
 		imageControl.layerOverlayInfo2 = null;
 		if (vmDisplayObject2 != null)
 		{
-			imageControl.layerOverlayInfo2 = (vmDisplayObject2 as IVmFullPath)?.FullPath;
+			imageControl.layerOverlayInfo2 = (vmDisplayObject2 as ISevFullPath)?.FullPath;
 			if (!string.IsNullOrWhiteSpace(imageControl.layerOverlayInfo2))
 			{
 				imageControl.AddCheckImage(imageControl.layerOverlayInfo2, 1);
@@ -1366,11 +1366,11 @@ public partial class ImageControl : BaseControl, IComponentConnector
 	private static void OnLayerOverlayInfo3SourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		ImageControl imageControl = (ImageControl)d;
-		IVmDisplayObject vmDisplayObject = e.OldValue as IVmDisplayObject;
-		IVmDisplayObject vmDisplayObject2 = e.NewValue as IVmDisplayObject;
+		ISevDisplayObject vmDisplayObject = e.OldValue as ISevDisplayObject;
+		ISevDisplayObject vmDisplayObject2 = e.NewValue as ISevDisplayObject;
 		if (vmDisplayObject != null)
 		{
-			string text = (vmDisplayObject as IVmFullPath)?.FullPath;
+			string text = (vmDisplayObject as ISevFullPath)?.FullPath;
 			if (!string.IsNullOrWhiteSpace(text))
 			{
 				imageControl.RemoveLayerOverlayImageSource(text);
@@ -1380,7 +1380,7 @@ public partial class ImageControl : BaseControl, IComponentConnector
 		imageControl.layerOverlayInfo3 = null;
 		if (vmDisplayObject2 != null)
 		{
-			imageControl.layerOverlayInfo3 = (vmDisplayObject2 as IVmFullPath)?.FullPath;
+			imageControl.layerOverlayInfo3 = (vmDisplayObject2 as ISevFullPath)?.FullPath;
 			if (!string.IsNullOrWhiteSpace(imageControl.layerOverlayInfo3))
 			{
 				imageControl.AddCheckImage(imageControl.layerOverlayInfo3, 2);
@@ -1610,10 +1610,4 @@ public partial class ImageControl : BaseControl, IComponentConnector
 		}
 	}
 
-	[DebuggerNonUserCode]
-	[GeneratedCode("PresentationBuildTasks", "4.0.0.0")]
-	internal Delegate _CreateDelegate(Type delegateType, string handler)
-	{
-		return Delegate.CreateDelegate(delegateType, this, handler);
-	}
 }

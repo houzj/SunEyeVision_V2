@@ -2,7 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Markup;
-using SunEyeVision.Controls.Interface;
+using SunEyeVision.AppInterface;
 using SunEyeVision.Log;
 using SunEyeVision.XmlParser.ParamTab;
 using SunEyeVision.Core;

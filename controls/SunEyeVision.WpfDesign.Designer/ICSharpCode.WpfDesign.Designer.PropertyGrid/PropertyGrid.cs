@@ -213,7 +213,7 @@ public class PropertyGrid : INotifyPropertyChanged, IPropertyGrid
 		Filter = null;
 	}
 
-	private void Reload()
+	public void Reload()
 	{
 		reloadActive = true;
 		try

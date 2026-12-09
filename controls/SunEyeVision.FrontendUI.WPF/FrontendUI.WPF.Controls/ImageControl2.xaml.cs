@@ -22,8 +22,8 @@ using SunEyeVision.XmlParser;
 using SunEyeVision.XmlParser.ParamTab;
 using SunEyeVision.FrontendUI.WPF.Convert;
 using SunEyeVision.FrontendUI.WPF.Editors;
-using SevPcUI.Controls;
-using SevPcUI.ImageView;
+using SunEyeVision.PcUi.Controls;
+using SunEyeVision.PcUi.ImageView;
 using Mvvm.Commands;
 using SunEyeVision.Controls;
 using SunEyeVision.Core;
@@ -31,7 +31,7 @@ using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.BaseControls;
 using SunEyeVision.BaseControls.Base.ImageView.Shape;
 using SunEyeVision.Controls.Interface;
-using VMControls.RenderInterface;
+using SunEyeVision.Controls.RenderInterface;
 using SunEyeVision.Controls.Wpf.DataForUI;
 
 namespace SunEyeVision.FrontendUI.WPF.Controls;
@@ -68,7 +68,7 @@ public partial class ImageControl2 : BaseControl, IComponentConnector
 
 	private object imageDataSource;
 
-	public static readonly DependencyProperty ImageSourceProperty = DependencyProperty.Register("ImageSource", typeof(IVmDisplayObject), typeof(ImageControl2), new PropertyMetadata(null, OnImageSourceChanged));
+	public static readonly DependencyProperty ImageSourceProperty = DependencyProperty.Register("ImageSource", typeof(ISevDisplayObject), typeof(ImageControl2), new PropertyMetadata(null, OnImageSourceChanged));
 
 	private string imageSourceInfo;
 
@@ -245,11 +245,11 @@ public partial class ImageControl2 : BaseControl, IComponentConnector
 		}
 	}
 
-	public IVmDisplayObject ImageSource
+	public ISevDisplayObject ImageSource
 	{
 		get
 		{
-			return (IVmDisplayObject)GetValue(ImageSourceProperty);
+			return (ISevDisplayObject)GetValue(ImageSourceProperty);
 		}
 		set
 		{
@@ -710,8 +710,8 @@ public partial class ImageControl2 : BaseControl, IComponentConnector
 		if (ImageSource != null)
 		{
 			(ImageSource as SunEyeVision.XmlParser.Object)?.SetOutputFilter();
-			WeakEventManager<IVmDisplayObject, EventArgs>.RemoveHandler(ImageSource, "ValueChanged", P_ValueChanged);
-			WeakEventManager<IVmDisplayObject, EventArgs>.AddHandler(ImageSource, "ValueChanged", P_ValueChanged);
+			WeakEventManager<ISevDisplayObject, EventArgs>.RemoveHandler(ImageSource, "ValueChanged", P_ValueChanged);
+			WeakEventManager<ISevDisplayObject, EventArgs>.AddHandler(ImageSource, "ValueChanged", P_ValueChanged);
 			LogHelper.frontedLog.Info((object)("Register ImageSource OK. SunEyeVision.XmlParser.Object[" + (ImageSource as SunEyeVision.XmlParser.Object)?.FullName + "]"));
 		}
 	}
@@ -735,7 +735,7 @@ public partial class ImageControl2 : BaseControl, IComponentConnector
 		if (ImageSource != null)
 		{
 			(ImageSource as SunEyeVision.XmlParser.Object)?.RemoveOutputFilter();
-			WeakEventManager<IVmDisplayObject, EventArgs>.RemoveHandler(ImageSource, "ValueChanged", P_ValueChanged);
+			WeakEventManager<ISevDisplayObject, EventArgs>.RemoveHandler(ImageSource, "ValueChanged", P_ValueChanged);
 		}
 	}
 
@@ -766,8 +766,8 @@ public partial class ImageControl2 : BaseControl, IComponentConnector
 	private static void OnImageSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		ImageControl2 imageControl = (ImageControl2)d;
-		IVmDisplayObject vmDisplayObject = e.OldValue as IVmDisplayObject;
-		IVmDisplayObject vmDisplayObject2 = e.NewValue as IVmDisplayObject;
+		ISevDisplayObject vmDisplayObject = e.OldValue as ISevDisplayObject;
+		ISevDisplayObject vmDisplayObject2 = e.NewValue as ISevDisplayObject;
 		if (vmDisplayObject != null)
 		{
 			imageControl.RemoveImageSource();
@@ -775,7 +775,7 @@ public partial class ImageControl2 : BaseControl, IComponentConnector
 		imageControl.imageSourceInfo = null;
 		if (vmDisplayObject2 != null)
 		{
-			imageControl.imageSourceInfo = (vmDisplayObject2 as IVmFullPath).FullPath;
+			imageControl.imageSourceInfo = (vmDisplayObject2 as ISevFullPath).FullPath;
 			imageControl.UpdateImageSource();
 		}
 	}
@@ -785,7 +785,7 @@ public partial class ImageControl2 : BaseControl, IComponentConnector
 		List<Holder> leafNode = GetLeafNode(list);
 		ShapeObjectPath = string.Join(";", from p in (from p in leafNode
 				where p.OutputEnabled
-				select p.HolderTarget).OfType<IVmFullPath>()
+				select p.HolderTarget).OfType<ISevFullPath>()
 			select p.FullPath);
 	}
 
@@ -938,7 +938,7 @@ public partial class ImageControl2 : BaseControl, IComponentConnector
 		{
 			return;
 		}
-		string text = (sender as IVmFullPath)?.FullPath;
+		string text = (sender as ISevFullPath)?.FullPath;
 		if (!string.IsNullOrWhiteSpace(text) && e is ValueEventArgs e2)
 		{
 			if (_executeCount != e2.ExecuteCount)

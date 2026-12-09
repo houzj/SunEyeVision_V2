@@ -15,7 +15,7 @@ using System.Xml.Linq;
 using System.Xml.Serialization;
 using SunEyeVision.Data;
 using SunEyeVision.Log;
-using Frontend.Base;
+using SunEyeVision.Frontend.Base;
 using SunEyeVision.FrontendUI.WPF.Convert;
 using SunEyeVision.FrontendUI.WPF.Editors;
 using SunEyeVision.FrontendUI.WPF.Helper;
@@ -803,10 +803,4 @@ public partial class TableControl : BaseControl, IComponentConnector
 		}
 	}
 
-	[DebuggerNonUserCode]
-	[GeneratedCode("PresentationBuildTasks", "4.0.0.0")]
-	internal Delegate _CreateDelegate(Type delegateType, string handler)
-	{
-		return Delegate.CreateDelegate(delegateType, this, handler);
-	}
 }

@@ -26,5 +26,8 @@
     <ProjectReference Include="../SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
     <ProjectReference Include="../SunEyeVision.Data/SunEyeVision.Data.csproj" />
     <ProjectReference Include="../SunEyeVision.AppInterface/SunEyeVision.AppInterface.csproj" />
+    <ProjectReference Include="../SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
+    <ProjectReference Include="../SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
   </ItemGroup>
 </Project>

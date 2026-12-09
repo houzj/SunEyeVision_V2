@@ -3,6 +3,36 @@
 > 统一基线：`c78d2fb2a`（`feature/parallel-dev`；本表按此基线盘点，未推送）
 > 原则：**原厂是唯一基准**；平台能力已收口，工具线只消费平台，不自造接缝。
 
+## 运行界面（自定义UI设计 / 运行界面）迁移落地（2026-12-09，现行）
+
+承接原 `T7a`/`T7b` 挂起卡。本轮按「先取证到本地、再批量改名迁移」完成两端程序集落地：
+
+**取证（只读，未改原厂）**
+
+- 反编译落到 `docs/07-工具逆向/decompiled/FrontendUIDesign/`（457 文件 / 331 cs / 110 XAML，原厂 `FrontendUI.Design.dll` SHA256 `0ED30C10…2098`）与 `FrontendUIWpf/`（184 文件 / 130 cs / 53 XAML，`FrontendUI.WPF.dll` SHA256 `6AFC096A…6629`），索引见同目录 `README.md`。
+- 链路证据与差异清单：`docs/collaboration/acceptance/运行界面设计与运行模式-原厂取证与差异清单-20261209-090000.html`（§7 为实施后回填）。
+- 关键证据：设计器入口 `FrontendWindowData.cs:706`；运行窗口 `FrontendWindowData.cs:856`（`DesignerBuffer` 解析成 Window）；宿主编排 `FrontendWindow.cs:431/434/439`；设计方案存 `VmSolution.UserData["DESIGNERBUFFER"]`（`DocumentManager.cs:62-124`，写时末尾补零、读时丢 1 字节）；启动条件 `FrontendFirst` 与操作员登录（E 盘宿主树 `App.cs:167-186`、`AccessManagerHelper.cs:113-136`）。
+
+**迁移与构建（实测）**
+
+| 工程 | 规模 | 状态 |
+|---|---|---|
+| `controls/SunEyeVision.FrontendUI.Design`（原 `FrontendUI.Design.dll`） | 331 cs + 110 XAML | Release **0 错误 0 警告**，已登记 `SunEyeVision.slnx` |
+| `controls/SunEyeVision.FrontendUI.WPF`（原 `FrontendUI.WPF.dll`） | 130 cs + 52 XAML | Release **0 错误 0 警告**，已登记 `SunEyeVision.slnx`（原「NuGet WpfDesigner 缺 ScaleConvert」改为引用本方 WpfDesign 三工程） |
+
+- 改名通道：`utilities/migrate/rename-table.json` 新增 `tokenReplacements`（整令牌正则替换），`Import-ManagedPanel.ps1` 支持该通道；两程序集整包重迁，未逐文件手改。
+- 宿主接线：`TitleMenueItemData.EditFrontendUI()` 恢复原件行为（`new EditFrontendWindow()` + Owner + `ShowDialog`）；`ToolControl` 反射键与 DLL 名同步改名；宿主工程新增 Design 工程引用。
+- 全量：`dotnet build SunEyeVision.slnx -c Release` **0 错误**，输出含两工程 DLL。
+
+**缺口（显式化，不静默）**
+
+1. 「生成二次开发工程」`Coding/CodeCreateBuilder` 依赖未迁的原厂 CodeBuild → 两工程均未迁该目录，调用点改显式 `NotSupportedException`。
+2. `CameraPreviewControl` 依赖相机 SDK（`MvCamCtrl`/`MyCamera`）→ 未迁；工具箱 18 项不含它，无其他控件引用。
+3. `Frontend.Base.Utility.Resource`、`GrobalVariableHelper` 全局变量重载、`ICSharpCode.WpfDesign.XamlDom.PropertyTransValidateEventArgs/XamlPropertyValidationFunc` 反编译未导出，按 IL 引用签名与同产品同名实现重建（**推断，待复核**）。
+4. `IPropertyGrid` 补 `Reload()`、`PropertyGrid.Reload` 转 public、`GetErrorsMessage` 调用按 `.Count > 0` 取「有无错误」（适配更新版 WpfDesign，调用点驱动）。
+
+**未验（需实机）**：设计器打开/拖放/属性面板/保存；保存重开往返与旧方案 `DESIGNERBUFFER` 兼容（旧 XAML 内含 `assembly=FrontendUI.WPF` 与公钥令牌，改名后可能 `XamlReader.Load` 失败）；四条运行入口（`FrontendFirst`、操作员登录替换主窗、SDK 宿主、主窗运行界面）；缩放自适应。
+
 ## 工具任务总表（2026-12-08 重建，现行唯一台账）
 
 本节取代此前全部工具卡清单：会话卡 `#1`–`#162`、「五档实施顺序」表、「第 3 档收尾状态」表、「任务计划重排」表。

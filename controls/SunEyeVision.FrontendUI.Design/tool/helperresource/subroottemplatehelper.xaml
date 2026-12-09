@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SunEyeVision.FrontendUI.Design.Tool.HelperResource" xmlns:view="clr-namespace:SunEyeVision.FrontendUI.Design.View">
+  <DataTemplate x:Key="SubRootTemplateHelper">
+    <Border Name="gd" Width="44" Height="36" BorderBrush="{DynamicResource DI_Layoutset_ItemBackground}" BorderThickness="1" Padding="2" Margin="0,8,-8,8">
+      <ContentPresenter ContentTemplate="{Binding Template}" />
+    </Border>
+    <DataTemplate.Triggers>
+      <DataTrigger Value="true" Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=ListBoxItem}}">
+        <Setter TargetName="gd" Value="{DynamicResource DI_Layoutset_ItemSelectedBackground}" Property="Border.BorderBrush" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+  <DataTemplate x:Key="SubRootTemplateHelper_0">
+    <Grid SnapsToDevicePixels="False">
+      <Grid.RowDefinitions>
+        <RowDefinition />
+        <RowDefinition />
+      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition />
+        <ColumnDefinition />
+        <ColumnDefinition />
+        <ColumnDefinition />
+      </Grid.ColumnDefinitions>
+      <Border Grid.RowSpan="2" Margin="0,0,1,0" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Column="1" Grid.RowSpan="2" Margin="1,0,1,0" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Column="2" Grid.RowSpan="2" Margin="1,0,1,0" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Column="3" Margin="1,0,0,1" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Row="1" Grid.Column="3" Margin="1,1,0,0" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+    </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="SubRootTemplateHelper_1">
+    <Grid SnapsToDevicePixels="False">
+      <Grid.RowDefinitions>
+        <RowDefinition />
+        <RowDefinition />
+        <RowDefinition />
+      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition />
+        <ColumnDefinition />
+        <ColumnDefinition />
+        <ColumnDefinition />
+        <ColumnDefinition />
+      </Grid.ColumnDefinitions>
+      <Border Grid.ColumnSpan="5" Margin="0,0,0,1" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Row="1" Grid.ColumnSpan="2" Margin="0,1,1,1" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Row="2" Grid.ColumnSpan="2" Margin="0,1,1,0" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Row="1" Grid.Column="2" Grid.RowSpan="2" Margin="1,0,1,0" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Row="1" Grid.Column="3" Grid.RowSpan="2" Margin="1,0,1,0" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Row="1" Grid.Column="4" Grid.RowSpan="2" Margin="1,0,1,0" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+    </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="SubRootTemplateHelper_2">
+    <Grid SnapsToDevicePixels="False">
+      <Grid.RowDefinitions>
+        <RowDefinition />
+        <RowDefinition />
+      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition />
+        <ColumnDefinition />
+        <ColumnDefinition />
+      </Grid.ColumnDefinitions>
+      <Border Grid.RowSpan="2" Margin="0,0,1,0" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Column="1" Margin="1,0,1,1" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Row="1" Grid.Column="1" Margin="1,1,1,0" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Column="2" Grid.RowSpan="2" Margin="1,0,0,0" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+    </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="SubRootTemplateHelper_3">
+    <Grid SnapsToDevicePixels="False">
+      <Grid.RowDefinitions>
+        <RowDefinition />
+        <RowDefinition />
+        <RowDefinition />
+      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition />
+        <ColumnDefinition />
+        <ColumnDefinition />
+      </Grid.ColumnDefinitions>
+      <Border Margin="0,0,1,1" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Column="1" Margin="1,0,1,1" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Column="2" Margin="1,0,0,1" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Row="1" Grid.ColumnSpan="3" Grid.RowSpan="2" Margin="0,1,0,0" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+    </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="SubRootTemplateHelper_4">
+    <Grid SnapsToDevicePixels="False">
+      <Grid.RowDefinitions>
+        <RowDefinition />
+        <RowDefinition />
+      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition />
+        <ColumnDefinition />
+      </Grid.ColumnDefinitions>
+      <Border Margin="0,0,1,1" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Row="1" Margin="0,1,1,0" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.RowSpan="2" Grid.Column="1" Margin="1,0,0,0" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+    </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="SubRootTemplateHelper_5">
+    <Grid SnapsToDevicePixels="False">
+      <Grid.RowDefinitions>
+        <RowDefinition />
+        <RowDefinition />
+        <RowDefinition />
+      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition />
+        <ColumnDefinition />
+        <ColumnDefinition />
+      </Grid.ColumnDefinitions>
+      <Border Margin="0,0,1,1" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Row="1" Margin="0,1,1,1" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Row="2" Margin="0,1,1,0" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.RowSpan="3" Grid.ColumnSpan="2" Grid.Column="1" Margin="1,0,0,0" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+    </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="SubRootTemplateHelper_6">
+    <Grid SnapsToDevicePixels="False">
+      <Grid.RowDefinitions>
+        <RowDefinition />
+        <RowDefinition />
+      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition />
+        <ColumnDefinition />
+      </Grid.ColumnDefinitions>
+      <Border Grid.RowSpan="2" Margin="0,0,1,0" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Column="1" Margin="1,0,0,1" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Column="1" Grid.Row="1" Margin="1,0,1,1" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+      <Border Grid.Column="1" Grid.Row="2" Margin="1,1,0,0" Background="{Binding BorderBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Border}}" />
+    </Grid>
+  </DataTemplate>
+</ResourceDictionary>

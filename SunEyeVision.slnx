@@ -53,7 +53,8 @@
     <Project Path="controls/SunEyeVision.ModuleParamTool/SunEyeVision.ModuleParamTool.csproj" />
     <Project Path="controls/SunEyeVision.WpfCustomPlot/SunEyeVision.WpfCustomPlot.csproj" />
     <Project Path="controls/SunEyeVision.Frontend.Controls/SunEyeVision.Frontend.Controls.csproj" />
-    <!-- controls/SunEyeVision.FrontendUI.Wpf 暂未挂入：依赖相机 SDK（MvCamCtrl/MyCamera）与旧类型，本身编译不过。 -->
+    <Project Path="controls/SunEyeVision.FrontendUI.WPF/SunEyeVision.FrontendUI.WPF.csproj" />
+    <Project Path="controls/SunEyeVision.FrontendUI.Design/SunEyeVision.FrontendUI.Design.csproj" />
     <Project Path="controls/SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
     <Project Path="controls/SunEyeVision.PcUi.App/SunEyeVision.PcUi.App.csproj" />
     <Project Path="controls/SunEyeVision.BaseControls/SunEyeVision.BaseControls.csproj" />

@@ -1,0 +1,464 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="FrontendUI.Design.Guide.GuidePages" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:FrontendUI.Design.Guide" xmlns:Color="clr-namespace:Apps.ColorFun;assembly=Apps.ColorFun" x:Name="guidePage" WindowStyle="None" ResizeMode="NoResize" SizeToContent="Manual" Height="478" Width="678">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Apps.XmlUI;component/Styles/ParamUserControlDataTemplate.xaml" />
+        <x:StaticExtension Member="Color:ColorThemesResourceDictionary.Instance" />
+      </ResourceDictionary.MergedDictionaries>
+      <SolidColorBrush x:Key="BackBrush" Color="#F76900" />
+      <Style x:Key="CommonButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="FrameworkElement.ToolTip" Value="{Binding Path=Content, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Button}">
+              <Border BorderThickness="0,0,0,1" CornerRadius="2" Background="#F3F3F3">
+                <Border Name="border" BorderThickness="0" CornerRadius="2" Padding="4">
+                  <TextBlock Name="text" FontFamily="Microsoft YaHei" FontSize="12px" Foreground="#666666" Text="{TemplateBinding ContentControl.Content}" TextAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </Border>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter TargetName="border" Value="{DynamicResource BackBrush}" Property="Border.Background" />
+                  <Setter TargetName="text" Property="TextBlock.Foreground" Value="#FFFFFFFF" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="border" Value="{DynamicResource BackBrush}" Property="Border.Background" />
+                  <Setter TargetName="text" Property="TextBlock.Foreground" Value="#FFFFFFFF" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="{x:Type local:GuideButton}" TargetType="{x:Type local:GuideButton}">
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Width" Value="24" />
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="#D0D2D9" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type local:GuideButton}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="24" />
+                </Grid.ColumnDefinitions>
+                <Grid Column="0">
+                  <Grid Name="stepUndone" Visibility="Visible">
+                    <Image Source="/FrontendUI.Design;component/Guide/Resources/step_undone.png" Stretch="Fill" />
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Grid>
+                  <Grid Name="stepInProgress" Visibility="Collapsed">
+                    <Image Source="/FrontendUI.Design;component/Guide/Resources/step_inProgress.png" Stretch="Fill" />
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Grid>
+                  <Grid Name="stepDone" Visibility="Collapsed">
+                    <Image Source="/FrontendUI.Design;component/Guide/Resources/step_done.png" Stretch="Fill" />
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Grid>
+                </Grid>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="local:GuideButton.IsCurrentStep" Value="True">
+                  <Setter TargetName="stepUndone" Property="Visibility" Value="Collapsed" />
+                  <Setter TargetName="stepInProgress" Property="Visibility" Value="Visible" />
+                  <Setter TargetName="stepDone" Property="Visibility" Value="Collapsed" />
+                </Trigger>
+                <Trigger Property="local:GuideButton.IsCurrentStep" Value="False">
+                  <Setter TargetName="stepUndone" Property="Visibility" Value="Visible" />
+                  <Setter TargetName="stepInProgress" Property="Visibility" Value="Collapsed" />
+                  <Setter TargetName="stepDone" Property="Visibility" Value="Collapsed" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="True">
+                  <Setter TargetName="stepUndone" Property="Visibility" Value="Collapsed" />
+                  <Setter TargetName="stepInProgress" Property="Visibility" Value="Collapsed" />
+                  <Setter TargetName="stepDone" Property="Visibility" Value="Visible" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="stepContent" TargetType="{x:Type TextBlock}">
+        <Setter Property="Width" Value="27" />
+        <Setter Property="Height" Value="13" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="FontSize" Value="10px" />
+        <Setter Property="FontFamily" Value="Microsoft YaHei" />
+        <Setter Property="Foreground" Value="#888888" />
+        <Setter Property="UIElement.Opacity" Value="0.5" />
+        <Setter Property="FrameworkElement.ToolTip" Value="{Binding Path=Text, RelativeSource={RelativeSource Self}}" />
+      </Style>
+      <Style x:Key="textContent" TargetType="{x:Type TextBlock}">
+        <Setter Property="Width" Value="56" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="FontSize" Value="13px" />
+        <Setter Property="FontFamily" Value="Microsoft YaHei" />
+        <Setter Property="Foreground" Value="#666666" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="UIElement.Opacity" Value="0.5" />
+        <Setter Property="FrameworkElement.ToolTip" Value="{Binding Path=Text, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      </Style>
+      <LinearGradientBrush x:Key="LeftGradientBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#EEF1F7" Offset="0" />
+        <GradientStop Color="#F9F8F8 " Offset="1" />
+      </LinearGradientBrush>
+      <DropShadowEffect x:Key="InnerShadow" ShadowDepth="0" Color="Black" Direction="315" />
+      <DropShadowEffect x:Key="OuterShadow" ShadowDepth="5" Color="#1D64646E" Direction="315" />
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="155" />
+      <ColumnDefinition Width="523" />
+    </Grid.ColumnDefinitions>
+    <Border Background="{StaticResource LeftGradientBrush}" CornerRadius="3,0,0,3" />
+    <Grid Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="38" />
+        <RowDefinition Height="48" />
+        <RowDefinition Height="38" />
+        <RowDefinition Height="48" />
+        <RowDefinition Height="38" />
+        <RowDefinition Height="48" />
+        <RowDefinition Height="38" />
+        <RowDefinition Height="48" />
+        <RowDefinition Height="38" />
+      </Grid.RowDefinitions>
+      <Grid Row="0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="auto" />
+        </Grid.ColumnDefinitions>
+        <local:GuideButton x:Name="SolutionTemplateButton" Click="SolutionTemplateButton_Click" Grid.Column="0" IsCurrentStep="True" FrontendGuideStep="solTemplate" IsEnabled="False" />
+        <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock Text="Step1">
+            <FrameworkElement.Style>
+              <Style BasedOn="{StaticResource stepContent}" TargetType="{x:Type TextBlock}">
+                <Style.Triggers>
+                  <DataTrigger Value="True" Binding="{Binding IsCurrentStep, ElementName=SolutionTemplateButton}">
+                    <Setter Property="UIElement.Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="#F76900" />
+                  </DataTrigger>
+                  <DataTrigger Value="True" Binding="{Binding LayoutSetEnable, ElementName=guidePage}">
+                    <Setter Property="UIElement.Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="#666666" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </FrameworkElement.Style>
+          </TextBlock>
+          <TextBlock Text="{DynamicResource Lang_SolutionTemplate}">
+            <FrameworkElement.Style>
+              <Style BasedOn="{StaticResource textContent}" TargetType="{x:Type TextBlock}">
+                <Style.Triggers>
+                  <DataTrigger Value="True" Binding="{Binding IsCurrentStep, ElementName=SolutionTemplateButton}">
+                    <Setter Property="UIElement.Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="#F76900" />
+                  </DataTrigger>
+                  <DataTrigger Value="True" Binding="{Binding LayoutSetEnable, ElementName=guidePage}">
+                    <Setter Property="UIElement.Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="#666666" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </FrameworkElement.Style>
+          </TextBlock>
+        </StackPanel>
+      </Grid>
+      <Image Grid.Row="1" Stretch="None" Margin="0,1,60,1">
+        <FrameworkElement.Style>
+          <Style TargetType="{x:Type Image}">
+            <Setter Property="Source" Value="/FrontendUI.Design;component/Guide/Resources/step_line_undone.png" />
+            <Style.Triggers>
+              <DataTrigger Value="True" Binding="{Binding IsEnabled, ElementName=SolutionTemplateButton}">
+                <Setter Property="Source" Value="/FrontendUI.Design;component/Guide/Resources/step_line_done.png" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </FrameworkElement.Style>
+      </Image>
+      <Grid Row="2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="auto" />
+        </Grid.ColumnDefinitions>
+        <local:GuideButton x:Name="LayoutSetButton" Click="LayoutSetButton_Click" Grid.Column="0" IsCurrentStep="False" FrontendGuideStep="layoutSet" IsEnabled="False" />
+        <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock Text="Step2">
+            <FrameworkElement.Style>
+              <Style BasedOn="{StaticResource stepContent}" TargetType="{x:Type TextBlock}">
+                <Style.Triggers>
+                  <DataTrigger Value="True" Binding="{Binding IsCurrentStep, ElementName=LayoutSetButton}">
+                    <Setter Property="UIElement.Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="#F76900" />
+                  </DataTrigger>
+                  <DataTrigger Value="True" Binding="{Binding LayoutSegEnable, ElementName=guidePage}">
+                    <Setter Property="UIElement.Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="#666666" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </FrameworkElement.Style>
+          </TextBlock>
+          <TextBlock Text="{DynamicResource Lang_LayoutSetting}">
+            <FrameworkElement.Style>
+              <Style BasedOn="{StaticResource textContent}" TargetType="{x:Type TextBlock}">
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                <Style.Triggers>
+                  <DataTrigger Value="True" Binding="{Binding IsCurrentStep, ElementName=LayoutSetButton}">
+                    <Setter Property="UIElement.Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="#F76900" />
+                  </DataTrigger>
+                  <DataTrigger Value="True" Binding="{Binding LayoutSegEnable, ElementName=guidePage}">
+                    <Setter Property="UIElement.Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="#666666" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </FrameworkElement.Style>
+          </TextBlock>
+        </StackPanel>
+      </Grid>
+      <Image Grid.Row="3" Stretch="None" Margin="0,1,60,1">
+        <FrameworkElement.Style>
+          <Style TargetType="{x:Type Image}">
+            <Setter Property="Source" Value="/FrontendUI.Design;component/Guide/Resources/step_line_undone.png" />
+            <Style.Triggers>
+              <DataTrigger Value="True" Binding="{Binding IsEnabled, ElementName=LayoutSetButton}">
+                <Setter Property="Source" Value="/FrontendUI.Design;component/Guide/Resources/step_line_done.png" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </FrameworkElement.Style>
+      </Image>
+      <Grid Row="4">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="auto" />
+        </Grid.ColumnDefinitions>
+        <local:GuideButton x:Name="LayoutSegmentButton" Click="LayoutSegmentButton_Click" Grid.Column="0" IsCurrentStep="False" FrontendGuideStep="layoutSeg" IsEnabled="False" />
+        <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock Text="Step3">
+            <FrameworkElement.Style>
+              <Style BasedOn="{StaticResource stepContent}" TargetType="{x:Type TextBlock}">
+                <Style.Triggers>
+                  <DataTrigger Value="True" Binding="{Binding IsCurrentStep, ElementName=LayoutSegmentButton}">
+                    <Setter Property="UIElement.Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="#F76900" />
+                  </DataTrigger>
+                  <DataTrigger Value="True" Binding="{Binding ControlDragEnable, ElementName=guidePage}">
+                    <Setter Property="UIElement.Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="#666666" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </FrameworkElement.Style>
+          </TextBlock>
+          <TextBlock Text="{DynamicResource Lang_LayoutSegment}">
+            <FrameworkElement.Style>
+              <Style BasedOn="{StaticResource textContent}" TargetType="{x:Type TextBlock}">
+                <Style.Triggers>
+                  <DataTrigger Value="True" Binding="{Binding IsCurrentStep, ElementName=LayoutSegmentButton}">
+                    <Setter Property="UIElement.Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="#F76900" />
+                  </DataTrigger>
+                  <DataTrigger Value="True" Binding="{Binding ControlDragEnable, ElementName=guidePage}">
+                    <Setter Property="UIElement.Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="#666666" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </FrameworkElement.Style>
+          </TextBlock>
+        </StackPanel>
+      </Grid>
+      <Image Grid.Row="5" Stretch="None" Margin="0,1,60,1">
+        <FrameworkElement.Style>
+          <Style TargetType="{x:Type Image}">
+            <Setter Property="Source" Value="/FrontendUI.Design;component/Guide/Resources/step_line_undone.png" />
+            <Style.Triggers>
+              <DataTrigger Value="True" Binding="{Binding IsEnabled, ElementName=LayoutSegmentButton}">
+                <Setter Property="Source" Value="/FrontendUI.Design;component/Guide/Resources/step_line_done.png" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </FrameworkElement.Style>
+      </Image>
+      <Grid Row="6">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="auto" />
+        </Grid.ColumnDefinitions>
+        <local:GuideButton x:Name="ControlDragButton" Click="ControlDragButton_Click" Grid.Column="0" IsCurrentStep="False" FrontendGuideStep="controlDrag" IsEnabled="False" />
+        <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock Text="Step4">
+            <FrameworkElement.Style>
+              <Style BasedOn="{StaticResource stepContent}" TargetType="{x:Type TextBlock}">
+                <Style.Triggers>
+                  <DataTrigger Value="True" Binding="{Binding IsCurrentStep, ElementName=ControlDragButton}">
+                    <Setter Property="UIElement.Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="#F76900" />
+                  </DataTrigger>
+                  <DataTrigger Value="True" Binding="{Binding OtherFuncEnable, ElementName=guidePage}">
+                    <Setter Property="UIElement.Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="#666666" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </FrameworkElement.Style>
+          </TextBlock>
+          <TextBlock Text="{DynamicResource Lang_ControlDrag}">
+            <FrameworkElement.Style>
+              <Style BasedOn="{StaticResource textContent}" TargetType="{x:Type TextBlock}">
+                <Style.Triggers>
+                  <DataTrigger Value="True" Binding="{Binding IsCurrentStep, ElementName=ControlDragButton}">
+                    <Setter Property="UIElement.Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="#F76900" />
+                  </DataTrigger>
+                  <DataTrigger Value="True" Binding="{Binding OtherFuncEnable, ElementName=guidePage}">
+                    <Setter Property="UIElement.Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="#666666" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </FrameworkElement.Style>
+          </TextBlock>
+        </StackPanel>
+      </Grid>
+      <Image Grid.Row="7" Stretch="None" Margin="0,1,60,1">
+        <FrameworkElement.Style>
+          <Style TargetType="{x:Type Image}">
+            <Setter Property="Source" Value="/FrontendUI.Design;component/Guide/Resources/step_line_undone.png" />
+            <Style.Triggers>
+              <DataTrigger Value="True" Binding="{Binding IsEnabled, ElementName=ControlDragButton}">
+                <Setter Property="Source" Value="/FrontendUI.Design;component/Guide/Resources/step_line_done.png" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </FrameworkElement.Style>
+      </Image>
+      <Grid Row="8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="auto" />
+        </Grid.ColumnDefinitions>
+        <local:GuideButton x:Name="OtherFuncButton" Grid.Column="0" IsCurrentStep="False" FrontendGuideStep="otherFunc" IsEnabled="False" />
+        <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock Text="Step5">
+            <FrameworkElement.Style>
+              <Style BasedOn="{StaticResource stepContent}" TargetType="{x:Type TextBlock}">
+                <Style.Triggers>
+                  <DataTrigger Value="True" Binding="{Binding IsCurrentStep, ElementName=OtherFuncButton}">
+                    <Setter Property="UIElement.Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="#F76900" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </FrameworkElement.Style>
+          </TextBlock>
+          <TextBlock Text="{DynamicResource Lang_OtherFunc}">
+            <FrameworkElement.Style>
+              <Style BasedOn="{StaticResource textContent}" TargetType="{x:Type TextBlock}">
+                <Style.Triggers>
+                  <DataTrigger Value="True" Binding="{Binding IsCurrentStep, ElementName=OtherFuncButton}">
+                    <Setter Property="UIElement.Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="#F76900" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </FrameworkElement.Style>
+          </TextBlock>
+        </StackPanel>
+      </Grid>
+    </Grid>
+    <StackPanel Grid.Column="1" Orientation="Vertical">
+      <Grid>
+        <local:SolutionTemplate x:Name="gbSolTemplate">
+          <FrameworkElement.Style>
+            <Style TargetType="{x:Type UserControl}">
+              <Style.Triggers>
+                <DataTrigger Value="solTemplate" Binding="{Binding CurGuideStep, ElementName=guidePage}">
+                  <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </FrameworkElement.Style>
+        </local:SolutionTemplate>
+        <local:LayoutSetting x:Name="gbLayoutSet">
+          <FrameworkElement.Style>
+            <Style TargetType="{x:Type UserControl}">
+              <Setter Property="Visibility" Value="Collapsed" />
+              <Style.Triggers>
+                <DataTrigger Value="layoutSet" Binding="{Binding CurGuideStep, ElementName=guidePage}">
+                  <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </FrameworkElement.Style>
+        </local:LayoutSetting>
+        <local:LayoutSegment x:Name="gbLayoutSeg">
+          <FrameworkElement.Style>
+            <Style TargetType="{x:Type UserControl}">
+              <Setter Property="Visibility" Value="Collapsed" />
+              <Style.Triggers>
+                <DataTrigger Value="layoutSeg" Binding="{Binding CurGuideStep, ElementName=guidePage}">
+                  <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </FrameworkElement.Style>
+        </local:LayoutSegment>
+        <local:ControlDrag x:Name="gbControlDrag">
+          <FrameworkElement.Style>
+            <Style TargetType="{x:Type UserControl}">
+              <Setter Property="Visibility" Value="Collapsed" />
+              <Style.Triggers>
+                <DataTrigger Value="controlDrag" Binding="{Binding CurGuideStep, ElementName=guidePage}">
+                  <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </FrameworkElement.Style>
+        </local:ControlDrag>
+        <local:OtherFunction x:Name="gbOtherFunc">
+          <FrameworkElement.Style>
+            <Style TargetType="{x:Type UserControl}">
+              <Setter Property="Visibility" Value="Collapsed" />
+              <Style.Triggers>
+                <DataTrigger Value="otherFunc" Binding="{Binding CurGuideStep, ElementName=guidePage}">
+                  <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </FrameworkElement.Style>
+        </local:OtherFunction>
+        <Border CornerRadius="0,3,3,0">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+            <FrameworkElement.Resources>
+              <ResourceDictionary>
+                <Style x:Key="LastStep_ButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource CommonButtonStyle}">
+                  <Setter Property="Visibility" Value="Visible" />
+                  <Style.Triggers>
+                    <DataTrigger Value="solTemplate" Binding="{Binding CurGuideStep, ElementName=guidePage}">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </ResourceDictionary>
+            </FrameworkElement.Resources>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="286,435,23,19">
+              <Button Style="{StaticResource CommonButtonStyle}" Width="66" Height="24" Margin="0,0,8,0" Content="{DynamicResource Lang_SkipAll}" ToolTip="{DynamicResource Lang_SkipAll}" Click="SkipAll_OnClick" />
+              <Button Style="{StaticResource LastStep_ButtonStyle}" Width="66" Height="24" Margin="0,0,8,0" Content="{DynamicResource Lang_OCRDefect_LastStep}" ToolTip="{DynamicResource Lang_OCRDefect_LastStep}" Click="LastStep_OnClick" />
+              <Button Name="btnNextStep" HorizontalAlignment="Right" Width="66" Height="24" Margin="0,0,8,0" Style="{StaticResource CommonButtonStyle}" Content="{DynamicResource Lang_OCRDefect_NextStep}" ToolTip="{DynamicResource Lang_OCRDefect_NextStep}" Click="NextStep_OnClick" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </Grid>
+</Window>

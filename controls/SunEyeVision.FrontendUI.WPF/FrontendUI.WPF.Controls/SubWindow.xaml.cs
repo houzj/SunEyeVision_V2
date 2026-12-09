@@ -11,7 +11,7 @@ using SunEyeVision.FrontendUI.WPF.Convert;
 using SunEyeVision.FrontendUI.WPF.Editors;
 using ICSharpCode.WpfDesign;
 using ICSharpCode.WpfDesign.XamlDom;
-using PasswordWindowUI;
+using SunEyeVision.PasswordWindowUI;
 using SunEyeVision.Controls;
 using SunEyeVision.Utility;
 

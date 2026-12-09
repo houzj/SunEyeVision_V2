@@ -10,7 +10,7 @@ using SunEyeVision.Data;
 using SunEyeVision.Log;
 using SunEyeVision.UIHelper.Extern;
 using SunEyeVision.XmlParser.ParamTab;
-using Frontend.Base;
+using SunEyeVision.Frontend.Base;
 using SunEyeVision.Frontend.Base.Interface;
 using SunEyeVision.Frontend.Base.Utility;
 using SunEyeVision.FrontendUI.WPF.Extension;

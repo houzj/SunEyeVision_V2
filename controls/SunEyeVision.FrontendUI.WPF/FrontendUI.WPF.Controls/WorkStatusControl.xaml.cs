@@ -123,7 +123,7 @@ public partial class WorkStatusControl : BaseControl, INotifyPropertyChanged, IC
 		}
 		if (newValue != null)
 		{
-			workStatusControl.dataSourceInfo = (((newValue as IVmFullPath).FullPath == "") ? "AllProcess" : (newValue as IVmFullPath).FullPath);
+			workStatusControl.dataSourceInfo = (((newValue as ISevFullPath).FullPath == "") ? "AllProcess" : (newValue as ISevFullPath).FullPath);
 		}
 		else
 		{

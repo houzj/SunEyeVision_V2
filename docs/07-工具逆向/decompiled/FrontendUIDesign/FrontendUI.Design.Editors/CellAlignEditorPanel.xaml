@@ -1,0 +1,73 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Control x:Class="FrontendUI.Design.Editors.CellAlignEditorPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:FrontendUI.Design.Editors" xmlns:common="clr-namespace:Apps.PcUI.Common;assembly=Apps.PcUI" xmlns:Lang="clr-namespace:Apps.Localization;assembly=Apps.Localization" HorizontalAlignment="Left" VerticalAlignment="Top" Height="80">
+  <Control.Template>
+    <ControlTemplate>
+      <Grid>
+        <FrameworkElement.Resources>
+          <ResourceDictionary>
+            <Style x:Key="{x:Type common:ImageRadioButton}" TargetType="{x:Type common:ImageRadioButton}">
+              <Setter Property="Background" Value="#00FFFFFF" />
+              <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+            </Style>
+          </ResourceDictionary>
+        </FrameworkElement.Resources>
+        <Grid.RowDefinitions>
+          <RowDefinition />
+          <RowDefinition />
+        </Grid.RowDefinitions>
+        <UniformGrid Columns="3">
+          <common:ImageRadioButton Name="V1" Tag="Top" IsChecked="True" GroupName="V" ToolTip="{Lang:LangResource Lang_TopAlg}" PreviewMouseLeftButtonDown="V1_PreviewMouseLeftButtonDown">
+            <common:ImageRadioButton.NormalImage>
+              <BitmapImage UriSource="/Apps.Style;component/Resources/Frontend/ic_顶部对齐_Frontend.png" />
+            </common:ImageRadioButton.NormalImage>
+            <common:ImageRadioButton.CheckedImage>
+              <BitmapImage UriSource="/Apps.Style;component/Resources/Frontend/ic_顶部对齐_Frontend_click.png" />
+            </common:ImageRadioButton.CheckedImage>
+          </common:ImageRadioButton>
+          <common:ImageRadioButton Name="V2" Tag="Center" GroupName="V" ToolTip="{Lang:LangResource Lang_CenterAlg}" PreviewMouseLeftButtonDown="V1_PreviewMouseLeftButtonDown">
+            <common:ImageRadioButton.NormalImage>
+              <BitmapImage UriSource="/Apps.Style;component/Resources/Frontend/ic_水平居中对齐_Frontend.png" />
+            </common:ImageRadioButton.NormalImage>
+            <common:ImageRadioButton.CheckedImage>
+              <BitmapImage UriSource="/Apps.Style;component/Resources/Frontend/ic_水平居中对齐_Frontend_click.png" />
+            </common:ImageRadioButton.CheckedImage>
+          </common:ImageRadioButton>
+          <common:ImageRadioButton Name="V3" Tag="Bottom" GroupName="V" ToolTip="{Lang:LangResource Lang_BtmAlg}" PreviewMouseLeftButtonDown="V1_PreviewMouseLeftButtonDown">
+            <common:ImageRadioButton.NormalImage>
+              <BitmapImage UriSource="/Apps.Style;component/Resources/Frontend/ic_底部对齐_Frontend.png" />
+            </common:ImageRadioButton.NormalImage>
+            <common:ImageRadioButton.CheckedImage>
+              <BitmapImage UriSource="/Apps.Style;component/Resources/Frontend/ic_底部对齐_Frontend_click.png" />
+            </common:ImageRadioButton.CheckedImage>
+          </common:ImageRadioButton>
+        </UniformGrid>
+        <UniformGrid Columns="3" Grid.Row="1">
+          <common:ImageRadioButton Name="H1" Tag="Left" IsChecked="True" GroupName="H" ToolTip="{Lang:LangResource Lang_LeftAlg}" PreviewMouseLeftButtonDown="V1_PreviewMouseLeftButtonDown">
+            <common:ImageRadioButton.NormalImage>
+              <BitmapImage UriSource="/Apps.Style;component/Resources/Frontend/ic_左对齐_Frontend.png" />
+            </common:ImageRadioButton.NormalImage>
+            <common:ImageRadioButton.CheckedImage>
+              <BitmapImage UriSource="/Apps.Style;component/Resources/Frontend/ic_左对齐_Frontend_click.png" />
+            </common:ImageRadioButton.CheckedImage>
+          </common:ImageRadioButton>
+          <common:ImageRadioButton Name="H2" Tag="Center" GroupName="H" ToolTip="{Lang:LangResource Lang_CenterAlg}" PreviewMouseLeftButtonDown="V1_PreviewMouseLeftButtonDown">
+            <common:ImageRadioButton.NormalImage>
+              <BitmapImage UriSource="/Apps.Style;component/Resources/Frontend/ic_垂直居中对齐_Frontend.png" />
+            </common:ImageRadioButton.NormalImage>
+            <common:ImageRadioButton.CheckedImage>
+              <BitmapImage UriSource="/Apps.Style;component/Resources/Frontend/ic_垂直居中对齐_Frontend_click.png" />
+            </common:ImageRadioButton.CheckedImage>
+          </common:ImageRadioButton>
+          <common:ImageRadioButton Name="H3" Tag="Right" GroupName="H" ToolTip="{Lang:LangResource Lang_RightAlg}" PreviewMouseLeftButtonDown="V1_PreviewMouseLeftButtonDown">
+            <common:ImageRadioButton.NormalImage>
+              <BitmapImage UriSource="/Apps.Style;component/Resources/Frontend/ic_右对齐_Frontend.png" />
+            </common:ImageRadioButton.NormalImage>
+            <common:ImageRadioButton.CheckedImage>
+              <BitmapImage UriSource="/Apps.Style;component/Resources/Frontend/ic_右对齐_Frontend_click.png" />
+            </common:ImageRadioButton.CheckedImage>
+          </common:ImageRadioButton>
+        </UniformGrid>
+      </Grid>
+    </ControlTemplate>
+  </Control.Template>
+</Control>

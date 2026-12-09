@@ -12,7 +12,7 @@ using System.Xml.Serialization;
 using SunEyeVision.Data;
 using SunEyeVision.Log;
 using SunEyeVision.UIHelper.Extern;
-using Frontend.Base;
+using SunEyeVision.Frontend.Base;
 using SunEyeVision.Frontend.Base.Interface;
 using SunEyeVision.FrontendUI.WPF.Editors;
 using SunEyeVision.FrontendUI.WPF.Helper;
@@ -390,7 +390,7 @@ public class BaseControl : ContentControl, ICustomTypeDescriptor, IXamlObjectOwn
 		}
 		try
 		{
-			bool isRunning = (SevSolution.Instance?[""] as IVMRun).IsRunning;
+			bool isRunning = (SevSolution.Instance?[""] as ISevRun).IsRunning;
 			if (!IsDesignMode || isRunning)
 			{
 				return;

@@ -8,7 +8,7 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using SunEyeVision.Data;
 using SunEyeVision.Log;
-using Frontend.Base;
+using SunEyeVision.Frontend.Base;
 using SunEyeVision.Frontend.Base.Utility;
 using ICSharpCode.WpfDesign.XamlDom;
 using SunEyeVision.Controls;
@@ -534,7 +534,7 @@ public partial class ConditionalLightControl : BaseControl, IComponentConnector
 						string stempValue = ((IUserStringData)ivmmodule.Params)[strs[strs.Length - 1]];
 						UpDateInfo(stempValue);
 					}
-					catch (VmException ex2)
+					catch (SevCoreException ex2)
 					{
 						LogHelper.frontedLog.Error((object)ex2);
 					}

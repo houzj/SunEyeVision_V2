@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<VMControl:BaseWindow x:Class="FrontendUI.Design.Controls.SubWindowDialog" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:FrontendUI.Design.Controls" xmlns:VMControl="clr-namespace:VM.Controls;assembly=VM.Controls" xmlns:Lang="clr-namespace:Apps.Localization;assembly=Apps.Localization" xmlns:color="clr-namespace:Apps.ColorFun;assembly=Apps.ColorFun" Height="300" Width="300" SizeAble="False" MaxButtonVisibility="Visible" MinButtonVisibility="Visible" BorderBrush="#333333" AllowsTransparency="False">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <VMControl:BaseWindow.TitleBar>
+    <TextBlock FontSize="13" FontWeight="Bold" Margin="10,0" FontFamily="Microsoft YaHei" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" WindowChrome.IsHitTestVisibleInChrome="True" Text="{Binding Text}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Mode=Self}}" Foreground="{color:ColorResourceBinding Col_SubForm_HeaderBrush_Foreground}" />
+  </VMControl:BaseWindow.TitleBar>
+</VMControl:BaseWindow>

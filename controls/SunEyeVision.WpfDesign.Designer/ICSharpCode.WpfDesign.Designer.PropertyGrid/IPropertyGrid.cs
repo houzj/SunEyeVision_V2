@@ -21,6 +21,8 @@ public interface IPropertyGrid
 
 	bool ReloadActive { get; }
 
+	void Reload();
+
 	event EventHandler AggregatePropertiesUpdated;
 
 	event PropertyChangedEventHandler PropertyChanged;

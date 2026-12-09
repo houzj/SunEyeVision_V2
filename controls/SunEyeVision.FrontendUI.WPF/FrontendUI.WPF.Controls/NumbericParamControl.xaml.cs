@@ -8,10 +8,10 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Markup;
 using SunEyeVision.Data;
-using SunEyeVision.Controls.Interface;
+using SunEyeVision.AppInterface;
 using SunEyeVision.Log;
 using SunEyeVision.XmlParser.ParamTab;
-using Frontend.Base;
+using SunEyeVision.Frontend.Base;
 using SunEyeVision.Frontend.Base.Interface;
 using SunEyeVision.Frontend.Base.Utility;
 using SunEyeVision.FrontendUI.WPF.Helper;
@@ -718,7 +718,7 @@ public partial class NumbericParamControl : BaseControl, IComponentConnector
 					{
 						NumProperty = SwitchValue(ParamType, ((IUserStringData)ivmmodule.Params)[strs[strs.Length - 1]]);
 					}
-					catch (VmException ex2)
+					catch (SevCoreException ex2)
 					{
 						LogHelper.frontedLog.Error((object)(ex2.errorCode + ":" + ex2.errorMessage));
 						LogHelper.frontedLog.Error((object)ex2.Message);

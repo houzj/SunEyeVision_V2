@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<VMControl:BaseWindow x:Class="FrontendUI.WPF.Controls.SubWindowDialog" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:VMControl="clr-namespace:VM.Controls;assembly=VM.Controls" xmlns:Lang="clr-namespace:Apps.Localization;assembly=Apps.Localization" xmlns:color="clr-namespace:Apps.ColorFun;assembly=Apps.ColorFun" Height="300" Width="300" SizeAble="False" MaxButtonVisibility="Visible" MinButtonVisibility="Visible" BorderBrush="#333333" AllowsTransparency="False" xmlns:controls="clr-namespace:FrontendUI.WPF.Controls;assembly=FrontendUI.WPF" Title="{Binding Text}">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+</VMControl:BaseWindow>

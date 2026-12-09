@@ -1,0 +1,6 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:FrontendUI.Design.Controls" xmlns:utility="clr-namespace:FrontendUI.Design.Utility">
+  <Style x:Key="RootControl" TargetType="{x:Type local:RootControl}">
+    <Setter Property="Background" Value="#383838" />
+  </Style>
+</ResourceDictionary>

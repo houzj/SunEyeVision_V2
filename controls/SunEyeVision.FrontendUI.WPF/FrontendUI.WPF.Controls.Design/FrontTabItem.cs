@@ -211,7 +211,7 @@ public class FrontTabItem : TabItem, INotifyPropertyChanged
 		}
 	}
 
-	private void OnComponentsDeleting(object sender, ComponentsDeletingArgs e)
+	private void OnComponentsDeleting(object sender, DesignSurface.ComponentsDeletingArgs e)
 	{
 		DesignSurface val = (DesignSurface)((sender is DesignSurface) ? sender : null);
 		if (val == null)
@@ -366,7 +366,7 @@ public class FrontTabItem : TabItem, INotifyPropertyChanged
 			using XmlReader xmlReader = XmlReader.Create(input);
 			DesignSurface.LoadDesigner(xmlReader, val);
 		}
-		if (DesignSurface.GetErrorsMessage(true))
+		if (DesignSurface.GetErrorsMessage(true).Count > 0)
 		{
 			FillData();
 		}

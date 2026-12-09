@@ -143,7 +143,7 @@ public partial class FrontendRootControl : UserControl, IDisposable, IComponentC
 		{
 			SevSolution.Load(strPath, strPassword);
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			MessageBox.Show(ex.errorMessage);
 		}

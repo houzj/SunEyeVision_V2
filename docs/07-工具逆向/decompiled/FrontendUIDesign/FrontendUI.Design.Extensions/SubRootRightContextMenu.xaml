@@ -1,0 +1,87 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ContextMenu x:Class="FrontendUI.Design.Extensions.SubRootRightContextMenu" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:FrontendUI.Design.Extensions" xmlns:controls="clr-namespace:VM.Controls;assembly=VM.Controls" xmlns:ds="clr-namespace:FrontendUI.Design.Common" xmlns:Lang="clr-namespace:Apps.Localization;assembly=Apps.Localization" xmlns:AppXmlUI="clr-namespace:Apps.XmlUI.ParamTabControl;assembly=Apps.XmlUI" xmlns:convert="clr-namespace:FrontendUI.Design.Convert">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <convert:BrushToSolidColorBrushConverter x:Key="brushToSolidColorBrushConverter" />
+      <Style x:Key="Style" TargetType="{x:Type Separator}">
+        <Setter Property="Background" Value="#D9D9D9" />
+        <Setter Property="Margin" Value="5,0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Separator}">
+              <Border BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}" Background="{TemplateBinding Control.Background}" Height="1" SnapsToDevicePixels="True" />
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <controls:IconMenuItem Name="CopyItem" Command="ApplicationCommands.Copy" Header="{Lang:LangResource Lang_Copy}" IsVisibleChanged="CopyItem_IsVisibleChanged" />
+  <controls:IconMenuItem Name="CutItem" Command="ApplicationCommands.Cut" Header="{Lang:LangResource Lang_Cut}" />
+  <controls:IconMenuItem Name="PasteItem" Command="ApplicationCommands.Paste" Header="{Lang:LangResource Lang_Paste}" />
+  <controls:IconMenuItem Name="FillColorItem" Click="FillColorItem_Click">
+    <HeaderedItemsControl.Header>
+      <Grid>
+        <FrameworkElement.Resources>
+          <ResourceDictionary>
+            <Style x:Key="toggleButtonStyle" TargetType="{x:Type ToggleButton}">
+              <Setter Property="Template">
+                <Setter.Value>
+                  <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Grid Name="gd" Height="26" Background="#00FFFFFF" Cursor="Hand">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{Binding ActualHeight, ElementName=gd}" />
+                        <ColumnDefinition Width="11" />
+                      </Grid.ColumnDefinitions>
+                      <Border BorderBrush="#FF000000" BorderThickness="1" Background="{Binding Path=CurrentColor}" />
+                      <Grid Column="1">
+                        <Image Source="/Apps.Style;component/Resources/u1076_selected.png" Stretch="None" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        <Border BorderBrush="#FF000000" BorderThickness="0,1,1,1" />
+                      </Grid>
+                      <Border Name="bd" BorderBrush="#FFFFA500" Grid.ColumnSpan="2" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="UIElement.IsMouseOver" Value="True">
+                        <Setter TargetName="bd" Property="Border.BorderThickness" Value="1" />
+                      </Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </Setter.Value>
+              </Setter>
+            </Style>
+          </ResourceDictionary>
+        </FrameworkElement.Resources>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="25" />
+        </Grid.ColumnDefinitions>
+        <TextBlock VerticalAlignment="Center" Text="{Lang:LangResource Lang_FillColor}" />
+        <AppXmlUI:ColorPickerControlView Margin="50,2,-70,2" Grid.Column="1" ButtonStyle="{StaticResource toggleButtonStyle}" VerticalAlignment="Stretch" CurrentColor="{Binding CurrentColor, Source={x:Static local:SubRootRightContextMenu.Instance}, Mode=TwoWay, Converter={StaticResource brushToSolidColorBrushConverter}}" Closed="ColorPickerControlView_Closed" />
+      </Grid>
+    </HeaderedItemsControl.Header>
+  </controls:IconMenuItem>
+  <controls:IconMenuItem Command="{x:Static ds:CustomCommands.AddRowCommand}" Tag="False" CommandParameter="{Binding RelativeSource={RelativeSource Mode=Self}}">
+    <HeaderedItemsControl.Header>
+      <TextBlock Tag="{Lang:LangResource AddRow}" Text="{Binding Path=Tag, StringFormat='{}{0}(U)', RelativeSource={RelativeSource Mode=Self}}" />
+    </HeaderedItemsControl.Header>
+  </controls:IconMenuItem>
+  <controls:IconMenuItem Command="{x:Static ds:CustomCommands.AddRowCommand}" Tag="True" CommandParameter="{Binding RelativeSource={RelativeSource Mode=Self}}">
+    <HeaderedItemsControl.Header>
+      <TextBlock Tag="{Lang:LangResource AddRow}" Text="{Binding Path=Tag, StringFormat='{}{0}(D)', RelativeSource={RelativeSource Mode=Self}}" />
+    </HeaderedItemsControl.Header>
+  </controls:IconMenuItem>
+  <controls:IconMenuItem Command="{x:Static ds:CustomCommands.AddColumnCommand}" Tag="False" CommandParameter="{Binding RelativeSource={RelativeSource Mode=Self}}">
+    <HeaderedItemsControl.Header>
+      <TextBlock Tag="{Lang:LangResource AddCol}" Text="{Binding Path=Tag, StringFormat='{}{0}(L)', RelativeSource={RelativeSource Mode=Self}}" />
+    </HeaderedItemsControl.Header>
+  </controls:IconMenuItem>
+  <controls:IconMenuItem Command="{x:Static ds:CustomCommands.AddColumnCommand}" Tag="True" CommandParameter="{Binding RelativeSource={RelativeSource Mode=Self}}">
+    <HeaderedItemsControl.Header>
+      <TextBlock Tag="{Lang:LangResource AddCol}" Text="{Binding Path=Tag, StringFormat='{}{0}(R)', RelativeSource={RelativeSource Mode=Self}}" />
+    </HeaderedItemsControl.Header>
+  </controls:IconMenuItem>
+  <Separator Style="{StaticResource Style}" />
+  <controls:IconMenuItem Command="{x:Static ds:CustomCommands.DeleteRowCommand}" Header="{Lang:LangResource DeleteRow}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=ContextMenu}}" />
+  <controls:IconMenuItem Command="{x:Static ds:CustomCommands.DeleteColumnCommand}" Header="{Lang:LangResource DeleteCol}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=ContextMenu}}" />
+</ContextMenu>

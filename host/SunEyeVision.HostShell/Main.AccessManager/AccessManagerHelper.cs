@@ -3,6 +3,7 @@ using System.Windows;
 using SunEyeVision.XmlUi;
 using SunEyeVision.User;
 using SunEyeVision.Controls.Interface;
+using SunEyeVision.FrontendUI.Design;
 
 namespace SunEyeVision.HostShell.Main.AccessManager;
 
@@ -46,9 +47,20 @@ public class AccessManagerHelper
 		{
 			return true;
 		}
-		if (Application.Current.MainWindow is MainWindow)
+		if (Application.Current.MainWindow is MainWindow mainWindow)
 		{
-			throw new NotSupportedException("前端运行界面（FrontendUI.Design）尚未接入 v2 解决方案，操作员登录后的前端切换不可用。");
+			// 原件 HostShell/Main/VisionMasterMain.AccessManager/AccessManagerHelper.cs:57-70：
+			// 操作员登录且当前主窗为 MainWindow 时，按设计数据构建运行窗口，
+			// Show 后替换主窗，再清旧主窗 DataContext 并关闭；窗口为空则什么都不做。
+			Window window = FrontendWindowData.Instance.InitRunWindowFromDesignData();
+			if (window != null)
+			{
+				window.ShowInTaskbar = true;
+				window.Show();
+				Ioc.Get<IApplicationOperation>()?.ReplaceMainWindow(window);
+				mainWindow.DataContext = null;
+				mainWindow.Close();
+			}
 		}
 		return true;
 	}

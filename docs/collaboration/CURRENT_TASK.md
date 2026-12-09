@@ -77,6 +77,17 @@
 | 实测 | 打开权限设置连续 3 轮正常、无错误框；勾选开机自启点确定 → `schtasks /Query /TN SunEyeVision.HostAutoStart` 见任务（Ready/Interactive only）；取消后任务被删除；随后「运行界面 → 返回」回主工作台，进程存活。修复前 3 次崩溃、修复后 4 次打开 + 1 次完整往返无崩溃 |
 | 未决 | 三次崩溃的转储只能回溯到「点击链 + 反射调用」栈顶，无法 100% 归因；修复后未复现。再现时按 `DOTNET_DbgEnableMiniDump=1` + `dotnet-dump` 取证 |
 
+**第六批（2026-12-09：设置导航 + 权限链路占位）**
+
+| 项 | 结果 |
+|---|---|
+| 导航切换失效 | 根因：导航按控件 Name 匹配，命名中立化把 XAML 的 `rbt_vmset` 改成 `rbt_sevset`，但 `SoftwareSetDlg.SetType_Click` 的 `case` 仍是旧名 → 点「软件设置」等不命中。已对齐并加注释；实测五个页签真实点击均正确切换内容 |
+| 权限设置页是否迁完 | 复核结论：XAML 111 行 / cs 546 行与原件（111/551）逐行对应。之前只剩两行是 `InitInfo()` 按角色控制可见性（与原件一致）+ `AccessInfo` 被写成空（`curLoginUser=0/adminEnable=0`）走了「未启用权限」分支；恢复授权后完整显示取消加密/修改密码/技术员/权限分配/操作员 |
+| 「权限分配」占位 | 原件是 `AccessModuleManager` 对话框，本方原为 `NotSupportedException`。已迁移 `host/SunEyeVision.HostShell/Main/AccessModuleManager.xaml(.cs)`（分组 + 全选 + 逐项开关 + 写回 `SevModule.ConfigAvailable`），HostShell 补 `Frontend.Base` 引用 |
+| 操作员登录切换 | `Main.AccessManager.AccessManagerHelper` 原为占位抛异常，已按原件补回 `InitRunWindowFromDesignData → ReplaceMainWindow → 关旧主窗`；HostShell 补 `FrontendUI.Design` 引用 |
+| 风险登记 | 未启用权限状态下点「确定」会经 `AccessApply→SaveInfo→SaveAccessInfo` 把内存结构写回；若进程启动未成功载入授权（`curLoginUser=0`）会清空管理员口令。与原厂代码一致，未改 |
+| 未验 | 操作员登录后的主窗替换（需先启用操作员口令）；有模块方案的权限分配勾选写回 |
+
 ## 工具任务总表（2026-12-08 重建，现行唯一台账）
 
 本节取代此前全部工具卡清单：会话卡 `#1`–`#162`、「五档实施顺序」表、「第 3 档收尾状态」表、「任务计划重排」表。

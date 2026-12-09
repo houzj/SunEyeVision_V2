@@ -587,5 +587,36 @@ IL_0021: call void [ICSharpCode.WpfDesign.XamlDom]ICSharpCode.WpfDesign.XamlDom.
 </table>
 <p class="note">仍存的不确定：三次崩溃的转储只能看到「点击链 + 反射调用」的栈顶（栈溢出时托管栈已不可完整回溯），无法 100% 归因到上述两处；修复后未再复现。若再现，按本节方法（<code>DOTNET_DbgEnableMiniDump=1</code> + <code>dotnet-dump analyze</code> + 卡死时 <code>dotnet-dump collect</code>）取证。</p>
 
+<h2>15 设置对话框导航切换失效 + 权限链路两处占位补回（2026-12-09）</h2>
+
+<h3>15.1 导航切换失效（本次修复）</h3>
+<table>
+<tr><th style="width:24%">项</th><th style="width:76%">内容</th></tr>
+<tr><td>现象</td><td>设置对话框左侧点「软件设置 / 方案设置 / 运行策略 / 采集策略」，单选按钮高亮切换了，但右侧内容仍停在「权限设置」。</td></tr>
+<tr><td>根因（已证实）</td><td>导航用控件名匹配：<code>SoftwareSetDlg.SetType_Click</code> 里 <code>switch ((sender as RadioButton).Name)</code>。原件 XAML 名为 <code>rbt_vmset</code>（<code>HostShell/Main/VisionMasterMain/SoftwareSetDlg.xaml:67</code>），命名中立化时本方 XAML 改成了 <code>rbt_sevset</code>（<code>host/SunEyeVision.HostShell/Main/SoftwareSetDlg.xaml:67</code>），但 <code>switch</code> 里的 <code>case "rbt_vmset"</code> 没同步 → 点「软件设置」不命中任何分支，页面不切换。</td></tr>
+<tr><td>修复</td><td><code>case "rbt_sevset"</code> 与 XAML 名称对齐，并加注释说明「此处按控件 Name 匹配，改名必须同步」。</td></tr>
+<tr><td>实测</td><td>真实鼠标逐个点击五个页签：软件设置 → 「开机软件自启动 / 关闭软件密码 / 自动加载指定方案」；方案设置 → 「方案自动切换」；运行策略 → 「策略模式」；权限设置 → 「取消加密 / 修改密码 / 技术员权限 / 权限分配 / 操作员权限」；内容均正确切换。</td></tr>
+</table>
+
+<h3>15.2 权限设置页本身是否迁完（复核结论）</h3>
+<p><code>AccessPage.xaml</code> 111 行、<code>AccessPage.xaml.cs</code> 546 行，与原件（111 / 551 行）逐行对应，仅命名空间/程序集改名。之前截图只剩「权限导入导出 + 启用加密」不是控件缺失：<code>InitInfo()</code> 按登录角色决定三个区块可见性（<code>AccessPage.xaml.cs:111-158</code>，与原件一致），当时 <code>AccessInfo</code> 已被写成 <code>curLoginUser=0 / adminEnable=0 / adminCode=''</code>，页面走「未启用权限」分支。恢复授权配置后页面完整显示「取消加密 / 修改密码 / 技术员权限 / 技术员密码 / 权限分配 / 操作员权限 / 操作员密码 / 操作员使能」。</p>
+<p class="note">注意：在「未启用权限」状态下点「确定」会经 <code>AccessApply → SaveInfo → SetTechEnable/SetOperatorEnable → SaveAccessInfo</code> 把当前内存中的结构写回；若进程启动时未成功载入授权（<code>curLoginUser=0</code>），写回的就是空结构，会清掉管理员口令。此路径与原厂代码一致，属既有风险，本轮未改，登记于此。</p>
+
+<h3>15.3 补回的两处权限占位</h3>
+<table>
+<tr><th style="width:26%">位置</th><th style="width:74%">处置</th></tr>
+<tr><td>「权限分配」按钮</td><td><code>AccessPage.xaml.cs</code> 原为 <code>throw new NotSupportedException("权限模块管理…")</code>；原件 <code>HostShell/Main/VisionMasterMain/AccessPage.xaml.cs:247-248</code> 是打开 <code>AccessModuleManager</code>。已按原件迁移该对话框到 <code>host/SunEyeVision.HostShell/Main/AccessModuleManager.xaml(.cs)</code>（按流程分组列出模块、组全选、逐项开关、确定写回 <code>SevModule.ConfigAvailable</code>），并替换占位调用；<code>HostShell</code> 补 <code>SunEyeVision.Frontend.Base</code> 工程引用（<code>ModuleTagInfoProxy</code> 来源）。</td></tr>
+<tr><td>操作员登录后的前端切换</td><td><code>host/SunEyeVision.HostShell/Main.AccessManager/AccessManagerHelper.cs</code> 原为 <code>throw new NotSupportedException("前端运行界面…")</code>；原件同文件 <code>:57-70</code> 是 <code>FrontendWindowData.Instance.InitRunWindowFromDesignData()</code> → <code>Show()</code> → <code>ReplaceMainWindow</code> → 旧主窗清 <code>DataContext</code> 并 <code>Close</code>。已按原件补回；<code>HostShell</code> 补 <code>SunEyeVision.FrontendUI.Design</code> 工程引用。</td></tr>
+</table>
+
+<h3>15.4 验证与未验</h3>
+<table>
+<tr><th style="width:26%">项</th><th style="width:74%">结果</th></tr>
+<tr><td>构建</td><td><code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误。</td></tr>
+<tr><td>导航切换</td><td>五页签真实点击均正确切换（见 15.1）。</td></tr>
+<tr><td>权限分配对话框</td><td>启用技术员权限后可打开，标题「权限分配」、提示「选择开放给技术员的工具模块：」、含「开放所有工具」全选与分组列表；当前「通用方案」流程内无模块，列表为空（与原厂同源取值逻辑一致）。<span class="g2">有模块方案的勾选写回未验。</span></td></tr>
+<tr><td>操作员登录切换</td><td><span class="g2">未验</span>：需先在权限设置里启用操作员并设置口令，再以操作员登录，确认主窗被运行界面替换。</td></tr>
+</table>
+
 </body>
 </html>

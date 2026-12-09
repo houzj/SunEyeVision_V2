@@ -243,7 +243,9 @@ public partial class AccessPage : Page, IComponentConnector
 
 	private void Permission_Click(object sender, RoutedEventArgs e)
 	{
-		throw new NotSupportedException("权限模块管理（依赖 Frontend.Base 模块标签）尚未接入 v2 解决方案。");
+		// 原件 HostShell/Main/VisionMasterMain/AccessPage.xaml.cs:247-248：打开权限分配对话框。
+		AccessModuleManager accessModuleManager = new AccessModuleManager();
+		accessModuleManager.ShowDialog();
 	}
 
 	private void ResetTipsVisible()

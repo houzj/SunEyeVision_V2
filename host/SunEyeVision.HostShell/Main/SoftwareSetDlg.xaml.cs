@@ -78,12 +78,14 @@ public partial class SoftwareSetDlg : BaseWindow, IComponentConnector
 
 	private void SetType_Click(object sender, RoutedEventArgs e)
 	{
+		// 注意：这里按控件 Name 匹配，必须与 SoftwareSetDlg.xaml 的 Name 一致。
+		// 原件为 rbt_vmset；命名中立化后 XAML 已改为 rbt_sevset（软件设置），此处同步改名。
 		switch ((sender as RadioButton).Name)
 		{
 		case "rbt_accessset":
 			ChangePage(accessPage);
 			break;
-		case "rbt_vmset":
+		case "rbt_sevset":
 			ChangePage(softwarepage);
 			break;
 		case "rbt_solset":

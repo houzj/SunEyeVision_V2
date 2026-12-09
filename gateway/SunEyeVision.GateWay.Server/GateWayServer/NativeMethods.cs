@@ -220,12 +220,13 @@ public class NativeMethods
 
 	public static int GW_PF_WriteInt(uint nModuleId, uint nAddressId, int nIntNum, string pIntContent)
 	{
-		return WriteNumber(nModuleId, nAddressId, nIntNum, pIntContent, "int");
+		return WriteNumber(nModuleId, nAddressId, nIntNum, pIntContent, SevGatewayCommandTable.WriteInt, "int");
 	}
 
 	public static int GW_PF_WriteFloat(uint nModuleId, uint nAddressId, int nIntNum, string pFloatContent)
 	{
-		return WriteNumber(nModuleId, nAddressId, nIntNum, pFloatContent, "float");
+		// 原厂 WriteInt=2007、WriteFloat=2008 是两个独立组包函数（mov r9d,0x7d7 / 0x7d8）。
+		return WriteNumber(nModuleId, nAddressId, nIntNum, pFloatContent, SevGatewayCommandTable.WriteFloat, "float");
 	}
 
 	public static int GW_PF_WriteBytes(uint nModuleId, int nAddressId, uint nDataLength, IntPtr pData)
@@ -585,7 +586,7 @@ public class NativeMethods
 		return Call(SevGatewayCommandTable.CodeOf(operation), operation, args);
 	}
 
-	private static int WriteNumber(uint moduleId, uint addressId, int count, string content, string kind)
+	private static int WriteNumber(uint moduleId, uint addressId, int count, string content, string operation, string kind)
 	{
 		JsonObject args = new JsonObject
 		{
@@ -595,7 +596,7 @@ public class NativeMethods
 			["text"] = content,
 			["kind"] = kind
 		};
-		return Call(SevGatewayCommandTable.CodeOf(SevGatewayCommandTable.WriteNumber), "WriteNumber", args);
+		return Call(SevGatewayCommandTable.CodeOf(operation), operation, args);
 	}
 
 	private static int ReadParamListRoundtrip(string operation, uint moduleId, int addressId, IntPtr paramList)

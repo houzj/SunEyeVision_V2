@@ -1465,7 +1465,8 @@ internal sealed class SevGatewayRuntime
 
 	internal int WriteFloat(uint moduleId, uint addressId, int floatCount, string content)
 	{
-		// 与 WriteInt 同一组包链（原件按 type 区分 Int/Float，服务端按设备模块类型做编码）。
+		// 原厂 GW_PF_WriteFloat → FUN_1800387f0，命令码 2008（0x7d8，mov@0x18003896a），
+		// 与 WriteInt 的 2007 是两个独立组包函数；服务端按设备模块类型做编码。
 		return WriteNumeric(moduleId, addressId, floatCount, content, "GW_PF_WriteFloat");
 	}
 

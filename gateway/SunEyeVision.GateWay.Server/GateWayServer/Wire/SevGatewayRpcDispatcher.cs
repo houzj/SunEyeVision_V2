@@ -352,7 +352,8 @@ internal static class SevGatewayRpcDispatcher
 				return code == 0 ? Result.Ok() : Result.Fail(code, "WriteString 失败");
 			}
 
-			case SevGatewayCommandTable.WriteNumber:
+			case SevGatewayCommandTable.WriteInt:
+			case SevGatewayCommandTable.WriteFloat:
 			{
 				if (!TryUInt(args, "moduleId", out uint moduleId))
 				{
@@ -370,11 +371,11 @@ internal static class SevGatewayRpcDispatcher
 				{
 					return Missing("text");
 				}
-				string kind = SevGatewayWire.GetString(args, "kind") ?? "int";
-				int code = string.Equals(kind, "float", StringComparison.Ordinal)
+				// 原厂 WriteInt=2007 / WriteFloat=2008 是两个不同组包函数，按命令名分派。
+				int code = string.Equals(operation, SevGatewayCommandTable.WriteFloat, StringComparison.Ordinal)
 					? runtime.WriteFloat(moduleId, addressId, count, text)
 					: runtime.WriteInt(moduleId, addressId, count, text);
-				return code == 0 ? Result.Ok() : Result.Fail(code, "WriteNumber 失败");
+				return code == 0 ? Result.Ok() : Result.Fail(code, operation + " 失败");
 			}
 
 			case "WriteBytes":

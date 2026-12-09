@@ -1602,5 +1602,18 @@ case2_rot45_s2.828.iwcal
 </table>
 <p><b>验证</b>：全量 Release 构建 0 错误；<c>RecvEvent.Tests</c> <b>202/202</b>（新增 30：报文单行/解析拒绝/head 校验、4 类结构体往返、命令表证据码与按名定位/码名错配、分派器错误、端口未就绪拒绝、真回环 AddModule→GetAllModules→DeleteModule、参数读写、地址/事件命令、原始 socket 非法 JSON、pub 监听与推数据）；<c>ExportLedger/6_check_gateway_native.py</c> PASS（无新增 DllImport）。</p>
 <p><b>未验证/风险</b>：未启 GUI/原厂 VM/真实设备，通信管理窗口整链未跑；<c>RemoteMode/ThirdOwnr</c> 语义未验；<c>GetProxyInitPort</c> 缺失时只留日志、后续 <c>GW_*</c> 返回 <c>ErrorTransport</c>（是否加显式提示待定）；<c>SaveSolution/LoadSolution</c> 路径交给服务端执行，相对路径会按服务端 CWD 落盘（未改调用方口径）；pub 为上产自有 JSON 形状，非原厂二进制同构。</p>
+
+<h2>108 网关命令码反编译与替换（T177，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>结果</th></tr>
+<tr><td>样本</td><td><c>GW-PlatformSDK.dll</c>，SHA256 <c>CC64CBF92F5BC361555FF1F37FAC251D95BAE7A1219AC1856519D3C789A48E67</c>（与安装目录一致）</td></tr>
+<tr><td>方法</td><td>REA(Ghidra 12.1.4) 取 55 导出 → 逐函数解尾跳/直调定位组包函数 → 组包内 <c>mov r9d, imm32</c>（字节 <c>41 B9</c>，作为第 4 参传给统一发送 <c>FUN_180032b90</c>）；另用 capstone 扫 <c>.text</c> 全部指向 <c>0x180032b90</c> 的 51 个调用点回扫立即数；用日志 7 条 + 既有 2 条（2005/2007）共 9 条校验，再用 REA 伪代码复核 8 个代表函数</td></tr>
+<tr><td>覆盖</td><td>50 个导出有线上命令、5 个（<c>Init/DeInit/SetResultCallback/SetEventCalBack/SetRecvEventCalBack</c>）本身不发命令；<b>未解出项：0</b></td></tr>
+<tr><td>关键修正</td><td><b><c>WriteInt</c>=2007 与 <c>WriteFloat</c>=2008 是两个不同命令</b>（此前表里合并为 <c>WriteNumber=2007</c> 是错的）；<c>GetPubAddress</c> 不是导出而是 <c>Init</c> 内部握手（1031，组包 <c>FUN_180030e10</c>，<c>mov@0x180030f59</c>）</td></tr>
+<tr><td>共享码</td><td>1034 承载 5 个规则写入、2017 承载 5 个规则读取；<c>TryResolve</c> 改为「码命中后必须在同码组内找到该名」，码名错配拒绝，只给码时取组内规范名</td></tr>
+</table>
+<p><b>改动</b>：<c>Wire/SevGatewayCommandTable.cs</c> 删除 9001-9036 自有号段，改为 46 条命令 / 38 个不同码，全部 <c>HasVendorEvidence=true</c> 并附导出地址 + <c>mov</c> 地址；<c>NativeMethods</c> 的 <c>WriteInt/WriteFloat</c> 分别指向 2007/2008；分发器拆 <c>WriteInt/WriteFloat</c> 两个命令名。</p>
+<p><b>验证</b>：网关工程 0 警告 0 错误；<c>RecvEvent.Tests</c> <b>203/203</b>（新增「全表均有原厂证据、码在 1001-5002」「共享码 1034/2017 组内命中、组外拒绝」等）；<c>utilities/ExportLedger/6_check_gateway_native.py</c> PASS。</p>
+<p><b>仍存偏离</b>：pub 帧封装未复刻（<c>scommunication.dll</c> 无证据），本产品两端为自有 JSON 形状，不与原厂原生 SDK 二进制互通；<c>RemoteMode/ThirdOwnr</c> 语义未验。</p>
 </body>
 </html>

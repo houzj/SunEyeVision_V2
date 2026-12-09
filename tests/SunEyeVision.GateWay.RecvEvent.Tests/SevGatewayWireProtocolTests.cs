@@ -236,17 +236,32 @@ public class SevGatewayWireProtocolTests
 	[Fact]
 	public void CommandTable_EvidencedCodesResolve()
 	{
-		// 原厂命令码证据：AddModule=1001、Set/GetModuleParam=1007/1008、GetPubAddress=1031、
-		// WriteBySendEvent=2005、WriteInt/Float=2007（0x7d7）、GetAllModules=2011、GetEventId=2018、GetSerialList=4003。
+		// 原厂命令码证据（GW-PlatformSDK.dll SHA256 CC64CBF9…8E67，mov r9d 立即数 + GW_PlatformSDK.log 实机报文）：
+		// AddModule=1001、Set/GetModuleParam=1007/1008、GetPubAddress=1031、WriteBySendEvent=2005、
+		// WriteInt=2007、WriteFloat=2008、GetAllModules=2011、GetEventId=2018、GetSerialList=4003。
 		Assert.Equal(1001, SevGatewayCommandTable.CodeOf(SevGatewayCommandTable.AddModule));
 		Assert.Equal(1007, SevGatewayCommandTable.CodeOf(SevGatewayCommandTable.SetModuleParam));
 		Assert.Equal(1008, SevGatewayCommandTable.CodeOf(SevGatewayCommandTable.GetModuleParam));
 		Assert.Equal(1031, SevGatewayCommandTable.CodeOf(SevGatewayCommandTable.GetPubAddress));
 		Assert.Equal(2005, SevGatewayCommandTable.CodeOf(SevGatewayCommandTable.WriteBySendEvent));
-		Assert.Equal(2007, SevGatewayCommandTable.CodeOf(SevGatewayCommandTable.WriteNumber));
+		Assert.Equal(2007, SevGatewayCommandTable.CodeOf(SevGatewayCommandTable.WriteInt));
+		Assert.Equal(2008, SevGatewayCommandTable.CodeOf(SevGatewayCommandTable.WriteFloat));
 		Assert.Equal(2011, SevGatewayCommandTable.CodeOf(SevGatewayCommandTable.GetAllModules));
 		Assert.Equal(2018, SevGatewayCommandTable.CodeOf(SevGatewayCommandTable.GetEventId));
 		Assert.Equal(4003, SevGatewayCommandTable.CodeOf(SevGatewayCommandTable.GetSerialList));
+
+		// 其余导出同批解出（含连续号段与共享码）。
+		Assert.Equal(1002, SevGatewayCommandTable.CodeOf("UpdateModule"));
+		Assert.Equal(1010, SevGatewayCommandTable.CodeOf("AddRecvEvent"));
+		Assert.Equal(1021, SevGatewayCommandTable.CodeOf("AddSendEvent"));
+		Assert.Equal(1033, SevGatewayCommandTable.CodeOf("SetNormalParam"));
+		Assert.Equal(1034, SevGatewayCommandTable.CodeOf("SetRecvEventInputRule"));
+		Assert.Equal(2015, SevGatewayCommandTable.CodeOf("GetModuleAllAddressInfo"));
+		Assert.Equal(2016, SevGatewayCommandTable.CodeOf("GetNormalParam"));
+		Assert.Equal(2017, SevGatewayCommandTable.CodeOf("GetRecvEventInputRule"));
+		Assert.Equal(4001, SevGatewayCommandTable.CodeOf("SetSvcSerialMode"));
+		Assert.Equal(4002, SevGatewayCommandTable.CodeOf("GetSvcSerialMode"));
+		Assert.Equal(5002, SevGatewayCommandTable.CodeOf("GetGeneralLightList"));
 
 		Assert.True(SevGatewayCommandTable.TryGetByCode(1001, out SevGatewayCommandTable.Entry entry));
 		Assert.True(entry.HasVendorEvidence);
@@ -254,11 +269,34 @@ public class SevGatewayWireProtocolTests
 	}
 
 	[Fact]
-	public void CommandTable_NoEvidenceCodesUseLocalBlock()
+	public void CommandTable_AllEntriesCarryVendorEvidence()
 	{
-		Assert.True(SevGatewayCommandTable.TryGetByName("AddRecvEvent", out SevGatewayCommandTable.Entry entry));
-		Assert.False(entry.HasVendorEvidence);
-		Assert.True(entry.Code >= SevGatewayCommandTable.LocalCommandBase);
+		// 原厂号段整体落在 1001-5002；产品自有 9001-9036 已全部替换。
+		Assert.All(SevGatewayCommandTable.All, entry =>
+		{
+			Assert.True(entry.HasVendorEvidence);
+			Assert.InRange(entry.Code, 1001, 5002);
+		});
+	}
+
+	[Fact]
+	public void CommandTable_SharedCodeResolvesOnlyWithinItsGroup()
+	{
+		// 1034/2017 由多个事件规则 API 共享，原厂用 head.description 区分；组内名字都应命中。
+		Assert.True(SevGatewayCommandTable.TryResolve(1034, "SetRecvEventInputRule", out SevGatewayCommandTable.Entry entry));
+		Assert.Equal(1034, entry.Code);
+		Assert.True(SevGatewayCommandTable.TryResolve(1034, "SetSendEventOutputRule", out entry));
+		Assert.Equal(1034, entry.Code);
+		Assert.True(SevGatewayCommandTable.TryResolve(2017, "GetRecvEventOutputRule", out entry));
+		Assert.Equal(2017, entry.Code);
+		Assert.True(SevGatewayCommandTable.TryResolve(2017, "GetSendEventInputRule", out entry));
+		Assert.Equal(2017, entry.Code);
+
+		// 只给码时取该组规范名；给组外名字必须拒绝。
+		Assert.True(SevGatewayCommandTable.TryResolve(1034, null, out entry));
+		Assert.Equal("SetRecvEventInputRule", entry.Name);
+		Assert.False(SevGatewayCommandTable.TryResolve(1034, "AddModule", out _));
+		Assert.False(SevGatewayCommandTable.TryResolve(2017, "SetRecvEventInputRule", out _));
 	}
 
 	[Fact]

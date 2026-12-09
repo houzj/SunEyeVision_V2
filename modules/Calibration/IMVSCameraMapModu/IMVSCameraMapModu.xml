@@ -1,0 +1,145 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSCameraMapModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSCameraMapModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>false</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="TargetPointInput1" Style="POINT">
+          <Filters>
+            <Filter Name="TargetPointX1" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="TargetPointY1" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="ObjectPointInput1" Style="POINT">
+          <Filters>
+            <Filter Name="ObjectPointX1" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="ObjectPointY1" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="TargetPointInput2" Style="POINT">
+          <Filters>
+            <Filter Name="TargetPointX2" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="TargetPointY2" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="ObjectPointInput2" Style="POINT">
+          <Filters>
+            <Filter Name="ObjectPointX2" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="ObjectPointY2" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="TargetInput3" Style="POINT">
+          <Filters>
+            <Filter Name="TargetPointX3" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="TargetPointY3" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="ObjectInput3" Style="POINT">
+          <Filters>
+            <Filter Name="ObjectPointX3" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="ObjectPointY3" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="TargetInput4" Style="POINT">
+          <Filters>
+            <Filter Name="TargetPointX4" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="TargetPointY4" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="ObjectInput4" Style="POINT">
+          <Filters>
+            <Filter Name="ObjectPointX4" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="ObjectPointY4" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="TargetInput5" Style="POINT">
+          <Filters>
+            <Filter Name="TargetPointX5" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="TargetPointY5" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="ObjectInput5" Style="POINT">
+          <Filters>
+            <Filter Name="ObjectPointX5" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="ObjectPointY5" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="TargetInput6" Style="POINT">
+          <Filters>
+            <Filter Name="TargetPointX6" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="TargetPointY6" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="ObjectInput6" Style="POINT">
+          <Filters>
+            <Filter Name="ObjectPointX6" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="ObjectPointY6" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="TargetInput7" Style="POINT">
+          <Filters>
+            <Filter Name="TargetPointX7" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="TargetPointY7" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="ObjectInput7" Style="POINT">
+          <Filters>
+            <Filter Name="ObjectPointX7" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="ObjectPointY7" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="TargetInput8" Style="POINT">
+          <Filters>
+            <Filter Name="TargetPointX8" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="TargetPointY8" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="ObjectInput8" Style="POINT">
+          <Filters>
+            <Filter Name="ObjectPointX8" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="ObjectPointY8" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ScaleX" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ScaleY" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="CalibStatus" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="TranslateX" ValueType="float" IsForce="false" IsArray="false"></Filter>
+        <Filter Name="TranslateY" ValueType="float" IsForce="false" IsArray="false"></Filter>
+        <Filter Name="Rotate" ValueType="float" IsForce="false" IsArray="false"></Filter>
+        <Filter Name="Scale" ValueType="float" IsForce="false" IsArray="false"></Filter>
+        <Filter Name="Skew" ValueType="float" IsForce="false" IsArray="false"></Filter>
+        <Filter Name="Aspect" ValueType="float" IsForce="false" IsArray="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

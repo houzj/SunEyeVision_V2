@@ -213,6 +213,9 @@
     <Project Path="tests/SunEyeVision.Tool.LineFindGroup.Tests/SunEyeVision.Tool.LineFindGroup.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.TargetTrack/SunEyeVision.Tool.TargetTrack.csproj" />
     <Project Path="tests/SunEyeVision.Tool.TargetTrack.Tests/SunEyeVision.Tool.TargetTrack.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.CameraMap/SunEyeVision.Tool.CameraMap.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.CameraMap.Tests/SunEyeVision.Tool.CameraMap.Tests.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.MeasureCalib.Tests/SunEyeVision.Tool.MeasureCalib.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.DataAnalysis/SunEyeVision.Tool.DataAnalysis.csproj" />
     <Project Path="tests/SunEyeVision.Tool.DataAnalysis.Tests/SunEyeVision.Tool.DataAnalysis.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.DataAssemble/SunEyeVision.Tool.DataAssemble.csproj" />

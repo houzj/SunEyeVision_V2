@@ -1382,5 +1382,19 @@ case2_rot45_s2.828.iwcal
 00000040 000000C0 00000000  00000040 00000040 00000000  00000000 00000000 0000803F</pre>
 <p><b>对 B3d（MeasureCalibMatrix）的直接含义</b>：按 9 元素行优先取 <c>m02/m12</c> 作平移；<c>m20/m21/m22 = 0/0/1</c>；像素→物理直接 <c>M·p</c>，物理→像素必须求逆；不得把结果表的平移当矩阵平移。</p>
 <p><b>未完成/风险</b>：① <c>.iccal</c> 未取（N 图像标定需标定图序列与靶标）；②「坐标系」模块参数页被浮动空面板遮挡、两次双击未命中，<c>CorCalibMatrix</c>/原点/AxisX/Y 的输出视角未二次验证——方向结论靠「标定加载」命名 + 用例 1 符号反证；③ 取证期间同机有并发操作，<c>shots/</c> 混入非本次产出截图（<c>s01-main.png</c>、<c>s02-toolbox-calib.png</c>、<c>s08-coord-param.png</c>），主窗反复最大化/还原；④ 副作用：<c>流程1</c> 的 <c>3相机映射1</c> 参数被填入用例值（原为空），未保存方案、未删改任何方案。</p>
+
+<h2>92 相机映射 IMVSCameraMapModu 迁移（T155，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据/实现</th><th>结论</th></tr>
+<tr><td>声明包</td><td>9 份 SHA-256 前 16：<c>8488358D302D4B48</c>/<c>AA20749AC0F295E3</c>/<c>9832E201BC27E314</c>/<c>5E82DE61111682BE</c>/<c>35338987B8ED83B9</c>/<c>1089BEBE917C565E</c>/<c>D7835CB6F212BF0B</c>/<c>CD61676CDBAEB8AA</c>/<c>CFF353A8376ED3D4</c></td><td>端口 <c>.xml:29-128</c>（8 组 Target/Object）、<c>:129-142</c>（ScaleX/Y/CalibStatus/Translate/Rotate/Scale/Skew/Aspect）</td></tr>
+<tr><td>HomoFreedom</td><td><c>CameraMapParam.cs:16-30</c>：<b>Perspective=1 / Affine=2 / Similarity=3</b>（不是 0/1/2/3）；<c>AlgorithmTab.xml:1842-1869</c> 同值，默认 1</td><td>实现按「点数决定自由度上限」：2 对→相似、3 对→仿射、≥4 对按参数（透视用 8 参数 DLT）</td></tr>
+<tr><td>DataN 语义</td><td>不是「选点对端口」而是**组启用位**：<c>DataN#K</c> 的 K 由 <c>sscanf("Data%d#%d")</c> 写入 <c>this+0x18+4N</c>（<c>0x18000ce30</c>）；<c>GetProcessInput@0x18000a710</c> 只读非 0 组；默认 <c>Data1#1/Data2#1</c>（<c>Algorithm.xml:15-22</c>）</td><td>新模块只启用第 1、2 组；Data3..8 由参数页加 PointPair 生成（<c>AlgorithmTab.xml:124/335/…/1587</c>）</td></tr>
+<tr><td>点列语义</td><td><c>TargetPoint</c>=示教点、<c>ObjectPoint</c>=运行点：参数页模板列序 <c>paramusercontroldatatemplate.xaml:1902/1911/2063-2067</c>（Column=0 → TargetPointXA/YA、Column=2 → ObjectPointXA/YA）</td><td>写盘矩阵方向=示教→运行，与第 91 节一致</td></tr>
+<tr><td>输出公式</td><td><c>ScaleX=√(m00²+m10²)</c>、<c>ScaleY=√(m01²+m11²)</c>、<c>Translate=-A⁻¹t</c>、<c>Rotate=-atan2(m10,m11)</c>（det&lt;0 时 π−…，归一化 (−π,π]）、<c>Scale=√(m10²+m11²)/|det|</c>、<c>Skew=atan2(m01,m00)+atan2(m10,m11)</c>、<c>Aspect=m01==0?0:√(m00²+m01²)/√(m10²+m11²)</c></td><td>12 组任意非奇异矩阵与 SDK 逐项吻合；<c>MVD_Algorithm</c> case 0x6b 本体未逐行反编译，Aspect 的 <c>m01==0</c> 分支低置信已登记</td></tr>
+<tr><td>文件写入</td><td><c>WriteCalibFile@0x18000d450</c> 取 <c>GetTargetMatrix</c> 9 float，<c>fwrite</c> 36 字节</td><td>与第 91 节格式一致（行优先、小端、无头）</td></tr>
+</table>
+<p><b>两个实机用例复现</b>：用例 1 输出 1/1/-100/-100/0/1/0/0、文件 hex <c>0000803F…</c> 与样本逐字节相同；用例 2 输出 ScaleX/Y=2.8284268、Rotate=-0.7853982、Scale=0.35355341、文件 hex <c>FFFFFF3F…</c> 与样本逐字节相同。唯一差异是原厂 <c>/fp:fast</c> 的 rsqrt 使尺度字段低 1 ULP（0.9999999 vs 1.0），矩阵与文件按位相等。</p>
+<p><b>验证</b>：构建 0 警告 0 错误；测试 22/22（含两个实机用例的文件字节断言、3 点透视降仿射、4 点透视、重复/共线点、点数不足、HomoFreedom 0/4 越界、DataN 解析 12 组）。</p>
+<p><b>未验证</b>：①<code>WeightFun</code>（Huber/Tukey）/<code>WeightFactor</code> 鲁棒迭代未实现（默认 WeightFun=3），只做值域校验，离群点结果可能不同；②HomoFreedom 各档「固定哪些项」无逐行证据，按点数上限实现；③≥4 点透视的结果字段分解未取证；④黑盒探针发现 SDK 2 点路径返回 target→object、≥3 点返回 object→target，≥3 点原厂保存方向无实机样本，本实现统一按示教→运行；⑤「生成标定文件」UI 命令链未走查，模块只在参数到达时落盘；⑥<code>SaveCalibPath</code> 常驻时每次执行都会写（原厂是 SetParam 一次触发）。</p>
 </body>
 </html>

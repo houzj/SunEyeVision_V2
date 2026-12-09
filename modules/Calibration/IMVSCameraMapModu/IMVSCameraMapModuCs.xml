@@ -1,0 +1,194 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSCameraMapModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSCameraMapModuCs.IMVSCameraMapModuTool">
+            \addtogroup 相机映射
+            @{
+            <summary>
+            @~chinese 相机映射工具 @~english Camera Mapping Tool
+            </summary>
+        </member>
+        <member name="M:IMVSCameraMapModuCs.IMVSCameraMapModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSCameraMapModuCs.IMVSCameraMapModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSCameraMapModuCs.IMVSCameraMapModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSCameraMapModuCs.IMVSCameraMapModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSCameraMapModuCs.IMVSCameraMapModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSCameraMapModuCs.CameraMapParam">
+            \addtogroup 相机映射
+            @{
+            <summary>
+            @~chinese 相机映射参数 @~english Camera Mapping Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSCameraMapModuCs.CameraMapParam.TargetPointInput1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCameraMapModuCs.CameraMapParam.ObjectPointInput1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCameraMapModuCs.CameraMapParam.TargetPointInput2”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCameraMapModuCs.CameraMapParam.ObjectPointInput2”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCameraMapModuCs.CameraMapParam.TargetPointInput3”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCameraMapModuCs.CameraMapParam.ObjectPointInput3”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCameraMapModuCs.CameraMapParam.TargetPointInput4”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCameraMapModuCs.CameraMapParam.ObjectPointInput4”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCameraMapModuCs.CameraMapParam.TargetPointInput5”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCameraMapModuCs.CameraMapParam.ObjectPointInput5”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCameraMapModuCs.CameraMapParam.TargetPointInput6”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCameraMapModuCs.CameraMapParam.ObjectPointInput6”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCameraMapModuCs.CameraMapParam.TargetPointInput7”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCameraMapModuCs.CameraMapParam.ObjectPointInput7”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCameraMapModuCs.CameraMapParam.TargetPointInput8”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCameraMapModuCs.CameraMapParam.ObjectPointInput8”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSCameraMapModuCs.CameraMapParam.CalibPathName">
+            <summary>
+            @~chinese 标定文件路径 @~english Set Calibration File Path
+            </summary>
+        </member>
+        <member name="P:IMVSCameraMapModuCs.CameraMapParam.RefreshFileEnable">
+            <summary>
+            @~chinese 更新文件 @~english Update File
+            </summary>
+        </member>
+        <member name="P:IMVSCameraMapModuCs.CameraMapParam.HomoFreedom">
+            <summary>
+            @~chinese 自由度 @~english DOF
+            </summary>
+        </member>
+        <member name="T:IMVSCameraMapModuCs.CameraMapParam.HomoFreedomEnum">
+            <summary>
+            @~chinese 自由度 @~english DOF
+            </summary>
+        </member>
+        <member name="F:IMVSCameraMapModuCs.CameraMapParam.HomoFreedomEnum.Perspective">
+            <summary>
+            @~chinese 缩放、旋转、纵横比、倾斜、平移及透射 @~english Scale、Rotation、Aspect Ratio、Tilt、Translation and Transmission
+            </summary>
+        </member>
+        <member name="F:IMVSCameraMapModuCs.CameraMapParam.HomoFreedomEnum.Affine">
+            <summary>
+            @~chinese 缩放、旋转、纵横比、倾斜及平移 @~english Scale、Rotation、Aspect Ratio、Tilt and Translation
+            </summary>
+        </member>
+        <member name="F:IMVSCameraMapModuCs.CameraMapParam.HomoFreedomEnum.Similarity">
+            <summary>
+            @~chinese 缩放、旋转及平移 @~english Scale、Rotation and Translation
+            </summary>
+        </member>
+        <member name="P:IMVSCameraMapModuCs.CameraMapParam.WeightFun">
+            <summary>
+            @~chinese 权重函数 @~english Weighting Function
+            </summary>
+        </member>
+        <member name="T:IMVSCameraMapModuCs.CameraMapParam.WeightFunEnum">
+            <summary>
+            @~chinese 权重函数 @~english Weighting Function
+            </summary>
+        </member>
+        <member name="F:IMVSCameraMapModuCs.CameraMapParam.WeightFunEnum.LeastSqure">
+            <summary>
+            @~chinese 最小二乘 @~english Least Squares
+            </summary>
+        </member>
+        <member name="F:IMVSCameraMapModuCs.CameraMapParam.WeightFunEnum.Huber">
+            <summary>
+            @~chinese Huber @~english Huber
+            </summary>
+        </member>
+        <member name="F:IMVSCameraMapModuCs.CameraMapParam.WeightFunEnum.Tukey">
+            <summary>
+            @~chinese Tukey @~english Tukey
+            </summary>
+        </member>
+        <member name="P:IMVSCameraMapModuCs.CameraMapParam.WeightFactor">
+            <summary>
+            @~chinese 权重系数，范围：[1,200] @~english Weighting Coefficient, Range:[1,200]
+            </summary>
+        </member>
+        <member name="M:IMVSCameraMapModuCs.CameraMapParam.DoSaveFile(System.String)">
+            <summary>
+            @~chinese 生成标定文件 @~english Create Calibration File
+            </summary>
+        </member>
+        <member name="M:IMVSCameraMapModuCs.CameraMapParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSCameraMapModuCs.CameraMapResult">
+            \addtogroup 相机映射
+            @{
+            <summary>
+            @~chinese 相机映射结果 @~english Camera Mapping Result
+            </summary>
+        </member>
+        <member name="M:IMVSCameraMapModuCs.CameraMapResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSCameraMapModuCs.CameraMapResult.ScaleX">
+            @endcond
+            <summary>
+            @~chinese x方向比例 @~english ScaleX
+            </summary>
+        </member>
+        <member name="P:IMVSCameraMapModuCs.CameraMapResult.ScaleY">
+            <summary>
+            @~chinese y方向比例 @~english ScaleY
+            </summary>
+        </member>
+        <member name="P:IMVSCameraMapModuCs.CameraMapResult.CalibStatus">
+            <summary>
+            @~chinese 标定状态 @~english CalibStatus
+            </summary>
+        </member>
+        <member name="P:IMVSCameraMapModuCs.CameraMapResult.TranslateX">
+            <summary>
+            @~chinese 平移X @~english TranslateX
+            </summary>
+        </member>
+        <member name="P:IMVSCameraMapModuCs.CameraMapResult.TranslateY">
+            <summary>
+            @~chinese 平移Y @~english TranslateY
+            </summary>
+        </member>
+        <member name="P:IMVSCameraMapModuCs.CameraMapResult.Rotate">
+            <summary>
+            @~chinese 旋转 @~english Rotate
+            </summary>
+        </member>
+        <member name="P:IMVSCameraMapModuCs.CameraMapResult.Scale">
+            <summary>
+            @~chinese 尺度 @~english Scale
+            </summary>
+        </member>
+        <member name="P:IMVSCameraMapModuCs.CameraMapResult.Skew">
+            <summary>
+            @~chinese 斜切 @~english Skew
+            </summary>
+        </member>
+        <member name="P:IMVSCameraMapModuCs.CameraMapResult.Aspect">
+            <summary>
+            @~chinese 宽高比 @~english Aspect
+            </summary>
+        </member>
+    </members>
+</doc>

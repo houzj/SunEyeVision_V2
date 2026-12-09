@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<!-- <ParamItem> -->
+		<!-- <Name>FixtureInfo</Name> -->
+		<!-- <DefaultValue></DefaultValue> -->
+	<!-- </ParamItem> -->
+	<ParamItem>
+		<Name>EdgePointXLimitLow</Name>
+		<DefaultValue>-99999</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>ScanWidth</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>EdgePointXLimitHigh</Name>
+		<DefaultValue>99999</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>EdgePolarity</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>NumLimitEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>EdgePointYLimitLow</Name>
+		<DefaultValue>-99999</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>ContrastTH</Name>
+		<DefaultValue>30</DefaultValue>
+	</ParamItem>
+	<!-- <ParamItem> -->
+		<!-- <Name>RoiType</Name> -->
+		<!-- <DefaultValue>0 Box 0.5 0.5 1.0 1.0 0.0</DefaultValue> -->
+	<!-- </ParamItem> -->
+	<ParamItem>
+		<Name>NumLimitHigh</Name>
+		<DefaultValue>99999</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>NumLimitLow</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>EdgePointYLimitHigh</Name>
+		<DefaultValue>99999</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>EdgePointYLimitEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>HalfKernelSize</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>EdgePointXLimitEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<!-- <ParamItem> -->
+		<!-- <Name>FindOrient</Name> -->
+		<!-- <DefaultValue>1</DefaultValue> -->
+	<!-- </ParamItem> -->
+</AlgorithmParamList>

@@ -1,0 +1,473 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_ROI Area" CanTriggerRun = "TRUE">
+          <Items>
+            <GroupLinkItem Name="RoiSelectGroup">
+              <LinkName>RoiSelectGroup</LinkName>
+            </GroupLinkItem>
+            <ROISelecter Name="RoiType">
+              <Description>Shape</Description>
+              <DisplayName>Shape</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <FullScreenEnable>True</FullScreenEnable>
+              <SelectType>Single</SelectType>
+              <ROISelection>Box</ROISelection>
+            </ROISelecter>
+            <GroupLinkItem Name="InheritWayGroup">
+              <LinkName>InheritWayGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="ExternROITypeGroup">
+              <LinkName>ExternROITypeGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="AssistGroup">
+              <LinkName>AssistGroup</LinkName>
+            </GroupLinkItem>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Run Params" CanTriggerRun = "TRUE">
+          <Items>
+            <Integer Name="GradientFieldSize">
+              <Description>RunParam_Gradient Field Size</Description>
+              <DisplayName>RunParam_Gradient Field Size</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>2</CurValue>
+              <DefaultValue>2</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>50</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <Integer Name="ProjectionLength">
+              <Description>Projection Length</Description>
+              <DisplayName>Projection Length</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>10</CurValue>
+              <DefaultValue>10</DefaultValue>
+              <MinValue>3</MinValue>
+              <MaxValue>100</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <Integer Name="EdgeThreshold">
+              <Description>RunParam_AbsContrast Threshold</Description>
+              <DisplayName>RunParam_AbsContrast Threshold</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>5</CurValue>
+              <DefaultValue>5</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <Integer Name="NormalContrast">
+              <Description>RunParam_RelContrast Threshold</Description>
+              <DisplayName>RunParam_RelContrast Threshold</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>100</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <Enumeration Name="EdgePolarity">
+              <Description>RunParam_Line Edge Polarity</Description>
+              <DisplayName>RunParam_Line Edge Polarity</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="DarkToBright">
+                  <Description>RunParam_DarkToBright</Description>
+                  <DisplayName>RunParam_DarkToBright</DisplayName>
+                  <IsImplemented>1</IsImplemented>
+                  <Value>1</Value>
+                </EnumEntry>
+                <EnumEntry Name="BrightToDark">
+                  <Description>RunParam_BrightToDark</Description>
+                  <DisplayName>RunParam_BrightToDark</DisplayName>
+                  <IsImplemented>1</IsImplemented>
+                  <Value>2</Value>
+                </EnumEntry>
+                <EnumEntry Name="Mixed">
+                  <Description>RunParam_Mixed</Description>
+                  <DisplayName>RunParam_Mixed</DisplayName>
+                  <IsImplemented>1</IsImplemented>
+                  <Value>3</Value>
+                </EnumEntry>
+                <EnumEntry Name="Either">
+                  <Description>RunParam_Either</Description>
+                  <DisplayName>RunParam_Either</DisplayName>
+                  <IsImplemented>1</IsImplemented>
+                  <Value>4</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="EdgeAngleTolerance">
+              <Description>RunParam_Edge Angle Tolerance</Description>
+              <DisplayName>RunParam_Edge Angle Tolerance</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>15</CurValue>
+              <DefaultValue>15</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>90</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <Integer Name="EdgeDistTolerance">
+              <Description>RunParam_Edge Dist Tolerance</Description>
+              <DisplayName>RunParam_Edge Dist Tolerance</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>100</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <Integer Name="LineMaxNum">
+              <Description>RunParam_Line Max Num</Description>
+              <DisplayName>RunParam_Line Max Num</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>2</CurValue>
+              <DefaultValue>2</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>1000</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <Integer Name="LineCoverage">
+              <Description>RunParam_Line Coverage</Description>
+              <DisplayName>RunParam_Line Coverage</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>50</CurValue>
+              <DefaultValue>50</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>100</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <Integer Name="LineRotationTolerance">
+              <Description>RunParam_Line Rotation Tolerance</Description>
+              <DisplayName>RunParam_Line Rotation Tolerance</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>10</CurValue>
+              <DefaultValue>10</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>90</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <Enumeration Name="LineFitFun">
+              <Description>Fit Type</Description>
+              <DisplayName>RunParam_Fit Mode</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x010C</AlgorithmIndex>
+              <CurValue>0x2</CurValue>
+              <DefaultValue>0x2</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="LS">
+                  <Description>Least Square</Description>
+                  <DisplayName>Least Squares</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Huber">
+                  <Description>huber</Description>
+                  <DisplayName>huber</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="Tukey">
+                  <Description>tukey</Description>
+                  <DisplayName>tukey</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+			<Enumeration Name="SortType">
+              <Description>SortType</Description>
+              <DisplayName>SortType</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x2230C</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="InGroupPtNumDscend">
+                  <Description>InGroupPtNumDscend_Des</Description>
+                  <DisplayName>InGroupPtNumDscend</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="RhoAscend">
+                  <Description>RhoAscend_Des</Description>
+                  <DisplayName>RhoAscend</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="RhoDscend">
+                  <Description>RhoDscend_Des</Description>
+                  <DisplayName>RhoDscend</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="EdgesNumMax">
+              <Description>RunParam_Edge Num Max</Description>
+              <DisplayName>RunParam_Edge Num Max</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x2230D</AlgorithmIndex>
+              <CurValue>5000</CurValue>
+              <DefaultValue>5000</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>9999999</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Check Result" SubscribeVisible="False" CanTriggerRun = "TRUE">
+          <Items>
+            <Boolean Name="EdgePointsNumLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Edge Points Num Check</Description>
+              <DisplayName>Edge Points Num Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>EdgePointsNumLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <IntegerBettween Name="EdgePointsNumLimit">
+              <Description>Edge Points Num Range</Description>
+              <DisplayName>Edge Points Num Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>2</DefaultValue>
+              <MinValue>2</MinValue>
+              <MaxValue>99999</MaxValue>
+              <IncValue>1</IncValue>
+              <Integers>
+                <Integer Name="EdgePointsNumLimitLow">
+                  <Description>Edge Points Num Lower Limit</Description>
+                  <DisplayName>Edge Points Num Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>2</CurValue>
+                  <DefaultValue>2</DefaultValue>
+                  <MinValue>2</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>1</IncValue>
+                </Integer>
+                <Integer Name="EdgePointsNumLimitHigh">
+                  <Description>Edge Points Num Higher Limit</Description>
+                  <DisplayName>Edge Points Num Higher Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>200</CurValue>
+                  <DefaultValue>200</DefaultValue>
+                  <MinValue>2</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+            <Boolean Name="LineNumLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Line Num Check</Description>
+              <DisplayName>Line Num Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>LineNumLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <IntegerBettween Name="LineNumLimit">
+              <Description>Line Num Range</Description>
+              <DisplayName>Line Num Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>99999</MaxValue>
+              <IncValue>1</IncValue>
+              <Integers>
+                <Integer Name="LineNumLimitLow">
+                  <Description>Line Num Lower Limit</Description>
+                  <DisplayName>Line Num Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>1</CurValue>
+                  <DefaultValue>1</DefaultValue>
+                  <MinValue>1</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>1</IncValue>
+                </Integer>
+                <Integer Name="LineNumLimitHigh">
+                  <Description>Line Num Higher Limit</Description>
+                  <DisplayName>Line Num Higher Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>200</CurValue>
+                  <DefaultValue>200</DefaultValue>
+                  <MinValue>1</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+          </Items>
+        </Category>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="LineFiled">
+              <Description>Line Result</Description>
+              <DisplayName>Line Result</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Line Result</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="ThroughLine">
+              <Description>Through Line</Description>
+              <DisplayName>Through Line</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Through Line</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="OutlinePoint">
+              <Description>Contour Point</Description>
+              <DisplayName>Contour Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Contour Point</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="CheckZone">
+              <Description>ROI</Description>
+              <DisplayName>ROI</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureInitPoint">
+              <Description>Fixtured Point</Description>
+              <DisplayName>Fixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Fixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <!--<Value>False</Value>-->
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Fixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureRunPoint">
+              <Description>Unfixtured Point</Description>
+              <DisplayName>Unfixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Unfixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <!--<Value>False</Value>-->
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Unfixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="BlindZone">
+              <Description>ExternROI</Description>
+              <DisplayName>ExternROI</DisplayName>
+              <PanVisible>True</PanVisible>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ExternROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：峰值查找（原厂 Location/IMVSPeakFindModu）。
+    只依赖 Core / Contracts / Data 与 HALCON 托管程序集，不引用 WPF / 宿主。
+    构建后把程序集铺到 Module(sp)\x64\Location\IMVSPeakFindModu\，由加载器按 <IMVSPeakFindModu>Cs.dll 定位。
+    端口、参数、参数页与结果显示全部来自 modules/Location/IMVSPeakFindModu/ 下的声明包。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。 -->
+    <AssemblyName>IMVSPeakFindModuCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.PeakFind</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Location\IMVSPeakFindModu\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 纯逻辑步骤（边缘排序 / 数量与坐标判定 / ROI 投影）对本工具测试工程开放。 -->
+    <InternalsVisibleTo Include="SunEyeVision.Tool.PeakFind.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

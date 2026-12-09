@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：计算器（原厂 Calculation/CalculatorModule）。
+    只依赖 Core / Contracts / Data，不引用 WPF / 宿主。
+    构建后把程序集铺到 Module(sp)\x64\Calculation\CalculatorModule\，由加载器按 <CalculatorModule>Cs.dll 定位。
+    端口、参数、参数页与结果显示全部来自 modules/Calculation/CalculatorModule/ 下的声明包。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。 -->
+    <AssemblyName>CalculatorModuleCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.Calculator</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Calculation\CalculatorModule\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 表达式求值与变量 JSON 解析是纯逻辑，对测试工程开放。 -->
+    <InternalsVisibleTo Include="SunEyeVision.Tool.Calculator.Tests" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

@@ -1,0 +1,253 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSPeakFindModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSPeakFindModuCs.IMVSPeakFindModuTool">
+            \addtogroup 顶点检测
+            @{
+            <summary>
+            @~chinese 顶点检测工具 @~english Peak Search Tool
+            </summary>
+        </member>
+        <member name="M:IMVSPeakFindModuCs.IMVSPeakFindModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSPeakFindModuCs.IMVSPeakFindModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSPeakFindModuCs.IMVSPeakFindModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.IMVSPeakFindModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSPeakFindModuCs.IMVSPeakFindModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSPeakFindModuCs.PeakFindRoiManager">
+            \addtogroup 顶点检测
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSPeakFindModuCs.PeakFindRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSPeakFindModuCs.PeakFindRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSPeakFindModuCs.PeakFindRoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSPeakFindModuCs.PeakFindRoiManager.BlindPolygonString”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSPeakFindModuCs.PeakFindRoiManager.MaskImage”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSPeakFindModuCs.PeakFindParam">
+            <summary>
+            @~chinese 顶点检测参数 @~english Peak Search Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSPeakFindModuCs.PeakFindParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSPeakFindModuCs.PeakFindParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindParam.HalfKernelSize">
+            <summary>
+            @~chinese 滤波尺寸，范围：[1,50] @~english Filter Size, Range:[1,50]
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindParam.ContrastTH">
+            <summary>
+            @~chinese 边缘阈值，范围：[0,255] @~english Edge Threshold, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindParam.EdgePolarity">
+            <summary>
+            @~chinese 边缘极性 @~english EdgePolarity
+            </summary>
+        </member>
+        <member name="T:IMVSPeakFindModuCs.PeakFindParam.EdgePolarityEnum">
+            <summary>
+            @~chinese 边缘极性 @~english EdgePolarity
+            </summary>
+        </member>
+        <member name="F:IMVSPeakFindModuCs.PeakFindParam.EdgePolarityEnum.BlackToWhite">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSPeakFindModuCs.PeakFindParam.EdgePolarityEnum.WhiteToBlack">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSPeakFindModuCs.PeakFindParam.EdgePolarityEnum.Both">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindParam.ScanWidth">
+            <summary>
+            @~chinese 扫描宽度，范围：[1,100] @~english Scan Width, Range:[1,100]
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindParam.NumLimitEnable">
+            <summary>
+            @~chinese 数量判断 @~english Quantity Check
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindParam.NumLimitLow">
+            <summary>
+            @~chinese 数量范围，范围：[0,99999] @~english Quantity Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindParam.NumLimitHigh">
+            <summary>
+            @~chinese 数量范围，范围：[0,99999] @~english Quantity Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindParam.EdgePointXLimitEnable">
+            <summary>
+            @~chinese 边缘点X判断 @~english Edge Point X Check
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindParam.EdgePointXLimitLow">
+            <summary>
+            @~chinese 边缘点X范围，范围：[-99999,99999] @~english Edge Point X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindParam.EdgePointXLimitHigh">
+            <summary>
+            @~chinese 边缘点X范围，范围：[-99999,99999] @~english Edge Point X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindParam.EdgePointYLimitEnable">
+            <summary>
+            @~chinese 边缘点Y判断 @~english Edge Point Y Check
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindParam.EdgePointYLimitLow">
+            <summary>
+            @~chinese 边缘点Y范围，范围：[-99999,99999] @~english Edge Point Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindParam.EdgePointYLimitHigh">
+            <summary>
+            @~chinese 边缘点Y范围，范围：[-99999,99999] @~english Edge Point Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="M:IMVSPeakFindModuCs.PeakFindParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSPeakFindModuCs.PeakFindResult">
+            \addtogroup 顶点检测
+            @{
+            <summary>
+            @~chinese 顶点检测结果 @~english Peak Search Result
+            </summary>
+        </member>
+        <member name="M:IMVSPeakFindModuCs.PeakFindResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindResult.PeakScore">
+            <summary>
+            @~chinese 顶点分数 @~english PeakScore
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindResult.PeakPolarity">
+            <summary>
+            @~chinese 顶点极性 @~english PeakPolarity
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindResult.PeakBias">
+            <summary>
+            @~chinese 顶点距离 @~english PeakBias
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindResult.TopPoint">
+            <summary>
+            @~chinese 顶点 @~english TopPoint
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindResult.EdgeStatus">
+            <summary>
+            @~chinese 边缘状态 @~english EdgeStatus
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindResult.CaliperEdgeNum">
+            <summary>
+            @~chinese 边缘个数 @~english CaliperEdgeNum
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindResult.CaliperEdgeScore">
+            <summary>
+            @~chinese 分数 @~english CaliperEdgeScore
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindResult.CaliperEdgePolarity">
+            <summary>
+            @~chinese 边缘极性 @~english CaliperEdgePolarity
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindResult.CaliperEdgeBias">
+            <summary>
+            @~chinese 边缘位置 @~english CaliperEdgeBias
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindResult.EdgePoint">
+            <summary>
+            @~chinese 边缘点 @~english Edge Point
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindResult.OutputMask">
+            <summary>
+            @~chinese 输出掩膜 @~english Output Mask
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindResult.BlindPolygonPointNum">
+            <summary>
+            @~chinese 多边形点数 @~english PolygonPointNum
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindResult.BlindPolygonPoints">
+            <summary>
+            @~chinese 多边形点集 @~english PolygonPoints
+            </summary>
+        </member>
+        <member name="P:IMVSPeakFindModuCs.PeakFindResult.BlindPolygonString">
+            <summary>
+            @~chinese 屏蔽区字符串 @~english BlindPolygonString
+            </summary>
+        </member>
+    </members>
+</doc>

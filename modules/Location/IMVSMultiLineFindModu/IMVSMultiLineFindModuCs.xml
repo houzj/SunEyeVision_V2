@@ -1,0 +1,357 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSMultiLineFindModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSMultiLineFindModuCs.IMVSMultiLineFindModuTool">
+            \addtogroup 多直线查找
+            @{
+            <summary>
+            @~chinese 多直线查找工具 @~english Multi-line Search Tool
+            </summary>
+        </member>
+        <member name="M:IMVSMultiLineFindModuCs.IMVSMultiLineFindModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSMultiLineFindModuCs.IMVSMultiLineFindModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.IMVSMultiLineFindModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.IMVSMultiLineFindModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSMultiLineFindModuCs.IMVSMultiLineFindModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSMultiLineFindModuCs.MultiLineFindRoiManager">
+            \addtogroup 多直线查找
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSMultiLineFindModuCs.MultiLineFindRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSMultiLineFindModuCs.MultiLineFindRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSMultiLineFindModuCs.MultiLineFindRoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMultiLineFindModuCs.MultiLineFindRoiManager.BlindPolygonString”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSMultiLineFindModuCs.MultiLineFindParam">
+            <summary>
+            @~chinese 多直线查找参数 @~english Multi-line Search Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSMultiLineFindModuCs.MultiLineFindParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.GradientFieldSize">
+            <summary>
+            @~chinese 滤波核半宽，范围：[1,50] @~english Filter Kernel Half-Width, Range:[1,50]
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.ProjectionLength">
+            <summary>
+            @~chinese 投影长度，范围：[3,100] @~english Projection Length, Range:[3,100]
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.EdgeThreshold">
+            <summary>
+            @~chinese 绝对边缘阈值，范围：[0,255] @~english Absolute Edge Threshold, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.NormalContrast">
+            <summary>
+            @~chinese 相对边缘阈值，范围：[0,100] @~english Relative Edge Threshold, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.EdgePolarity">
+            <summary>
+            @~chinese 直线边缘极性 @~english Line Edge Polarity
+            </summary>
+        </member>
+        <member name="T:IMVSMultiLineFindModuCs.MultiLineFindParam.EdgePolarityEnum">
+            <summary>
+            @~chinese 直线边缘极性 @~english Line Edge Polarity
+            </summary>
+        </member>
+        <member name="F:IMVSMultiLineFindModuCs.MultiLineFindParam.EdgePolarityEnum.DarkToBright">
+            <summary>
+            @~chinese 由黑到白 @~english Dark To Bright
+            </summary>
+        </member>
+        <member name="F:IMVSMultiLineFindModuCs.MultiLineFindParam.EdgePolarityEnum.BrightToDark">
+            <summary>
+            @~chinese 由白到黑 @~english Bright To Dark
+            </summary>
+        </member>
+        <member name="F:IMVSMultiLineFindModuCs.MultiLineFindParam.EdgePolarityEnum.Mixed">
+            <summary>
+            @~chinese 任意(同一条线段中点集有两种极性点) @~english Any (There are 2 polarity points in midpoint sets of the same line segment.)
+            </summary>
+        </member>
+        <member name="F:IMVSMultiLineFindModuCs.MultiLineFindParam.EdgePolarityEnum.Either">
+            <summary>
+            @~chinese 黑到白或白到黑(同一条线段中点集有一种极性点) @~english From black to white or from white to black (There are 1 polarity point in midpoint sets of the same line segment.)
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.EdgeAngleTolerance">
+            <summary>
+            @~chinese 边缘角度容忍，范围：[0,90] @~english Edge Angle Tolerance, Range:[0,90]
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.EdgeDistTolerance">
+            <summary>
+            @~chinese 边缘距离容忍，范围：[0,100] @~english Edge Dist Tolerance, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.LineMaxNum">
+            <summary>
+            @~chinese 多线最大条数，范围：[1,1000] @~english Line Max Num, Range:[1,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.LineCoverage">
+            <summary>
+            @~chinese 覆盖率阈值，范围：[0,100] @~english Line Coverage, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.LineRotationTolerance">
+            <summary>
+            @~chinese 旋转角度容忍，范围：[0,90] @~english Line Rotation Tolerance, Range:[0,90]
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.LineFitFun">
+            <summary>
+            @~chinese 拟合方式 @~english Fit Mode
+            </summary>
+        </member>
+        <member name="T:IMVSMultiLineFindModuCs.MultiLineFindParam.LineFitFunEnum">
+            <summary>
+            @~chinese 拟合方式 @~english Fit Mode
+            </summary>
+        </member>
+        <member name="F:IMVSMultiLineFindModuCs.MultiLineFindParam.LineFitFunEnum.LS">
+            <summary>
+            @~chinese 最小二乘 @~english Least Squares
+            </summary>
+        </member>
+        <member name="F:IMVSMultiLineFindModuCs.MultiLineFindParam.LineFitFunEnum.Huber">
+            <summary>
+            @~chinese huber @~english huber
+            </summary>
+        </member>
+        <member name="F:IMVSMultiLineFindModuCs.MultiLineFindParam.LineFitFunEnum.Tukey">
+            <summary>
+            @~chinese tukey @~english tukey
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.SortType">
+            <summary>
+            @~chinese 排序类型 @~english SortType
+            </summary>
+        </member>
+        <member name="T:IMVSMultiLineFindModuCs.MultiLineFindParam.SortTypeEnum">
+            <summary>
+            @~chinese 排序类型 @~english SortType
+            </summary>
+        </member>
+        <member name="F:IMVSMultiLineFindModuCs.MultiLineFindParam.SortTypeEnum.InGroupPtNumDscend">
+            <summary>
+            @~chinese 得分 @~english InGroupPtNumDscend
+            </summary>
+        </member>
+        <member name="F:IMVSMultiLineFindModuCs.MultiLineFindParam.SortTypeEnum.RhoAscend">
+            <summary>
+            @~chinese ROI方向排序 @~english RhoAscend
+            </summary>
+        </member>
+        <member name="F:IMVSMultiLineFindModuCs.MultiLineFindParam.SortTypeEnum.RhoDscend">
+            <summary>
+            @~chinese ROI反方向排序 @~english RhoDscend
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.EdgesNumMax">
+            <summary>
+            @~chinese 边缘点数限制最大值，范围：[1,9999999] @~english Edge Num Max, Range:[1,9999999]
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.EdgePointsNumLimitEnable">
+            <summary>
+            @~chinese 边缘点数判断 @~english Edge Points Num Check
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.EdgePointsNumLimitLow">
+            <summary>
+            @~chinese 边缘点数范围，范围：[2,99999] @~english Edge Points Num Range, Range:[2,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.EdgePointsNumLimitHigh">
+            <summary>
+            @~chinese 边缘点数范围，范围：[2,99999] @~english Edge Points Num Range, Range:[2,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.LineNumLimitEnable">
+            <summary>
+            @~chinese 直线数量判断 @~english Line Num Check
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.LineNumLimitLow">
+            <summary>
+            @~chinese 直线数量范围，范围：[1,99999] @~english Line Num Range, Range:[1,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindParam.LineNumLimitHigh">
+            <summary>
+            @~chinese 直线数量范围，范围：[1,99999] @~english Line Num Range, Range:[1,99999]
+            </summary>
+        </member>
+        <member name="M:IMVSMultiLineFindModuCs.MultiLineFindParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSMultiLineFindModuCs.MultiLineFindResult">
+            \addtogroup 多直线查找
+            @{
+            <summary>
+            @~chinese 多直线查找结果 @~english Multi-line Search Result
+            </summary>
+        </member>
+        <member name="M:IMVSMultiLineFindModuCs.MultiLineFindResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.LineNum">
+            <summary>
+            @~chinese 直线个数 @~english LineNum
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.EdgePointNum">
+            <summary>
+            @~chinese 边缘点个数 @~english EdgePointNum
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.LinesInfo">
+            <summary>
+            @~chinese 直线段信息 @~english LinesInfo
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.LineAngle">
+            <summary>
+            @~chinese 直线角度 @~english LineAngle
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.LineFitError">
+            <summary>
+            @~chinese 拟合误差 @~english LineFitError
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.LineIntensity">
+            <summary>
+            @~chinese 直线对比度强度 @~english LineIntensity
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.CoverageScore">
+            <summary>
+            @~chinese 覆盖率分数 @~english CoverageScore
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.InliersNum">
+            <summary>
+            @~chinese 在群点数量 @~english InliersNum
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.LineIndex">
+            <summary>
+            @~chinese 线段索引 @~english LineIndex
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.EdgesInfo">
+            <summary>
+            @~chinese 边缘点信息 @~english EdgesInfo
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.EdgePolarity">
+            <summary>
+            @~chinese 边缘极性 @~english EdgePolarity
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.EdgeMagnitude">
+            <summary>
+            @~chinese 梯度幅值 @~english EdgeMagnitude
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.EdgeOrientation">
+            <summary>
+            @~chinese 梯度方向 @~english EdgeOrientation
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.EdgeDist">
+            <summary>
+            @~chinese 边缘距离 @~english EdgeDist
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.EdgeStatus">
+            <summary>
+            @~chinese 边缘状态 @~english EdgeStatus
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.EdgeCaliperIndex">
+            <summary>
+            @~chinese 投影区域索引 @~english EdgeCaliperIndex
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.EdgeLineIndex">
+            <summary>
+            @~chinese 所属线段索引 @~english EdgeLineIndex
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.BlindPolygonPointNum">
+            <summary>
+            @~chinese 多边形点数 @~english PolygonPointNum
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.BlindPolygonPoints">
+            <summary>
+            @~chinese 多边形点集 @~english PolygonPoints
+            </summary>
+        </member>
+        <member name="P:IMVSMultiLineFindModuCs.MultiLineFindResult.BlindPolygonString">
+            <summary>
+            @~chinese 屏蔽区字符串 @~english BlindPolygonString
+            </summary>
+        </member>
+    </members>
+</doc>

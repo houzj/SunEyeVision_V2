@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ToolBoxItemData>
+  <name>CalculatorModule</name>
+  <priority>7</priority>
+  <displayType>FUNCTION</displayType>
+  <toolTip>CalculatorModule_Tip</toolTip>
+  <helpUrl>GUID-3DF795D9-922C-4B24-B468-0B531ABB5C55</helpUrl>
+</ToolBoxItemData>

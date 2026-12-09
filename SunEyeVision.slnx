@@ -202,6 +202,12 @@
     <Project Path="tests/SunEyeVision.Tool.ColorSegment.Tests/SunEyeVision.Tool.ColorSegment.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.ColorRecognition/SunEyeVision.Tool.ColorRecognition.csproj" />
     <Project Path="tests/SunEyeVision.Tool.ColorRecognition.Tests/SunEyeVision.Tool.ColorRecognition.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.MultiLineFind/SunEyeVision.Tool.MultiLineFind.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.MultiLineFind.Tests/SunEyeVision.Tool.MultiLineFind.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.PeakFind/SunEyeVision.Tool.PeakFind.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.PeakFind.Tests/SunEyeVision.Tool.PeakFind.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.Calculator/SunEyeVision.Tool.Calculator.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.Calculator.Tests/SunEyeVision.Tool.Calculator.Tests.csproj" />
   </Folder>
 
   <Folder Name="/GateWay/">

@@ -481,5 +481,51 @@ IL_0021: call void [ICSharpCode.WpfDesign.XamlDom]ICSharpCode.WpfDesign.XamlDom.
 <h3>11.3 产品侧耦合风险（登记，未改代码）</h3>
 <p><code>FrontendWindow</code> 构造函数触碰 <code>FrontendWindowData.Instance.DisplayMode</code>（<code>FrontendWindow.cs:190</code>），而 <code>FrontendWindowData</code> 构造无条件 <code>Init()</code> → <code>AddHandlerVM()</code> → <code>SevSolution</code> 静态构造，要求 <code>&lt;exe&gt;/ModulePathGenerate.txt</code>（<code>SevSolution.cs:1488</code>）与 <code>&lt;exe&gt;/myLibs/Librarys.Config</code>（<code>ActivatorWrap.cs:467/492</code>）就位。正常宿主启动会先完成这些初始化，运行态无影响；但任何「非宿主入口」（设计器预览宿主、单元测试、外部工具）在构造该窗口前必须先初始化核心运行时，否则真实原因会被 <code>XamlParseException</code>（构造函数抛异常）掩盖。探针已在测试侧用 <code>RuntimeHelpers.GetUninitializedObject</code> 隔离该前置依赖，产品代码未改。</p>
 
+<h2>12 设计器画布空白的根因：丢失 ThemeInfo（2026-12-09 第三批）</h2>
+
+<p class="note">本节为「设计器能打开、但画布空白且放不进组件」的取证与结论。两条独立取证（框架层 / 业务层）指向同一处，属于<b>迁移丢失</b>，不是设计缺陷。</p>
+
+<h3>12.1 证据</h3>
+<table>
+<tr><th style="width:26%">证据</th><th style="width:74%">内容</th></tr>
+<tr><td>原厂第三方程序集声明</td><td><code>ICSharpCode.WpfDesign.Designer</code> 的 <code>Properties/AssemblyInfo.cs:20</code>：<code>[assembly: ThemeInfo(ResourceDictionaryLocation.None, ResourceDictionaryLocation.SourceAssembly)]</code>；实测原厂 dll 元数据含 <code>ThemeInfoAttribute</code>。</td></tr>
+<tr><td>本方迁移缺失</td><td><code>controls/SunEyeVision.WpfDesign.Designer</code> 无 <code>Properties/AssemblyInfo.cs</code>；编译产物 dll 内 <code>ThemeInfoAttribute</code> 计数 <b>0</b>。</td></tr>
+<tr><td>原厂业务 XAML 反证</td><td>原厂 <code>FrontendEdit.xaml:5-12</code> 只合并 5 个业务字典，全库 <code>grep designsurface.xaml</code> 无命中 —— 画布模板完全依赖第三方程序集的 ThemeInfo 隐式主题加载，不在业务 XAML 手工合并。</td></tr>
+<tr><td>运行日志（修复前）</td><td><code>log/FrontendUI/FrontendUI.log</code>：<code>templateNull=True panelSize=0x0 viewSize=0x0 loaded=False</code>（DesignSurface 无模板）。</td></tr>
+<tr><td>运行日志（修复后）</td><td>同文件：<code>templateNull=False viewSize=1280x693 loaded=True</code>。</td></tr>
+</table>
+
+<h3>12.2 因果链（已证实）</h3>
+<pre>
+缺 [assembly: ThemeInfo]
+  → WPF 不加载本程序集 themes/generic.xaml
+  → DesignSurface 隐式样式取不到，Template == null
+  → DesignSurface.OnApplyTemplate 不执行（DesignSurface.cs:424-430）
+  → PART_DesignContent.Content 从未被设为 _designPanel
+  → _designPanel 整体不在可视树
+  → RootItem.View（FrontendWindowClone）永不 Loaded、ActualSize = 0x0
+  → 画布空白；没有落点容器，组件自然放不进去
+</pre>
+
+<h3>12.3 修复</h3>
+<table>
+<tr><th style="width:34%">文件</th><th style="width:66%">改动</th></tr>
+<tr><td><code>controls/SunEyeVision.WpfDesign.Designer/Properties/ThemeInfo.cs</code></td><td>新增 <code>[assembly: ThemeInfo(None, SourceAssembly)]</code>（原厂 AssemblyInfo:20）</td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.Design/Properties/ThemeInfo.cs</code></td><td>新增（原厂 AssemblyInfo:18）</td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/Properties/ThemeInfo.cs</code></td><td>新增（原厂 AssemblyInfo:16）</td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.Design/FrontendUI.Design/FrontendEdit.xaml</code></td><td>撤销临时绕过（曾显式合并 designsurface.xaml/controlstyles.xaml），恢复原厂 5 个业务字典</td></tr>
+<tr><td>WpfDesign 三件套 / 两前端工程</td><td>46 处 pack URI 旧程序集名改为 <code>/SunEyeVision.WpfDesign*;component/</code>、<code>/SunEyeVision.Frontend.Resources;component/</code>（右键菜单样式、图标、缩放光标依赖）</td></tr>
+</table>
+
+<h3>12.4 验证</h3>
+<table>
+<tr><th style="width:26%">项</th><th style="width:74%">结果</th></tr>
+<tr><td>构建</td><td><code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误</td></tr>
+<tr><td>设计器画布</td><td>已显示「运行界面」窗口：标题栏 + 「图像」页签 + 橙色选中框 + 缩放柄 + 原厂同款占位提示「分页布局区域 请从左侧拖放<b>布局</b>样式」。截图 <code>.testdata/frontend-ui/designer-after-themeinfo.png</code></td></tr>
+<tr><td>工具箱 / 属性面板</td><td>基础/布局/图表三组 18 项带图标；右侧「布局分割样式 / 基础设置」正常</td></tr>
+<tr><td>拖放放置组件</td><td><span class="g2">未验</span>：本机自动化只能合成 <code>mouse_event</code>，WPF 拖放走 OLE DragDrop，合成事件无法启动 <code>DoDragDrop</code>，需真实鼠标人工确认。</td></tr>
+</table>
+<p class="note">附带发现（不改代码，登记为隐患）：<code>SunEyeVision.Frontend.Controls</code>、<code>SunEyeVision.PropertyGrid</code>、<code>SunEyeVision.Frontend.Resources</code> 也是「有 themes/generic.xaml、无 ThemeInfo」，是否与各自原厂一致尚未逐一取证；Designer 另缺原厂 <code>XmlnsDefinition/XmlnsPrefix</code>（当前无消费点）。</p>
+
 </body>
 </html>

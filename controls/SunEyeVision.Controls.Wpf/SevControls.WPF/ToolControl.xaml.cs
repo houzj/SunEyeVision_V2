@@ -489,13 +489,8 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 	/// </summary>
 	public static void CommSet()
 	{
-		if (!GlobalCommunicationMgr.IsRuntimeAvailable())
-		{
-			// 占位入口：通信管理依赖网关运行时（GW-PlatformSDK / GatewayProxy）与
-			// 服务端提供的 GetProxyInitPort 参数，当前版本未接入，明确告知而不打开空窗口。
-			SevMessageBox.Show(AppLocalizationService.GetLang("通信管理依赖网关运行时，当前版本尚未接入，功能暂不可用。"), MessageIcons.Warning);
-			return;
-		}
+		// 通道是托管的：界面经模块 11000 参数 GetProxyInitPort 连服务端 cmd 端口（行式 JSON），
+		// 不再依赖 GW-PlatformSDK.dll / GatewayProxy.dll 两个原生库，入口无需禁判。
 		SevModule sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule m) => m.ID == 11000);
 		if (sevModule == null)
 		{

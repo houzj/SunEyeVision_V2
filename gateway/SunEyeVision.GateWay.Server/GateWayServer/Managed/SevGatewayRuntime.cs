@@ -144,6 +144,18 @@ internal sealed class SevGatewayRuntime
 		}
 	}
 
+	/// <summary>cmd 通道监听地址（<see cref="Init"/> 收到的 <c>ip</c>）；未初始化时为 null。</summary>
+	internal string CmdIp
+	{
+		get
+		{
+			lock (_sync)
+			{
+				return _serverIp;
+			}
+		}
+	}
+
 	#region 生命周期
 
 	/// <summary>

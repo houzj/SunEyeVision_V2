@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using SunEyeVision.GateWay.CommonLib;
 
 namespace SunEyeVision.GateWay.Server;
 
@@ -10,8 +11,8 @@ namespace SunEyeVision.GateWay.Server;
 /// 平台内核 <c>CClientManager::PF_SetBinaryData</c> 把 <c>WriteString-/WriteInt-/WriteFloat-/WriteBytes-%d#%d</c>
 /// 原样作为模块 11000 的二进制参数名下发，模块内直接调 <c>GP_WriteString/GP_WriteBytes/GP_ReadData</c>。
 /// 因此平台后端（<c>SevCorePlatformBackend</c>）与本进程设备写读走这里，不经任何跨进程通道；
-/// 界面侧才需要 <c>GW-PlatformSDK</c> 式的 TCP 客户端（阶段二），端口经模块 11000 参数
-/// <see cref="ProxyInitPortParameterName"/> 读回。
+/// 界面侧走 <see cref="SevGatewayRpcClient"/>（原厂 <c>GW-PlatformSDK</c> 的角色：TCP + 行式 JSON），
+/// 端口经模块 11000 参数 <see cref="ProxyInitPortParameterName"/> 读回，本类负责在服务端起该监听。
 /// </summary>
 public static class SevGatewayEngine
 {
@@ -21,23 +22,40 @@ public static class SevGatewayEngine
 	/// </summary>
 	public const string ProxyInitPortParameterName = "GetProxyInitPort";
 
+	/// <summary>cmd/pub 监听（原厂 <c>GW-PlatformSDK</c> 的服务端角色）。</summary>
+	private static readonly SevGatewayRpcServer CmdServer = new SevGatewayRpcServer();
+
+	/// <summary>cmd 通道监听器（自测用：可读 <c>IsListening</c>/<c>SessionCount</c>）。</summary>
+	internal static SevGatewayRpcServer RpcServer => CmdServer;
+
 	/// <summary>
-	/// 服务端进程启动：引擎随模块 11000 同进程初始化。
-	/// <paramref name="cmdPort"/> 为网关 cmd 端口（界面侧经 <see cref="ProxyInitPortParameterName"/> 读回）。
+	/// 服务端进程启动：引擎随模块 11000 同进程初始化，并在 <paramref name="cmdPort"/> 起 cmd 监听
+	/// （界面侧经 <see cref="ProxyInitPortParameterName"/> 读回该端口后连过来）。
+	/// 返回 0 成功；端口不可绑返回 <see cref="SevGatewayWire.ErrorTransport"/>。
 	/// </summary>
 	public static int Initialize(string ip, int cmdPort)
 	{
-		return SevGatewayRuntime.Instance.Init(true, ip, cmdPort);
+		int code = SevGatewayRuntime.Instance.Init(true, ip, cmdPort);
+		if (code != 0)
+		{
+			LogHelper.objLog.Error($"[网关托管] 引擎初始化失败：0x{code:X8}");
+			return code;
+		}
+		return CmdServer.Start(ip, cmdPort);
 	}
 
-	/// <summary>服务端进程退出：注销引擎（释放传输与事件脚本）。</summary>
+	/// <summary>服务端进程退出：停监听并注销引擎（释放传输与事件脚本）。</summary>
 	public static int Shutdown()
 	{
+		CmdServer.Stop();
 		return SevGatewayRuntime.Instance.DeInit();
 	}
 
 	/// <summary>本进程内引擎是否已初始化。</summary>
 	public static bool IsInitialized => SevGatewayRuntime.Instance.IsInitialized;
+
+	/// <summary>cmd 通道是否在监听。</summary>
+	internal static bool IsCmdListening => CmdServer.IsListening;
 
 	/// <summary>
 	/// 取模块 11000 参数 <see cref="ProxyInitPortParameterName"/> 的值；

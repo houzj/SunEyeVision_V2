@@ -1590,5 +1590,17 @@ case2_rot45_s2.828.iwcal
 <p><b>验证</b>：全量 Release 构建 0 错误；<c>RecvEvent.Tests</c> 172/172。</p>
 <p><b>阶段一的过渡态（必须知道）</b>：界面侧 <c>GatewaySdkManager</c> 仍会 Init 一份客户端进程内的运行时，设备/地址配置落在客户端那份；而脚本/引擎的写读落在服务端那份。<b>在阶段二接通前，UI 建的设备对服务端脚本不可见，通信功能实际不可用</b>；另 cmd 端口目前只公布未监听（<c>ResolveGatewayCmdPort</c> 仅探测），由阶段二的 JSON 服务接管。</p>
 <p><b>未完成（阶段二）</b>：界面侧仍进程内直调 <c>SevGatewayRuntime</c>，未改成原厂 <c>GW-PlatformSDK</c> 式 TCP JSON 客户端（10000 cmd / 10001 pubsub）；<c>ToolControl.xaml.cs:495</c> 的「缺原生 DLL 禁用通信管理」尚未按新通道解除；<c>scommunication.dll</c> 帧封装未复刻（两端都用托管裸 JSON 时非字节级同构）；<c>RemoteMode=1</c>/<c>ThirdOwnr</c> 与 pub 订阅细节未取证。</p>
+
+<h2>107 网关同构阶段二：TCP JSON 客户端与分发（T176，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>实现</th><th>与原厂关系</th></tr>
+<tr><td>服务端分发</td><td>新增 <c>gateway/.../Wire/</c>：<c>SevGatewayWireProtocol</c>（head/body 行式 JSON）、<c>SevGatewayCommandTable</c>、<c>SevGatewayWireCodec</c>（定长结构体反射编解码，枚举/byte[] 走 <c>{"s"}/{"b64"}</c>）、<c>SevGatewayRpcDispatcher.cs:55/70</c>、<c>SevGatewayRpcServer.cs:64/212/269/279</c>（监听/非法报文/未知命令显式错误/pub 广播）</td><td>报文形状与原厂日志一致（<c>{"head":{"command":1001,"description":"AddModule","type":"request","requestId":…}}</c>、应答 <c>responseId/errorCode/errorDesc</c>）</td></tr>
+<tr><td>客户端</td><td><c>SevGatewayRpcClient.cs:102/196</c>（一请求一行、序号配对、连不上返回 <c>ErrorTransport</c>、不重发非幂等命令）；<c>NativeMethods.cs</c> 53 个 <c>GW_PF_*</c> 改为 TCP JSON 调用、签名与结构体口径不变（<c>GatewaySdkManager</c> 116 处调用点零改动）；删客户端 <c>Init/GetFirstAvailablePort/PortIsAvailable</c></td><td>与原厂「界面是纯客户端」一致；<b>全机单引擎</b>：唯一初始化点是 <c>host/SunEyeVision.Server/Program.cs:46</c></td></tr>
+<tr><td>命令码</td><td>有原厂证据 9 个：1001/1007/1008/1031/2005/2007/2011/2018/4003；其余 36 条操作使用<b>产品自有号段 9001-9036</b>，<c>HasVendorEvidence=false</c>，线上同时带原厂同名 <c>description</c>，服务端先按码再按名定位、码名错配拒绝</td><td><b>这是当前唯一已知的线协议偏离</b>；原厂码只存在于原生 <c>GW-PlatformSDK.dll</c> 立即数，待反编译补全后应替换自有号段</td></tr>
+<tr><td>UI 入口</td><td><c>ToolControl.xaml.cs:490</c> 去掉「缺原生 DLL 禁用通信管理」；<c>GlobalCommunicationMgr.cs:16</c> 改为托管通道恒可用</td><td>通信管理窗口不再因原生 DLL 缺失被禁</td></tr>
+<tr><td>回调/pub</td><td>客户端本地登记回调，服务端把三类推送（deviceData/recvEvent/eventStatus）经 <c>cmd+1</c> 广播；<b>已做真实回环</b>：假 TCP 设备→TcpClientModule→引擎 DataReceived→pub→客户端 delegate 收到 <c>"ping-pub"</c></td><td>pub 帧封装未复刻（<c>scommunication.dll</c> 无证据），仅保证本产品两端互通</td></tr>
+</table>
+<p><b>验证</b>：全量 Release 构建 0 错误；<c>RecvEvent.Tests</c> <b>202/202</b>（新增 30：报文单行/解析拒绝/head 校验、4 类结构体往返、命令表证据码与按名定位/码名错配、分派器错误、端口未就绪拒绝、真回环 AddModule→GetAllModules→DeleteModule、参数读写、地址/事件命令、原始 socket 非法 JSON、pub 监听与推数据）；<c>ExportLedger/6_check_gateway_native.py</c> PASS（无新增 DllImport）。</p>
+<p><b>未验证/风险</b>：未启 GUI/原厂 VM/真实设备，通信管理窗口整链未跑；<c>RemoteMode/ThirdOwnr</c> 语义未验；<c>GetProxyInitPort</c> 缺失时只留日志、后续 <c>GW_*</c> 返回 <c>ErrorTransport</c>（是否加显式提示待定）；<c>SaveSolution/LoadSolution</c> 路径交给服务端执行，相对路径会按服务端 CWD 落盘（未改调用方口径）；pub 为上产自有 JSON 形状，非原厂二进制同构。</p>
 </body>
 </html>

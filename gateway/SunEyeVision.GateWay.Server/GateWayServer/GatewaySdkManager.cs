@@ -1,8 +1,5 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Net;
-using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using System.Text;
 using SunEyeVision.GateWay.CommonLib;
@@ -60,60 +57,6 @@ public class GatewaySdkManager
 	static GatewaySdkManager()
 	{
 		_Instance = new GatewaySdkManager();
-	}
-
-	public int Init(bool isSev = false)
-	{
-		if (IsInitSdk)
-		{
-			LogHelper.objLog.Info("gateway is init");
-			return 0;
-		}
-		int num = 0;
-		try
-		{
-			int firstAvailablePort = GetFirstAvailablePort();
-			if (firstAvailablePort < 0)
-			{
-				return -1;
-			}
-			num = GW_Prox_Init(firstAvailablePort);
-			if (num != 0)
-			{
-				LogHelper.objLog.Error("网关代理初始化失败,错误码:" + num);
-				return num;
-			}
-			if (InitSDK(firstAvailablePort) == 0)
-			{
-				IsInitSdk = true;
-			}
-			LogHelper.objLog.Info("网关Sdk初始化成功");
-			DeviceResultCallBack = Instance_DeviceResultCallBack;
-			num = NativeMethods.GW_PF_SetResultCallback(DeviceResultCallBack, IntPtr.Zero);
-			if (num != 0)
-			{
-				LogHelper.objLog.Error("设置数据回调函数,错误码:" + num);
-			}
-			EventReceiveCallBack = Instance_EventDataCallBack;
-			num = NativeMethods.GW_PF_SetRecvEventCalBack(EventReceiveCallBack, IntPtr.Zero);
-			if (num != 0)
-			{
-				LogHelper.objLog.Error("设置数据回调函数,错误码:" + num);
-			}
-			EventStatusCallBack = Instance_EventStatusCallBack;
-			num = NativeMethods.GW_PF_SetEventCalBack(EventStatusCallBack, IntPtr.Zero);
-			if (num != 0)
-			{
-				LogHelper.objLog.Error("设置数据回调函数,错误码:" + num);
-			}
-		}
-		catch (Exception ex)
-		{
-			LogHelper.objLog.Error("网关初始化异常," + ex.ToString());
-			num = -1;
-			throw ex;
-		}
-		return num;
 	}
 
 	public int InitSDK(int nPort, string strIP = "127.0.0.1", bool isSev = false)
@@ -187,38 +130,13 @@ public class GatewaySdkManager
 		return num;
 	}
 
+	/// <summary>
+	/// 原厂 <c>DeInt</c>：反初始化 SDK/代理。引擎在服务端进程，本端只断开 cmd/pub 连接，
+	/// 服务端设备表与连接不受影响（与界面关闭窗口同口径）。
+	/// </summary>
 	public int DeInt()
 	{
-		if (!IsInitSdk)
-		{
-			LogHelper.objLog.Info("gateway is deinit");
-			return 0;
-		}
-		int num = 0;
-		try
-		{
-			LogHelper.objLog.Info("网关SDK反初始化开始");
-			num = GW_Sdk_DeInit();
-			LogHelper.objLog.Info("网关SDK反初始化结束");
-			if (num != 0)
-			{
-				LogHelper.objLog.Error("网关Sdk反初始化失败,错误码:" + num);
-			}
-			LogHelper.objLog.Info("网关代理反初始化开始");
-			num = NativeMethods.GP_DeInit();
-			LogHelper.objLog.Info("网关代理反初始化结束");
-			if (num != 0)
-			{
-				LogHelper.objLog.Error("网关代理反初始化失败,错误码:" + num);
-			}
-			IsInitSdk = false;
-		}
-		catch (Exception ex)
-		{
-			LogHelper.objLog.Error("网关反初始化异常," + ex.ToString());
-			num = -1;
-		}
-		return num;
+		return DeInitSDK();
 	}
 
 	private void Instance_DeviceResultCallBack(int nModuleId, int nAddressId, IntPtr pRstData, int nRstDataLen, IntPtr pUserData)
@@ -303,11 +221,6 @@ public class GatewaySdkManager
 			}
 		}
 		EventStatusEvent((int)pEventType, eVENT_STATUS);
-	}
-
-	public int GW_Prox_Init(int nPort)
-	{
-		return NativeMethods.GP_Init(1, nPort, nPort + 1);
 	}
 
 	public int GW_Sdk_Init(bool isSev, string strIP, int nPort)
@@ -1853,57 +1766,5 @@ public class GatewaySdkManager
 		{
 		}
 		return array;
-	}
-
-	public static bool PortIsAvailable(int port)
-	{
-		bool result = true;
-		foreach (int item in PortIsUsed())
-		{
-			if (item == port)
-			{
-				result = false;
-				break;
-			}
-		}
-		return result;
-	}
-
-	public static IList PortIsUsed()
-	{
-		IPGlobalProperties iPGlobalProperties = IPGlobalProperties.GetIPGlobalProperties();
-		IPEndPoint[] activeTcpListeners = iPGlobalProperties.GetActiveTcpListeners();
-		IPEndPoint[] activeUdpListeners = iPGlobalProperties.GetActiveUdpListeners();
-		TcpConnectionInformation[] activeTcpConnections = iPGlobalProperties.GetActiveTcpConnections();
-		IList list = new ArrayList();
-		IPEndPoint[] array = activeTcpListeners;
-		foreach (IPEndPoint iPEndPoint in array)
-		{
-			list.Add(iPEndPoint.Port);
-		}
-		array = activeUdpListeners;
-		foreach (IPEndPoint iPEndPoint2 in array)
-		{
-			list.Add(iPEndPoint2.Port);
-		}
-		TcpConnectionInformation[] array2 = activeTcpConnections;
-		foreach (TcpConnectionInformation tcpConnectionInformation in array2)
-		{
-			list.Add(tcpConnectionInformation.LocalEndPoint.Port);
-		}
-		return list;
-	}
-
-	public static int GetFirstAvailablePort()
-	{
-		int num = 60000;
-		for (int i = 6000; i < num; i++)
-		{
-			if (PortIsAvailable(i))
-			{
-				return i;
-			}
-		}
-		return -1;
 	}
 }

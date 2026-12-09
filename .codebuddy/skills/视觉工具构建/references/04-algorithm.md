@@ -111,3 +111,13 @@ public static HObject ToHImage(ImageData image)
 5. 只有探针拿不到的**内部判据**（如卡尔曼增益、软阈值权重、气泡聚合）才回到反编译，拿不到就显式拒绝。
 
 **注意**：探针是「调 DLL」，不是联调；不需要 GUI/原厂 VM，符合当前「不做联调」的约束。
+
+### 9.1 参数真源：内核 `AlgorithmRoot` XML（2026-12-09 发现）
+
+`MVDAlgorithmSDK\Runtime\x64\MVD_Algorithm.dll`（13 族共用内核）里能导出每个算法的 `<AlgorithmRoot>` 参数表，
+含 `EnumEntry Value`、`DefaultValue/CurValue`、`MinValue/MaxValue`、`Visibility`、`AlgorithmIndex`、`Description`。
+它比 `modules/.../<包>Algorithm.xml` 更接近内核：**默认值/范围/枚举语义以它为准**，模块 XML 若不一致即登记差异。
+
+首个实例：`artifacts/vm-evidence/blob-probe/MVD_Algorithm-BlobFind-params.xml`（BlobFind 全参数）。
+批量导出脚本与「参数总账/差异表」见 `utilities/algo/Extract-AlgoSchema.ps1` 与 `artifacts/algo-schema/`（T180）。
+用法：先抽表 → 与模块 `Algorithm.xml` 逐项比 → 默认值不同处优先排查（最容易造成行为偏差），再进探针补判据。

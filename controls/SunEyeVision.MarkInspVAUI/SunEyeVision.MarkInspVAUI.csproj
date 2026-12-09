@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  VA 字符缺陷检测（IMVSMarkInspModuVA）参数页控件。
+    来源：legacy/docs/07-工具逆向/decompiled/ModuleControls/IMVSMarkInspModuVAControl（原厂 IMVSMarkInspModuVAControl.dll）。
+    与旧版是两个不同控件类：本工程只含 VA 面板/训练页，公共训练支撑类型复用 MarkInspUI 工程。
+    只做机械改名：布局/触发器/绑定路径/控件层级保持原样。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>SunEyeVision.MarkInspVAUI</AssemblyName>
+    <RootNamespace>SunEyeVision.MarkInspVAUI</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Mvvm" Version="1.0.4" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.MarkInspUI/SunEyeVision.MarkInspUI.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />
+    <ProjectReference Include="../SunEyeVision.BaseControls/SunEyeVision.BaseControls.csproj" />
+    <ProjectReference Include="../SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.AppInterface/SunEyeVision.AppInterface.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.ExternalCall/SunEyeVision.ExternalCall.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Util/SunEyeVision.Util.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.ErrorCode/SunEyeVision.ErrorCode.csproj" />
+    <Reference Include="SunEyeVision.XmlUi">
+      <HintPath>../../artifacts/Release/SunEyeVision/SunEyeVision.XmlUi.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SunEyeVision.FeatureMatchUI">
+      <HintPath>../../artifacts/Release/SunEyeVision/SunEyeVision.FeatureMatchUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <!-- 原厂加载契约：模块包目录下必须存在 <ModuleName>Control.dll；程序集身份保持中立名。 -->
+    <MakeDir Directories="$(V2ArtifactsRoot)SunEyeVision\Module(sp)/x64\DefectDetection\IMVSMarkInspModuVA\" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(V2ArtifactsRoot)SunEyeVision\Module(sp)/x64\DefectDetection\IMVSMarkInspModuVA\IMVSMarkInspModuVAControl.dll" />
+  </Target>
+</Project>

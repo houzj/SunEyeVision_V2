@@ -1,0 +1,1475 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_ROI Area">
+          <Items>
+            <GroupLinkItem Name="RoiSelectGroup">
+              <LinkName>RoiSelectGroup</LinkName>
+            </GroupLinkItem>
+            <ROISelecter Name="RoiType">
+              <Description>Shape</Description>
+              <DisplayName>Shape</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <FullScreenEnable>True</FullScreenEnable>
+              <CustomVisible>False</CustomVisible>
+              <SelectType>Single</SelectType>
+              <ROISelection>Box</ROISelection>
+            </ROISelecter>
+            <GroupLinkItem Name="InheritWayGroup">
+              <LinkName>InheritWayGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="ExternROITypeGroup">
+              <LinkName>ExternROITypeGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="AssistGroup">
+              <LinkName>AssistGroup</LinkName>
+            </GroupLinkItem>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Character Model" IsGenerate="False">
+      <TabType>1</TabType>
+      <Categorys>
+        <CategoryNoHead Name="Tab_Character Model">
+          <Items>
+            <MarkInspData>
+              <Description>Character Model</Description>
+              <AccessMode>O</AccessMode>
+            </MarkInspData>
+          </Items>
+        </CategoryNoHead>
+        <Category Name="Tab_Char Sgt">
+          <Items>
+            <Integer Name="MarkAreaMin">
+              <Description>Char Sgt Area</Description>
+              <DisplayName>Char Sgt Area</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0002</AlgorithmIndex>
+              <CurValue>5</CurValue>
+              <DefaultValue>5</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>500</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="GrayThresh">
+              <Description>Char Sgt Threshold</Description>
+              <DisplayName>Char Sgt Threshold</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0002</AlgorithmIndex>
+              <CurValue>128</CurValue>
+              <DefaultValue>128</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Boolean Name="BinaryImageShow">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Display Binary Pic</Description>
+              <DisplayName>Display Binary Pic</DisplayName>
+              <AccessMode>O</AccessMode>
+            </Boolean>
+            <Enumeration Name="MarkPolar">
+              <Description>CharPola</Description>
+              <DisplayName>CharPola</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0001</AlgorithmIndex>
+              <CurValue>0x2</CurValue>
+              <DefaultValue>0x2</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="BrightOnDark">
+                  <Description>Light On Dark</Description>
+                  <DisplayName>Light On Dark</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="DarkOnBright">
+                  <Description>Dark On Light</Description>
+                  <DisplayName>Dark On Light</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <IntegerBettween Name="MarkWidth">
+              <Description>Character Width Range</Description>
+              <DisplayName>Character Width Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0002</AlgorithmIndex>
+              <DefaultValue>10</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>1000</MaxValue>
+              <IncValue>0x1</IncValue>
+              <Integers>
+                <Integer Name="MarkWidthMin">
+                  <Description>Character Min Width</Description>
+                  <DisplayName>Character Min Width</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0002</AlgorithmIndex>
+                  <CurValue>10</CurValue>
+                  <DefaultValue>10</DefaultValue>
+                  <MinValue>1</MinValue>
+                  <MaxValue>1000</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+                <Integer Name="MarkWidthMax">
+                  <Description>Character Max Width</Description>
+                  <DisplayName>Character Max Width</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0003</AlgorithmIndex>
+                  <CurValue>100</CurValue>
+                  <DefaultValue>100</DefaultValue>
+                  <MinValue>1</MinValue>
+                  <MaxValue>1000</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+            <IntegerBettween Name="MarkHeighth">
+              <Description>Character Height Range</Description>
+              <DisplayName>Character Height Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0002</AlgorithmIndex>
+              <DefaultValue>15</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>1000</MaxValue>
+              <IncValue>0x1</IncValue>
+              <Integers>
+                <Integer Name="MarkHeighthMin">
+                  <Description>Character Min Height</Description>
+                  <DisplayName>Character Min Height</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0004</AlgorithmIndex>
+                  <CurValue>15</CurValue>
+                  <DefaultValue>15</DefaultValue>
+                  <MinValue>1</MinValue>
+                  <MaxValue>1000</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+                <Integer Name="MarkHeighthMax">
+                  <Description>Character Max Height</Description>
+                  <DisplayName>Character Max Height</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0005</AlgorithmIndex>
+                  <CurValue>150</CurValue>
+                  <DefaultValue>150</DefaultValue>
+                  <MinValue>1</MinValue>
+                  <MaxValue>1000</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+            <Boolean Name="MarkMergeFlag">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Mark Is Merge</Description>
+              <DisplayName>Mark Is Merge</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>WidthIncVal</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>HeightIncVal</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <Integer Name="WidthIncVal">
+              <Description>Width Distance</Description>
+              <DisplayName>Width Distance</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0102</AlgorithmIndex>
+              <CurValue>5</CurValue>
+              <DefaultValue>5</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>500</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="HeightIncVal">
+              <Description>Height Distance</Description>
+              <DisplayName>Height Distance</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0102</AlgorithmIndex>
+              <CurValue>5</CurValue>
+              <DefaultValue>5</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>500</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+          </Items>
+        </Category>
+        <Category Name="Tab_Train Params">
+          <Items>
+            <Enumeration Name="PyramidscaleFlag">
+              <Description>Scale Mode</Description>
+              <DisplayName>Scale Mode</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>PyramidscaleRough</TargetName>
+                      <OperationName>SetFloatValueZeroOperaion</OperationName>
+                      <OperationParams>3.0</OperationParams>
+                    </Setter>
+                    <Setter>
+                      <TargetName>PyramidscaleFine</TargetName>
+                      <OperationName>SetFloatValueZeroOperaion</OperationName>
+                      <OperationParams>1.0</OperationParams>
+                    </Setter>
+                    <Setter>
+                      <TargetName>PyramidscaleRough</TargetName>
+                      <OperationName>DisEnableOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>PyramidscaleFine</TargetName>
+                      <OperationName>DisEnableOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x0</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>PyramidscaleRough</TargetName>
+                      <OperationName>EnableOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>PyramidscaleFine</TargetName>
+                      <OperationName>EnableOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <EnumEntrys>
+                <EnumEntry Name="Auto">
+                  <Description>Auto</Description>
+                  <DisplayName>RunParam_Auto</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Mannual">
+                  <Description>Mannual</Description>
+                  <DisplayName>Mannual</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Float Name="PyramidscaleFine">
+              <Description>Fine Granularity</Description>
+              <DisplayName>Fine Granularity</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0307</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>1.0</MinValue>
+              <MaxValue>20</MaxValue>
+              <IncValue>0.1</IncValue>
+            </Float>
+            <Float Name="PyramidscaleRough">
+              <Description>Coarse Granularity</Description>
+              <DisplayName>Coarse Granularity</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0308</AlgorithmIndex>
+              <CurValue>3</CurValue>
+              <DefaultValue>3</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>20</MaxValue>
+              <IncValue>0.1</IncValue>
+            </Float>
+            <Enumeration Name="ModelThresholdFlag">
+              <Description>Thresh Mode</Description>
+              <DisplayName>Thresh Mode</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ModelThreshold</TargetName>
+                      <OperationName>SetIntegerValueZeroOperaion</OperationName>
+                      <OperationParams>0</OperationParams>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ModelThreshold</TargetName>
+                      <OperationName>DisEnableOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x0</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ModelThreshold</TargetName>
+                      <OperationName>EnableOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <EnumEntrys>
+                <EnumEntry Name="Auto">
+                  <Description>Auto</Description>
+                  <DisplayName>RunParam_Auto</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Mannual">
+                  <Description>Mannual</Description>
+                  <DisplayName>Mannual</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="ModelThreshold">
+              <Description>Model Low Threshold</Description>
+              <DisplayName>Model Low Threshold</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x050D</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+          </Items>
+        </Category>
+        <Category Name="Tab_Search Params">
+          <Items>
+            <Float Name="MatchMinScore">
+              <Description>Min Match Score</Description>
+              <DisplayName>Min Match Score</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0301</AlgorithmIndex>
+              <CurValue>0.4</CurValue>
+              <DefaultValue>0.4</DefaultValue>
+              <MinValue>0.1</MinValue>
+              <MaxValue>1.0</MaxValue>
+              <IncValue>0.01</IncValue>
+            </Float>
+            <IntegerBettween Name="RangMatchAngle">
+              <Description>AngleRange</Description>
+              <DisplayName>AngleRange</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0000</AlgorithmIndex>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>-180</MinValue>
+              <MaxValue>180</MaxValue>
+              <IncValue>0x1</IncValue>
+              <Integers>
+                <Integer Name="MatchAngleStart">
+                  <Description>Angle Start</Description>
+                  <DisplayName>Angle Start</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0304</AlgorithmIndex>
+                  <CurValue>-180</CurValue>
+                  <DefaultValue>-180</DefaultValue>
+                  <MinValue>-180</MinValue>
+                  <MaxValue>180</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+                <Integer Name="MatchAngleEnd">
+                  <Description>Angle End</Description>
+                  <DisplayName>Angle End</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0305</AlgorithmIndex>
+                  <CurValue>180</CurValue>
+                  <DefaultValue>180</DefaultValue>
+                  <MinValue>-180</MinValue>
+                  <MaxValue>180</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+            <Enumeration Name="MatchPolarity">
+              <Description>Match Polarity</Description>
+              <DisplayName>Match Polarity</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0303</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="No">
+                  <Description>Ignored</Description>
+                  <DisplayName>Ignored</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="Yes">
+                  <Description>Considered</Description>
+                  <DisplayName>Considered</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+          </Items>
+        </Category>
+        <Category Name="Tab_Exact Location Params">
+          <Items>
+            <Float Name="MatchMarkMinScore">
+              <Description>Min Match Score</Description>
+              <DisplayName>Min Match Score</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0301</AlgorithmIndex>
+              <CurValue>0.5</CurValue>
+              <DefaultValue>0.5</DefaultValue>
+              <MinValue>0.1</MinValue>
+              <MaxValue>1.0</MaxValue>
+              <IncValue>0.01</IncValue>
+            </Float>
+            <IntegerBettween Name="MatchMarkAngle">
+              <Description>AngleRange</Description>
+              <DisplayName>AngleRange</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0000</AlgorithmIndex>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>-180</MinValue>
+              <MaxValue>180</MaxValue>
+              <IncValue>0x1</IncValue>
+              <Integers>
+                <Integer Name="MatchMarkAngleStart">
+                  <Description>Angle Start</Description>
+                  <DisplayName>Angle Start</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0304</AlgorithmIndex>
+                  <CurValue>-10</CurValue>
+                  <DefaultValue>-10</DefaultValue>
+                  <MinValue>-180</MinValue>
+                  <MaxValue>180</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+                <Integer Name="MatchMarkAngleEnd">
+                  <Description>Angle End</Description>
+                  <DisplayName>Angle End</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0305</AlgorithmIndex>
+                  <CurValue>10</CurValue>
+                  <DefaultValue>10</DefaultValue>
+                  <MinValue>-180</MinValue>
+                  <MaxValue>180</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+            <Enumeration Name="ExactThresholdFlag">
+              <Description>ThresholdType</Description>
+              <DisplayName>ThresholdType</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>2</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ExactThreshold</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+              <EnumEntrys>
+                <EnumEntry Name="AutoThreshold">
+                  <Description>Auto Threshold</Description>
+                  <DisplayName>Auto Threshold</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="ModelThreshold">
+                  <Description>Model Threshold</Description>
+                  <DisplayName>Model Threshold</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="ManualThreshold">
+                  <Description>Manual Threshold</Description>
+                  <DisplayName>Manual Threshold</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="ExactThreshold">
+              <Description>EdgeThreshold</Description>
+              <DisplayName>EdgeThreshold</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <AlgorithmIndex>0x0002</AlgorithmIndex>
+              <CurValue>30</CurValue>
+              <DefaultValue>30</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="MatchToleranceX">
+              <Description>Width Tolerance</Description>
+              <DisplayName>Width Tolerance</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0102</AlgorithmIndex>
+              <CurValue>10</CurValue>
+              <DefaultValue>10</DefaultValue>
+              <MinValue>5</MinValue>
+              <MaxValue>200</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Normalize">
+          <Items>
+            <Enumeration Name="NormlizeType">
+              <Description>Normalization Type</Description>
+              <DisplayName>Normalization Type</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x2</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangClipPercent</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <EnumEntrys>
+                <EnumEntry Name="Processless">
+                  <Description>Not Deal</Description>
+                  <DisplayName>Not Deal</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="HistEqualize">
+                  <Description>Histogram Equalization</Description>
+                  <DisplayName>Histogram Equalization</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="HistNormalize">
+                  <Description>Histogram Normalization</Description>
+                  <DisplayName>Histogram Normalization</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="StdDevNormalize">
+                  <Description>Standard Deviation Normalization</Description>
+                  <DisplayName>Standard Deviation Normalization</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <FloatSum Name="RangClipPercent">
+              <Description>Histogram Left and Right Proportion</Description>
+              <DisplayName>直方图比例</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <DefaultValue>0.1</DefaultValue>
+              <MinValue>0.0</MinValue>
+              <MaxValue>1</MaxValue>
+              <IncValue>0.01</IncValue>
+              <Sum>1</Sum>
+              <CustomVisible>False</CustomVisible>
+              <Floats>
+                <Float Name="NormLeftPercent">
+                  <Description>Histogram Left Proportion</Description>
+                  <DisplayName>RunParam_Left Ratio</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <CurValue>0.1</CurValue>
+                  <DefaultValue>0.1</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>1</MaxValue>
+                  <IncValue>0.01</IncValue>
+                  <Triggers>
+                    <Trigger>
+                      <Property>CurValue</Property>
+                      <Setters>
+                        <Setter>
+                          <OperationName>SumItemChangeOperation</OperationName>
+                        </Setter>
+                      </Setters>
+                    </Trigger>
+                  </Triggers>
+                </Float>
+                <Float Name="NormRightPercent">
+                  <Description>Histogram Right Proportion</Description>
+                  <DisplayName>RunParam_Right Ratio</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <CurValue>0.1</CurValue>
+                  <DefaultValue>0.1</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>1</MaxValue>
+                  <IncValue>0.01</IncValue>
+                  <Triggers>
+                    <Trigger>
+                      <Property>CurValue</Property>
+                      <Setters>
+                        <Setter>
+                          <OperationName>SumItemChangeOperation</OperationName>
+                        </Setter>
+                      </Setters>
+                    </Trigger>
+                  </Triggers>
+                </Float>
+              </Floats>
+            </FloatSum>
+          </Items>
+        </Category>
+        <Category Name="Tab_Char Detect">
+          <Items>
+            <Enumeration Name="MarkModelType">
+              <Description>Mark Model Type</Description>
+              <DisplayName>Mark Model Type</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>CorreScore</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>BlockNumX</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>BlockNumY</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>HighScale</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>HighOffset</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>LowScale</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>LowOffset</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>FlawType</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ToleranceFlag</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>AreaThresh</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>2</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>CorreScore</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>BlockNumX</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>BlockNumY</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>HighScale</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>HighOffset</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>LowScale</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>LowOffset</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>FlawType</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ToleranceFlag</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>AreaThresh</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <EnumEntrys>
+                <EnumEntry Name="MeanStdDev">
+                  <Description>Mean Standard Deviation</Description>
+                  <DisplayName>Mean Standard Deviation</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Correlation">
+                  <Description>Correlation</Description>
+                  <DisplayName>Correlation</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="CorreScore">
+              <Description>Correlation Score Threshold</Description>
+              <DisplayName>Correlation Score Threshold</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x00000001</AlgorithmIndex>
+              <CurValue>90</CurValue>
+              <DefaultValue>90</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>100</MaxValue>
+              <IncValue>1</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Integer>
+            <Integer Name="BlockNumX">
+              <Description>Blocks in Height</Description>
+              <DisplayName>Blocks in Height</DisplayName>
+              <AccessMode>Rw</AccessMode>
+              <AlgorithmIndex>0x00000005</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>5</MaxValue>
+              <IncValue>0x1</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Integer>
+            <Integer Name="BlockNumY">
+              <Description>Blocks in Width</Description>
+              <DisplayName>Blocks in Width</DisplayName>
+              <AccessMode>Rw</AccessMode>
+              <AlgorithmIndex>0x00000005</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>5</MaxValue>
+              <IncValue>0x1</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Integer>
+            <Float Name="HighScale">
+              <Description>High Threshold Ratio</Description>
+              <DisplayName>High Threshold Ratio</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x00000001</AlgorithmIndex>
+              <CurValue>3.5</CurValue>
+              <DefaultValue>3.5</DefaultValue>
+              <MinValue>0.0</MinValue>
+              <MaxValue>8.0</MaxValue>
+              <IncValue>0.01</IncValue>
+              <CustomVisible>True</CustomVisible>
+            </Float>
+            <Float Name="HighOffset">
+              <Description>High Threshold Tolerance</Description>
+              <DisplayName>High Threshold Tolerance</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x00000002</AlgorithmIndex>
+              <CurValue>50.0</CurValue>
+              <DefaultValue>50.0</DefaultValue>
+              <MinValue>0.0</MinValue>
+              <MaxValue>255.0</MaxValue>
+              <IncValue>0.01</IncValue>
+              <CustomVisible>True</CustomVisible>
+            </Float>
+            <Float Name="LowScale">
+              <Description>Low Threshold Ratio</Description>
+              <DisplayName>Low Threshold Ratio</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x00000001</AlgorithmIndex>
+              <CurValue>3.0</CurValue>
+              <DefaultValue>3.0</DefaultValue>
+              <MinValue>0.0</MinValue>
+              <MaxValue>8.0</MaxValue>
+              <IncValue>0.01</IncValue>
+              <CustomVisible>True</CustomVisible>
+            </Float>
+            <Float Name="LowOffset">
+              <Description>Low Threshold Tolerance</Description>
+              <DisplayName>Low Threshold Tolerance</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x00000002</AlgorithmIndex>
+              <CurValue>30.0</CurValue>
+              <DefaultValue>30.0</DefaultValue>
+              <MinValue>0.0</MinValue>
+              <MaxValue>255.0</MaxValue>
+              <IncValue>0.01</IncValue>
+              <CustomVisible>True</CustomVisible>
+            </Float>
+            <Enumeration Name="FlawType">
+              <Description>DefectType</Description>
+              <DisplayName>DefectType</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x00000006</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <CustomVisible>True</CustomVisible>
+              <EnumEntrys>
+                <EnumEntry Name="NonNormlize">
+                  <Description>Bright Defect</Description>
+                  <DisplayName>Bright Defect</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="HistEqual">
+                  <Description>Dark Defect</Description>
+                  <DisplayName>Dark Defect</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="HistMatch">
+                  <Description>Bright and Dark Defect</Description>
+                  <DisplayName>Bright and Dark Defect</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Boolean Name="ToleranceFlag">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Tolerance Flag</Description>
+              <DisplayName>Tolerance Flag</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ToleranceValue</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Boolean>
+            <Integer Name="ToleranceValue">
+              <Description>Tolerance Value</Description>
+              <DisplayName>Tolerance Value</DisplayName>
+              <AccessMode>Rw</AccessMode>
+              <AlgorithmIndex>0x00000005</AlgorithmIndex>
+              <CurValue>2</CurValue>
+              <DefaultValue>2</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>10</MaxValue>
+              <IncValue>0x1</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Integer>
+            <Integer Name="AreaThresh">
+              <Description>Area Threshold</Description>
+              <DisplayName>Area Threshold</DisplayName>
+              <AccessMode>Rw</AccessMode>
+              <AlgorithmIndex>0x00000005</AlgorithmIndex>
+              <CurValue>12</CurValue>
+              <DefaultValue>12</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>1000</MaxValue>
+              <IncValue>0x1</IncValue>
+              <CustomVisible>True</CustomVisible>
+            </Integer>
+          </Items>
+        </Category>
+        <CategoryNoHead>
+          <Items>
+            <Expand>
+              <CurValue>False</CurValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ExactHead</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>MatchMarkMinScore</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>MatchMarkAngle</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ExactThresholdFlag</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>MatchMarkRoughFlag</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>MatchCorrectFlag</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>MatchToleranceX</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>MatchToleranceY</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>RoughHead</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>MatchMinScore</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>MatchPolarity</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>RangMatchAngle</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>RangMatchScale</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>MatchThresholdFlag</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <!-- <Setter>
+                      <TargetName>MatchThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter> -->
+                    <Setter>
+                      <TargetName>MatchRoughFlag</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Expand>
+            <HeadBar Name="ExactHead">
+              <AccessMode>O</AccessMode>
+              <EnumEntrys>
+                <HeadItem>
+                  <DisplayName>Tab_Char Exact Location</DisplayName>
+                  <Width>180</Width>
+                </HeadItem>
+              </EnumEntrys>
+            </HeadBar>
+            <Float Name="MatchMarkMinScore">
+              <Description>Min Matching Score of Feature Matching</Description>
+              <DisplayName>Min Match Score</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0301</AlgorithmIndex>
+              <CurValue>0.5</CurValue>
+              <DefaultValue>0.5</DefaultValue>
+              <MinValue>0.1</MinValue>
+              <MaxValue>1.0</MaxValue>
+              <IncValue>0.01</IncValue>
+            </Float>
+            <IntegerBettween Name="MatchMarkAngle">
+              <Description>AngleRange</Description>
+              <DisplayName>AngleRange</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0000</AlgorithmIndex>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>-180</MinValue>
+              <MaxValue>180</MaxValue>
+              <IncValue>0x1</IncValue>
+              <Integers>
+                <Integer Name="MatchMarkAngleStart">
+                  <Description>Angle Start</Description>
+                  <DisplayName>Angle Start</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0304</AlgorithmIndex>
+                  <CurValue>-10</CurValue>
+                  <DefaultValue>-10</DefaultValue>
+                  <MinValue>-180</MinValue>
+                  <MaxValue>180</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+                <Integer Name="MatchMarkAngleEnd">
+                  <Description>Angle End</Description>
+                  <DisplayName>Angle End</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0305</AlgorithmIndex>
+                  <CurValue>10</CurValue>
+                  <DefaultValue>10</DefaultValue>
+                  <MinValue>-180</MinValue>
+                  <MaxValue>180</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+            <Enumeration Name="ExactThresholdFlag">
+              <Description>Threshold Type</Description>
+              <DisplayName>ThresholdType</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>2</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ExactThreshold</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+              <EnumEntrys>
+                <EnumEntry Name="AutoThreshold">
+                  <Description>Auto Threshold</Description>
+                  <DisplayName>Auto Threshold</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="ModelThreshold">
+                  <Description>Model Threshold</Description>
+                  <DisplayName>Model Threshold</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="ManualThreshold">
+                  <Description>Manual Threshold</Description>
+                  <DisplayName>Manual Threshold</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="ExactThreshold">
+              <Description>EdgeThreshold</Description>
+              <DisplayName>EdgeThreshold</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <AlgorithmIndex>0x0002</AlgorithmIndex>
+              <CurValue>30</CurValue>
+              <DefaultValue>30</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Boolean Name="MatchMarkRoughFlag">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Roughness Enable</Description>
+              <DisplayName>Roughness Enable</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>MatchMarkRoughThresh</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Boolean>
+            <Float Name="MatchMarkRoughThresh">
+              <Description>Roughness Threshold</Description>
+              <DisplayName>Roughness Threshold</DisplayName>
+              <CustomVisible>False</CustomVisible>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0308</AlgorithmIndex>
+              <CurValue>0.3</CurValue>
+              <DefaultValue>0.3</DefaultValue>
+              <MinValue>0.1</MinValue>
+              <MaxValue>1.0</MaxValue>
+              <IncValue>0.01</IncValue>
+            </Float>
+            <Boolean Name="MatchCorrectFlag">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Match Correct Flag</Description>
+              <DisplayName>Match Correct Flag</DisplayName>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+            <Integer Name="MatchToleranceX">
+              <Description>Width Tolerance</Description>
+              <DisplayName>Width Tolerance</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0102</AlgorithmIndex>
+              <CurValue>10</CurValue>
+              <DefaultValue>10</DefaultValue>
+              <MinValue>5</MinValue>
+              <MaxValue>200</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="MatchToleranceY">
+              <Description>Height Tolerance</Description>
+              <DisplayName>Height Tolerance</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0102</AlgorithmIndex>
+              <CurValue>10</CurValue>
+              <DefaultValue>10</DefaultValue>
+              <MinValue>5</MinValue>
+              <MaxValue>200</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <HeadBar Name="RoughHead">
+              <AccessMode>O</AccessMode>
+              <EnumEntrys>
+                <HeadItem>
+                  <DisplayName>Tab_Char Rough Location</DisplayName>
+                  <Width>180</Width>
+                </HeadItem>
+              </EnumEntrys>
+            </HeadBar>
+            <Float Name="MatchMinScore">
+              <Description>Min Matching Score of Feature Matching</Description>
+              <DisplayName>Min Match Score</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0301</AlgorithmIndex>
+              <CurValue>0.4</CurValue>
+              <DefaultValue>0.4</DefaultValue>
+              <MinValue>0.1</MinValue>
+              <MaxValue>1.0</MaxValue>
+              <IncValue>0.01</IncValue>
+            </Float>
+            <Enumeration Name="MatchPolarity">
+              <Description>Match Polarity (ignore or not) of Feature Matching</Description>
+              <DisplayName>Match Polarity</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0303</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="No">
+                  <Description>Ignored</Description>
+                  <DisplayName>Ignored</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="Yes">
+                  <Description>Considered</Description>
+                  <DisplayName>Considered</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <IntegerBettween Name="RangMatchAngle">
+              <Description>AngleRange</Description>
+              <DisplayName>AngleRange</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0000</AlgorithmIndex>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>-180</MinValue>
+              <MaxValue>180</MaxValue>
+              <IncValue>0x1</IncValue>
+              <Integers>
+                <Integer Name="MatchAngleStart">
+                  <Description>Angle Start</Description>
+                  <DisplayName>Angle Start</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0304</AlgorithmIndex>
+                  <CurValue>-180</CurValue>
+                  <DefaultValue>-180</DefaultValue>
+                  <MinValue>-180</MinValue>
+                  <MaxValue>180</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+                <Integer Name="MatchAngleEnd">
+                  <Description>Angle End</Description>
+                  <DisplayName>Angle End</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0305</AlgorithmIndex>
+                  <CurValue>180</CurValue>
+                  <DefaultValue>180</DefaultValue>
+                  <MinValue>-180</MinValue>
+                  <MaxValue>180</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+            <FloatBettween Name="RangMatchScale">
+              <Description>Scale Range</Description>
+              <DisplayName>Scale Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0000</AlgorithmIndex>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0.1</MinValue>
+              <MaxValue>10</MaxValue>
+              <IncValue>0.01</IncValue>
+              <Floats>
+                <Float Name="MatchScaleStart">
+                  <Description>Scale Start</Description>
+                  <DisplayName>Scale Start</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0307</AlgorithmIndex>
+                  <CurValue>1</CurValue>
+                  <DefaultValue>1</DefaultValue>
+                  <MinValue>0.1</MinValue>
+                  <MaxValue>10</MaxValue>
+                  <IncValue>0.01</IncValue>
+                </Float>
+                <Float Name="MatchScaleEnd">
+                  <Description>Scale End</Description>
+                  <DisplayName>Scale End</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0308</AlgorithmIndex>
+                  <CurValue>1</CurValue>
+                  <DefaultValue>1</DefaultValue>
+                  <MinValue>0.1</MinValue>
+                  <MaxValue>10</MaxValue>
+                  <IncValue>0.01</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+            <Enumeration Name="MatchThresholdFlag">
+              <Description>Threshold Type</Description>
+              <DisplayName>ThresholdType</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>2</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>MatchThreshold</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+              <EnumEntrys>
+                <EnumEntry Name="AutoThreshold">
+                  <Description>Auto Threshold</Description>
+                  <DisplayName>Auto Threshold</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="ModelThreshold">
+                  <Description>Model Threshold</Description>
+                  <DisplayName>Model Threshold</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="ManualThreshold">
+                  <Description>Manual Threshold</Description>
+                  <DisplayName>Manual Threshold</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="MatchThreshold">
+              <Description>EdgeThreshold</Description>
+              <DisplayName>EdgeThreshold</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <AlgorithmIndex>0x0002</AlgorithmIndex>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Boolean Name="MatchRoughFlag">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Roughness Enable</Description>
+              <DisplayName>Roughness Enable</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>MatchRoughThresh</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Boolean>
+            <Float Name="MatchRoughThresh">
+              <Description>Roughness Threshold</Description>
+              <DisplayName>Roughness Threshold</DisplayName>
+              <CustomVisible>False</CustomVisible>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0308</AlgorithmIndex>
+              <CurValue>0.3</CurValue>
+              <DefaultValue>0.3</DefaultValue>
+              <MinValue>0.0</MinValue>
+              <MaxValue>1.0</MaxValue>
+              <IncValue>0.01</IncValue>
+            </Float>
+          </Items>
+        </CategoryNoHead>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="CheckZone">
+              <Description>ROI</Description>
+              <DisplayName>ROI</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="CheckZone">
+              <Description>Match Result</Description>
+              <DisplayName>Match Result</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Feature Match Result</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="CheckZone">
+              <Description>Show Character Box</Description>
+              <DisplayName>Show Character Box</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Show Character Box</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="CheckZone">
+              <Description>Show Defect Box</Description>
+              <DisplayName>Show Defect Box</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Show Defect Box</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

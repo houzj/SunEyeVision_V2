@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 字符/标记缺陷检测（旧版）自测：声明包字节一致 + 端口/参数 + 默认值 + 模型容器 + 真实图像管线。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>SunEyeVision.Tool.MarkInsp.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\SunEyeVision.Tool.MarkInsp\SunEyeVision.Tool.MarkInsp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\modules\DefectDetection\IMVSMarkInspModu\IMVSMarkInspModu.xml" CopyToOutputDirectory="PreserveNewest" Link="Declaration\IMVSMarkInspModu.xml" />
+    <None Include="..\..\modules\DefectDetection\IMVSMarkInspModu\IMVSMarkInspModuAlgorithm.xml" CopyToOutputDirectory="PreserveNewest" Link="Declaration\IMVSMarkInspModuAlgorithm.xml" />
+    <None Include="..\..\modules\DefectDetection\IMVSMarkInspModu\IMVSMarkInspModuAlgorithmTab.xml" CopyToOutputDirectory="PreserveNewest" Link="Declaration\IMVSMarkInspModuAlgorithmTab.xml" />
+    <None Include="..\..\modules\DefectDetection\IMVSMarkInspModu\IMVSMarkInspModuCs.xml" CopyToOutputDirectory="PreserveNewest" Link="Declaration\IMVSMarkInspModuCs.xml" />
+    <None Include="..\..\modules\DefectDetection\IMVSMarkInspModu\IMVSMarkInspModuDisplay.xml" CopyToOutputDirectory="PreserveNewest" Link="Declaration\IMVSMarkInspModuDisplay.xml" />
+    <None Include="..\..\modules\DefectDetection\IMVSMarkInspModu\IMVSMarkInspModuImageEnable.png" CopyToOutputDirectory="PreserveNewest" Link="Declaration\IMVSMarkInspModuImageEnable.png" />
+    <None Include="..\..\modules\DefectDetection\IMVSMarkInspModu\IMVSMarkInspModu_NormalLogo.png" CopyToOutputDirectory="PreserveNewest" Link="Declaration\IMVSMarkInspModu_NormalLogo.png" />
+    <None Include="..\..\modules\DefectDetection\IMVSMarkInspModu\IMVSMarkInspModu_StateLogo.png" CopyToOutputDirectory="PreserveNewest" Link="Declaration\IMVSMarkInspModu_StateLogo.png" />
+  </ItemGroup>
+</Project>

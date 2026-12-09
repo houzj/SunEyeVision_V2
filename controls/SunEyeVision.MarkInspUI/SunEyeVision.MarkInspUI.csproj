@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  字符缺陷检测（旧版 IMVSMarkInspModu）参数页控件。
+    来源：legacy/docs/07-工具逆向/decompiled/ModuleControls/IMVSMarkInspModuControl（原厂 IMVSMarkInspModuControl.dll）。
+    只做机械改名：原厂标识 → SunEyeVision/Sev*，布局/触发器/绑定路径/控件层级保持原样。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>SunEyeVision.MarkInspUI</AssemblyName>
+    <RootNamespace>SunEyeVision.MarkInspUI</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Mvvm" Version="1.0.4" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />
+    <ProjectReference Include="../SunEyeVision.BaseControls/SunEyeVision.BaseControls.csproj" />
+    <ProjectReference Include="../SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
+    <!--
+      XmlUi 当前含有其它迁移线尚未提交完成的 ModuleControls 文件（工作区未跟踪），工程内构建会先失败。
+      这里直接引用本仓 Release 产物中的 XmlUi 程序集，仅用于 ParamListView 等类型解析；
+      运行时宿主同样加载该程序集，控件本体的构建不依赖 XmlUi 工程重编。
+    -->
+    <Reference Include="SunEyeVision.XmlUi">
+      <HintPath>../../artifacts/Release/SunEyeVision/SunEyeVision.XmlUi.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- 同上：FeatureMatchUI 工程当前会经 Controls.Wpf -> XmlUi 形成参考环，这里引用 Release 产物做类型解析。 -->
+    <Reference Include="SunEyeVision.FeatureMatchUI">
+      <HintPath>../../artifacts/Release/SunEyeVision/SunEyeVision.FeatureMatchUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- ImageEntity（训练页批量图片列表）在 Controls.Wpf；该工程当前同样位于 XmlUi 参考环内，用 Release 产物解析类型。 -->
+    <Reference Include="SunEyeVision.Controls.Wpf">
+      <HintPath>../../artifacts/Release/SunEyeVision/SunEyeVision.Controls.Wpf.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <ProjectReference Include="../../framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.AppInterface/SunEyeVision.AppInterface.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.ExternalCall/SunEyeVision.ExternalCall.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Util/SunEyeVision.Util.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.ErrorCode/SunEyeVision.ErrorCode.csproj" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <!-- 原厂加载契约：模块包目录下必须存在 <ModuleName>Control.dll；程序集身份保持中立名。 -->
+    <MakeDir Directories="$(V2ArtifactsRoot)SunEyeVision\Module(sp)/x64\DefectDetection\IMVSMarkInspModu\" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(V2ArtifactsRoot)SunEyeVision\Module(sp)/x64\DefectDetection\IMVSMarkInspModu\IMVSMarkInspModuControl.dll" />
+  </Target>
+</Project>

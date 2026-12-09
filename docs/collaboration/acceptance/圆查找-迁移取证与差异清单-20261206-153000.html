@@ -1522,5 +1522,19 @@ case2_rot45_s2.828.iwcal
 </table>
 <p><b>验证</b>：构建 0 警告 0 错误；测试 13/13（纯平移、±90、180、200→−160、45、3 点一致对原厂 30.000/Δ(2,−1)、2 对与单点解一致、N=1 抛错含两个错误码、空集/重合点）。</p>
 <p><b>已登记差异</b>：N≥3 且点对不严格一致时，原厂角度估计与本实现最小二乘略有差异（原厂 29.8047° vs 本实现 29.7335°，探针 3 点扰动用例）；点对严格一致时两者一致。未擅自改拟合方法。</p>
+
+<h2>102 字符缺陷检测 MarkInsp / MarkInspVA 迁移（T162，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据/实现</th><th>结论</th></tr>
+<tr><td>声明包</td><td>旧版 8 份（<c>d4970a3ca30a909e</c>/<c>20430f5e47a1a25c</c>/<c>6afabe18546d6b98</c>/<c>4dcabfdeae1cb974</c>/<c>fcbf896b38b77046</c>/<c>ad89b3d160e991bd</c>/<c>70b64bb165baabca</c>/<c>b08e2acfd4b039fe</c>，原厂无 ToolItemInfo）；VA 10 份（<c>a756218a87b43466</c>/<c>17ec68ca64636649</c>/<c>6901f27d52589a3b</c>/<c>fcf66386c327ed19</c>/<c>71e7d1121a5cbf10</c>/…/<c>c96430ac237a60a2</c>）</td><td>逐字节一致；18 个哈希由声明测试钉住</td></tr>
+<tr><td>端口/参数</td><td>旧版：输入 3/输出 11/参数 50（<c>xml:29-145</c>、<c>Algorithm.xml:3-202</c>、页面 4 个 Tab <c>:4/36/555/1416</c>）；VA：输入 9/输出 15/参数 41（<c>xml:29-204</c>、<c>Algorithm.xml:3-166</c>、<c>:4/191/702/1323</c>）</td><td>默认值无冲突：50/41 项与页签同名参数 <c>DefaultValue</c> 全一致，测试钉住</td></tr>
+<tr><td>UI（整份拷+改名）</td><td>旧版 <c>controls/SunEyeVision.MarkInspUI/</c>、VA <c>controls/SunEyeVision.MarkInspVAUI/</c>，各含 <c>OCRDefectPanel</c>/<c>OCRModelTrainDialog</c>/<c>OCRLocationModelPage</c>/<c>OCRTrainRegionPage</c>/<c>OCRTrainTargetPage</c>/<c>OCRStatisticsTrainPage</c>/<c>ImageView</c> + 数据类；模板 <c>MarkInspData</c>/<c>MarkInspDataVA</c> 指向各自 <c>OCRLocationModelPage</c></td><td>结构对比：旧版 6 页元素/Name/Binding/Trigger 全一致（如 OCRLocationModelPage 640/50/78/51）；VA 同；<b>唯一差异</b>是 ImageView 把原厂两段 <c>PropertyChangedTrigger</c> 改为同控件 Style 的 <c>DataTrigger</c>（语义等价，避免 Behaviors 属性解析差异）</td></tr>
+<tr><td>机械改名</td><td><c>IMVSMarkInspModuControl/VA→SunEyeVision.MarkInspUI/VAUI</c>；<c>Apps.XmlUI/Localization/Data/Interface/ErrorCode/Log→SunEyeVision.*</c>；<c>HikPcUI.*→SunEyeVision.PcUi.*</c>；<c>VM.Controls/VMControls.*→SunEyeVision.Controls*</c>；<c>HikMessageBox→SevMessageBox</c>；<c>HikCoverRoiParameter→SevCoverRoiParameter</c>；<c>HikCross→SevCross</c>；<c>FeaturepatMatchDataBase→FeaturepatMatchDialogDataBase</c>；<c>Expression/Interactivity→Microsoft.Xaml.Behaviors</c>；pack URI <c>/Apps.XmlUI;component/→/SunEyeVision.XmlUi;component/</c></td><td>布局/触发器/绑定/层级未改</td></tr>
+<tr><td>占位与兼容</td><td><c>ModuleLayoutPlaceholders.cs</c>（<c>GuideButton/ResultOverviewPopupButton/PxSlider</c>）、<c>ProgressDialog</c>、<c>MarkInspModuleCommon</c>、<c>MVBI_BOX_F</c>、<c>SerializationUnit</c>、<c>ImageEntity</c>、<c>PatCreateShims</c> 等</td><td><c>MarkInspModuleCommon</c> 仅 <c>GetCurImage/GetOneRoiBuffer/GetMono8ImageData/ImageTool</c> 实装；<c>GetItemSource/GetParamItem/GetCacheImageList</c> 占位（训练页右侧参数区为空，未记为完成）；<c>PatCreateManager.CreateDipolePatE</c> 显式 NotSupported</td></tr>
+<tr><td>算法</td><td>旧版 <c>MarkInspAlgorithm.cs:20</c>：ROI→归一化→全局二值化→面积/宽高过滤→粗 NCC→逐字符 IoU 精匹配→逐像素亮暗差+分块方差尺度（阈值封顶 245）→<c>FlawType</c> 1/2/3→<c>AreaThresh</c> 连通域；VA <c>:18</c>：局部均值-方差二值化→<c>SegmentMode</c> 0/1/2→NCC 粗/精匹配→亮暗阈值+方差尺度→<c>BlobMinArea</c></td><td>无模型/非 MONO8/变体不符/值域越界一律显式拒绝；角度与尺度搜索非默认值、VA 掩膜尺寸不符、原厂 PatCreate 建模均 NotSupported</td></tr>
+<tr><td>stub 清理</td><td>删除 <c>framework/SunEyeVision.XmlParser/.../MarkInspData.cs</c>、<c>MarkInspDataVA.cs</c> 两份 stub（类型已移入各控件程序集）</td><td><b>集成必须重编 XmlParser/宿主</b>，否则旧 <c>SunEyeVision.XmlParser.dll</c> 仍含旧类型，typeTable 可能同名重复</td></tr>
+</table>
+<p><b>验证</b>：两个控件工程、两个工具工程 Release 构建 0 错误；测试 20/20 与 21/21（18 个声明哈希、无 ToolInfo、端口/参数计数、默认值一致、模型容器往返与变体拒绝、无模型拒绝、亮/暗缺陷与 FlawType 门控、非 MONO8、VA 局部二值化与 3 种 SegmentMode）。</p>
+<p><b>未验证</b>：未联调/未启 GUI/未实机；UI 只验证 build、BAML 资源存在与结构指标；训练页右侧参数区为占位、原厂 PatCreate 定位模型训练未接入；未逐项点击参数控件。</p>
 </body>
 </html>

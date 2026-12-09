@@ -1,0 +1,390 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSMarkInspModuVACs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSMarkInspModuVACs.IMVSMarkInspModuVATool">
+            \addtogroup 字符缺陷检测
+            @{
+            <summary>
+            @~chinese 字符缺陷检测工具 @~english OCV Tool
+            </summary>
+        </member>
+        <member name="M:IMVSMarkInspModuVACs.IMVSMarkInspModuVATool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSMarkInspModuVACs.IMVSMarkInspModuVATool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.IMVSMarkInspModuVATool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.IMVSMarkInspModuVATool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSMarkInspModuVACs.IMVSMarkInspModuVATool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="M:IMVSMarkInspModuVACs.IMVSMarkInspModuVATool.ImportModelData(System.String)">
+            @cond
+            @endcond
+            <summary>
+            @~chinese 导入数据 @~english Import Module Data
+            </summary>
+            <param name="strPath">文件路径</param>
+        </member>
+        <member name="T:IMVSMarkInspModuVACs.MarkInspVARoiManager">
+            \addtogroup 字符缺陷检测
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSMarkInspModuVACs.MarkInspVARoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSMarkInspModuVACs.MarkInspVARoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSMarkInspModuVACs.MarkInspVARoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMarkInspModuVACs.MarkInspVARoiManager.BlindPolygonString”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMarkInspModuVACs.MarkInspVARoiManager.MaskImage”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSMarkInspModuVACs.MarkInspVAParam">
+            <summary>
+            @~chinese 字符缺陷检测参数 @~english OCV Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSMarkInspModuVACs.MarkInspVAParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMarkInspModuVACs.MarkInspVAParam.InheritRunPoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMarkInspModuVACs.MarkInspVAParam.InheritRunAngle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMarkInspModuVACs.MarkInspVAParam.InheritRunScaleX”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMarkInspModuVACs.MarkInspVAParam.InheritRunScaleY”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.FlawType">
+            <summary>
+            @~chinese 缺陷类型 @~english DefectType
+            </summary>
+        </member>
+        <member name="T:IMVSMarkInspModuVACs.MarkInspVAParam.FlawTypeEnum">
+            <summary>
+            @~chinese 缺陷类型 @~english DefectType
+            </summary>
+        </member>
+        <member name="F:IMVSMarkInspModuVACs.MarkInspVAParam.FlawTypeEnum.BrightDefect">
+            <summary>
+            @~chinese 亮缺陷 @~english Bright Defect
+            </summary>
+        </member>
+        <member name="F:IMVSMarkInspModuVACs.MarkInspVAParam.FlawTypeEnum.DarkDefect">
+            <summary>
+            @~chinese 暗缺陷 @~english Dark Defect
+            </summary>
+        </member>
+        <member name="F:IMVSMarkInspModuVACs.MarkInspVAParam.FlawTypeEnum.BothDefect">
+            <summary>
+            @~chinese 亮暗缺陷 @~english Bright and Dark Defect
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.BrightThreshold">
+            <summary>
+            @~chinese 亮缺陷阈值，范围：[1,250] @~english Bright Threshold, Range:[1,250]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.DarkThreshold">
+            <summary>
+            @~chinese 暗缺陷阈值，范围：[1,250] @~english Dark Threshold, Range:[1,250]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.BrightVarScale">
+            <summary>
+            @~chinese 亮缺陷尺度，范围：[0.01,1] @~english Bright Scale, Range:[0.01,1]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.DarkVarScale">
+            <summary>
+            @~chinese 暗缺陷尺度，范围：[0.01,1] @~english Dark Scale, Range:[0.01,1]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.EdgeTolerance">
+            <summary>
+            @~chinese 边缘容忍度，范围：[0,10] @~english Edge Tolerance, Range:[0,10]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.BlobMinArea">
+            <summary>
+            @~chinese 面积大小阈值，范围：[1,9000000] @~english Area Threshold, Range:[1,9000000]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.ExactMatchMinScore">
+            <summary>
+            @~chinese 最小匹配分数，范围：[0.1,1.0] @~english Min Match Score, Range:[0.1,1.0]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.ExactMatchAngleStart">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.ExactMatchAngleEnd">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.ExactMatchScaleXStart">
+            <summary>
+            @~chinese X尺度范围，范围：[0.5,1.5] @~english X Scale Range, Range:[0.5,1.5]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.ExactMatchScaleXEnd">
+            <summary>
+            @~chinese X尺度范围，范围：[0.5,1.5] @~english X Scale Range, Range:[0.5,1.5]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.ExactMatchScaleYStart">
+            <summary>
+            @~chinese Y尺度范围，范围：[0.5,1.5] @~english Y Scale Range, Range:[0.5,1.5]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.ExactMatchScaleYEnd">
+            <summary>
+            @~chinese Y尺度范围，范围：[0.5,1.5] @~english Y Scale Range, Range:[0.5,1.5]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.ExactMatchMatchThresholdFlag">
+            <summary>
+            @~chinese 阈值类型 @~english Threshold Type
+            </summary>
+        </member>
+        <member name="T:IMVSMarkInspModuVACs.MarkInspVAParam.ExactMatchMatchThresholdFlagEnum">
+            <summary>
+            @~chinese 阈值类型 @~english Threshold Type
+            </summary>
+        </member>
+        <member name="F:IMVSMarkInspModuVACs.MarkInspVAParam.ExactMatchMatchThresholdFlagEnum.AutoThreshold">
+            <summary>
+            @~chinese 自动阈值 @~english Auto Threshold
+            </summary>
+        </member>
+        <member name="F:IMVSMarkInspModuVACs.MarkInspVAParam.ExactMatchMatchThresholdFlagEnum.ModelThreshold">
+            <summary>
+            @~chinese 模板阈值 @~english Model Threshold
+            </summary>
+        </member>
+        <member name="F:IMVSMarkInspModuVACs.MarkInspVAParam.ExactMatchMatchThresholdFlagEnum.ManualThreshold">
+            <summary>
+            @~chinese 手动阈值 @~english Manual Threshold
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.ExactMatchMatchThresholdHigh">
+            <summary>
+            @~chinese 边缘阈值，范围：[1,255] @~english Edge Threshold, Range:[1,255]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.ExactMatchCorrectFlag">
+            <summary>
+            @~chinese 位置纠正 @~english Correct Flag
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.ExactMatchToleranceX">
+            <summary>
+            @~chinese 宽度方向容忍，范围：[0.01,10] @~english Width Tolerance, Range:[0.01,10]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.ExactMatchToleranceY">
+            <summary>
+            @~chinese 高度方向容忍，范围：[0.01,10] @~english Height Tolerance, Range:[0.01,10]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.RoughMatchMinScore">
+            <summary>
+            @~chinese 最小匹配分数，范围：[0.1,1.0] @~english Min Match Score, Range:[0.1,1.0]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.RoughMatchPolarity">
+            <summary>
+            @~chinese 匹配极性 @~english Match Polarity
+            </summary>
+        </member>
+        <member name="T:IMVSMarkInspModuVACs.MarkInspVAParam.RoughMatchPolarityEnum">
+            <summary>
+            @~chinese 匹配极性 @~english Match Polarity
+            </summary>
+        </member>
+        <member name="F:IMVSMarkInspModuVACs.MarkInspVAParam.RoughMatchPolarityEnum.No">
+            <summary>
+            @~chinese 不考虑极性 @~english Ignored
+            </summary>
+        </member>
+        <member name="F:IMVSMarkInspModuVACs.MarkInspVAParam.RoughMatchPolarityEnum.Yes">
+            <summary>
+            @~chinese 考虑极性 @~english Considered
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.RoughMatchAngleStart">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.RoughMatchAngleEnd">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.RoughMatchScaleXStart">
+            <summary>
+            @~chinese X尺度范围，范围：[0.5,1.5] @~english X Scale Range, Range:[0.5,1.5]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.RoughMatchScaleXEnd">
+            <summary>
+            @~chinese X尺度范围，范围：[0.5,1.5] @~english X Scale Range, Range:[0.5,1.5]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.RoughMatchScaleYStart">
+            <summary>
+            @~chinese Y尺度范围，范围：[0.5,1.5] @~english Y Scale Range, Range:[0.5,1.5]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.RoughMatchScaleYEnd">
+            <summary>
+            @~chinese Y尺度范围，范围：[0.5,1.5] @~english Y Scale Range, Range:[0.5,1.5]
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.RoughMatchMatchThresholdFlag">
+            <summary>
+            @~chinese 阈值类型 @~english Threshold Type
+            </summary>
+        </member>
+        <member name="T:IMVSMarkInspModuVACs.MarkInspVAParam.RoughMatchMatchThresholdFlagEnum">
+            <summary>
+            @~chinese 阈值类型 @~english Threshold Type
+            </summary>
+        </member>
+        <member name="F:IMVSMarkInspModuVACs.MarkInspVAParam.RoughMatchMatchThresholdFlagEnum.AutoThreshold">
+            <summary>
+            @~chinese 自动阈值 @~english Auto Threshold
+            </summary>
+        </member>
+        <member name="F:IMVSMarkInspModuVACs.MarkInspVAParam.RoughMatchMatchThresholdFlagEnum.ModelThreshold">
+            <summary>
+            @~chinese 模板阈值 @~english Model Threshold
+            </summary>
+        </member>
+        <member name="F:IMVSMarkInspModuVACs.MarkInspVAParam.RoughMatchMatchThresholdFlagEnum.ManualThreshold">
+            <summary>
+            @~chinese 手动阈值 @~english Manual Threshold
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAParam.RoughMatchMatchThresholdHigh">
+            <summary>
+            @~chinese 边缘阈值，范围：[1,255] @~english Edge Threshold, Range:[1,255]
+            </summary>
+        </member>
+        <member name="M:IMVSMarkInspModuVACs.MarkInspVAParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSMarkInspModuVACs.MarkInspVAResult">
+            \addtogroup 字符缺陷检测
+            @{
+            <summary>
+            @~chinese 字符缺陷检测结果 @~english OCV Result
+            </summary>
+        </member>
+        <member name="M:IMVSMarkInspModuVACs.MarkInspVAResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAResult.MatchStatus">
+            <summary>
+            @~chinese 匹配状态 @~english MatchStatus
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAResult.MarkStatus">
+            <summary>
+            @~chinese 字符状态 @~english CharStatus
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAResult.MarkBoxNum">
+            <summary>
+            @~chinese 字符框个数 @~english CharRectNum
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAResult.MarkBox">
+            <summary>
+            @~chinese 字符框 @~english CharRect
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAResult.MatchRect">
+            <summary>
+            @~chinese 匹配框 @~english MatchRect
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAResult.FlawNum">
+            <summary>
+            @~chinese 缺陷个数 @~english FlawNum
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAResult.FlawBox">
+            <summary>
+            @~chinese 缺陷框 @~english FlawRect
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAResult.MarkFlawImage">
+            <summary>
+            @~chinese 缺陷图像 @~english MarkFlawImage
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAResult.BlindPolygonPointNum">
+            <summary>
+            @~chinese 多边形点数 @~english PolygonPointNum
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAResult.BlindPolygonPoints">
+            <summary>
+            @~chinese 多边形点集 @~english PolygonPoints
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAResult.BlindPolygonString">
+            <summary>
+            @~chinese 屏蔽区字符串 @~english BlindPolygonString
+            </summary>
+        </member>
+        <member name="P:IMVSMarkInspModuVACs.MarkInspVAResult.OutputMask">
+            <summary>
+            @~chinese 输出掩膜 @~english Output Mask
+            </summary>
+        </member>
+    </members>
+</doc>

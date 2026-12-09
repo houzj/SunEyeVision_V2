@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：VA 字符/标记缺陷检测（原厂 DefectDetection/IMVSMarkInspModuVA）。
+    与旧版是两个独立模块（参数集/端口/算法均不同）；模型容器/图像算子与旧版共用同一份源码，
+    但分别编入各自程序集，部署时不引入额外程序集。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>IMVSMarkInspModuVACs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.MarkInspVA</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\DefectDetection\IMVSMarkInspModuVA\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\SunEyeVision.Tool.MarkInsp\Shared\MarkInspModel.cs" Link="Shared\MarkInspModel.cs" />
+    <Compile Include="..\SunEyeVision.Tool.MarkInsp\Shared\MarkInspImage.cs" Link="Shared\MarkInspImage.cs" />
+    <Compile Include="..\SunEyeVision.Tool.MarkInsp\Shared\MarkInspResult.cs" Link="Shared\MarkInspResult.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.PlatformSDKCS\SunEyeVision.PlatformSDKCS.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SunEyeVision.Tool.MarkInspVA.Tests" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

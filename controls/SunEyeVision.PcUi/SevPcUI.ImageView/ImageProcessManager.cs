@@ -56,7 +56,12 @@ public static class ImageProcessManager
 		path = dialog.FileName;
 	}
 
-	private static void GetMono8ImageData(string path, ref int width, ref int height, ref byte[] imageBuffer)
+	/// <summary>
+	/// 按路径读入 Mono8 灰度图（原厂 HikExternalCall.ImageProcess.ImageProcessManager.GetMono8ImageData 是公开方法）。
+	/// 模块面板（如 IMVSInspectModuControl 的 BatchTrainPage/OCRStatisticsTrainPage）直接按路径取图，
+	/// 因此这里保持 public；读不到（无 ImgProcLib.dll / 解码失败）时 imageBuffer 保持原值。
+	/// </summary>
+	public static void GetMono8ImageData(string path, ref int width, ref int height, ref byte[] imageBuffer)
 	{
 		string libPath = LibPath;
 		if (!File.Exists(libPath))

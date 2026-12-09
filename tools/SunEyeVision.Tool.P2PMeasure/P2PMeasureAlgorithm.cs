@@ -69,6 +69,12 @@ public sealed class P2PMeasureOutcome
 
 	/// <summary>模块状态：4 组使能判据全部在范围内为 1，任一越界为 0。</summary>
 	public int Status;
+
+	/// <summary>
+	/// 物理模式的 9 个标定矩阵元素（输出端口 <c>MeasureCalibMatrix</c>）；像素模式为 null，端口不写。
+	/// 原厂 <c>0x18000aba0:63-68</c> 原样透传输入矩阵。
+	/// </summary>
+	public float[] CalibMatrixValues;
 }
 
 /// <summary>
@@ -86,7 +92,9 @@ public sealed class P2PMeasureOutcome
 ///
 /// 未取证项：距离/角度的具体算式在 52MB 的 `MVD_Algorithm.dll`（handle 类型由 MVDP2PMeasureCpp.dll 传递），
 /// 未取得逐行证据；本实现按标准定义取欧氏距离与 `atan2(P2Y-P1Y, P2X-P1X)`。
-/// 物理坐标系（SpecCor + CalibMatrix）需要标定链，尚未迁移，直接抛 NotSupportedException。
+/// 物理坐标系：原厂只看 CalibMatrix 是否存在（`0x180009e50` 置 this[0xcc]=1），
+/// `0x18000aba0` 在标志为 1 时原样输出 9 个 float 并变换两个输入点与中点，角度/距离保持像素量。
+/// 本实现同口径，矩阵语义见 <see cref="MeasureCalib"/>。
 /// </summary>
 public static class P2PMeasureAlgorithm
 {
@@ -105,17 +113,17 @@ public static class P2PMeasureAlgorithm
 	/// <summary>浮点判据容差（原厂 LimitJudge 的 1.1920929e-07）。</summary>
 	private const double FloatEpsilon = 1.1920929e-07;
 
-	public static P2PMeasureOutcome Run(P2PMeasurePoint point1, P2PMeasurePoint point2, P2PMeasureOptions options)
+	public static P2PMeasureOutcome Run(P2PMeasurePoint point1, P2PMeasurePoint point2, P2PMeasureOptions options, MeasureCalib calib = null)
 	{
 		if (options == null)
 		{
 			throw new ArgumentNullException(nameof(options));
 		}
-		if (options.ChooseCoordinate == CoordinateSpec)
+		if (options.ChooseCoordinate == CoordinateSpec && calib == null)
 		{
-			throw new NotSupportedException("点对点测量物理坐标系（ChooseCoordinate=SpecCor）需要标定矩阵链，尚未迁移");
+			throw new NotSupportedException("点对点测量坐标系选择=特定坐标系需要已连接且合法的 CalibMatrix；当前无标定矩阵");
 		}
-		if (options.ChooseCoordinate != CoordinateImage)
+		if (options.ChooseCoordinate != CoordinateImage && options.ChooseCoordinate != CoordinateSpec)
 		{
 			throw new NotSupportedException($"点对点测量坐标系取值 {options.ChooseCoordinate} 不受支持（1=图像坐标系、2=物理坐标系）");
 		}
@@ -142,8 +150,26 @@ public static class P2PMeasureAlgorithm
 			Angle = (float)angle,
 			Dist = (float)Math.Sqrt(dx * dx + dy * dy)
 		};
+		// 原厂 LimitJudge（0x18000aa30）在 ProcessOutput 变换之前执行，判据吃像素量。
 		outcome.Status = Judge(outcome, options);
+		if (calib != null)
+		{
+			// 原厂 0x18000aba0:82-83 变换两个输入点，:122-127 变换中点；角度与距离来自算法结果，不参与变换。
+			TransformPoint(calib, ref outcome.Point1X, ref outcome.Point1Y);
+			TransformPoint(calib, ref outcome.Point2X, ref outcome.Point2Y);
+			TransformPoint(calib, ref outcome.MidX, ref outcome.MidY);
+			outcome.CalibMatrixValues = calib.ToArray();
+		}
 		return outcome;
+	}
+
+	private static void TransformPoint(MeasureCalib calib, ref double x, ref double y)
+	{
+		double valueX = x;
+		double valueY = y;
+		calib.Apply(ref valueX, ref valueY);
+		x = valueX;
+		y = valueY;
 	}
 
 	/// <summary>归一化到 (-180, 180]（线性输出：180 保持 180，-180 变 180）。</summary>

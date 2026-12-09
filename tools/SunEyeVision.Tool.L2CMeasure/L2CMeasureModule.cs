@@ -19,9 +19,10 @@ namespace SunEyeVision.Tool.L2CMeasure;
 /// 来源选择（原厂 `0x180018e10` Process 按 `this+0x3fc` 分派，`0x180022f10` SetParam 只接受 0/1）：
 /// 0=RunParam_Subscribe（订阅直线与圆，本工具已实现）、1=RunParam_Draw（直线/圆查找并拟合，尚未迁移）。
 /// Algorithm.xml 与 AlgorithmTab 的默认值都是 1，因此默认配置直接报 NotSupportedException。
-/// 物理坐标系：原厂只在 CalibMatrix 输入存在时（`0x180015750` 读 9 个元素后置 this[0x14b6c]=1，
-/// `0x180017260` 仅当 ChooseCoordinate=="2" 时对直线与圆心做 CalibTrans 并输出 MeasureCalibMatrix）输出物理坐标；
-/// 标定链未迁移，连接 CalibMatrix 或选择特定坐标系即报错，不静默按图像坐标计算。
+/// 物理坐标系：原厂仅在「CalibMatrix 输入存在（`0x180015750` 读 9 个元素后置 this[0x14b6c]=1）且
+/// ChooseCoordinate=="2"」时输出物理坐标：`0x180017260` 输出 MeasureCalibMatrix、对直线两端与圆心、
+/// 两个交点与垂足做 CalibTrans；半径/直线角度/夹角/距离保持像素量。本工具同口径实现，
+/// 矩阵语义见 <see cref="MeasureCalib"/>。
 /// 位置修正输入原厂只在绘制方式（FindProcess）使用，订阅链 `0x180015e30` 不读取，本工具同样不消费。
 /// 输出顺序照原厂 `0x180017260`：ModuStatus → 直线起点/终点 → 直线角度 → 圆心 → 圆半径 →
 /// 圆环（圆心/半径/内径 0/起始角 0/角度范围 360）→ 交点 1 → 交点 2 → 垂足 → 角度 → 距离；
@@ -50,15 +51,18 @@ public class L2CMeasureModule : SevModule
 
 	public override void ExecuteModule()
 	{
-		EnsureCalibMatrixUnsupported();
-		EnsureImageCoordinate();
+		MeasureCalib calib = MeasureCalib.ReadInputOrNull(Inputs["CalibMatrix"], ExecuteCount);
+		int coordinate = ParseEnum("ChooseCoordinate");
+		ValidateCoordinate(coordinate, calib);
 		EnsureSubscribeSource();
 
 		L2CMeasureLine line = ReadLine();
 		L2CMeasureCircle circle = ReadCircle();
+		// 原厂 0x180017260:154-156 只有 ChooseCoordinate=="2" 才走物理坐标，图像坐标系下即使接了矩阵也不变换。
+		MeasureCalib physical = coordinate == L2CMeasureAlgorithm.CoordinateSpec ? calib : null;
 		L2CMeasureOptions options = new L2CMeasureOptions
 		{
-			ChooseCoordinate = ParseEnum("ChooseCoordinate"),
+			ChooseCoordinate = coordinate,
 			OutputAngleRange = ParseEnum("OutputAngleRange"),
 			Inter1XLimitEnable = ParseBool("Inter1XLimitEnable"),
 			Inter1XLimitLow = ParseFloat("Inter1XLimitLow"),
@@ -87,12 +91,48 @@ public class L2CMeasureModule : SevModule
 		};
 
 		long started = Stopwatch.GetTimestamp();
-		L2CMeasureOutcome outcome = L2CMeasureAlgorithm.Run(line, circle, options);
+		L2CMeasureOutcome outcome = L2CMeasureAlgorithm.Run(line, circle, options, physical);
 		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
-		PublishResult(line, circle, outcome, runTime);
+		// 原厂 0x180017260:169-171 先在输入结构体上就地 CalibTrans，再从同一份结构体写直线/圆端口（半径保持像素量）。
+		PublishResult(TransformLine(line, physical), TransformCircle(circle, physical), outcome, runTime);
 	
 		PublishFixture();
+	}
+
+	/// <summary>按标定矩阵变换线段两个端点（线段角度不参与，原厂 CalibTrans 只换点坐标）。</summary>
+	public static L2CMeasureLine TransformLine(L2CMeasureLine line, MeasureCalib calib)
+	{
+		if (calib == null)
+		{
+			return line;
+		}
+		double startX = line.StartX;
+		double startY = line.StartY;
+		double endX = line.EndX;
+		double endY = line.EndY;
+		calib.Apply(ref startX, ref startY);
+		calib.Apply(ref endX, ref endY);
+		line.StartX = startX;
+		line.StartY = startY;
+		line.EndX = endX;
+		line.EndY = endY;
+		return line;
+	}
+
+	/// <summary>按标定矩阵变换圆心（半径不参与，原厂 CalibTrans 只换点坐标）。</summary>
+	public static L2CMeasureCircle TransformCircle(L2CMeasureCircle circle, MeasureCalib calib)
+	{
+		if (calib == null)
+		{
+			return circle;
+		}
+		double x = circle.CenterX;
+		double y = circle.CenterY;
+		calib.Apply(ref x, ref y);
+		circle.CenterX = x;
+		circle.CenterY = y;
+		return circle;
 	}
 
 	/// <summary>
@@ -168,34 +208,24 @@ public class L2CMeasureModule : SevModule
 
 
 	/// <summary>
-	/// 原厂 `0x180015750` GetProcessCalibMatrixInput 只在 CalibMatrix 输入存在时读 9 个元素、置标定标志；
-	/// `0x180017260` 随后在特定坐标系下对直线与圆心做 CalibTrans 并输出 MeasureCalibMatrix。
-	/// 标定链未迁移，已连接即报错，不静默按图像坐标计算。
+	/// 坐标系取值。原厂 `0x180017260:154-156` 只在「CalibMatrix 标志为 1 且 ChooseCoordinate=="2"」时输出物理坐标；
+	/// 图像坐标系下矩阵连接也不参与变换（原厂同形）。选特定坐标系却无合法矩阵时直接报错，不冒充物理坐标。
+	/// 矩阵读取、校验与「全零=未标定」口径见 <see cref="MeasureCalib"/>。
 	/// </summary>
-	private void EnsureCalibMatrixUnsupported()
+	private static void ValidateCoordinate(int coordinate, MeasureCalib calib)
 	{
-		object calib = Inputs["CalibMatrix"]?.GetValue(ExecuteCount, 0);
-		if (calib != null)
-		{
-			throw new NotSupportedException("线圆测量 CalibMatrix（物理坐标系标定矩阵）尚未迁移，连接该输入即报错");
-		}
-	}
-
-	/// <summary>
-	/// 原厂仅当 ChooseCoordinate=="2" 且已接标定矩阵时才输出物理坐标（`0x180017260`）；
-	/// 参数页选择“特定坐标系”时，本工具不冒充物理坐标，直接报错。
-	/// </summary>
-	private void EnsureImageCoordinate()
-	{
-		int coordinate = ParseEnum("ChooseCoordinate");
 		if (coordinate == L2CMeasureAlgorithm.CoordinateImage)
 		{
 			return;
 		}
 		if (coordinate == L2CMeasureAlgorithm.CoordinateSpec)
 		{
-			throw new NotSupportedException(
-				"线圆测量坐标系选择=特定坐标系需要标定矩阵链，尚未迁移；请改为图像坐标系并断开 CalibMatrix");
+			if (calib == null)
+			{
+				throw new NotSupportedException(
+					"线圆测量坐标系选择=特定坐标系需要已连接且合法的 CalibMatrix；当前无标定矩阵");
+			}
+			return;
 		}
 		throw new NotSupportedException($"线圆测量坐标系取值 {coordinate} 不受支持（1=图像坐标系、2=特定坐标系）");
 	}
@@ -316,6 +346,12 @@ public class L2CMeasureModule : SevModule
 			return;
 		}
 
+		// 原厂 0x180017260:154-157 在判据通过后、写直线/圆之前输出 MeasureCalibMatrix（原样透传 9 个 float）。
+		if (outcome.CalibMatrixValues != null)
+		{
+			PublishOutputValue(RequireOutput("MeasureCalibMatrix"), ToObjects(outcome.CalibMatrixValues));
+		}
+
 		SevIO measureLine = RequireOutput("MeasureLine");
 		SevIO lineStart = measureLine.Children["MeasureLineStartPoint"] ?? throw new InvalidOperationException(
 			"线圆测量缺少输出端口 MeasureLine/MeasureLineStartPoint（检查 IMVSL2CMeasureModu.xml 声明）");
@@ -364,6 +400,16 @@ public class L2CMeasureModule : SevModule
 	{
 		return Outputs[portName] ?? throw new InvalidOperationException(
 			$"线圆测量缺少输出端口 {portName}（检查 IMVSL2CMeasureModu.xml 声明）");
+	}
+
+	private static object[] ToObjects(float[] values)
+	{
+		object[] result = new object[values.Length];
+		for (int i = 0; i < values.Length; i++)
+		{
+			result[i] = values[i];
+		}
+		return result;
 	}
 
 	private bool ParseBool(string key)

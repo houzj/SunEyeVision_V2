@@ -94,6 +94,12 @@ public sealed class L2LMeasureOutcome
 
 	/// <summary>模块状态：4 组判据全部在范围内为 1，任一越界为 0。</summary>
 	public int Status;
+
+	/// <summary>
+	/// 物理模式的 9 个标定矩阵元素（输出端口 <c>MeasureCalibMatrix</c>）；像素模式为 null，端口不写。
+	/// 原厂 <c>0x180016b20:187-189</c> 原样透传输入矩阵。
+	/// </summary>
+	public float[] CalibMatrixValues;
 }
 
 /// <summary>
@@ -125,8 +131,11 @@ public sealed class L2LMeasureOutcome
 ///
 /// 未取证项：`MVD_Algorithm.dll` 的算法 0x193 内核未反编译（52MB 镜像导入超时），
 /// 交点为两条无限长直线的解析交点，夹角取 `atan2` 差并归一，绝对距离按帮助页定义取四个端点到
-/// 对线垂距的平均，不声称与原生逐位一致。物理坐标系（SpecCor 或连接 CalibMatrix）需要标定链、
-/// 绘制方式需要卡尺查找与拟合链，均未迁移，直接抛 NotSupportedException。
+/// 对线垂距的平均，不声称与原生逐位一致。
+/// 物理坐标系：原厂仅在「CalibMatrix 存在且 ChooseCoordinate=="2"」时输出物理坐标
+/// （`0x180016b20:187-206` 变换两条线端点、:410 变换交点，线角度/夹角/绝对距离保持像素量）；
+/// 本实现同口径，矩阵语义见 <see cref="MeasureCalib"/>。
+/// 绘制方式（SourceSelect=1）需要卡尺查找与拟合链，未迁移，直接抛 NotSupportedException。
 /// </summary>
 public static class L2LMeasureAlgorithm
 {
@@ -148,17 +157,17 @@ public static class L2LMeasureAlgorithm
 	/// <summary>角度标识点的端点距离平方阈值：100px 对应 10000（原厂 `0x180016b20` 的比较常量）。</summary>
 	private const double AnglePointFarDistanceSquared = 10000.0;
 
-	public static L2LMeasureOutcome Run(L2LMeasureLine line1, L2LMeasureLine line2, L2LMeasureOptions options)
+	public static L2LMeasureOutcome Run(L2LMeasureLine line1, L2LMeasureLine line2, L2LMeasureOptions options, MeasureCalib calib = null)
 	{
 		if (options == null)
 		{
 			throw new ArgumentNullException(nameof(options));
 		}
-		if (options.ChooseCoordinate == CoordinateSpec)
+		if (options.ChooseCoordinate == CoordinateSpec && calib == null)
 		{
-			throw new NotSupportedException("线线测量物理坐标系（ChooseCoordinate=SpecCor）需要标定矩阵链，尚未迁移");
+			throw new NotSupportedException("线线测量坐标系选择=特定坐标系需要已连接且合法的 CalibMatrix；当前无标定矩阵");
 		}
-		if (options.ChooseCoordinate != CoordinateImage)
+		if (options.ChooseCoordinate != CoordinateImage && options.ChooseCoordinate != CoordinateSpec)
 		{
 			throw new NotSupportedException($"线线测量坐标系取值 {options.ChooseCoordinate} 不受支持（1=图像坐标系、2=物理坐标系）");
 		}
@@ -215,14 +224,58 @@ public static class L2LMeasureAlgorithm
 			AbsDist = (float)absDist
 		};
 
-		if (ShouldPublishAnglePoints(line1, line2, line1Angle, line2Angle, outcome.Angle, outcome.InterX, outcome.InterY))
+		// 原厂 LimitJudge（0x1800167e0）在 ProcessOutput 变换之前执行，判据吃像素量。
+		outcome.Status = Judge(outcome, options);
+
+		if (calib == null)
 		{
-			FillAnglePoints(line1, line2, line1Angle, line2Angle, (double)outcome.InterX, (double)outcome.InterY, outcome.AnglePoints);
-			outcome.HasAnglePoints = true;
+			if (ShouldPublishAnglePoints(line1, line2, line1Angle, line2Angle, outcome.Angle, outcome.InterX, outcome.InterY))
+			{
+				FillAnglePoints(line1, line2, line1Angle, line2Angle, (double)outcome.InterX, (double)outcome.InterY, outcome.AnglePoints);
+				outcome.HasAnglePoints = true;
+			}
+		}
+		else
+		{
+			// 原厂 0x180016b20:202-205 先把两条线的四个端点就地 CalibTrans，:410 再变换交点；
+			// :476 的退化判断与 :560-640 的角度标识点都用变换后的点，线角度仍是像素角度（+0x50/+0x64 未变换）。
+			L2LMeasureLine physicalLine1 = TransformLine(line1, calib);
+			L2LMeasureLine physicalLine2 = TransformLine(line2, calib);
+			double physicalInterX = interX;
+			double physicalInterY = interY;
+			calib.Apply(ref physicalInterX, ref physicalInterY);
+			outcome.InterX = (float)physicalInterX;
+			outcome.InterY = (float)physicalInterY;
+			outcome.HasAnglePoints = ShouldPublishAnglePoints(
+				physicalLine1, physicalLine2, line1Angle, line2Angle, outcome.Angle, outcome.InterX, outcome.InterY);
+			if (outcome.HasAnglePoints)
+			{
+				FillAnglePoints(physicalLine1, physicalLine2, line1Angle, line2Angle, physicalInterX, physicalInterY, outcome.AnglePoints);
+			}
+			outcome.CalibMatrixValues = calib.ToArray();
 		}
 
-		outcome.Status = Judge(outcome, options);
 		return outcome;
+	}
+
+	/// <summary>按标定矩阵变换线段两个端点（原厂 CalibTrans 只换点坐标，线段角度不参与）。</summary>
+	public static L2LMeasureLine TransformLine(L2LMeasureLine line, MeasureCalib calib)
+	{
+		if (calib == null)
+		{
+			return line;
+		}
+		double startX = line.StartX;
+		double startY = line.StartY;
+		double endX = line.EndX;
+		double endY = line.EndY;
+		calib.Apply(ref startX, ref startY);
+		calib.Apply(ref endX, ref endY);
+		line.StartX = startX;
+		line.StartY = startY;
+		line.EndX = endX;
+		line.EndY = endY;
+		return line;
 	}
 
 	/// <summary>

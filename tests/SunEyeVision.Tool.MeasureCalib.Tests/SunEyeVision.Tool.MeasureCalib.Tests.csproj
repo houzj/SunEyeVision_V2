@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  测量族标定矩阵自测（B3d / T156）：只测纯逻辑（MeasureCalib 解析与 3×3 变换、各工具 Run 的物理输出），
+  不依赖原厂 VM、HALCON 运行时与平台执行。覆盖 C2C/L2C/L2L/P2C/P2L/P2P 六包。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>SunEyeVision.Tool.MeasureCalib.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\SunEyeVision.Tool.C2CMeasure\SunEyeVision.Tool.C2CMeasure.csproj" />
+    <ProjectReference Include="..\..\tools\SunEyeVision.Tool.L2CMeasure\SunEyeVision.Tool.L2CMeasure.csproj" />
+    <ProjectReference Include="..\..\tools\SunEyeVision.Tool.L2LMeasure\SunEyeVision.Tool.L2LMeasure.csproj" />
+    <ProjectReference Include="..\..\tools\SunEyeVision.Tool.P2CMeasure\SunEyeVision.Tool.P2CMeasure.csproj" />
+    <ProjectReference Include="..\..\tools\SunEyeVision.Tool.P2LMeasure\SunEyeVision.Tool.P2LMeasure.csproj" />
+    <ProjectReference Include="..\..\tools\SunEyeVision.Tool.P2PMeasure\SunEyeVision.Tool.P2PMeasure.csproj" />
+  </ItemGroup>
+</Project>

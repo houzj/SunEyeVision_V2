@@ -119,6 +119,12 @@ public sealed class L2CMeasureOutcome
 
 	/// <summary>模块状态：8 组判据全部在范围内为 1，任一越界为 0。</summary>
 	public int Status;
+
+	/// <summary>
+	/// 物理模式的 9 个标定矩阵元素（输出端口 <c>MeasureCalibMatrix</c>）；像素模式为 null，端口不写。
+	/// 原厂 <c>0x180017260:154-157</c> 原样透传输入矩阵。
+	/// </summary>
+	public float[] CalibMatrixValues;
 }
 
 /// <summary>
@@ -158,8 +164,10 @@ public sealed class L2CMeasureOutcome
 ///
 /// 未取证项：`MVD_Algorithm.dll` 的算法 0x192 内核未反编译（52MB 镜像导入超时），
 /// 几何按标准解析式计算（float 输出前用 double 中间值），交点存在性判定与次序按上述探针实测结论，
-/// 不声称与原生逐位一致。物理坐标系（ChooseCoordinate=SpecCor 或已连接 CalibMatrix）需要标定链，
-/// 绘制方式（SourceSelect=1）需要直线/圆查找与拟合链，均未迁移，直接抛 NotSupportedException。
+/// 不声称与原生逐位一致。物理坐标系：原厂仅在「CalibMatrix 存在且 ChooseCoordinate=="2"」时输出物理坐标
+/// （`0x180017260:154-171` 变换直线两端与圆心、:324-342 变换交点与垂足，半径/直线角度/夹角/距离保持像素量）；
+/// 本实现同口径，矩阵语义见 <see cref="MeasureCalib"/>。
+/// 绘制方式（SourceSelect=1）需要直线/圆查找与拟合链，未迁移，直接抛 NotSupportedException。
 /// </summary>
 public static class L2CMeasureAlgorithm
 {
@@ -184,17 +192,17 @@ public static class L2CMeasureAlgorithm
 	/// <summary>直线最短长度（探针实测：1e-5 可算、1e-6 返回 0x10000019）。</summary>
 	private const double MinLineLength = 1e-5;
 
-	public static L2CMeasureOutcome Run(L2CMeasureLine line, L2CMeasureCircle circle, L2CMeasureOptions options)
+	public static L2CMeasureOutcome Run(L2CMeasureLine line, L2CMeasureCircle circle, L2CMeasureOptions options, MeasureCalib calib = null)
 	{
 		if (options == null)
 		{
 			throw new ArgumentNullException(nameof(options));
 		}
-		if (options.ChooseCoordinate == CoordinateSpec)
+		if (options.ChooseCoordinate == CoordinateSpec && calib == null)
 		{
-			throw new NotSupportedException("线圆测量物理坐标系（ChooseCoordinate=SpecCor）需要标定矩阵链，尚未迁移");
+			throw new NotSupportedException("线圆测量坐标系选择=特定坐标系需要已连接且合法的 CalibMatrix；当前无标定矩阵");
 		}
-		if (options.ChooseCoordinate != CoordinateImage)
+		if (options.ChooseCoordinate != CoordinateImage && options.ChooseCoordinate != CoordinateSpec)
 		{
 			throw new NotSupportedException($"线圆测量坐标系取值 {options.ChooseCoordinate} 不受支持（1=图像坐标系、2=物理坐标系）");
 		}
@@ -245,7 +253,30 @@ public static class L2CMeasureAlgorithm
 
 		FillIntersections(line, circle, ux, uy, footX, footY, dist, outcome);
 		outcome.Status = Judge(outcome, options);
+		if (calib != null)
+		{
+			// 原厂 0x180017260:169-171 先变换直线两端与圆心，:324-342 再变换两个交点与垂足；
+			// 半径、直线角度、夹角与距离来自算法结果，不参与变换（判据在变换前已按像素量判定）。
+			TransformPoint(calib, ref outcome.InterPoint1);
+			TransformPoint(calib, ref outcome.InterPoint2);
+			TransformPoint(calib, ref outcome.ProjectPoint);
+			outcome.CalibMatrixValues = calib.ToArray();
+		}
 		return outcome;
+	}
+
+	/// <summary>对单个点应用标定矩阵（原厂 CalibTrans 只换点坐标）。</summary>
+	public static void TransformPoint(MeasureCalib calib, ref L2CMeasurePoint point)
+	{
+		if (calib == null)
+		{
+			return;
+		}
+		double x = point.X;
+		double y = point.Y;
+		calib.Apply(ref x, ref y);
+		point.X = (float)x;
+		point.Y = (float)y;
 	}
 
 	/// <summary>

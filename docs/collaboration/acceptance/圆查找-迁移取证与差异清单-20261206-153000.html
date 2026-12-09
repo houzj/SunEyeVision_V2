@@ -1396,5 +1396,21 @@ case2_rot45_s2.828.iwcal
 <p><b>两个实机用例复现</b>：用例 1 输出 1/1/-100/-100/0/1/0/0、文件 hex <c>0000803F…</c> 与样本逐字节相同；用例 2 输出 ScaleX/Y=2.8284268、Rotate=-0.7853982、Scale=0.35355341、文件 hex <c>FFFFFF3F…</c> 与样本逐字节相同。唯一差异是原厂 <c>/fp:fast</c> 的 rsqrt 使尺度字段低 1 ULP（0.9999999 vs 1.0），矩阵与文件按位相等。</p>
 <p><b>验证</b>：构建 0 警告 0 错误；测试 22/22（含两个实机用例的文件字节断言、3 点透视降仿射、4 点透视、重复/共线点、点数不足、HomoFreedom 0/4 越界、DataN 解析 12 组）。</p>
 <p><b>未验证</b>：①<code>WeightFun</code>（Huber/Tukey）/<code>WeightFactor</code> 鲁棒迭代未实现（默认 WeightFun=3），只做值域校验，离群点结果可能不同；②HomoFreedom 各档「固定哪些项」无逐行证据，按点数上限实现；③≥4 点透视的结果字段分解未取证；④黑盒探针发现 SDK 2 点路径返回 target→object、≥3 点返回 object→target，≥3 点原厂保存方向无实机样本，本实现统一按示教→运行；⑤「生成标定文件」UI 命令链未走查，模块只在参数到达时落盘；⑥<code>SaveCalibPath</code> 常驻时每次执行都会写（原厂是 SetParam 一次触发）。</p>
+
+<h2>93 测量工具标定矩阵消费（T156 / B3d，2026-12-09）</h2>
+<p>六个测量工具（C2C/L2C/L2L/P2C/P2L/P2P）此前在物理模式显式拒绝；本轮按第 91 节矩阵语义全部实现。<b>作用顺序按原厂</b>：先在像素空间算完 <c>ProcessAlg</c> → <c>LimitJudge</c> 用像素值判据 → <c>ProcessOutput</c> 先透传 <c>MeasureCalibMatrix</c> 9 float，再对「点类输出」逐点做 <c>CalibTrans</c>。不是「先变换输入再计算」。</p>
+<table>
+<tr><th>工具</th><th>矩阵读取点</th><th>被变换的端口</th><th>仍为像素量的端口</th></tr>
+<tr><td>C2C</td><td><c>0x18000b590:39-90</c>（9 float→<c>0x14b50</c>）</td><td>两圆心、两交点（<c>0x18000cb00:100-119/:267-290</c>）</td><td>Radius、Angle、Dist</td></tr>
+<tr><td>L2C</td><td><c>0x180015750:35-74</c>（标志 <c>0x14b6c</c>）</td><td>线起点/终点、圆心、两交点和垂足（<c>:324-342</c>）</td><td>半径、线角度、夹角、距离</td></tr>
+<tr><td>L2L</td><td><c>0x180015850:35-72</c></td><td>两线四端点、交点、5 个角度标识点（<c>:476-640</c> 用变换后端点/交点重算）</td><td>线角度、L2LAngle、L2LAbsDist</td></tr>
+<tr><td>P2C</td><td><c>0x18000a260:39-90</c></td><td>输入点、圆心</td><td>半径、角度、三距离</td></tr>
+<tr><td>P2L</td><td><c>0x180009e70:39-90</c></td><td>线起终点、输入点、垂足</td><td>线角度、P2LAngle、三距离</td></tr>
+<tr><td>P2P</td><td><c>0x180009e50:39-90</c></td><td>两点、中点</td><td>Angle、Dist</td></tr>
+</table>
+<p><b>方向补充证据</b>：<c>MVDAlgorithmSDK/Includes/Algorithms/CalibTransCpp.h:106 SetHomoMatrix(9)</c>、<c>:113</c> 输入坐标、<c>:183</c> 机械坐标系——输入图像→输出机械，即正向 <c>M·p</c>，不取逆。触发条件：C2C/P2C/P2L/P2P 只看标志；L2C/L2L 还要求 <c>ChooseCoordinate=="2"</c>（<c>:154-156</c>）。</p>
+<p><b>实现</b>：每工具新增 <c>MeasureCalib.cs</c>（解析/校验/Apply）：未连接→null 像素模式；已连接无值/≠9 个/<c>m20≠0</c>/<c>m21≠0</c>/<c>m22≠1</c>/线性块奇异 → 显式异常；<b>9 值全零按未标定保持像素模式</b>（原厂会置标志并输出全零矩阵，属有意偏离，已登记）。</p>
+<p><b>验证</b>：六工程 <c>--no-incremental</c> 构建 0 错误；新增 11 例：C2C 平移/缩放（含「半径与距离不随缩放改变」）、未连接像素输出不变、L2C/L2L/P2C/P2L/P2P 平移、P2P 旋转 90°、全零=未标定、m22≠1/m20≠0/奇异/8 元素显式报错、指定坐标系但无矩阵六工具均报错、端口数组归一化。</p>
+<p><b>未取证/未验证</b>：①<code>CalibTrans</code> 内核（<code>MVD_Algorithm</code> 算法 0x67）未反编译，方向依据第 91 节实机 + SDK 接口命名，未做同 9 值下本侧与原厂输出的 A/B 比对；②原厂退化行为未逐一实机复现，全零=像素模式为约定偏离；③L2L 的 5 个角度标识点用物理端点/交点 + 原厂常量 100/10000（像素量纲）计算，属混合量纲，按原厂保留未做视觉验证；④真实方案「连 CalibMatrix → 执行 → 读端口」双进程走查未做；⑤半径在物理模式下仍是像素半径（原厂只 CalibTrans 点），下游混用需注意。</p>
 </body>
 </html>

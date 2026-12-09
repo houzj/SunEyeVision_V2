@@ -12,8 +12,9 @@ namespace SunEyeVision.Tool.P2LMeasure;
 /// 执行链：输入点 + 输入直线（起点/终点）→ 垂足、垂线角度、垂直距离、最近/最远距离 → 6 组判据写 ModuStatus。
 /// 参数键与原生模块一致（ChooseCoordinate / OutputAngleRange / AngleLimit* / DistPerpendLimit* /
 /// ProjXLimit* / ProjYLimit* / DistMinLimit* / DistMaxLimit*）。
-/// 物理坐标系（ChooseCoordinate=SpecCor）与已连接的 CalibMatrix 未迁移：
-/// 原生在存在标定矩阵时会对点、线起点/终点做 CalibTrans（`0x18000ae50`），本工具直接抛 NotSupportedException。
+/// 物理坐标系：原厂在 CalibMatrix 输入存在时（`0x180009e70` 读 9 个元素后置 this[0xe4]=1，
+/// `0x18000ae50` 输出 MeasureCalibMatrix 并对点、线起点/终点与垂足做 CalibTrans）输出物理坐标；
+/// 本工具同口径实现，矩阵语义见 <see cref="MeasureCalib"/>。
 /// ModuStatus 由本模块按判据写入（原厂 `0x18000ac60`），不交给执行引擎覆盖。
 /// </summary>
 public class P2LMeasureModule : SevModule
@@ -26,7 +27,9 @@ public class P2LMeasureModule : SevModule
 
 	public override void ExecuteModule()
 	{
-		EnsureCalibMatrixUnsupported();
+		MeasureCalib calib = MeasureCalib.ReadInputOrNull(Inputs["CalibMatrix"], ExecuteCount);
+		int coordinate = ParseEnum("ChooseCoordinate");
+		ValidateCoordinate(coordinate, calib);
 
 		P2LMeasurePoint point = new P2LMeasurePoint
 		{
@@ -42,7 +45,7 @@ public class P2LMeasureModule : SevModule
 		};
 		P2LMeasureOptions options = new P2LMeasureOptions
 		{
-			ChooseCoordinate = ParseEnum("ChooseCoordinate"),
+			ChooseCoordinate = coordinate,
 			OutputAngleRange = ParseEnum("OutputAngleRange"),
 			AngleLimitEnable = ParseBool("AngleLimitEnable"),
 			AngleLimitLow = ParseFloat("AngleLimitLow"),
@@ -65,23 +68,69 @@ public class P2LMeasureModule : SevModule
 		};
 
 		long started = Stopwatch.GetTimestamp();
-		P2LMeasureOutcome outcome = P2LMeasureAlgorithm.Run(point, line, options);
+		P2LMeasureOutcome outcome = P2LMeasureAlgorithm.Run(point, line, options, calib);
 		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
-		PublishResult(point, line, outcome, runTime);
+		// 原厂 0x18000ae50:86-88 先在输入结构体上就地 CalibTrans，再从同一份结构体写线端点与输入点端口。
+		PublishResult(TransformPoint(point, calib), TransformLine(line, calib), outcome, runTime);
+	}
+
+	/// <summary>按标定矩阵变换点。</summary>
+	public static P2LMeasurePoint TransformPoint(P2LMeasurePoint point, MeasureCalib calib)
+	{
+		if (calib == null)
+		{
+			return point;
+		}
+		double x = point.X;
+		double y = point.Y;
+		calib.Apply(ref x, ref y);
+		point.X = x;
+		point.Y = y;
+		return point;
+	}
+
+	/// <summary>按标定矩阵变换线段两个端点（线段角度不参与，原厂 CalibTrans 只换点坐标）。</summary>
+	public static P2LMeasureLine TransformLine(P2LMeasureLine line, MeasureCalib calib)
+	{
+		if (calib == null)
+		{
+			return line;
+		}
+		double startX = line.StartX;
+		double startY = line.StartY;
+		double endX = line.EndX;
+		double endY = line.EndY;
+		calib.Apply(ref startX, ref startY);
+		calib.Apply(ref endX, ref endY);
+		line.StartX = startX;
+		line.StartY = startY;
+		line.EndX = endX;
+		line.EndY = endY;
+		return line;
 	}
 
 	/// <summary>
-	/// 原厂在 CalibMatrix 存在时（`0x180009e70` 置 this[0xe4]=1，`0x18000ae50` 对其调用 CalibTrans）
-	/// 会输出物理坐标；本工具未迁移标定链，已连接即报错，不静默按图像坐标计算。
+	/// 坐标系取值。原厂只看 CalibMatrix 是否存在（`0x180009e70` 置 this[0xe4]=1、`0x18000ae50` 只判该标志），
+	/// ChooseCoordinate 本身不参与分派；选特定坐标系却无合法矩阵时直接报错，不冒充物理坐标。
+	/// 矩阵读取、校验与「全零=未标定」口径见 <see cref="MeasureCalib"/>。
 	/// </summary>
-	private void EnsureCalibMatrixUnsupported()
+	private static void ValidateCoordinate(int coordinate, MeasureCalib calib)
 	{
-		object calib = Inputs["CalibMatrix"]?.GetValue(ExecuteCount, 0);
-		if (calib != null)
+		if (coordinate == P2LMeasureAlgorithm.CoordinateImage)
 		{
-			throw new NotSupportedException("点线测量 CalibMatrix（物理坐标系标定矩阵）尚未迁移，连接该输入即报错");
+			return;
 		}
+		if (coordinate == P2LMeasureAlgorithm.CoordinateSpec)
+		{
+			if (calib == null)
+			{
+				throw new NotSupportedException(
+					"点线测量坐标系选择=特定坐标系需要已连接且合法的 CalibMatrix；当前无标定矩阵");
+			}
+			return;
+		}
+		throw new NotSupportedException($"点线测量坐标系取值 {coordinate} 不受支持（1=图像坐标系、2=特定坐标系）");
 	}
 
 	/// <summary>
@@ -93,6 +142,12 @@ public class P2LMeasureModule : SevModule
 		PublishOutputValue(RequireOutput("ModuRunTime"), new object[] { (float)runTime });
 		// 原厂状态 1=通过、0=NG；ModuStatus 端口由引擎统一发布，这里只自报结果状态。
 		ReportedResultOk = outcome.Status == 1;
+
+		// 原厂 0x18000ae50:69-82 物理模式先写 MeasureCalibMatrix（原样透传 9 个 float）。
+		if (outcome.CalibMatrixValues != null)
+		{
+			PublishOutputValue(RequireOutput("MeasureCalibMatrix"), ToObjects(outcome.CalibMatrixValues));
+		}
 
 		SevIO measureLine = RequireOutput("MeasureLine");
 		SevIO lineStart = measureLine.Children["MeasureLineStartPoint"];
@@ -122,6 +177,16 @@ public class P2LMeasureModule : SevModule
 	{
 		return Outputs[portName] ?? throw new InvalidOperationException(
 			$"点线测量缺少输出端口 {portName}（检查 IMVSP2LMeasureModu.xml 声明）");
+	}
+
+	private static object[] ToObjects(float[] values)
+	{
+		object[] result = new object[values.Length];
+		for (int i = 0; i < values.Length; i++)
+		{
+			result[i] = values[i];
+		}
+		return result;
 	}
 
 	/// <summary>读必填输入：原厂 0x18000a380 对点与线两端四个坐标任一缺失即报错，不做可选回退。</summary>

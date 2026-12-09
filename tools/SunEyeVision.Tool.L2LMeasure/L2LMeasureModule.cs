@@ -15,8 +15,9 @@ namespace SunEyeVision.Tool.L2LMeasure;
 /// 来源选择（原厂 `0x180019190` Process 按 `this+0x1e8` 分派，`0x180022ad0` SetParam 只接受 0/1）：
 /// 0=RunParam_Subscribe（订阅两条线，本工具已实现）、1=RunParam_Draw（直线卡尺 1/2，需卡尺查找与拟合链，
 /// 尚未迁移）。Algorithm.xml 与 AlgorithmTab 的默认值都是 1，因此默认配置直接报 NotSupportedException。
-/// 物理坐标系（ChooseCoordinate=SpecCor 或已连接 CalibMatrix）需要标定链：
-/// 原生 `0x180015850` 读到 9 个标定矩阵元素后置 this[0x174]=1，`0x180016b20` 对点做 CalibTrans，本工具直接报错。
+/// 物理坐标系：原厂仅在「CalibMatrix 输入存在（`0x180015850` 读到 9 个元素后置 this[0x174]=1）且
+/// ChooseCoordinate=="2"」时输出物理坐标：`0x180016b20` 对两条线端点与交点做 CalibTrans 并输出
+/// MeasureCalibMatrix，线角度/夹角/绝对距离保持像素量；本工具同口径实现，矩阵语义见 <see cref="MeasureCalib"/>。
 /// ModuStatus 由本模块按判据写入（原厂 `0x1800167e0`），不交给执行引擎覆盖。
 /// </summary>
 public class L2LMeasureModule : SevModule
@@ -35,14 +36,18 @@ public class L2LMeasureModule : SevModule
 
 	public override void ExecuteModule()
 	{
-		EnsureCalibMatrixUnsupported();
+		MeasureCalib calib = MeasureCalib.ReadInputOrNull(Inputs["CalibMatrix"], ExecuteCount);
+		int coordinate = ParseEnum("ChooseCoordinate");
+		ValidateCoordinate(coordinate, calib);
 		EnsureSubscribeSource();
 
 		L2LMeasureLine line1 = ReadLine("Input Line 1", "Line1StartPoint", "Line1EndPoint", "Line1");
 		L2LMeasureLine line2 = ReadLine("Input Line 2", "Line2StartPoint", "Line2EndPoint", "Line2");
+		// 原厂 0x180016b20:187-188 只有 ChooseCoordinate=="2" 才走物理坐标，图像坐标系下即使接了矩阵也不变换。
+		MeasureCalib physical = coordinate == L2LMeasureAlgorithm.CoordinateSpec ? calib : null;
 		L2LMeasureOptions options = new L2LMeasureOptions
 		{
-			ChooseCoordinate = ParseEnum("ChooseCoordinate"),
+			ChooseCoordinate = coordinate,
 			OutputAngleRange = ParseEnum("OutputAngleRange"),
 			InterXLimitEnable = ParseBool("InterXLimitEnable"),
 			InterXLimitLow = ParseFloat("InterXLimitLow"),
@@ -59,10 +64,14 @@ public class L2LMeasureModule : SevModule
 		};
 
 		long started = Stopwatch.GetTimestamp();
-		L2LMeasureOutcome outcome = L2LMeasureAlgorithm.Run(line1, line2, options);
+		L2LMeasureOutcome outcome = L2LMeasureAlgorithm.Run(line1, line2, options, physical);
 		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
-		PublishResult(line1, line2, outcome, runTime);
+		PublishResult(
+			L2LMeasureAlgorithm.TransformLine(line1, physical),
+			L2LMeasureAlgorithm.TransformLine(line2, physical),
+			outcome,
+			runTime);
 	
 		PublishFixture();
 	}
@@ -140,16 +149,26 @@ public class L2LMeasureModule : SevModule
 
 
 	/// <summary>
-	/// 原厂在 CalibMatrix 存在时（`0x180015850` 读到 9 个元素后置 this[0x174]=1，`0x180016b20` 对点做 CalibTrans）
-	/// 会输出物理坐标；本工具未迁移标定链，已连接即报错，不静默按图像坐标计算。
+	/// 坐标系取值。原厂 `0x180016b20:181-206` 只在「CalibMatrix 标志为 1 且 ChooseCoordinate=="2"」时输出物理坐标；
+	/// 图像坐标系下矩阵连接也不参与变换（原厂同形）。选特定坐标系却无合法矩阵时直接报错，不冒充物理坐标。
+	/// 矩阵读取、校验与「全零=未标定」口径见 <see cref="MeasureCalib"/>。
 	/// </summary>
-	private void EnsureCalibMatrixUnsupported()
+	private static void ValidateCoordinate(int coordinate, MeasureCalib calib)
 	{
-		object calib = Inputs["CalibMatrix"]?.GetValue(ExecuteCount, 0);
-		if (calib != null)
+		if (coordinate == L2LMeasureAlgorithm.CoordinateImage)
 		{
-			throw new NotSupportedException("线线测量 CalibMatrix（物理坐标系标定矩阵）尚未迁移，连接该输入即报错");
+			return;
 		}
+		if (coordinate == L2LMeasureAlgorithm.CoordinateSpec)
+		{
+			if (calib == null)
+			{
+				throw new NotSupportedException(
+					"线线测量坐标系选择=特定坐标系需要已连接且合法的 CalibMatrix；当前无标定矩阵");
+			}
+			return;
+		}
+		throw new NotSupportedException($"线线测量坐标系取值 {coordinate} 不受支持（1=图像坐标系、2=特定坐标系）");
 	}
 
 	/// <summary>
@@ -213,6 +232,12 @@ public class L2LMeasureModule : SevModule
 		// 原厂状态 1=通过、0=NG；ModuStatus 端口由引擎统一发布，这里只自报结果状态。
 		ReportedResultOk = outcome.Status == 1;
 
+		// 原厂 0x180016b20:187-189 物理模式先写 MeasureCalibMatrix（原样透传 9 个 float）。
+		if (outcome.CalibMatrixValues != null)
+		{
+			PublishOutputValue(RequireOutput("MeasureCalibMatrix"), ToObjects(outcome.CalibMatrixValues));
+		}
+
 		SevIO measureLine1 = RequireOutput("MeasureLine1");
 		SevIO line1Start = measureLine1.Children["MeasureLine1StartPoint"];
 		PublishOutputValue(line1Start.Children["InputLine1StartPointX"], new object[] { (float)line1.StartX });
@@ -255,6 +280,16 @@ public class L2LMeasureModule : SevModule
 	{
 		return Outputs[portName] ?? throw new InvalidOperationException(
 			$"线线测量缺少输出端口 {portName}（检查 IMVSL2LMeasureModu.xml 声明）");
+	}
+
+	private static object[] ToObjects(float[] values)
+	{
+		object[] result = new object[values.Length];
+		for (int i = 0; i < values.Length; i++)
+		{
+			result[i] = values[i];
+		}
+		return result;
 	}
 
 	private bool ParseBool(string key)

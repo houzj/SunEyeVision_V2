@@ -99,6 +99,12 @@ public sealed class P2LMeasureOutcome
 
 	/// <summary>模块状态：6 组使能判据全部在范围内为 1，任一越界为 0。</summary>
 	public int Status;
+
+	/// <summary>
+	/// 物理模式的 9 个标定矩阵元素（输出端口 <c>MeasureCalibMatrix</c>）；像素模式为 null，端口不写。
+	/// 原厂 <c>0x18000ae50:69-82</c> 原样透传输入矩阵。
+	/// </summary>
+	public float[] CalibMatrixValues;
 }
 
 /// <summary>
@@ -131,8 +137,9 @@ public sealed class P2LMeasureOutcome
 ///
 /// 未取证项：`MVD_Algorithm.dll` 的算法 0x195 内核未反编译（52MB 镜像导入两次超时），
 /// 最近/最远距离按「点到线段上最近点 / 到较远端点的距离」实现，垂足按「点到无限长直线投影」实现，
-/// 不声称与原生逐位一致。物理坐标系（SpecCor 或连接 CalibMatrix）需要标定链，尚未迁移，直接抛
-/// NotSupportedException。
+/// 不声称与原生逐位一致。物理坐标系：原厂只看 CalibMatrix 是否存在（`0x180009e70` 置 this[0xe4]=1），
+/// `0x18000ae50` 在标志为 1 时原样输出 9 个 float 并变换线端点、输入点与垂足，角度/距离保持像素量；
+/// 本实现同口径，矩阵语义见 <see cref="MeasureCalib"/>。
 /// </summary>
 public static class P2LMeasureAlgorithm
 {
@@ -151,17 +158,17 @@ public static class P2LMeasureAlgorithm
 	/// <summary>浮点判据容差（原厂 LimitJudge 的 1.1920929e-07）。</summary>
 	private const double FloatEpsilon = 1.1920929e-07;
 
-	public static P2LMeasureOutcome Run(P2LMeasurePoint point, P2LMeasureLine line, P2LMeasureOptions options)
+	public static P2LMeasureOutcome Run(P2LMeasurePoint point, P2LMeasureLine line, P2LMeasureOptions options, MeasureCalib calib = null)
 	{
 		if (options == null)
 		{
 			throw new ArgumentNullException(nameof(options));
 		}
-		if (options.ChooseCoordinate == CoordinateSpec)
+		if (options.ChooseCoordinate == CoordinateSpec && calib == null)
 		{
-			throw new NotSupportedException("点线测量物理坐标系（ChooseCoordinate=SpecCor）需要标定矩阵链，尚未迁移");
+			throw new NotSupportedException("点线测量坐标系选择=特定坐标系需要已连接且合法的 CalibMatrix；当前无标定矩阵");
 		}
-		if (options.ChooseCoordinate != CoordinateImage)
+		if (options.ChooseCoordinate != CoordinateImage && options.ChooseCoordinate != CoordinateSpec)
 		{
 			throw new NotSupportedException($"点线测量坐标系取值 {options.ChooseCoordinate} 不受支持（1=图像坐标系、2=物理坐标系）");
 		}
@@ -200,6 +207,17 @@ public static class P2LMeasureAlgorithm
 			DistMax = (float)Math.Max(toStart, toEnd)
 		};
 		outcome.Status = Judge(outcome, options);
+		if (calib != null)
+		{
+			// 原厂 0x18000ae50:86-88 先变换线起点/终点与输入点，:157 再变换垂足；
+			// 直线角度、夹角与三个距离来自算法结果，不参与变换（判据在变换前已按像素量判定）。
+			double x = outcome.FootX;
+			double y = outcome.FootY;
+			calib.Apply(ref x, ref y);
+			outcome.FootX = (float)x;
+			outcome.FootY = (float)y;
+			outcome.CalibMatrixValues = calib.ToArray();
+		}
 		return outcome;
 	}
 

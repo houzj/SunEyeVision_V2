@@ -13,8 +13,9 @@ namespace SunEyeVision.Tool.P2CMeasure;
 /// 输入圆环的内半径必须为 0、起始角必须为 0、角度跨度必须为 0 或 360（原厂 0x18000a620 的显式校验）。
 /// 参数键与原生模块一致（ChooseCoordinate / OutputAngleRange / AngleLimit* / DistCenterLimit* /
 /// DistClosestLimit* / DistFarthestLimit*）。
-/// 物理坐标系（ChooseCoordinate=SpecCor）与已连接的 CalibMatrix 未迁移：
-/// 原生在存在标定矩阵时会对点与圆心做 CalibTrans，本工具直接抛 NotSupportedException，不静默忽略。
+/// 物理坐标系：原厂在 CalibMatrix 输入存在时（`0x18000a260` 读 9 个元素后置 this[0xcc]=1，
+/// `0x18000b260` 输出 MeasureCalibMatrix 并对输入点与圆心做 CalibTrans）输出物理坐标；
+/// 本工具同口径实现，矩阵语义见 <see cref="MeasureCalib"/>。
 /// ModuStatus 由本模块按判据写入（原厂 0x18000b100），不交给执行引擎覆盖。
 /// </summary>
 public class P2CMeasureModule : SevModule
@@ -27,7 +28,9 @@ public class P2CMeasureModule : SevModule
 
 	public override void ExecuteModule()
 	{
-		EnsureCalibMatrixUnsupported();
+		MeasureCalib calib = MeasureCalib.ReadInputOrNull(Inputs["CalibMatrix"], ExecuteCount);
+		int coordinate = ParseEnum("ChooseCoordinate");
+		ValidateCoordinate(coordinate, calib);
 
 		P2CMeasurePoint point = new P2CMeasurePoint
 		{
@@ -42,7 +45,7 @@ public class P2CMeasureModule : SevModule
 		P2CMeasureCircle circle = new P2CMeasureCircle { CenterX = centerX, CenterY = centerY, Radius = radius };
 		P2CMeasureOptions options = new P2CMeasureOptions
 		{
-			ChooseCoordinate = ParseEnum("ChooseCoordinate"),
+			ChooseCoordinate = coordinate,
 			OutputAngleRange = ParseEnum("OutputAngleRange"),
 			AngleLimitEnable = ParseBool("AngleLimitEnable"),
 			AngleLimitLow = ParseFloat("AngleLimitLow"),
@@ -59,23 +62,64 @@ public class P2CMeasureModule : SevModule
 		};
 
 		long started = Stopwatch.GetTimestamp();
-		P2CMeasureOutcome outcome = P2CMeasureAlgorithm.Run(point, circle, options);
+		P2CMeasureOutcome outcome = P2CMeasureAlgorithm.Run(point, circle, options, calib);
 		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
-		PublishResult(point, circle, outcome, runTime);
+		// 原厂 0x18000b260:80-81 先在输入结构体上就地 CalibTrans，再从同一份结构体写点/圆端口（半径保持像素量）。
+		PublishResult(TransformPoint(point, calib), TransformCircle(circle, calib), outcome, runTime);
+	}
+
+	/// <summary>按标定矩阵变换点。</summary>
+	public static P2CMeasurePoint TransformPoint(P2CMeasurePoint point, MeasureCalib calib)
+	{
+		if (calib == null)
+		{
+			return point;
+		}
+		double x = point.X;
+		double y = point.Y;
+		calib.Apply(ref x, ref y);
+		point.X = x;
+		point.Y = y;
+		return point;
+	}
+
+	/// <summary>按标定矩阵变换圆心（半径不参与，原厂 CalibTrans 只换点坐标）。</summary>
+	public static P2CMeasureCircle TransformCircle(P2CMeasureCircle circle, MeasureCalib calib)
+	{
+		if (calib == null)
+		{
+			return circle;
+		}
+		double x = circle.CenterX;
+		double y = circle.CenterY;
+		calib.Apply(ref x, ref y);
+		circle.CenterX = x;
+		circle.CenterY = y;
+		return circle;
 	}
 
 	/// <summary>
-	/// 原厂在 CalibMatrix 存在时（`0x18000a260` 置 this[0xcc]=1，`0x18000b260` 对其调用 CalibTrans）
-	/// 会输出物理坐标；本工具未迁移标定链，已连接即报错，不静默按图像坐标计算。
+	/// 坐标系取值。原厂只看 CalibMatrix 是否存在（`0x18000a260` 置 this[0xcc]=1、`0x18000b260` 只判该标志），
+	/// ChooseCoordinate 本身不参与分派；选特定坐标系却无合法矩阵时直接报错，不冒充物理坐标。
+	/// 矩阵读取、校验与「全零=未标定」口径见 <see cref="MeasureCalib"/>。
 	/// </summary>
-	private void EnsureCalibMatrixUnsupported()
+	private static void ValidateCoordinate(int coordinate, MeasureCalib calib)
 	{
-		object calib = Inputs["CalibMatrix"]?.GetValue(ExecuteCount, 0);
-		if (calib != null)
+		if (coordinate == P2CMeasureAlgorithm.CoordinateImage)
 		{
-			throw new NotSupportedException("点圆测量 CalibMatrix（物理坐标系标定矩阵）尚未迁移，连接该输入即报错");
+			return;
 		}
+		if (coordinate == P2CMeasureAlgorithm.CoordinateSpec)
+		{
+			if (calib == null)
+			{
+				throw new NotSupportedException(
+					"点圆测量坐标系选择=特定坐标系需要已连接且合法的 CalibMatrix；当前无标定矩阵");
+			}
+			return;
+		}
+		throw new NotSupportedException($"点圆测量坐标系取值 {coordinate} 不受支持（1=图像坐标系、2=特定坐标系）");
 	}
 
 	/// <summary>
@@ -111,6 +155,12 @@ public class P2CMeasureModule : SevModule
 		// 原厂状态 1=通过、0=NG；ModuStatus 端口由引擎统一发布，这里只自报结果状态。
 		ReportedResultOk = outcome.Status == 1;
 
+		// 原厂 0x18000b260:64-75 物理模式先写 MeasureCalibMatrix（原样透传 9 个 float）。
+		if (outcome.CalibMatrixValues != null)
+		{
+			PublishOutputValue(RequireOutput("MeasureCalibMatrix"), ToObjects(outcome.CalibMatrixValues));
+		}
+
 		SevIO measurePoint = RequireOutput("MeasurePoint");
 		PublishOutputValue(measurePoint.Children["InputPointX"], new object[] { (float)point.X });
 		PublishOutputValue(measurePoint.Children["InputPointY"], new object[] { (float)point.Y });
@@ -140,6 +190,16 @@ public class P2CMeasureModule : SevModule
 	{
 		return Outputs[portName] ?? throw new InvalidOperationException(
 			$"点圆测量缺少输出端口 {portName}（检查 IMVSP2CMeasureModu.xml 声明）");
+	}
+
+	private static object[] ToObjects(float[] values)
+	{
+		object[] result = new object[values.Length];
+		for (int i = 0; i < values.Length; i++)
+		{
+			result[i] = values[i];
+		}
+		return result;
 	}
 
 	/// <summary>读必填输入：原厂 0x18000a620 对点与圆的五个坐标任一缺失即报错，不做可选回退。</summary>

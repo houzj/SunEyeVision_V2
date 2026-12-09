@@ -95,6 +95,12 @@ public sealed class C2CMeasureOutcome
 
 	/// <summary>模块状态：6 组判据全部在范围内为 1，任一越界为 0。</summary>
 	public int Status;
+
+	/// <summary>
+	/// 物理模式的 9 个标定矩阵元素（输出端口 <c>MeasureCalibMatrix</c>）；像素模式为 null，端口不写。
+	/// 原厂 <c>ProcessOutput:100-119</c> 原样透传输入矩阵。
+	/// </summary>
+	public float[] CalibMatrixValues;
 }
 
 /// <summary>
@@ -132,8 +138,10 @@ public sealed class C2CMeasureOutcome
 /// 未取证项：`MVD_Algorithm.dll` 的算法 0x191 内核未反编译（52MB 镜像导入超时），
 /// 交点按两圆解析交点计算、位置关系按标准几何五分类判定（临界比较沿用模块统一的 1.1920929e-07 容差），
 /// 交点 1/2 的先后次序与相切时两点重合方式属推断，不声称与原生逐位一致。
-/// 物理坐标系（ChooseCoordinate=SpecCor 或已连接 CalibMatrix）需要标定链，
-/// 绘制方式（SourceSelect=1）需要圆卡尺查找与拟合链，均未迁移，直接抛 NotSupportedException。
+/// 物理坐标系：原厂只看 CalibMatrix 是否存在（`0x18000b590` 置 `this[0x14b74]=1`），与 ChooseCoordinate 取值无关；
+/// 存在时 `0x18000cb00` 原样输出 9 个 float 并对两圆心与两个交点做 CalibTrans，半径/角度/距离保持像素量。
+/// 本实现同样按此顺序（先判据、后变换），矩阵语义见 <see cref="MeasureCalib"/>。
+/// 绘制方式（SourceSelect=1）需要圆卡尺查找与拟合链，未迁移，直接抛 NotSupportedException。
 /// </summary>
 public static class C2CMeasureAlgorithm
 {
@@ -167,17 +175,17 @@ public static class C2CMeasureAlgorithm
 	/// <summary>浮点判据容差（原厂 LimitJudge 与弧段校验的 1.1920929e-07 / 0.0001）。</summary>
 	private const double FloatEpsilon = 1.1920929e-07;
 
-	public static C2CMeasureOutcome Run(C2CMeasureCircle circle1, C2CMeasureCircle circle2, C2CMeasureOptions options)
+	public static C2CMeasureOutcome Run(C2CMeasureCircle circle1, C2CMeasureCircle circle2, C2CMeasureOptions options, MeasureCalib calib = null)
 	{
 		if (options == null)
 		{
 			throw new ArgumentNullException(nameof(options));
 		}
-		if (options.ChooseCoordinate == CoordinateSpec)
+		if (options.ChooseCoordinate == CoordinateSpec && calib == null)
 		{
-			throw new NotSupportedException("圆圆测量物理坐标系（ChooseCoordinate=SpecCor）需要标定矩阵链，尚未迁移");
+			throw new NotSupportedException("圆圆测量坐标系选择=特定坐标系需要已连接且合法的 CalibMatrix；当前无标定矩阵");
 		}
-		if (options.ChooseCoordinate != CoordinateImage)
+		if (options.ChooseCoordinate != CoordinateImage && options.ChooseCoordinate != CoordinateSpec)
 		{
 			throw new NotSupportedException($"圆圆测量坐标系取值 {options.ChooseCoordinate} 不受支持（1=图像坐标系、2=物理坐标系）");
 		}
@@ -244,7 +252,25 @@ public static class C2CMeasureAlgorithm
 
 		outcome.TypeName = GetTypeName(outcome.C2CType);
 		outcome.Status = Judge(outcome, options);
+		if (calib != null)
+		{
+			// 原厂 ProcessOutput 在判据判定之后才做 CalibTrans，故 Angle/Dist 仍按像素结果输出；
+			// 只有两个交点换成物理坐标（0x18000cb00:117-119 对入参圆心、:267-290 对交点）。
+			TransformPoint(calib, ref outcome.InterPoint1);
+			TransformPoint(calib, ref outcome.InterPoint2);
+			outcome.CalibMatrixValues = calib.ToArray();
+		}
 		return outcome;
+	}
+
+	/// <summary>对单个点应用标定矩阵（原厂 CalibTrans 只换 x/y，不换半径/角度/距离）。</summary>
+	private static void TransformPoint(MeasureCalib calib, ref C2CMeasurePoint point)
+	{
+		double x = point.X;
+		double y = point.Y;
+		calib.Apply(ref x, ref y);
+		point.X = (float)x;
+		point.Y = (float)y;
 	}
 
 	/// <summary>

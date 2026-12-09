@@ -13,8 +13,9 @@ namespace SunEyeVision.Tool.P2PMeasure;
 /// 输入图像（`InputImage`）在本模块只用于显示，执行侧不读；`CalibMatrix` 只在物理坐标系下参与。
 /// 参数键与原生模块一致（ChooseCoordinate / OutputAngleRange / MidXLimit* / MidYLimit* /
 /// AngleLimit* / DistLimit*）。
-/// 物理坐标系（ChooseCoordinate=SpecCor 2）与位置修正未迁移：前者抛 NotSupportedException，
-/// 本模块没有 Fixture 输入端口。
+/// 物理坐标系：原厂在 CalibMatrix 输入存在时（`0x180009e50` 读 9 个元素后置 this[0xcc]=1，
+/// `0x18000aba0` 输出 MeasureCalibMatrix 并对两个输入点与中点做 CalibTrans）输出物理坐标；
+/// 本工具同口径实现，矩阵语义见 <see cref="MeasureCalib"/>。本模块没有 Fixture 输入端口。
 /// ModuStatus 由本模块按判据写入（原厂 CIMVSP2PMeasureModu::LimitJudge），不交给执行引擎覆盖。
 /// </summary>
 public class P2PMeasureModule : SevModule
@@ -27,12 +28,16 @@ public class P2PMeasureModule : SevModule
 
 	public override void ExecuteModule()
 	{
+		MeasureCalib calib = MeasureCalib.ReadInputOrNull(Inputs["CalibMatrix"], ExecuteCount);
+		int coordinate = ParseEnum("ChooseCoordinate");
+		ValidateCoordinate(coordinate, calib);
+
 		P2PMeasurePoint point1 = new P2PMeasurePoint { X = ReadInputDouble("Point1X"), Y = ReadInputDouble("Point1Y") };
 		P2PMeasurePoint point2 = new P2PMeasurePoint { X = ReadInputDouble("Point2X"), Y = ReadInputDouble("Point2Y") };
 
 		P2PMeasureOptions options = new P2PMeasureOptions
 		{
-			ChooseCoordinate = ParseEnum("ChooseCoordinate"),
+			ChooseCoordinate = coordinate,
 			OutputAngleRange = ParseEnum("OutputAngleRange"),
 			MidXLimitEnable = ParseBool("MidXLimitEnable"),
 			MidXLimitLow = ParseFloat("MidXLimitLow"),
@@ -49,10 +54,33 @@ public class P2PMeasureModule : SevModule
 		};
 
 		long started = Stopwatch.GetTimestamp();
-		P2PMeasureOutcome outcome = P2PMeasureAlgorithm.Run(point1, point2, options);
+		P2PMeasureOutcome outcome = P2PMeasureAlgorithm.Run(point1, point2, options, calib);
 		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, runTime);
+	}
+
+	/// <summary>
+	/// 坐标系取值。原厂只看 CalibMatrix 是否存在（`0x180009e50` 置 this[0xcc]=1、`0x18000aba0` 只判该标志），
+	/// ChooseCoordinate 本身不参与分派；选特定坐标系却无合法矩阵时直接报错，不冒充物理坐标。
+	/// 矩阵读取、校验与「全零=未标定」口径见 <see cref="MeasureCalib"/>。
+	/// </summary>
+	private static void ValidateCoordinate(int coordinate, MeasureCalib calib)
+	{
+		if (coordinate == P2PMeasureAlgorithm.CoordinateImage)
+		{
+			return;
+		}
+		if (coordinate == P2PMeasureAlgorithm.CoordinateSpec)
+		{
+			if (calib == null)
+			{
+				throw new NotSupportedException(
+					"点对点测量坐标系选择=特定坐标系需要已连接且合法的 CalibMatrix；当前无标定矩阵");
+			}
+			return;
+		}
+		throw new NotSupportedException($"点对点测量坐标系取值 {coordinate} 不受支持（1=图像坐标系、2=特定坐标系）");
 	}
 
 	/// <summary>
@@ -64,6 +92,12 @@ public class P2PMeasureModule : SevModule
 		PublishOutputValue(RequireOutput("ModuRunTime"), new object[] { (float)runTime });
 		// 原厂状态 1=通过、0=NG；ModuStatus 端口由引擎统一发布，这里只自报结果状态。
 		ReportedResultOk = outcome.Status == 1;
+
+		// 原厂 0x18000aba0:63-68 物理模式先写 MeasureCalibMatrix（原样透传 9 个 float）。
+		if (outcome.CalibMatrixValues != null)
+		{
+			PublishOutputValue(RequireOutput("MeasureCalibMatrix"), ToObjects(outcome.CalibMatrixValues));
+		}
 
 		SevIO point1Port = RequireOutput("MeasurePoint1");
 		PublishOutputValue(point1Port.Children["InputPoint1X"], new object[] { (float)outcome.Point1X });
@@ -85,6 +119,16 @@ public class P2PMeasureModule : SevModule
 	{
 		return Outputs[portName] ?? throw new InvalidOperationException(
 			$"点对点测量缺少输出端口 {portName}（检查 IMVSP2PMeasureModu.xml 声明）");
+	}
+
+	private static object[] ToObjects(float[] values)
+	{
+		object[] result = new object[values.Length];
+		for (int i = 0; i < values.Length; i++)
+		{
+			result[i] = values[i];
+		}
+		return result;
 	}
 
 	/// <summary>读必填点坐标：原厂 0x18000a360 四个坐标任一缺失即报错，不做可选回退。</summary>

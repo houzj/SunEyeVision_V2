@@ -170,6 +170,243 @@ public static class SevScriptVariableChannel
 		return false;
 	}
 
+	/// <summary>
+	/// 点集变量类型名（原厂 <c>ioHelper.py:44-46</c> 的 <c>dict_type['pointset'] = "PointSet"</c>）。
+	/// 点集是叶子类型（<c>LeafIOTypeEnum.pointset</c>），不像 IMAGE/POINT 那样由组合声明展开子端口。
+	/// </summary>
+	public const string PointSetTypeName = "pointset";
+
+	/// <summary>图像变量类型名（原厂 <c>ioHelper.py:44-46</c> 的 <c>'IMAGE': "ImageData"</c>）。</summary>
+	public const string ImageTypeName = "IMAGE";
+
+	/// <summary>图像组合声明的规范子项名（<c>modules/Combination.xml:4-13</c>：Image/ImageWidth/ImageHeight/ImagePixelFormat）。</summary>
+	private const string ImageBufferSubName = "Image";
+
+	private const string ImageWidthSubName = "ImageWidth";
+
+	private const string ImageHeightSubName = "ImageHeight";
+
+	private const string ImagePixelFormatSubName = "ImagePixelFormat";
+
+	/// <summary>
+	/// 读点集变量：值 = 唯一一个 POINTSET 子值的原始缓冲。
+	///
+	/// 证据（<c>libShTool.pyd</c> sha256 <c>52a6409b…</c>，<c>SetGlobalPointSet</c> → <c>FUN_18000a540</c>）：
+	/// <c>0x18000a6cb-0x18000a6e1</c> 用变量名填子值名、<c>[RBP+0x410]=5</c>（类型 POINTSET）、
+	/// <c>[RBP+0x414]=1</c>（数量 1），像素/点缓冲与长度作为独立参数传入（<c>[RSP+0x40]/[RSP+0x48]</c>）。
+	/// </summary>
+	public static bool TryReadPointSet(uint varModuleId, string name, out byte[] buffer)
+	{
+		buffer = null;
+		ISevCombinationVariableSink sink = FindSink(varModuleId);
+		if (sink == null || !sink.TryReadSubValues(name, out IReadOnlyList<SevSubValue> values) || values == null)
+		{
+			return false;
+		}
+		foreach (SevSubValue value in values)
+		{
+			if (value.ValueType != SevCombinationValueCodec.ValueTypePointSet)
+			{
+				continue;
+			}
+			if (!SevCombinationValueCodec.TryReadFramedElements(value.Value, value.Count, out List<byte[]> elements)
+				|| elements.Count != 1)
+			{
+				continue;
+			}
+			buffer = elements[0];
+			return true;
+		}
+		return false;
+	}
+
+	/// <summary>
+	/// 写点集变量。子值名取变量声明里唯一的 POINTSET 子项，没有声明时按原厂 pyd 的做法用变量名本身
+	/// （<c>FUN_18000a540</c> 的 <c>strcpy_s(local_198,0x100,local_4f0)</c>，local_4f0 即变量名）。
+	/// </summary>
+	public static int WritePointSet(uint varModuleId, string name, byte[] buffer)
+	{
+		if (string.IsNullOrEmpty(name) || buffer == null)
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		ISevCombinationVariableSink sink = FindSink(varModuleId);
+		if (sink == null)
+		{
+			return NotAvailable;
+		}
+		string subName = name;
+		if (sink.TryGetSubValueShape(name, out IReadOnlyList<SevSubValueShape> shape) && shape != null && shape.Count != 0)
+		{
+			SevSubValueShape pointSet = null;
+			foreach (SevSubValueShape item in shape)
+			{
+				if (item.ValueType == SevCombinationValueCodec.ValueTypePointSet)
+				{
+					pointSet = item;
+					break;
+				}
+			}
+			if (pointSet == null || shape.Count != 1)
+			{
+				// 声明里不是「单个点集子项」：不做猜测，让调用方看到明确错误。
+				return ImvsSdkDefine.IMVS_EC_DATA_ERROR;
+			}
+			subName = pointSet.Name;
+		}
+		return sink.WriteSubValues(name, new[]
+		{
+			new SevSubValue
+			{
+				Name = subName,
+				ValueType = SevCombinationValueCodec.ValueTypePointSet,
+				Count = 1,
+				Value = SevCombinationValueCodec.BuildFramedElements(new[] { buffer })
+			}
+		});
+	}
+
+	/// <summary>
+	/// 读图像变量：三个 int 子项（宽/高/像素格式）+ 一个 IMAGE 子项（像素缓冲）。
+	///
+	/// 证据：<c>VariableManager.GetVarImageData</c>（本仓 <c>VariableManager.cs:3012-3077</c>）
+	/// 按子值名<b>包含</b> <c>width</c>/<c>height</c>/<c>format</c> 归位整型子值、按类型 IMAGE 取像素；
+	/// 子项声明见 <c>modules/Combination.xml:4-13</c>。
+	/// 像素缓冲必须取到才返回 true（只有宽高没有像素不算读到图像，不伪造空图）。
+	/// </summary>
+	public static bool TryReadImage(uint varModuleId, string name, out int width, out int height, out int pixelFormat, out byte[] pixels)
+	{
+		width = 0;
+		height = 0;
+		pixelFormat = 0;
+		pixels = null;
+		ISevCombinationVariableSink sink = FindSink(varModuleId);
+		if (sink == null || !sink.TryReadSubValues(name, out IReadOnlyList<SevSubValue> values) || values == null)
+		{
+			return false;
+		}
+		foreach (SevSubValue value in values)
+		{
+			if (value.ValueType == SevCombinationValueCodec.ValueTypeImage)
+			{
+				if (!SevCombinationValueCodec.TryReadFramedElements(value.Value, value.Count, out List<byte[]> frames)
+					|| frames.Count != 1)
+				{
+					continue;
+				}
+				pixels = frames[0];
+				continue;
+			}
+			if (value.ValueType != SevCombinationValueCodec.ValueTypeInt
+				|| value.Value == null
+				|| value.Value.Length < sizeof(int))
+			{
+				continue;
+			}
+			string lower = (value.Name ?? string.Empty).ToLowerInvariant();
+			int scalar = BitConverter.ToInt32(value.Value, 0);
+			if (lower.Contains("width"))
+			{
+				width = scalar;
+			}
+			else if (lower.Contains("height"))
+			{
+				height = scalar;
+			}
+			else if (lower.Contains("format"))
+			{
+				pixelFormat = scalar;
+			}
+		}
+		return pixels != null;
+	}
+
+	/// <summary>
+	/// 写图像变量：宽/高/像素格式三个 int 子项 + 像素缓冲一个 IMAGE 子项。
+	/// 子项名优先取变量声明（按名字含 width/height/format 归位），没有声明时用组合规范名
+	/// （<c>modules/Combination.xml:4-13</c>）。
+	/// </summary>
+	public static int WriteImage(uint varModuleId, string name, int width, int height, int pixelFormat, byte[] pixels)
+	{
+		if (string.IsNullOrEmpty(name) || pixels == null || pixels.Length == 0 || width <= 0 || height <= 0)
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		ISevCombinationVariableSink sink = FindSink(varModuleId);
+		if (sink == null)
+		{
+			return NotAvailable;
+		}
+		string widthName = ImageWidthSubName;
+		string heightName = ImageHeightSubName;
+		string formatName = ImagePixelFormatSubName;
+		string bufferName = ImageBufferSubName;
+		if (sink.TryGetSubValueShape(name, out IReadOnlyList<SevSubValueShape> shape) && shape != null && shape.Count != 0)
+		{
+			foreach (SevSubValueShape item in shape)
+			{
+				if (item.ValueType == SevCombinationValueCodec.ValueTypeImage)
+				{
+					bufferName = item.Name;
+					continue;
+				}
+				if (item.ValueType != SevCombinationValueCodec.ValueTypeInt)
+				{
+					continue;
+				}
+				string lower = (item.Name ?? string.Empty).ToLowerInvariant();
+				if (lower.Contains("width"))
+				{
+					widthName = item.Name;
+				}
+				else if (lower.Contains("height"))
+				{
+					heightName = item.Name;
+				}
+				else if (lower.Contains("format"))
+				{
+					formatName = item.Name;
+				}
+			}
+		}
+		return sink.WriteSubValues(name, new[]
+		{
+			new SevSubValue
+			{
+				Name = widthName,
+				ValueType = SevCombinationValueCodec.ValueTypeInt,
+				Count = 1,
+				Value = BitConverter.GetBytes(width)
+			},
+			new SevSubValue
+			{
+				Name = heightName,
+				ValueType = SevCombinationValueCodec.ValueTypeInt,
+				Count = 1,
+				Value = BitConverter.GetBytes(height)
+			},
+			new SevSubValue
+			{
+				Name = formatName,
+				ValueType = SevCombinationValueCodec.ValueTypeInt,
+				Count = 1,
+				Value = BitConverter.GetBytes(pixelFormat)
+			},
+			new SevSubValue
+			{
+				Name = bufferName,
+				ValueType = SevCombinationValueCodec.ValueTypeImage,
+				Count = 1,
+				Value = SevCombinationValueCodec.BuildFramedElements(new[] { pixels })
+			}
+		});
+	}
+
+	private static ISevCombinationVariableSink FindSink(uint moduleId)
+	{
+		return moduleId == 0u ? null : FindModule(moduleId) as ISevCombinationVariableSink;
+	}
+
 	private static SevModule FindModule(uint moduleId)
 	{
 		SevSolution solution = SevSolution.Instance;

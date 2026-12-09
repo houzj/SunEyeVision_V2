@@ -53,8 +53,9 @@ internal static class PyGlobalVariableBridge
 				return value ?? string.Empty;
 			default:
 				throw new NotSupportedException(
-					$"脚本变量 {name} 的类型 {typeName} 尚未接通：原厂按 int/float/string/byte 及其数组分派，"
-					+ "本侧已实现 int/float/string 标量；数组与 byte 缺原厂值表示证据，不按猜测转换。");
+					$"脚本变量 {name} 的类型 {typeName} 尚未接通简单值通道：原厂按 int/float/string/byte 及其数组分派；"
+					+ "本侧已实现 int/float/string 标量。组合类型走字段通道：pointset 与 IMAGE 已接通"
+					+ "（SevScriptVariableChannel.TryReadPointSet/TryReadImage），其余组合类型缺子值取值证据。");
 		}
 	}
 

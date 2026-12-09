@@ -5,6 +5,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Xml.Linq;
+using SunEyeVision.Core;
 using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.XmlParser.Variable;
 
@@ -97,6 +98,12 @@ internal sealed class GlobalVariableStore : IDisposable
 		public string Name = string.Empty;
 
 		public int ValueType = SubTypeInt;
+
+		/// <summary>元素个数（原厂 <c>IMVS_SUB_VALUE.nValueNum</c>，偏移 0x104）。</summary>
+		public int Count;
+
+		/// <summary>运行期值（int/float 为 4 字节元素，其余为原始字节）；不参与方案持久化。</summary>
+		public byte[] ValueBytes = Array.Empty<byte>();
 	}
 
 	private sealed class VariableEntry
@@ -660,6 +667,96 @@ internal sealed class GlobalVariableStore : IDisposable
 	}
 
 	/// <summary>
+	/// 变量是否有「子值」承载：组合类型（<c>bCombination</c>，原厂 0x448）或点集叶子类型。
+	/// 点集在对象值通道里按单个 POINTSET 子值承载（<c>libShTool.pyd</c> 0x18000a540）。
+	/// </summary>
+	private static bool SupportsSubValues(VariableEntry entry)
+	{
+		return entry.Combination
+			|| string.Equals(entry.Type, "pointset", StringComparison.OrdinalIgnoreCase);
+	}
+
+	/// <summary>
+	/// 读组合变量的运行期子值（脚本通道）。
+	/// 组合变量 <c>bCombination</c> 为真，点集/图像叶子变量在对象值通道里同样以子值承载
+	/// （<c>libShTool.pyd</c> 的 SetGlobalPointSet 就给点集变量发一个 POINTSET 子值）。
+	/// 没有值返回 false，不伪造空子值。
+	/// </summary>
+	public bool TryGetSubValues(string name, out IReadOnlyList<SevSubValue> values)
+	{
+		ThrowIfDisposed();
+		values = null;
+		if (string.IsNullOrEmpty(name))
+		{
+			return false;
+		}
+		VariableEntry entry = FindEntry(name);
+		if (entry == null || !SupportsSubValues(entry) || entry.SubItems.Length == 0)
+		{
+			return false;
+		}
+		List<SevSubValue> result = new List<SevSubValue>(entry.SubItems.Length);
+		foreach (SubItem item in entry.SubItems)
+		{
+			result.Add(new SevSubValue
+			{
+				Name = item.Name,
+				ValueType = item.ValueType,
+				Count = item.Count,
+				Value = item.ValueBytes ?? Array.Empty<byte>()
+			});
+		}
+		values = result;
+		return true;
+	}
+
+	/// <summary>
+	/// 写组合变量的运行期子值（脚本通道，不落盘）。
+	/// 子项数量/名字/类型与声明不符时返回 <c>IMVS_EC_DATA_ERROR</c>，不做部分写入；
+	/// 变量不是组合类型时返回 <c>IMVS_EC_DATA_ERROR</c>（没有子值通道，也不静默改类型）。
+	/// </summary>
+	public int SetSubValues(string name, IReadOnlyList<SevSubValue> values)
+	{
+		ThrowIfDisposed();
+		if (string.IsNullOrEmpty(name) || values == null || values.Count == 0)
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		VariableEntry entry = FindEntry(name);
+		if (entry == null)
+		{
+			return unchecked((int)0xE000001F);
+		}
+		if (!SupportsSubValues(entry))
+		{
+			return ImvsSdkDefine.IMVS_EC_DATA_ERROR;
+		}
+		List<SevSubValueShape> declared = new List<SevSubValueShape>(entry.SubItems.Length);
+		foreach (SubItem item in entry.SubItems)
+		{
+			declared.Add(new SevSubValueShape(item.Name, item.ValueType));
+		}
+		if (!SevCombinationValueCodec.TryValidate(values, declared, out int errorCode))
+		{
+			return errorCode;
+		}
+		SubItem[] items = new SubItem[values.Count];
+		for (int i = 0; i < values.Count; i++)
+		{
+			items[i] = new SubItem
+			{
+				Name = values[i].Name,
+				ValueType = values[i].ValueType,
+				Count = values[i].Count,
+				ValueBytes = values[i].Value ?? Array.Empty<byte>()
+			};
+		}
+		entry.SubItems = items;
+		entry.ValueCount = values.Count;
+		return 0;
+	}
+
+	/// <summary>
 	/// <c>AddVar</c>：载荷为完整 <c>IMVS_VARIABLE</c>，名字在偏移 0x29
 	/// （<c>0x18001f8c0.c:1766</c> <c>basic_string(param_3 + 0x29)</c>）。
 	/// 已存在同名变量返回 <c>0xE0000001</c>（<c>:1770</c> <c>-0x1fffffff</c>）。
@@ -1023,15 +1120,69 @@ internal sealed class GlobalVariableStore : IDisposable
 			items[i] = new SubItem
 			{
 				Name = Marshal.PtrToStringAnsi(item) ?? string.Empty,
-				ValueType = Marshal.ReadInt32(IntPtr.Add(item, 0x100))
+				ValueType = Marshal.ReadInt32(IntPtr.Add(item, 0x100)),
+				Count = Marshal.ReadInt32(IntPtr.Add(item, 0x104))
 			};
 		}
 		return items;
 	}
 
 	/// <summary>
+	/// 组合值写入：载荷尾部是「描述块（<c>valueNum * 0x130</c>）+ 值段（逐子项 [int32 字节数][字节]）」，
+	/// 描述块与模块内 <c>IMVS_SUB_VALUE</c> 布局一致，值段承载原本靠指针传递的值本体。
+	///
+	/// 证据：原厂同进程把 <c>nValueNum * 0x130</c> 字节从调用方指针整段 <c>memcpy</c> 进模块
+	/// （<c>0x18001f8c0.c:2140-2156</c>），子值里的三个值指针直指调用方缓冲；
+	/// 跨进程指针无效（<see cref="BuildVariableBuffer"/> 的同一约束），因此按「结构 + 值段」分两段传，
+	/// 服务端用自己的缓冲重建，不把「个数」当字节数冒充子值解析。
+	/// </summary>
+	private static int SetCombinationValues(VariableEntry entry, int valueNum, byte[] tail)
+	{
+		int descriptorLength = valueNum * SubItemSize;
+		if (tail == null || tail.Length < descriptorLength)
+		{
+			// 只有描述没有值、或载荷被截断：明确拒绝，不写入半套子项。
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		byte[] descriptorBlock = new byte[descriptorLength];
+		Buffer.BlockCopy(tail, 0, descriptorBlock, 0, descriptorLength);
+		byte[] valueSection = new byte[tail.Length - descriptorLength];
+		Buffer.BlockCopy(tail, descriptorLength, valueSection, 0, valueSection.Length);
+		if (!SevCombinationValueCodec.TryParse(descriptorBlock, valueSection, valueNum, out List<SevSubValue> values, out int errorCode))
+		{
+			return errorCode;
+		}
+		List<SevSubValueShape> declared = new List<SevSubValueShape>(entry.SubItems.Length);
+		foreach (SubItem item in entry.SubItems)
+		{
+			declared.Add(new SevSubValueShape(item.Name, item.ValueType));
+		}
+		if (!SevCombinationValueCodec.TryValidate(values, declared, out errorCode))
+		{
+			return errorCode;
+		}
+		SubItem[] items = new SubItem[values.Count];
+		for (int i = 0; i < values.Count; i++)
+		{
+			items[i] = new SubItem
+			{
+				Name = values[i].Name,
+				ValueType = values[i].ValueType,
+				Count = values[i].Count,
+				ValueBytes = values[i].Value ?? Array.Empty<byte>()
+			};
+		}
+		entry.SubItems = items;
+		entry.ValueBytes = Array.Empty<byte>();
+		entry.StringValues = Array.Empty<string>();
+		entry.ValueCount = valueNum;
+		entry.ValueText = string.Empty;
+		return 0;
+	}
+
+	/// <summary>
 	/// <c>VAR_VALUE</c>：非组合值按类型解析（<c>0x18001f8c0.c:2225-2230</c>），
-	/// 组合值走另一入口（<c>:2232</c>），两者都把载荷拷进变量自己的值缓冲。
+	/// 组合值按 <c>IMVS_SUB_VALUE[]</c> 解析（同文件 :2140-2156 的整段拷贝分支）。
 	/// </summary>
 	private int SetValue(VariableEntry entry, string typeTag, IntPtr pointer, int valueNum, byte[] tail)
 	{
@@ -1041,16 +1192,12 @@ internal sealed class GlobalVariableStore : IDisposable
 			entry.ValueCount = 0;
 			entry.StringValues = Array.Empty<string>();
 			entry.ValueText = string.Empty;
+			entry.SubItems = Array.Empty<SubItem>();
 			return 0;
 		}
 		if (entry.Combination)
 		{
-			// 组合值载荷是 IMVS_SUB_VALUE[]（每项 0x130）；原厂把整段拷进组合值缓冲
-			// （0x18001f8c0.c:2232 之后的分支）。只拷 valueNum 字节会截断子项定义。
-			entry.SubItems = ReadSubItems(pointer, valueNum);
-			entry.ValueBytes = Array.Empty<byte>();
-			entry.ValueCount = valueNum;
-			return 0;
+			return SetCombinationValues(entry, valueNum, tail);
 		}
 		switch (entry.Type)
 		{

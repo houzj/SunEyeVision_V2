@@ -2809,7 +2809,8 @@ public class VariableManager
 	private void SetSubIOInfo(string varName, IMVS_SUB_VALUE[] stSubIOInfo, Action releaseAct = null)
 	{
 		// 跨进程：IMVS_SUB_VALUE 内的值指针只在客户端进程有效，序列化前复制一份并清空指针字段；
-		// 载荷外层 pBinaryValue 清零，子值结构随载荷尾部携带（服务端只读名称/类型/数量）。
+		// 载荷尾部 = 描述块（每项 0x130，与原厂模块布局一致，见 0x18001c5a0.c:560-575）
+		// + 值段（逐子项 [int32 字节数][字节]），值本体不再靠指针传递。
 		IMVS_SUB_VALUE[] serialized = new IMVS_SUB_VALUE[stSubIOInfo.Length];
 		for (int i = 0; i < stSubIOInfo.Length; i++)
 		{
@@ -2818,7 +2819,11 @@ public class VariableManager
 			serialized[i].pFloatValue = IntPtr.Zero;
 			serialized[i].pByteValue = IntPtr.Zero;
 		}
-		byte[] data = ExternalCallHelper.StructsToBytes(serialized);
+		byte[] descriptorBlock = ExternalCallHelper.StructsToBytes(serialized);
+		byte[] valueSection = PackSubValueSection(stSubIOInfo);
+		byte[] data = new byte[descriptorBlock.Length + valueSection.Length];
+		Buffer.BlockCopy(descriptorBlock, 0, data, 0, descriptorBlock.Length);
+		Buffer.BlockCopy(valueSection, 0, data, descriptorBlock.Length, valueSection.Length);
 		byte[] value = PackModifyPayload(new IMVS_MODIFY_VAR
 		{
 			enumAction = MODIFYACTION.VAR_VALUE,
@@ -2843,6 +2848,75 @@ public class VariableManager
 				ReleaseIntptr(stSubIOInfo[j].pByteValue);
 			}
 		}
+	}
+
+	/// <summary>
+	/// 把子值数组编成值段：int/float 为「数量 × 4」连续元素，其余类型为逐元素帧
+	/// <c>[int32 长度][字节]</c>（image/string 的元素是 <c>ByteDataArray</c>，每项 0x60：
+	/// pData@0、nDataLen@8，证据 <c>0x180028250.c</c> 的 type 4 分支按 +0x60 步长读 ptr/len）。
+	///
+	/// 组合里的点集子值（如 CONTOURPOINTS 的 ContourInfo）目前没有客户端数据入口
+	/// （<c>SetVarPointset</c> 仍是空实现），遇到就明确拒绝，不送空值。
+	/// </summary>
+	private static byte[] PackSubValueSection(IMVS_SUB_VALUE[] subs)
+	{
+		List<byte> section = new List<byte>();
+		foreach (IMVS_SUB_VALUE sub in subs)
+		{
+			byte[] payload;
+			switch (sub.emValueType)
+			{
+			case IO_VALUE_TYPE.IO_VALUE_TYPE_INT:
+				payload = CopySubBuffer(sub.nValueNum, sub.pIntValue, sizeof(int));
+				break;
+			case IO_VALUE_TYPE.IO_VALUE_TYPE_FLOAT:
+				payload = CopySubBuffer(sub.nValueNum, sub.pFloatValue, sizeof(float));
+				break;
+			case IO_VALUE_TYPE.IO_VALUE_TYPE_BYTE:
+				payload = CopySubBuffer(sub.nValueNum, sub.pByteValue, 1);
+				break;
+			case IO_VALUE_TYPE.IO_VALUE_TYPE_STRING:
+			case IO_VALUE_TYPE.IO_VALUE_TYPE_IMAGE:
+			{
+				List<byte[]> elements = new List<byte[]>();
+				if (sub.nValueNum > 0 && sub.pByteValue != IntPtr.Zero)
+				{
+					for (int i = 0; i < sub.nValueNum; i++)
+					{
+						IntPtr item = IntPtr.Add(sub.pByteValue, i * Marshal.SizeOf(typeof(ByteDataArray)));
+						int length = Marshal.ReadInt32(IntPtr.Add(item, 0x08));
+						IntPtr data = Marshal.ReadIntPtr(item);
+						byte[] bytes = length > 0 && data != IntPtr.Zero ? new byte[length] : Array.Empty<byte>();
+						if (bytes.Length > 0)
+						{
+							Marshal.Copy(data, bytes, 0, bytes.Length);
+						}
+						elements.Add(bytes);
+					}
+				}
+				payload = SevCombinationValueCodec.BuildFramedElements(elements);
+				break;
+			}
+			case IO_VALUE_TYPE.IO_VALUE_TYPE_POINTSET:
+				throw new SevCoreException(ImvsSdkDefine.IMVS_EC_MODULE_PARAM_NOT_SUPPORT);
+			default:
+				throw new SevCoreException(ImvsSdkDefine.IMVS_EC_MODULE_PARAM_NOT_SUPPORT);
+			}
+			section.AddRange(BitConverter.GetBytes(payload.Length));
+			section.AddRange(payload);
+		}
+		return section.ToArray();
+	}
+
+	private static byte[] CopySubBuffer(uint count, IntPtr pointer, int elementSize)
+	{
+		if (count == 0 || pointer == IntPtr.Zero)
+		{
+			return Array.Empty<byte>();
+		}
+		byte[] buffer = new byte[(int)count * elementSize];
+		Marshal.Copy(pointer, buffer, 0, buffer.Length);
+		return buffer;
 	}
 
 	private void CheckVarType(byte[] chszValueType, string typeName)

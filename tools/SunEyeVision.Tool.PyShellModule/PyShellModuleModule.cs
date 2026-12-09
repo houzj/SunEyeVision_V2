@@ -251,14 +251,108 @@ public class PyShellModuleModule : SevModule
 
 	private IReadOnlyDictionary<string, object> ReadGlobalFields(int moduleId, string name)
 	{
+		uint varModuleId = (uint)moduleId;
+		if (!SevScriptVariableChannel.TryReadTypeName(varModuleId, name, out string typeName))
+		{
+			throw new InvalidOperationException($"变量不存在或没有类型信息：{name}（模块 {moduleId}）");
+		}
+		if (string.Equals(typeName, SevScriptVariableChannel.PointSetTypeName, StringComparison.OrdinalIgnoreCase))
+		{
+			// 原厂 GetGlobalPointSet 填 PointSet(buffer, dataLen)（组合数据类型字段定义.py:67-70）。
+			if (!SevScriptVariableChannel.TryReadPointSet(varModuleId, name, out byte[] buffer))
+			{
+				throw new InvalidOperationException($"点集变量 {name} 当前没有值（运行期未写入，方案里不保存组合值）");
+			}
+			return new Dictionary<string, object>(StringComparer.Ordinal)
+			{
+				["buffer"] = buffer,
+				["dataLen"] = buffer.Length
+			};
+		}
+		if (string.Equals(typeName, SevScriptVariableChannel.ImageTypeName, StringComparison.OrdinalIgnoreCase))
+		{
+			// 原厂 GetGlobalImageData 填 ImageData(width, height, pixel_format, buffer, dataLen)
+			// （组合数据类型字段定义.py:44-50；子值口径见 VariableManager.GetVarImageData）。
+			if (!SevScriptVariableChannel.TryReadImage(varModuleId, name, out int width, out int height, out int pixelFormat, out byte[] pixels))
+			{
+				throw new InvalidOperationException($"图像变量 {name} 当前没有像素值（运行期未写入，方案里不保存组合值）");
+			}
+			return new Dictionary<string, object>(StringComparer.Ordinal)
+			{
+				["width"] = width,
+				["height"] = height,
+				["pixel_format"] = pixelFormat,
+				["buffer"] = pixels,
+				["dataLen"] = pixels.Length
+			};
+		}
 		throw new NotSupportedException(
-			$"脚本读取组合类型变量尚未接通：{name}（模块 {moduleId}）；原厂按类型走 GetGlobalPointSet/ImageData/RoiBox 等子值接口。");
+			$"脚本读取组合变量尚未接通：{name}（声明类型 {typeName}）；"
+			+ "已接通 pointset 与 IMAGE（证据 libShTool SetGlobalPointSet 0x18000a540、ioHelper.py:640-646），"
+			+ "其余组合类型（ROIBOX/CIRCLE/POINT/LINE/ROIANNULUS/Rect/ELLIPSE/ROIPOLYGON/FIXTURE）的子值取值口径未取证。");
 	}
 
 	private void WriteGlobalFields(int moduleId, string name, IReadOnlyDictionary<string, object> fields)
 	{
+		uint varModuleId = (uint)moduleId;
+		if (!SevScriptVariableChannel.TryReadTypeName(varModuleId, name, out string typeName))
+		{
+			throw new InvalidOperationException($"变量不存在或没有类型信息：{name}（模块 {moduleId}）");
+		}
+		if (string.Equals(typeName, SevScriptVariableChannel.PointSetTypeName, StringComparison.OrdinalIgnoreCase))
+		{
+			byte[] buffer = ToBytes(fields, "buffer");
+			int dataLen = Convert.ToInt32(fields["dataLen"], System.Globalization.CultureInfo.InvariantCulture);
+			if (dataLen != buffer.Length)
+			{
+				throw new InvalidOperationException($"点集变量 {name} 的 dataLen={dataLen} 与 buffer 长度 {buffer.Length} 不一致");
+			}
+			ThrowIfFailed(SevScriptVariableChannel.WritePointSet(varModuleId, name, buffer), name);
+			return;
+		}
+		if (string.Equals(typeName, SevScriptVariableChannel.ImageTypeName, StringComparison.OrdinalIgnoreCase))
+		{
+			int width = Convert.ToInt32(fields["width"], System.Globalization.CultureInfo.InvariantCulture);
+			int height = Convert.ToInt32(fields["height"], System.Globalization.CultureInfo.InvariantCulture);
+			int pixelFormat = Convert.ToInt32(fields["pixel_format"], System.Globalization.CultureInfo.InvariantCulture);
+			byte[] pixels = ToBytes(fields, "buffer");
+			ThrowIfFailed(SevScriptVariableChannel.WriteImage(varModuleId, name, width, height, pixelFormat, pixels), name);
+			return;
+		}
 		throw new NotSupportedException(
-			$"脚本写组合类型变量尚未接通：{name}（模块 {moduleId}）；原厂按类型走 SetGlobalPointSet/ImageData/RoiBox 等子值接口。");
+			$"脚本写组合变量尚未接通：{name}（声明类型 {typeName}）；"
+			+ "已接通 pointset 与 IMAGE（证据 libShTool SetGlobalPointSet 0x18000a540、ioHelper.py:686-792），"
+			+ "其余组合类型未取证。");
+	}
+
+	private static byte[] ToBytes(IReadOnlyDictionary<string, object> fields, string field)
+	{
+		if (fields == null || !fields.TryGetValue(field, out object value) || value is null)
+		{
+			throw new InvalidOperationException($"脚本组合变量字段 {field} 未赋值");
+		}
+		if (value is byte[] buffer)
+		{
+			return buffer;
+		}
+		if (value is System.Collections.IEnumerable enumerable && value is not string)
+		{
+			List<byte> bytes = new List<byte>();
+			foreach (object item in enumerable)
+			{
+				bytes.Add(Convert.ToByte(item, System.Globalization.CultureInfo.InvariantCulture));
+			}
+			return bytes.ToArray();
+		}
+		throw new InvalidOperationException($"脚本组合变量字段 {field} 的值类型不受支持：{value.GetType().Name}");
+	}
+
+	private static void ThrowIfFailed(int code, string name)
+	{
+		if (code != 0)
+		{
+			throw new InvalidOperationException($"写组合变量 {name} 失败，错误码 {code}（子项数量/类型与声明不符，或变量不是组合类型）");
+		}
 	}
 
 	/// <summary>脚本资产目录（与模块程序集同目录，包含 ioHelper.py / libShTool.py / 组合数据类型字段定义.py）。</summary>

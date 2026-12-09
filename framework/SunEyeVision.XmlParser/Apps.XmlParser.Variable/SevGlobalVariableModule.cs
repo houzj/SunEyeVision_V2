@@ -39,7 +39,7 @@ namespace SunEyeVision.XmlParser.Variable;
 /// 本产品没有原生进程，读值改由 <see cref="IVarModule"/> 从本类变量表直接返回（同一份值，不复制数据），
 /// 因此不生成带指针的读参数块。
 /// </summary>
-public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarReportSink
+public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarReportSink, ISevCombinationVariableSink
 {
 	/// <summary>方案级全局变量模块 ID（<c>ToolControl.xaml.cs:72</c> <c>globalVarID = 13000</c>）。</summary>
 	public const uint GlobalVariableModuleId = 13000u;
@@ -142,6 +142,12 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 		public string Name = string.Empty;
 
 		public int Type;
+
+		/// <summary>元素个数（原厂 <c>IMVS_SUB_VALUE.nValueNum</c>，子值项偏移 0x104）。</summary>
+		public int Count;
+
+		/// <summary>运行期值（不落盘；原厂组合值只存在于模块内存，见 <see cref="ExportVarDataXml"/> 注释）。</summary>
+		public byte[] ValueBytes = Array.Empty<byte>();
 	}
 
 	/// <summary>组合子项 <c>IMVS_SUB_VALUE</c> 长度（Name 256 + 类型 4 + 数量 4 + 指针 32 + 保留 16）。</summary>
@@ -844,18 +850,20 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 
 	/// <summary>
 	/// 写变量值：<c>chszChangeValue</c> 是类型标签，值本体在载荷尾部（指针只在客户端进程有效）。
-	/// 组合类型写子项定义（names/types）；int/float/string/byte 写当前值。
+	/// 组合类型按 <c>IMVS_SUB_VALUE[]</c> 写子项定义与子值（<c>0x18001f8c0.c:2140-2156</c>）；
+	/// int/float/string/byte 写当前值。
 	/// </summary>
 	private void ApplyValue(VariableEntry entry, string typeTag, IntPtr binaryValue, int valueNum, byte[] tail)
 	{
 		if (valueNum < 1 || binaryValue == IntPtr.Zero)
 		{
 			entry.Value = string.Empty;
+			entry.SubItems.Clear();
 			return;
 		}
 		if (entry.Combination)
 		{
-			entry.SubItems = ReadSubItems(binaryValue, valueNum);
+			ApplyCombinationValues(entry, valueNum, tail);
 			return;
 		}
 		switch (typeTag)
@@ -890,6 +898,46 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 			// 图像/点集/几何组合的值没有文本通道，明确拒绝而不是写入假值。
 			throw new SevCoreException(ImvsSdkDefine.IMVS_EC_MODULE_PARAM_NOT_SUPPORT);
 		}
+	}
+
+	/// <summary>
+	/// 组合值写入：载荷尾部是「描述块（<c>valueNum * 0x130</c>）+ 值段（逐子项 [int32 字节数][字节]）」。
+	///
+	/// 证据：原厂在同一进程把 <c>nValueNum * 0x130</c> 字节从调用方指针整段拷进组合值缓冲
+	/// （<c>0x18001f8c0.c:2140-2156</c>；子值项布局见 <c>0x18001c5a0.c:560-575</c> 的
+	/// <c>nValueNum * 0x130</c>），子值内三个值指针直指调用方缓冲。跨进程指针无效，
+	/// 因此值本体改由值段承载，由服务端重建自己的缓冲；描述块里的指针区必须为 0。
+	/// 子项数量/名字/类型与声明不符直接拒绝（<c>IMVS_EC_DATA_ERROR</c>），不做部分写入。
+	/// </summary>
+	private void ApplyCombinationValues(VariableEntry entry, int valueNum, byte[] tail)
+	{
+		int descriptorLength = valueNum * SevCombinationValueCodec.SubValueSize;
+		if (tail == null || tail.Length < descriptorLength)
+		{
+			throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
+		}
+		byte[] descriptorBlock = new byte[descriptorLength];
+		Buffer.BlockCopy(tail, 0, descriptorBlock, 0, descriptorLength);
+		byte[] valueSection = new byte[tail.Length - descriptorLength];
+		Buffer.BlockCopy(tail, descriptorLength, valueSection, 0, valueSection.Length);
+		if (!SevCombinationValueCodec.TryParse(descriptorBlock, valueSection, valueNum, out List<SevSubValue> values, out int errorCode))
+		{
+			throw new SevCoreException(errorCode);
+		}
+		List<SevSubValueShape> declared = entry.SubItems
+			.Select(item => new SevSubValueShape(item.Name, item.Type))
+			.ToList();
+		if (!SevCombinationValueCodec.TryValidate(values, declared, out errorCode))
+		{
+			throw new SevCoreException(errorCode);
+		}
+		entry.SubItems = values.Select(value => new SubEntry
+		{
+			Name = value.Name,
+			Type = value.ValueType,
+			Count = value.Count,
+			ValueBytes = value.Value ?? Array.Empty<byte>()
+		}).ToList();
 	}
 
 	/// <summary>VAR_LINKMODULEBYPARAM：add 追加；unbind 从所有变量清掉同一模块参数（0x18001f8c0.c:2335-2500）。</summary>
@@ -928,7 +976,8 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 			items.Add(new SubEntry
 			{
 				Name = Marshal.PtrToStringAnsi(item) ?? string.Empty,
-				Type = Marshal.ReadInt32(IntPtr.Add(item, 0x100))
+				Type = Marshal.ReadInt32(IntPtr.Add(item, 0x100)),
+				Count = Marshal.ReadInt32(IntPtr.Add(item, 0x104))
 			});
 		}
 		return items;
@@ -1102,7 +1151,11 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 		}
 	}
 
-	/// <summary>设置变量值（字符串通道 ≤256 字节：VariableManager.SetVarValue:1769；二进制通道为长值）。</summary>
+	/// <summary>
+	/// 设置变量值（字符串通道 ≤256 字节：VariableManager.SetVarValue:1769；二进制通道为长值）。
+	/// 组合变量的值不是文本：原厂经 <c>ModifyVar</c> 的 <c>IMVS_SUB_VALUE[]</c> 写入
+	/// （<c>0x18001f8c0.c:2140-2156</c>），因此这里明确拒绝，不把文本塞进组合值。
+	/// </summary>
 	private void HandleSetValue(string varName, string value)
 	{
 		if (string.IsNullOrEmpty(varName))
@@ -1116,6 +1169,10 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 			if (entry == null)
 			{
 				throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
+			}
+			if (entry.Combination)
+			{
+				throw new SevCoreException(ImvsSdkDefine.IMVS_EC_MODULE_PARAM_NOT_SUPPORT);
 			}
 			entry.Value = value ?? string.Empty;
 			WriteDerivedParameters();
@@ -1257,9 +1314,68 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 			PublishStringOutputValue(io, entry.Value ?? string.Empty);
 			break;
 		default:
-			// 几何量/图像等变量在当前模型里没有值编辑通道，端口值由写值命令建立；
-			// 新增/装载时不伪造值。
+			// 组合变量按子值发布到各自的叶子端口；非组合的图像/几何量在当前模型里没有值编辑通道，
+			// 端口值由写值命令建立，新增/装载时不伪造值。
+			if (entry.Combination)
+			{
+				PublishCombinationValues(io, entry);
+			}
 			break;
+		}
+	}
+
+	/// <summary>
+	/// 把组合变量的子值发布到对应叶子端口（名字与子项同名）。
+	/// 只发布 int/float/string 子值：这三类的端口承载是裸数组/字符串包装，与原厂一致；
+	/// image/pointset 叶子端口需要 <c>ImageData</c>/chunk 形态，本批未接入，按调试日志如实跳过。
+	/// </summary>
+	private void PublishCombinationValues(SevIO io, VariableEntry entry)
+	{
+		if (io == null || entry.SubItems.Count == 0)
+		{
+			return;
+		}
+		foreach (SevIO leaf in io.GetAllLeafIO())
+		{
+			SubEntry sub = entry.SubItems.FirstOrDefault(item => string.Equals(item.Name, leaf.Name, StringComparison.Ordinal));
+			if (sub == null)
+			{
+				continue;
+			}
+			byte[] bytes = sub.ValueBytes ?? Array.Empty<byte>();
+			switch (sub.Type)
+			{
+			case SevCombinationValueCodec.ValueTypeInt:
+				if (bytes.Length == 0 || bytes.Length % sizeof(int) != 0)
+				{
+					continue;
+				}
+				object[] ints = new object[bytes.Length / sizeof(int)];
+				for (int i = 0; i < ints.Length; i++)
+				{
+					ints[i] = BitConverter.ToInt32(bytes, i * sizeof(int));
+				}
+				PublishOutputValue(leaf, ints);
+				break;
+			case SevCombinationValueCodec.ValueTypeFloat:
+				if (bytes.Length == 0 || bytes.Length % sizeof(float) != 0)
+				{
+					continue;
+				}
+				object[] floats = new object[bytes.Length / sizeof(float)];
+				for (int i = 0; i < floats.Length; i++)
+				{
+					floats[i] = BitConverter.ToSingle(bytes, i * sizeof(float));
+				}
+				PublishOutputValue(leaf, floats);
+				break;
+			case SevCombinationValueCodec.ValueTypeString:
+				PublishStringOutputValue(leaf, Encoding.UTF8.GetString(bytes).TrimEnd('\0'));
+				break;
+			default:
+				LogHelper.Debug($"组合变量 {entry.Name} 的子值 {sub.Name}（类型 {sub.Type}）暂无端口承载，跳过发布");
+				break;
+			}
 		}
 	}
 
@@ -1398,6 +1514,115 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 	{
 		RemoveStringParam(ScriptValuePrefix + name);
 		RemoveBinaryParam(ScriptValuePrefix + name);
+	}
+
+	/// <summary>
+	/// 组合变量子值读取（脚本通道 <see cref="ISevCombinationVariableSink"/>）。
+	/// 原厂脚本经 <c>Shell_GetObjectValueForModuleParams</c> 直读模块内存里的
+	/// <c>IMVS_SUB_VALUE[]</c>（<c>nValueNum * 0x130</c>，<c>0x18001c5a0.c:560-575</c>）；
+	/// 本类与脚本同进程，直接返回同一份子值，不生成带指针的参数块。
+	/// </summary>
+	public bool TryReadSubValues(string name, out IReadOnlyList<SevSubValue> values)
+	{
+		values = null;
+		if (string.IsNullOrEmpty(name))
+		{
+			return false;
+		}
+		lock (gate)
+		{
+			EnsureLoaded();
+			VariableEntry entry = FindEntry(name);
+			if (entry == null || !SupportsSubValues(entry) || entry.SubItems.Count == 0)
+			{
+				return false;
+			}
+			values = entry.SubItems.Select(item => new SevSubValue
+			{
+				Name = item.Name,
+				ValueType = item.Type,
+				Count = item.Count,
+				Value = item.ValueBytes ?? Array.Empty<byte>()
+			}).ToList();
+			return true;
+		}
+	}
+
+	/// <summary>
+	/// 组合变量子值写入（脚本通道）。校验子项数量/名字/类型与声明一致，失败不部分写入；
+	/// 值只存在模块内存里，不写 <c>V440VarData</c>（原厂写出函数对组合类型不建 Value 节点，
+	/// <c>0x180030470.c:158-166</c>）。
+	/// </summary>
+	public int WriteSubValues(string name, IReadOnlyList<SevSubValue> values)
+	{
+		if (string.IsNullOrEmpty(name) || values == null || values.Count == 0)
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		lock (gate)
+		{
+			EnsureLoaded();
+			VariableEntry entry = FindEntry(name);
+			if (entry == null)
+			{
+				return unchecked((int)0xE000001F);
+			}
+			if (!SupportsSubValues(entry))
+			{
+				return ImvsSdkDefine.IMVS_EC_DATA_ERROR;
+			}
+			List<SevSubValueShape> declared = entry.SubItems
+				.Select(item => new SevSubValueShape(item.Name, item.Type))
+				.ToList();
+			if (!SevCombinationValueCodec.TryValidate(values, declared, out int errorCode))
+			{
+				return errorCode;
+			}
+			entry.SubItems = values.Select(value => new SubEntry
+			{
+				Name = value.Name,
+				Type = value.ValueType,
+				Count = value.Count,
+				ValueBytes = value.Value ?? Array.Empty<byte>()
+			}).ToList();
+			SevIO io = IoOwner?.Outputs.GetIO(entry.Name);
+			if (io != null)
+			{
+				PublishValue(io, entry);
+			}
+			return 0;
+		}
+	}
+
+	/// <summary>读变量声明的子项形状（<c>SubIOInfo/IOItem</c>，原厂 <c>0x180030470.c:254-272</c>）。</summary>
+	public bool TryGetSubValueShape(string name, out IReadOnlyList<SevSubValueShape> shape)
+	{
+		shape = null;
+		if (string.IsNullOrEmpty(name))
+		{
+			return false;
+		}
+		lock (gate)
+		{
+			EnsureLoaded();
+			VariableEntry entry = FindEntry(name);
+			if (entry == null)
+			{
+				return false;
+			}
+			shape = entry.SubItems.Select(item => new SevSubValueShape(item.Name, item.Type)).ToList();
+			return true;
+		}
+	}
+
+	/// <summary>
+	/// 变量是否有「子值」承载：组合类型（<c>bCombination</c>，原厂变量结构偏移 0x448）或点集叶子。
+	/// 点集在对象值通道里按单个 POINTSET 子值承载（<c>libShTool.pyd</c> 0x18000a540）。
+	/// </summary>
+	private static bool SupportsSubValues(VariableEntry entry)
+	{
+		return entry.Combination
+			|| string.Equals(entry.Type, "pointset", StringComparison.OrdinalIgnoreCase);
 	}
 
 	bool IVarModule.VarValueReportEnable

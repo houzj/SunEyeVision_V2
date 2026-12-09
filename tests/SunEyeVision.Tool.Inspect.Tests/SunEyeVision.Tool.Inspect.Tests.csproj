@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 缺陷检测自测：声明口径（端口/参数/默认值冲突）+ 模型容器 + 训练图列表 + 真实 HALCON 运行用例。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>SunEyeVision.Tool.Inspect.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\SunEyeVision.Tool.Inspect\SunEyeVision.Tool.Inspect.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 声明包原件（端口/参数核对用）：直接取仓库里的迁移副本，避免测试另存一份口径。 -->
+    <None Include="..\..\modules\DefectDetection\IMVSInspectModu\IMVSInspectModu.xml" CopyToOutputDirectory="PreserveNewest" Link="Declaration\IMVSInspectModu.xml" />
+    <None Include="..\..\modules\DefectDetection\IMVSInspectModu\IMVSInspectModuAlgorithm.xml" CopyToOutputDirectory="PreserveNewest" Link="Declaration\IMVSInspectModuAlgorithm.xml" />
+    <None Include="..\..\modules\DefectDetection\IMVSInspectModu\IMVSInspectModuAlgorithmTab.xml" CopyToOutputDirectory="PreserveNewest" Link="Declaration\IMVSInspectModuAlgorithmTab.xml" />
+    <None Include="..\..\modules\DefectDetection\IMVSInspectModu\IMVSInspectModuDisplay.xml" CopyToOutputDirectory="PreserveNewest" Link="Declaration\IMVSInspectModuDisplay.xml" />
+    <None Include="..\..\modules\DefectDetection\IMVSInspectModu\IMVSInspectModuCs.xml" CopyToOutputDirectory="PreserveNewest" Link="Declaration\IMVSInspectModuCs.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- HALCON 原生运行库：本机许可走硬件加密狗，真实运行用例直接加载算法运行时。 -->
+    <None Include="..\..\libs\halcon\runtime\x64-win64\*.dll" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>..\..\libs\halcon\net\halcondotnetxl.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

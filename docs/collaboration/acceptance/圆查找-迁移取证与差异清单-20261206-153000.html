@@ -1469,5 +1469,21 @@ case2_rot45_s2.828.iwcal
 <p><b>证据冲突（待裁决）</b>：手册 <c>.tools/vm-manual.txt:17102-17108</c> 写线阵 4 路；原生 <c>CameraIOModule.dll</c>（sha256 <c>3c44541f…</c>）<c>CCameraIOModule::Process@0x18000ae60</c> 的 <c>io%d</c> 循环覆盖 <c>io0..io4</c> 共 5 个条件槽。本实现按手册 4 路（io0..io3），<c>io4</c> 端口仍声明并校验但不参与求值；若按原生 5 路需另行取证并改口径。</p>
 <p><b>验证</b>：工具与 XmlParser 构建 0 警告 0 错误；测试 10/10（端口声明顺序、默认值与非法参数、2/3/4 路映射、OK/NG 严格匹配、全 OK 聚合、普通/智能计划、非 OK/NG 不反转但 StrResult=NG）。</p>
 <p><b>未验证</b>：真实相机 IO 写入（按设计拒绝）；参数页实际渲染与相机选择器点击（未启 GUI）；线阵路数冲突如上。</p>
+
+<h2>98 缺陷检测/模板比对 IMVSInspectModu 迁移（T161，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据/实现</th><th>结论</th></tr>
+<tr><td>声明包</td><td>9 份；SHA-256 前 16：<c>b2ffdbbf5ace09b1</c>/<c>6a9ca40d99c590d0</c>/<c>7d335d07f33a5429</c>/<c>87ce56c042e8eb89</c>/<c>e41ca67e6542ee6d</c>/<c>fd3f3eb8dbe3d536</c>/<c>039daeeaad9929ae</c>/<c>54bcfc3402ff887f</c>/<c>af5d38c0ddd9d598</c></td><td><c>Librarys.Config</c> 未拷（指向原厂 <c>ModelCommonHelper.dll</c>），依赖以源码 shim 承接</td></tr>
+<tr><td>端口</td><td>输入 <c>InputImage/InputROI/InputMask</c>（<c>xml:29-60</c>）；输出 10 项（<c>:62-112</c>）</td><td><b><c>Display.xml:59-76</c> 的 <c>InspRoiNum</c> 是幽灵映射</b>（端口未声明），未补，测试 <c>Outputs_DeclareTenItemsWithoutGhostInspRoiNum</c> 钉住</td></tr>
+<tr><td>UI（原样拷+改名）</td><td>11 个文件整份拷入 <c>controls/SunEyeVision.XmlUi/ModuleControls/</c>：<c>InspectPanel</c>、<c>ModelTrainDialog</c>、<c>TrainRegionPage</c>、<c>BatchTrainPage</c>、<c>LocationModelPage</c>、<c>ImageView</c> + 数据类（<c>ModuleTrainData/TrainDataMgr/ModelType/ImageListType/SDKInspect*/SampleImageData</c> 等）</td><td>结构对比全部一致：InspectPanel 64 元素/6 名/6 触发器/10 Setter/5 绑定；ModelTrainDialog 195/33/15/59/10；BatchTrainPage 451/50/34/151/36；LocationModelPage 370/76/24/101/25；模板 <c>InspectData</c> 注册在 <c>paramusercontroldatatemplate.xaml:4820</c></td></tr>
+<tr><td>垫层</td><td><c>InspectCompatShims.cs</c>：<c>GuideButton</c>、<c>ProgressDialog</c>、<c>InspectModuleCommon</c>、<c>SerializationUnit</c>、<c>OkNgSlider</c>、<c>FullScreen</c>、<c>MVBI_BOX_F</c>、<c>ImageEntity</c></td><td>仅 <c>BuiltImageSource/GetRoiBuffer/GetCurImage/Param</c> 实装；<c>GetImagePtr/GetMono8ImageData/...</c> 为占位（原厂走服务端图像缓存/参数树/OpenCV 画框），返回空值并记日志，不抛异常</td></tr>
+<tr><td>与原厂代码体差异</td><td>① <c>GetModelImageData</c> 直接返回训练图、不在控件层引入 OpenCV；② <c>BatchTrainPage</c> 的 <c>ShapeDefine.Rect/Text</c> 绘制替换为日志占位；③ 删重复字段声明、<c>Name</c>→<c>x:Name</c>；④ <c>FeaturepatMatchDialogData.CreateModel()</c> 显式 NotSupported（XmlUi 反向引用 FeatureMatchUI 会成环），训练窗「生成定位模型」暂不可用，但接受外部 <c>AddMatchModelData</c>(NCC 容器)；⑤ 类型改名 <c>VmIO→SevIO</c>、<c>IVmModule→ISevModule</c>、<c>HikCross→SevCross</c> 等</td><td>逐条可查，均不影响布局与绑定</td></tr>
+<tr><td>算法/模型</td><td><c>InspectAlgorithm</c>：NCC 定位（含极性一致性）→ 训练 ROI 按位姿搬运行图（无模型/失败回退 InputROI，都没有则报错）→ 按 <c>BlockNum</c>（自动=6）切块 → <c>FeatureType</c> 1 灰度/2 边缘(Sobel)/3 两者逐块打分 → min 块分 vs <c>InspectScore</c>；容器 <c>SEVEINS1</c>（训练图/ROI/基准点/可选 NCC/参考块/掩膜），训练图容器 <c>SEVEITR1</c></td><td>灰度用「死区绝对差」而非 variation model（原厂无公式证据，已在注释登记）；掩膜「非 0 参与」；尺度搜索非 [1,1] 显式 NotSupported</td></tr>
+<tr><td>默认值冲突</td><td><c>AutoBlockFlag</c> Algorithm=1 vs Tab=0；<c>MatchMinScore</c> 0.5 vs 0.4；<c>RestrainThreshold</c> 0.01 vs 0.1</td><td>均以 <c>Algorithm.xml</c> 为真源并各加一条冲突注册测试</td></tr>
+<tr><td>事实纠正</td><td><c>InspectScore</c> 页签 <c>AlgorithmTab.xml:328-329</c> 就是 <b>0.5</b>，与 <c>Algorithm.xml:13</c> 一致</td><td>此前「页签 0.4」的旧结论作废，测试 <c>InspectScore_HasNoTabConflict</c> 钉住</td></tr>
+</table>
+<p><b>验证</b>：XmlUi 与工具构建 0 警告 0 错误；测试 28/28（真实 HALCON：同图分数 1、亮斑判 NG 出 DefectBox、手动 BlockNum 块数、DownSampleRate=50、NCC 定位并映射 ROI；拒绝：非 Mono8/无 InputROI/尺度请求/掩膜全排除/截断与异物容器）。</p>
+<p><b>显式拒绝</b>：<code>MatchScale/RangeScaleType/ScaleXY</code>≠默认、非 Mono8、无模型、无 ROI、有效块=0、训练图非 <code>SEVEITR1</code>；「精细边缘」类无证据项。</p>
+<p><b>未做</b>：未联调、未启 GUI/原厂 VM、未目视参数页；未改 host/docs。</p>
 </body>
 </html>

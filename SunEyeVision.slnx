@@ -220,6 +220,8 @@
     <Project Path="tests/SunEyeVision.Tool.EdgeFlawInsp.Tests/SunEyeVision.Tool.EdgeFlawInsp.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.EdgePairFlawInsp/SunEyeVision.Tool.EdgePairFlawInsp.csproj" />
     <Project Path="tests/SunEyeVision.Tool.EdgePairFlawInsp.Tests/SunEyeVision.Tool.EdgePairFlawInsp.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.Inspect/SunEyeVision.Tool.Inspect.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.Inspect.Tests/SunEyeVision.Tool.Inspect.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.CameraIO/SunEyeVision.Tool.CameraIO.csproj" />
     <Project Path="tests/SunEyeVision.Tool.CameraIO.Tests/SunEyeVision.Tool.CameraIO.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.DataAnalysis/SunEyeVision.Tool.DataAnalysis.csproj" />

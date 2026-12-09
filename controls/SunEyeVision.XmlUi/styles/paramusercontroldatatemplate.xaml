@@ -4815,6 +4815,11 @@
 <DataTemplate x:Key="Panel_EdgePairpatMatch">
     <modctrl:EdgePairPatMatchConfigPanel ParentNode="{Binding}" TabSource="{Binding SubAlgorithmTabRootA.TabsA[0]}" />
   </DataTemplate>
+  <!-- 缺陷检测/模板比对（DefectDetection/IMVSInspectModu）「缺陷模型」页签：
+       AlgorithmTab.xml:11-31 声明 <InspectData> 且 TabType=1（Panal），页签内容即原厂 InspectPanel。 -->
+  <DataTemplate x:Key="InspectData">
+    <modctrl:InspectPanel ParentNode="{Binding}" />
+  </DataTemplate>
 <DataTemplate x:Key="CircleSelector">
     <Grid>
       <Grid.RowDefinitions>

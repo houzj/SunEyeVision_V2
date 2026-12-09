@@ -1,0 +1,255 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSInspectModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSInspectModuCs.IMVSInspectModuTool">
+            \addtogroup 异常检测
+            @{
+            <summary>
+            @~chinese 异常检测工具 @~english Anomaly Detection Tool
+            </summary>
+        </member>
+        <member name="M:IMVSInspectModuCs.IMVSInspectModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSInspectModuCs.IMVSInspectModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSInspectModuCs.IMVSInspectModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.IMVSInspectModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSInspectModuCs.IMVSInspectModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.IMVSInspectModuTool.IsContainsModel">
+            @cond
+        </member>
+        <member name="M:IMVSInspectModuCs.IMVSInspectModuTool.ImportModelData(System.String)">
+            @endcond
+            <summary>
+            @~chinese 导入数据 @~english Import Module Data
+            </summary>
+            <param name="strPath">文件路径</param>
+        </member>
+        <member name="T:IMVSInspectModuCs.IMVSInspectModelData">
+            @cond
+            <summary>
+            模块缓存数据，用于撤销重做
+            </summary>
+        </member>
+        <member name="T:IMVSInspectModuCs.InspectParam">
+            \addtogroup 异常检测
+            @{
+            <summary>
+            @~chinese 异常检测参数 @~english Anomaly Detection Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSInspectModuCs.InspectParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSInspectModuCs.InspectParam.InspectScore">
+            <summary>
+            @~chinese 分数阈值，范围：[0.01,0.99] @~english Score Threshold, Range:[0.01,0.99]
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectParam.DownSampleRate">
+            <summary>
+            @~chinese 下采样率，范围：[10,100] @~english Down Sample Rate, Range:[10,100]
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectParam.MatchMinScore">
+            <summary>
+            @~chinese 最小匹配分数，范围：[0.1,1.0] @~english Min Match Score, Range:[0.1,1.0]
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectParam.MatchPolarity">
+            <summary>
+            @~chinese 匹配极性 @~english Match Polarity
+            </summary>
+        </member>
+        <member name="T:IMVSInspectModuCs.InspectParam.MatchPolarityEnum">
+            <summary>
+            @~chinese 匹配极性 @~english Match Polarity
+            </summary>
+        </member>
+        <member name="F:IMVSInspectModuCs.InspectParam.MatchPolarityEnum.No">
+            <summary>
+            @~chinese 不考虑极性 @~english Ignored
+            </summary>
+        </member>
+        <member name="F:IMVSInspectModuCs.InspectParam.MatchPolarityEnum.Yes">
+            <summary>
+            @~chinese 考虑极性 @~english Considered
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectParam.MatchAngleStart">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectParam.MatchAngleEnd">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectParam.RangeScaleType">
+            <summary>
+            @~chinese 尺度范围类型 @~english RangeScaleType
+            </summary>
+        </member>
+        <member name="T:IMVSInspectModuCs.InspectParam.RangeScaleTypeEnum">
+            <summary>
+            @~chinese 尺度范围类型 @~english RangeScaleType
+            </summary>
+        </member>
+        <member name="F:IMVSInspectModuCs.InspectParam.RangeScaleTypeEnum.ScaleRange">
+            <summary>
+            @~chinese 尺度范围 @~english Scale Range
+            </summary>
+        </member>
+        <member name="F:IMVSInspectModuCs.InspectParam.RangeScaleTypeEnum.ScaleRangeXY">
+            <summary>
+            @~chinese 尺度范围XY @~english Scale RangeXY
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectParam.ScaleStart">
+            <summary>
+            @~chinese 尺度范围，范围：[0.1,10] @~english Scale Range, Range:[0.1,10]
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectParam.ScaleEnd">
+            <summary>
+            @~chinese 尺度范围，范围：[0.1,10] @~english Scale Range, Range:[0.1,10]
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectParam.ScaleXStart">
+            <summary>
+            @~chinese X尺度范围，范围：[0.1,10] @~english X Scale Range, Range:[0.1,10]
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectParam.ScaleXEnd">
+            <summary>
+            @~chinese X尺度范围，范围：[0.1,10] @~english X Scale Range, Range:[0.1,10]
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectParam.ScaleYStart">
+            <summary>
+            @~chinese Y尺度范围，范围：[0.1,10] @~english Y Scale Range, Range:[0.1,10]
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectParam.ScaleYEnd">
+            <summary>
+            @~chinese Y尺度范围，范围：[0.1,10] @~english Y Scale Range, Range:[0.1,10]
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectParam.MatchThresholdFlag">
+            <summary>
+            @~chinese 阈值类型 @~english Threshold Type
+            </summary>
+        </member>
+        <member name="T:IMVSInspectModuCs.InspectParam.MatchThresholdFlagEnum">
+            <summary>
+            @~chinese 阈值类型 @~english Threshold Type
+            </summary>
+        </member>
+        <member name="F:IMVSInspectModuCs.InspectParam.MatchThresholdFlagEnum.AutoThreshold">
+            <summary>
+            @~chinese 自动阈值 @~english Auto Threshold
+            </summary>
+        </member>
+        <member name="F:IMVSInspectModuCs.InspectParam.MatchThresholdFlagEnum.ModelThreshold">
+            <summary>
+            @~chinese 模板阈值 @~english Model Threshold
+            </summary>
+        </member>
+        <member name="F:IMVSInspectModuCs.InspectParam.MatchThresholdFlagEnum.ManualThreshold">
+            <summary>
+            @~chinese 手动阈值 @~english Manual Threshold
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectParam.MatchThreshold">
+            <summary>
+            @~chinese 边缘阈值，范围：[1,255] @~english Edge Threshold, Range:[1,255]
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectParam.MatchExtentRate">
+            <summary>
+            @~chinese 延拓阈值，范围：[0,90] @~english Extension Threshold, Range:[0,90]
+            </summary>
+        </member>
+        <member name="M:IMVSInspectModuCs.InspectParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSInspectModuCs.InspectResult">
+            \addtogroup 异常检测
+            @{
+            <summary>
+            @~chinese 异常检测结果 @~english Anomaly Detection Result
+            </summary>
+        </member>
+        <member name="M:IMVSInspectModuCs.InspectResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectResult.InspectStatus">
+            <summary>
+            @~chinese 对比状态 @~english Contrast Status
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectResult.InspectLabel">
+            <summary>
+            @~chinese 标签 @~english Label
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectResult.InspectScore">
+            <summary>
+            @~chinese 分数 @~english Score
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectResult.DetectRoiNum">
+            <summary>
+            @~chinese 检测区域个数 @~english Detection Area Quantity
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectResult.InspROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectResult.DefectBox">
+            <summary>
+            @~chinese 缺陷框 @~english DefectBox
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectResult.MatchStatus">
+            <summary>
+            @~chinese 匹配状态 @~english MatchStatus
+            </summary>
+        </member>
+        <member name="P:IMVSInspectModuCs.InspectResult.MatchRect">
+            <summary>
+            @~chinese 匹配框 @~english MatchRect
+            </summary>
+        </member>
+    </members>
+</doc>

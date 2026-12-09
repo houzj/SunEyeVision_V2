@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Xml.Linq;
 using SunEyeVision.Localization;
 using SunEyeVision.Log;
 using SunEyeVision.XmlParser.ParamTab;
@@ -117,9 +118,22 @@ public class VariableManager
 
 	private const int IMVS_MAX_GUID_LENGTH = 36;
 
+	/// <summary>变量表文本投影参数名（<c>V440VarData</c> 结构，含 LinkInfo；GlobalVariableModuleTool 发布）。</summary>
+	private const string GlobalValueListTextParam = "GlobalValueList-str";
+
 	public static Dictionary<string, List<VarModuleResult>> ModuleVarDict = new Dictionary<string, List<VarModuleResult>>();
 
 	public static Dictionary<uint, ImvsSdkDefine.IMVS_MODULE_INFO> AllModuleList = new Dictionary<uint, ImvsSdkDefine.IMVS_MODULE_INFO>();
+
+	/// <summary>
+	/// 变量链接表的跨进程缓存：<c>GlobalValueList</c> 二进制表里的 <c>pLinkModuleList</c>
+	/// 是服务端进程指针（T36 后已清零），客户端不能解引用；链接信息同时由
+	/// <c>GlobalValueList-str</c>（<c>V440VarData</c> 文本，含 <c>LinkInfo/LinkItem</c>，
+	/// 证据 <c>0x180030470.c:219-251</c>）承载。这里按变量名缓存同一份链接表，
+	/// 供变量对话框还原「绑定运行参数」，删除变量时据此解绑模块参数。
+	/// </summary>
+	private static readonly Dictionary<string, IMVS_LINKMODULE[]> LinkModuleCache =
+		new Dictionary<string, IMVS_LINKMODULE[]>(StringComparer.Ordinal);
 
 	private SevModule DataSource;
 
@@ -445,6 +459,10 @@ public class VariableManager
 	{
 		ModuleVarDict.Clear();
 		AllModuleList.Clear();
+		lock (LinkModuleCache)
+		{
+			LinkModuleCache.Clear();
+		}
 	}
 
 	private void ChangeBind(string varName, string varNewName, string varType)
@@ -996,6 +1014,72 @@ public class VariableManager
 				List<IMVS_VARIABLE> list = ExternalCallHelper.BytesToStructs<IMVS_VARIABLE>(array);
 				vARIABLEs = list.ToArray();
 			}
+		}
+		RefreshLinkModuleCache();
+	}
+
+	/// <summary>
+	/// 从 <c>GlobalValueList-str</c> 文本投影刷新变量链接表缓存。
+	/// 二进制变量结构里的链接指针不跨进程（T36 已清零），文本里的
+	/// <c>LinkInfo/LinkItem</c> 才是客户端可读的同一份链接信息。
+	/// </summary>
+	private void RefreshLinkModuleCache()
+	{
+		lock (LinkModuleCache)
+		{
+			LinkModuleCache.Clear();
+		}
+		string xml = ((IUserStringData)DataSource.Params)[GlobalValueListTextParam];
+		if (string.IsNullOrWhiteSpace(xml))
+		{
+			return;
+		}
+		XElement root = XDocument.Parse(xml.Replace('\v', '\n')).Root;
+		if (root == null)
+		{
+			return;
+		}
+		Dictionary<string, IMVS_LINKMODULE[]> parsed = new Dictionary<string, IMVS_LINKMODULE[]>(StringComparer.Ordinal);
+		foreach (XElement item in root.Elements("VarItem"))
+		{
+			string name = (string)item.Attribute("Name") ?? string.Empty;
+			XElement linkInfo = item.Element("LinkInfo");
+			if (string.IsNullOrEmpty(name) || linkInfo == null)
+			{
+				continue;
+			}
+			IMVS_LINKMODULE[] links = linkInfo.Elements("LinkItem").Select(link => new IMVS_LINKMODULE
+			{
+				nModuleID = (int?)link.Attribute("ModuleID") ?? 0,
+				chszRunParamType = StringUtil.UTF8GetFixLenBytes((string)link.Attribute("Type") ?? string.Empty, 16),
+				chszRunParamName = StringUtil.UTF8GetFixLenBytes((string)link.Attribute("Name") ?? string.Empty, 128)
+			}).ToArray();
+			if (links.Length > 0)
+			{
+				parsed[name] = links;
+			}
+		}
+		lock (LinkModuleCache)
+		{
+			foreach (KeyValuePair<string, IMVS_LINKMODULE[]> pair in parsed)
+			{
+				LinkModuleCache[pair.Key] = pair.Value;
+			}
+		}
+	}
+
+	/// <summary>取变量链接表（客户端安全形式，字段已复制，无进程内指针）。</summary>
+	public static IMVS_LINKMODULE[] GetCachedLinkModules(string varName)
+	{
+		if (string.IsNullOrEmpty(varName))
+		{
+			return Array.Empty<IMVS_LINKMODULE>();
+		}
+		lock (LinkModuleCache)
+		{
+			return LinkModuleCache.TryGetValue(varName, out IMVS_LINKMODULE[] links)
+				? links
+				: Array.Empty<IMVS_LINKMODULE>();
 		}
 	}
 

@@ -901,5 +901,27 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：<c>SunEyeVision.XmlParser</c>、<c>XmlUi</c>、<c>ShellModule</c>、<c>PyShellModule</c> 均 0 错误（XmlUi 11 个 CS0105 为改动前既有）；<c>ShellModule.Tests</c> 61/61、<c>PyShellModule.Tests</c> 76/76。</p>
 <p><b>未验证/未做</b>：参数页未实机走查（三页签标题、空显示列表、<c>SetParamTabVisible</c> 生效并改选、VS 改 <c>UserScript.cs</c> 后 &gt;2s 正文刷新、关页停表）；显示项改名/形状按钮属 <c>DisplayObjectDecorate</c> 编辑能力且脚本显示项恒空，未迁移；右栏渲染面待 T88 与跨层渲染接口决策；导出工程模板仍为 net10.0（原厂 net461），待决策是否对齐。</p>
+<h2>57 变量落盘往返与对话框闭环（T113，2026-12-09 原生反编译）</h2>
+<p>问题：变量保存后重开方案，标量当前值/组合子项/绑定链接不能稳定还原；多字符 string 因 Base64 标记被拒或写坏 XML；跨进程值/组合/链接写入仍依赖指针。</p>
+<table>
+<tr><th>项</th><th>原厂证据</th><th>结论</th></tr>
+<tr><td>Value 落盘范围</td><td><c>GlobalVariableModule</c> 0x180030470.c:158-166（调 FUN_18002b9e0）、FUN_18002b9e0 0x18002b9e0.c:57-135</td><td><b>只有 int/float/string 写 Value</b>；byte/image/几何等其余类型返回 <c>0xe00000ff</c> 且不建 Value 节点（运行期或绑定值，不是方案数据）</td></tr>
+<tr><td>string Base64</td><td>0x180030470.c:166-210（写）、0x180030eb0.c:198-219（读）</td><td>长度 &gt;1 且首字符非空白的 string 写 <c>Base64="1"</c>，值按 Base64 编码；读端按该属性解码。单字符与空串保持明文</td></tr>
+<tr><td>绑定链接</td><td>0x180030470.c:219-251（写）、0x180030eb0.c:366-458（读）</td><td><c>LinkInfo</c> 用 <c>LinkCount</c> 属性 + <c>LinkItem(ModuleID/Name/Type)</c></td></tr>
+<tr><td>组合子项</td><td>0x180030470.c:254-272（写）、0x180030eb0.c:369-415（读）</td><td><c>SubIOInfo</c> 用 <c>SubCount</c> 属性 + <c>IOItem(Name, Type 数值)</c></td></tr>
+<tr><td>解绑</td><td>0x18001f8c0.c:2400-2500</td><td>unbind 把同一模块参数从<b>所有</b>变量的链接表里清掉</td></tr>
+<tr><td>数组与组合值</td><td>0x18002b9e0.c:73-133（数组只落首个元素）、写函数 254-272（组合落子项不落 Value）</td><td>数组其余元素与组合当前值不持久化，与原厂一致</td></tr>
+<tr><td>真实样本</td><td><c>.testdata/vm-full.sol</c> 的 13000-GlobalVariableModule 段（含 3 个 int VarItem、LinkInfo LinkCount=1/ModuleID=9/Name=LowThreshold、GroupInfo 以 0x0B 分隔）</td><td>读端按该样本校验</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th></tr>
+<tr><td>落盘结构</td><td><c>GlobalVariableStore.cs</c>：按类型决定是否写 Value（int/float/string）；多字符 string 写 <c>Base64="1"</c>；<c>LinkInfo</c> 统一 <c>LinkCount</c>；<c>SubIOInfo</c> 改 <c>SubCount</c> + IOItem 数值 Type；读端兼容原厂 <c>IOItem</c> 与本方旧 <c>Sub</c></td></tr>
+<tr><td>值与组合</td><td><c>GlobalVariableStore.cs</c>：<c>RestoreValueFromText</c> 按类型还原（int/float 4 字节、string 文本）；组合按 <c>valueNum*0x130</c> 读子项；新增变量默认值按类型还原，修掉把 <c>"0"</c> 的 ASCII 当 int 缓冲</td></tr>
+<tr><td>解绑与增删改</td><td><c>GlobalVariableStore.cs</c>、<c>SevGlobalVariableModule.cs</c>：<c>VAR_LINKMODULEBYPARAM</c> 支持 add/bind、unbind 跨所有变量清理；<c>HandleModifyVar</c> 支持 0x310 后尾部载荷、<c>VAR_TYPE</c> 子项、<c>VAR_VALUE</c> 四类型与组合</td></tr>
+<tr><td>链接缓存</td><td><c>VariableManager.cs</c>：<c>GetAllVar</c> 后从 <c>GlobalValueList-str</c> 刷新 <c>LinkModuleCache</c>，新增 <c>GetCachedLinkModules</c>，<c>ClearCache</c> 同步清理；<c>GlobalVarExtern.cs</c> 链接指针为空时用缓存还原 <c>SelectedRunParams</c></td></tr>
+<tr><td>测试</td><td><c>GlobalVariableStoreRoundtripTests.cs</c>（新增）：标量往返、byte 定义往返且值不落盘、Base64 写/读、原厂样段加载、33 类型定义/子项往返、LinkInfo 往返、bind/add/unbind、同名/空名、类型切换清值、删除重排；<c>GlobalVariableStoreModifyTests.cs</c> 三处旧断言按原厂格式更新</td></tr>
+</table>
+<p><b>验证</b>：全量 <c>dotnet build SunEyeVision.slnx -c Release</c> 0 错误（39 个既有警告）；<c>GlobalVariableModule.Tests</c> 48/48、<c>RecvEvent.Tests</c> 82/82、<c>ShellModule.Tests</c> 61/61、<c>PyShellModule.Tests</c> 76/76。</p>
+<p><b>未验证/未做</b>：未在 Release 双进程下走「保存→重开」（任务禁止自行启动程序），byte 重开为空只在 store 往返单测验证；image/pointset/几何当前值按原厂不落盘；数组只落首元素；兜底 <c>SevGlobalVariableModule</c> 的尾部载荷路径只有编译验证。</p>
 </body>
 </html>

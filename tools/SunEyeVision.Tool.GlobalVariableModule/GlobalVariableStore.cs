@@ -247,19 +247,36 @@ internal sealed class GlobalVariableStore : IDisposable
 			AppendAttribute(builder, "GroupInfo", entry.GroupInfo);
 			AppendAttribute(builder, "Guid", entry.Guid);
 			builder.Append('>');
-			// 原厂每个 VarItem 都带 Value 元素，数值型默认写 0（vm-full.sol 的三个 int 变量都是
-			// <Value>0</Value>）；变量值文本为空时按类型补默认值，不写空元素。
-			string valueText = entry.ValueText ?? string.Empty;
-			if (valueText.Length == 0 && IsNumericType(entry.Type))
+			// 原厂写出函数只有 int/float/string 能产出 Value（0x180030470.c:158-166 调
+			// FUN_18002b9e0；其余类型返回 0xe00000ff 且不建 Value 节点）。
+			// byte/image/几何组合的值是运行期或绑定得来，不属于方案持久化数据，不写 Value；
+			// 重开后按原厂语义为空值，不能为对话框显示另造原厂文件里不存在的字段。
+			if (IsPersistedValueType(entry.Type))
 			{
-				valueText = "0";
+				string valueText = entry.ValueText ?? string.Empty;
+				if (valueText.Length == 0 && IsNumericType(entry.Type))
+				{
+					valueText = "0";
+				}
+				bool base64 = IsMultiCharString(entry.Type, valueText);
+				builder.Append("<Value");
+				if (base64)
+				{
+					AppendAttribute(builder, "Base64", "1");
+				}
+				builder.Append('>')
+					.Append(base64
+						? Convert.ToBase64String(Encoding.UTF8.GetBytes(valueText))
+						: Escape(valueText))
+					.Append("</Value>");
 			}
-			builder.Append("<Value>").Append(Escape(valueText)).Append("</Value>");
 			if (entry.Links.Length > 0)
 			{
-				builder.Append(frameSection
-					? "<LinkInfo LinkCount=\"" + entry.Links.Length.ToString(CultureInfo.InvariantCulture) + "\">"
-					: "<LinkInfo>");
+				// 原厂 LinkInfo 把 LinkCount 写成属性（0x180030470.c:219-251），LinkItem 逐项列
+				// ModuleID/Name/Type；读取端按同名属性还原（0x180030eb0.c:366-458）。
+				builder.Append("<LinkInfo LinkCount=\"")
+					.Append(entry.Links.Length.ToString(CultureInfo.InvariantCulture))
+					.Append("\">");
 				foreach (LinkItem link in entry.Links)
 				{
 					builder.Append("<LinkItem");
@@ -268,23 +285,22 @@ internal sealed class GlobalVariableStore : IDisposable
 					AppendAttribute(builder, "Type", link.RunParamType);
 					builder.Append("/>");
 				}
-				if (!frameSection)
-				{
-					builder.Append("<LinkCount>").Append(entry.Links.Length.ToString(CultureInfo.InvariantCulture)).Append("</LinkCount>");
-				}
 				builder.Append("</LinkInfo>");
 			}
 			if (entry.Combination && entry.SubItems.Length > 0)
 			{
-				builder.Append("<SubIOInfo>");
+				// 原厂组合子项：SubIOInfo 带 SubCount 属性，子项元素名 IOItem，Type 写数值
+				// （0x180030470.c:254-272；读取端 0x180030eb0.c:369-415）。
+				builder.Append("<SubIOInfo SubCount=\"")
+					.Append(entry.SubItems.Length.ToString(CultureInfo.InvariantCulture))
+					.Append("\">");
 				foreach (SubItem item in entry.SubItems)
 				{
-					builder.Append("<Sub");
+					builder.Append("<IOItem");
 					AppendAttribute(builder, "Name", item.Name);
-					AppendAttribute(builder, "Type", GetTypeName(item.ValueType));
+					AppendAttribute(builder, "Type", item.ValueType.ToString(CultureInfo.InvariantCulture));
 					builder.Append("/>");
 				}
-				builder.Append("<SubCount>").Append(entry.SubItems.Length.ToString(CultureInfo.InvariantCulture)).Append("</SubCount>");
 				builder.Append("</SubIOInfo>");
 			}
 			builder.Append("</VarItem>");
@@ -322,6 +338,32 @@ internal sealed class GlobalVariableStore : IDisposable
 	{
 		return string.Equals(typeName, "int", StringComparison.OrdinalIgnoreCase)
 			|| string.Equals(typeName, "float", StringComparison.OrdinalIgnoreCase);
+	}
+
+	/// <summary>
+	/// 能写出 Value 的类型。原厂序列化函数只处理 int/float/string（<c>0x18002b9e0.c:57-135</c>）；
+	/// byte/image/几何组合不落值（<c>0x180030470.c:158-166</c> 返回 0xe00000ff 且不建 Value）。
+	/// </summary>
+	private static bool IsPersistedValueType(string typeName)
+	{
+		return IsNumericType(typeName)
+			|| string.Equals(typeName, "string", StringComparison.OrdinalIgnoreCase);
+	}
+
+	/// <summary>
+	/// 原厂对 string 值的 Base64 判据：长度大于 1 且首字符不是空白
+	/// （<c>0x180030470.c:166-210</c>）。读取端见 <c>0x180030eb0.c:198-219</c>。
+	/// </summary>
+	private static bool IsMultiCharString(string typeName, string valueText)
+	{
+		if (!string.Equals(typeName, "string", StringComparison.OrdinalIgnoreCase)
+			|| string.IsNullOrEmpty(valueText)
+			|| valueText.Length <= 1)
+		{
+			return false;
+		}
+		char first = valueText[0];
+		return first != ' ' && first != '\t' && first != '\r' && first != '\n';
 	}
 
 	/// <summary>原厂自定义段的布尔写 <c>true</c>/<c>false</c>，参数清单写 <c>1</c>/<c>0</c>，读取两种都认。</summary>
@@ -371,6 +413,7 @@ internal sealed class GlobalVariableStore : IDisposable
 		}
 		foreach (XElement node in root.Elements("VarItem"))
 		{
+			XElement valueNode = node.Element("Value");
 			VariableEntry entry = new VariableEntry
 			{
 				Index = ReadAttributeInt(node, "Index"),
@@ -381,7 +424,7 @@ internal sealed class GlobalVariableStore : IDisposable
 				Remark = ReadAttribute(node, "Remark"),
 				GroupInfo = ReadAttribute(node, "GroupInfo"),
 				Guid = ReadAttribute(node, "Guid"),
-				ValueText = node.Element("Value")?.Value ?? string.Empty
+				ValueText = ReadValueText(valueNode)
 			};
 			if (string.IsNullOrEmpty(entry.Name))
 			{
@@ -397,14 +440,19 @@ internal sealed class GlobalVariableStore : IDisposable
 					RunParamType = ReadAttribute(item, "Type")
 				}).ToArray();
 			}
+			// 原厂 <SubIOInfo SubCount="n"><IOItem Name Type(数值)/></SubIOInfo>
+			// （0x180030470.c:254-272，读取端 0x180030eb0.c:369-415）；
+			// 兼容本方旧版本写出的 <SubName Type="类型名"/> + 子元素 SubCount。
 			XElement subInfo = node.Element("SubIOInfo");
 			if (subInfo != null)
 			{
-				entry.SubItems = subInfo.Elements("Sub").Select(item => new SubItem
-				{
-					Name = ReadAttribute(item, "Name"),
-					ValueType = GetTypeValue(ReadAttribute(item, "Type"))
-				}).ToArray();
+				entry.SubItems = subInfo.Elements("IOItem")
+					.Concat(subInfo.Elements("Sub"))
+					.Select(item => new SubItem
+					{
+						Name = ReadAttribute(item, "Name"),
+						ValueType = GetTypeValue(ReadAttribute(item, "Type"))
+					}).ToArray();
 			}
 			RestoreValueFromText(entry);
 			entries.Add(entry);
@@ -492,12 +540,47 @@ internal sealed class GlobalVariableStore : IDisposable
 			entry.ValueBytes = Array.Empty<byte>();
 			entry.StringValues = new[] { text };
 			break;
+		case "byte":
+			// 对话框的 byte 值以十六进制文本呈现（GlobalVarExtern.cs:73-94），落盘/回读同口径。
+			byte[] byteValues = null;
+			if (StringUtil.CheckByteString(text, ref byteValues) && byteValues.Length > 0)
+			{
+				entry.ValueBytes = byteValues;
+				entry.ValueCount = byteValues.Length;
+			}
+			else
+			{
+				entry.ValueBytes = Array.Empty<byte>();
+				entry.ValueCount = 0;
+			}
+			entry.StringValues = Array.Empty<string>();
+			break;
 		default:
-			entry.ValueBytes = Encoding.UTF8.GetBytes(text);
-			entry.ValueCount = entry.ValueBytes.Length;
+			// 原厂 V440VarData 对 image/几何组合不写 Value（0x180030470.c:158-166），
+			// 不要用 UTF-8 文本伪造二进制值。
+			entry.ValueBytes = Array.Empty<byte>();
+			entry.ValueCount = 0;
 			entry.StringValues = Array.Empty<string>();
 			break;
 		}
+	}
+
+	/// <summary>
+	/// 读 VarItem 的值文本。原厂写出函数对多字符 string 值加 <c>Base64="1"</c>，
+	/// 读取端按属性是否存在决定解码（<c>0x180030eb0.c:198-219</c>）。
+	/// </summary>
+	private static string ReadValueText(XElement valueNode)
+	{
+		if (valueNode == null)
+		{
+			return string.Empty;
+		}
+		string raw = valueNode.Value ?? string.Empty;
+		if (valueNode.Attribute("Base64") == null || raw.Length == 0)
+		{
+			return raw;
+		}
+		return Encoding.UTF8.GetString(Convert.FromBase64String(raw));
 	}
 
 	private static string ReadAttribute(XElement node, string name)
@@ -527,7 +610,11 @@ internal sealed class GlobalVariableStore : IDisposable
 		case "pointset":
 			return SubTypePointSet;
 		default:
-			return SubTypeInt;
+			// 原厂 SubIOInfo/IOItem 的 Type 写数值（0..5，与 IO_VALUE_TYPE 同值）。
+			return int.TryParse(typeName, NumberStyles.Integer, CultureInfo.InvariantCulture, out int numeric)
+				&& numeric >= SubTypeInt && numeric <= SubTypePointSet
+				? numeric
+				: SubTypeInt;
 		}
 	}
 
@@ -606,9 +693,9 @@ internal sealed class GlobalVariableStore : IDisposable
 			GroupInfo = StringUtil.UTF8GetString(variable.chsGroupInfo),
 			Combination = variable.bCombination
 		};
-		entry.StringValues = new[] { entry.ValueText };
-		entry.ValueBytes = Encoding.UTF8.GetBytes(entry.ValueText ?? string.Empty);
-		entry.ValueCount = entry.ValueBytes.Length;
+		// 默认值文本按类型还原成值缓冲（int/float 是 4 字节元素，string 是文本项，
+		// byte 是十六进制文本）；不能把 "0" 的 ASCII 字节直接当成 int 缓冲。
+		RestoreValueFromText(entry);
 		entries.Add(entry);
 		if (!string.IsNullOrEmpty(entry.GroupInfo) && !groups.Contains(entry.GroupInfo))
 		{
@@ -958,7 +1045,10 @@ internal sealed class GlobalVariableStore : IDisposable
 		}
 		if (entry.Combination)
 		{
-			entry.ValueBytes = CopyBytes(pointer, valueNum);
+			// 组合值载荷是 IMVS_SUB_VALUE[]（每项 0x130）；原厂把整段拷进组合值缓冲
+			// （0x18001f8c0.c:2232 之后的分支）。只拷 valueNum 字节会截断子项定义。
+			entry.SubItems = ReadSubItems(pointer, valueNum);
+			entry.ValueBytes = Array.Empty<byte>();
 			entry.ValueCount = valueNum;
 			return 0;
 		}
@@ -994,11 +1084,20 @@ internal sealed class GlobalVariableStore : IDisposable
 			entry.ValueCount = valueNum;
 			entry.ValueText = entry.StringValues[0];
 			break;
-		default:
+		case "byte":
 			entry.ValueBytes = CopyBytes(pointer, valueNum);
 			entry.ValueCount = valueNum;
 			entry.StringValues = Array.Empty<string>();
-			entry.ValueText = Encoding.UTF8.GetString(entry.ValueBytes).TrimEnd('\0');
+			// 与变量对话框 byte 值的显示契约一致（BitConverter 无分隔大写十六进制）。
+			entry.ValueText = StringUtil.ByteGetHexString(entry.ValueBytes);
+			break;
+		default:
+			// 非持久化类型（image/pointset/几何组合）只保留值缓冲，不伪造文本；
+			// 原厂 V440VarData 也不写它们的 Value（0x180030470.c:158-166）。
+			entry.ValueBytes = CopyBytes(pointer, valueNum);
+			entry.ValueCount = valueNum;
+			entry.StringValues = Array.Empty<string>();
+			entry.ValueText = string.Empty;
 			break;
 		}
 		return 0;
@@ -1040,7 +1139,10 @@ internal sealed class GlobalVariableStore : IDisposable
 	/// </summary>
 	private int ModifyLinkByParam(VariableEntry entry, string changeValue, IntPtr pointer, int valueNum)
 	{
-		if (string.Equals(changeValue, "add", StringComparison.Ordinal))
+		// 界面新增绑定走 "add"（GlobalVariableDialog 选择运行参数），模块参数复制/粘贴走
+		// "bind"（SevModuleExtern.SetLinkWithVar:2177 isBind:true）；两者都追加链接项。
+		if (string.Equals(changeValue, "add", StringComparison.Ordinal)
+			|| string.Equals(changeValue, "bind", StringComparison.Ordinal))
 		{
 			LinkItem[] added = ReadLinks(pointer, valueNum);
 			entry.Links = entry.Links.Concat(added).ToArray();
@@ -1049,11 +1151,20 @@ internal sealed class GlobalVariableStore : IDisposable
 		if (string.Equals(changeValue, "unbind", StringComparison.Ordinal))
 		{
 			LinkItem[] targets = ReadLinks(pointer, valueNum);
-			entry.Links = entry.Links
-				.Where(link => !targets.Any(target => target.ModuleId == link.ModuleId
-					&& string.Equals(target.RunParamName, link.RunParamName, StringComparison.Ordinal)
-					&& string.Equals(target.RunParamType, link.RunParamType, StringComparison.Ordinal)))
-				.ToArray();
+			if (targets.Length == 0)
+			{
+				return ImvsSdkDefine.IMVS_EC_PARAM;
+			}
+			// 原厂 unbind 不只清当前变量：同一模块参数可能出现在多个变量的链接表里，
+			// 解绑后逐个变量把匹配项清掉（0x18001f8c0.c:2400-2500）。
+			foreach (VariableEntry item in entries)
+			{
+				item.Links = item.Links
+					.Where(link => !targets.Any(target => target.ModuleId == link.ModuleId
+						&& string.Equals(target.RunParamName, link.RunParamName, StringComparison.Ordinal)
+						&& string.Equals(target.RunParamType, link.RunParamType, StringComparison.Ordinal)))
+					.ToArray();
+			}
 			return 0;
 		}
 		return ImvsSdkDefine.IMVS_EC_PARAM;

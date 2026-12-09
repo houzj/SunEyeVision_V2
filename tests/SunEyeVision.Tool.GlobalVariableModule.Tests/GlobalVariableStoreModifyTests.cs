@@ -26,7 +26,8 @@ public class GlobalVariableStoreModifyTests
 		int result = store.ModifyVariable(Payload(VariableManager.MODIFYACTION.VAR_VALUE, "%v0%", "string", 1, tail));
 
 		Assert.Equal(0, result);
-		Assert.Contains("<Value>hello</Value>", store.BuildXml());
+		// 原厂多字符 string 值以 Base64="1" 落 Value（0x180030470.c:166-210）。
+		Assert.Contains("<Value Base64=\"1\">aGVsbG8=</Value>", store.BuildXml());
 	}
 
 	[Fact]
@@ -51,7 +52,7 @@ public class GlobalVariableStoreModifyTests
 		int result = store.ModifyVariable(Payload(VariableManager.MODIFYACTION.VAR_VALUE, "%v0%", "string", 2, tail));
 
 		Assert.Equal(ImvsSdkDefine.IMVS_EC_PARAM, result);
-		Assert.Contains("<Value>old</Value>", store.BuildXml());
+		Assert.Contains("<Value Base64=\"1\">b2xk</Value>", store.BuildXml());
 	}
 
 	[Fact]
@@ -80,7 +81,10 @@ public class GlobalVariableStoreModifyTests
 			VariableManager.MODIFYACTION.VAR_VALUE, "%v0%", "byte", 3, new byte[] { (byte)'x', (byte)'y', 0 }));
 
 		Assert.Equal(0, result);
-		Assert.Contains("<Value>xy</Value>", store.BuildXml());
+		// 运行期可读（'x'=0x78、'y'=0x79、末尾 0x00 一并保留），但原厂不对 byte 写 Value
+		// （0x180030470.c:158-166 返回 0xe00000ff），方案里不持久化该值。
+		Assert.Equal("787900", store.GetValueTexts()["%v0%"]);
+		Assert.DoesNotContain("<Value>", store.BuildXml());
 	}
 
 	private static GlobalVariableStore CreateStore(string type)

@@ -123,9 +123,15 @@ public class GlobalVarExtern
 			globalVariableItem.IsArrayValue = value.stVarValue.nValueNum > 1 && !value.bCombination;
 		}
 		VariableManager.IMVS_LINKMODULE[] value2 = new VariableManager.IMVS_LINKMODULE[0];
-		if (value.nLinkCount > 0)
+		if (value.nLinkCount > 0 && value.pLinkModuleList != IntPtr.Zero)
 		{
 			value2 = ExternalCallHelper.IntPtr2Structures<VariableManager.IMVS_LINKMODULE>(value.pLinkModuleList, value.nLinkCount);
+		}
+		else
+		{
+			// 二进制变量表的链接指针不跨进程（T36 后清零）；同一份 LinkInfo 由
+			// GlobalValueList-str 携带，VariableManager 已按变量名缓存可直接消费。
+			value2 = VariableManager.GetCachedLinkModules(globalVariableItem.Name);
 		}
 		globalVariableItem.SelectedRunParams = GetRunParams(value2);
 		return globalVariableItem;

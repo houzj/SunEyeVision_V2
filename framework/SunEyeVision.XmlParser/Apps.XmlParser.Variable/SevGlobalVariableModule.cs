@@ -83,6 +83,12 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 	/// </summary>
 	public const string GlobalValueListParam = SevScriptVariableChannel.ValueListParam;
 
+	/// <summary>
+	/// 变量表文本投影（V440VarData 结构，含 LinkInfo/SubIOInfo）。
+	/// 二进制 <c>GlobalValueList</c> 的链接指针不跨进程，客户端靠本参数还原绑定与组合子项。
+	/// </summary>
+	public const string GlobalValueListTextParam = "GlobalValueList-str";
+
 	/// <summary>导出变量表到 .gvar（VariableManager.cs:1572）。</summary>
 	public const string ExportParam = "GlobalValueExport";
 
@@ -112,7 +118,37 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 		public bool CommEnable;
 
 		public bool Combination;
+
+		/// <summary>变量的模块参数链接（V440VarData <c>LinkInfo/LinkItem</c>）。</summary>
+		public List<LinkEntry> Links = new List<LinkEntry>();
+
+		/// <summary>组合变量的子项定义（V440VarData <c>SubIOInfo/IOItem</c>）。</summary>
+		public List<SubEntry> SubItems = new List<SubEntry>();
 	}
+
+	/// <summary>V440VarData <c>LinkItem</c>（<c>0x180030470.c:219-251</c>）。</summary>
+	private sealed class LinkEntry
+	{
+		public int ModuleId;
+
+		public string RunParamName = string.Empty;
+
+		public string RunParamType = string.Empty;
+	}
+
+	/// <summary>V440VarData <c>SubIOInfo/IOItem</c>（<c>0x180030470.c:254-272</c>）。</summary>
+	private sealed class SubEntry
+	{
+		public string Name = string.Empty;
+
+		public int Type;
+	}
+
+	/// <summary>组合子项 <c>IMVS_SUB_VALUE</c> 长度（Name 256 + 类型 4 + 数量 4 + 指针 32 + 保留 16）。</summary>
+	private const int SubItemSize = 0x130;
+
+	/// <summary>链接项 <c>IMVS_LINKMODULE</c> 长度（ModuleID 4 + RunParamType 16 + RunParamName 128）。</summary>
+	private const int LinkItemSize = 0x94;
 
 	private readonly object gate = new object();
 
@@ -434,6 +470,8 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 				WriteStringParam(VarCountParam, entries.Count.ToString(CultureInfo.InvariantCulture), force);
 				WriteStringParam(VarGroupInfoParam, string.Join("\v", groups), force);
 				WriteBinaryParam(GlobalValueListParam, listBytes, force);
+				// 客户端跨进程还原 LinkInfo/SubIOInfo 依赖同一份文本投影（GlobalValueList-str）。
+				WriteStringParam(GlobalValueListTextParam, ExportVarDataXml(), force);
 				foreach (VariableEntry entry in entries)
 				{
 					WriteBinaryParam(ScriptValuePrefix + entry.Name, Encoding.UTF8.GetBytes(entry.Value ?? string.Empty), force);
@@ -520,16 +558,51 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 				new System.Xml.Linq.XAttribute("Version", "V440"));
 			foreach (VariableEntry entry in entries)
 			{
+				string type = (entry.Type ?? "int").ToLowerInvariant();
 				System.Xml.Linq.XElement item = new System.Xml.Linq.XElement("VarItem",
 					new System.Xml.Linq.XAttribute("Index", entry.Index + 1),
 					new System.Xml.Linq.XAttribute("Name", entry.Name ?? string.Empty),
-					new System.Xml.Linq.XAttribute("Type", (entry.Type ?? "int").ToLowerInvariant()),
+					new System.Xml.Linq.XAttribute("Type", type),
 					new System.Xml.Linq.XAttribute("CommEnable", entry.CommEnable ? "true" : "false"),
 					new System.Xml.Linq.XAttribute("Combination", entry.Combination ? "true" : "false"),
 					new System.Xml.Linq.XAttribute("Remark", entry.Remark ?? string.Empty),
 					new System.Xml.Linq.XAttribute("GroupInfo", entry.Group ?? string.Empty),
-					new System.Xml.Linq.XAttribute("Guid", string.IsNullOrEmpty(entry.Guid) ? Guid.NewGuid().ToString("D") : entry.Guid),
-					new System.Xml.Linq.XElement("Value", entry.Value ?? string.Empty));
+					new System.Xml.Linq.XAttribute("Guid", string.IsNullOrEmpty(entry.Guid) ? Guid.NewGuid().ToString("D") : entry.Guid));
+				// 原厂 V440VarData 只有 int/float/string 写 Value，多字符 string 加 Base64="1"
+				// （0x180030470.c:158-210）；image/几何组合不写值。
+				if (type == "int" || type == "float" || type == "string")
+				{
+					string valueText = entry.Value ?? string.Empty;
+					System.Xml.Linq.XElement valueElement = new System.Xml.Linq.XElement("Value");
+					if (type == "string" && valueText.Length > 1
+						&& valueText[0] != ' ' && valueText[0] != '\t' && valueText[0] != '\r' && valueText[0] != '\n')
+					{
+						valueElement.Add(new System.Xml.Linq.XAttribute("Base64", "1"));
+						valueElement.Value = Convert.ToBase64String(Encoding.UTF8.GetBytes(valueText));
+					}
+					else
+					{
+						valueElement.Value = valueText;
+					}
+					item.Add(valueElement);
+				}
+				if (entry.Links.Count > 0)
+				{
+					item.Add(new System.Xml.Linq.XElement("LinkInfo",
+						new System.Xml.Linq.XAttribute("LinkCount", entry.Links.Count),
+						entry.Links.Select(link => new System.Xml.Linq.XElement("LinkItem",
+							new System.Xml.Linq.XAttribute("ModuleID", link.ModuleId),
+							new System.Xml.Linq.XAttribute("Name", link.RunParamName ?? string.Empty),
+							new System.Xml.Linq.XAttribute("Type", link.RunParamType ?? string.Empty)))));
+				}
+				if (entry.SubItems.Count > 0)
+				{
+					item.Add(new System.Xml.Linq.XElement("SubIOInfo",
+						new System.Xml.Linq.XAttribute("SubCount", entry.SubItems.Count),
+						entry.SubItems.Select(sub => new System.Xml.Linq.XElement("IOItem",
+							new System.Xml.Linq.XAttribute("Name", sub.Name ?? string.Empty),
+							new System.Xml.Linq.XAttribute("Type", sub.Type)))));
+				}
 				root.Add(item);
 			}
 			foreach (string group in groups)
@@ -544,7 +617,7 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 
 	/// <summary>
 	/// 从方案内的 <c>V440VarData</c> 段还原变量表（Element/Attribute 名与 <see cref="ExportVarDataXml"/> 一致）。
-	/// 值带编码标记时直接报错，不静默读成空值（rule-015）。
+	/// Value 带 <c>Base64</c> 属性时按原厂读取端解码（<c>0x180030eb0.c:198-219</c>）。
 	/// </summary>
 	internal void ImportVarDataXml(string xml)
 	{
@@ -565,12 +638,6 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 			groups.Clear();
 			foreach (System.Xml.Linq.XElement item in root.Elements("VarItem"))
 			{
-				System.Xml.Linq.XElement valueElement = item.Element("Value");
-				if (valueElement != null && valueElement.HasAttributes)
-				{
-					throw new InvalidDataException(
-						$"全局变量 {item.Attribute("Name")?.Value} 的 Value 带编码标记（{valueElement.Attributes().First().Name}），本产品尚未支持。");
-				}
 				VariableEntry entry = new VariableEntry
 				{
 					Index = (int?)item.Attribute("Index") ?? (entries.Count + 1),
@@ -581,8 +648,27 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 					Remark = (string)item.Attribute("Remark") ?? string.Empty,
 					Group = (string)item.Attribute("GroupInfo") ?? string.Empty,
 					Guid = (string)item.Attribute("Guid") ?? string.Empty,
-					Value = valueElement?.Value ?? string.Empty
+					Value = ReadValueText(item.Element("Value"))
 				};
+				System.Xml.Linq.XElement linkInfo = item.Element("LinkInfo");
+				if (linkInfo != null)
+				{
+					entry.Links = linkInfo.Elements("LinkItem").Select(link => new LinkEntry
+					{
+						ModuleId = (int?)link.Attribute("ModuleID") ?? 0,
+						RunParamName = (string)link.Attribute("Name") ?? string.Empty,
+						RunParamType = (string)link.Attribute("Type") ?? string.Empty
+					}).ToList();
+				}
+				System.Xml.Linq.XElement subInfo = item.Element("SubIOInfo");
+				if (subInfo != null)
+				{
+					entry.SubItems = subInfo.Elements("IOItem").Select(sub => new SubEntry
+					{
+						Name = (string)sub.Attribute("Name") ?? string.Empty,
+						Type = (int?)sub.Attribute("Type") ?? 0
+					}).ToList();
+				}
 				entries.Add(entry);
 				AddGroupName(entry.Group);
 			}
@@ -646,97 +732,131 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 
 	/// <summary>
 	/// 修改变量：<c>MODIFYACTION</c> 九个分支（VariableManager.cs:1137-1293 / 1420-1543）。
+	/// 值/组合/链接的本体数据由 <c>PackModifyPayload</c> 放在 0x310 之后（跨进程不传指针），
+	/// 这里从尾部解析，和 GlobalVariableStore.ModifyVariable 同一口径。
 	/// </summary>
 	private void HandleModifyVar(byte[] payload)
 	{
 		int size = Marshal.SizeOf(typeof(VariableManager.IMVS_MODIFY_VAR));
-		if (payload == null || payload.Length != size)
+		if (payload == null || payload.Length < size)
 		{
 			throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
 		}
 		VariableManager.IMVS_MODIFY_VAR modify = ExternalCallHelper.BytesToStruct<VariableManager.IMVS_MODIFY_VAR>(payload, 0, size);
-		lock (gate)
+		byte[] tail = payload.Length > size ? payload.AsSpan(size).ToArray() : null;
+		IntPtr pointer = modify.pBinaryValue;
+		IntPtr owned = IntPtr.Zero;
+		if (pointer == IntPtr.Zero && modify.nValueNum > 0 && tail != null && tail.Length > 0)
 		{
-			EnsureLoaded();
-			string name = StringUtil.UTF8GetString(modify.chszVarName);
-			VariableEntry entry = FindEntry(name);
-			if (entry == null)
+			owned = Marshal.AllocHGlobal(tail.Length);
+			Marshal.Copy(tail, 0, owned, tail.Length);
+			pointer = owned;
+		}
+		try
+		{
+			lock (gate)
 			{
-				// 原厂 SetParam「ModifyVar」名不存在返回该码（见 <c>SetParam</c> 伪代码 :1976）。
-				throw new SevCoreException(ImvsSdkDefine.IMVS_EC_DYNAMICIO_PARAM_NOT_FOUND);
-			}
-			string changeValue = StringUtil.UTF8GetString(modify.chszChangeValue);
-			switch (modify.enumAction)
-			{
-			case VariableManager.MODIFYACTION.VAR_NAME:
-			{
-				if (string.IsNullOrEmpty(changeValue) || FindEntry(changeValue) != null)
+				EnsureLoaded();
+				string name = StringUtil.UTF8GetString(modify.chszVarName);
+				VariableEntry entry = FindEntry(name);
+				if (entry == null)
 				{
-					throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
+					// 原厂 SetParam「ModifyVar」名不存在返回该码（见 <c>SetParam</c> 伪代码 :1976）。
+					throw new SevCoreException(ImvsSdkDefine.IMVS_EC_DYNAMICIO_PARAM_NOT_FOUND);
 				}
-				string oldName = entry.Name;
-				entry.Name = changeValue;
-				// 旧名的值参数作废：读值通道按名字取值，留着会让旧名仍能读回值。
-				syncing = true;
-				try
+				string changeValue = StringUtil.UTF8GetString(modify.chszChangeValue);
+				switch (modify.enumAction)
 				{
-					ClearValueParams(oldName);
-				}
-				finally
+				case VariableManager.MODIFYACTION.VAR_NAME:
 				{
-					syncing = false;
+					if (string.IsNullOrEmpty(changeValue) || FindEntry(changeValue) != null)
+					{
+						throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
+					}
+					string oldName = entry.Name;
+					entry.Name = changeValue;
+					// 旧名的值参数作废：读值通道按名字取值，留着会让旧名仍能读回值。
+					syncing = true;
+					try
+					{
+						ClearValueParams(oldName);
+					}
+					finally
+					{
+						syncing = false;
+					}
+					break;
 				}
-				break;
+				case VariableManager.MODIFYACTION.VAR_TYPE:
+					if (string.IsNullOrEmpty(changeValue))
+					{
+						throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
+					}
+					entry.Type = changeValue.ToLowerInvariant();
+					entry.Value = string.Empty;
+					entry.Combination = modify.nValueNum > 0;
+					entry.SubItems = entry.Combination && pointer != IntPtr.Zero
+						? ReadSubItems(pointer, (int)modify.nValueNum)
+						: new List<SubEntry>();
+					break;
+				case VariableManager.MODIFYACTION.VAR_REMARK:
+					entry.Remark = changeValue;
+					break;
+				case VariableManager.MODIFYACTION.VAR_COMMENABLE:
+					entry.CommEnable = string.Equals(changeValue, "true", StringComparison.OrdinalIgnoreCase);
+					break;
+				case VariableManager.MODIFYACTION.VAR_VALUE:
+					ApplyValue(entry, changeValue, pointer, (int)modify.nValueNum, tail);
+					break;
+				case VariableManager.MODIFYACTION.VAR_INDEX:
+				case VariableManager.MODIFYACTION.VAR_SETTOP:
+					ApplyMove(entry, modify.enumAction == VariableManager.MODIFYACTION.VAR_SETTOP, changeValue);
+					break;
+				case VariableManager.MODIFYACTION.VAR_LINKMODULE:
+					entry.Links = ReadLinks(pointer, (int)modify.nValueNum).ToList();
+					break;
+				case VariableManager.MODIFYACTION.VAR_LINKMODULEBYPARAM:
+					ApplyLinkByParam(entry, changeValue, pointer, (int)modify.nValueNum);
+					break;
+				default:
+					throw new SevCoreException(ImvsSdkDefine.IMVS_EC_MODULE_PARAM_NOT_SUPPORT);
+				}
+				WriteDerivedParameters();
+				SevIO io = IoOwner?.Outputs.GetIO(entry.Name);
+				if (io != null && modify.enumAction != VariableManager.MODIFYACTION.VAR_NAME)
+				{
+					PublishValue(io, entry);
+				}
+				if (modify.enumAction == VariableManager.MODIFYACTION.VAR_VALUE)
+				{
+					NotifyValueReport(entry);
+				}
 			}
-			case VariableManager.MODIFYACTION.VAR_TYPE:
-				if (string.IsNullOrEmpty(changeValue))
-				{
-					throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
-				}
-				entry.Type = changeValue.ToLowerInvariant();
-				break;
-			case VariableManager.MODIFYACTION.VAR_REMARK:
-				entry.Remark = changeValue;
-				break;
-			case VariableManager.MODIFYACTION.VAR_COMMENABLE:
-				entry.CommEnable = string.Equals(changeValue, "true", StringComparison.OrdinalIgnoreCase);
-				break;
-			case VariableManager.MODIFYACTION.VAR_VALUE:
-				ApplyValue(entry, changeValue, modify.pBinaryValue, (int)modify.nValueNum);
-				break;
-			case VariableManager.MODIFYACTION.VAR_INDEX:
-			case VariableManager.MODIFYACTION.VAR_SETTOP:
-				ApplyMove(entry, modify.enumAction == VariableManager.MODIFYACTION.VAR_SETTOP, changeValue);
-				break;
-			case VariableManager.MODIFYACTION.VAR_LINKMODULE:
-			case VariableManager.MODIFYACTION.VAR_LINKMODULEBYPARAM:
-				// 变量被哪些模块引用由绑定表（模块参数绑定）承载，变量条目本身不保存该关系。
-				break;
-			default:
-				throw new SevCoreException(ImvsSdkDefine.IMVS_EC_MODULE_PARAM_NOT_SUPPORT);
-			}
-			WriteDerivedParameters();
-			SevIO io = IoOwner?.Outputs.GetIO(entry.Name);
-			if (io != null && modify.enumAction != VariableManager.MODIFYACTION.VAR_NAME)
+		}
+		finally
+		{
+			if (owned != IntPtr.Zero)
 			{
-				PublishValue(io, entry);
-			}
-			if (modify.enumAction == VariableManager.MODIFYACTION.VAR_VALUE)
-			{
-				NotifyValueReport(entry);
+				Marshal.FreeHGlobal(owned);
 			}
 		}
 	}
 
 	/// <summary>
-	/// 写变量值：<c>chszChangeValue</c> 是类型标签，数值经 <c>pBinaryValue</c> 传入
-	/// （VariableManager.SetVarIntValue:1774 / SetVarFloatValue:1816 / SetVarStringValue:1858）。
+	/// 写变量值：<c>chszChangeValue</c> 是类型标签，值本体在载荷尾部（指针只在客户端进程有效）。
+	/// 组合类型写子项定义（names/types）；int/float/string/byte 写当前值。
 	/// </summary>
-	private void ApplyValue(VariableEntry entry, string typeTag, IntPtr binaryValue, int valueNum)
+	private void ApplyValue(VariableEntry entry, string typeTag, IntPtr binaryValue, int valueNum, byte[] tail)
 	{
-		if (binaryValue == IntPtr.Zero || valueNum < 1)
+		if (valueNum < 1 || binaryValue == IntPtr.Zero)
 		{
-			throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
+			entry.Value = string.Empty;
+			return;
+		}
+		if (entry.Combination)
+		{
+			entry.SubItems = ReadSubItems(binaryValue, valueNum);
+			return;
 		}
 		switch (typeTag)
 		{
@@ -748,22 +868,90 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 				.ToString(CultureInfo.InvariantCulture);
 			break;
 		case "string":
-		{
-			VariableManager.ByteDataArray first = ExternalCallHelper.IntPtr2Structures<VariableManager.ByteDataArray>(binaryValue, 1)[0];
-			if (first.pData == IntPtr.Zero || first.nDataLen == 0)
+			if (tail == null || tail.Length < sizeof(int))
 			{
-				entry.Value = string.Empty;
-				break;
+				throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
 			}
-			byte[] bytes = new byte[first.nDataLen];
-			Marshal.Copy(first.pData, bytes, 0, bytes.Length);
-			entry.Value = StringUtil.UTF8GetString(bytes);
+			int length = BitConverter.ToInt32(tail, 0);
+			if (length < 0 || sizeof(int) + length > tail.Length)
+			{
+				throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
+			}
+			entry.Value = Encoding.UTF8.GetString(tail, sizeof(int), length).TrimEnd('\0');
 			break;
-		}
+		case "byte":
+			if (tail == null || tail.Length < valueNum)
+			{
+				throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
+			}
+			entry.Value = StringUtil.ByteGetHexString(tail.AsSpan(0, valueNum).ToArray());
+			break;
 		default:
-			// 字节/图像/几何量变量在当前变量模型里没有值通道，明确拒绝而不是写入假值。
+			// 图像/点集/几何组合的值没有文本通道，明确拒绝而不是写入假值。
 			throw new SevCoreException(ImvsSdkDefine.IMVS_EC_MODULE_PARAM_NOT_SUPPORT);
 		}
+	}
+
+	/// <summary>VAR_LINKMODULEBYPARAM：add 追加；unbind 从所有变量清掉同一模块参数（0x18001f8c0.c:2335-2500）。</summary>
+	private void ApplyLinkByParam(VariableEntry entry, string action, IntPtr pointer, int valueNum)
+	{
+		LinkEntry[] targets = ReadLinks(pointer, valueNum);
+		if (string.Equals(action, "add", StringComparison.Ordinal)
+			|| string.Equals(action, "bind", StringComparison.Ordinal))
+		{
+			entry.Links.AddRange(targets);
+			return;
+		}
+		if (string.Equals(action, "unbind", StringComparison.Ordinal))
+		{
+			if (targets.Length == 0)
+			{
+				throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
+			}
+			foreach (VariableEntry item in entries)
+			{
+				item.Links.RemoveAll(link => targets.Any(target => target.ModuleId == link.ModuleId
+					&& string.Equals(target.RunParamName, link.RunParamName, StringComparison.Ordinal)
+					&& string.Equals(target.RunParamType, link.RunParamType, StringComparison.Ordinal)));
+			}
+			return;
+		}
+		throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
+	}
+
+	private static List<SubEntry> ReadSubItems(IntPtr pointer, int count)
+	{
+		List<SubEntry> items = new List<SubEntry>(Math.Max(0, count));
+		for (int i = 0; i < count; i++)
+		{
+			IntPtr item = IntPtr.Add(pointer, i * SubItemSize);
+			items.Add(new SubEntry
+			{
+				Name = Marshal.PtrToStringAnsi(item) ?? string.Empty,
+				Type = Marshal.ReadInt32(IntPtr.Add(item, 0x100))
+			});
+		}
+		return items;
+	}
+
+	private static LinkEntry[] ReadLinks(IntPtr pointer, int count)
+	{
+		if (pointer == IntPtr.Zero || count <= 0)
+		{
+			return Array.Empty<LinkEntry>();
+		}
+		LinkEntry[] links = new LinkEntry[count];
+		for (int i = 0; i < count; i++)
+		{
+			IntPtr item = IntPtr.Add(pointer, i * LinkItemSize);
+			links[i] = new LinkEntry
+			{
+				ModuleId = Marshal.ReadInt32(item),
+				RunParamType = Marshal.PtrToStringAnsi(IntPtr.Add(item, 0x04)) ?? string.Empty,
+				RunParamName = Marshal.PtrToStringAnsi(IntPtr.Add(item, 0x14)) ?? string.Empty
+			};
+		}
+		return links;
 	}
 
 	/// <summary>
@@ -1009,6 +1197,21 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 				PublishAllValues();
 			}
 		}
+	}
+
+	/// <summary>按原厂规则读 Value：带 <c>Base64</c> 属性即 Base64 解码（0x180030eb0.c:198-219）。</summary>
+	private static string ReadValueText(System.Xml.Linq.XElement valueElement)
+	{
+		if (valueElement == null)
+		{
+			return string.Empty;
+		}
+		string raw = valueElement.Value ?? string.Empty;
+		if (valueElement.Attribute("Base64") == null || raw.Length == 0)
+		{
+			return raw;
+		}
+		return Encoding.UTF8.GetString(Convert.FromBase64String(raw));
 	}
 
 	private static string ReadPathPayload(byte[] payload)

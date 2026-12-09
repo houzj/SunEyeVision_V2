@@ -57,6 +57,16 @@
 
 探针结论边界：只证明「设计数据 → 真实 WPF 对象树」，**不证明**渲染布局、鼠标交互、保存往返；窗口未 Show，UT3 走逻辑树。
 
+**第四批（2026-12-09 实机走查：设计器画布 + 运行模式返回）**
+
+| 项 | 结果 |
+|---|---|
+| 设计器打不开 | 根因是批量改名漏了**程序集名** `Frontend.Resources`（XAML 里仍写 `/Frontend.Resources;component/...`）→ 10 处包 URI 改为 `SunEyeVision.Frontend.Resources` 并补工程引用；修复后设计器正常打开 |
+| 设计器画布空白 | 根因 `SunEyeVision.WpfDesign.Designer` 迁移丢失 `[assembly: ThemeInfo]` → 不加载 `themes/generic.xaml` → `DesignSurface.Template == null` → `PART_DesignContent` 未挂 → 设计根 `0x0 / 未 Loaded`。已为 WpfDesign.Designer / FrontendUI.Design / FrontendUI.WPF 补 `Properties/ThemeInfo.cs`，撤销手工合并绕过，改 46 处旧程序集名包 URI；实测画布显示「运行界面」窗口（标题栏 + 图像页签 + 占位提示），截图 `.testdata/frontend-ui/designer-after-themeinfo.png` |
+| 运行模式返回 | 实测可返回：运行窗标题栏「主界面」→ 弹 `LoginWindow`（管理员口令 `123456`，来自 `<exe>/SunEyeVision.dll.config` 的 `AccessInfo`）→ 登录后运行窗关闭、主工作台重开（流程1 + 结果区 + 右上「管理员」），进程存活，截图 `.testdata/frontend-ui/after-return-mainwindow.png`。原厂 `FrontendWindowData.cs:486-508` 本就在 `UserType != 0` 时要求先登录、取消则静默 return，故「点返回没反应」属原厂语义而非缺陷 |
+| 待查风险 | 自动化中 2 次崩溃（PID 34564 / 35792）：登录成功瞬间进程消失，Windows 日志 `0xc00000fd`（STACK_OVERFLOW / coreclr.dll），日志末尾为 `LocalLanguageResourceDictionary::UpdateSource` 刷屏，未走 `Environment.Exit`；两次均在多次输错口令、反复开关登录窗之后，干净单次登录 2/2 成功。递归点未定位，未改代码 |
+| 未验 | 工具箱拖放放置组件（合成鼠标无法启动 WPF 的 OLE `DoDragDrop`，需真实鼠标）；保存/重开往返与旧 `DESIGNERBUFFER` 兼容；`FrontendFirst=true` 启动即运行界面；操作员登录替换主窗；二次开发工程导出实跑 |
+
 ## 工具任务总表（2026-12-08 重建，现行唯一台账）
 
 本节取代此前全部工具卡清单：会话卡 `#1`–`#162`、「五档实施顺序」表、「第 3 档收尾状态」表、「任务计划重排」表。

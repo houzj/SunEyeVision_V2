@@ -527,5 +527,34 @@ IL_0021: call void [ICSharpCode.WpfDesign.XamlDom]ICSharpCode.WpfDesign.XamlDom.
 </table>
 <p class="note">附带发现（不改代码，登记为隐患）：<code>SunEyeVision.Frontend.Controls</code>、<code>SunEyeVision.PropertyGrid</code>、<code>SunEyeVision.Frontend.Resources</code> 也是「有 themes/generic.xaml、无 ThemeInfo」，是否与各自原厂一致尚未逐一取证；Designer 另缺原厂 <code>XmlnsDefinition/XmlnsPrefix</code>（当前无消费点）。</p>
 
+<h2>13 运行模式「返回」链路：原厂要求登录，实测已能回主窗（2026-12-09）</h2>
+
+<p class="note">本节回应「运行模式点返回没反应/程序退出」的反馈。结论：返回链路的代码与原厂逐行一致；「点返回像没反应」的原厂语义是<b>必须先登录</b>（非 None 用户直接 return，且不弹任何提示）。实测登录后能正常回主工作台。</p>
+
+<h3>13.1 证据（原厂源码 vs 本方）</h3>
+<table>
+<tr><th style="width:22%">环节</th><th style="width:39%">原厂</th><th style="width:39%">本方</th></tr>
+<tr><td>返回命令</td><td><code>decompiled/FrontendUIDesign/FrontendUI.Design/FrontendWindowData.cs:239</code> <code>SwitchMainWindowCommand</code></td><td><code>controls/SunEyeVision.FrontendUI.Design/FrontendUI.Design/FrontendWindowData.cs:239</code>（同名同实现）</td></tr>
+<tr><td>权限前置判断</td><td>同文件 <code>:486-508</code>：<code>if (_userLogin == null || (UserType != 0 &amp;&amp; _userLogin() != true) || (frontendWindow = Obj as FrontendWindow) == null) return;</code></td><td>同文件 <code>:485-508</code>，逐行一致（机械改名迁入）</td></tr>
+<tr><td>用户类型来源</td><td><code>FrontendWindowData.cs:144</code> <code>public int UserType =&gt; (int)CodeManager.GetInstance().GetLoginUser();</code></td><td>同位置一致。<code>AccessUser</code>：None=0 / Admin=1 / Tech=2 / Operator=3</td></tr>
+<tr><td>登录窗委托</td><td><code>HostShell/ExeEntry/VisionMaster.AppMainWindow/TitleMenueItemData.cs:1824</code> 起 <code>_userLoginAction</code>（<code>new LoginWindow(); SetUserStatus(true); ShowDialog();</code>）</td><td><code>host/SunEyeVision/AppMainWindow/TitleMenueItemData.cs:1848</code> 起，一致</td></tr>
+<tr><td>切回主窗委托</td><td><code>TitleMenueItemData.cs:1651-1667</code> <code>showwindow</code>：<code>BeginInvoke</code> → 主窗是 <code>MainWindow</code> 就 <code>Show()</code>，否则 <code>App.ShowMainWindow()</code></td><td><code>host/SunEyeVision/AppMainWindow/TitleMenueItemData.cs:1667-1681</code>，一致</td></tr>
+<tr><td>主窗重建</td><td><code>ExeEntry/VisionMaster/App.cs:354-366</code> <code>ShowMainWindow()</code></td><td><code>host/SunEyeVision/Startup/App.cs:365-378</code>，逐行一致</td></tr>
+<tr><td>主窗注册/替换</td><td><code>ExeEntry/VisionMaster/ApplicationOperation.cs</code>（<code>UnRegisterMainWindow</code> 置 <code>MainWindow=null</code> 并摘 <code>Closing</code> 处理）</td><td><code>host/SunEyeVision/Startup/ApplicationOperation.cs</code>，一致</td></tr>
+</table>
+
+<h3>13.2 实测（Release，2026-12-09 13:20 与 13:23）</h3>
+<table>
+<tr><th style="width:30%">步骤</th><th style="width:70%">观察</th></tr>
+<tr><td>引导窗口 → 「通用方案」 → 工具栏「运行界面」</td><td>运行窗「运行界面」出现（标题栏 主界面/窗口拖动/置顶/最小化/最大化/关闭 + 图像页签）</td></tr>
+<tr><td>运行窗标题栏「主界面」（即返回）</td><td>弹出 <code>LoginWindow</code>：管理员/技术员/操作员 三个角色，仅管理员可用（配置里只有管理员口令）</td></tr>
+<tr><td>输入管理员口令 <code>123456</code> → 登录</td><td>运行窗隐藏并关闭；主工作台重新出现（菜单 文件/设置/工具/系统/帮助、工具栏、流程1 画布、流程图像/模块结果、历史结果）；右上角显示「管理员」；进程存活</td></tr>
+</table>
+<p class="note">口令来源：<code>&lt;exe&gt;/SunEyeVision.dll.config</code> 的 <code>AccessInfo</code>（Base64，结构 <code>AccessUserInfo</code>：<code>curLoginUser</code>=1、<code>adminEnable</code>=1、<code>adminCode</code>=<code>123456</code>）。截图：<code>.testdata/frontend-ui/after-return-mainwindow.png</code>。</p>
+<p class="note">因此「点返回没反应」不是缺陷：<code>UserType != 0</code> 时原厂就要求先登录，登录取消则静默 <code>return</code>（原厂同样不弹提示）。要免登录返回，应把登录用户设为 <code>None(0)</code> 或按原厂权限体系配置。</p>
+
+<h3>13.3 未决风险（如实登记，未改代码）</h3>
+<p>自动化过程中出现 <b>2 次</b>崩溃（PID 34564 / 35792）：返回登录成功瞬间进程消失。Windows 应用日志：<code>SunEyeVision.exe</code> / <code>coreclr.dll</code> / 异常代码 <code>0xc00000fd</code>（STACK_OVERFLOW）。<code>log/UI/Ui.log</code> 末尾为 <code>LocalLanguageResourceDictionary::UpdateSource----start</code> 连续刷屏，无 <code>MainWindow_Closing</code> 记录（说明不是走 <code>Environment.Exit</code> 退出）。两次都发生在「多次输错口令、反复开关登录窗」之后；干净单次登录 2/2 成功。递归点未定位，需在稳定复现路径下用 dump（<code>dotnet-dump analyze</code> / <code>clrstack</code>）确认后再改。</p>
+
 </body>
 </html>

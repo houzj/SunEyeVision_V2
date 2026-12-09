@@ -259,8 +259,11 @@ public class AddList_EdgeInspGroup : AddList_MultiSubModel, ISubChild, ISubInfoC
 
 	internal void DeleteIo(string hashCode)
 	{
-		AlgorithmTabRoot algorithmTabRoot = GetTopBaseNode() as AlgorithmTabRoot;
-		SevModule sevModule = algorithmTabRoot.Owner as SevModule;
+		// 参数页未挂到具体模块时（如声明包加载自测）没有动态输入可清，直接返回。
+		if (!(GetTopBaseNode() is AlgorithmTabRoot algorithmTabRoot) || !(algorithmTabRoot.Owner is SevModule sevModule))
+		{
+			return;
+		}
 		List<SevIO> list = sevModule.Inputs.Where((SevIO p) => p.Name.EndsWith(hashCode + "%")).ToList();
 		foreach (SevIO item in list)
 		{
@@ -343,6 +346,9 @@ public class AddList_EdgeInspGroup : AddList_MultiSubModel, ISubChild, ISubInfoC
 			LogHelper.objLog.Info("ComName：" + ComName + " value--" + val);
 			IUserBytesData moduleTagInfo = GetModuleTagInfo();
 			moduleTagInfo[ComName] = StringUtil.UTF8GetBytesPadZero(val);
+			// v2 两表分离（Parameters / BinaryParameters）：命令写二进制表后同步归一到字符串表，
+			// 否则 GetParamUnit 读字符串表只能看到最后一条命令（或空值），重开参数页丢子项。
+			TrackListCommand(val);
 			return 0;
 		}
 		catch (SevCoreException ex)
@@ -371,6 +377,18 @@ public class AddList_EdgeInspGroup : AddList_MultiSubModel, ISubChild, ISubInfoC
 			LogHelper.Error("设置参数：" + ComName + "失败：" + ex2.Message + lang2);
 			return -1;
 		}
+	}
+
+	/// <summary>列表命令：写二进制表（原厂通道）并归一到字符串表；删除行时同口径。</summary>
+	protected internal override int ApplyListCommand(string command)
+	{
+		return SetParamUnit(command);
+	}
+
+	/// <summary>删除行后清掉该 Hash 追加的动态输入（SubData_EdgeInspGroup.DeleteCommandCmdExecute 调用）。</summary>
+	protected internal override void RemoveListItemIo(string hashCode)
+	{
+		DeleteIo(hashCode);
 	}
 
 	public static string GenerateUniqueText(int num = 8)

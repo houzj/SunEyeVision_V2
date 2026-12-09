@@ -1345,5 +1345,19 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p><b>实现</b>：<c>TargetTrackStateMachine.cs</c> 纯逻辑状态机（初帧建轨迹 → 常速预测×速度 → 重叠率≥30% 贪心关联 → 未匹配缺帧计数、超 <c>FrameNum</c> 删除 → 新检测建新轨迹 → 越线一次性计数）；<c>ClearTrackCountNum</c> 经 <c>OnParamChanged</c> 重置；ROI/速度/帧数/重叠率变化按原厂 IsChanged 语义重走 INIT；14 顶层 / 23 叶子输出全部发布（<c>Polyon</c> 拼写照抄）。</p>
 <p><b>验证</b>：构建 0 警告 0 错误；测试 16/16（10 条多帧状态机：初帧/同 id/越线计一次/缺帧 2 帧/短丢重关联/异目标新 id/25% vs 50% 重叠/清零/限值/200 上限；6 条声明包端口与默认值；<c>TrackSpeed</c> 按 1.00 锁口径）。</p>
 <p><b>已登记差异</b>：①原生卡尔曼内部（增益/噪声）闭源未解，本实现为常速外推×速度增益（默认 Speed=1 时与原生同为初速 0）；②原生每帧按整体运动符号单方向扫描计数，本实现双向判越线（单目标/同向一致）；③逐对重叠率公式未直接解出，取原厂 BoxOverlap 口径；④<code>FrameNum</code> 模块默认 0（<c>Algorithm.xml</c>）而算法内嵌默认 1；⑤<code>Track Line</code> 固定 ROI 中心 Y 水平线、与计数轴无关（<c>0x18001f690.c:140-153</c>）。</p>
+
+<h2>90 AddList 命令双表桥接修复（T153，2026-12-09）</h2>
+<table>
+<tr><th>消费者</th><th>控件写表</th><th>读取侧</th><th>此前是否丢命令</th><th>现状</th></tr>
+<tr><td>IMVSLineFindGroupModu</td><td>二进制 <c>AddList_EdgeInspGroup.cs:347-348</c></td><td>控件读字符串 <c>:302-303</c>；模块 <c>LineFindGroupModule.cs:200-218</c> 字符串优先、二进制回退</td><td><b>是</b>（此前只在模块侧桥接）</td><td>控件层统一修复后模块侧消费保留（幂等共存）</td></tr>
+<tr><td>IMVSImgStitchCalibModu</td><td>二进制 <c>AddList_ImageStitch.cs:310-311</c></td><td>控件读字符串 <c>:263-264</c>；<b>模块根本不读该键</b>（按 <c>roicenterx_ImageRoi&lt;index&gt;</c> 取值 <c>ImageStitchCalibModule.cs:151-159</c>）</td><td><b>是</b>（丢参数页 ROI 行；执行不受影响，模块侧无从补）</td><td>控件层修复覆盖</td></tr>
+<tr><td>SaveImage</td><td>字符串 <c>SaveImageDisplayHelper.cs:392/403</c></td><td><c>AddList_SaveImage.cs:107-108</c>、<c>SaveImageModule.cs:105</c></td><td>否</td><td>未改</td></tr>
+<tr><td>EdgeInspGroup 两包</td><td>二进制</td><td>v2 无 tools 实现</td><td>无执行影响</td><td>被控件层修复覆盖</td></tr>
+</table>
+<p><b>修复层次与理由</b>：选控件层统一桥接。原厂证据：同一键 <c>SetParamUnit</c> 写 <c>IUserBytesData</c>、<c>GetParamUnit</c> 读 <c>IUserStringData</c>（<c>legacy/.../AddList_ImageStitch.cs:254/:301</c>；本方 <c>AddList_EdgeInspGroup.cs:302/:347</c> 同形），原厂靠服务端归一后回写字符串参数；v2 没有该环节（两张表见 <c>SevEngineWorld.cs:104/:110</c>），只能在控件层补。命令应用幂等（重复 Add 不重复、Delete 只按 Hash 删），与 LineFindGroup 既有 <c>OnBinaryParamChanged</c> 共存不会重复登记；二进制命令字节格式不变，字符串表存规范列表（EdgeInspGroup <c>&lt;Hash&gt;_&lt;模板名&gt;</c>、ImageStitch <c>&lt;序号&gt;_&lt;Hash&gt;</c>）。</p>
+<p><b>顺带修复</b>：<c>SubData_EdgeInspGroup</c> 行对象被两种列表控件共用，删行时强转 <c>AddList_EdgeInspGroup</c> 会让图像拼接删行空引用（旧 <c>:50-55</c>）→ 改走 <c>AddList</c> 虚方法分派 + <c>AlgorithmRoot</c> 空守卫。</p>
+<p><b>改动</b>：新增 <c>AddListCommandValue.cs</c>（命令→规范列表，<c>HashFirst/ValueFirst</c> 两种顺序）；<c>AddList.cs:12/15/83-126</c>（<c>ListEntryOrder/ListAddPayloadValuePrefix/TrackListCommand/ApplyListCommand/RemoveListItemIo</c>）；<c>AddList_EdgeInspGroup.cs:260-264/347-352/383-392</c>；<c>AddList_ImageStitch.cs:29-32/170-174/310-315/344-353</c>；<c>SubData_EdgeInspGroup.cs:47-67</c>。</p>
+<p><b>验证</b>：新增 8 例（内存版双表）：两条 Add 后字符串表保留两项、二进制仍为最后一条命令、三条 Add 解析出 3 项、Delete 只删目标项、ImageStitch 存 <c>0_Hash 1_Hash</c>、走 <c>SubData_EdgeInspGroup.DeleteCommand</c> 删行覆盖空引用缺陷、非命令值整体替换、重复 Add 幂等、删未知 Hash 不动列表。测试 26/26（原 18 + 8）；XmlParser / LineFindGroup / SaveImage / ImageStitchCalib 构建 0 警告 0 错误。</p>
+<p><b>未验证</b>：参数页实机增删行（需宿主双进程）；撤销/重做会多注册一次参数撤销；ImageStitch 的 <c>UpdateRoiList</c> 直接删行不写 Delete 命令（原厂同形）；1016 写参数 → 服务端归一的双进程链路只做静态核实。</p>
 </body>
 </html>

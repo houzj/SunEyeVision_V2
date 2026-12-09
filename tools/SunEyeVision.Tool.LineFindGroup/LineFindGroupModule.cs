@@ -48,10 +48,10 @@ public class LineFindGroupModule : SevModule
 	///
 	/// 该控件按原厂口径用 <c>IUserBytesData</c> 写“命令字符串”到 <c>LineFindGroupList</c>
 	/// （AddList_EdgeInspGroup.cs:150、SubData_EdgeInspGroup.cs:55），但 v2 的参数存储把
-	/// 字符串参数与二进制参数放在两张表（SevEngineWorld.Parameters / BinaryParameters），
-	/// 控件自己的 GetParamUnit 又从字符串表读（AddList_EdgeInspGroup.cs:299），
-	/// 直接落库会只剩最后一条 “Add:/Delete:” 命令。这里在模块侧消费命令并归一到
-	/// <c>HASH_LineFind ...</c> 列表，同时写回字符串表与二进制表，保证执行、保存、重开一致。
+	/// 字符串参数与二进制参数放在两张表（SevEngineWorld.Parameters / BinaryParameters）。
+	/// 控件层已同步把命令归一到字符串表（AddList.cs 的 TrackListCommand），这里保留模块侧消费：
+	/// 一是兼容只有二进制命令的旧方案，二是把命令再确认成 <c>HASH_LineFind ...</c> 规范列表并双写两表，
+	/// 保证执行、保存、重开一致（命令应用幂等，与控件层重复应用不会产生重复子项）。
 	/// </summary>
 	protected override void OnBinaryParamChanged(string key)
 	{

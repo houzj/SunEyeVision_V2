@@ -47,14 +47,22 @@ public class SubData_EdgeInspGroup : SubData
 	protected override void DeleteCommandCmdExecute()
 	{
 		base.DeleteCommandCmdExecute();
-		AddList_EdgeInspGroup addList_EdgeInspGroup = GetParentNode() as AddList_EdgeInspGroup;
-		foreach (ROISelecter rOISelecter in info.AlgorithmRoot.ROISelecters)
+		// 行与列表控件解耦：AddList_EdgeInspGroup / AddList_ImageStitch 共用本行类型，
+		// 命令与动态输入清理走 AddList 的虚方法（原先强转 AddList_EdgeInspGroup，图像拼接删行会空引用）。
+		if (!(GetParentNode() is AddList addList))
 		{
-			rOISelecter.NormalizeROIList.Clear();
+			return;
 		}
-		if (addList_EdgeInspGroup.SetParamUnit("Delete:" + info.HashCode) == 0)
+		if (info?.AlgorithmRoot != null)
 		{
-			addList_EdgeInspGroup.DeleteIo(info.HashCode);
+			foreach (ROISelecter rOISelecter in info.AlgorithmRoot.ROISelecters)
+			{
+				rOISelecter.NormalizeROIList.Clear();
+			}
+		}
+		if (addList.ApplyListCommand(AddListCommandValue.DeletePrefix + info.HashCode) == 0)
+		{
+			addList.RemoveListItemIo(info.HashCode);
 		}
 	}
 

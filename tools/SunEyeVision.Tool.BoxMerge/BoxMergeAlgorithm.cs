@@ -19,7 +19,11 @@ internal sealed class BoxMergeInput
 	public string Label = string.Empty;
 }
 
-/// <summary>Box 融合参数（原厂 IMVSBoxMergeModuAlgorithm.xml 的键与默认值）。</summary>
+/// <summary>
+/// Box 融合参数（原厂 IMVSBoxMergeModuAlgorithm.xml 的键与默认值）。
+/// DxThresh/DyThresh=50 取模块声明（Algorithm.xml:12/:16）；内核 918 的 5 是内核 AlgorithmRoot 默认，
+/// 服务端建参数表时读模块 Algorithm.xml 的 DefaultValue，运行默认以 50 为准。
+/// </summary>
 internal sealed class BoxMergeOptions
 {
 	/// <summary>融合依据：1 重叠率 / 2 Box 中心距离。</summary>
@@ -28,8 +32,10 @@ internal sealed class BoxMergeOptions
 	/// <summary>重叠率阈值（百分比 1~100，IMVSBoxMergeModuAlgorithmTab.xml OverlapThresh）。</summary>
 	public double OverlapThreshPercent = 50.0;
 
+	/// <summary>X 向中心距阈值：模块声明默认 50（Algorithm.xml:12），不是内核 918 的 5。</summary>
 	public double DxThresh = 50.0;
 
+	/// <summary>Y 向中心距阈值：模块声明默认 50（Algorithm.xml:16），不是内核 918 的 5。</summary>
 	public double DyThresh = 50.0;
 
 	/// <summary>Box 融合类型：1 按缺陷优先级 / 2 按标签类别 / 3 无条件随机标签。</summary>

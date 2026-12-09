@@ -1272,6 +1272,9 @@ public class ContourMatchModule : SevModule
 	private ContourMatchSearch BuildSearch(bool matchAll)
 	{
 		string overlapKey = matchAll ? "MultiModelMaxOverlap" : "MaxOverlap";
+		// 默认值取模块声明：AngleStart -45 / AngleEnd 45 / MaxOverlap 50
+		// （IMVSContourMatchModuAlgorithm.xml:80/:60/:48）。内核 811 的 ∓180 与 40 是内核 AlgorithmRoot
+		// 默认，服务端建参数表时取模块 Algorithm.xml 的 DefaultValue，运行默认不取内核/页签值。
 		ContourMatchSearch search = new ContourMatchSearch
 		{
 			AngleStartDeg = ParseDouble("AngleStart", -45),

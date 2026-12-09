@@ -1671,6 +1671,7 @@ case2_rot45_s2.828.iwcal
 <tr><td>ImgStitchCalib `ModelOptSampleNum`</td><td>40</td><td>50</td><td><b>XML 正确</b></td></tr>
 </table>
 <p><b>结论</b>：T180 报的「93 条默认值不同」中，<b>81 条属页签/内核的设计期值，12 条无覆盖项经裁决也全部以模块 XML 为运行真源</b>；<b>本轮不需要改任何算法默认值</b>，此前“疑似抄错”的 9 条高危不成立。代码只在 HP/Fast 的实现类补了证据注释（`HPFeatureMatchModule.cs:14-20`、`FastFeatureMatchModule.cs:12-16`、`FeatureMatchModuleBase.cs:1233-1247`）。</p>
+<p><b>补充证据链（裁决复核）</b>：① 8 个包的 `<包>Algorithm.xml` 与原厂安装目录**逐字节一致**（`cmp` 全部相同），本仓不可能抄错；② 原厂服务端 `ModuleProxyd\ModuleFrame.dll` 导出 `VM_M_GetDefaultConfigByFile`（RVA `0x1332c0`，日志串 `[%s@%d] VM_M_GetDefaultConfigByFile(szAlgXmlFile=%s)` @`0x233678`），同 DLL 有 `%sAlgorithm.xml`(`0x2248e8`)、`AlgorithmParamList`(`0x2248f8`)、`QueryConfigParam::QueryAlgorithmDefaultConfig`(`0x22c869`)、`DefaultValue`(`0x22c898`)，且 8 个原生模块 DLL 的导入表都引用它；③ 原厂客户端 `VmModule.cs:1817` 的 `InitBase` 只设 `XmlPath=AlgorithmTab.xml`、不写默认，`ResetParam`(`:4170-4175`) 仍取服务端 `SetDefaultParamList`（即 Algorithm.xml）；④ 页签 `IntegerBx.cs:116` 用 `GetParamValue(module,Name)` 读模块值、`:132-136` 反把模块值写回 `CurValueA`，写回入口 `InitItemsValueUnit/SetParamUnit` 只被网关设备页调用；⑤ `ParamItem.cs:85-91` 的第三/四参是**最大值/最小值**，`new ParamItem(this,"AngleStart",180,-180)` 只是范围，不含默认值；⑥ 内核 `AlgorithmRoot` 的 `DefaultValue` 只在调用方不传该键时兜底。</p>
 <p><b>推断/未验证</b>：`CurValue` 永不回写运行参数这一条，依据是 `ModuleFrame` 的字符串与参数页读取行为，属静态推断；若实机首次打开参数页后角度值变成 ∓180，则需回到本条重判。其余工具（BoxMerge/GrayMatch/Contour/EdgeFlaw/ImgStitchCalib）未逐一反编译参数装配，但同属「XML 默认 → 参数表」同一机制，按同一结论处理。</p>
 </body>
 </html>

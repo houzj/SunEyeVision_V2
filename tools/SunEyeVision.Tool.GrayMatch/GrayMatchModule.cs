@@ -28,6 +28,11 @@ namespace SunEyeVision.Tool.GrayMatch;
 ///   UseMatchAllMode / EndPyramidLevel / Scale / OutLine。
 /// - 端口与 VA 版逐字节同构（IMVSGrayMatchModu.xml:29-159）：无 MatchOutline / MatchScale / InputMask。
 ///
+/// 运行默认以模块声明为准：MaxOverlap=80 / AngleStart=-45 / AngleEnd=45 均取
+/// IMVSGrayMatchModuAlgorithm.xml（:40/:72/:48）。内核 802 的 MaxOverlap=40、Angle ∓180 是
+/// 内核 AlgorithmRoot 默认，页签 CurValue 的 40/∓180 也不回写模块；服务端建参数表时按
+/// Algorithm.xml 的 DefaultValue（ModuleFrame QueryAlgorithmDefaultConfig）。
+///
 /// 算法仍是 HALCON NCC（create_ncc_model / find_ncc_model），模型容器复用
 /// <see cref="HalconNccMatchModel"/>（SEVNCC01），与原厂模型文件不互通。
 ///

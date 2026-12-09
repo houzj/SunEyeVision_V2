@@ -13,6 +13,8 @@ namespace SunEyeVision.Tool.ImageStitchCalib;
 /// 端口与参数声明沿用原厂包（IMVSImgStitchCalibModu.xml / …Algorithm.xml / …AlgorithmTab.xml / …Display.xml）。
 /// 已迁移：硬拼接（StitchType=2，按 X/Y 方向裁剪后顺序拼接，带 AutoClear/AutoFill 缓冲语义）。
 /// 未迁移：模型拼接（StitchType=1，依赖原厂标定板 II/I/IIV2/IV2 与特征提取模型），执行即报错，不静默降级。
+/// 默认值说明：ModelOptSampleNum 取模块 Algorithm.xml:8 的 40（内核 253 的 50 是内核 AlgorithmRoot 默认，
+/// 服务端建参数表取模块 Algorithm.xml 的 DefaultValue）；模型拼接未迁移，本工具不消费该参数。
 ///
 /// 执行侧证据：原生 IMVSImgStitchCalibModu.dll（SHA256 7389b09c…）Process @0x18000e6c0：
 /// FirstImageFlag=1 先清空缓冲（e6c0:97-100）；目标数按 StitchType 取 ImageNum(0x9c)/HardImageNum(0x3018)（e6c0:101-116）；

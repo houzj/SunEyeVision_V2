@@ -42,13 +42,23 @@ namespace SunEyeVision.GateWay.Server;
 /// <item>帧格式为公开规范：TPKT（RFC1006：版本 3、保留 0、2 字节大端总长）、
 /// COTP 连接请求(CR, PDU 类型 0xE0)/确认(CC, 0xD0)/数据(DT, 0xF0)、
 /// S7comm 头（协议号 0x32、ROSCTR 0x01=Job / 0x03=Ack_Data、参数长、数据长）、
-/// Setup Communication 功能 0xF0、Read Var 功能 0x04、变量规格 0x12/语法 0x10(S7ANY)、
+/// Setup Communication 功能 0xF0、Read Var 功能 0x04、Write Var 功能 0x05、变量规格 0x12/语法 0x10(S7ANY)、
 /// 区域标识 0x84=DB、0x83=M。</item>
+/// <item>写帧的逐字节布局与值编码见 <see cref="SevS7WriteFrame"/>：
+/// 原厂脚本 <c>SiemensS7S1200Module.py:250-391</c> / <c>SiemensS200SmartModule.py:250-369</c>
+/// （Write Var、<c>00 03</c> 位写 / <c>00 04</c> 字写、应答末字节 0xFF）。</item>
+/// <item>地址语义（同一脚本 174-180 / 296-303 行）：DM 区 DB 号取 <c>DB</c>，起始 bit = <c>OffsetNum*8</c>；
+/// M 区起始 bit = <c>DB*8</c>，<c>OffsetNum</c> 不参与（UI 在 M 模式下把 OffsetNum 置隐藏，
+/// <c>SiemensS7S1200ModuleAddressAlgorithmTab.xml</c> 的 <c>SoftElementType=2</c> Trigger）。
+/// 注意：<c>SiemensS7S1200ModuleAddressParam.xml</c> 把 OffsetNum 描述为「bit 为单位」，
+/// 与脚本的 ×8 冲突；本驱动按脚本（可执行原件）落地，实机验收需核对实际落点。</item>
 /// </list>
 ///
-/// 本轮范围：只实现「按地址读」（含字节读与单 bit 的 BOOL 读）。
-/// 写入、被动（TCP 服务端/UDP/串口）承载未实现，遇到即记录错误并返回
-/// <see cref="SevGatewayRuntime.InvalidParam"/>，不伪造应答。
+/// 本轮范围：按地址读（含字节读与 BOOL 读）、批量写（<c>SendValues</c>，原厂模块虚表 <c>+0x48</c>）。
+/// 主动/被动承载：只支持 TCP 客户端（<c>Communicationmode=1</c>，RFC1006 主动连接）；
+/// UDP/串口与 TCP 服务端（PLC 主动发 COTP CR 的被动握手）未实现，遇到即记录错误并返回明确错误码，不伪造应答。
+/// 单地址写（原厂虚表 <c>+0x40</c>）在托管侧由 <c>SevGatewayRuntime.WritePayload</c> 直发原始字节，
+/// 不经过本驱动；本驱动的写入口只有批量写（单值写入即一项的批量写）。
 /// </summary>
 internal sealed class SevS7DeviceDriver : SevGatewayDeviceDriver
 {
@@ -64,8 +74,16 @@ internal sealed class SevS7DeviceDriver : SevGatewayDeviceDriver
 	/// <summary>S7 区域标识：位存储区（M）。</summary>
 	private const byte AreaMemory = 0x83;
 
-	/// <summary>S7 头固定长度（协议号/ROSCTR/冗余号/PDU 引用/参数长/数据长）。</summary>
+	/// <summary>S7 Job 头固定长度（协议号/ROSCTR/冗余号/PDU 引用/参数长/数据长）。</summary>
 	private const int S7HeaderLength = 10;
+
+	/// <summary>
+	/// S7 Ack_Data 头长度：公共 10 字节 + 错误类/错误码 2 字节。
+	/// 证据：<c>SiemensS7S1200Module.py:116</c> 握手应答必须 27 字节（7+12+8 参数）、
+	/// <c>:216-233</c> 读应答返回码在 <c>[21]</c>、数据从 <c>[25]</c> 起，
+	/// 只有「12 字节 Ack_Data 头」这一种解释能同时满足三处；写应答 22 字节同理（21 = 返回码）。
+	/// </summary>
+	private const int S7AckHeaderLength = 12;
 
 	/// <summary>Read Var 参数长度：功能码 0x04 + 项数 0x01（2 字节），单项规格 12 字节，共 14。</summary>
 	private const int ReadParamLength = 14;
@@ -90,6 +108,12 @@ internal sealed class SevS7DeviceDriver : SevGatewayDeviceDriver
 
 	/// <summary>首次握手（COTP CR + Setup Communication）的超时下限：PLC 冷启动时响应可能明显慢于地址轮询。</summary>
 	private const int MinHandshakeTimeoutMs = 1000;
+
+	/// <summary>
+	/// 原厂「不支持的写模式」失败码 <c>0xE0000007</c>
+	/// （模块虚表 <c>+0x48</c> 对当前承载/模式组不出可写报文时返回；本驱动用于 UDP/串口/被动 TCP）。
+	/// </summary>
+	private const int ErrorUnsupportedWriteMode = -0x1ffffff9;
 
 	/// <summary>按模块号缓存的已建链会话（COTP 已连接、PDU 长度已协商）。</summary>
 	private static readonly Dictionary<int, SevS7Session> Sessions = new Dictionary<int, SevS7Session>();
@@ -147,79 +171,16 @@ internal sealed class SevS7DeviceDriver : SevGatewayDeviceDriver
 			return SevGatewayRuntime.InvalidParam;
 		}
 
-		// 地址级软元件类型：1=DM（界面显示 DB，走 DB 区 0x84，DB 号取 DB 参数）、2=M（M 区 0x83，无 DB 号）。
-		int softElement = GetAddressInt(entry, addressId, "SoftElementType", 1);
-		byte area;
-		ushort dbNumber;
-		switch (softElement)
+		if (!TryResolveTarget(entry, addressId, out byte area, out ushort dbNumber, out int startBit,
+			out int intDataType, out int dataLen, out string targetError))
 		{
-		case 1:
-		{
-			area = AreaDataBlock;
-			int db = GetAddressInt(entry, addressId, "DB", 1);
-			// DB 号界面允许 0..65535（AddressAlgorithmTab 的 MinValue=0）；DB=0 在 PLC 侧不存在，
-			// 由 PLC 回错误码，本层不替它判死（也不改写成别的 DB 号）。
-			if (db < 0 || db > ushort.MaxValue)
-			{
-				LogHelper.objLog.Error($"[网关 S7] 地址 {addressId} 的 DB={db} 越界（0..65535），无法组读请求。");
-				return SevGatewayRuntime.InvalidParam;
-			}
-			dbNumber = (ushort)db;
-			break;
-		}
-		case 2:
-			area = AreaMemory;
-			dbNumber = 0;
-			break;
-		default:
-			LogHelper.objLog.Error($"[网关 S7] 地址 {addressId} 的 SoftElementType={softElement} 不在 1(DM/DB)/2(M) 内，无法组读请求。");
+			LogHelper.objLog.Error($"[网关 S7] 地址 {addressId} 无法确定读写目标：{targetError}（设备={entry.Name} id={entry.Id}）。");
 			return SevGatewayRuntime.InvalidParam;
-		}
-
-		int offsetBits = GetAddressInt(entry, addressId, "OffsetNum", 0);
-		if (offsetBits < 0 || offsetBits > MaxBitAddress)
-		{
-			// S7ANY 的地址字段是 3 字节（最大 0xFFFFFF bit），越界直接拒绝，不做回绕。
-			LogHelper.objLog.Error($"[网关 S7] 地址 {addressId} 的 OffsetNum={offsetBits} 越界（0..{MaxBitAddress} bit），无法组读请求。");
-			return SevGatewayRuntime.InvalidParam;
-		}
-
-		// IntDataType（AddressAlgorithmTab 枚举值）：1=16bit、2=32bit、3=BOOL、4=8bit。
-		// 1/2/4 的差别只在界面怎么解释读回的字节，线上都是字节读；3(BOOL) 走 S7 位读。
-		int intDataType = GetAddressInt(entry, addressId, "IntDataType", 1);
-		if (intDataType < 1 || intDataType > 4)
-		{
-			LogHelper.objLog.Error($"[网关 S7] 地址 {addressId} 的 IntDataType={intDataType} 不在 1(16bit)/2(32bit)/3(BOOL)/4(8bit) 内，无法组读请求。");
-			return SevGatewayRuntime.InvalidParam;
-		}
-		bool bitRead = intDataType == 3;
-
-		// DataLen：字节长度（AddressAlgorithmTab 默认 1；AddressParam.xml 写 10，属模板残留）。
-		int dataLen = GetAddressInt(entry, addressId, "DataLen", 1);
-		if (dataLen <= 0 || dataLen > MaxReadBytes)
-		{
-			LogHelper.objLog.Error($"[网关 S7] 地址 {addressId} 的 DataLen={dataLen} 越界（1..{MaxReadBytes} 字节），无法组读请求。");
-			return SevGatewayRuntime.InvalidParam;
-		}
-		// BOOL 位读的位宽固定 1 bit，DataLen 不参与；配置成别的值时记一条 Info 说明，不静默吞掉。
-		int byteCount = dataLen;
-		if (bitRead)
-		{
-			byteCount = 1;
-			if (dataLen != 1)
-			{
-				LogHelper.objLog.Info($"[网关 S7] 地址 {addressId} 的 IntDataType=3(BOOL) 按 1 bit 读，DataLen={dataLen} 不参与（位宽固定 1 bit）。");
-			}
 		}
 
 		int timeoutMs = Math.Clamp(GetAddressInt(entry, addressId, "OverTime", 200), 50, 10000);
-		// Rack/Slot 编码进 COTP 目的 TSAP（高字节 0x01，低字节 = rack<<5 | slot），
-		// 因此只能表达 Rack 0..7、Slot 0..31；超出即拒绝，避免把用户配置悄悄改写成别的槽位。
-		int rack = GetDeviceInt(entry, "Rack", 0);
-		int slot = GetDeviceInt(entry, "Slot", 0);
-		if (rack < 0 || rack > 7 || slot < 0 || slot > 31)
+		if (!TryResolveRackSlot(entry, out int rack, out int slot))
 		{
-			LogHelper.objLog.Error($"[网关 S7] 设备 {entry.Name} 的 Rack={rack}、Slot={slot} 超出 COTP 目的 TSAP 可编码范围（Rack 0..7、Slot 0..31）。");
 			return SevGatewayRuntime.InvalidParam;
 		}
 
@@ -229,21 +190,47 @@ internal sealed class SevS7DeviceDriver : SevGatewayDeviceDriver
 			return SevGatewayRuntime.InvalidParam;
 		}
 
-		// 单次 Read Var 的载荷上限：协商 PDU 减去 S7 头、读参数、单项数据头，再留 1 字节填充余量。
-		int maxChunk = Math.Max(1, session.PduLength - S7HeaderLength - ReadParamLength - ReadItemHeaderLength - 1);
-		// 传输尺寸：字节读 0x02(BYTE)、位读 0x01(BIT)；位读的长度字段是 bit 数。
-		byte transportSize = bitRead ? (byte)0x01 : (byte)0x02;
-		byte[] result = new byte[byteCount];
-		int offset = 0;
-		while (offset < byteCount)
+		if (intDataType == 3)
 		{
-			int chunk = Math.Min(byteCount - offset, maxChunk);
-			// OffsetNum 以 bit 为单位：字节偏移 = OffsetNum/8，位偏移 = OffsetNum%8，
-			// 而 S7ANY 的 3 字节地址字段本身就是「bit 地址」（= 字节偏移*8 + 位偏移），
-			// 因此按 OffsetNum 线性推进即可；分段读时每段再追加 offset*8。
-			int bitAddress = offsetBits + offset * 8;
-			int lengthField = bitRead ? 1 : chunk;
-			if (!TryReadChunk(entry, transport, addressId, session, area, dbNumber, bitAddress, chunk, lengthField, transportSize, timeoutMs, out byte[] payload))
+			// BOOL：原厂脚本 165-169 行固定按 BYTE 读 DataLen 字节（不再按位读），
+			// ReadPrase 219-232 行把每个字节展开成 8 个 0/1（低位在前），最多 DataLen*8 个。
+			if (!TryReadChunk(entry, transport, addressId, session, area, dbNumber, startBit, dataLen, dataLen,
+				(byte)0x02, timeoutMs, out byte[] rawBits))
+			{
+				return SevGatewayRuntime.InvalidParam;
+			}
+			if (rawBits.Length < dataLen)
+			{
+				LogHelper.objLog.Error($"[网关 S7] 地址 {addressId} 的 BOOL 读回 {rawBits.Length} 字节，少于请求的 {dataLen} 字节（起始 bit={startBit}），不做补零伪装。");
+				return SevGatewayRuntime.InvalidParam;
+			}
+			byte[] flags = new byte[dataLen * 8];
+			for (int i = 0; i < dataLen; i++)
+			{
+				for (int bit = 0; bit < 8; bit++)
+				{
+					flags[i * 8 + bit] = (byte)((rawBits[i] >> bit) & 0x01);
+				}
+			}
+			if (dataSize > 0 && flags.Length > dataSize)
+			{
+				Array.Resize(ref flags, dataSize);
+			}
+			data = flags;
+			return SevGatewayRuntime.Ok;
+		}
+
+		// 单次 Read Var 的载荷上限：协商 PDU 减去 Ack_Data 头、读参数、单项数据头，再留 1 字节填充余量。
+		int maxChunk = Math.Max(1, session.PduLength - S7AckHeaderLength - ReadParamLength - ReadItemHeaderLength - 1);
+		byte[] result = new byte[dataLen];
+		int offset = 0;
+		while (offset < dataLen)
+		{
+			int chunk = Math.Min(dataLen - offset, maxChunk);
+			// S7ANY 的 3 字节地址字段是「bit 地址」，按字节分段时每段追加 offset*8。
+			int bitAddress = startBit + offset * 8;
+			if (!TryReadChunk(entry, transport, addressId, session, area, dbNumber, bitAddress, chunk, chunk,
+				(byte)0x02, timeoutMs, out byte[] payload))
 			{
 				return SevGatewayRuntime.InvalidParam;
 			}
@@ -263,6 +250,194 @@ internal sealed class SevS7DeviceDriver : SevGatewayDeviceDriver
 		}
 		data = result;
 		return SevGatewayRuntime.Ok;
+	}
+
+	/// <summary>
+	/// 批量写（原厂模块虚表 <c>+0x48</c> = <c>CMitsuModule::WriteBlendData@0x180013240</c>）：
+	/// 按地址参数组一帧 Write Var，把整批值编码进同一帧后发送并校验应答。
+	///
+	/// 组帧与取值见 <see cref="SevS7WriteFrame"/>（原厂脚本 <c>WriteArrayAssembly</c>）。
+	/// 原厂失败码：未连接 <c>0xE0000105</c>、地址节点不存在 <c>0xE0000001</c>、
+	/// 不支持的写模式 <c>0xE0000007</c>、组帧/回包失败 <c>0xE0000018</c>。
+	/// 分隔符对 PLC 协议族完全未使用（原厂 <c>WriteBlendData</c> 只在文本族拼接时消费）。
+	/// </summary>
+	internal override int SendValues(SevGatewayModuleEntry entry, SevGatewayTransport transport,
+		IReadOnlyList<SevSendValue> values, string separator, int addressId)
+	{
+		if (entry == null || transport == null)
+		{
+			LogHelper.objLog.Error("[网关 S7] 批量写入参为空（entry/transport）。");
+			return SevGatewayRuntime.InvalidParam;
+		}
+		if (!IsSupportedModule(entry.Name))
+		{
+			LogHelper.objLog.Error($"[网关 S7] 设备 {entry.Name}（id={entry.Id}）不在 S7 驱动支持范围，拒绝按 S7 组写帧。");
+			return SevGatewayRuntime.InvalidParam;
+		}
+		if (addressId < 0)
+		{
+			// 原厂写必须挂地址节点（+0x48 第 5 参为地址节点 ID），设备级没有寄存器语义。
+			LogHelper.objLog.Error($"[网关 S7] 设备 {entry.Name}（id={entry.Id}）的批量写没有地址节点（addressId={addressId}），原厂返回 0xE0000001。");
+			return SevGatewayRuntime.InvalidParam;
+		}
+		if (values == null || values.Count < 1)
+		{
+			LogHelper.objLog.Error($"[网关 S7] 设备 {entry.Name} 的批量写值列表为空（原厂返回 0xE0000105）。");
+			return SevGatewayRuntime.ErrorDeviceNotReady;
+		}
+		if (!transport.IsOpen)
+		{
+			LogHelper.objLog.Error($"[网关 S7] 设备 {entry.Name}（id={entry.Id}）未连接，无法写地址 {addressId}。");
+			return SevGatewayRuntime.ErrorDeviceNotReady;
+		}
+		if (transport is SevUdpTransport || transport is SevSerialTransport)
+		{
+			LogHelper.objLog.Error($"[网关 S7] 设备 {entry.Name} 当前承载为 {(transport is SevUdpTransport ? "UDP" : "串口")}，S7comm 写只支持 TCP（RFC1006），按不支持写模式拒绝。");
+			return ErrorUnsupportedWriteMode;
+		}
+		if (transport is SevTcpServerTransport)
+		{
+			LogHelper.objLog.Error($"[网关 S7] 设备 {entry.Name} 的 Communicationmode 为 TCP 服务端（被动接入），被动 COTP 握手未实现，按不支持写模式拒绝。");
+			return ErrorUnsupportedWriteMode;
+		}
+		int communicationMode = GetDeviceInt(entry, "Communicationmode", 1);
+		if (communicationMode != 1)
+		{
+			LogHelper.objLog.Error($"[网关 S7] 设备 {entry.Name} 的 Communicationmode={communicationMode}，写只支持 1（TCP 客户端主动连接）。");
+			return ErrorUnsupportedWriteMode;
+		}
+
+		if (!TryResolveTarget(entry, addressId, out byte area, out ushort dbNumber, out int startBit,
+			out int intDataType, out int dataLen, out string targetError))
+		{
+			LogHelper.objLog.Error($"[网关 S7] 地址 {addressId} 无法确定写目标：{targetError}（设备={entry.Name} id={entry.Id}）。");
+			return SevGatewayRuntime.InvalidParam;
+		}
+		int timeoutMs = Math.Clamp(GetAddressInt(entry, addressId, "OverTime", 200), 50, 10000);
+		if (!TryResolveRackSlot(entry, out int rack, out int slot))
+		{
+			return SevGatewayRuntime.InvalidParam;
+		}
+		SevS7Session session = EnsureSession(entry, transport, rack, slot, Math.Max(timeoutMs, MinHandshakeTimeoutMs));
+		if (session == null)
+		{
+			return SevGatewayRuntime.ErrorDeviceNotReady;
+		}
+
+		ushort pduRef = session.NextPduRef();
+		bool s200Layout = string.Equals(entry.Name, ModuleS7S200Smart, StringComparison.Ordinal);
+		if (!SevS7WriteFrame.TryBuild(area, dbNumber, startBit, intDataType, dataLen, s200Layout, values, pduRef,
+			out byte[] request, out string buildError))
+		{
+			LogHelper.objLog.Error($"[网关 S7] 地址 {addressId} 组写帧失败（设备={entry.Name} id={entry.Id} 项数={values.Count}）：{buildError}");
+			return SevGatewayRuntime.ErrorValueMismatch;
+		}
+
+		transport.ClearReceived();
+		try
+		{
+			transport.Send(request);
+		}
+		catch (Exception ex)
+		{
+			LogHelper.objLog.Error($"[网关 S7] 地址 {addressId} 写请求发送失败（设备={entry.Name}）：{ex.Message}");
+			DropSession(entry.Id);
+			return SevGatewayRuntime.ErrorDeviceNotReady;
+		}
+
+		if (!TryReceiveFrame(transport, timeoutMs, out byte[] ack))
+		{
+			LogHelper.objLog.Error($"[网关 S7] 地址 {addressId} 写应答超时 {timeoutMs}ms（设备={entry.Name} 区域=0x{area:X2} DB={dbNumber} 起始 bit={startBit} 项数={values.Count}）。");
+			return SevGatewayRuntime.ErrorValueMismatch;
+		}
+		if (!SevS7WriteFrame.TryParseAck(ack, pduRef, out string ackError))
+		{
+			LogHelper.objLog.Error($"[网关 S7] 地址 {addressId} 写应答校验失败（设备={entry.Name}）：{ackError}");
+			return SevGatewayRuntime.ErrorValueMismatch;
+		}
+		return SevGatewayRuntime.Ok;
+	}
+
+	/// <summary>
+	/// 解析地址读写目标：区域、DB 号、起始 bit 地址、值类型、DataLen。
+	/// 证据：<c>SiemensS7S1200Module.py:174-180</c>（读）与 <c>296-303</c>（写）：
+	/// DM 区 DB 号取 <c>DB</c>、起始 bit = <c>OffsetNum*8</c>；M 区起始 bit = <c>DB*8</c>、<c>OffsetNum</c> 不参与。
+	/// </summary>
+	private static bool TryResolveTarget(SevGatewayModuleEntry entry, int addressId,
+		out byte area, out ushort dbNumber, out int startBit, out int intDataType, out int dataLen, out string error)
+	{
+		area = 0;
+		dbNumber = 0;
+		startBit = 0;
+		intDataType = 1;
+		dataLen = 1;
+		error = null;
+
+		int db = GetAddressInt(entry, addressId, "DB", 1);
+		if (db < 0 || db > ushort.MaxValue)
+		{
+			// DB 号界面允许 0..65535（AddressAlgorithmTab 的 MinValue=0）；DB=0 在 PLC 侧不存在，
+			// 由 PLC 回错误码，本层不替它判死（也不改写成别的 DB 号）。
+			error = $"DB={db} 越界（0..65535）";
+			return false;
+		}
+		int softElement = GetAddressInt(entry, addressId, "SoftElementType", 1);
+		switch (softElement)
+		{
+		case 1:
+			area = AreaDataBlock;
+			dbNumber = (ushort)db;
+			startBit = GetAddressInt(entry, addressId, "OffsetNum", 0) * 8;
+			break;
+
+		case 2:
+			// M 区把 DB 字段当软元件地址（UI 显示名「DB/M」，M 模式隐藏 OffsetNum）。
+			area = AreaMemory;
+			dbNumber = 0;
+			startBit = db * 8;
+			break;
+
+		default:
+			error = $"SoftElementType={softElement} 不在 1(DM/DB)/2(M) 内";
+			return false;
+		}
+		if (startBit < 0 || startBit > MaxBitAddress)
+		{
+			// S7ANY 的地址字段是 3 字节（最大 0xFFFFFF bit），越界直接拒绝，不做回绕。
+			error = $"起始 bit 地址 {startBit} 越界（0..{MaxBitAddress}）";
+			return false;
+		}
+
+		// IntDataType（AddressAlgorithmTab 枚举值）：1=16bit、2=32bit、3=BOOL、4=8bit。
+		intDataType = GetAddressInt(entry, addressId, "IntDataType", 1);
+		if (intDataType < 1 || intDataType > 4)
+		{
+			error = $"IntDataType={intDataType} 不在 1(16bit)/2(32bit)/3(BOOL)/4(8bit) 内";
+			return false;
+		}
+
+		// DataLen：字节长度（AddressAlgorithmTab 默认 1；AddressParam.xml 写 10，属模板残留）。
+		// 读时是请求字节数；写时原厂脚本拿它做写入字节数上限（SiemensS7S1200Module.py:368-369）。
+		dataLen = GetAddressInt(entry, addressId, "DataLen", 1);
+		if (dataLen <= 0 || dataLen > MaxReadBytes)
+		{
+			error = $"DataLen={dataLen} 越界（1..{MaxReadBytes} 字节）";
+			return false;
+		}
+		return true;
+	}
+
+	/// <summary>Rack/Slot 编码进 COTP 目的 TSAP（低字节 = rack&lt;&lt;5 | slot），只能表达 Rack 0..7、Slot 0..31。</summary>
+	private static bool TryResolveRackSlot(SevGatewayModuleEntry entry, out int rack, out int slot)
+	{
+		rack = GetDeviceInt(entry, "Rack", 0);
+		slot = GetDeviceInt(entry, "Slot", 0);
+		if (rack < 0 || rack > 7 || slot < 0 || slot > 31)
+		{
+			LogHelper.objLog.Error($"[网关 S7] 设备 {entry.Name} 的 Rack={rack}、Slot={slot} 超出 COTP 目的 TSAP 可编码范围（Rack 0..7、Slot 0..31）。");
+			return false;
+		}
+		return true;
 	}
 
 	/// <summary>设备名是否属于本驱动（S7-1200 / S7-200 SMART）。</summary>
@@ -424,9 +599,10 @@ internal sealed class SevS7DeviceDriver : SevGatewayDeviceDriver
 
 		if (paramLength == 0 && dataLength == 0)
 		{
-			// 错误应答：Ack_Data 且参数/数据区为空时，S7 头之后紧跟错误类/错误码各 1 字节。
-			byte errorClass = frame.Length > paramOffset ? frame[paramOffset] : (byte)0;
-			byte errorCode = frame.Length > paramOffset + 1 ? frame[paramOffset + 1] : (byte)0;
+			// 错误应答：Ack_Data 且参数/数据区为空时，错误类/错误码在公共 10 字节头之后（paramOffset 前 2 字节）。
+			int errorOffset = paramOffset - (rosctr == 0x03 ? 2 : 0);
+			byte errorClass = frame.Length > errorOffset ? frame[errorOffset] : (byte)0;
+			byte errorCode = frame.Length > errorOffset + 1 ? frame[errorOffset + 1] : (byte)0;
 			LogHelper.objLog.Error($"[网关 S7] 地址 {addressId} 读被 PLC 拒绝（设备={entry.Name} 错误类=0x{errorClass:X2} 错误码=0x{errorCode:X2}）。");
 			return false;
 		}
@@ -557,7 +733,13 @@ internal sealed class SevS7DeviceDriver : SevGatewayDeviceDriver
 		pduRef = (ushort)((frame[s7 + 4] << 8) | frame[s7 + 5]);
 		paramLength = (frame[s7 + 6] << 8) | frame[s7 + 7];
 		dataLength = (frame[s7 + 8] << 8) | frame[s7 + 9];
-		paramOffset = s7 + S7HeaderLength;
+		// Job 头 10 字节；Ack_Data 头再带 2 字节错误类/错误码（见 S7AckHeaderLength 注释）。
+		int headerLength = rosctr == 0x03 ? S7AckHeaderLength : S7HeaderLength;
+		if (s7 + headerLength > tpktLength)
+		{
+			return false;
+		}
+		paramOffset = s7 + headerLength;
 		if (paramOffset + paramLength + dataLength > tpktLength)
 		{
 			return false;

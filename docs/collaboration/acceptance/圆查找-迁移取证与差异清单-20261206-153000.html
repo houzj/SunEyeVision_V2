@@ -863,5 +863,26 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：<code>SunEyeVision.GateWay.Server</code> 单工程 0 错误 0 警告；全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误（39 个既有警告）；<code>RecvEvent.Tests</code> 53/53 通过。</p>
 <p><b>未做</b>：协议设备族（Modbus/S7/欧姆龙/三菱/基恩士/灯控/OPC UA）的批量写排版未取证，<c>SendValues</c> 显式拒绝并记录设备名，随任务 #31 迁移；透传族批量写在原厂 8192 缓冲上加了越界拒绝（原厂该函数无边界判断，超长会写坏栈缓冲），属安全加固；真实设备对端（TCP/串口）收到拼装数据的实机往返仍需人工验证。</p>
+<h2>55 协议族批量写：共用宿主 + 随包 .py 组帧，Modbus/S7/FINS 落地（2026-12-09）</h2>
+<p>问题：第 54 节把透传族批量写接通后，协议族仍显式拒绝。本轮由取证线（T116）与实施线（T115、T112）分工完成：协议族原生只有一个通用宿主，真正组帧在随包 <code>.py</code>，据此实现 Modbus/S7/FINS 的批量写。</p>
+<table>
+<tr><th>项</th><th>原厂证据</th><th>结论</th></tr>
+<tr><td>共用宿主</td><td>ModbusModule / SiemensS7S1200Module / SiemensS200SmartModule / OmronFinsTcp / OmronFinsUdp / OmronHostLinkSerial / OmronCIP / InovanceH2U / Keyence / MewTocol / Mitsu / MitsuFx / PClink 共 13 个模块 DLL 的 SHA-256 全为 <code>2db9666690caf615e87868143f942d298743a77aecd6c27f304121814ce4dfe9</code>（1,019,392 字节），导出目录名 <code>MitsuModule.dll</code></td><td>原生只有一份 <code>CMitsuModule</code>；族差异只在 <code>.py</code> 与参数 XML</td></tr>
+<tr><td>批量写入口</td><td><c>CreateModule@0x18001c400</c> → <c>FUN_1800105f0</c> 置 <c>vtable@0x1800c6cb8</c>；<c>[+0x40]=0x180013020</c>（<c>CMitsuModule::WriteBytes</c>）、<c>[+0x48]=0x180013240</c>（<c>CMitsuModule::WriteBlendData</c>）</td><td><c>+0x48</c> 签名 <c>(this, 分隔符[协议族不用], 值数组, 项数, 地址节点ID)</c>，地址节点 ID 是第 5 参</td></tr>
+<tr><td>公共写实现</td><td><c>FUN_18000d970</c>（<c>CAddressNode::Write</c>）：按地址节点参数组 <c>paramlist</c>，值项步长 <c>0x248</c>（类型 1/2/3/4）转 Python 对象，调 <c>WriteArrayAssembly</c> 取报文，发送后 <c>WritePrase</c> 必须返回 <code>"ok"</code></td><td>失败码 <c>0xE0000105</c> 未连接、<c>0xE0000001</c> 地址节点不存在、<c>0xE0000007</c> 不支持写模式、<c>0xE0000018</c> 组帧/解析失败</td></tr>
+<tr><td>Modbus 组帧</td><td><c>ModbusModule.py:WriteArrayAssembly</c>：功能码固定 <c>0x10</c>（<c>FunctionCode</c> 被注释掉）；起始 = <c>RegisterAddress</c>；个数由值推导（int16=1 寄存器、int32/float=2、字符串/字节两字节一个、奇数补 0）；<c>nCount &gt; RegisterNum</c> 组空帧；RTU/ASCII/TCP 三种包装；<c>WritePrase</c> 校验 CRC/LRC、地址回显与异常码 <c>0x90</c></td><td>Modbus 批量写 = 一次写一段连续寄存器，地址来自地址节点</td></tr>
+<tr><td>S7 组帧</td><td><c>SiemensS7S1200Module.py:250-391</c>：TPKT/COTP + Write Var（job <c>0x05</c>）、传输尺寸 <c>0x03</c> 位 / <c>0x04</c> 字；DM 起始 = <c>DB</c> + <c>OffsetNum*8</c>；字节数 &gt; <c>DataLen</c> 或 BOOL 非单个时返回空；应答 22 字节且 <c>[21]=0xFF</c></td><td>按 <c>.py</c> 落地；<c>AddressParam.xml</c> 写「OffsetNum 以 bit 为单位」与脚本 ×8 冲突，按可执行脚本实现并列为实机核对项</td></tr>
+<tr><td>FINS 组帧</td><td><c>OmronFinsTcpModule.py:179-367</c>：FINS/TCP 头 16 字节（<code>FINS</code>+长度+命令 2+错误 0）；命令 <c>0x0102</c>，区域 1 字节 + 3 字节地址（字高/字低/位），长度 <c>nWriteNum*2+26</c>；点数上限检查在原厂被注释掉；需 SessionHandle</td><td>按脚本 16 字节头落地（规范 20 字节，脚本的 26 长度与响应偏移只在 16 字节口径自洽），列为实机核对项</td></tr>
+<tr><td>同步修正</td><td>同两份 <c>.py</c> 的读链路口径</td><td>S7 Ack_Data 头按 12 字节解析（原实现少 2 字节，读/握手整体前移）；S7 BOOL 读改为「按 BYTE 读再展开 8 位/字节」；FINS 读区域改为 1 字节 + 3 字节地址（原实现 2+2 偏移错位）</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th><th>说明</th></tr>
+<tr><td>Modbus 批量写</td><td><c>SevGatewayDeviceDriver.cs</c> 的 <c>SevModbusDeviceDriver.SendValues</c>；<c>SevModbusFrame.cs</c> 新增 <c>TryBuildWritePayload</c>、<c>BuildWriteMultiRequestTcp</c>、<c>TryParseWriteResponseTcp</c></td><td>按 <c>ModbusModule.py</c> 逐项编码（int16 越界整帧失败、FloatSequence 四种排列、字符串/字节两字节一个）；回包校验 RTU/ASCII CRC/LRC 与 TCP 地址回显；顺带修正 <c>BuildWriteMultiRequest</c> 缓冲少 1 字节（6+len → 7+len）的既有缺陷</td></tr>
+<tr><td>S7 写</td><td><c>SevS7DeviceDriver.SendValues</c>；新增 <c>SevS7WriteFrame.cs</c></td><td>Write Var 单帧多值；UDP/串口/被动 TCP 返回 <c>0xE0000007</c></td></tr>
+<tr><td>FINS 写</td><td><c>SevOmronDeviceDriver.SendValues</c>；新增 <c>SevFinsFrame.cs</c></td><td>0102 写帧；HostLink/CIP 写仍显式拒绝并写明缺口（FA000 帧/会话封装未迁移）</td></tr>
+<tr><td>测试</td><td><c>SevModbusBatchWriteTests.cs</c>（9 项）、<c>SevPlcWriteFrameTests.cs</c>（20 项）</td><td>帧级字节断言、FloatSequence 排列、越界/超限拒绝、TCP 回显与异常响应</td></tr>
+</table>
+<p><b>验证</b>：<code>SunEyeVision.GateWay.Server</code> 0 错误 0 警告；<code>RecvEvent.Tests</code> 82/82 通过。</p>
+<p><b>未做与实机核对项</b>：① 协议族单地址写（原厂虚表 <code>+0x40</code> / <code>mode 4</code>）在托管侧仍走 <code>WritePayload</code> 直发原始字节，未按族组帧（<code>+0x40</code> 语义尚存疑，需补证后在 runtime 增加驱动接缝）；② S7 被动 TCP 服务端、UDP/串口承载未实现（<c>0xE0000007</c>）；③ HostLink 读写与 CIP 读写未迁移（FA000 帧、EtherNet/IP 会话/封装）；④ FINS BOOL 读仍拒绝（地址参数无位号字段）；⑤ 无真实 PLC，S7 的 <code>OffsetNum*8</code> 与 FINS 的 16 字节头需上台架复核。</p>
 </body>
 </html>

@@ -272,9 +272,122 @@ internal sealed class SevModbusDeviceDriver : SevGatewayDeviceDriver
 		return SevGatewayRuntime.InvalidParam;
 	}
 
+	/// <summary>
+	/// 批量写（原厂 <c>CMitsuModule::WriteBlendData</c> / <c>ModbusModule.py:WriteArrayAssembly</c>）：
+	/// 一次调用写一段**连续**寄存器。
+	/// <list type="bullet">
+	/// <item>功能码固定 0x10（地址参数里的 <c>FunctionCode</c> 在原厂被忽略）。</item>
+	/// <item>起始地址 = <c>RegisterAddress</c>，寄存器个数由值推导（int16=1、int32/float=2、字符串/字节两字节一个）。</item>
+	/// <item>个数超过 <c>RegisterNum</c> 时原厂返回空帧，对应 <c>0xE0000018</c>。</item>
+	/// <item>主机模式（<c>SlaveMode</c>=1）之外原厂组空帧，同样 <c>0xE0000018</c>。</item>
+	/// </list>
+	/// 回包按原厂 <c>WritePrase</c> 校验（RTU/ASCII 校验 CRC/LRC 与地址回显；TCP 校验事务号 0、功能码与地址回显）。
+	/// </summary>
+	internal override int SendValues(SevGatewayModuleEntry entry, SevGatewayTransport transport,
+		IReadOnlyList<SevSendValue> values, string separator, int addressId)
+	{
+		if (transport == null || !transport.IsOpen || values == null || values.Count < 1)
+		{
+			return SevGatewayRuntime.ErrorDeviceNotReady;
+		}
+		if (addressId < 0)
+		{
+			LogHelper.objLog.Error($"[网关 Modbus] 批量写未指定地址节点（addressId={addressId}），原厂返回 0xE0000001。");
+			return SevGatewayRuntime.InvalidParam;
+		}
+
+		int slaveMode = GetAddressInt(entry, addressId, "SlaveMode", 1);
+		if (slaveMode != 1)
+		{
+			LogHelper.objLog.Error($"[网关 Modbus] 地址 {addressId} 为从机模式（SlaveMode={slaveMode}），原厂组空帧返回 0xE0000018。");
+			return SevGatewayRuntime.ErrorValueMismatch;
+		}
+		int protocolType = GetAddressInt(entry, addressId, "ProtocolType", 1);
+		int intType = GetAddressInt(entry, addressId, "IntType", 1);
+		int floatSequence = GetAddressInt(entry, addressId, "FloatSequence", 1);
+		byte slave = (byte)Math.Clamp(GetAddressInt(entry, addressId, "DeviceId", 1), 0, 255);
+		ushort start = (ushort)Math.Clamp(GetAddressInt(entry, addressId, "RegisterAddress", 0), 0, ushort.MaxValue);
+		int registerNum = GetAddressInt(entry, addressId, "RegisterNum", 20);
+		int timeoutMs = Math.Clamp(GetAddressInt(entry, addressId, "OverTime", 200), 50, 10000);
+
+		if (!SevModbusFrame.TryBuildWritePayload(values, intType, floatSequence,
+			out byte[] payload, out int registerCount, out string error))
+		{
+			LogHelper.objLog.Error($"[网关 Modbus] 批量写组值失败（设备={entry.Name} 地址={addressId}）：{error}");
+			return SevGatewayRuntime.ErrorValueMismatch;
+		}
+		if (registerCount > registerNum)
+		{
+			LogHelper.objLog.Error($"[网关 Modbus] 批量写需要 {registerCount} 个寄存器，超过地址声明的 RegisterNum={registerNum}"
+				+ "（原厂返回空帧，0xE0000018）。");
+			return SevGatewayRuntime.ErrorValueMismatch;
+		}
+
+		bool serial = transport is SevSerialTransport;
+		bool ascii = serial && protocolType == 2;
+		byte[] request = serial
+			? SevModbusFrame.BuildWriteMultiRequest(slave, start, payload, ascii)
+			: SevModbusFrame.BuildWriteMultiRequestTcp(0, slave, start, payload);
+
+		transport.ClearReceived();
+		try
+		{
+			transport.Send(request);
+		}
+		catch (Exception ex)
+		{
+			LogHelper.objLog.Error($"[网关 Modbus] 批量写发送失败（设备={entry.Name}）：{ex.Message}");
+			return SevGatewayRuntime.InvalidParam;
+		}
+
+		long deadline = Environment.TickCount64 + timeoutMs;
+		while (Environment.TickCount64 < deadline)
+		{
+			int available = transport.ReceivedCount;
+			if (available > 0)
+			{
+				byte[] peek = transport.PeekReceived(Math.Min(available, 512));
+				bool parsed = serial
+					? SevModbusFrame.TryParseWriteResponse(peek, peek.Length, slave, start, (ushort)registerCount, ascii)
+					: SevModbusFrame.TryParseWriteResponseTcp(peek, peek.Length, 0, slave, start, (ushort)registerCount);
+				if (parsed)
+				{
+					transport.TakeReceived(peek.Length);
+					return SevGatewayRuntime.Ok;
+				}
+				// 帧长已够却解析失败 = 异常响应或回显不符：原厂 WritePrase 非 "ok" → 0xE0000018。
+				bool complete = serial
+					? (ascii ? ContainsAsciiTerminator(peek) : available >= 8)
+					: available >= 12;
+				if (complete)
+				{
+					transport.TakeReceived(peek.Length);
+					LogHelper.objLog.Error($"[网关 Modbus] 批量写回包校验失败（设备={entry.Name} 地址={addressId} 数量={registerCount}）。");
+					return SevGatewayRuntime.ErrorValueMismatch;
+				}
+			}
+			Thread.Sleep(5);
+		}
+
+		LogHelper.objLog.Error($"[网关 Modbus] 批量写回包超时 {timeoutMs}ms（设备={entry.Name} 地址={addressId} 数量={registerCount}）。");
+		return SevGatewayRuntime.InvalidParam;
+	}
+
+	/// <summary>ASCII 帧以 CRLF 结尾：收到 <c>\n</c> 即视为整帧到齐。</summary>
+	private static bool ContainsAsciiTerminator(byte[] buffer)
+	{
+		for (int i = 0; i < buffer.Length; i++)
+		{
+			if (buffer[i] == (byte)'\n')
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/// <summary>Modbus TCP 事务号：一问一答递增，用于把响应与请求配对（公开规范允许任意值，仅需保持唯一）。</summary>
 	private static int _transactionSeed;
-
 	private static ushort NextTransactionId()
 	{
 		return (ushort)(Interlocked.Increment(ref _transactionSeed) & 0xFFFF);

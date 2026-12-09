@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace SunEyeVision.GateWay.Server;
 
@@ -84,7 +85,8 @@ internal static class SevModbusFrame
 			throw new ArgumentException("写多寄存器的载荷必须是非空且长度为 2 的整数倍。", nameof(payload));
 		}
 		ushort registerCount = (ushort)(payload.Length / 2);
-		byte[] body = new byte[6 + payload.Length];
+		// 正文 = 从站 + 功能码 + 起始(2) + 数量(2) + 字节数(1) + 数据，故缓冲是 7 + payload。
+		byte[] body = new byte[7 + payload.Length];
 		body[0] = slave;
 		body[1] = FunctionWriteMulti;
 		body[2] = (byte)(startAddress >> 8);
@@ -201,6 +203,45 @@ internal static class SevModbusFrame
 		payload = new byte[byteCount];
 		Array.Copy(pdu, 2, payload, 0, byteCount);
 		return true;
+	}
+
+	/// <summary>
+	/// 构造 Modbus TCP 写多寄存器请求。原厂 <c>ModbusModule.py:WriteArrayAssembly</c> 的 TCP 分支
+	/// 事务号固定写 0、协议号 0，长度字段 = 7 + 寄存器数×2（单元号 + PDU）。
+	/// </summary>
+	internal static byte[] BuildWriteMultiRequestTcp(ushort transactionId, byte unitId, ushort startAddress, byte[] payload)
+	{
+		if (payload == null || payload.Length == 0 || payload.Length % 2 != 0)
+		{
+			throw new ArgumentException("写多寄存器的载荷必须是非空且长度为 2 的整数倍。", nameof(payload));
+		}
+		ushort registerCount = (ushort)(payload.Length / 2);
+		byte[] pdu = new byte[6 + payload.Length];
+		pdu[0] = FunctionWriteMulti;
+		pdu[1] = (byte)(startAddress >> 8);
+		pdu[2] = (byte)(startAddress & 0xFF);
+		pdu[3] = (byte)(registerCount >> 8);
+		pdu[4] = (byte)(registerCount & 0xFF);
+		pdu[5] = (byte)payload.Length;
+		Array.Copy(payload, 0, pdu, 6, payload.Length);
+		return WrapMbap(transactionId, unitId, pdu);
+	}
+
+	/// <summary>解析 Modbus TCP 写多寄存器响应（PDU = 功能码 + 起始地址 + 数量）。</summary>
+	internal static bool TryParseWriteResponseTcp(byte[] frame, int length, ushort transactionId, byte unitId,
+		ushort startAddress, ushort registerCount)
+	{
+		if (!TryUnwrapMbap(frame, length, transactionId, unitId, out byte[] pdu))
+		{
+			return false;
+		}
+		if (pdu.Length != 5 || pdu[0] != FunctionWriteMulti)
+		{
+			return false;
+		}
+		ushort echoStart = (ushort)((pdu[1] << 8) | pdu[2]);
+		ushort echoCount = (ushort)((pdu[3] << 8) | pdu[4]);
+		return echoStart == startAddress && echoCount == registerCount;
 	}
 
 	/// <summary>MBAP 包裹：事务号 + 协议号 0 + 长度 + 单元号 + PDU。</summary>
@@ -393,5 +434,137 @@ internal static class SevModbusFrame
 			return ch - 'a' + 10;
 		}
 		return -1;
+	}
+
+	/// <summary>
+	/// 把一组事件值编码成写多寄存器的载荷（每寄存器 2 字节），并返回寄存器个数。
+	/// 逐项对照原厂 <c>ModbusModule.py:WriteArrayAssembly</c>：
+	/// <list type="bullet">
+	/// <item>整数：<c>IntType=1</c> 按 int16（2 字节，值域 -32768..65535，越界整帧失败）；
+	/// <c>IntType=2</c> 按 int32（4 字节，按 <paramref name="floatSequence"/> 排列，占 2 个寄存器）。</item>
+	/// <item>浮点：IEEE754 大端 4 字节，再按 <paramref name="floatSequence"/> 排列，占 2 个寄存器。</item>
+	/// <item>字符串/字节：两字节一个寄存器，奇数长度补 0。</item>
+	/// </list>
+	/// 顺序 1=[0,1,2,3]，2=[1,0,3,2]，3=[3,2,1,0]，4=[2,3,0,1]。
+	/// </summary>
+	internal static bool TryBuildWritePayload(IReadOnlyList<SevSendValue> values, int intType, int floatSequence,
+		out byte[] payload, out int registerCount, out string error)
+	{
+		payload = null;
+		registerCount = 0;
+		error = null;
+		if (values == null || values.Count == 0)
+		{
+			error = "写多寄存器的值列表为空（原厂返回 0xE0000018）";
+			return false;
+		}
+		List<byte> data = new List<byte>(values.Count * 2);
+		foreach (SevSendValue value in values)
+		{
+			switch (value.Type)
+			{
+				case GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_INT:
+					if (value.Value == null || value.Value.Length < 4)
+					{
+						error = $"整数 [{value.Name}] 不足 4 字节";
+						return false;
+					}
+					int intValue = BitConverter.ToInt32(value.Value, 0);
+					if (intType == 1)
+					{
+						if (intValue > 65535 || intValue < -32768)
+						{
+							error = $"整数 [{value.Name}]={intValue} 超出 int16 值域 -32768..65535（原厂整帧失败）";
+							return false;
+						}
+						data.Add((byte)((intValue >> 8) & 0xFF));
+						data.Add((byte)(intValue & 0xFF));
+						registerCount += 1;
+					}
+					else
+					{
+						// 原厂 int32 先按大端取 4 字节（0x01020304 → 01 02 03 04），再按 FloatSequence 排列。
+						byte[] intBytes = BitConverter.GetBytes(intValue);
+						Array.Reverse(intBytes);
+						AppendPermuted(data, intBytes, floatSequence);
+						registerCount += 2;
+					}
+					break;
+
+				case GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_FLOAT:
+					if (value.Value == null || value.Value.Length < 4)
+					{
+						error = $"浮点 [{value.Name}] 不足 4 字节";
+						return false;
+					}
+					byte[] floatBytes = BitConverter.GetBytes(BitConverter.ToSingle(value.Value, 0));
+					Array.Reverse(floatBytes);
+					AppendPermuted(data, floatBytes, floatSequence);
+					registerCount += 2;
+					break;
+
+				case GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_STRING:
+				{
+					byte[] text = value.Value ?? Array.Empty<byte>();
+					int textLength = SevSendValue.TextLength(text);
+					for (int i = 0; i < textLength; i += 2)
+					{
+						data.Add(text[i]);
+						data.Add(i + 1 < textLength ? text[i + 1] : (byte)0);
+						registerCount += 1;
+					}
+					break;
+				}
+
+				case GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_BYTE:
+				{
+					byte[] raw = value.Value ?? Array.Empty<byte>();
+					int byteCount = Math.Min(Math.Max(value.Length, 0), raw.Length);
+					for (int i = 0; i < byteCount; i += 2)
+					{
+						data.Add(raw[i]);
+						data.Add(i + 1 < byteCount ? raw[i + 1] : (byte)0);
+						registerCount += 1;
+					}
+					break;
+				}
+
+				default:
+					error = $"值 [{value.Name}] 的类型 {(int)value.Type} 不在 1/2/3/4 内";
+					return false;
+			}
+			if (registerCount > ushort.MaxValue)
+			{
+				error = "寄存器个数超出 16 位范围";
+				return false;
+			}
+		}
+		payload = data.ToArray();
+		return true;
+	}
+
+	/// <summary>按原厂 FloatSequence 排列 4 字节（1 原序、2 交换半字、3 全反、4 半字交叉）。</summary>
+	private static void AppendPermuted(List<byte> target, byte[] source, int floatSequence)
+	{
+		int[] order;
+		switch (floatSequence)
+		{
+			case 2:
+				order = new[] { 1, 0, 3, 2 };
+				break;
+			case 3:
+				order = new[] { 3, 2, 1, 0 };
+				break;
+			case 4:
+				order = new[] { 2, 3, 0, 1 };
+				break;
+			default:
+				order = new[] { 0, 1, 2, 3 };
+				break;
+		}
+		for (int i = 0; i < 4; i++)
+		{
+			target.Add(source[order[i]]);
+		}
 	}
 }

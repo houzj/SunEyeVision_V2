@@ -20,7 +20,7 @@
                 <Grid>
                   <ItemsPresenter />
                   <StackPanel Name="NoItemsImage" HorizontalAlignment="Center" Visibility="Collapsed" VerticalAlignment="Center">
-                    <Image Width="75" Height="74" Source="pack://application:,,,/Frontend.Resources;component/ImageResources/配置_空状态.png" />
+                    <Image Width="75" Height="74" Source="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/配置_空状态.png" />
                     <TextBlock Name="tips" Foreground="{DynamicResource DI_PropertyGrid_Foreground}" VerticalAlignment="Center" HorizontalAlignment="Center" Text="{DynamicResource 空空如也，请进行添加}" />
                   </StackPanel>
                 </Grid>
@@ -67,17 +67,17 @@
                           <ResourceDictionary>
                             <ControlTemplate x:Key="ButtonBaseControlTemplate1" TargetType="{x:Type ButtonBase}">
                               <Border>
-                                <Image Name="Del_Img" Width="16" Height="16" Source="pack://application:,,,/Frontend.Resources;component/ImageResources/ic_del_x_normal.png" />
+                                <Image Name="Del_Img" Width="16" Height="16" Source="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_del_x_normal.png" />
                               </Border>
                               <ControlTemplate.Triggers>
                                 <Trigger Property="UIElement.IsMouseOver" Value="True">
-                                  <Setter TargetName="Del_Img" Property="Image.Source" Value="pack://application:,,,/Frontend.Resources;component/ImageResources/ic_del_x_click.png" />
+                                  <Setter TargetName="Del_Img" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_del_x_click.png" />
                                 </Trigger>
                                 <Trigger Property="ButtonBase.IsPressed" Value="True">
-                                  <Setter TargetName="Del_Img" Property="Image.Source" Value="pack://application:,,,/Frontend.Resources;component/ImageResources/ic_del_x_click.png" />
+                                  <Setter TargetName="Del_Img" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_del_x_click.png" />
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
-                                  <Setter TargetName="Del_Img" Property="Image.Source" Value="pack://application:,,,/Frontend.Resources;component/ImageResources/ic_del_x_disable.png" />
+                                  <Setter TargetName="Del_Img" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_del_x_disable.png" />
                                 </Trigger>
                               </ControlTemplate.Triggers>
                             </ControlTemplate>

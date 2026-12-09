@@ -18,7 +18,7 @@ public sealed class ImageTreeView : TreeView
 {
 	private string[] filternames = new string[4] { "fArrivalTimeStampLow", "fArrivalTimeStampHigh", "fLeaveTimeStampLow", "fLeaveTimeStampHigh" };
 
-	private static readonly Assembly _assm = Assembly.LoadWithPartialName("Frontend.Resources");
+	private static readonly Assembly _assm = Assembly.LoadWithPartialName("SunEyeVision.Frontend.Resources");
 
 	private object _selected;
 
@@ -261,8 +261,8 @@ public sealed class ImageTreeView : TreeView
 			ImageSize = new System.Drawing.Size(16, 16),
 			ColorDepth = ColorDepth.Depth32Bit
 		};
-		ImageList.Images.Add(Image.FromStream(_assm.GetManifestResourceStream("Frontend.Resources.folder.png")));
-		ImageList.Images.Add(Image.FromStream(_assm.GetManifestResourceStream("Frontend.Resources.data.png")));
+		ImageList.Images.Add(Image.FromStream(_assm.GetManifestResourceStream("SunEyeVision.Frontend.Resources.folder.png")));
+		ImageList.Images.Add(Image.FromStream(_assm.GetManifestResourceStream("SunEyeVision.Frontend.Resources.data.png")));
 		List<ClassReflection> crList = null;
 		List<ClassReflection> crList2 = null;
 		List<ClassReflection> crList3 = null;
@@ -386,7 +386,7 @@ public sealed class ImageTreeView : TreeView
 		if (e.Node.Nodes.Count > 0)
 		{
 			Rectangle rect2 = new Rectangle(e.Node.Bounds.X - 31, e.Node.Bounds.Y + 6, 10, 10);
-			using (Stream stream = _assm.GetManifestResourceStream(e.Node.IsExpanded ? "Frontend.Resources.collapse.png" : "Frontend.Resources.expand_frontend.png"))
+			using (Stream stream = _assm.GetManifestResourceStream(e.Node.IsExpanded ? "SunEyeVision.Frontend.Resources.collapse.png" : "SunEyeVision.Frontend.Resources.expand_frontend.png"))
 			{
 				if (stream != null)
 				{
@@ -404,7 +404,7 @@ public sealed class ImageTreeView : TreeView
 			if (imageTreeNode.ShowCheckBox)
 			{
 				Rectangle rect3 = new Rectangle(e.Node.Bounds.X - 22 + num, e.Node.Bounds.Y + 4, 15, 15);
-				using (Stream stream2 = _assm.GetManifestResourceStream(imageTreeNode.IsChecked ? "Frontend.Resources.ImageResources.checked.png" : "Frontend.Resources.ImageResources.unchecked.png"))
+				using (Stream stream2 = _assm.GetManifestResourceStream(imageTreeNode.IsChecked ? "SunEyeVision.Frontend.Resources.ImageResources.checked.png" : "SunEyeVision.Frontend.Resources.ImageResources.unchecked.png"))
 				{
 					if (stream2 != null)
 					{

@@ -24,13 +24,13 @@
                     <ColumnDefinition Width="12" />
                     <ColumnDefinition Width="14" />
                   </Grid.ColumnDefinitions>
-                  <Image Name="Image" Focusable="False" Grid.Column="2" Stretch="None" VerticalAlignment="Center" HorizontalAlignment="Center" Source="pack://application:,,,/Frontend.Resources;component/ImageResources/arrow_right_frontend.png" />
+                  <Image Name="Image" Focusable="False" Grid.Column="2" Stretch="None" VerticalAlignment="Center" HorizontalAlignment="Center" Source="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/arrow_right_frontend.png" />
                   <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Content="{TemplateBinding ContentControl.Content}" ContentTemplate="{TemplateBinding ContentControl.ContentTemplate}" />
                 </Grid>
               </Grid>
               <ControlTemplate.Triggers>
                 <Trigger Property="ToggleButton.IsChecked" Value="true">
-                  <Setter TargetName="Image" Property="Image.Source" Value="pack://application:,,,/Frontend.Resources;component/ImageResources/arrow_down.png" />
+                  <Setter TargetName="Image" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/arrow_down.png" />
                 </Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>

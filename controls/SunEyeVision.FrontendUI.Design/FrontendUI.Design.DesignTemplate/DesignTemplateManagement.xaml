@@ -6,7 +6,7 @@
         <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
         <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/BottomButtonStyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/NormalButtonStyle.xaml" />
-        <ResourceDictionary Source="/Frontend.Resources;component/colorresources/designeruicolor.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/colorresources/designeruicolor.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ScrollBarStyle/RecScrollBarStyle.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <BooleanToVisibilityConverter x:Key="bool2VisibilityConverter" />

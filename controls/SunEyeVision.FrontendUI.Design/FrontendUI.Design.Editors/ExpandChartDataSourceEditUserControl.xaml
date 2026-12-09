@@ -3,7 +3,7 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/Frontend.Resources;component/ColorResources/ColorStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/ColorResources/ColorStyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ScrollBarStyle/RecScrollBarStyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ListBoxStyle/ListBoxStyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/TreeViewStyle/TreeViewStyle.xaml" />
@@ -383,10 +383,10 @@
         </Style.Triggers>
       </Style>
       <Style x:Key="DeleteImage" TargetType="{x:Type Image}">
-        <Setter Property="Source" Value="pack://application:,,,/Frontend.Resources;component/ImageResources/ic_tab_delete_normal.png" />
+        <Setter Property="Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_tab_delete_normal.png" />
         <Style.Triggers>
           <Trigger Property="UIElement.IsMouseOver" Value="True">
-            <Setter Property="Source" Value="pack://application:,,,/Frontend.Resources;component/ImageResources/ic_tab_delete_click.png" />
+            <Setter Property="Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_tab_delete_click.png" />
           </Trigger>
         </Style.Triggers>
       </Style>

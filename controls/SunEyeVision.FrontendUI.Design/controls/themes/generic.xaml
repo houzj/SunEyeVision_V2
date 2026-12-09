@@ -4,7 +4,7 @@
     <ResourceDictionary Source="PicBox.xaml" />
     <ResourceDictionary Source="BaseControl.xaml" />
     <ResourceDictionary Source="NumbericTextBox.xaml" />
-    <ResourceDictionary Source="/Frontend.Resources;component/Themes/Generic.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/Themes/Generic.xaml" />
     <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ClassicDataGridStyle/ClassicDataGridStyle.xaml" />
     <ResourceDictionary Source="/SunEyeVision.FrontendUI.Design;component/Controls/Themes/AttachButton.xaml" />
   </ResourceDictionary.MergedDictionaries>

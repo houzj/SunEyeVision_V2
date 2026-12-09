@@ -4,7 +4,7 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/TextBlockStyle/TextBlockStyle.xaml" />
-        <ResourceDictionary Source="/Frontend.Resources;component/ColorResources/ColorStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/ColorResources/ColorStyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ScrollBarStyle/RecScrollBarStyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/CheckBoxStyle/CheckBoxStyle.xaml" />
@@ -23,13 +23,13 @@
               <Setter Property="Template">
                 <Setter.Value>
                   <ControlTemplate TargetType="{x:Type ToggleButton}">
-                    <Image Name="icon" Source="pack://application:,,,/Frontend.Resources;component/ImageResources/combo_ic_关联_normal.png" Height="{StaticResource itemHeight}" Width="{StaticResource itemHeight}" />
+                    <Image Name="icon" Source="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/combo_ic_关联_normal.png" Height="{StaticResource itemHeight}" Width="{StaticResource itemHeight}" />
                     <ControlTemplate.Triggers>
                       <Trigger Property="UIElement.IsMouseOver" Value="True">
-                        <Setter TargetName="icon" Property="Image.Source" Value="pack://application:,,,/Frontend.Resources;component/ImageResources/combo_ic_关联_hover.png" />
+                        <Setter TargetName="icon" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/combo_ic_关联_hover.png" />
                       </Trigger>
                       <Trigger Property="ToggleButton.IsChecked" Value="True">
-                        <Setter TargetName="icon" Property="Image.Source" Value="pack://application:,,,/Frontend.Resources;component/ImageResources/combo_ic_关联_click.png" />
+                        <Setter TargetName="icon" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/combo_ic_关联_click.png" />
                       </Trigger>
                     </ControlTemplate.Triggers>
                   </ControlTemplate>

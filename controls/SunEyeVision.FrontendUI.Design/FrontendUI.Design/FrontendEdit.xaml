@@ -5,7 +5,7 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ScrollBarStyle/RecScrollBarStyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ExpanderStyle/ExpanderStyle.xaml" />
-        <ResourceDictionary Source="/Frontend.Resources;component/colorresources/designeruicolor.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/colorresources/designeruicolor.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Style;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/NormalButtonStyle.xaml" />
         <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
@@ -130,28 +130,28 @@
           <Setter.Value>
             <ControlTemplate TargetType="{x:Type CheckBox}">
               <Grid Background="{DynamicResource DI_ToolBox_CollapsedArea_Background}">
-                <Image Name="img" Source="pack://application:,,,/Frontend.Resources;component/ImageResources/triangle_open_normal.png" Width="10" Height="6" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                <Image Name="img" Source="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/triangle_open_normal.png" Width="10" Height="6" HorizontalAlignment="Right" VerticalAlignment="Center" />
               </Grid>
               <ControlTemplate.Triggers>
                 <Trigger Property="ToggleButton.IsChecked" Value="True">
-                  <Setter TargetName="img" Property="Image.Source" Value="pack://application:,,,/Frontend.Resources;component/ImageResources/triangle_close_normal.png" />
+                  <Setter TargetName="img" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/triangle_close_normal.png" />
                 </Trigger>
                 <Trigger Property="ToggleButton.IsChecked" Value="False">
-                  <Setter TargetName="img" Property="Image.Source" Value="pack://application:,,,/Frontend.Resources;component/ImageResources/triangle_open_normal.png" />
+                  <Setter TargetName="img" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/triangle_open_normal.png" />
                 </Trigger>
                 <MultiTrigger>
                   <MultiTrigger.Conditions>
                     <Condition Property="UIElement.IsMouseOver" Value="True" />
                     <Condition Property="ToggleButton.IsChecked" Value="True" />
                   </MultiTrigger.Conditions>
-                  <Setter TargetName="img" Property="Image.Source" Value="pack://application:,,,/Frontend.Resources;component/ImageResources/triangle_close_focus.png" />
+                  <Setter TargetName="img" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/triangle_close_focus.png" />
                 </MultiTrigger>
                 <MultiTrigger>
                   <MultiTrigger.Conditions>
                     <Condition Property="UIElement.IsMouseOver" Value="True" />
                     <Condition Property="ToggleButton.IsChecked" Value="False" />
                   </MultiTrigger.Conditions>
-                  <Setter TargetName="img" Property="Image.Source" Value="pack://application:,,,/Frontend.Resources;component/ImageResources/triangle_open_focus.png" />
+                  <Setter TargetName="img" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/triangle_open_focus.png" />
                 </MultiTrigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>

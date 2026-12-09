@@ -8,6 +8,7 @@ using SunEyeVision.User;
 using SunEyeVision.Utility;
 using SunEyeVision.Controls.Interface;
 using SunEyeVision.HostShell.Main;
+using SunEyeVision.FrontendUI.Design;
 
 namespace SunEyeVision.Host.AppMainWindow;
 
@@ -115,12 +116,28 @@ public class AccessManagerHelper
 		}
 		if (isShowFront)
 		{
-			// 原件此处调用 FrontendUI.Design 的 FrontendWindowData.InitRunWindowFromDesignData()，
-			// 用设计好的前端运行窗口替换主窗口。v2 尚未接入 FrontendUI.Design（前端 HMI 设计器），
-			// 按显式未实现处理，不做静默跳过。
+			// 原件 ExeEntry/VisionMaster.AppMainWindow/AccessManagerHelper.cs:117-139：
+			// 操作员（3）登录且 isShowFront 时，在 Dispatcher 中按设计数据构建运行窗口；
+			// 仅当当前主窗为 MainWindow 且运行窗口非空时替换主窗，随后清 DataContext 并 Close 旧主窗。
 			Application.Current?.Dispatcher?.BeginInvoke((Action)(() =>
 			{
-				throw new NotSupportedException("前端运行窗口（FrontendUI.Design）尚未接入 v2，技术员登录后切换运行窗口的路径不可用。");
+				Window currentMainWindow = Application.Current.MainWindow;
+				MainWindow oldMainWindow = currentMainWindow as MainWindow;
+				if (oldMainWindow != null)
+				{
+					Window window = FrontendWindowData.Instance.InitRunWindowFromDesignData();
+					if (window != null)
+					{
+						window.ShowInTaskbar = true;
+						window.Show();
+						Ioc.Get<IApplicationOperation>()?.ReplaceMainWindow(window);
+						if (oldMainWindow != null)
+						{
+							oldMainWindow.DataContext = null;
+							oldMainWindow.Close();
+						}
+					}
+				}
 			}));
 		}
 		return true;

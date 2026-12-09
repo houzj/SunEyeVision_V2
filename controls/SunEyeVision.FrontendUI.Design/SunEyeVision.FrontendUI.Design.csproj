@@ -5,7 +5,7 @@
     经 utilities/migrate/Import-ManagedPanel.ps1 + rename-table.json 机械改名后落盘，未改行为。
     命名中立化：FrontendUI.Design.* → SunEyeVision.FrontendUI.Design.*，其对外的 VM.*/Apps.*/VMControls.*/
     HikPcUI.*/HandyControl.* 依赖同步指向本方已迁工程。
-    未迁：FrontendUI.Design.Coding（生成二次开发工程，依赖未迁的 VM.CodeBuild）。
+    FrontendUI.Design.Coding（生成二次开发工程）依赖原厂 VM.CodeBuild，已随 SunEyeVision.CodeBuild 一并迁入。
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -180,6 +180,7 @@
     <ProjectReference Include="../SunEyeVision.WpfDesign.Designer/SunEyeVision.WpfDesign.Designer.csproj" />
     <ProjectReference Include="../SunEyeVision.WpfDesign.XamlDom/SunEyeVision.WpfDesign.XamlDom.csproj" />
     <ProjectReference Include="../SunEyeVision.Frontend.Controls/SunEyeVision.Frontend.Controls.csproj" />
+    <ProjectReference Include="../SunEyeVision.CodeBuild/SunEyeVision.CodeBuild.csproj" />
     <ProjectReference Include="../../gateway/SunEyeVision.CostomDialog/SunEyeVision.CostomDialog.csproj" />
   </ItemGroup>
 </Project>

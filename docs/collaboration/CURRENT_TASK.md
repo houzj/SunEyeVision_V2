@@ -33,6 +33,19 @@
 
 **未验（需实机）**：设计器打开/拖放/属性面板/保存；保存重开往返与旧方案 `DESIGNERBUFFER` 兼容（旧 XAML 内含 `assembly=FrontendUI.WPF` 与公钥令牌，改名后可能 `XamlReader.Load` 失败）；四条运行入口（`FrontendFirst`、操作员登录替换主窗、SDK 宿主、主窗运行界面）；缩放自适应。
 
+**第二批（2026-12-09 续）**
+
+| 项 | 结果 |
+|---|---|
+| 运行模式三处入口 | `Startup/App.cs`（`ShowFrontendUI`）、`AppMainWindow/AccessManagerHelper.cs`（操作员登录替换主窗）、`Startup/MainWindowData.cs`（`OpenRunSetCommandExcute`）由占位改为原件行为（`InitRunWindowFromDesignData` → `Show` + `ReplaceMainWindow/RegisterMainWindow` → 旧主窗清 DataContext 并 `Close`；空窗口保持原厂「什么都不做」） |
+| 代码生成 | 原厂 `VM.CodeBuild.dll`（199 源文件）整包改名迁入 `controls/SunEyeVision.CodeBuild` 并登入 slnx；Design/WPF 的 `Coding` 目录与调用点恢复，`NotSupportedException` 桩全部移除 |
+| 部署资源 | 新增 `CopyFrontendUiAssets` 构建目标：`Config/DefaultDesign.xaml`、`DefaultSubDesign.xaml` → `<exe>/myLibs/Config/`；`Resources/Frontend/**`（33 文件，含 `ToolItemInfo.xml`）→ `<exe>/Resources/Frontend/`；已实测产物存在 |
+| 构建 | `dotnet build SunEyeVision.slnx -c Release` 0 错误（Design / WPF / CodeBuild / 宿主均 0 错误） |
+
+**工具箱来源**（决定设计器可用性）：不从 `toolboxcontrol2.xml` 读，而是反射 `ActivatorWrap.TypeTable` 中带 `[ShowInDesignerAsDataSource]`（分类 ∈ 基础/Layout/其他/Chart）的类型（`DesignerDataSourceHelper.cs:88`、`BaseControlReflectionAlgorithom.cs:12-16`）；该特性只在设计器侧控件上，故工具箱只依赖 `SunEyeVision.FrontendUI.Design.dll` 被加载，`toolboxcontrol2.xml` 为遗留配置不随迁。
+
+**本轮无法自动验证**：本机桌面自动化工具 `E:\SunEyeVision_V2\.tools\agent-desktop` 报 `The path cannot be traversed because it contains an untrusted mount point`（复制亦失败），设计器打开/运行模式/保存重开/代码生成实跑四项只能人工验收，步骤见取证文档 §9.2。
+
 ## 工具任务总表（2026-12-08 重建，现行唯一台账）
 
 本节取代此前全部工具卡清单：会话卡 `#1`–`#162`、「五档实施顺序」表、「第 3 档收尾状态」表、「任务计划重排」表。

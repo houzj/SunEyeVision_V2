@@ -22,6 +22,7 @@ using SunEyeVision.Log;
 using SunEyeVision.UIHelper.Extern;
 using SunEyeVision.DesignerModifyDataSource;
 using SunEyeVision.Frontend.Interface;
+using SunEyeVision.FrontendUI.Design.Coding;
 using SunEyeVision.FrontendUI.Design.Common;
 using SunEyeVision.FrontendUI.Design.ConfigWin;
 using SunEyeVision.FrontendUI.Design.Controls;
@@ -1445,8 +1446,23 @@ public partial class FrontendEdit : System.Windows.Controls.UserControl, INotify
 	private void CreateCodeExcute()
 	{
 		DoSave(isShowCancelBtn: false);
-		// 缺口：原厂此按钮由 CodeCreateBuilder 生成二次开发工程，其依赖的原厂 CodeBuild 程序集尚未迁移。
-		throw new NotSupportedException("生成二次开发工程尚未迁移：原厂 CodeBuild 程序集未迁入。");
+		CodeCreateBuilder codeCreateBuilder = new CodeCreateBuilder
+		{
+			Solution = SevSolution.Instance
+		};
+		EditFrontendWindow parentFrontendWindow = FrontendWindowData.GetParentFrontendWindow(this);
+		if (parentFrontendWindow != null)
+		{
+			parentFrontendWindow.SetBinding(EditFrontendWindow.IsShowProgressMaskProperty, new System.Windows.Data.Binding("IsShowProgressMask")
+			{
+				Source = codeCreateBuilder
+			});
+			parentFrontendWindow.SetBinding(EditFrontendWindow.MaskMessageProperty, new System.Windows.Data.Binding("ProgressMessage")
+			{
+				Source = codeCreateBuilder
+			});
+			codeCreateBuilder.FrontCreateCode(parentFrontendWindow);
+		}
 	}
 
 	private void btnLayoutSet_Click(object sender, RoutedEventArgs e)

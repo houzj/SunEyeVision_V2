@@ -1,0 +1,13 @@
+namespace SunEyeVision.CodeBuild;
+
+public enum AddInAction
+{
+	Enable,
+	Disable,
+	Install,
+	Uninstall,
+	Update,
+	InstalledTwice,
+	DependencyError,
+	CustomError
+}

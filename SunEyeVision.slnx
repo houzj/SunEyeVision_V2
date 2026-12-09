@@ -55,6 +55,7 @@
     <Project Path="controls/SunEyeVision.Frontend.Controls/SunEyeVision.Frontend.Controls.csproj" />
     <Project Path="controls/SunEyeVision.FrontendUI.WPF/SunEyeVision.FrontendUI.WPF.csproj" />
     <Project Path="controls/SunEyeVision.FrontendUI.Design/SunEyeVision.FrontendUI.Design.csproj" />
+    <Project Path="controls/SunEyeVision.CodeBuild/SunEyeVision.CodeBuild.csproj" />
     <Project Path="controls/SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
     <Project Path="controls/SunEyeVision.PcUi.App/SunEyeVision.PcUi.App.csproj" />
     <Project Path="controls/SunEyeVision.BaseControls/SunEyeVision.BaseControls.csproj" />

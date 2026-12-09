@@ -108,6 +108,7 @@
     <ProjectReference Include="../SunEyeVision.WpfDesign/SunEyeVision.WpfDesign.csproj" />
     <ProjectReference Include="../SunEyeVision.WpfDesign.Designer/SunEyeVision.WpfDesign.Designer.csproj" />
     <ProjectReference Include="../SunEyeVision.WpfDesign.XamlDom/SunEyeVision.WpfDesign.XamlDom.csproj" />
+    <ProjectReference Include="../SunEyeVision.CodeBuild/SunEyeVision.CodeBuild.csproj" />
     <ProjectReference Include="../SunEyeVision.XmlUi/SunEyeVision.XmlUi.csproj" />
   </ItemGroup>
 </Project>

@@ -329,6 +329,10 @@
     {
       "from": "clr-namespace:VMControls.Interface;assembly=VMControls.Interface",
       "to": "clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface"
+    },
+    {
+      "from": "VMControls.Winform.Release.VmFrontendControl",
+      "to": "SunEyeVision.Controls.Winform.Release.SevFrontendControl"
     }
   ],
   "tokenReplacements": [
@@ -352,6 +356,8 @@
     { "pattern": "VMControls\\.BaseInterface", "to": "SunEyeVision.Controls.BaseInterface" },
     { "pattern": "VMControls\\.RenderInterface", "to": "SunEyeVision.Controls.RenderInterface" },
     { "pattern": "VMBaseControls", "to": "SunEyeVision.BaseControls" },
+    { "pattern": "VM\\.CodeBuild", "to": "SunEyeVision.CodeBuild" },
+    { "pattern": "VM\\.CommonData", "to": "SunEyeVision.CommonData" },
     { "pattern": "VM\\.PlatformSDKCS", "to": "SunEyeVision.PlatformSDKCS" },
     { "pattern": "VM\\.Controls", "to": "SunEyeVision.Controls" },
     { "pattern": "VM\\.Utility", "to": "SunEyeVision.Utility" },

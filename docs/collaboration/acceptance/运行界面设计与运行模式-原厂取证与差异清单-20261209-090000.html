@@ -237,7 +237,7 @@ li{margin:3px 0}
 <h3>7.2 缺口处置（未实现，已显式化）</h3>
 <table>
 <tr><th style="width:26%">缺口</th><th style="width:74%">处置与证据</th></tr>
-<tr><td>生成二次开发工程</td><td>两工程 <code>Coding/CodeCreateBuilder</code> 依赖未迁的原厂 CodeBuild 程序集 → 整目录未迁，调用点（设计器 <code>FrontendEdit.CreateCodeExcute</code>、运行界面 <code>CreateCodeAsBtn_Click</code>）改为显式 <code>NotSupportedException</code>，不静默降级。</td></tr>
+<tr><td>生成二次开发工程</td><td><strong>已解决（2026-12-09 第二批）</strong>：原厂 <code>VM.CodeBuild.dll</code> 已整包改名迁入 <code>controls/SunEyeVision.CodeBuild</code>，两工程的 <code>Coding/CodeCreateBuilder</code> 目录恢复、调用点（设计器 <code>FrontendEdit.CreateCodeExcute</code>、运行界面 <code>CreateCodeAsBtn_Click</code>）接回真实实现；三工程 Release 0 错误。</td></tr>
 <tr><td>相机预览控件</td><td><code>CameraPreviewControl</code> 依赖原厂相机 SDK（<code>MvCamCtrl</code> / <code>MyCamera</code>，本方无该程序集）→ 未迁、未登记 Page；无其他控件引用它。等相机线。工具箱 18 项不含该控件。</td></tr>
 <tr><td>重建类型（推断，需复核）</td><td>ilspy 未导出 <code>Frontend.Base.Utility.Resource</code>（含 <code>Pattern/CommandType/EnumValueType</code> 与 5 个转换方法）、<code>Frontend.Base.Utility.GrobalVariableHelper</code> 的全局变量重载、<code>ICSharpCode.WpfDesign.XamlDom.PropertyTransValidateEventArgs/XamlPropertyValidationFunc</code>。按 IL 引用签名（<code>GetGlobalVar(string)</code>）与同产品设计器同名实现重建，落在 <code>framework/SunEyeVision.Frontend.Base</code> 与 <code>controls/SunEyeVision.WpfDesign.XamlDom</code>。<span class="g2">属推断，未取得原件签名级证据。</span></td></tr>
 <tr><td>第三方接口差异</td><td>运行界面按更新版 WpfDesign 编译：<code>IPropertyGrid</code> 补 <code>Reload()</code>（<code>PropertyGrid.Reload</code> 由 private 改 public）；<code>GetErrorsMessage</code> 在原件返回 <code>List&lt;string&gt;</code>，调用点按 <code>.Count &gt; 0</code> 取「是否有错」。均为调用点证据驱动的适配，未改行为语义。</td></tr>
@@ -250,6 +250,46 @@ li{margin:3px 0}
 <tr><td>保存/重开往返</td><td><code>DESIGNERBUFFER</code> 写入后重开方案能否还原界面；命名空间改名后旧方案（内含 <code>assembly=FrontendUI.WPF</code> 与公钥令牌）能否 <code>XamlReader.Load</code>，属 §5 P1-2 推断，仍待实测。</td></tr>
 <tr><td>四条运行入口</td><td><code>FrontendFirst</code> 配置、操作员登录替换主窗、SDK 二次开发宿主、主窗「运行界面」——均需实机确认。</td></tr>
 <tr><td>缩放与自适应</td><td><code>AutoChangeSizeForSDKMode</code> 在不同宿主尺寸下的表现。</td></tr>
+</table>
+
+<h2>8 工具箱来源与运行时资源部署（2026-12-09 续查）</h2>
+
+<p class="note">本轮为「设计器打开后到底能不能用」补的取证：工具箱列表不是读配置文件，而是反射注册表；缺资源时表现为图标空白/运行界面空白，不报错。</p>
+
+<h3>8.1 工具箱列表来源（已证实）</h3>
+<table>
+<tr><th style="width:30%">结论</th><th style="width:70%">证据</th></tr>
+<tr><td>工具箱项 = 反射筛选，不读 <code>toolboxcontrol2.xml</code></td><td><code>framework/SunEyeVision.DesignerModifyDataSource/DesignerDataSourceHelper.cs:88</code> 遍历 <code>ActivatorWrap.TypeTable</code>；筛选条件见 <code>BaseControlReflectionAlgorithom.cs:12-16</code>：须为 <code>FrameworkElement</code> 且带 <code>[ShowInDesignerAsDataSource]</code>，分类 ∈ {基础, Layout, 其他, Chart}。</td></tr>
+<tr><td>该特性只挂在设计器侧控件</td><td><code>grep ShowInDesignerAsDataSource</code>：命中全部在 <code>controls/SunEyeVision.FrontendUI.Design/FrontendUI.Design.Controls/**</code> 与 <code>FrontendUI.Design.Common/**</code>；<code>SunEyeVision.FrontendUI.WPF</code> 侧 0 命中。</td></tr>
+<tr><td>因此工具箱只依赖 Design 程序集被加载</td><td><code>FrontendWindowData.LoadFrontendDesignDllAssembly()</code>（<code>FrontendWindowData.cs:723</code> 起）→ <code>UpdateAssemblyInfo()</code> → <code>DesignerDataSourceHelper.UpdateSourceInfo()</code>。运行界面程序集不参与工具箱，无需为其单独入 <code>Librarys.Config</code>。</td></tr>
+<tr><td><code>toolboxcontrol2.xml</code> 为遗留配置</td><td>全仓 <code>grep toolboxcontrol</code>：仅反编译产物与安装目录存在，本方代码无读取点；<span class="g2">不随迁</span>。</td></tr>
+</table>
+
+<h3>8.2 运行时按路径读取的资源（原厂有、本方先前未部署，本轮已补）</h3>
+<table>
+<tr><th style="width:26%">资源</th><th style="width:30%">读取点</th><th style="width:44%">处置</th></tr>
+<tr><td>默认界面模板 <code>DefaultDesign.xaml</code> / <code>DefaultSubDesign.xaml</code></td><td><code>DocumentManager.GetDefaultDesignerPath()</code>（<code>DocumentManager.cs:216-224</code>）读 <code>&lt;exe&gt;/myLibs/Config/DefaultDesign.xaml</code>（SDK 模式读 <code>&lt;exe&gt;/Config/</code>）</td><td>原厂文件已按改名规则转换（<code>assembly=SunEyeVision.FrontendUI.Design</code>、<code>SunEyeVision.Localization</code>）落到 <code>controls/SunEyeVision.FrontendUI.Design/Config/</code>，待随包部署到 <code>myLibs/Config/</code>。<strong>缺该文件时 <code>Init()</code> 抛异常被 catch 记日志后返回空</strong>（<code>DocumentManager.cs:96-99</code>），表现为运行界面空白而非报错。</td></tr>
+<tr><td>工具箱图标与帮助配置</td><td><code>ToolBoxHelper._strDesignerToolItemIconFoler = &lt;exe&gt;/Resources/Frontend/</code>（<code>ToolBoxHelper.cs:23</code>）；<code>EditFrontendWindow.xaml.cs:358</code> 读 <code>&lt;exe&gt;/Resources/Frontend/ToolItemInfo.xml</code></td><td>原厂 33 个文件（图标 PNG + <code>ToolItemInfo.xml</code>）已整目录迁入 <code>controls/SunEyeVision.FrontendUI.Design/Resources/Frontend/</code>，待部署。</td></tr>
+</table>
+
+<h2>9 第二批落地（2026-12-09 续，运行模式 + 代码生成 + 部署资源）</h2>
+
+<h3>9.1 已做（构建实测）</h3>
+<table>
+<tr><th style="width:28%">项</th><th style="width:72%">结果</th></tr>
+<tr><td>运行模式三处入口</td><td><code>host/SunEyeVision/Startup/App.cs</code>（<code>ShowFrontendUI</code>）、<code>host/SunEyeVision/AppMainWindow/AccessManagerHelper.cs</code>（操作员登录替换主窗）、<code>host/SunEyeVision/Startup/MainWindowData.cs</code>（<code>OpenRunSetCommandExcute</code>）均由「抛异常/弹提示」改为原件行为：<code>InitRunWindowFromDesignData()</code> → 非空才 <code>Show</code> + <code>ReplaceMainWindow/RegisterMainWindow</code> → 旧主窗清 <code>DataContext</code> 并 <code>Close</code>；空窗口保持原厂「什么都不做」。</td></tr>
+<tr><td>代码生成（二次开发工程）</td><td><code>controls/SunEyeVision.CodeBuild</code>（原厂 <code>VM.CodeBuild.dll</code>，199 源文件）迁入并登入 <code>SunEyeVision.slnx</code>；Design/WPF 的 <code>Coding</code> 恢复。三工程 Release 0 错误。</td></tr>
+<tr><td>部署资源</td><td><code>host/SunEyeVision/SunEyeVision.csproj</code> 新增 <code>CopyFrontendUiAssets</code>：构建后把默认界面模板复制到 <code>&lt;exe&gt;/myLibs/Config/</code>、图标与帮助配置复制到 <code>&lt;exe&gt;/Resources/Frontend/</code>。已实测产物存在。</td></tr>
+<tr><td>全量构建</td><td><code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误；<code>artifacts/Release/SunEyeVision</code> 已含 <code>myLibs/Config/DefaultDesign.xaml</code> 与 <code>Resources/Frontend/</code>。</td></tr>
+</table>
+
+<h3>9.2 未验（本轮无法自动验证，原因如实记录）</h3>
+<table>
+<tr><th style="width:28%">项</th><th style="width:72%">原因与手工步骤</th></tr>
+<tr><td>设计器实机打开</td><td>本机桌面自动化工具（<code>E:\SunEyeVision_V2\.toolsgent-desktop</code>）当前不可用：直接运行与复制均报 <code>The path cannot be traversed because it contains an untrusted mount point</code>（E 盘为固定 NTFS 卷但被系统判为不可信挂载点），无其他副本。需人工：启动 <code>artifacts/Release/SunEyeVision/SunEyeVision.exe</code> → 菜单「运行界面设计」→ 看左侧工具箱是否列出「基础/Layout/其他/Chart」四组控件、图标是否显示。</td></tr>
+<tr><td>运行模式切换</td><td>同上原因未自动验证。人工：①主窗「运行界面」按钮（<code>OpenRunSetCommandExcute</code>）切换；②配置 <code>FrontendFirst=true</code> 重启；③操作员账号登录。</td></tr>
+<tr><td>保存/重开往返</td><td>同上。人工：设计器拖控件 → 保存方案 → 关闭重开 → 确认界面还原；同时确认 <code>DESIGNERBUFFER</code> 内的类型名已是 <code>SunEyeVision.FrontendUI.Design.Controls.*</code>。</td></tr>
+<tr><td>代码生成实跑</td><td>迁移仅验证编译；导出二次开发工程需人工点「生成」并检查输出工程可打开。</td></tr>
 </table>
 
 </body>

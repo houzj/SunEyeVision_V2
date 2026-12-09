@@ -26,6 +26,7 @@ using SunEyeVision.UIHelper.Extern;
 using SunEyeVision.Frontend.Base;
 using SunEyeVision.Frontend.Base.Interface;
 using SunEyeVision.Frontend.Base.UpgradeCore;
+using SunEyeVision.FrontendUI.WPF.Coding;
 using SunEyeVision.FrontendUI.WPF.Controls;
 using SunEyeVision.FrontendUI.WPF.Controls.Design;
 using SunEyeVision.FrontendUI.WPF.Helper;
@@ -1261,8 +1262,19 @@ public partial class FrontendWindow : BaseWindow, IComponentConnector
 	private void CreateCodeAsBtn_Click(object sender, RoutedEventArgs e)
 	{
 		DoSave(isShowCancelBtn: false);
-		// 缺口：原厂此按钮由 CodeCreateBuilder 生成二次开发工程，其依赖的原厂 CodeBuild 程序集尚未迁移。
-		throw new NotSupportedException("生成二次开发工程尚未迁移：原厂 CodeBuild 程序集未迁入。");
+		CodeCreateBuilder codeCreateBuilder = new CodeCreateBuilder
+		{
+			Solution = Solution
+		};
+		SetBinding(IsShowProgressMaskProperty, new System.Windows.Data.Binding("IsShowProgressMask")
+		{
+			Source = codeCreateBuilder
+		});
+		SetBinding(MaskMessageProperty, new System.Windows.Data.Binding("ProgressMessage")
+		{
+			Source = codeCreateBuilder
+		});
+		codeCreateBuilder.FrontCreateCode(this);
 	}
 
 	private void PreViewBtn_OnClick(object sender, RoutedEventArgs e)

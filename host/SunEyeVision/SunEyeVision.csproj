@@ -359,4 +359,23 @@
     <Copy SourceFiles="$(OutDir)SunEyeVision.UnRedo.dll" DestinationFolder="$(OutDir)myLibs" SkipUnchangedFiles="true" />
   </Target>
 
+  <!--
+  运行界面（自定义UI）运行时按原厂布局读两份磁盘资源，缺失时被 catch 吞掉、表现为界面/图标空白而不是报错：
+    1) 默认界面模板：<exe>/myLibs/Config/DefaultDesign.xaml、DefaultSubDesign.xaml
+       —— DocumentManager.GetDefaultDesignerPath()（Design 工程 FrontendUI.Design.Helper/DocumentManager.cs:216）
+    2) 工具箱图标与帮助配置：<exe>/Resources/Frontend/**
+       —— ToolBoxHelper.cs:23 与 EditFrontendWindow.xaml.cs:358
+  源文件在 controls/SunEyeVision.FrontendUI.Design 下，按原厂目录形态复制。
+  -->
+  <Target Name="CopyFrontendUiAssets" AfterTargets="Build">
+    <ItemGroup>
+      <FrontendUiDesignConfig Include="$(MSBuildProjectDirectory)\..\..\controls\SunEyeVision.FrontendUI.Design\Config\*.xaml" />
+      <FrontendUiDesignResources Include="$(MSBuildProjectDirectory)\..\..\controls\SunEyeVision.FrontendUI.Design\Resources\Frontend\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(FrontendUiDesignConfig)" DestinationFolder="$(OutDir)myLibs\Config" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(FrontendUiDesignResources)"
+          DestinationFiles="@(FrontendUiDesignResources->'$(OutDir)Resources\Frontend\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
 </Project>

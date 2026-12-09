@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+    <ParamItem>
+        <Name>OutputType</Name>
+        <DefaultValue>0</DefaultValue>
+    </ParamItem>
+    <ParamItem>
+        <Name>DataCenter</Name>
+        <DefaultValue></DefaultValue>
+    </ParamItem>
+    <ParamItem>
+        <Name>RowNum</Name>
+        <DefaultValue>1</DefaultValue>
+    </ParamItem>
+    <ParamItem>
+        <Name>CommunicationModuleID</Name>
+        <DefaultValue></DefaultValue>
+    </ParamItem>
+    <ParamItem>
+        <Name>HexReceive</Name>
+        <DefaultValue>False</DefaultValue>
+    </ParamItem>
+	<ParamItem>
+        <Name>GlobalVarId</Name>
+        <DefaultValue></DefaultValue>
+    </ParamItem>
+	<ParamItem>
+        <Name>LocalVarId</Name>
+        <DefaultValue></DefaultValue>
+    </ParamItem>
+</AlgorithmParamList>

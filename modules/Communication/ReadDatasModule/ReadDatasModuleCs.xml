@@ -1,0 +1,126 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>ReadDatasModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:ReadDatasModuleCs.ReadDatasModuleTool">
+            \addtogroup 接收数据
+            @{
+            <summary>
+            @~chinese 接收数据工具 @~english Receive Data Tool
+            </summary>
+        </member>
+        <member name="M:ReadDatasModuleCs.ReadDatasModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:ReadDatasModuleCs.ReadDatasModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:ReadDatasModuleCs.ReadDatasModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:ReadDatasModuleCs.ReadDatasModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:ReadDatasModuleCs.ReadDatasModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="M:ReadDatasModuleCs.ReadDatasModuleTool.Dispose">
+            @cond
+        </member>
+        <member name="T:ReadDatasModuleCs.ReadDatasParam">
+            \addtogroup 接收数据
+            @{
+            <summary>
+            @~chinese 接收数据参数 @~english Receive Data Param
+            </summary>
+        </member>
+        <member name="P:ReadDatasModuleCs.ReadDatasParam.RowNum">
+            <summary>
+            @~chinese 获取行数，范围：[1,256] @~english Row Number Acquisition, Range:[1,256]
+            </summary>
+        </member>
+        <member name="M:ReadDatasModuleCs.ReadDatasParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:ReadDatasModuleCs.ReadDatasResult">
+            \addtogroup 接收数据
+            @{
+            <summary>
+            @~chinese 接收数据结果 @~english Receive Data Result
+            </summary>
+        </member>
+        <member name="M:ReadDatasModuleCs.ReadDatasResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="M:ReadDatasModuleCs.ReadDatasResult.#ctor(System.UInt32)">
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:ReadDatasModuleCs.ReadDatasResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:ReadDatasModuleCs.ReadDatasResult.ModuleResult">
+            @cond
+            <summary>
+            结果缓存 加速获取
+            </summary>
+        </member>
+        <member name="F:ReadDatasModuleCs.ReadDatasResult.m_nModuleId">
+            <summary>
+            模块ID
+            </summary>
+        </member>
+        <member name="M:ReadDatasModuleCs.ReadDatasResult.DeleteSpecifyChar(System.String,System.String)">
+            <summary>
+            剔除指定字符
+            </summary>
+        </member>
+        <member name="M:ReadDatasModuleCs.ReadDatasResult.GetOutputInt(System.String)">
+            @endcond
+            <summary>
+            @~chinese 整型结果 @~english Int Result Data
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:ReadDatasModuleCs.ReadDatasResult.GetOutputFloat(System.String)">
+            <summary>
+            @~chinese 浮点型结果 @~english Float Result Data
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:ReadDatasModuleCs.ReadDatasResult.GetOutputString(System.String)">
+            <summary>
+            @~chinese 字符型结果 @~english String Result Data
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+        <member name="M:ReadDatasModuleCs.ReadDatasResult.GetOutputByteArray(System.String)">
+            <summary>
+            @~chinese 二进制数据结果 @~english Binary Data Result
+            </summary>
+            <param name="strParam">结果名称</param>
+            <returns>结果数据</returns>
+        </member>
+    </members>
+</doc>

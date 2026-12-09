@@ -1104,6 +1104,18 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p>另补 Recognition 分类级 <c>ToolGroup.xml</c> 与分类图标（原厂该分类确有这 3 个文件），否则整类不进工具箱。</p>
 <p><b>验证</b>：三工具 Release 构建 0 警告 0 错误；测试 12/12、16/16、16/16；<c>verify-module-packages.ps1 -Strict</c> 三包均 <c>identical</c>；<c>verify-tool-ports.ps1</c> 无三工具差异；端口/参数名机械核对缺失 0；六工程已登记 <c>SunEyeVision.slnx</c>，全量 Release 构建 0 错误；补 <c>IMVSImageCorrectManualModu_Tip</c> 三语键。</p>
-<p><b>未验证/缺口</b>：① 实机 L3 未做；② <b>HALCON 无 license.dat</b>，读码与 <c>map_image</c> 真实运行未验证，代码不 try-catch，许可/算子异常原样抛出；③ 手动畸变的 25600 归一为本仓口径（原厂 MVD 算子本机无 license，52MB 单体库未取系数证据），符号与官方帮助一致但非逐像素等价；④ 一维未映射 DfkMinSize/DfkMaxSize/SegQuietW/LocWinSize/WaitingTime（去伪尺寸单位无证据，贸然映射会误杀正常码）；⑤ 二维码未映射 MinBarSize/MaxBarSize/EdgeType/DistortionFlag/AppMode/WaitingTime，EstVersion 无稳定等价字段按 0 发布；⑥ 两读码工具 <c>VerifyEnable=true</c> 显式拒绝（字符集判定语义无逐字证据）；⑦ CodeAngle/PPM 角度与尺度基准未逐值取证；⑧ 夹具仅原样透传。</p>
+<p><b>未验证/缺口</b>：① 实机 L3 未做；② 许可为硬件加密狗（用户 2026-12-09 确认，不需要 <c>license.dat</c>），本机未插狗，故读码与 <c>map_image</c> 的运行时未在自动测试中验证；代码不 try-catch，算子异常原样抛出；实机插狗后需补一次运行验证；③ 手动畸变的 25600 归一为本仓口径（原厂 MVD 算子本机未插狗、跑不起来，52MB 单体库未取系数证据），符号与官方帮助一致但非逐像素等价；④ 一维未映射 DfkMinSize/DfkMaxSize/SegQuietW/LocWinSize/WaitingTime（去伪尺寸单位无证据，贸然映射会误杀正常码）；⑤ 二维码未映射 MinBarSize/MaxBarSize/EdgeType/DistortionFlag/AppMode/WaitingTime，EstVersion 无稳定等价字段按 0 发布；⑥ 两读码工具 <c>VerifyEnable=true</c> 显式拒绝（字符集判定语义无逐字证据）；⑦ CodeAngle/PPM 角度与尺度基准未逐值取证；⑧ 夹具仅原样透传。</p>
+
+<h2>71 通信类：读通信数据模块与接收桥控件（T133，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据（原厂文件:行号 / 本仓文件:行号）</th><th>结论</th></tr>
+<tr><td>声明包</td><td>Communication/ReadDatasModule 9 份非 dll 文件；SHA-256 前 16：<c>cf7e7279aeb7e6d9</c>/<c>04419e8d7323b058</c>/<c>d756b8f018b7d885</c>/<c>7561c2da603965d6</c>/<c>11958a3d38425cde</c>/<c>70da9506d5205096</c>/<c>255a272d64ef4d1f</c>/<c>7b80ccf0dfb2e407</c>/<c>2b8eeab5bf93b97d</c></td><td>逐字节一致，未拷 dll、未改名；同时补 Communication 分类的 <c>ToolGroup.xml</c> 与分类图标</td></tr>
+<tr><td>端口</td><td>输入 <c>ReadDatasModule.xml:32-40</c>（InputImage 四个子端口，IsForce=false）；输出 <c>:44-51</c>（ModuRunTime/ModuStatus/ResultHex）</td><td>4 个叶子端口全部引用；ModuStatus 由框架统一发布</td></tr>
+<tr><td>参数</td><td>默认值 <c>Algorithm.xml:3-30</c>（OutputType=0、DataCenter 空、RowNum=1、CommunicationModuleID 空、HexReceive=False）；枚举与显隐 <c>AlgorithmTab.xml:8-27</c>（0 数据队列 / 1 通信设备 / 2 变量管理）；RowNum 1~256 <c>:85-95</c>；五个接收列表 <c>:201-255</c></td><td>按 OutputType 三分支解析；变量分支显式拒绝</td></tr>
+<tr><td>读链</td><td>工具 <c>tools/SunEyeVision.Tool.ReadDatas/ReadDatasModule.cs:118</c> 调 <c>ModuleManager.GetBinaryDataForDataqueue</c>；键 <c>ReadData-&lt;设备&gt;#-1</c>（<c>ReadDatasModule.cs:95</c>）、<c>DataQueue-&lt;索引&gt;</c>（<c>:108</c>）；平台接缝 <c>SevCommManagerModule.cs:121-129</c>、<c>ModuleManager.cs:1489-1513</c>；网关侧 <c>NativeMethods.cs:183</c>（GW_PF_ReadData）→ <c>SevGatewayRuntime.cs:1508</c></td><td>按原厂 <c>ReadData-</c> 键走平台 dataqueue 通道；<b>与地址读 GW_PF_ReadData 不是同一通道</b>（<c>SevGatewayTransport.cs:14-18</c>）</td></tr>
+<tr><td>控件</td><td>新增 <c>framework/.../ParamTab/ReadDatasReceiveItems.cs</c>（QueueItemOut/GlobalVarItemOut/CommunicationItemReceive/ModbusItemReceive/PLCItemReceive，前四个照 <c>ReadDatasModuleControl.decompiled.cs:42-53</c>）与 <c>ReadDatasModuleDynamicIO.cs</c>（<c>GetCategoryOperation.cs:36</c> 按「模块名+DynamicIO」反射创建）</td><td>补上 5 个接收桥与动态 IO 容器，避免 <c>BaseNode.LoadNodeListE:485-491</c> 跳过节点</td></tr>
+</table>
+<p><b>验证</b>：XmlParser、工具、测试三工程 Release 构建 0 警告 0 错误；测试 13/13；<c>verify-module-packages.ps1</c> 该包 <c>identical</c>；<c>verify-tool-ports.ps1</c> 无该工具缺口；两工程已登记 <c>SunEyeVision.slnx</c>。</p>
+<p><b>缺口（关键）</b>：① 读链在双进程下未打通——工具走平台 dataqueue 入口，服务端后端对 <c>ReadData-</c> 键是否有到网关读设备的桥未验证（写链有 <c>SevCommWriteBridge</c>，读链没有对等桥）；② 数据队列分支依赖参数页写 <c>OutputFilter</c>，动态 IO 只做最小容器，逐行过滤器模板未迁移，页面可能不写过滤条件；③ <c>GlobalVariable/LocalVar</c> 分支显式 <c>NotSupportedException</c>（变量值通道未迁移）；④ <c>HexReceive</c> 按 ASCII 十六进制解码为等价实现，原厂 <c>AnalyzeReadMsg</c> 未逐行取证；⑤ ResultHex 定长缓冲按尾部 0 裁剪、<c>RowNum×1024</c> 容量为等价假设；⑥ 实机未验证（无网关服务、无真实设备/队列、未启动 Release）。</p>
 </body>
 </html>

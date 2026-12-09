@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <Category Name="Lang_InputCfg">
+          <Items>
+            <RadioSelecterEx3 Name="OutputType">
+              <Description>Data Source</Description>
+              <DisplayName>Data Source</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry>
+                  <DisplayName>Lang_DataQueue</DisplayName>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry>
+                  <DisplayName>RunParam_Communication Device</DisplayName>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry>
+                  <DisplayName>Lang_VariableManager</DisplayName>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>DataCenter</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>RowNum</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>QueueItemList</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>QueueHead</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>CommunicationModuleID</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>2</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>GlobalVarList</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>QueueHead</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </RadioSelecterEx3>
+            <EnumerationDataCenter Name="DataCenter">
+              <Description>Select Data Queue</Description>
+              <DisplayName>Lang_DataQueue</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0xffffffff</CurValue>
+              <DefaultValue>0xffffffff</DefaultValue>
+              <CustomVisible>False</CustomVisible>
+            </EnumerationDataCenter>
+            <Integer Name="RowNum">
+              <Description>Row Number Acquisition</Description>
+              <DisplayName>Row Number Acquisition</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>256</MaxValue>
+              <IncValue>1</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Integer>
+            <EnumerationCommunication Name="CommunicationModuleID">
+              <Description>Select Communication Device</Description>
+              <DisplayName>RunParam_Communication Device</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <ProtocolType>None</ProtocolType>
+              <CustomVisible>False</CustomVisible>
+              <CommunicationType>TCPClient;TCPServer;UDP;Serial;PLC;Modbus</CommunicationType>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>ProtocolType</Property>
+                      <Value>Basic</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>HexReceive</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>CommunicationItemList</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>ProtocolType</Property>
+                      <Value>PLC</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>PLCReveive</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>QueueHead</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>ProtocolType</Property>
+                      <Value>Modbus</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ModbusReveive</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>QueueHead</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </EnumerationCommunication>
+            <!-- <Boolean Name="HexReceive"> -->
+            <!-- <CurValue>False</CurValue> -->
+            <!-- <DefaultValue>False</DefaultValue> -->
+            <!-- <Description>RunParam_Hex Receive</Description> -->
+            <!-- <DisplayName>RunParam_Hex Receive</DisplayName> -->
+            <!-- <Visibility>Beginner</Visibility> -->
+            <!-- <AccessMode>RW</AccessMode> -->
+            <!-- <CustomVisible>False</CustomVisible> -->
+            <!-- </Boolean> -->
+          </Items>
+        </Category>
+        <Category Name="InputDatas">
+          <Items>
+            <HeadBar Name="QueueHead">
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <EnumEntrys>
+                <HeadItem>
+                  <DisplayName>Lang_Name</DisplayName>
+                  <Width>104</Width>
+                </HeadItem>
+                <HeadItem>
+                  <DisplayName>Data</DisplayName>
+                  <Width>228</Width>
+                </HeadItem>
+              </EnumEntrys>
+            </HeadBar>
+            <QueueItemOut Name="QueueItemList">
+              <Description>Data to Be Received</Description>
+              <DisplayName>ReadData</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetCategoryOperation</OperationName>
+                <OperationParams>Output</OperationParams>
+              </BrigdgeSetter>
+            </QueueItemOut>
+            <GlobalVarItemOut Name="GlobalVarList">
+              <Description>Data to Be Received</Description>
+              <DisplayName>ReadData</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetCategoryOperation</OperationName>
+                <OperationParams>Output</OperationParams>
+              </BrigdgeSetter>
+            </GlobalVarItemOut>
+            <CommunicationItemReceive Name="CommunicationItemList">
+              <Description>Data to Be Received</Description>
+              <DisplayName>ReadData</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetCategoryOperation</OperationName>
+                <OperationParams>Output</OperationParams>
+              </BrigdgeSetter>
+            </CommunicationItemReceive>
+            <ModbusItemReceive Name="ModbusReveive">
+              <Description>Data to Be Received</Description>
+              <DisplayName>ReadData</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetCategoryOperation</OperationName>
+                <OperationParams>Output</OperationParams>
+              </BrigdgeSetter>
+            </ModbusItemReceive>
+            <PLCItemReceive Name="PLCReveive">
+              <Description>Data to Be Received</Description>
+              <DisplayName>ReadData</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetCategoryOperation</OperationName>
+                <OperationParams>Output</OperationParams>
+              </BrigdgeSetter>
+            </PLCItemReceive>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <!--<Tab Name="ResultShow">
+            <Categorys>
+                <GroupLinkItem Name="TextDisplayGroup">
+                    <LinkName>TextDisplayGroup</LinkName>
+                </GroupLinkItem>
+            </Categorys>
+        </Tab>-->
+  </Tabs>
+  <BottomExcuteButtons>
+    <BottomCommand>
+      <Description>Confirm</Description>
+      <DisplayName>Confirm</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>CloseParamsTabControl</OperationParams>
+      </CommandSetter>
+    </BottomCommand>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

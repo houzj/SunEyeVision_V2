@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：读通信数据（原厂 Communication/ReadDatasModule）。
+    只依赖 Core / Contracts / Data，不引用 WPF / 宿主；不直接链接原厂原生库。
+    构建后把程序集铺到 Module(sp)\x64\Communication\ReadDatasModule\，由加载器按 <ReadDatasModule>Cs.dll 定位。
+    端口、参数、参数页与结果显示全部来自 modules/Communication/ReadDatasModule/ 下的声明包。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。 -->
+    <AssemblyName>ReadDatasModuleCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.ReadDatas</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Communication\ReadDatasModule\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 纯逻辑步骤（参数校验 / 读键构造 / 十六进制解码 / 缓冲裁剪）对测试工程开放。 -->
+    <InternalsVisibleTo Include="SunEyeVision.Tool.ReadDatas.Tests" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

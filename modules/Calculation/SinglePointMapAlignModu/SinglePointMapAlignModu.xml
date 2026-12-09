@@ -1,0 +1,84 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>SinglePointMapAlignModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>SinglePointMapAlignModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="ObjImagePoint" Style="POINT" IsPrefer="true">
+          <Filters>
+            <Filter Name="ObjImagePointX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="ObjImagePointY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="ObjImagePointA" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="TarImagePoint" Style="POINT" IsPrefer="true">
+          <Filters>
+            <Filter Name="TarImagePointX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="TarImagePointY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="TarImageLineS" Style="POINT" IsPrefer="true">
+          <Filters>
+            <Filter Name="TarImageLineSX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="TarImageLineSY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="TarImageLineE" Style="POINT" IsPrefer="true">
+          <Filters>
+            <Filter Name="TarImageLineEX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="TarImageLineEY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="TeachPoint" Style="POINT" IsPrefer="true">
+          <Filters>
+            <Filter Name="TeachPointX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="TeachPointY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="TeachPointA" ValueType="float" IsForce="false"></Filter>
+		<Filter Name="NPointCalibMatrix" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+		</Filter>
+		<Filter Name="MapCalibMatrix" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+		</Filter>
+        <Filter Name="RefreshSignal" ValueType="int" IsForce="false" AutoSubscribe="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true" AddUpInLoop="false" IsArray="false"></Filter>
+        <Filter Name="OffsetX" ValueType="float" IsForce="false"></Filter>
+        <Filter Name="OffsetY" ValueType="float" IsForce="false"></Filter>
+        <Filter Name="OffsetR" ValueType="float" IsForce="false"></Filter>
+        <Filter Name="AbssetX" ValueType="float" IsForce="false"></Filter>
+        <Filter Name="AbssetY" ValueType="float" IsForce="false"></Filter>
+        <Filter Name="AbssetR" ValueType="float" IsForce="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

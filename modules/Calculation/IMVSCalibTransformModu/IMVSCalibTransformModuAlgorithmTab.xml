@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_Trans Coord Input" CanTriggerRun = "TRUE">
+          <Items>
+            <RadioSelecter Name="InputMode">
+              <Description>Input Mode</Description>
+              <DisplayName>Input Mode</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <CustomVisible>True</CustomVisible>
+              <EnumEntrys>
+                <EnumEntry>
+                  <DisplayName>RunParam_By Point</DisplayName>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry>
+                  <DisplayName>RunParam_By Coordinate</DisplayName>
+                  <Value>0x1</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>PicPoint</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>PicPoint</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>PicPointX</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>PicPointY</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>PicPointX</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>PicPointY</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </RadioSelecter>
+            <ButtonSelecter Name="PicPoint">
+              <Description>Trans Point</Description>
+              <DisplayName>Trans Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontCombinationTreeOperation</OperationName>
+                <OperationParams>POINT</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>Input Point</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedCombinationOperation</OperationName>
+                  <OperationParams>Input Point</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="PicPointX">
+              <Description>Trans Coordinate X</Description>
+              <DisplayName>Trans Coordinate X</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>ImagePointX</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>ImagePointX</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="PicPointY">
+              <Description>Trans Coordinate Y</Description>
+              <DisplayName>Trans Coordinate Y</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>ImagePointY</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>ImagePointY</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="PicPointA">
+              <Description>Angle</Description>
+              <DisplayName>Angle</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>True</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>ImagePointA</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>ImagePointA</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <Enumeration Name="CoordType">
+              <Description>Coord Type</Description>
+              <DisplayName>Coord Type</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="ImageCoord">
+                  <Description>Image Coord</Description>
+                  <DisplayName>Image Coord</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="PhysicalCoord">
+                  <Description>Physical Coord</Description>
+                  <DisplayName>Physical Coord</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+          </Items>
+        </Category>
+        <Category Name="Tab_Align File" CanTriggerRun = "TRUE">
+          <Items>
+		  <RadioSelecter Name="CalibLoadType">
+		      <Description>Calib Load Type</Description>
+              <DisplayName>CalibLoadType</DisplayName>
+		      <AccessMode>O</AccessMode>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <CustomVisible>True</CustomVisible>
+              <EnumEntrys>
+                <EnumEntry>
+                  <DisplayName>CalibMatrix</DisplayName>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry>
+                  <DisplayName>Load Calibration File</DisplayName>
+                  <Value>0x1</Value>
+                </EnumEntry>
+              </EnumEntrys>
+			  <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>CalibMatrix</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>LoadCalibPath</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+				<Trigger>
+                  <Property>CurValue</Property>
+                  <Value>1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>CalibMatrix</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>LoadCalibPath</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+				  </Setters>
+				</Trigger>
+		     </Triggers>
+		  </RadioSelecter>		
+            <ButtonSelecter Name="CalibMatrix">
+              <Description>CalibMatrix</Description>
+              <DisplayName>CalibMatrix</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>True</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>CalibMatrix</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>CalibMatrix</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <OpenFileForCalibDialog Name="LoadCalibPath">
+              <Description>Load Calib File Path</Description>
+              <DisplayName>Load Calibration File</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue></CurValue>
+              <DefaultValue></DefaultValue>
+              <FileOption>
+                <IsMultiselect>false</IsMultiselect>
+                <FilterName>.iwcal;.txt;.xml|*.iwcal;*.txt;*.xml</FilterName>
+              </FileOption>
+            </OpenFileForCalibDialog>
+            <ButtonSelecter Name="RefreshSignal">
+              <Description>Refresh Signal</Description>
+              <DisplayName>Refresh Signal</DisplayName>
+              <AccessMode>O</AccessMode>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>int</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>RefreshSignal</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>RefreshSignal</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="TransPoint">
+              <Description>Trans Point</Description>
+              <DisplayName>Trans Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Display Image Point</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

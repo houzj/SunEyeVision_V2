@@ -1,0 +1,152 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>SinglePointGrabModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:SinglePointGrabModuCs.SinglePointGrabModuTool">
+            \addtogroup 单点抓取
+            @{
+            <summary>
+            @~chinese 单点抓取工具 @~english Single Point Grab Tool
+            </summary>
+        </member>
+        <member name="M:SinglePointGrabModuCs.SinglePointGrabModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:SinglePointGrabModuCs.SinglePointGrabModuTool._result">
+            @endcond
+        </member>
+        <member name="P:SinglePointGrabModuCs.SinglePointGrabModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:SinglePointGrabModuCs.SinglePointGrabModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:SinglePointGrabModuCs.SinglePointGrabModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:SinglePointGrabModuCs.SinglePointGrabParam">
+            \addtogroup 单点抓取
+            @{
+            <summary>
+            @~chinese 单点抓取参数 @~english Single Point Grab Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:SinglePointGrabModuCs.SinglePointGrabParam.ImagePoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SinglePointGrabModuCs.SinglePointGrabParam.ImagePointA”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SinglePointGrabModuCs.SinglePointGrabParam.TeachPoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SinglePointGrabModuCs.SinglePointGrabParam.TeachPointA”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SinglePointGrabModuCs.SinglePointGrabParam.TeachSnapPoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SinglePointGrabModuCs.SinglePointGrabParam.TeachSnapPointA”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SinglePointGrabModuCs.SinglePointGrabParam.CalibMatrix”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SinglePointGrabModuCs.SinglePointGrabParam.RefreshSignal”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SinglePointGrabModuCs.SinglePointGrabParam.SnapPointDeltaAngle”忽略有格式错误的 XML 注释 -->
+        <member name="P:SinglePointGrabModuCs.SinglePointGrabParam.CalibType">
+            <summary>
+            @~chinese 标定类型 @~english Calibration Type
+            </summary>
+        </member>
+        <member name="T:SinglePointGrabModuCs.SinglePointGrabParam.CalibTypeEnum">
+            <summary>
+            @~chinese 标定类型 @~english Calibration Type
+            </summary>
+        </member>
+        <member name="F:SinglePointGrabModuCs.SinglePointGrabParam.CalibTypeEnum.TransCalib">
+            <summary>
+            @~chinese 平移标定 @~english TransCalib
+            </summary>
+        </member>
+        <member name="F:SinglePointGrabModuCs.SinglePointGrabParam.CalibTypeEnum.TransAndRotateCalib">
+            <summary>
+            @~chinese 平移旋转标定 @~english TransAndRotateCalib
+            </summary>
+        </member>
+        <member name="P:SinglePointGrabModuCs.SinglePointGrabParam.SnapPointRotateEnable">
+            <summary>
+            @~chinese 旋转拍照使能 @~english Snap Point Rotate Enable
+            </summary>
+        </member>
+        <member name="P:SinglePointGrabModuCs.SinglePointGrabParam.FilePath">
+            <summary>
+            @~chinese 加载标定文件 @~english Load Calibration File
+            </summary>
+        </member>
+        <member name="M:SinglePointGrabModuCs.SinglePointGrabParam.DoBasicInit">
+            <summary>
+            @~chinese 创建基准 @~english Create Reference
+            </summary>
+        </member>
+        <member name="M:SinglePointGrabModuCs.SinglePointGrabParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:SinglePointGrabModuCs.SinglePointGrabResult">
+            \addtogroup 单点抓取
+            @{
+            <summary>
+            @~chinese 单点抓取结果 @~english Single Point Grab Result
+            </summary>
+        </member>
+        <member name="M:SinglePointGrabModuCs.SinglePointGrabResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:SinglePointGrabModuCs.SinglePointGrabResult.InitPoint">
+            @endcond
+            <summary>
+            @~chinese 基准点 @~english InitPoint
+            </summary>
+        </member>
+        <member name="P:SinglePointGrabModuCs.SinglePointGrabResult.InitPointAngle">
+            <summary>
+            @~chinese 基准点R @~english InitPointAngle
+            </summary>
+        </member>
+        <member name="P:SinglePointGrabModuCs.SinglePointGrabResult.ModuStatus">
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:SinglePointGrabModuCs.SinglePointGrabResult.OffsetX">
+            <summary>
+            @~chinese 相对坐标X @~english OffsetX
+            </summary>
+        </member>
+        <member name="P:SinglePointGrabModuCs.SinglePointGrabResult.OffsetY">
+            <summary>
+            @~chinese 相对坐标Y @~english OffsetY
+            </summary>
+        </member>
+        <member name="P:SinglePointGrabModuCs.SinglePointGrabResult.OffsetR">
+            <summary>
+            @~chinese 相对坐标R @~english OffsetR
+            </summary>
+        </member>
+        <member name="P:SinglePointGrabModuCs.SinglePointGrabResult.AbssetX">
+            <summary>
+            @~chinese 绝对坐标X @~english AbssetX
+            </summary>
+        </member>
+        <member name="P:SinglePointGrabModuCs.SinglePointGrabResult.AbssetY">
+            <summary>
+            @~chinese 绝对坐标Y @~english AbssetY
+            </summary>
+        </member>
+        <member name="P:SinglePointGrabModuCs.SinglePointGrabResult.AbssetR">
+            <summary>
+            @~chinese 绝对坐标R @~english AbssetR
+            </summary>
+        </member>
+    </members>
+</doc>

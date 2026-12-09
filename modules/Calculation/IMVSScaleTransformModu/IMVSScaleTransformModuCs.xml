@@ -1,0 +1,122 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSScaleTransformModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSScaleTransformModuCs.IMVSScaleTransformModuTool">
+            \addtogroup 单位转换
+            @{
+            <summary>
+            @~chinese 单位转换工具 @~english Scale Transformation Tool
+            </summary>
+        </member>
+        <member name="M:IMVSScaleTransformModuCs.IMVSScaleTransformModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSScaleTransformModuCs.IMVSScaleTransformModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSScaleTransformModuCs.IMVSScaleTransformModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSScaleTransformModuCs.IMVSScaleTransformModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSScaleTransformModuCs.IMVSScaleTransformModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSScaleTransformModuCs.ScaleTransformParam">
+            \addtogroup 单位转换
+            @{
+            <summary>
+            @~chinese 单位转换参数 @~english Scale Transformation Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSScaleTransformModuCs.ScaleTransformParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSScaleTransformModuCs.ScaleTransformParam.ImageDist”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSScaleTransformModuCs.ScaleTransformParam.RefreshSignal”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSScaleTransformModuCs.ScaleTransformParam.PixelEquivalentCorrectInfo”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSScaleTransformModuCs.ScaleTransformParam.LoadCalibPath">
+            <summary>
+            @~chinese 加载标定文件 @~english Load Calibration File
+            </summary>
+        </member>
+        <member name="M:IMVSScaleTransformModuCs.ScaleTransformParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSScaleTransformModuCs.ScaleTransformResult">
+            \addtogroup 单位转换
+            @{
+            <summary>
+            @~chinese 单位转换结果 @~english Scale Transformation Result
+            </summary>
+        </member>
+        <member name="M:IMVSScaleTransformModuCs.ScaleTransformResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSScaleTransformModuCs.ScaleTransformResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSScaleTransformModuCs.ScaleTransformResult.PixelScale">
+            <summary>
+            @~chinese 单像素精度 @~english PixelScale
+            </summary>
+        </member>
+        <member name="P:IMVSScaleTransformModuCs.ScaleTransformResult.PhyDist">
+            <summary>
+            @~chinese 转换结果 @~english PhyDist
+            </summary>
+        </member>
+        <member name="P:IMVSScaleTransformModuCs.ScaleTransformResult.PixDist">
+            <summary>
+            @~chinese 像素距离 @~english PixDist
+            </summary>
+        </member>
+        <member name="P:IMVSScaleTransformModuCs.ScaleTransformResult.TranslateX">
+            <summary>
+            @~chinese 平移X @~english TranslateX
+            </summary>
+        </member>
+        <member name="P:IMVSScaleTransformModuCs.ScaleTransformResult.TranslateY">
+            <summary>
+            @~chinese 平移Y @~english TranslateY
+            </summary>
+        </member>
+        <member name="P:IMVSScaleTransformModuCs.ScaleTransformResult.Rotate">
+            <summary>
+            @~chinese 旋转 @~english Rotate
+            </summary>
+        </member>
+        <member name="P:IMVSScaleTransformModuCs.ScaleTransformResult.Scale">
+            <summary>
+            @~chinese 尺度 @~english Scale
+            </summary>
+        </member>
+        <member name="P:IMVSScaleTransformModuCs.ScaleTransformResult.Skew">
+            <summary>
+            @~chinese 斜切 @~english Skew
+            </summary>
+        </member>
+        <member name="P:IMVSScaleTransformModuCs.ScaleTransformResult.Aspect">
+            <summary>
+            @~chinese 宽高比 @~english Aspect
+            </summary>
+        </member>
+    </members>
+</doc>

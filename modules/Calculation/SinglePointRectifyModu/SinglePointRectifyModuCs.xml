@@ -1,0 +1,152 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>SinglePointRectifyModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:SinglePointRectifyModuCs.SinglePointRectifyModuTool">
+            \addtogroup 单点纠偏
+            @{
+            <summary>
+            @~chinese 单点纠偏工具 @~english Single Point Rectify Tool
+            </summary>
+        </member>
+        <member name="M:SinglePointRectifyModuCs.SinglePointRectifyModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:SinglePointRectifyModuCs.SinglePointRectifyModuTool._result">
+            @endcond
+        </member>
+        <member name="P:SinglePointRectifyModuCs.SinglePointRectifyModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:SinglePointRectifyModuCs.SinglePointRectifyModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:SinglePointRectifyModuCs.SinglePointRectifyModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:SinglePointRectifyModuCs.SinglePointRectifyParam">
+            \addtogroup 单点纠偏
+            @{
+            <summary>
+            @~chinese 单点纠偏参数 @~english Single Point Rectify Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:SinglePointRectifyModuCs.SinglePointRectifyParam.ImagePoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SinglePointRectifyModuCs.SinglePointRectifyParam.ImagePointA”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SinglePointRectifyModuCs.SinglePointRectifyParam.TeachPoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SinglePointRectifyModuCs.SinglePointRectifyParam.TeachPointA”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SinglePointRectifyModuCs.SinglePointRectifyParam.TeachSnapPoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SinglePointRectifyModuCs.SinglePointRectifyParam.TeachSnapPointA”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SinglePointRectifyModuCs.SinglePointRectifyParam.CalibMatrix”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SinglePointRectifyModuCs.SinglePointRectifyParam.RefreshSignal”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:SinglePointRectifyModuCs.SinglePointRectifyParam.SnapPointDeltaAngle”忽略有格式错误的 XML 注释 -->
+        <member name="P:SinglePointRectifyModuCs.SinglePointRectifyParam.CalibType">
+            <summary>
+            @~chinese 标定类型 @~english Calibration Type
+            </summary>
+        </member>
+        <member name="T:SinglePointRectifyModuCs.SinglePointRectifyParam.CalibTypeEnum">
+            <summary>
+            @~chinese 标定类型 @~english Calibration Type
+            </summary>
+        </member>
+        <member name="F:SinglePointRectifyModuCs.SinglePointRectifyParam.CalibTypeEnum.TransCalib">
+            <summary>
+            @~chinese 平移标定 @~english TransCalib
+            </summary>
+        </member>
+        <member name="F:SinglePointRectifyModuCs.SinglePointRectifyParam.CalibTypeEnum.TransAndRotateCalib">
+            <summary>
+            @~chinese 平移旋转标定 @~english TransAndRotateCalib
+            </summary>
+        </member>
+        <member name="P:SinglePointRectifyModuCs.SinglePointRectifyParam.SnapPointRotateEnable">
+            <summary>
+            @~chinese 旋转拍照使能 @~english Snap Point Rotate Enable
+            </summary>
+        </member>
+        <member name="P:SinglePointRectifyModuCs.SinglePointRectifyParam.FilePath">
+            <summary>
+            @~chinese 加载标定文件 @~english Load Calibration File
+            </summary>
+        </member>
+        <member name="M:SinglePointRectifyModuCs.SinglePointRectifyParam.DoBasicInit">
+            <summary>
+            @~chinese 创建基准 @~english Create Reference
+            </summary>
+        </member>
+        <member name="M:SinglePointRectifyModuCs.SinglePointRectifyParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:SinglePointRectifyModuCs.SinglePointRectifyResult">
+            \addtogroup 单点纠偏
+            @{
+            <summary>
+            @~chinese 单点纠偏结果 @~english Single Point Rectify Result
+            </summary>
+        </member>
+        <member name="M:SinglePointRectifyModuCs.SinglePointRectifyResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:SinglePointRectifyModuCs.SinglePointRectifyResult.InitPoint">
+            @endcond
+            <summary>
+            @~chinese 基准点 @~english InitPoint
+            </summary>
+        </member>
+        <member name="P:SinglePointRectifyModuCs.SinglePointRectifyResult.InitPointAngle">
+            <summary>
+            @~chinese 基准点R @~english InitPointAngle
+            </summary>
+        </member>
+        <member name="P:SinglePointRectifyModuCs.SinglePointRectifyResult.ModuStatus">
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:SinglePointRectifyModuCs.SinglePointRectifyResult.OffsetX">
+            <summary>
+            @~chinese 相对坐标X @~english OffsetX
+            </summary>
+        </member>
+        <member name="P:SinglePointRectifyModuCs.SinglePointRectifyResult.OffsetY">
+            <summary>
+            @~chinese 相对坐标Y @~english OffsetY
+            </summary>
+        </member>
+        <member name="P:SinglePointRectifyModuCs.SinglePointRectifyResult.OffsetR">
+            <summary>
+            @~chinese 相对坐标R @~english OffsetR
+            </summary>
+        </member>
+        <member name="P:SinglePointRectifyModuCs.SinglePointRectifyResult.AbssetX">
+            <summary>
+            @~chinese 绝对坐标X @~english AbssetX
+            </summary>
+        </member>
+        <member name="P:SinglePointRectifyModuCs.SinglePointRectifyResult.AbssetY">
+            <summary>
+            @~chinese 绝对坐标Y @~english AbssetY
+            </summary>
+        </member>
+        <member name="P:SinglePointRectifyModuCs.SinglePointRectifyResult.AbssetR">
+            <summary>
+            @~chinese 绝对坐标R @~english AbssetR
+            </summary>
+        </member>
+    </members>
+</doc>

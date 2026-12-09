@@ -1,0 +1,210 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSCalibTransformModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSCalibTransformModuCs.IMVSCalibTransformModuTool">
+            \addtogroup 标定转换
+            @{
+            <summary>
+            @~chinese 标定转换工具 @~english Calibration Transformation Tool
+            </summary>
+        </member>
+        <member name="M:IMVSCalibTransformModuCs.IMVSCalibTransformModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSCalibTransformModuCs.IMVSCalibTransformModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.IMVSCalibTransformModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.IMVSCalibTransformModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSCalibTransformModuCs.IMVSCalibTransformModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSCalibTransformModuCs.CalibTransformParam">
+            \addtogroup 标定转换
+            @{
+            <summary>
+            @~chinese 标定转换参数 @~english Calibration Transformation Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSCalibTransformModuCs.CalibTransformParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCalibTransformModuCs.CalibTransformParam.InputPoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCalibTransformModuCs.CalibTransformParam.ImagePointA”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCalibTransformModuCs.CalibTransformParam.RefreshSignal”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSCalibTransformModuCs.CalibTransformParam.CalibMatrix”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformParam.CoordType">
+            <summary>
+            @~chinese 坐标类型 @~english Coord Type
+            </summary>
+        </member>
+        <member name="T:IMVSCalibTransformModuCs.CalibTransformParam.CoordTypeEnum">
+            <summary>
+            @~chinese 坐标类型 @~english Coord Type
+            </summary>
+        </member>
+        <member name="F:IMVSCalibTransformModuCs.CalibTransformParam.CoordTypeEnum.ImageCoord">
+            <summary>
+            @~chinese 图像坐标 @~english Image Coord
+            </summary>
+        </member>
+        <member name="F:IMVSCalibTransformModuCs.CalibTransformParam.CoordTypeEnum.PhysicalCoord">
+            <summary>
+            @~chinese 物理坐标 @~english Physical Coord
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformParam.LoadCalibPath">
+            <summary>
+            @~chinese 加载标定文件 @~english Load Calibration File
+            </summary>
+        </member>
+        <member name="M:IMVSCalibTransformModuCs.CalibTransformParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformParam.InputCalibPoint">
+            @cond
+            <summary>
+            @~chinese(预留)标定位位姿点(仅当次执行起效) @~english (Reserve)Input Calib Pose Point(Only valid for this execution)
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformParam.CalibPoseJoint0A">
+            <summary>
+            @~chinese(预留)标定位位姿关节0角度(仅当次执行起效) @~english (Reserve)Input Calib Pose Joint0 Angle(Only valid for this execution)
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformParam.CalibPoseJoint1A">
+            <summary>
+            @~chinese(预留)标定位位姿关节1角度(仅当次执行起效) @~english (Reserve)Input Calib Pose Joint1 Angle(Only valid for this execution)
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformParam.InputRunPoint">
+            <summary>
+            @~chinese(预留)运行位位姿点(仅当次执行起效) @~english (Reserve)Input Run Pose Point(Only valid for this execution)
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformParam.RunPoseJoint0A">
+            <summary>
+            @~chinese(预留)运行位位姿关节0角度(仅当次执行起效) @~english (Reserve)Input Run Pose Joint0 Angle(Only valid for this execution)
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformParam.RunPoseJoint1A">
+            <summary>
+            @~chinese(预留)运行位位姿关节1角度(仅当次执行起效) @~english (Reserve)Input Run Pose Joint1 Angle(Only valid for this execution)
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformParam.PoseInfoEnable">
+            <summary>
+            @~chinese(预留)位姿输入使能 @~english (Reserve)Pose Input Enable
+            </summary>
+        </member>
+        <member name="T:IMVSCalibTransformModuCs.CalibTransformResult">
+            \addtogroup 标定转换
+            @{
+            <summary>
+            @~chinese 标定转换结果 @~english Calibration Transformation Result
+            </summary>
+        </member>
+        <member name="M:IMVSCalibTransformModuCs.CalibTransformResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformResult.TransPoint">
+            <summary>
+            @~chinese 输出点 @~english OutputPoint
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformResult.WorldPointA">
+            <summary>
+            @~chinese 转换角度 @~english TransPointA
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformResult.PixelScale">
+            <summary>
+            @~chinese 单像素精度 @~english PixelScale
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformResult.TranslateX">
+            <summary>
+            @~chinese 平移X @~english TranslateX
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformResult.TranslateY">
+            <summary>
+            @~chinese 平移Y @~english TranslateY
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformResult.Rotate">
+            <summary>
+            @~chinese 旋转 @~english Rotate
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformResult.Scale">
+            <summary>
+            @~chinese 尺度 @~english Scale
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformResult.Skew">
+            <summary>
+            @~chinese 斜切 @~english Skew
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformResult.Aspect">
+            <summary>
+            @~chinese 宽高比 @~english Aspect
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformResult.CalibPoseOutPoint">
+            @cond
+            <summary>
+            @~chinese (预留)标定位姿点 @~english (Reserve)Calib Pose Out Point
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformResult.CalibPoseOutJoint0A">
+            <summary>
+            @~chinese (预留)标定位姿关节0角度 @~english (Reserve)CalibPoseJoint0Angle
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformResult.CalibPoseOutJoint1A">
+            <summary>
+            @~chinese (预留)标定位姿关节1角度 @~english (Reserve)CalibPoseJoint1Angle
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformResult.RunPoseOutPoint">
+            <summary>
+            @~chinese (预留)运行位姿点 @~english (Reserve)Run Pose Out Point
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformResult.RunPoseOutJoint0A">
+            <summary>
+            @~chinese (预留)运行位姿关节0角度 @~english (Reserve)RunPoseJoint0Angle
+            </summary>
+        </member>
+        <member name="P:IMVSCalibTransformModuCs.CalibTransformResult.RunPoseOutJoint1A">
+            <summary>
+            @~chinese (预留)运行位姿关节1角度 @~english (Reserve)RunPoseJoint1Angle
+            </summary>
+        </member>
+    </members>
+</doc>

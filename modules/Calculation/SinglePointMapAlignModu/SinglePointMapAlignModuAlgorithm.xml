@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>FilePath</Name>
+		<DefaultValue></DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>FilePathMap</Name>
+		<DefaultValue></DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

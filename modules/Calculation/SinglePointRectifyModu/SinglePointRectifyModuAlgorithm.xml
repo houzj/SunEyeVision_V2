@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>FilePath</Name>
+		<DefaultValue></DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>InitFlag</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CalibType</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>SnapPointRotateEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

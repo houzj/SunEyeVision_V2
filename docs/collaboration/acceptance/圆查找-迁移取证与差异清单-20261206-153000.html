@@ -1485,5 +1485,21 @@ case2_rot45_s2.828.iwcal
 <p><b>验证</b>：XmlUi 与工具构建 0 警告 0 错误；测试 28/28（真实 HALCON：同图分数 1、亮斑判 NG 出 DefectBox、手动 BlockNum 块数、DownSampleRate=50、NCC 定位并映射 ROI；拒绝：非 Mono8/无 InputROI/尺度请求/掩膜全排除/截断与异物容器）。</p>
 <p><b>显式拒绝</b>：<code>MatchScale/RangeScaleType/ScaleXY</code>≠默认、非 Mono8、无模型、无 ROI、有效块=0、训练图非 <code>SEVEITR1</code>；「精细边缘」类无证据项。</p>
 <p><b>未做</b>：未联调、未启 GUI/原厂 VM、未目视参数页；未改 host/docs。</p>
+
+<h2>99 计算类标定/坐标换算 5 包迁移（T163，2026-12-09）</h2>
+<table>
+<tr><th>工具</th><th>声明包哈希（前 16）</th><th>矩阵来源 / 作用点</th><th>公式与证据</th></tr>
+<tr><td>IMVSCalibTransformModu</td><td><c>754a99668d773812</c>/<c>a1555a0e2b2e2e54</c></td><td><c>CalibMatrix</c> 端口（<c>xml:47</c>）优先，空则读 <c>LoadCalibPath</c>（<c>Algorithm.xml:4</c>）；作用点 <c>Input Point</c>（<c>:39</c>）→ <c>TransPoint</c>/<c>WorldPointA</c>/<c>PixelScale</c>；隐藏 <c>CoordinatePoint</c>（<c>:68</c>）取逆</td><td><c>CoordType=1</c> 走 <c>M⁻¹</c>（<c>AlgorithmTab.xml:183/208</c>）</td></tr>
+<tr><td>IMVSScaleTransformModu</td><td><c>6a40a53325d644a4</c>/<c>53836702215c393a</c></td><td>矩阵只来自 <c>LoadCalibPath</c>；<c>ImageDist</c>（<c>:39</c>）→ <c>PixDist</c> 直通、<c>PhyDist=PixDist·s</c>、<c>PixelScale=s</c></td><td><c>:48</c></td></tr>
+<tr><td>SinglePointGrabModu</td><td><c>4e35042aeaf574dc</c>/<c>9f9881edd1473b02</c></td><td><c>CalibMatrix</c> 端口或 <c>FilePath</c>；<c>ImagePoint/A</c> 对 <c>TeachPoint/A</c>、<c>TeachSnapPoint</c></td><td>原生 <c>0x18000DD20:88-115</c>：Type0 <c>offset=M·P_run−M·P_ref</c>；Type1 <c>θ=sign·(runA−refA)</c>、<c>offset=(W−Wref)+(Rθ−I)(T−(W+S))</c>、<c>offsetR=(runA−refA)·SnapPointDeltaAngle</c>、<c>absset=Teach+offset</c>；参考点由 BasicInit 抓取（<c>0x18000dab0.c:112-114</c>）</td></tr>
+<tr><td>SinglePointRectifyModu</td><td><c>13c56f29948c4267</c>/<c>9f9881edd1473b02</c></td><td>同 Grab 形态；<c>TeachSnapPoint</c> 声明保留但原厂校正页与函数均未使用</td><td>原生 <c>0x18000D8C0:98-113</c>：Type0 <c>offset=M·P_ref−M·P_run</c>；Type1 <c>θ=sign·(refA−runA)</c>、<c>offset=M·P_ref−Rθ·(M·P_run)</c>、<c>offsetR=refA−runA</c>（原厂 <c>0xBC</c> 默认 1）</td></tr>
+<tr><td>SinglePointMapAlignModu</td><td><c>752187ef1f81d3f4</c>/<c>4ac3f7a42264b8ab</c></td><td><c>NPointCalibMatrix</c>（<c>:63</c>）/<c>MapCalibMatrix</c>（<c>:65</c>）或两文件</td><td>原生 <c>0x18000DF00</c>/<c>0x18000D6E0</c>：目标点先 Map 再 NPoint、对象点只走 NPoint；目标角取 Map 后直线 atan2（度）；<c>θ=sign·(TarA−ObjA)</c>、<c>offset=T_world−Rθ·O_world</c>、<c>absset=Teach+offset</c></td></tr>
+</table>
+<p><b>单点公式独立证实</b>：用 C++ 探针直调 <c>MVDSinglePointAlignCpp.dll</c>（<c>artifacts/vm-evidence/singlepoint-probe/</c>）：<c>Δθ=θ1−θ2</c> 归一化 (−180,180]、<c>Δ=T−R(Δθ)·P</c>、<b>角度单位=度</b>（ia=90、P=(10,0) → dy=10）。</p>
+<p><b>重要差异（待处理）</b>：既有 <c>tools/SunEyeVision.Tool.SinglePointAlign</c> 按 SDK 示例用**弧度**实现，与本机原厂核心（度）不一致 → 已另立任务复核修正。</p>
+<p><b>矩阵分量口径</b>：<c>MVDMatrixToParamCpp</c> 探针显示 <c>Process("*.iwcal")</c> 只把 9 个 float 原样放到结果 +0x1C、无分解量，故 Translate/Rotate/Scale/Skew/Aspect 由模块层算；本实现按第 91 节实机结果表口径（逆变换：平移 <c>−M⁻¹t</c>、Rotate=逆角、Scale=<c>1/s</c>、Skew=列夹角−90°、Aspect=列模长比）逐值对齐。</p>
+<p><b>显式拒绝</b>：<c>.xml/.txt/.iccal</c> 标定文件（只支持 <c>.iwcal</c> 36B）；<c>ScaleTransform</c> 的 <c>PixelEquivalentCorrectInfo</c> 有值；<c>Rectify</c> 的 <c>SnapPointRotateEnable</c> 且 <c>CalibType≠0</c>（累计角语义未取证）；Grab/Rectify 未建参考点。</p>
+<p><b>验证</b>：5 工程构建 0 警告 0 错误；测试 7/4/5/5/4 共 25 通过。代码引用名与声明反向核对 0 未声明（仅图像叶子与 ModuStatus 由引擎上报）。</p>
+<p><b>未验证</b>：<c>CalibTransform</c> 的 <c>CoordType</c> 方向、<c>PixelScale=sqrt|det|</c>、<c>CoordinatePoint</c> 逆变换为端口名+页面位置推断；<c>MapAlign</c> 的「先 Map 再 NPoint」由调用顺序得出、无运行时数值；<c>Rectify</c> 的 .xml 累计/旋转中心分支未实现（已拒绝）；未做 GUI/双进程联调。</p>
 </body>
 </html>

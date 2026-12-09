@@ -1,0 +1,316 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSLineAlignModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSLineAlignModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>false</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="TargetLineInput1" Style="LINE">
+          <Filters>
+            <Combination Name="TargetLineStartPoint1" Style="POINT">
+              <Filters>
+                <Filter Name="TargetLineStartPointX1" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="TargetLineStartPointY1" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="TargetLineEndPoint1" Style="POINT">
+              <Filters>
+                <Filter Name="TargetLineEndPointX1" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="TargetLineEndPointY1" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="TargetLineAngle1" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="ObjectLineInput1" Style="LINE">
+          <Filters>
+            <Combination Name="ObjectLineStartPoint1" Style="POINT">
+              <Filters>
+                <Filter Name="ObjectLineStartPointX1" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="ObjectLineStartPointY1" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="ObjectLineEndPoint1" Style="POINT">
+              <Filters>
+                <Filter Name="ObjectLineEndPointX1" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="ObjectLineEndPointY1" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="ObjectLineAngle1" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="TargetLineInput2" Style="LINE">
+          <Filters>
+            <Combination Name="TargetLineStartPoint2" Style="POINT">
+              <Filters>
+                <Filter Name="TargetLineStartPointX2" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="TargetLineStartPointY2" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="TargetLineEndPoint2" Style="POINT">
+              <Filters>
+                <Filter Name="TargetLineEndPointX2" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="TargetLineEndPointY2" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="TargetLineAngle2" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="ObjeectLineInput2" Style="LINE">
+          <Filters>
+            <Combination Name="ObjectLineStartPoint2" Style="POINT">
+              <Filters>
+                <Filter Name="ObjectLineStartPointX2" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="ObjectLineStartPointY2" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="ObjectLineEndPoint2" Style="POINT">
+              <Filters>
+                <Filter Name="ObjectLineEndPointX2" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="ObjectLineEndPointY2" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="ObjectLineAngle2" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="TargetLineInput3" Style="LINE">
+          <Filters>
+            <Combination Name="TargetLineStartPoint3" Style="POINT">
+              <Filters>
+                <Filter Name="TargetLineStartPointX3" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="TargetLineStartPointY3" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="TargetLineEndPoint3" Style="POINT">
+              <Filters>
+                <Filter Name="TargetLineEndPointX3" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="TargetLineEndPointY3" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="TargetLineAngle3" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="ObjectLineInput3" Style="LINE">
+          <Filters>
+            <Combination Name="ObjectLineStartPoint3" Style="POINT">
+              <Filters>
+                <Filter Name="ObjectLineStartPointX3" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="ObjectLineStartPointY3" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="ObjectLineEndPoint3" Style="POINT">
+              <Filters>
+                <Filter Name="ObjectLineEndPointX3" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="ObjectLineEndPointY3" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="ObjectLineAngle3" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="TargetLineInput4" Style="LINE">
+          <Filters>
+            <Combination Name="TargetLineStartPoint4" Style="POINT">
+              <Filters>
+                <Filter Name="TargetLineStartPointX4" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="TargetLineStartPointY4" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="TargetLineEndPoint4" Style="POINT">
+              <Filters>
+                <Filter Name="TargetLineEndPointX4" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="TargetLineEndPointY4" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="TargetLineAngle4" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="ObjectLineInput4" Style="LINE">
+          <Filters>
+            <Combination Name="ObjectLineStartPoint4" Style="POINT">
+              <Filters>
+                <Filter Name="ObjectLineStartPointX4" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="ObjectLineStartPointY4" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="ObjectLineEndPoint4" Style="POINT">
+              <Filters>
+                <Filter Name="ObjectLineEndPointX4" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="ObjectLineEndPointY4" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="ObjectLineAngle4" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="TargetLineInput5" Style="LINE">
+          <Filters>
+            <Combination Name="TargetLineStartPoint5" Style="POINT">
+              <Filters>
+                <Filter Name="TargetLineStartPointX5" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="TargetLineStartPointY5" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="TargetLineEndPoint5" Style="POINT">
+              <Filters>
+                <Filter Name="TargetLineEndPointX5" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="TargetLineEndPointY5" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="TargetLineAngle5" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="ObjectLineInput5" Style="LINE">
+          <Filters>
+            <Combination Name="ObjectLineStartPoint5" Style="POINT">
+              <Filters>
+                <Filter Name="ObjectLineStartPointX5" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="ObjectLineStartPointY5" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="ObjectLineEndPoint5" Style="POINT">
+              <Filters>
+                <Filter Name="ObjectLineEndPointX5" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="ObjectLineEndPointY5" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="ObjectLineAngle5" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="TargetLineInput6" Style="LINE">
+          <Filters>
+            <Combination Name="TargetLineStartPoint6" Style="POINT">
+              <Filters>
+                <Filter Name="TargetLineStartPointX6" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="TargetLineStartPointY6" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="TargetLineEndPoint6" Style="POINT">
+              <Filters>
+                <Filter Name="TargetLineEndPointX6" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="TargetLineEndPointY6" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="TargetLineAngle6" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="ObjectLineInput6" Style="LINE">
+          <Filters>
+            <Combination Name="ObjectLineStartPoint6" Style="POINT">
+              <Filters>
+                <Filter Name="ObjectLineStartPointX6" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="ObjectLineStartPointY6" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="ObjectLineEndPoint6" Style="POINT">
+              <Filters>
+                <Filter Name="ObjectLineEndPointX6" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="ObjectLineEndPointY6" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="ObjectLineAngle6" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="TargetLineInput7" Style="LINE">
+          <Filters>
+            <Combination Name="TargetLineStartPoint7" Style="POINT">
+              <Filters>
+                <Filter Name="TargetLineStartPointX7" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="TargetLineStartPointY7" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="TargetLineEndPoint7" Style="POINT">
+              <Filters>
+                <Filter Name="TargetLineEndPointX7" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="TargetLineEndPointY7" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="TargetLineAngle7" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="ObjectLineInput7" Style="LINE">
+          <Filters>
+            <Combination Name="ObjectLineStartPoint7" Style="POINT">
+              <Filters>
+                <Filter Name="ObjectLineStartPointX7" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="ObjectLineStartPointY7" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="ObjectLineEndPoint7" Style="POINT">
+              <Filters>
+                <Filter Name="ObjectLineEndPointX7" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="ObjectLineEndPointY7" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="ObjectLineAngle7" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="TargetLineInput8" Style="LINE">
+          <Filters>
+            <Combination Name="TargetLineStartPoint8" Style="POINT">
+              <Filters>
+                <Filter Name="TargetLineStartPointX8" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="TargetLineStartPointY8" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="TargetLineEndPoint8" Style="POINT">
+              <Filters>
+                <Filter Name="TargetLineEndPointX8" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="TargetLineEndPointY8" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="TargetLineAngle8" ValueType="float" IsForce="false"></Filter>
+        <Combination Name="ObjectLineInput8" Style="LINE">
+          <Filters>
+            <Combination Name="ObjectLineStartPoint8" Style="POINT">
+              <Filters>
+                <Filter Name="ObjectLineStartPointX8" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="ObjectLineStartPointY8" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Combination Name="ObjectLineEndPoint8" Style="POINT">
+              <Filters>
+                <Filter Name="ObjectLineEndPointX8" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="ObjectLineEndPointY8" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+          </Filters>
+        </Combination>
+        <Filter Name="ObjectLineAngle8" ValueType="float" IsForce="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="DeltaX" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="DeltaY" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="DeltaTheta" ValueType="float" IsForce="true" IsArray="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

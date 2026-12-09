@@ -1,0 +1,135 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSLineAlignModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSLineAlignModuCs.IMVSLineAlignModuTool">
+            \addtogroup 线对位
+            @{
+            <summary>
+            @~chinese 线对位工具 @~english Line Alignment Tool
+            </summary>
+        </member>
+        <member name="M:IMVSLineAlignModuCs.IMVSLineAlignModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSLineAlignModuCs.IMVSLineAlignModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSLineAlignModuCs.IMVSLineAlignModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSLineAlignModuCs.IMVSLineAlignModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSLineAlignModuCs.IMVSLineAlignModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSLineAlignModuCs.LineAlignParam">
+            \addtogroup 线对位
+            @{
+            <summary>
+            @~chinese 线对位参数 @~english Line Alignment Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.TargetLineInput1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.TargetLineAngle1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.ObjectLineInput1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.ObjectLineAngle1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.TargetLineInput2”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.TargetLineAngle2”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.ObjectLineInput2”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.ObjectLineAngle2”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.TargetLineInput3”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.TargetLineAngle3”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.ObjectLineInput3”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.ObjectLineAngle3”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.TargetLineInput4”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.TargetLineAngle4”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.ObjectLineInput4”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.ObjectLineAngle4”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.TargetLineInput5”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.TargetLineAngle5”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.ObjectLineInput5”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.ObjectLineAngle5”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.TargetLineInput6”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.TargetLineAngle6”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.ObjectLineInput6”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.ObjectLineAngle6”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.TargetLineInput7”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.TargetLineAngle7”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.ObjectLineInput7”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.ObjectLineAngle7”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.TargetLineInput8”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.TargetLineAngle8”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.ObjectLineInput8”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSLineAlignModuCs.LineAlignParam.ObjectLineAngle8”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSLineAlignModuCs.LineAlignParam.AlignMode">
+            <summary>
+            @~chinese 对位形状 @~english Alignment Shape
+            </summary>
+        </member>
+        <member name="T:IMVSLineAlignModuCs.LineAlignParam.AlignModeEnum">
+            <summary>
+            @~chinese 对位形状 @~english Alignment Shape
+            </summary>
+        </member>
+        <member name="F:IMVSLineAlignModuCs.LineAlignParam.AlignModeEnum.Open">
+            <summary>
+            @~chinese 开 @~english Opening
+            </summary>
+        </member>
+        <member name="F:IMVSLineAlignModuCs.LineAlignParam.AlignModeEnum.Close">
+            <summary>
+            @~chinese 闭 @~english Closing
+            </summary>
+        </member>
+        <member name="M:IMVSLineAlignModuCs.LineAlignParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSLineAlignModuCs.LineAlignResult">
+            \addtogroup 线对位
+            @{
+            <summary>
+            @~chinese 线对位结果 @~english Line Alignment Result
+            </summary>
+        </member>
+        <member name="M:IMVSLineAlignModuCs.LineAlignResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSLineAlignModuCs.LineAlignResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSLineAlignModuCs.LineAlignResult.DeltaX">
+            <summary>
+            @~chinese x偏移 @~english DeltaX
+            </summary>
+        </member>
+        <member name="P:IMVSLineAlignModuCs.LineAlignResult.DeltaY">
+            <summary>
+            @~chinese y偏移 @~english DeltaY
+            </summary>
+        </member>
+        <member name="P:IMVSLineAlignModuCs.LineAlignResult.DeltaTheta">
+            <summary>
+            @~chinese theta偏移 @~english DeltaTheta
+            </summary>
+        </member>
+    </members>
+</doc>

@@ -1284,5 +1284,17 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p><b>实现要点</b>：4 个检测区优先取 InputROI0..3 继承值，否则解析 <c>RoiType</c> 二进制（SevRoiCodec，条目为归一化 RoiBox 5 float），必须是恰好 4 个否则显式报错；未代填 QuadraBox 出厂四框（无证据）。<b>实测 HALCON <c>measure_pos</c> 第 4 输出 Distance 返回空元组</b>，工具改为按剖面投影自算带符号距离（与 Caliper/CaliperEdge 同口径）。</p>
 <p><b>验证</b>：构建 0 警告 0 错误；测试 18/18（真实运行 5：实心矩形四角/边长/线角/中心、30° 旋转正方形、10px 框 First vs Last 内外边、角度限值越界、中心点限值越界）。</p>
 <p><b>未验证</b>：实机 L3（模块实例化/112 控件联动/62 端口发布/Display 渲染）；顶点编号（顶点 i=直线 i∩直线 i+1）与「角度判据→LineStatusN」为名称+结构推断；InputMask 未消费；LineChoose 只读不消费。</p>
+
+<h2>85 直线对位 IMVSLineAlignModu 迁移（T147，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据/实现</th><th>结论</th></tr>
+<tr><td>声明包</td><td>Calculation/IMVSLineAlignModu 9 份；SHA-256 前 16：<c>55675b745834aaea</c>/<c>87155a5be4e6f0e6</c>/<c>cd03f094e97f621b</c>/<c>f812a99bf9c0261f</c>/<c>09cd144565d18075</c>/<c>f172a0bc1f061e86</c>/<c>a8a173a99761e44a</c>/<c>f1ba4bf3d6e455db</c>/<c>6efdf273be7103ae</c></td><td>AlgorithmTab 197,826B 原样；64 个叶子端口 0 缺失</td></tr>
+<tr><td>端口/参数</td><td>输入 8 组 LINE 组合（端点 x1/y1/x2/y2）+ 可选角度；输出 <c>ModuRunTime/ModuStatus/DeltaX/DeltaY/DeltaTheta</c>；参数 3 项（<c>AlignMode=1</c>、<c>Data1/Data2</c> 为 UI 链接名）<c>Algorithm.xml:4-6</c>；枚举 <c>AlgorithmTab.xml:4370/4378-4396</c>（Open=0/Close=1，MaxCount=8）</td><td><b>原厂第 2 组对象端口拼写为 <c>ObjeectLineInput2</c>（双 e，<c>.xml:82</c>），按原样保留未改正</b>；角度端口 <c>IsForce=false</c> 且原生 <c>GetProcessInput</c> 不读，未消费</td></tr>
+<tr><td>角度单位</td><td><c>LineAlignCpp.h:170</c>「旋转角度(角度制)」，<c>:174 GetTheta</c></td><td><b>DeltaTheta 输出为度</b>（与点集对位用弧度不同），测试按 90 度断言</td></tr>
+<tr><td>算法</td><td>原生 <c>ProcessAlg@0x18000bf80</c>：线数 ≤1 返回 <c>0xE0000001</c>；逐对 <c>AddAlignPairLine</c> 后 Run；<c>AlignMode</c> 灌入 <c>SetShapeFlag</c>（0 开口/1 闭口）。帮助：与点集对位类似、闭口要求首尾相接</td><td>实现取端点 2N 点对刚体拟合（<c>VectorToRigid</c> + <c>HomMat2dToAffinePar</c>）；真正数值在 52MB <c>MVD_Algorithm.dll</c> 未反编译，标 <b>AlgorithmUnconfirmed</b>，需实机黄金样本比对</td></tr>
+</table>
+<p><b>输出赋值</b>：原生 <c>ProcessOutput@0x18000c4c0</c> 状态≠1 只写状态；=1 依次写 DeltaX/DeltaY/DeltaTheta（结果块 +0x10/+0x18/+0x8）。</p>
+<p><b>验证</b>：构建 0 错误；测试 15/15（纯平移、90° 旋转+平移断言度、端点变换回代 &lt;1e-6、平行线纯平移、单线报 0xE0000001、零长线拒绝、数量不等拒绝、闭口三角形通过、闭口目标不闭合拒绝、角度归一 6 组）。</p>
+<p><b>未验证</b>：<c>MVD_Algorithm.dll</c> 类型 5 数值实现未取到（AlgorithmUnconfirmed）；AlignMode 闭口要求首尾相接的 1e-3 px 容差为工程自定、无原厂证据；<c>RotateCenter/AlignLine*Index</c> 未暴露未实现；实机方案对照未做。</p>
 </body>
 </html>

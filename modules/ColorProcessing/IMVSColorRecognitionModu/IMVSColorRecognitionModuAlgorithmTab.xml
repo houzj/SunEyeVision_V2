@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_ROI Area" CanTriggerRun = "TRUE">
+          <Items>
+            <GroupLinkItem Name="RoiSelectGroup">
+              <LinkName>RoiSelectGroup</LinkName>
+            </GroupLinkItem>
+            <ROISelecter Name="RoiType">
+              <Description>Shape</Description>
+              <DisplayName>Shape</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <FullScreenEnable>True</FullScreenEnable>
+              <CustomVisible>False</CustomVisible>
+              <SelectType>Single</SelectType>
+              <ROISelection>Box Polygon</ROISelection>
+            </ROISelecter>
+            <GroupLinkItem Name="InheritWayGroup">
+              <LinkName>InheritWayGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="ExternROITypeGroup">
+              <LinkName>ExternROITypeGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="AssistGroup">
+              <LinkName>AssistGroup</LinkName>
+            </GroupLinkItem>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Color Model">
+      <TabType>1</TabType>
+      <Categorys>
+        <CategoryNoHead Name="Tab_Color Model">
+          <Items>
+            <ColorRecognitionData>
+              <Description>Color Model</Description>
+              <AccessMode>O</AccessMode>
+            </ColorRecognitionData>
+          </Items>
+        </CategoryNoHead>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Run Params" CanTriggerRun = "TRUE">
+          <Items>
+            <Integer Name="KnnK">
+              <Description>RunParam_K value</Description>
+              <DisplayName>RunParam_K value</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0302</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>3</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>100</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <Enumeration Name="KnnDistance">
+              <Description>RunParam_KNN distance</Description>
+              <DisplayName>RunParam_KNN distance</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x00000002</AlgorithmIndex>
+              <CurValue>0x4</CurValue>
+              <DefaultValue>0x4</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="EuclideanDistance">
+                  <Description>Euclidean Distance</Description>
+                  <DisplayName>Euclidean Distance</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="ManhattanDistance">
+                  <Description>RunParam_Manhattan distance</Description>
+                  <DisplayName>RunParam_Manhattan distance</DisplayName>
+                  <IsImplemented>0x2</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="IntersectDistance">
+                  <Description>RunParam_Intersect  distance</Description>
+                  <DisplayName>RunParam_Intersect  distance</DisplayName>
+                  <IsImplemented>0x2</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+				<EnumEntry Name="EarthmoversDistance">
+                  <Description>RunParam_Earthmovers  distance</Description>
+                  <DisplayName>RunParam_Earthmovers  distance</DisplayName>
+                  <IsImplemented>0x2</IsImplemented>
+                  <Value>0x4</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="TimeOut" IsGenerate="False">
+              <Description>TimeOut</Description>
+              <DisplayName>TimeOut</DisplayName>
+              <CustomVisible>False</CustomVisible>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0001</AlgorithmIndex>
+              <CurValue>10000</CurValue>
+              <DefaultValue>10000</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>60000</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Check Result" SubscribeVisible="False" CanTriggerRun = "TRUE">
+          <Items>
+            <Boolean Name="ColorType">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>ColorType</Description>
+              <DisplayName>ColorType</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>TopTypeName</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Boolean>
+            <String Name="TopTypeName">
+              <Description>TopTypeName</Description>
+              <DisplayName>TopTypeName</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0</CurValue>
+              <CustomVisible>False</CustomVisible>
+              <DefaultValue>0</DefaultValue>
+              <Length>256</Length>
+            </String>
+          </Items>
+        </Category>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="CheckZone">
+              <Description>ROI</Description>
+              <DisplayName>ROI</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureInitPoint">
+              <Description>Fixtured Point</Description>
+              <DisplayName>Fixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Fixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Fixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureRunPoint">
+              <Description>Unfixtured Point</Description>
+              <DisplayName>Unfixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Unfixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Unfixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="BlindZone">
+              <Description>ExternROI</Description>
+              <DisplayName>ExternROI</DisplayName>
+              <PanVisible>True</PanVisible>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ExternROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

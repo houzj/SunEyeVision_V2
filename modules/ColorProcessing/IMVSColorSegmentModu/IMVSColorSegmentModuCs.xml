@@ -1,0 +1,152 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSColorSegmentModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSColorSegmentModuCs.IMVSColorSegmentModuTool">
+            \addtogroup 颜色分割
+            @{
+            <summary>
+            @~chinese 颜色分割工具 @~english Color Segment Tool
+            </summary>
+        </member>
+        <member name="M:IMVSColorSegmentModuCs.IMVSColorSegmentModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSColorSegmentModuCs.IMVSColorSegmentModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSColorSegmentModuCs.IMVSColorSegmentModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSColorSegmentModuCs.IMVSColorSegmentModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSColorSegmentModuCs.IMVSColorSegmentModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSColorSegmentModuCs.ColorSegmentRoiManager">
+            \addtogroup 颜色分割
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSColorSegmentModuCs.ColorSegmentRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSColorSegmentModuCs.ColorSegmentRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSColorSegmentModuCs.ColorSegmentRoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSColorSegmentModuCs.ColorSegmentRoiManager.RoiAnnulus”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSColorSegmentModuCs.ColorSegmentParam">
+            <summary>
+            @~chinese 颜色分割参数 @~english Color Segment Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSColorSegmentModuCs.ColorSegmentParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSColorSegmentModuCs.ColorSegmentParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSColorSegmentModuCs.ColorSegmentParam.HoleArea">
+            <summary>
+            @~chinese 全局孔洞填充面积，范围：[0,10000000] @~english Global Hole Area, Range:[0,10000000]
+            </summary>
+        </member>
+        <member name="P:IMVSColorSegmentModuCs.ColorSegmentParam.ClutterArea">
+            <summary>
+            @~chinese 全局杂斑筛除面积，范围：[0,10000000] @~english Global Clutter Area, Range:[0,10000000]
+            </summary>
+        </member>
+        <member name="P:IMVSColorSegmentModuCs.ColorSegmentParam.AreaLimitEnable">
+            <summary>
+            @~chinese 颜色面积判断 @~english Color Total Area Check
+            </summary>
+        </member>
+        <member name="P:IMVSColorSegmentModuCs.ColorSegmentParam.AreaLimitLow">
+            <summary>
+            @~chinese 面积范围，范围：[0,9999999] @~english Area Range, Range:[0,9999999]
+            </summary>
+        </member>
+        <member name="P:IMVSColorSegmentModuCs.ColorSegmentParam.AreaLimitHigh">
+            <summary>
+            @~chinese 面积范围，范围：[0,9999999] @~english Area Range, Range:[0,9999999]
+            </summary>
+        </member>
+        <member name="M:IMVSColorSegmentModuCs.ColorSegmentParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSColorSegmentModuCs.ColorSegmentResult">
+            \addtogroup 颜色分割
+            @{
+            <summary>
+            @~chinese 颜色分割结果 @~english Color Segment Result
+            </summary>
+        </member>
+        <member name="M:IMVSColorSegmentModuCs.ColorSegmentResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSColorSegmentModuCs.ColorSegmentResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSColorSegmentModuCs.ColorSegmentResult.TotalArea">
+            <summary>
+            @~chinese 总面积 @~english TotalArea
+            </summary>
+        </member>
+        <member name="P:IMVSColorSegmentModuCs.ColorSegmentResult.ClassName">
+            <summary>
+            @~chinese 类别名称 @~english Class Name
+            </summary>
+        </member>
+        <member name="P:IMVSColorSegmentModuCs.ColorSegmentResult.GrayValue">
+            <summary>
+            @~chinese 灰度值 @~english Gray Value
+            </summary>
+        </member>
+        <member name="P:IMVSColorSegmentModuCs.ColorSegmentResult.OutputImage">
+            <summary>
+            @~chinese 输出图像 @~english OutputImage
+            </summary>
+        </member>
+        <member name="P:IMVSColorSegmentModuCs.ColorSegmentResult.OutRenderImage">
+            <summary>
+            @~chinese 输出渲染图 @~english OutRenderImage
+            </summary>
+        </member>
+        <member name="P:IMVSColorSegmentModuCs.ColorSegmentResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+        <member name="P:IMVSColorSegmentModuCs.ColorSegmentResult.ROIAnnulus">
+            <summary>
+            @~chinese ROI圆弧 @~english ROIAnnulus
+            </summary>
+        </member>
+    </members>
+</doc>

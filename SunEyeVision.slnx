@@ -198,6 +198,10 @@
     <Project Path="tests/SunEyeVision.Tool.PairLine.Tests/SunEyeVision.Tool.PairLine.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.RectFind/SunEyeVision.Tool.RectFind.csproj" />
     <Project Path="tests/SunEyeVision.Tool.RectFind.Tests/SunEyeVision.Tool.RectFind.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.ColorSegment/SunEyeVision.Tool.ColorSegment.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.ColorSegment.Tests/SunEyeVision.Tool.ColorSegment.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.ColorRecognition/SunEyeVision.Tool.ColorRecognition.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.ColorRecognition.Tests/SunEyeVision.Tool.ColorRecognition.Tests.csproj" />
   </Folder>
 
   <Folder Name="/GateWay/">

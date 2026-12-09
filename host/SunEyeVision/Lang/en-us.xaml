@@ -6032,6 +6032,7 @@ Steps:
   <sys:String x:Key="label_list">Label List</sys:String>
   <sys:String x:Key="labels">labels</sys:String>
   <sys:String x:Key="IMVSColorRecognitionModu">Color Recognition</sys:String>
+  <sys:String x:Key="IMVSColorRecognitionModu_Tip">Recognize color information in the specified area</sys:String>
   <sys:String x:Key="Lang_GroupLinkErr">the Link between two groups or the link between group with virtual module or the link between virtal modules are not support</sys:String>
   <sys:String x:Key="SecondText">CandidateText</sys:String>
   <sys:String x:Key="RecognitionResult{ID}: CharNum = {0} CharInfo = {1} SecondCharInfo = {2} ">RecognitionResult{ID}: CharNum = {0} CharInfo = {1} CandidateCharInfo = {2}</sys:String>
@@ -10308,6 +10309,7 @@ Operation:
   <sys:String x:Key="Lang_Data">data</sys:String>
   <sys:String x:Key="Hue">Hue</sys:String>
   <sys:String x:Key="IMVSColorSegmentModu">Color Segment</sys:String>
+  <sys:String x:Key="IMVSColorSegmentModu_Tip">Segment color image by color range</sys:String>
   <sys:String x:Key="Lang_CloseSoftware">Close Software Password</sys:String>
   <sys:String x:Key="Lang_CurrentProcess">CurrentProcess</sys:String>
   <sys:String x:Key="Lang_BelongProcess">BelongProcess</sys:String>

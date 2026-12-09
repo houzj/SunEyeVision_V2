@@ -6126,6 +6126,7 @@
   <sys:String x:Key="label_list">標簽類列表</sys:String>
   <sys:String x:Key="labels">標簽類</sys:String>
   <sys:String x:Key="IMVSColorRecognitionModu">顏色識別</sys:String>
+  <sys:String x:Key="IMVSColorRecognitionModu_Tip">識別指定區域的顏色資訊</sys:String>
   <sys:String x:Key="Lang_GroupLinkErr">Group 不支持相互連接、虛模塊相互連接、Group與虛模塊的連接</sys:String>
   <sys:String x:Key="SecondText">候選字符</sys:String>
   <sys:String x:Key="RecognitionResult{ID}: CharNum = {0} CharInfo = {1} SecondCharInfo = {2} ">識別結果{ID}:字符數量 = {0} 字符信息 = {1} 候選字符 = {2} </sys:String>
@@ -10474,6 +10475,7 @@
   <sys:String x:Key="Lang_Data">條數據</sys:String>
   <sys:String x:Key="Hue">色調</sys:String>
   <sys:String x:Key="IMVSColorSegmentModu">顏色分割</sys:String>
+  <sys:String x:Key="IMVSColorSegmentModu_Tip">按色彩範圍分割彩色影像</sys:String>
   <sys:String x:Key="Lang_CloseSoftware">關閉軟件密碼</sys:String>
   <sys:String x:Key="Lang_CurrentProcess">當前流程</sys:String>
   <sys:String x:Key="Lang_BelongProcess">所屬流程</sys:String>

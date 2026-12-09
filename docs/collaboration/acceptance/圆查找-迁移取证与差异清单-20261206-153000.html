@@ -1069,5 +1069,20 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p><b>行为变化</b>：协议设备的 <c>GW_PF_WriteString/Int/Float</c> 现显式失败（原厂对应 <c>CAddressNode::Write</c> mode 1/2/3，入参分别为字符串指针/整数数组/浮点数组，本入口只有 UTF-8 文本，映射未取证）。此前直发文本并当成功属假成功，按 rule-015 改拒绝。</p>
 <p><b>验证</b>：网关构建 0 警告 0 错误；<c>RecvEvent.Tests</c> 165/165（原 157 + 8：Modbus 单寄存器成功帧、非字节值拒绝、未连接 <c>0xE0000105</c>、地址节点 -1 拒绝、空值拒绝、HostLink 成功帧、Mitsu 单字节帧、基类默认拒绝）。</p>
 <p><b>未验证</b>：无真实 PLC/串口，回包按标准帧构造；<c>WritePayload</c> 分流无单测（测试工程无模块注册接缝）；S7 单值写依赖会话握手、FINS 依赖 SessionHandle/节点，仅复用批量写字节分支；mode 1/2/3 的单值入参形态未取证，故保持拒绝。</p>
+
+<h2>68 颜色处理类工具迁移：颜色分割 / 颜色识别（T126，2026-12-09）</h2>
+<table>
+<tr><th>工具</th><th>原厂包与哈希（前 16，9 份逐字节一致）</th><th>端口/参数依据</th><th>算法</th><th>测试</th></tr>
+<tr><td>IMVSColorSegmentModu 颜色分割</td><td>ColorProcessing/IMVSColorSegmentModu；<c>ea0f597527dfc93f</c>/<c>5c5579f075da045f</c>/<c>eaa63c42bd5fdebc</c>/<c>bf064392d832bc01</c>/<c>96109b91ccd7a755</c>/<c>2c998961078f9327</c>/<c>0ee4a28b8f1f57b2</c>/<c>7ac8617939b568d4</c>/<c>21c91b0bdf8dc4c8</c></td><td>端口 <c>IMVSColorSegmentModu.xml:31-87</c>（InputImage/InputROI/InputROIAnnulus/Fixture）、<c>:92-149</c>（TotalArea/ClassInfo{ClassName,GrayValue}/OutputImage/OutRenderImage/ROI/ROIAnnulus）；参数 <c>Algorithm.xml:3-26</c>（AreaLimitEnable=False、Low=1、High=9999999、InputColorRange 默认串、HoleArea=100、ClutterArea=100）、<c>AlgorithmTab.xml:38-128</c></td><td>HALCON <c>GenImage1</c>/<c>TransFromRgb</c>/<c>Threshold</c>/<c>Intersection</c>/<c>RegionToBin</c>：RGB/HSV/HSI 三通道阈值 → 8 连通填空后再筛杂斑 → 类别灰度 16×序号−1 → 渲染图取范围中点色（<c>RangeInfo.SetColor:658-681</c>）</td><td>25/25</td></tr>
+<tr><td>IMVSColorRecognitionModu 颜色识别</td><td>ColorProcessing/IMVSColorRecognitionModu；<c>6fca59885317147d</c>/<c>c4eda58e4ab1290e</c>/<c>30b9612f32ec9773</c>/<c>c42296226a1b9b5f</c>/<c>c48b399963e213fd</c>/<c>678b2205120b5727</c>/<c>160d8ca7f68e1a87</c>/<c>e8f2803d77d88ac8</c>/<c>2a7387e3bf442e5e</c></td><td>端口 <c>IMVSColorRecognitionModu.xml:31-74/79-138</c>（Confidence/TopTypeName/TopScore/ColorTypeName/ColorScore/ModelHData…/SampleHData…/ROI/BlindPolygon/Fixture）；参数 <c>Algorithm.xml:4-41</c>（KnnK=1、KnnDistance=4、SensitivityMode=3、FeatureType=1、TimeOut=10000）、<c>AlgorithmTab.xml:53-97</c>（K 1~100、距离 1 欧式/2 曼哈顿/3 相交/4 偏移）</td><td><b>显式拒绝执行</b>：分类依赖参数页训练的加密模型（<c>ColorDstgshPanel.xaml.cs:242-254</c>、<c>ColorDstgshDialog.xaml.cs:747-785</c> 解密后 <c>SetModelData</c>；SDK 仅 <c>ImportModel/SaveModelData</c>，<c>MVDColorRecognition.NET.xml:330-348</c>），.bin 内部布局无证据，不猜格式；已落地 ROI/屏蔽区默认值与 KNN 值域校验</td><td>12/12</td></tr>
+</table>
+<p><b>验证</b>：全量 Release 构建 0 错误（既有框架 1 条 SYSLIB0037 告警，非本批代码）；两测试工程 25/25、12/12；颜色分割另用临时宿主实测 8×8 RGB 图：全图 <c>TotalArea=64</c>、绿=15、红=31，4×4 矩形 ROI <c>TotalArea=16</c>（验证 HALCON 转换/阈值/ROI 掩膜链路，宿主已删除）。四工程已登记 <c>SunEyeVision.slnx</c>。</p>
+<p><b>缺口与未验证</b>：<br/>
+① L3 实机未做（工具箱拖入/参数页/执行/保存重开）。<br/>
+② 颜色识别运行算法未实现，且宿主 XmlParser 无颜色模型页签对应数据行类，「颜色模型」页签会为空——需补控件与模型格式证据后才能接续。<br/>
+③ <c>ClassInfo</c> 发布的 <c>GrayValue</c> 为 <c>object[]</c>，框架 <c>SevModule.GetSevIOClassInfoValue:5628-5640</c> 期望 <c>io.Childs[1].Value is int?[]</c>，按当前口径取不到类别灰度（<c>ClassName</c> 走 string 端口规整 <c>SevModule.cs:4207-4216</c> 正常）。属框架接缝，本批不改 framework，登记为已知缺口。<br/>
+④ 颜色分割未取证推断项：同类别多范围为「先各自填孔/筛杂斑再并集」、跨类别重叠后出现者覆盖、渲染色取范围中点、HSV/HSI 由 HALCON 换算可能有 ±1 舍入差。<br/>
+⑤ 夹具（Fixture*）输入未迁移，连接即显式拒绝（沿用颜色抽取口径）。<br/>
+⑥ 两包 <c>ToolItemInfo</c> 的 <c>toolTip</c> 为原厂裸模块名，已按原厂帮助首句补 <c>IMVSColorRecognitionModu_Tip</c>/<c>IMVSColorSegmentModu_Tip</c> 三语提示键。</p>
 </body>
 </html>

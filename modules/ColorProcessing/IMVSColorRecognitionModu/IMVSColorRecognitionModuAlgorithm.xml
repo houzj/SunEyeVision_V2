@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+
+	<ParamItem>
+		<Name>KnnK</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>KnnDistance</Name>
+		<DefaultValue>4</DefaultValue>
+	</ParamItem>
+	
+	<ParamItem>
+		<Name>SensitivityMode</Name>
+		<DefaultValue>3</DefaultValue>
+	</ParamItem>
+	
+	<ParamItem>
+		<Name>FeatureType</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	
+	<ParamItem>
+		<Name>Intensity</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	
+	<ParamItem>
+		<Name>TimeOut</Name>
+		<DefaultValue>10000</DefaultValue>
+	</ParamItem>
+	
+	<ParamItem>
+		<Name>ColorType</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	
+	<ParamItem>
+		<Name>TopTypeName</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	
+	<!--<ParamItem>
+		<Name>FixtureInfo</Name>
+		<DefaultValue></DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>RoiType</Name>
+		<DefaultValue>0 Box 0.5 0.5 1.0 1.0 0.0 Polygon 3 0.0 0.0 0.0 0.0 0.0 0.0</DefaultValue>
+	</ParamItem>-->
+</AlgorithmParamList>

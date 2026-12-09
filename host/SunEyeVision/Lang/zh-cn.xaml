@@ -6136,6 +6136,7 @@
   <sys:String x:Key="label_list">标签类列表</sys:String>
   <sys:String x:Key="labels">标签类</sys:String>
   <sys:String x:Key="IMVSColorRecognitionModu">颜色识别</sys:String>
+  <sys:String x:Key="IMVSColorRecognitionModu_Tip">识别指定区域的颜色信息</sys:String>
   <sys:String x:Key="Lang_GroupLinkErr">Group 不支持相互连接、虚模块相互连接、Group与虚模块的连接</sys:String>
   <sys:String x:Key="SecondText">候选字符</sys:String>
   <sys:String x:Key="RecognitionResult{ID}: CharNum = {0} CharInfo = {1} SecondCharInfo = {2} ">识别结果{ID}:字符数量 = {0} 字符信息 = {1} 候选字符 = {2} </sys:String>
@@ -10498,6 +10499,7 @@
   <sys:String x:Key="Lang_Data">条数据</sys:String>
   <sys:String x:Key="Hue">色调</sys:String>
   <sys:String x:Key="IMVSColorSegmentModu">颜色分割</sys:String>
+  <sys:String x:Key="IMVSColorSegmentModu_Tip">按色彩范围分割彩色图像</sys:String>
   <sys:String x:Key="Lang_CloseSoftware">关闭软件密码</sys:String>
   <sys:String x:Key="Lang_CurrentProcess">当前流程</sys:String>
   <sys:String x:Key="Lang_BelongProcess">所属流程</sys:String>

@@ -1,0 +1,222 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSColorRecognitionModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSColorRecognitionModuCs.IMVSColorRecognitionModuTool">
+            \addtogroup 颜色识别
+            @{
+            <summary>
+            @~chinese 颜色识别工具 @~english Color Recognition Tool
+            </summary>
+        </member>
+        <member name="M:IMVSColorRecognitionModuCs.IMVSColorRecognitionModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSColorRecognitionModuCs.IMVSColorRecognitionModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.IMVSColorRecognitionModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.IMVSColorRecognitionModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSColorRecognitionModuCs.IMVSColorRecognitionModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.IMVSColorRecognitionModuTool.IsContainsModel">
+            @cond
+        </member>
+        <member name="M:IMVSColorRecognitionModuCs.IMVSColorRecognitionModuTool.ImportModelData(System.String)">
+            @endcond
+            <summary>
+            @~chinese 导入数据 @~english Import Module Data
+            </summary>
+            <param name="strPath">文件路径</param>
+        </member>
+        <member name="T:IMVSColorRecognitionModuCs.ColorRecognitionRoiManager">
+            \addtogroup 颜色识别
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSColorRecognitionModuCs.ColorRecognitionRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSColorRecognitionModuCs.ColorRecognitionRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSColorRecognitionModuCs.ColorRecognitionRoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSColorRecognitionModuCs.ColorRecognitionRoiManager.BlindPolygonString”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSColorRecognitionModuCs.ColorRecognitionParam">
+            <summary>
+            @~chinese 颜色识别参数 @~english Color Recognition Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSColorRecognitionModuCs.ColorRecognitionParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionParam.KnnK">
+            <summary>
+            @~chinese K值，范围：[1,100] @~english K Value, Range:[1,100]
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionParam.KnnDistance">
+            <summary>
+            @~chinese KNN距离 @~english KNN Distance
+            </summary>
+        </member>
+        <member name="T:IMVSColorRecognitionModuCs.ColorRecognitionParam.KnnDistanceEnum">
+            <summary>
+            @~chinese KNN距离 @~english KNN Distance
+            </summary>
+        </member>
+        <member name="F:IMVSColorRecognitionModuCs.ColorRecognitionParam.KnnDistanceEnum.EuclideanDistance">
+            <summary>
+            @~chinese 欧式距离 @~english Euclidean Distance
+            </summary>
+        </member>
+        <member name="F:IMVSColorRecognitionModuCs.ColorRecognitionParam.KnnDistanceEnum.ManhattanDistance">
+            <summary>
+            @~chinese 曼哈顿距离 @~english Manhattan Distance
+            </summary>
+        </member>
+        <member name="F:IMVSColorRecognitionModuCs.ColorRecognitionParam.KnnDistanceEnum.IntersectDistance">
+            <summary>
+            @~chinese 相交距离 @~english Intersect Distance
+            </summary>
+        </member>
+        <member name="F:IMVSColorRecognitionModuCs.ColorRecognitionParam.KnnDistanceEnum.EarthmoversDistance">
+            <summary>
+            @~chinese 偏移距离 @~english Earthmovers Distance
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionParam.ColorType">
+            <summary>
+            @~chinese 识别类别 @~english Color Type
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionParam.TopTypeName">
+            <summary>
+            @~chinese 最佳匹配名称 @~english Best Matched Name
+            </summary>
+        </member>
+        <member name="M:IMVSColorRecognitionModuCs.ColorRecognitionParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSColorRecognitionModuCs.ColorRecognitionResult">
+            \addtogroup 颜色识别
+            @{
+            <summary>
+            @~chinese 颜色识别结果 @~english Color Recognition Result
+            </summary>
+        </member>
+        <member name="M:IMVSColorRecognitionModuCs.ColorRecognitionResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionResult.Confidence">
+            <summary>
+            @~chinese 置信度 @~english Confidence
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionResult.TopTypeName">
+            <summary>
+            @~chinese 最佳匹配名称 @~english Best Matched Name
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionResult.TopScore">
+            <summary>
+            @~chinese 最佳分数 @~english Best Score
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionResult.ColorTypeName">
+            <summary>
+            @~chinese 类别名 @~english Category name
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionResult.ColorScore">
+            <summary>
+            @~chinese 分数 @~english Score
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionResult.ModelHData">
+            <summary>
+            @~chinese 模型H通道数据 @~english Model Hue Channel Data
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionResult.ModelSData">
+            <summary>
+            @~chinese 模型S通道数据 @~english Model Saturation Channel Data
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionResult.ModelIData">
+            <summary>
+            @~chinese 模型I通道数据 @~english Model Intensity Channel Data
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionResult.SampleHData">
+            <summary>
+            @~chinese 样本H通道数据 @~english Sample Hue Channel Data
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionResult.SampleSData">
+            <summary>
+            @~chinese 样本S通道数据 @~english Sample Saturation Channel Data
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionResult.SampleIData">
+            <summary>
+            @~chinese 样本I通道数据 @~english Sample Intensity Channel Data
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionResult.BlindPolygonPointNum">
+            <summary>
+            @~chinese 多边形点数 @~english PolygonPointNum
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionResult.BlindPolygonPoints">
+            <summary>
+            @~chinese 多边形点集 @~english PolygonPoints
+            </summary>
+        </member>
+        <member name="P:IMVSColorRecognitionModuCs.ColorRecognitionResult.BlindPolygonString">
+            <summary>
+            @~chinese 屏蔽区字符串 @~english BlindPolygonString
+            </summary>
+        </member>
+    </members>
+</doc>

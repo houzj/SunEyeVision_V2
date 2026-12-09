@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>AreaLimitEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>AreaLimitLow</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>AreaLimitHigh</Name>
+		<DefaultValue>9999999</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>InputColorRange</Name>
+		<DefaultValue>255,0,255,0,255,0,2,0,1,1,100,100,1,class1</DefaultValue>
+	</ParamItem>	
+	<ParamItem>
+		<Name>HoleArea</Name>
+		<DefaultValue>100</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>ClutterArea</Name>
+		<DefaultValue>100</DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

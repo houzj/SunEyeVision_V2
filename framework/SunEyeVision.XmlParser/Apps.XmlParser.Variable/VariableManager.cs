@@ -132,6 +132,9 @@ public class VariableManager
 	/// 证据 <c>0x180030470.c:219-251</c>）承载。这里按变量名缓存同一份链接表，
 	/// 供变量对话框还原「绑定运行参数」，删除变量时据此解绑模块参数。
 	/// </summary>
+	/// <summary>「文本投影缺失」只记一次日志，避免每次 GetAllVar 刷屏。</summary>
+	private static bool _linkCacheMissingLogged;
+
 	private static readonly Dictionary<string, IMVS_LINKMODULE[]> LinkModuleCache =
 		new Dictionary<string, IMVS_LINKMODULE[]>(StringComparer.Ordinal);
 
@@ -1032,9 +1035,28 @@ public class VariableManager
 		string xml = ((IUserStringData)DataSource.Params)[GlobalValueListTextParam];
 		if (string.IsNullOrWhiteSpace(xml))
 		{
+			// 文本投影由 GlobalVariableModule 发布；缺失说明当前走的是不发布该投影的路径（如混用原生 DLL），
+			// 此时链接缓存必然为空，记一条日志（只记一次），避免「绑定莫名消失」无从排查。
+			if (!_linkCacheMissingLogged)
+			{
+				_linkCacheMissingLogged = true;
+				LogHelper.Info("[变量] 未取到 GlobalValueList-str 文本投影，变量链接缓存为空；"
+					+ "若变量本应有绑定，请检查变量模块是否由托管实现发布该投影。");
+			}
 			return;
 		}
-		XElement root = XDocument.Parse(xml.Replace('\v', '\n')).Root;
+		XElement root;
+		try
+		{
+			root = XDocument.Parse(xml.Replace('\v', '\n')).Root;
+		}
+		catch (System.Xml.XmlException ex)
+		{
+			// 文本投影是本方自己发布的派生参数，格式错误说明上游有缺陷；这里记录并保留空缓存，
+			// 不把变量对话框整体打断（原厂 GetAllVar 不做该解析）。
+			LogHelper.Error("[变量] GlobalValueList-str 解析失败，链接缓存置空：" + ex.Message);
+			return;
+		}
 		if (root == null)
 		{
 			return;

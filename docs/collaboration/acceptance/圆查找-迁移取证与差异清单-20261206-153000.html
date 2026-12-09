@@ -976,7 +976,7 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <tr><td>中</td><td>空分隔符被静默回退成 <c>";"</c>：<c>GetEventStringParam</c> 把空值当缺失</td><td>新增 <c>GetEventSeparator</c>：参数缺失才取默认 <c>";"</c>，参数被用户清空则按空串组帧（证据：<c>SendEventDataItem.cs:75</c> 原样写入空值）</td></tr>
 <tr><td>低</td><td>S7 <c>IntDataType=4</c> 且值 &gt;255 时静默截断（原厂 <c>to_bytes(1)</c> 会失败）</td><td>改为显式拒绝并写清原厂失败口径，新增用例断言 300 被拒</td></tr>
 <tr><td>低</td><td>GateWayFrame 分派函数（<c>0x180033150/0x180033580/0x180034130/0x180033a30/0x18002c850</c>）伪代码未落盘，仓库同名文件与结论不符</td><td>已记录为证据缺口，待补存 GateWayFrame 伪代码后再引用；行为本身仍由模块 DLL 字符串与用例支撑</td></tr>
-<tr><td>低</td><td>变量链接缓存 <c>XDocument.Parse</c> 无异常保护；Shell <c>DisplayItemsA</c> 构建 catch-all 吞异常</td><td>待变量/参数页下一批收敛：前者改为「解析失败记录并回退空缓存」，后者收窄到可恢复异常并留日志（当前 Shell 显示项恒空，不掩盖真实功能）</td></tr>
+<tr><td>低</td><td>变量链接缓存 <c>XDocument.Parse</c> 无异常保护；Shell <c>DisplayItemsA</c> 构建 catch-all 吞异常</td><td>已修（2026-12-09）：<c>VariableManager.RefreshLinkModuleCache</c> 对文本投影缺失只记一次 Info、<c>XDocument.Parse</c> 失败记 Error 并保留空缓存；<c>ShellScriptVarItem.BuildDisplayItems</c> 按原厂（<c>GroupDisplayParam.cs:61-74</c> 无 try/catch）去掉 catch-all，真实读取失败不再伪装成「显示项本来就空」</td></tr>
 </table>
 <p><b>验证</b>：<c>RecvEvent.Tests</c> 142/142（原 140 + 新增空载荷与 S7 8bit 两项）；网关构建 0 错误 0 警告。</p>
 <p><b>复核结论保留</b>：测试覆盖缺口（参数页整块、回发端到端、WriteBySendEvent 成功路径）已在任务板登记，不因本次修正视为已覆盖。</p>

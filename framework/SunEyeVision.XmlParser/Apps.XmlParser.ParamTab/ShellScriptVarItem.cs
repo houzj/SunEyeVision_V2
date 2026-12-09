@@ -624,39 +624,37 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		}
 	}
 
-	/// <summary>按模块显示根重建显示项（原厂 GroupDisplayParam.DisplayItemsA 的取数口径）。</summary>
+	/// <summary>
+	/// 按模块显示根重建显示项（原厂 <c>GroupDisplayParam.DisplayItemsA</c> 的取数口径：
+	/// <c>Owner["[Display]"] as ParamRoot</c> → <c>GetDisplayList()</c> → 排除 <c>datarecord</c>）。
+	/// 原厂实现没有 try/catch，这里同样不吞异常：取不到根时返回空列表，取到后出错直接上抛，
+	/// 避免把「真实读取失败」伪装成「显示项本来就是空」。
+	/// </summary>
 	private IList BuildDisplayItems()
 	{
 		List<ShellDisplayParamRow> rows = new List<ShellDisplayParamRow>();
-		try
+		SevModule module = GetSevModule();
+		if (module == null)
 		{
-			SevModule module = GetSevModule();
-			if (module == null)
-			{
-				return rows;
-			}
-			if (!(SevSolution.Instance[((ISevFullPath)module).FullPath + ".[Display]"] is ParamRoot root))
-			{
-				return rows;
-			}
-			IList<object> displayList = root.GetDisplayList();
-			if (displayList == null)
-			{
-				return rows;
-			}
-			foreach (DynamicObject item in displayList.OfType<DynamicObject>())
-			{
-				// 原厂 GroupDisplayParam.cs:67-69 显式排除 datarecord（框架运行状态记录）。
-				if (item.TypeA == "datarecord")
-				{
-					continue;
-				}
-				rows.Add(new ShellDisplayParamRow(item));
-			}
+			return rows;
 		}
-		catch (Exception ex)
+		if (!(SevSolution.Instance[((ISevFullPath)module).FullPath + ".[Display]"] is ParamRoot root))
 		{
-			SunEyeVision.Log.LogHelper.Error("读取显示参数列表失败:" + ex);
+			return rows;
+		}
+		IList<object> displayList = root.GetDisplayList();
+		if (displayList == null)
+		{
+			return rows;
+		}
+		foreach (DynamicObject item in displayList.OfType<DynamicObject>())
+		{
+			// 原厂 GroupDisplayParam.cs:67-69 显式排除 datarecord（框架运行状态记录）。
+			if (item.TypeA == "datarecord")
+			{
+				continue;
+			}
+			rows.Add(new ShellDisplayParamRow(item));
 		}
 		return rows;
 	}

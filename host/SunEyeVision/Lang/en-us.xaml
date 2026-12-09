@@ -6171,6 +6171,7 @@ Steps:
   <sys:String x:Key="Lang_MaxEnhanceCount">No more than five characters can be enhanced at a single time</sys:String>
   <sys:String x:Key="Lang_PathExists">The path already exists. Is it overwritten?</sys:String>
   <sys:String x:Key="IMVSImageCorrectManualModu">Image Correction</sys:String>
+  <sys:String x:Key="IMVSImageCorrectManualModu_Tip">Correct image distortion and scale manually</sys:String>
   <sys:String x:Key="RunParam_DistortZoom">Scaling Amount</sys:String>
   <sys:String x:Key="RunParam_DistortWarp">Expansion Amount</sys:String>
   <sys:String x:Key="AttentionOfComputer">Note: please close the other appropriate high occupancy rate of the program</sys:String>

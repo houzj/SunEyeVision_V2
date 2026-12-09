@@ -1,0 +1,84 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSImageCorrectManualModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSImageCorrectManualModuCs.IMVSImageCorrectManualModuTool">
+            \addtogroup 图像矫正
+            @{
+            <summary>
+            @~chinese 图像矫正工具 @~english Image Correction Tool
+            </summary>
+        </member>
+        <member name="M:IMVSImageCorrectManualModuCs.IMVSImageCorrectManualModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSImageCorrectManualModuCs.IMVSImageCorrectManualModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSImageCorrectManualModuCs.IMVSImageCorrectManualModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSImageCorrectManualModuCs.IMVSImageCorrectManualModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSImageCorrectManualModuCs.IMVSImageCorrectManualModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSImageCorrectManualModuCs.ImageCorrectManualParam">
+            \addtogroup 图像矫正
+            @{
+            <summary>
+            @~chinese 图像矫正参数 @~english Image Correction Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSImageCorrectManualModuCs.ImageCorrectManualParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSImageCorrectManualModuCs.ImageCorrectManualParam.WarpPara">
+            <summary>
+            @~chinese 曲张量，范围：[-25600,25500] @~english Expansion Amount, Range:[-25600,25500]
+            </summary>
+        </member>
+        <member name="P:IMVSImageCorrectManualModuCs.ImageCorrectManualParam.ZoomPara">
+            <summary>
+            @~chinese 缩放量，范围：[-25600,25500] @~english Scaling Amount, Range:[-25600,25500]
+            </summary>
+        </member>
+        <member name="M:IMVSImageCorrectManualModuCs.ImageCorrectManualParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSImageCorrectManualModuCs.ImageCorrectManualResult">
+            \addtogroup 图像矫正
+            @{
+            <summary>
+            @~chinese 图像矫正结果 @~english Image Correction Result
+            </summary>
+        </member>
+        <member name="M:IMVSImageCorrectManualModuCs.ImageCorrectManualResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSImageCorrectManualModuCs.ImageCorrectManualResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSImageCorrectManualModuCs.ImageCorrectManualResult.OutImageComb">
+            <summary>
+            @~chinese 输出图像 @~english Output Image
+            </summary>
+        </member>
+    </members>
+</doc>

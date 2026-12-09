@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_ROI Area" CanTriggerRun = "TRUE">
+          <Items>
+            <GroupLinkItem Name="RoiSelectGroup">
+              <LinkName>RoiSelectGroup</LinkName>
+            </GroupLinkItem>
+            <ROISelecter Name="RoiType">
+              <Description>Shape</Description>
+              <DisplayName>Shape</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <FullScreenEnable>True</FullScreenEnable>
+              <CustomVisible>False</CustomVisible>
+              <SelectType>Single</SelectType>
+              <ROISelection>UroBox</ROISelection>
+            </ROISelecter>
+            <GroupLinkItem Name="InheritWayGroup">
+              <LinkName>InheritWayGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="AssistGroup">
+              <LinkName>AssistGroup</LinkName>
+            </GroupLinkItem>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Run Params" CanTriggerRun = "TRUE">
+          <Items>
+            <Boolean Name="CODE39">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>True</CurValue>
+              <DefaultValue>True</DefaultValue>
+              <Description>CODE 39</Description>
+              <DisplayName>CODE 39</DisplayName>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+            <Boolean Name="CODE128">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>True</CurValue>
+              <DefaultValue>True</DefaultValue>
+              <Description>CODE 128</Description>
+              <DisplayName>CODE 128</DisplayName>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+            <Boolean Name="CODABAR">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>True</CurValue>
+              <DefaultValue>True</DefaultValue>
+              <Description>Codabar</Description>
+              <DisplayName>Codabar</DisplayName>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+            <Boolean Name="EAN">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>True</CurValue>
+              <DefaultValue>True</DefaultValue>
+              <Description>EAN</Description>
+              <DisplayName>EAN</DisplayName>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+            <Boolean Name="ITF25">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>True</CurValue>
+              <DefaultValue>True</DefaultValue>
+              <Description>ITF25</Description>
+              <DisplayName>ITF25</DisplayName>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+            <Boolean Name="CODE93">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>True</CurValue>
+              <DefaultValue>True</DefaultValue>
+              <Description>CODE 93</Description>
+              <DisplayName>CODE 93</DisplayName>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+            <Integer Name="BarNum">
+              <Description>Num of Codes to Find</Description>
+              <DisplayName>RunParam_Bar Code Number</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0001</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0xC8</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="PreSampleLevel">
+              <Description>降采样系数</Description>
+              <DisplayName>降采样系数</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0002</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x8</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="LocWinSize">
+              <Description>Detection Window Size</Description>
+              <DisplayName>Detection Window Size</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0002</AlgorithmIndex>
+              <CurValue>0x5</CurValue>
+              <DefaultValue>0x5</DefaultValue>
+              <MinValue>0x4</MinValue>
+              <MaxValue>0x5</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="SegQuietW">
+              <Description>Quiet Zone Width</Description>
+              <DisplayName>RunParam_Quiet Zone Width</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0006</AlgorithmIndex>
+              <CurValue>30</CurValue>
+              <DefaultValue>30</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>200</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <!--<Boolean Name="DebugFlag" NameSpace="Standard">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>True</CurValue>
+              <DefaultValue>True</DefaultValue>
+              <Description>Debugging Info. Switch</Description>
+              <DisplayName>Debugging Info. Switch</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+            </Boolean>-->
+            <!--<Boolean Name="DelErrFlag" NameSpace="Standard">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>True</CurValue>
+              <DefaultValue>True</DefaultValue>
+              <Description>RunParam_</Description>
+              <DisplayName>RunParam_</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+            </Boolean>-->
+            <Expand>
+              <CurValue>False</CurValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangDfkSize</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>WaitingTime</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Expand>--&gt;
+            <IntegerBettween Name="RangDfkSize"><Description>DfkSize</Description><DisplayName>DfkSize</DisplayName><AccessMode>RW</AccessMode><AlgorithmIndex>0x0001</AlgorithmIndex><DefaultValue>30</DefaultValue><MinValue>0x0</MinValue><MaxValue>4000</MaxValue><IncValue>0x1</IncValue><Integers><Integer Name="DfkMinSize"><Description>DfkSize Lower Limit</Description><DisplayName>DfkSize Lower Limit</DisplayName><AccessMode>RW</AccessMode><AlgorithmIndex>0x000B</AlgorithmIndex><CurValue>30</CurValue><DefaultValue>30</DefaultValue><MinValue>0x0</MinValue><MaxValue>4000</MaxValue><IncValue>0x1</IncValue></Integer><Integer Name="DfkMaxSize"><Description>DfkSize Upper Limit</Description><DisplayName>DfkSize Upper Limit</DisplayName><AccessMode>RW</AccessMode><AlgorithmIndex>0x000C</AlgorithmIndex><CurValue>2400</CurValue><DefaultValue>2400</DefaultValue><MinValue>0x0</MinValue><MaxValue>4000</MaxValue><IncValue>0x1</IncValue></Integer></Integers></IntegerBettween><Integer Name="WaitingTime"><Description>Timeout-Period to Exit</Description><DisplayName>RunParam_Timeout-Period to Exit</DisplayName><AccessMode>RW</AccessMode><AlgorithmIndex>0x0004</AlgorithmIndex><CurValue>1000</CurValue><DefaultValue>1000</DefaultValue><MinValue>0x0</MinValue><MaxValue>0x1388</MaxValue><IncValue>0x1</IncValue></Integer></Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Check Result" SubscribeVisible="False" CanTriggerRun = "TRUE">
+          <Items>
+            <Boolean Name="NumLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Number Check</Description>
+              <DisplayName>Number Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangeNumLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <IntegerBettween Name="RangeNumLimit">
+              <Description>Number Range</Description>
+              <DisplayName>Number Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>99999</MaxValue>
+              <IncValue>0x1</IncValue>
+              <Integers>
+                <Integer Name="NumLimitLow">
+                  <Description>Number Lower Limit</Description>
+                  <DisplayName>Number Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>1</CurValue>
+                  <DefaultValue>1</DefaultValue>
+                  <MinValue>0x0</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+                <Integer Name="NumLimitHigh">
+                  <Description>Number Upper Limit</Description>
+                  <DisplayName>Number Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>99999</CurValue>
+                  <DefaultValue>99999</DefaultValue>
+                  <MinValue>0x0</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+            <Boolean Name="VerifyEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Character Verification</Description>
+              <DisplayName>Character Verification</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>NumVerifyEnable</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SmallAlphabetVerify</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>BigAlphabetVerify</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SpecialCharVerify</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>UserStringVerify</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <Boolean Name="NumVerifyEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Number Set</Description>
+              <DisplayName>Number Set</DisplayName>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+            <Boolean Name="SmallAlphabetVerify">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Lowercase Set</Description>
+              <DisplayName>Lowercase Set</DisplayName>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+            <Boolean Name="BigAlphabetVerify">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Uppercase Set</Description>
+              <DisplayName>Uppercase Set</DisplayName>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+            <Boolean Name="SpecialCharVerify">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Special Character Set</Description>
+              <DisplayName>Special Character Set</DisplayName>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+            <Boolean Name="UserStringVerify">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>UDC Verification</Description>
+              <DisplayName>UDC Verification</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>UserString</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Boolean>
+            <String Name="UserString">
+              <Description>UDC</Description>
+              <DisplayName>UDC</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0</CurValue>
+              <CustomVisible>False</CustomVisible>
+              <DefaultValue>0</DefaultValue>
+              <Length>256</Length>
+            </String>
+          </Items>
+        </Category>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="CheckZone">
+              <Description>ROI</Description>
+              <DisplayName>ROI</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="BlobShow">
+              <Description>Code Area</Description>
+              <DisplayName>Code Area</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Code Area</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureInitPoint">
+              <Description>Fixtured Point</Description>
+              <DisplayName>Fixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Fixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <!--<Value>False</Value>-->
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Fixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureRunPoint">
+              <Description>Unfixtured Point</Description>
+              <DisplayName>Unfixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Unfixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <!--<Value>False</Value>-->
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Unfixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

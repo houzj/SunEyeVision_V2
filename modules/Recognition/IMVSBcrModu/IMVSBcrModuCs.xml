@@ -1,0 +1,246 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSBcrModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSBcrModuCs.BcrRoiManager">
+            \addtogroup 条码识别
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSBcrModuCs.BcrRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSBcrModuCs.BcrRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSBcrModuCs.BcrRoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSBcrModuCs.BcrParam">
+            <summary>
+            @~chinese 条码识别参数 @~english BcR Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSBcrModuCs.BcrParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSBcrModuCs.BcrParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.CODE39">
+            <summary>
+            @~chinese CODE39码 @~english CODE 39
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.CODE128">
+            <summary>
+            @~chinese CODE128码 @~english CODE 128
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.CODABAR">
+            <summary>
+            @~chinese 库得巴码 @~english Codabar
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.EAN">
+            <summary>
+            @~chinese EAN码 @~english EAN
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.ITF25">
+            <summary>
+            @~chinese 交替25码 @~english ITF25
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.CODE93">
+            <summary>
+            @~chinese CODE93码 @~english CODE 93
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.BarNum">
+            <summary>
+            @~chinese 条码个数，范围：[1,200] @~english Bar Code Number, Range:[1,200]
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.PreSampleLevel">
+            <summary>
+            @~chinese 降采样系数，范围：[1,8] @~english Decimation Coefficient, Range:[1,8]
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.LocWinSize">
+            <summary>
+            @~chinese 检测窗口大小，范围：[4,5] @~english Detection Window Size, Range:[4,5]
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.SegQuietW">
+            <summary>
+            @~chinese 静区宽度，范围：[0,200] @~english Quiet Zone Width, Range:[0,200]
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.DfkMinSize">
+            <summary>
+            @~chinese 去伪过滤尺寸，范围：[0,4000] @~english DfkSize, Range:[0,4000]
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.DfkMaxSize">
+            <summary>
+            @~chinese 去伪过滤尺寸，范围：[0,4000] @~english DfkSize, Range:[0,4000]
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.WaitingTime">
+            <summary>
+            @~chinese 超时退出时间，范围：[0,5000] @~english Timeout-Period to Exit, Range:[0,5000]
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.NumLimitEnable">
+            <summary>
+            @~chinese 个数判断 @~english Number Check
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.NumLimitLow">
+            <summary>
+            @~chinese 个数范围，范围：[0,99999] @~english Number Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.NumLimitHigh">
+            <summary>
+            @~chinese 个数范围，范围：[0,99999] @~english Number Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.VerifyEnable">
+            <summary>
+            @~chinese 字符验证 @~english Character Verification
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.NumVerifyEnable">
+            <summary>
+            @~chinese 数字集 @~english Number Set
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.SmallAlphabetVerify">
+            <summary>
+            @~chinese 小写字母集 @~english Lowercase Set
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.BigAlphabetVerify">
+            <summary>
+            @~chinese 大写字母集 @~english Uppercase Set
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.SpecialCharVerify">
+            <summary>
+            @~chinese 特殊字符集 @~english Special Character Set
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.UserStringVerify">
+            <summary>
+            @~chinese 用户字符验证 @~english UDC Verification
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrParam.UserString">
+            <summary>
+            @~chinese 用户字符 @~english UDC
+            </summary>
+        </member>
+        <member name="M:IMVSBcrModuCs.BcrParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSBcrModuCs.IMVSBcrModuTool">
+            \addtogroup 条码识别
+            @{
+            <summary>
+            @~chinese 条码识别工具 @~english BcR Tool
+            </summary>
+        </member>
+        <member name="M:IMVSBcrModuCs.IMVSBcrModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSBcrModuCs.IMVSBcrModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSBcrModuCs.IMVSBcrModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.IMVSBcrModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSBcrModuCs.IMVSBcrModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSBcrModuCs.BcrResult">
+            \addtogroup 条码识别
+            @{
+            <summary>
+            @~chinese 条码识别结果 @~english BcR Result
+            </summary>
+        </member>
+        <member name="M:IMVSBcrModuCs.BcrResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrResult.CodeNum">
+            <summary>
+            @~chinese 码个数 @~english CodeNum
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrResult.CodeStatus">
+            <summary>
+            @~chinese 码状态 @~english CodeStatus
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrResult.CodeStr">
+            <summary>
+            @~chinese 编码信息 @~english CodeStr
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrResult.CodeType">
+            <summary>
+            @~chinese 码类型 @~english CodeType
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrResult.CodeAngle">
+            <summary>
+            @~chinese 码角度 @~english CodeAngle
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrResult.PPM">
+            <summary>
+            @~chinese PPM @~english PPM
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrResult.Rect">
+            <summary>
+            @~chinese 矩形框 @~english Rect
+            </summary>
+        </member>
+        <member name="P:IMVSBcrModuCs.BcrResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+    </members>
+</doc>

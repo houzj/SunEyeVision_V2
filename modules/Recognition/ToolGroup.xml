@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ToolBoxItemData>
+    <name>Recognition</name>
+	<priority>4</priority>
+	<priorityStrategyInfo>Recognition:1.5</priorityStrategyInfo>
+</ToolBoxItemData>

@@ -6265,6 +6265,7 @@
   <sys:String x:Key="Lang_MaxEnhanceCount">單次增強字符不得超過5個</sys:String>
   <sys:String x:Key="Lang_PathExists">路徑已存在,是否覆蓋?</sys:String>
   <sys:String x:Key="IMVSImageCorrectManualModu">圖像矯正</sys:String>
+  <sys:String x:Key="IMVSImageCorrectManualModu_Tip">手動校正影像的畸變與縮放</sys:String>
   <sys:String x:Key="RunParam_DistortZoom">縮放量</sys:String>
   <sys:String x:Key="RunParam_DistortWarp">曲張量</sys:String>
   <sys:String x:Key="AttentionOfComputer">注：請適當關閉其他內存占用率高的程序，過高的內存將導致流程無法正常運行，無法保存方案。</sys:String>

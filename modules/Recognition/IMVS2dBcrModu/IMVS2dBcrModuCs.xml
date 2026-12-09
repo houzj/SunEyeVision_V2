@@ -1,0 +1,361 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVS2dBcrModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVS2dBcrModuCs.Bcr2dRoiManager">
+            \addtogroup 二维码识别
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVS2dBcrModuCs.Bcr2dRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVS2dBcrModuCs.Bcr2dRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVS2dBcrModuCs.Bcr2dRoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVS2dBcrModuCs.Bcr2dParam">
+            <summary>
+            @~chinese 二维码识别参数 @~english 2D BcR Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVS2dBcrModuCs.Bcr2dParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.QRCode">
+            <summary>
+            @~chinese QR码 @~english QR Code
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.DMCode">
+            <summary>
+            @~chinese DataMatrix码 @~english DM Code
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.LocCodeNum">
+            <summary>
+            @~chinese 二维码个数，范围：[1,1000] @~english 2D Code Number, Range:[1,1000]
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.Polarity">
+            <summary>
+            @~chinese 极性 @~english Polarity
+            </summary>
+        </member>
+        <member name="T:IMVS2dBcrModuCs.Bcr2dParam.PolarityEnum">
+            <summary>
+            @~chinese 极性 @~english Polarity
+            </summary>
+        </member>
+        <member name="F:IMVS2dBcrModuCs.Bcr2dParam.PolarityEnum.dark">
+            <summary>
+            @~chinese 白底黑码 @~english Dark On White
+            </summary>
+        </member>
+        <member name="F:IMVS2dBcrModuCs.Bcr2dParam.PolarityEnum.bright">
+            <summary>
+            @~chinese 黑底白码 @~english White On Dark
+            </summary>
+        </member>
+        <member name="F:IMVS2dBcrModuCs.Bcr2dParam.PolarityEnum.both">
+            <summary>
+            @~chinese 任意 @~english Any
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.EdgeType">
+            <summary>
+            @~chinese 边缘类型 @~english Edge Type
+            </summary>
+        </member>
+        <member name="T:IMVS2dBcrModuCs.Bcr2dParam.EdgeTypeEnum">
+            <summary>
+            @~chinese 边缘类型 @~english Edge Type
+            </summary>
+        </member>
+        <member name="F:IMVS2dBcrModuCs.Bcr2dParam.EdgeTypeEnum.continuous">
+            <summary>
+            @~chinese 连续型 @~english Continuous
+            </summary>
+        </member>
+        <member name="F:IMVS2dBcrModuCs.Bcr2dParam.EdgeTypeEnum.discrete">
+            <summary>
+            @~chinese 离散型 @~english Discrete
+            </summary>
+        </member>
+        <member name="F:IMVS2dBcrModuCs.Bcr2dParam.EdgeTypeEnum.allmode">
+            <summary>
+            @~chinese 兼容模式 @~english Compatibility
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.SampleLevel">
+            <summary>
+            @~chinese 降采样倍数，范围：[1,8] @~english Subsampling Ratio, Range:[1,8]
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.MinBarSize">
+            <summary>
+            @~chinese 码宽范围，范围：[40,1000] @~english Code Width Range, Range:[40,1000]
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.MaxBarSize">
+            <summary>
+            @~chinese 码宽范围，范围：[40,1000] @~english Code Width Range, Range:[40,1000]
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.Mirror">
+            <summary>
+            @~chinese 镜像模式 @~english Mirror Mode
+            </summary>
+        </member>
+        <member name="T:IMVS2dBcrModuCs.Bcr2dParam.MirrorEnum">
+            <summary>
+            @~chinese 镜像模式 @~english Mirror Mode
+            </summary>
+        </member>
+        <member name="F:IMVS2dBcrModuCs.Bcr2dParam.MirrorEnum.Off">
+            <summary>
+            @~chinese 非镜像 @~english Non-Mirrored
+            </summary>
+        </member>
+        <member name="F:IMVS2dBcrModuCs.Bcr2dParam.MirrorEnum.On">
+            <summary>
+            @~chinese 镜像 @~english Mirrored
+            </summary>
+        </member>
+        <member name="F:IMVS2dBcrModuCs.Bcr2dParam.MirrorEnum.Both">
+            <summary>
+            @~chinese 任意 @~english Any
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.DistortionFlag">
+            <summary>
+            @~chinese QR畸变 @~english QR Distortion
+            </summary>
+        </member>
+        <member name="T:IMVS2dBcrModuCs.Bcr2dParam.DistortionFlagEnum">
+            <summary>
+            @~chinese QR畸变 @~english QR Distortion
+            </summary>
+        </member>
+        <member name="F:IMVS2dBcrModuCs.Bcr2dParam.DistortionFlagEnum.Off">
+            <summary>
+            @~chinese 非畸变 @~english No Distortion
+            </summary>
+        </member>
+        <member name="F:IMVS2dBcrModuCs.Bcr2dParam.DistortionFlagEnum.On">
+            <summary>
+            @~chinese 畸变 @~english Distortion
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.WaitingTime">
+            <summary>
+            @~chinese 超时退出时间，范围：[0,5000] @~english Timeout-Period to Exit, Range:[0,5000]
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.AppMode">
+            <summary>
+            @~chinese 应用模式 @~english Application Mode
+            </summary>
+        </member>
+        <member name="T:IMVS2dBcrModuCs.Bcr2dParam.AppModeEnum">
+            <summary>
+            @~chinese 应用模式 @~english Application Mode
+            </summary>
+        </member>
+        <member name="F:IMVS2dBcrModuCs.Bcr2dParam.AppModeEnum.Normal">
+            <summary>
+            @~chinese 普通模式 @~english Normal Mode
+            </summary>
+        </member>
+        <member name="F:IMVS2dBcrModuCs.Bcr2dParam.AppModeEnum.ProMode">
+            <summary>
+            @~chinese 专家模式 @~english Expert Mode
+            </summary>
+        </member>
+        <member name="F:IMVS2dBcrModuCs.Bcr2dParam.AppModeEnum.FastMode">
+            <summary>
+            @~chinese 极速模式 @~english Fast Mode
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.Rectangle">
+            <summary>
+            @~chinese DM码类型 @~english DM Type
+            </summary>
+        </member>
+        <member name="T:IMVS2dBcrModuCs.Bcr2dParam.RectangleEnum">
+            <summary>
+            @~chinese DM码类型 @~english DM Type
+            </summary>
+        </member>
+        <member name="F:IMVS2dBcrModuCs.Bcr2dParam.RectangleEnum.Square">
+            <summary>
+            @~chinese 正方形 @~english Square
+            </summary>
+        </member>
+        <member name="F:IMVS2dBcrModuCs.Bcr2dParam.RectangleEnum.Rectangle">
+            <summary>
+            @~chinese 长方形 @~english Rectangle
+            </summary>
+        </member>
+        <member name="F:IMVS2dBcrModuCs.Bcr2dParam.RectangleEnum.AllMode">
+            <summary>
+            @~chinese 兼容模式 @~english Compatibility
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.NumLimitEnable">
+            <summary>
+            @~chinese 个数判断 @~english Number Check
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.NumLimitLow">
+            <summary>
+            @~chinese 个数范围，范围：[0,99999] @~english Number Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.NumLimitHigh">
+            <summary>
+            @~chinese 个数范围，范围：[0,99999] @~english Number Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.VerifyEnable">
+            <summary>
+            @~chinese 字符验证 @~english Character Verification
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.NumVerifyEnable">
+            <summary>
+            @~chinese 数字集 @~english Number Set
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.SmallAlphabetVerify">
+            <summary>
+            @~chinese 小写字母集 @~english Lowercase Set
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.BigAlphabetVerify">
+            <summary>
+            @~chinese 大写字母集 @~english Uppercase Set
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.SpecialCharVerify">
+            <summary>
+            @~chinese 特殊字符集 @~english Special Character Set
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.UserStringVerify">
+            <summary>
+            @~chinese 用户字符验证 @~english UDC Verification
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dParam.UserString">
+            <summary>
+            @~chinese 用户字符 @~english UDC
+            </summary>
+        </member>
+        <member name="M:IMVS2dBcrModuCs.Bcr2dParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVS2dBcrModuCs.IMVS2dBcrModuTool">
+            \addtogroup 二维码识别
+            @{
+            <summary>
+            @~chinese 二维码识别工具 @~english 2D BcR Tool
+            </summary>
+        </member>
+        <member name="M:IMVS2dBcrModuCs.IMVS2dBcrModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVS2dBcrModuCs.IMVS2dBcrModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVS2dBcrModuCs.IMVS2dBcrModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.IMVS2dBcrModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVS2dBcrModuCs.IMVS2dBcrModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVS2dBcrModuCs.Bcr2dResult">
+            \addtogroup 二维码识别
+            @{
+            <summary>
+            @~chinese 二维码识别结果 @~english 2D BcR Result
+            </summary>
+        </member>
+        <member name="M:IMVS2dBcrModuCs.Bcr2dResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dResult.CodeNum">
+            <summary>
+            @~chinese 码个数 @~english CodeNum
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dResult.CodeStatus">
+            <summary>
+            @~chinese 码状态 @~english CodeStatus
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dResult.CodeStr">
+            <summary>
+            @~chinese 编码信息 @~english CodeStr
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dResult.CodePosAngle">
+            <summary>
+            @~chinese 码角度 @~english Code Angle
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dResult.Rect">
+            <summary>
+            @~chinese 矩形框 @~english Rect
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dResult.PPM">
+            <summary>
+            @~chinese PPM @~english PPM
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dResult.EstVersion">
+            <summary>
+            @~chinese 评估版本 @~english Estimate Version
+            </summary>
+        </member>
+        <member name="P:IMVS2dBcrModuCs.Bcr2dResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+    </members>
+</doc>

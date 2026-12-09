@@ -98,6 +98,7 @@
     <ProjectReference Include="../../controls/SunEyeVision.PasswordWindowUI/SunEyeVision.PasswordWindowUI.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.Controls.Wpf.Release/SunEyeVision.Controls.Wpf.Release.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.FrontendUI.Design/SunEyeVision.FrontendUI.Design.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.FrontendUI.WPF/SunEyeVision.FrontendUI.WPF.csproj" />
     <ProjectReference Include="../../gateway/SunEyeVision.CostomDialog/SunEyeVision.CostomDialog.csproj" />
     <ProjectReference Include="../SunEyeVision.HostShell/SunEyeVision.HostShell.csproj" />
   </ItemGroup>
@@ -359,6 +360,19 @@
   工程引用保证编出来，构建后把 dll 复制进 myLibs，否则 App.cs 会记录
   「撤销重做服务实现不存在」，工具栏撤销/重做与撤销记录都不可用。
   -->
+  <!--
+  运行界面（运行器）运行期目录：原件 myLibs\FrontendUI.WPF\ 下放 FrontendWindowData.dat，
+  FrontendUI.Design.Controls/FrontendWindow.cs:83 按「<程序目录>\myLibs\<运行器>\FrontendWindowData.dat」
+  读写窗口位置；目录不存在时保存位置会抛 DirectoryNotFoundException（被 catch 吞掉，表现为位置永不保存）。
+  -->
+  <Target Name="CopyFrontendRunAssets" AfterTargets="Build">
+    <ItemGroup>
+      <_FrontendRunAssets Include="../../controls/SunEyeVision.FrontendUI.WPF/FrontendWindowData.dat" />
+    </ItemGroup>
+    <MakeDir Directories="$(OutDir)myLibs\SunEyeVision.FrontendUI.WPF" />
+    <Copy SourceFiles="@(_FrontendRunAssets)" DestinationFolder="$(OutDir)myLibs\SunEyeVision.FrontendUI.WPF" SkipUnchangedFiles="true" />
+  </Target>
+
   <Target Name="CopyUnRedoServiceToMyLibs" AfterTargets="Build">
     <Copy SourceFiles="$(OutDir)SunEyeVision.UnRedo.dll" DestinationFolder="$(OutDir)myLibs" SkipUnchangedFiles="true" />
   </Target>

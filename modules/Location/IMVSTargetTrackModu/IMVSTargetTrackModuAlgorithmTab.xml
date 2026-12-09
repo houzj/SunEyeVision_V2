@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <!--输入图像源-->
+        <GroupLinkItem>
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <!--输入Box-->
+        <Category Name="Tab_Box Input">
+          <Items>
+            <ButtonSelecter Name="InputBoxSelecter">
+              <Description>Input Box</Description>
+              <DisplayName>Input Box</DisplayName>
+              <AccessMode>O</AccessMode>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontCombinationTreeOperation</OperationName>
+                <!--此处的类型必须与输入中的Style对应-->
+                <OperationParams>ROIBOX</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>InputBOX</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedCombinationOperation</OperationName>
+                  <OperationParams>InputBOX</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+          </Items>
+        </Category>
+        <Category Name="Track Rect Result" CanTriggerRun = "TRUE">
+          <Items>
+            <!--检测区域Roi-->
+            <ROISelecter Name="RoiType">
+              <Description>Shape</Description>
+              <DisplayName>Shape</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>True</CustomVisible>
+              <!--是否全屏True/False-->
+              <FullScreenEnable>True</FullScreenEnable>
+              <SelectType>Single</SelectType>
+              <!--ROI的可选类型（根据实际情况选择）-->
+              <ROISelection>LineBox</ROISelection>
+            </ROISelecter>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <!--运行参数-->
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <!--检测区域速度-->
+        <Category Name="Tab_Run TrackRectSpeed" CanTriggerRun = "TRUE">
+          <Items>
+            <!--跟踪计数X方向速度-->
+            <Float Name="TrackSpeedX">
+              <Description>TrackSpeedX</Description>
+              <DisplayName>TrackSpeedX</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0.30</CurValue>
+              <DefaultValue>1.00</DefaultValue>
+              <MinValue>0.01</MinValue>
+              <MaxValue>2.00</MaxValue>
+              <IncValue>0.01</IncValue>
+            </Float>
+            <!--跟踪计数Y方向速度-->
+            <Float Name="TrackSpeedY">
+              <Description>TrackSpeedY</Description>
+              <DisplayName>TrackSpeedY</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0.30</CurValue>
+              <DefaultValue>1.00</DefaultValue>
+              <MinValue>0.01</MinValue>
+              <MaxValue>2.00</MaxValue>
+              <IncValue>0.01</IncValue>
+            </Float>
+          </Items>
+        </Category>
+        <!--检测区域ROI-->
+        <!--<Category Name="Tab_ROI Area">
+				  <Items>
+					<ROISelecter Name="RoiType">
+					  <Description>Shape</Description>
+					  <DisplayName>Shape</DisplayName>
+					  <Visibility>Beginner</Visibility>
+					  <AccessMode>RW</AccessMode>
+					  <CustomVisible>True</CustomVisible>
+					  <FullScreenEnable>False</FullScreenEnable>
+					  <SelectType>Single</SelectType>
+					  <ROISelection>Box</ROISelection>
+					</ROISelecter>
+				  </Items>
+				</Category>-->
+        <!--运行参数-->
+        <Category Name="Tab_Run Params" CanTriggerRun = "TRUE">
+          <Items>
+            <!--丢失帧数-->
+            <Integer Name="FrameNum">
+              <Description>Max Lose Frame Num</Description>
+              <DisplayName>RunParam_Lose Frame</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x00130100</AlgorithmIndex>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>5</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <Integer Name="TrackOverlap">
+              <Description>track overlap</Description>
+              <DisplayName>track overlap</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x00130101</AlgorithmIndex>
+              <CurValue>30</CurValue>
+              <DefaultValue>30</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>100</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <!--单次检测最大个数-->
+            <!--<Integer Name="MaxProcNum" NameSpace="Standard">
+						  <Description>Single Max ProcNum</Description>
+						  <DisplayName>RunParam_Max ProcNum</DisplayName>
+						  <Visibility>Beginner</Visibility>
+						  <AccessMode>RW</AccessMode>
+						  <CurValue>200</CurValue>
+						  <DefaultValue>200</DefaultValue>
+						  <MinValue>1</MinValue>
+						  <MaxValue>200</MaxValue>
+						  <IncValue>1</IncValue>
+						</Integer>-->
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Check Result" SubscribeVisible="False" CanTriggerRun = "TRUE">
+          <Items>
+            <!--计数总数-->
+            <Boolean Name="CountNumLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Count Num Check</Description>
+              <DisplayName>Count Num Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangCountNumLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <IntegerBettween Name="RangCountNumLimit">
+              <Description>Count Num Range</Description>
+              <DisplayName>Count Num Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>100</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>99999</MaxValue>
+              <IncValue>1</IncValue>
+              <Integers>
+                <Integer Name="CountNumLimitLow">
+                  <Description>Count Num Lower Limit</Description>
+                  <DisplayName>RunParam_Count Num Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>1</IncValue>
+                </Integer>
+                <Integer Name="CountNumLimitHigh">
+                  <Description>Count Num Upper Limit</Description>
+                  <DisplayName>RunParam_Count Num Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>99999</CurValue>
+                  <DefaultValue>99999</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+            <!--目标总数-->
+            <Boolean Name="ObjNumLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Obj Num Check</Description>
+              <DisplayName>Obj Num Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangObjNumLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <IntegerBettween Name="RangObjNumLimit">
+              <Description>Obj Num Range</Description>
+              <DisplayName>Obj Num Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>10</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>99999</MaxValue>
+              <IncValue>1</IncValue>
+              <Integers>
+                <Integer Name="ObjNumLimitLow">
+                  <Description>Obj Num Lower Limit</Description>
+                  <DisplayName>RunParam_Obj Num Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>1</IncValue>
+                </Integer>
+                <Integer Name="ObjNumLimitHigh">
+                  <Description>Obj Num Upper Limit</Description>
+                  <DisplayName>RunParam_Obj Num Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>99999</CurValue>
+                  <DefaultValue>99999</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+            <!--单帧计数-->
+            <Boolean Name="SingleCountLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Single Count Check</Description>
+              <DisplayName>Single Count Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>SingleCountLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <IntegerBettween Name="SingleCountLimit">
+              <Description>Single Count Range</Description>
+              <DisplayName>Single Count Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>10</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>99999</MaxValue>
+              <IncValue>1</IncValue>
+              <Integers>
+                <Integer Name="SingleCountLimitLow">
+                  <Description>Single Count Lower Limit</Description>
+                  <DisplayName>RunParam_Single Count Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>1</IncValue>
+                </Integer>
+                <Integer Name="SingleCountLimitHigh">
+                  <Description>Single Count Upper Limit</Description>
+                  <DisplayName>RunParam_Single Count Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>99999</CurValue>
+                  <DefaultValue>99999</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+          </Items>
+        </Category>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <!--目标信息轮廓显示-->
+            <ImageViewConfig Name="ObjFiled">
+              <Description>Obj Contour Result</Description>
+              <DisplayName>Obj Contour Result</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Obj Polygon</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <!--检测区域显示-->
+            <ImageViewConfig Name="RectFiled">
+              <Description>Track Rect Result</Description>
+              <DisplayName>Track Rect Result</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>TrackRect</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <!--检测线显示-->
+            <ImageViewConfig Name="LineFiled">
+              <Description>Track Line</Description>
+              <DisplayName>Track Line</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Line Result</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <!--文本显示-->
+            <ImageViewConfig Name="ResultText">
+              <Description>RunParam_Text_Coutour_ID</Description>
+              <DisplayName>RunParam_Text_Coutour_ID</DisplayName>
+              <AccessMode>O</AccessMode>
+              <PanVisible>True</PanVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Show Text1</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+             <!--文本显示-->
+            <ImageViewConfig Name="ResultText">
+              <Description>Text</Description>
+              <DisplayName>RunParam_Text</DisplayName>
+              <AccessMode>O</AccessMode>
+              <PanVisible>False</PanVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Show Text</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <!--清空计数-->
+    <CountBottomCommand Name="Execute">
+      <Description>Clear Count</Description>
+      <DisplayName>Clear Count</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>ClearTrackCountNum</OperationParams>
+      </CommandSetter>
+    </CountBottomCommand>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

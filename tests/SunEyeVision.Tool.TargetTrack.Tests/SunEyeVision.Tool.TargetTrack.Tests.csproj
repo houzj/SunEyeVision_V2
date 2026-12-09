@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 目标跟踪工具自测：纯逻辑状态机（初始化 / 预测关联 / 越线计数 / 缺帧 / 清零 / 限值），不依赖 HALCON 运行时。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>SunEyeVision.Tool.TargetTrack.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\SunEyeVision.Tool.TargetTrack\SunEyeVision.Tool.TargetTrack.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 声明包原件（端口/参数核对用）：直接取仓库里的迁移副本，避免测试另存一份口径。 -->
+    <None Include="..\..\modules\Location\IMVSTargetTrackModu\IMVSTargetTrackModu.xml" CopyToOutputDirectory="PreserveNewest" Link="Declaration\IMVSTargetTrackModu.xml" />
+    <None Include="..\..\modules\Location\IMVSTargetTrackModu\IMVSTargetTrackModuAlgorithm.xml" CopyToOutputDirectory="PreserveNewest" Link="Declaration\IMVSTargetTrackModuAlgorithm.xml" />
+    <None Include="..\..\modules\Location\IMVSTargetTrackModu\IMVSTargetTrackModuAlgorithmTab.xml" CopyToOutputDirectory="PreserveNewest" Link="Declaration\IMVSTargetTrackModuAlgorithmTab.xml" />
+  </ItemGroup>
+</Project>

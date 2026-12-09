@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ParamRoot>
+    <Categorys>
+        <Category Name="Display" okcolor="#7cfc00" ngcolor="#ff0000">
+            <Items>
+                <!--<Object Name="InputImage" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+                    <Features>
+                        <Feature Name="Image" Mapping="InImage" Value="{0}"/>
+                        <Feature Name="Height" Mapping="InImageHeight" Value="0"/>
+                        <Feature Name="Width" Mapping="InImageWidth" Value="0"/>
+                        <Feature Name="PixelFormat" Mapping="InImagePixelFormat" Value="0"/>
+                    </Features>
+                </Object>-->
+                <!--<Object Name="OutputImage" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+                    <Features>
+                        <Feature Name="Image" Mapping="OutImage" Value="{0}"/>
+                        <Feature Name="Height" Mapping="OutImageHeight" Value="0"/>
+                        <Feature Name="Width" Mapping="OutImageWidth" Value="0"/>
+                        <Feature Name="PixelFormat" Mapping="OutImagePixelFormat" Value="0"/>
+                    </Features>
+                </Object>-->
+             
+				<!--目标信息-->
+				<Object Name="Obj Polygon" Type="polygon" okcolor="#0000ff" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" highLightEnable="true">
+				  <Features>
+					<Feature Name="PointNum" Mapping="EdgePointNum" Value="0" ArrayMatch="true"/>
+					<Feature Name="PointXArray" Mapping="EdgePointX" Value="NULL" Type="Array"/>
+					<Feature Name="PointYArray" Mapping="EdgePointY" Value="NULL" Type="Array"/>
+					<Feature Name="Status" Value="1" Mapping="ModuStatus" ArrayMatch="true"/>
+					<Feature Name="Tips" Value="ID:{0}" Mapping="ObjId" ArrayMatch="true"/>
+				  </Features>
+				</Object>
+				
+				
+				<!--用户设置的矩形跟踪范围-->
+				<Object Name="TrackRect" Type="rect" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" highLightEnable="true">
+				  <Features>
+					<Feature Name="CenterX" Mapping="TrackRectCenterX" Value="0" />
+					<Feature Name="CenterY" Mapping="TrackRectCenterY" Value="0" />
+					<Feature Name="Width" Mapping="TrackRectWidth" Value="0" />
+					<Feature Name="Height" Mapping="TrackRectHeight" Value="0" />
+					<Feature Name="Angle" Mapping="TrackRectAngle" Value="0"/>
+					<Feature Name="Tips" Value="TrackRect:TrackRectCenterX:{0},TrackRectCenterY:{1},TrackRectWidth:{2},TrackRectHeight:{3},TrackRectAngle:{4},TrackSpeedX:{5},TrackSpeedY:{6}" Mapping="TrackRectCenterX,TrackRectCenterY,TrackRectWidth,TrackRectHeight,TrackRectAngle,TrackSpeedX,TrackSpeedY" ArrayMatch="false"/>
+					<Feature Name="Status" Value="1" Mapping="ModuStatus" />
+				  </Features>
+				</Object>
+				
+				
+				<!--目标个数与计数总数以及单帧计数-->
+				<Object Name="Show Text" Type="text" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" IsDisplay="true">
+				  <Features>
+					<Feature Name="PositionX" Mapping="NULL" Value="0" />
+					<Feature Name="PositionY" Mapping="NULL" Value="0" />
+					<Feature Name="FontSize" Mapping="NULL" Value="10" />
+					<Feature Name="Angle" Mapping="NULL" Value="0" />
+					<Feature Name="Content" Value="Obj Num:{0},Count Total Num:{1},Single Num:{2}" Mapping="ObjNumOut,CountTotalNum,SingleNum" />
+					<Feature Name="Status" Value="1" Mapping="ModuStatus" ArrayMatch="false" />
+				  </Features>
+				</Object>
+				
+				<!--显示每个目标的Id-->
+				<Object Name="Show Text1" Type="text" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" IsDisplay="true">
+				  <Features>
+					<Feature Name="PositionX" Mapping="ObjIdPointX" Value="0" ArrayMatch="true"/>
+					<Feature Name="PositionY" Mapping="ObjIdPointY" Value="0" ArrayMatch="true"/>
+					<Feature Name="FontSize" Mapping="NULL" Value="10" />
+					<Feature Name="Angle" Mapping="NULL" Value="0" />
+					<Feature Name="Content" Value="ID:{0}" Mapping="ObjId" ArrayMatch="true"/>
+					<Feature Name="Status" Value="1" Mapping="ModuStatus" ArrayMatch="false" />
+				  </Features>
+				</Object>
+				
+				<!--增加一条检测线-->
+				<Object Name="Line Result" Type="line" okcolor="#ffff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" NeedLabel="false" arrowsize="10">
+				  <Features>
+					<Feature Name="StartLineX" Mapping="TrackLineStartPointX" Value="0">
+					</Feature>
+					<Feature Name="StartLineY" Mapping="TrackLineStartPointY" Value="0">
+					</Feature>
+					<Feature Name="EndLineX" Mapping="TrackLineEndPointX" Value="0">
+					</Feature>
+					<Feature Name="EndLineY" Mapping="TrackLineEndPointY" Value="0">
+					</Feature>
+					<Feature Name="Tips" Value="LineSite:StartPoint({0},{1}) EndPoint({2},{3})" Mapping="TrackLineStartPointX,TrackLineStartPointY,TrackLineEndPointX,TrackLineEndPointY">
+					</Feature>
+					<Feature Name="Status" Value="1" Mapping="ModuStatus">
+					</Feature>
+				  </Features>
+				</Object>
+				
+				<!--历史结果记录（目标个数与计数个数）-->
+				<Object Name="Data Record" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00"  IsDisplay="true">
+				  <Features>
+					<Feature Name="Content" Value="CountInfo:ModuStatus:{0},ObjBoxNum:{1},CountNum:{2},Single Num:{3}" Mapping="ModuStatus,ObjNumOut,CountTotalNum,SingleNum" ArrayMatch="true" />
+				  </Features>
+				</Object>
+				
+				<!--当前结果列表-->
+				<Object Name="Result List" Type="datalist" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+				  <Features>
+					<Feature Name="Colume" Value="ObjNumOut,CountTotalNum,SingleNum" Mapping="NULL">
+					</Feature>
+					<Feature Name="Num" Value="1" Mapping="NULL">
+					</Feature>
+				  </Features>
+				</Object>
+            </Items>
+        </Category>
+    </Categorys>
+</ParamRoot>
+
+

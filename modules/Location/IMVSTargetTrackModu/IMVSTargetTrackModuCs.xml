@@ -1,0 +1,195 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSTargetTrackModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSTargetTrackModuCs.IMVSTargetTrackModuTool">
+            \addtogroup 目标跟踪
+            @{
+            <summary>
+            @~chinese 目标跟踪工具 @~english Target Tracking Tool
+            </summary>
+        </member>
+        <member name="M:IMVSTargetTrackModuCs.IMVSTargetTrackModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSTargetTrackModuCs.IMVSTargetTrackModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.IMVSTargetTrackModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.IMVSTargetTrackModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSTargetTrackModuCs.IMVSTargetTrackModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSTargetTrackModuCs.TargetTrackParam">
+            \addtogroup 目标跟踪
+            @{
+            <summary>
+            @~chinese 目标跟踪参数 @~english Target Tracking Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSTargetTrackModuCs.TargetTrackParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSTargetTrackModuCs.TargetTrackParam.InputBOX”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackParam.TrackSpeedX">
+            <summary>
+            @~chinese X方向速度，范围：[0.01,2.00] @~english Track Speed X, Range:[0.01,2.00]
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackParam.TrackSpeedY">
+            <summary>
+            @~chinese Y方向速度，范围：[0.01,2.00] @~english Track Speed Y, Range:[0.01,2.00]
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackParam.FrameNum">
+            <summary>
+            @~chinese 允许缺帧数，范围：[0,5] @~english Max Lose Frame Num, Range:[0,5]
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackParam.TrackOverlap">
+            <summary>
+            @~chinese 轨迹重叠率，范围：[1,100] @~english track overlap, Range:[1,100]
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackParam.CountNumLimitEnable">
+            <summary>
+            @~chinese 计数总数判断 @~english Count Num Check
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackParam.CountNumLimitLow">
+            <summary>
+            @~chinese 计数总数范围，范围：[0,99999] @~english Count Num Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackParam.CountNumLimitHigh">
+            <summary>
+            @~chinese 计数总数范围，范围：[0,99999] @~english Count Num Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackParam.ObjNumLimitEnable">
+            <summary>
+            @~chinese 目标数判断 @~english Obj Num Check
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackParam.ObjNumLimitLow">
+            <summary>
+            @~chinese 目标数范围，范围：[0,99999] @~english Obj Num Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackParam.ObjNumLimitHigh">
+            <summary>
+            @~chinese 目标数范围，范围：[0,99999] @~english Obj Num Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackParam.SingleCountLimitEnable">
+            <summary>
+            @~chinese 单帧计数判断 @~english Single Count Check
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackParam.SingleCountLimitLow">
+            <summary>
+            @~chinese 单帧计数范围，范围：[0,99999] @~english Single Count Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackParam.SingleCountLimitHigh">
+            <summary>
+            @~chinese 单帧计数范围，范围：[0,99999] @~english Single Count Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="M:IMVSTargetTrackModuCs.TargetTrackParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSTargetTrackModuCs.TargetTrackResult">
+            \addtogroup 目标跟踪
+            @{
+            <summary>
+            @~chinese 目标跟踪结果 @~english Target Tracking Result
+            </summary>
+        </member>
+        <member name="M:IMVSTargetTrackModuCs.TargetTrackResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackResult.ObjNumOut">
+            <summary>
+            @~chinese 目标数 @~english Obj Num Out
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackResult.CountTotalNum">
+            <summary>
+            @~chinese 计数总数 @~english Count Total Num
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackResult.SingleNum">
+            <summary>
+            @~chinese 单帧计数 @~english Single Num
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackResult.PolyonContourPoint">
+            <summary>
+            @~chinese 多边形轮廓点 @~english Polyon Contour Point
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackResult.ObjIdPosition">
+            <summary>
+            @~chinese 目标Id位置 @~english Obj Id Position
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackResult.EdgePointNum">
+            <summary>
+            @~chinese 边缘点个数 @~english EdgePointNum
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackResult.ObjId">
+            <summary>
+            @~chinese 目标Id @~english ObjId
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackResult.TrackRect">
+            <summary>
+            @~chinese 检测区域 @~english Track Rect
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackResult.TrackSpeedX">
+            <summary>
+            @~chinese X方向速度 @~english Track Speed X
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackResult.TrackSpeedY">
+            <summary>
+            @~chinese Y方向速度 @~english Track Speed Y
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackResult.TrackLine">
+            <summary>
+            @~chinese 检测线 @~english Track Line
+            </summary>
+        </member>
+        <member name="P:IMVSTargetTrackModuCs.TargetTrackResult.LineAngle">
+            <summary>
+            @~chinese 直线角度 @~english LineAngle
+            </summary>
+        </member>
+    </members>
+</doc>

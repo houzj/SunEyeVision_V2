@@ -1331,5 +1331,19 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p><b>跨工具发现（影响其它 AddList 族）</b>：v2 的字符串参数表与二进制参数表是两张表（<c>SevEngineWorld.Parameters</c> / <c>BinaryParameters</c>），而 <c>AddList_EdgeInspGroup</c> 用 <c>IUserBytesData</c> 写列表命令、自身 <c>GetParamUnit</c> 却从字符串表读（<c>:299</c>）——不桥接就只剩最后一条 <c>Add:/Delete:</c> 命令。本工具在模块侧 <c>OnBinaryParamChanged</c> 消费并双写两表；<c>AddList_SaveImage</c>/<c>AddList_ImageStitch</c> 的消费者可能同样需要桥接（已登记待核）。</p>
 <p><b>验证</b>：构建 0 警告 0 错误；测试 18/18（真实运行 5：两段暗带合并成一条线、干扰项 + RejectDist/RejectNum 剔除、WeightFunc 三档；另 1 条非 Mono8 守卫 + 12 条参数键/命令/ROI/声明加载）。</p>
 <p><b>未验证</b>：参数页增删行实机（SevModule 构造依赖 SevSolution 静态初始化，单测环境起不来宿主）；GetModel/ImportModel 与原厂 XML 元素级一致（键格式一致、元素名自拟）；子项自身 RejectNum/RejectDist/InitType/FitFun 未参与组级拟合（无证据）；<c>FixtureInfo_&lt;Hash&gt;</c> 未消费；<c>MinBoudingRect</c> 与输出线取段为未取证近似。</p>
+
+<h2>89 目标跟踪 IMVSTargetTrackModu 取证与迁移（T152，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据/实现</th><th>结论</th></tr>
+<tr><td>原生链路</td><td><c>MVDTrackCpp.dll</c> 只是壳，实现在 <c>MVD_Algorithm.dll</c>：<c>FUN_18147e620</c>（init/process 入口）、<c>FUN_181481c20</c>（滤波/关联/计数）；<c>CreateTrackToolInstance</c> 建 400B 对象，<c>MVD_Algorithm_CreateHandle(…,0x44d,0)</c></td><td>取证产物 <c>artifacts/decompile/Location-TargetTrack/</c>（core/at/exec 反编译文本）</td></tr>
+<tr><td>初始化</td><td>计数轴只接受 0/1，计数线必须落在 ROI 内（Y 轴 <c>rect.Y ≤ line ≤ rect.Y+rect.H</c>），上限 200 目标；ROI 只允许 0 度矩形（<c>CTrackTool.cs:41-44</c>）</td><td>首帧建轨迹：位置/速度/尺寸/轮廓；默认 <c>Speed=1.0</c> 时初速 0</td></tr>
+<tr><td>预测与关联</td><td><c>track.pos += track.vel</c>（<c>core.txt:244-256</c>）；首速种子 <c>(Speed-1.0)×检测区尺寸</c>（<c>decomp_at.txt:330-331</c>，常量 <c>0x181c86200=1.0</c>）；关联阈值 <c>TrackOverlap/100</c>（<c>:218</c>，常量 <c>0x181c861f0=100</c>）；另有全局门限「所有轨迹最近邻平均 L1 距离 &lt; 5.0px」（<c>:233-270</c>，常量 <c>0x181c861f8=5.0</c>）</td><td>逐对重叠率公式未从滤波器解出，按原厂 BoxOverlap 口径「交集/较小框面积」落地（<c>BoxOverlapAlgorithm.cs:59-96</c>）</td></tr>
+<tr><td>计数</td><td><c>core.txt:1366-1414</c>：状态&gt;1、未计过数、上一帧与当前中心严格分居线两侧（恰落线不计）→ <c>CountTotalNum++</c>，本帧增量写 <c>SingleNum</c>；每条轨迹 <c>0x6f4</c> 为 once-only 标志；缺帧 <c>≤ FrameNum</c> 仍按预测位置输出、仍可越线计数</td><td>去重、缺帧、三计数端口语义均有地址证据</td></tr>
+<tr><td>InputROI 真伪</td><td>Ghidra xref：<c>FUN_18001c710</c> 读取 <c>roicenterx/roicentery/roiwidth/roiheight/roiangle</c>（<c>0x18001c790/0x18001cba0/0x18001cbd2</c>），最多 64 条，五键全缺时回退参数页 ROI（<c>:205-210</c>）</td><td><b>不是幽灵端口</b>；托管参数类不建 InputItem 只说明 SDK 不直接暴露</td></tr>
+<tr><td>生命周期</td><td><c>ResetMember</c>（<c>0x1800206c0</c>）清速度/重叠率/上限/限值/状态；<c>ClearCountNum</c> 调 vtable+0x28；托管等价 <c>ClearCounts</c> 只置标志、下次 Run 重走 INIT（<c>CTrackTool.cs:150-154/207-243</c>）</td><td><c>GetLastModuOutputContour</c> 从输入键 <c>BoxCenterx/BoxCentery/BoxWidth/BoxHeight/BoxAngle</c> 读上一模块框并 <c>AddContour</c>——InputBOX 的真实消费路径</td></tr>
+</table>
+<p><b>实现</b>：<c>TargetTrackStateMachine.cs</c> 纯逻辑状态机（初帧建轨迹 → 常速预测×速度 → 重叠率≥30% 贪心关联 → 未匹配缺帧计数、超 <c>FrameNum</c> 删除 → 新检测建新轨迹 → 越线一次性计数）；<c>ClearTrackCountNum</c> 经 <c>OnParamChanged</c> 重置；ROI/速度/帧数/重叠率变化按原厂 IsChanged 语义重走 INIT；14 顶层 / 23 叶子输出全部发布（<c>Polyon</c> 拼写照抄）。</p>
+<p><b>验证</b>：构建 0 警告 0 错误；测试 16/16（10 条多帧状态机：初帧/同 id/越线计一次/缺帧 2 帧/短丢重关联/异目标新 id/25% vs 50% 重叠/清零/限值/200 上限；6 条声明包端口与默认值；<c>TrackSpeed</c> 按 1.00 锁口径）。</p>
+<p><b>已登记差异</b>：①原生卡尔曼内部（增益/噪声）闭源未解，本实现为常速外推×速度增益（默认 Speed=1 时与原生同为初速 0）；②原生每帧按整体运动符号单方向扫描计数，本实现双向判越线（单目标/同向一致）；③逐对重叠率公式未直接解出，取原厂 BoxOverlap 口径；④<code>FrameNum</code> 模块默认 0（<c>Algorithm.xml</c>）而算法内嵌默认 1；⑤<code>Track Line</code> 固定 ROI 中心 Y 水平线、与计数轴无关（<c>0x18001f690.c:140-153</c>）。</p>
 </body>
 </html>

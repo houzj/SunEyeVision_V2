@@ -123,7 +123,7 @@ public partial class EdgePairPatMatchConfigPanel : Control, IComponentConnector,
 		if (model == null)
 		{
 			editButton.IsEnabled = false;
-			imageView.Source = new BitmapImage(new Uri("/VisionMaster;component/Resources/pic_边缘缺陷检测.png", UriKind.RelativeOrAbsolute));
+			imageView.Source = new BitmapImage(new Uri("/SunEyeVision.XmlUi;component/Resources/pic_边缘缺陷检测.png", UriKind.RelativeOrAbsolute));
 			return;
 		}
 		editButton.IsEnabled = true;

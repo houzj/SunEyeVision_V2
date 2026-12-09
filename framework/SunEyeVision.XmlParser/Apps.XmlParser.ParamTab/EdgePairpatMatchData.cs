@@ -102,7 +102,8 @@ public class EdgePairPatMatchData : CompressMaskData, INotifyPropertyChanged
 	{
 		string defaultNameSpace = BaseNode.defaultNameSpace;
 		BaseNode.defaultNameSpace = "Apps.XmlParser.ParamTab";
-		((BaseNode)this).Init(node);
+		// 原件对基类的非虚调用；强转直译会变 callvirt 回到本类重写 → 自递归，改用 base.。
+		base.Init(node);
 		BaseNode.defaultNameSpace = defaultNameSpace;
 		SDKImportData = null;
 		return (BaseNode)(object)this;

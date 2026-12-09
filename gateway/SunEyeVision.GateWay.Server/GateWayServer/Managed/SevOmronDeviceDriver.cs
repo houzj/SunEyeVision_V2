@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Net;
-using System.Text;
 using System.Threading;
 using SunEyeVision.GateWay.CommonLib;
 
@@ -16,12 +15,12 @@ namespace SunEyeVision.GateWay.Server;
 /// 设备名证据：<c>modules/GateWay/Module/DeviceItemInfo.xml:36-45</c>（OmronCIPModule / OmronFinsTcpModule /
 /// OmronHostLinkSerialModule / OmronFinsUdpModule）；常量见 <c>GatewaySdkDefine.cs:674-678</c>。
 ///
-/// 承载按 <see cref="SevGatewayTransport"/> 的实际实现判断，不按模块名猜（同一模块可配
-/// <c>Communicationmode</c> 1..4，见各模块 <c>*ModuleParam.xml</c>）：
+/// 分派：<c>OmronHostLinkSerialModule</c> 按模块名走 HostLink-FINS <c>FA000</c> 帧（读写同一族，脚本与承载无关）；
+/// 其余模块按承载分流（同一模块可配 <c>Communicationmode</c> 1..4，见各模块 <c>*ModuleParam.xml</c>）：
 /// <list type="bullet">
-/// <item><see cref="SevSerialTransport"/> → HostLink C-mode 串口帧（现实现为 RD；原厂脚本已改用 FA000 帧，见下方缺口）；</item>
 /// <item><see cref="SevUdpTransport"/> → FINS/UDP（无 FINS/TCP 头）；</item>
-/// <item>其余（TCP 客户端/服务端）→ FINS/TCP（FINS/TCP 头 + FINS 命令帧）。</item>
+/// <item>其余（TCP 客户端/服务端）→ FINS/TCP（FINS/TCP 头 + FINS 命令帧）；</item>
+/// <item><see cref="SevSerialTransport"/> → 没有帧族，读写均显式拒绝（不拿 HostLink 帧冒充 FINS/CIP）。</item>
 /// </list>
 ///
 /// 依据的原厂脚本（随模块发布）：
@@ -30,8 +29,11 @@ namespace SunEyeVision.GateWay.Server;
 /// 帧格式与地址/字节序见 <see cref="SevFinsFrame"/>。</item>
 /// <item><c>OmronFinsUdpModule.py</c> 同一函数、无 TCP 头，节点号取本地/目标 IP 末段
 /// （同文件 43-61 行 <c>HandShake</c> 只把两个 IP 末段存进全局）。</item>
-/// <item><c>OmronHostLinkSerialModule.py:47-79/105-208</c> 用 <c>@ + 站号 + "FA000" + PLC单元号 + 上位机单元号 +
-/// 设备标识 + "0101"/"0102" + 区域 + 地址 + 位 + 个数 + BCC + "*\r"</c>，与现实现的 C-mode RD 帧不同族。</item>
+/// <item><c>OmronHostLinkSerialModule.py:47-79/94-100</c> 读、<c>105-208/211-220</c> 写，都用
+/// <c>@ + 站号 + "FA000" + PLC单元号 + 上位机单元号 + 设备标识 + "0101"/"0102" + 区域 + 地址 + 位 + 个数 + BCC + "*\r"</c>；
+/// 读回包按 <c>RecvData[19:23]=="0000"</c> 判成功、数据从 23 起、末尾 4 字符是 BCC+'*'+CR。
+/// 该脚本没有 <c>HandShake</c>（全文只有 GetBCC/ReadAssembly/ReadPrase/WriteArrayAssembly/WritePrase），
+/// 连接由承载层打开完成，无协议级握手。</item>
 /// <item><c>OmronCIPModule.py:42-70/122-200/265-403</c>：EtherNet/IP 封装（0x65 RegisterSession、0x6F SendRRData、
 /// 0xB2 未连接数据项、CIP 0x4C/0x4D Read/Write Tag）。</item>
 /// </list>
@@ -68,14 +70,10 @@ internal sealed class SevOmronDeviceDriver : SevGatewayDeviceDriver
 	private const int FinsEndCodeSize = 2;
 
 	/// <summary>
-	/// HostLink C-mode 单帧上限 131 字符；RD 响应长度 = 11 + 4×字数，故一帧最多 30 字。
-	/// 地址参数 <c>SoftElementNum</c> 最大 128（<c>OmronHostLinkSerialModuleAddressAlgorithmTab.xml:43-53</c>），
-	/// 超出单帧容量时按 30 字分帧续读，不截断。
+	/// HostLink 读地址的寄存器个数上限：地址声明 <c>SoftElementNum</c> 的 MaxValue=128
+	/// （<c>OmronHostLinkSerialModuleAddressAlgorithmTab.xml</c>），脚本 73 行直接用该值组帧，不分帧。
 	/// </summary>
-	private const int HostLinkMaxWordsPerFrame = 30;
-
-	/// <summary>C-mode 起始地址/字数操作数是 4 位十进制（0000-9999）。</summary>
-	private const int HostLinkMaxAddress = 9999;
+	private const int HostLinkMaxRegisters = 128;
 
 	/// <summary>FINS SID：仅用于把响应与请求对上，规范要求每次递增。</summary>
 	private static int _finsSidSeed;
@@ -115,9 +113,19 @@ internal sealed class SevOmronDeviceDriver : SevGatewayDeviceDriver
 			return ReadCip(entry, addressId);
 		}
 
-		if (transport is SevSerialTransport)
+		// HostLink 的 FA000 帧与承载无关（脚本只组 ASCII 帧），按模块名分派，不按串口/网口猜。
+		if (module == ModuleHostLink)
 		{
 			return ReadHostLink(entry, transport, addressId, dataSize, out data);
+		}
+
+		if (transport is SevSerialTransport)
+		{
+			// 其余欧姆龙模块（FINS TCP/UDP、CIP）没有串口帧族，不能用 HostLink 帧冒充。
+			LogHelper.objLog.Error(
+				$"[网关 欧姆龙] 设备 {module}（id={entry.Id}）配成串口承载，但只有 OmronHostLinkSerialModule 有串口读帧，"
+				+ $"其余模块的串口读未实现（设备={entry.Name}）。");
+			return SevGatewayRuntime.InvalidParam;
 		}
 
 		bool udp = transport is SevUdpTransport;
@@ -337,22 +345,25 @@ internal sealed class SevOmronDeviceDriver : SevGatewayDeviceDriver
 	}
 
 	/// <summary>
-	/// HostLink C-mode 读（RD，DM 区）：<c>@</c> + 单元号(2 位 BCD) + "RD" + 起始地址(4 位十进制) + 字数(4 位十进制)
-	/// + FCS(2 位大写十六进制) + <c>*</c> + CR，FCS 为从 <c>@</c> 到正文末字符的逐字节异或。
+	/// HostLink 串口读（<c>OmronHostLinkSerialModule.py:47-79</c> <c>ReadAssembly</c> / <c>94-100</c> <c>ReadPrase</c>）：
+	/// <c>@</c> + 站号(2 位十六进制) + "FA000" + PLC 单元号(2) + 上位机单元号(2) + 设备标识号(2) + "0101" +
+	/// "82"(DM 区) + 起始地址(4 位十六进制) + "00"(位) + 寄存器个数(4 位十六进制) + BCC(2) + <c>*</c> + CR。
 	///
-	/// 地址参数（<c>OmronHostLinkSerialModuleAddressParam.xml:6-62</c>）：
-	/// <c>IntDataType</c>（1=16bit、2=32bit）、<c>SoftElementAddress</c>、<c>SoftElementNum</c>、
-	/// <c>StationNum</c>（站号，即 HostLink 单元号 0..31）、<c>PLCNum</c>/<c>VMNum</c>/<c>DeviceNum</c>、
-	/// <c>OverTime</c>（毫秒，默认 200）。C-mode RD 固定读 DM 区、无区域选择字段，故地址参数里没有
-	/// <c>SoftElementType</c>；<c>PLCNum</c>/<c>VMNum</c>/<c>DeviceNum</c> 在 C-mode RD 帧里没有对应位置，不参与组帧。
+	/// 地址参数（<c>OmronHostLinkSerialModuleAddressParam.xml</c> / <c>...AddressAlgorithmTab.xml</c>）：
+	/// <c>IntDataType</c>（1=16bit、2=32bit）、<c>SoftElementAddress</c>（0..65535）、<c>SoftElementNum</c>（1..128，
+	/// 读寄存器个数）、<c>StationNum</c>、<c>PLCNum</c>/<c>VMNum</c>/<c>DeviceNum</c>、<c>OverTime</c>（毫秒，默认 200）。
 	///
-	/// 待实机确认：原厂脚本 <c>OmronHostLinkSerialModule.py:47-79</c> 实际用 HostLink-FINS 帧
-	/// （<c>@ + 站号 + "FA000" + PLC单元号 + 上位机单元号 + 设备标识 + "0101" + "82" + 地址 + 位 + 个数 + BCC + "*\r"</c>），
-	/// 与本函数的 C-mode RD 不是同一帧族；脚本 <c>ReadPrase</c>（94-100 行）按 <c>RecvData[19:23]=="0000"</c> 判成功、
-	/// 数据从 23 起，与 11 字符 C-mode 请求头不自洽。读写需一起迁移并实机抓包固化响应布局；
-	/// 本任务只补 FINS 写，HostLink 写仍显式拒绝（见 <see cref="SendValues"/>）。
+	/// 口径按脚本自身而不是 C-mode 推测：
+	/// <list type="bullet">
+	/// <item>脚本 54 行把 <c>IntDataType</c> 注释掉、73 行直接用 <c>SoftElementNum</c> 组帧，故读帧不因 32bit 翻倍，
+	/// 也不读地址参数里不存在的 <c>SoftElementType</c>（区域恒为脚本 70 行的 <c>"82"</c> DM 区）。</item>
+	/// <item>回包按 <c>RecvData[19:23]=="0000"</c> 判成功、数据从 23 起、末尾 4 字符（BCC + '*' + CR）不计入；
+	/// 脚本不校验回包 BCC，本侧也不校验。</item>
+	/// <item>数据域是 ASCII 十六进制，每 2 字符 1 字节按返回顺序解出（脚本 <c>ReadPrase</c> 不做重排），
+	/// 因此 16bit 字为高字节在前；32bit 的「低字在前」由设备存储顺序决定，本侧原样返回。</item>
+	/// </list>
 	/// </summary>
-	private int ReadHostLink(SevGatewayModuleEntry entry, SevGatewayTransport transport, int addressId, int dataSize, out byte[] data)
+	internal int ReadHostLink(SevGatewayModuleEntry entry, SevGatewayTransport transport, int addressId, int dataSize, out byte[] data)
 	{
 		data = null;
 		int dataType = GetAddressInt(entry, addressId, "IntDataType", 1);
@@ -362,107 +373,71 @@ internal sealed class SevOmronDeviceDriver : SevGatewayDeviceDriver
 			return SevGatewayRuntime.InvalidParam;
 		}
 
-		// HostLink 站号（单元号）范围 0..31；超出时 PLC 不应答，提前报错。
-		int unit = GetAddressInt(entry, addressId, "StationNum", 0);
-		if (unit < 0 || unit > 31)
-		{
-			LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 的 StationNum={unit} 超出 HostLink 单元号 0..31（设备={entry.Name} id={entry.Id}）。");
-			return SevGatewayRuntime.InvalidParam;
-		}
+		int station = GetAddressInt(entry, addressId, "StationNum", 0);
+		int plcNum = GetAddressInt(entry, addressId, "PLCNum", 0);
+		int vmNum = GetAddressInt(entry, addressId, "VMNum", 0);
+		int deviceNum = GetAddressInt(entry, addressId, "DeviceNum", 0);
+		int address = GetAddressInt(entry, addressId, "SoftElementAddress", 100);
 
-		// 串口承载按 C-mode 组帧，RD 固定读 DM 区；若地址来自带区域字段的 FINS 模块且配成 WR，
-		// C-mode 没有对应的 WR 读命令，不把 WR 当 DM 读。
-		if (GetAddressInt(entry, addressId, "SoftElementType", 0) == 2)
-		{
-			LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 配置为 WR 区（SoftElementType=2），串口承载只能走 C-mode RD 读 DM 区，拒绝组帧（设备={entry.Name} id={entry.Id}）。");
-			return SevGatewayRuntime.InvalidParam;
-		}
-
-		int start = GetAddressInt(entry, addressId, "SoftElementAddress", 100);
+		// 脚本 73 行把 SoftElementNum 直接当读寄存器个数；取不到时按调用方 dataSize/2 兜底（DataSynCmdExecute 传 2×点数）。
 		int points = GetAddressInt(entry, addressId, "SoftElementNum", 0);
-		int words = points > 0 ? points : (dataSize > 0 ? Math.Max(1, dataSize / 2) : 2);
-		if (dataType == 2)
+		if (points <= 0)
 		{
-			words *= 2;
+			points = dataSize > 0 ? Math.Max(1, dataSize / 2) : 2;
 		}
-		words = Math.Clamp(words, 1, 128);
+		if (points < 1 || points > HostLinkMaxRegisters)
+		{
+			LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 的 SoftElementNum={points} 不在 1..{HostLinkMaxRegisters}（设备={entry.Name} id={entry.Id}）。");
+			return SevGatewayRuntime.InvalidParam;
+		}
 		int timeoutMs = Math.Clamp(GetAddressInt(entry, addressId, "OverTime", 200), 50, 10000);
 
-		byte[] buffer = new byte[words * 2];
-		int done = 0;
-		int address = start;
-		while (done < words)
+		if (!SevHostLinkWriteFrame.TryBuildRead(station, address, points, plcNum, vmNum, deviceNum,
+			out byte[] request, out string error))
 		{
-			int chunk = Math.Min(HostLinkMaxWordsPerFrame, words - done);
-			if (address < 0 || address + chunk - 1 > HostLinkMaxAddress)
-			{
-				LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 的 DM 地址 {address}..{address + chunk - 1} 超出 C-mode RD 的 4 位十进制范围 0..{HostLinkMaxAddress}（设备={entry.Name} id={entry.Id}）。");
-				return SevGatewayRuntime.InvalidParam;
-			}
-
-			byte[] request = BuildHostLinkReadFrame(unit, address, chunk);
-			transport.ClearReceived();
-			try
-			{
-				transport.Send(request);
-			}
-			catch (Exception ex)
-			{
-				LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 请求发送失败（设备={entry.Name} id={entry.Id}）：{ex.Message}");
-				return SevGatewayRuntime.InvalidParam;
-			}
-
-			if (!TryReadHostLinkResponse(entry, transport, addressId, unit, chunk, timeoutMs, out byte[] payload))
-			{
-				return SevGatewayRuntime.InvalidParam;
-			}
-			Array.Copy(payload, 0, buffer, done * 2, payload.Length);
-			done += chunk;
-			address += chunk;
+			LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 读帧组帧失败（设备={entry.Name} id={entry.Id}）：{error}");
+			return SevGatewayRuntime.InvalidParam;
 		}
 
-		if (dataSize > 0 && buffer.Length > dataSize)
+		transport.ClearReceived();
+		try
 		{
-			Array.Resize(ref buffer, dataSize);
+			transport.Send(request);
 		}
-		data = buffer;
+		catch (Exception ex)
+		{
+			LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 读请求发送失败（设备={entry.Name} id={entry.Id}）：{ex.Message}");
+			return SevGatewayRuntime.InvalidParam;
+		}
+
+		if (!TryReadHostLinkResponse(entry, transport, addressId, points, timeoutMs, out byte[] payload))
+		{
+			return SevGatewayRuntime.InvalidParam;
+		}
+
+		if (dataSize > 0 && payload.Length > dataSize)
+		{
+			Array.Resize(ref payload, dataSize);
+		}
+		data = payload;
 		return SevGatewayRuntime.Ok;
 	}
 
 	/// <summary>
-	/// 组 HostLink RD 命令帧。<c>@</c> + 单元号(2) + "RD" + 起始地址(4) + 字数(4) + FCS + <c>*</c> + CR；
-	/// FCS 为从 <c>@</c> 起至正文末字符的逐字节异或（两位大写十六进制）。
+	/// 等一帧 HostLink 读回包并以 CR 定帧尾，交给 <see cref="SevHostLinkWriteFrame.TryParseReadResponse"/> 解析：
+	/// 回包长度 = 23 字符前缀（含 <c>[19:23]</c> 结束码）+ 4×寄存器个数数据 + 4 字符尾（BCC + '*' + CR）。
+	/// 出错时 PLC 只回结束码部分、不带数据，不能用固定长度等待；回包 BCC 不参与校验（脚本 94-100 行也不校验）。
 	/// </summary>
-	private static byte[] BuildHostLinkReadFrame(int unit, int address, int words)
-	{
-		string body = unit.ToString("00", CultureInfo.InvariantCulture)
-			+ "RD"
-			+ address.ToString("0000", CultureInfo.InvariantCulture)
-			+ words.ToString("0000", CultureInfo.InvariantCulture);
-		string text = "@" + body;
-		byte fcs = 0;
-		foreach (char c in text)
-		{
-			fcs ^= (byte)c;
-		}
-		return Encoding.ASCII.GetBytes(text + fcs.ToString("X2", CultureInfo.InvariantCulture) + "*\r");
-	}
-
-	/// <summary>
-	/// 等一帧 RD 响应并按 ASCII 十六进制解出字数据。响应帧：
-	/// <c>@</c> + 单元号(2) + "RD" + 结束码(2) + 数据(每字 4 位十六进制，高字节在前) + FCS + <c>*</c> + CR。
-	/// 以 CR 定帧尾（出错时 PLC 只回 11 字符、不带数据，不能用固定长度等待），结束码非 "00" 记日志并失败。
-	/// 响应 FCS 不参与校验：本帧只回传 PLC 自算值，校验失败也无法纠正，按规范「发送必算、接收不验」处理。
-	/// </summary>
-	private static bool TryReadHostLinkResponse(SevGatewayModuleEntry entry, SevGatewayTransport transport, int addressId, int unit, int words, int timeoutMs, out byte[] payload)
+	private static bool TryReadHostLinkResponse(SevGatewayModuleEntry entry, SevGatewayTransport transport,
+		int addressId, int registers, int timeoutMs, out byte[] payload)
 	{
 		payload = null;
-		int limit = 11 + 4 * words + 4;
+		int limit = SevHostLinkWriteFrame.ReadResponseLength(registers);
 		long deadline = Environment.TickCount64 + timeoutMs;
 		while (Environment.TickCount64 < deadline)
 		{
 			int available = transport.ReceivedCount;
-			if (available >= 11)
+			if (available >= SevHostLinkWriteFrame.ResponseDataOffset)
 			{
 				byte[] peek = transport.PeekReceived(Math.Min(available, limit));
 				int cr = Array.IndexOf(peek, (byte)'\r');
@@ -470,7 +445,7 @@ internal sealed class SevOmronDeviceDriver : SevGatewayDeviceDriver
 				{
 					if (available >= limit)
 					{
-						LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 响应超过 {limit} 字符仍无 CR，帧格式错误（设备={entry.Name} id={entry.Id}）。");
+						LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 回包超过 {limit} 字符仍无 CR，帧格式错误（设备={entry.Name} id={entry.Id}）。");
 						return false;
 					}
 					Thread.Sleep(5);
@@ -478,58 +453,17 @@ internal sealed class SevOmronDeviceDriver : SevGatewayDeviceDriver
 				}
 
 				byte[] frame = transport.TakeReceived(cr + 1);
-				if (cr + 1 < 11)
+				if (!SevHostLinkWriteFrame.TryParseReadResponse(frame, frame.Length, registers, out payload, out string error))
 				{
-					LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 响应只有 {cr + 1} 字符，短于最短 11 字符（设备={entry.Name} id={entry.Id}）。");
+					LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 读回包解析失败（设备={entry.Name} id={entry.Id} 寄存器个数={registers}）：{error}");
 					return false;
 				}
-				if (frame[0] != (byte)'@')
-				{
-					LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 响应缺少起始符 '@'（设备={entry.Name} id={entry.Id}）。");
-					return false;
-				}
-				string unitEcho = Encoding.ASCII.GetString(frame, 1, 2);
-				if (unitEcho != unit.ToString("00", CultureInfo.InvariantCulture))
-				{
-					LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 响应单元号 {unitEcho} 与请求 {unit:00} 不一致（设备={entry.Name} id={entry.Id}）。");
-					return false;
-				}
-				if (frame[3] != (byte)'R' || frame[4] != (byte)'D')
-				{
-					LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 响应命令码不是 RD（设备={entry.Name} id={entry.Id}）。");
-					return false;
-				}
-				string endCode = Encoding.ASCII.GetString(frame, 5, 2);
-				if (endCode != "00")
-				{
-					LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 读失败，HostLink 结束码 {endCode}（设备={entry.Name} id={entry.Id}）。");
-					return false;
-				}
-				if (frame.Length < 11 + 4 * words)
-				{
-					LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 结束码正常但数据只有 {frame.Length - 11} 字符，少于 {4 * words}（设备={entry.Name} id={entry.Id}）。");
-					return false;
-				}
-
-				byte[] result = new byte[words * 2];
-				for (int i = 0; i < words; i++)
-				{
-					string hex = Encoding.ASCII.GetString(frame, 7 + i * 4, 4);
-					if (!ushort.TryParse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out ushort value))
-					{
-						LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 第 {i} 个字的数据 \"{hex}\" 不是十六进制（设备={entry.Name} id={entry.Id}）。");
-						return false;
-					}
-					result[i * 2] = (byte)(value >> 8);
-					result[i * 2 + 1] = (byte)value;
-				}
-				payload = result;
 				return true;
 			}
 			Thread.Sleep(5);
 		}
 
-		LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 读超时 {timeoutMs}ms（设备={entry.Name} id={entry.Id} 单元号={unit} 字数={words}）。");
+		LogHelper.objLog.Error($"[网关 欧姆龙 HostLink] 地址 {addressId} 读超时 {timeoutMs}ms（设备={entry.Name} id={entry.Id} 寄存器个数={registers}）。");
 		return false;
 	}
 
@@ -616,15 +550,14 @@ internal sealed class SevOmronDeviceDriver : SevGatewayDeviceDriver
 
 		if (module == ModuleHostLink)
 		{
-			// 原厂串口模块的写帧是完全确定的 HostLink-FINS（FA000）帧：
-			// OmronHostLinkSerialModule.py:105-208 组 "0102" 写帧，211-220 行按 RecvData[19:23]=="0000" 判成功。
-			// 读侧仍是 C-mode RD（既有缺口：脚本 47-79/94-100 行用同一族 FA000 帧），两端帧族不一需另行迁移。
+			// 原厂串口模块的读、写帧是同一族 HostLink-FINS（FA000）：
+			// OmronHostLinkSerialModule.py:47-79/94-100 读 "0101"，105-208/211-220 写 "0102"，都以 RecvData[19:23]=="0000" 判成功。
 			return SendHostLink(entry, transport, addressId, values);
 		}
 
 		if (transport is SevSerialTransport)
 		{
-			// 非 HostLink 模块被配成串口承载时，读走 C-mode RD，写没有对应的帧族，保持显式拒绝。
+			// 非 HostLink 模块被配成串口承载时，读也没有对应帧族（见 Read），写同样保持显式拒绝。
 			LogHelper.objLog.Error(
 				$"[网关 欧姆龙] 设备 {module}（id={entry.Id}）配成串口承载，但只有 OmronHostLinkSerialModule 有串口写帧，"
 				+ $"其余模块的串口写未实现（设备={entry.Name}）。");

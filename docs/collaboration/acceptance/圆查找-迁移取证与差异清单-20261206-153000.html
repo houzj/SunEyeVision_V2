@@ -1016,5 +1016,19 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <tr><td>IMVSAngleBisectorFindModu 角平分线</td><td>Location/IMVSAngleBisectorFindModu；<c>d35868ec15360900</c>/<c>ca86a0f28c9e59e1</c>/<c>ca782fb6f21fae89</c>/<c>ec395e678f304764</c>/<c>3bfba57e332a930d</c></td><td>Algorithm.xml 无参数；端口 xml:39-62/79-160；Display.xml:54-66 结果映射</td><td>两无限直线求交；L2LAngle=起点→终点方向 0..180 夹角；平分线=两单位方向之和，按图像矩形截断</td><td>14/14</td></tr>
 </table>
 <p><b>未验证</b>：椭圆 FitError 数值定义、单射线多边缘取舍与 EdgePointStatus 剔除策略；卡尺 EdgeStatus 值域与 LineStart/End 生成口径；角平分线 ShowAnglePoint 半径与截断；参数页 CurValue 回写待实机；三工具实机 L3 未做。跳过的 Location 包（BlobFind/FastFeatureMatch/QuadrangleFind/PeakFind 等）已在报告登记原因（模板链、掩膜语义、状态生命周期未取证）。</p>
+<h2>64 欧姆龙 HostLink 读迁移：C-mode RD → FA000 帧族（T124，2026-12-09）</h2>
+<p>问题：HostLink 串口读一直是 C-mode RD（30 字分帧、9999 地址上限），与写帧 FE000/FA000 不是同一族。本轮按随包脚本 <c>OmronHostLinkSerialModule.py</c> 整族替换，读写共用前缀/地址/BCC 编码。</p>
+<table>
+<tr><th>项</th><th>原厂 .py 行号</th><th>结论</th></tr>
+<tr><td>BCC</td><td>40-44 <c>GetBCC</c>：从 <c>@</c> 起逐字节 XOR，2 位大写十六进制</td><td>读写共用 <c>Finalize</c></td></tr>
+<tr><td>读帧</td><td>47-79 <c>ReadAssembly</c>：<c>@</c>+站号 X2+<c>FA000</c>+PLC/上位机/设备号 X2+<c>0101</c>+<c>82</c>(DM)+地址 X4+<c>00</c>(位)+个数 X4+BCC+<c>*</c>+CR</td><td>逐字段实现；地址与个数校验 0..0xFFFF</td></tr>
+<tr><td>点数口径</td><td>54 / 73 行 <c>IntDataType</c> 被注释掉，个数直接用 <c>SoftElementNum</c></td><td>读帧不因 32bit 翻倍；单帧 1..128（AddressAlgorithmTab MaxValue）</td></tr>
+<tr><td>回包判定</td><td>94-100 <c>ReadPrase</c>：<c>len&gt;23</c> 且 <c>RecvData[19:23]=="0000"</c>；<c>nDataLen=len-23-4</c>；数据从 23 起</td><td>长度 23+4N+4；结束码非 <c>0000</c> 记实际码并失败；数据非偶数/非十六进制/长度不足均显式失败，不返回半截</td></tr>
+<tr><td>握手</td><td>全文无 <c>HandShake</c></td><td>无协议级握手，连接由承载层打开（驱动注释注明）</td></tr>
+<tr><td>分派</td><td>脚本与承载无关，按模块名</td><td>HostLink 按模块名走 FA000；其它欧姆龙模块配成串口时读显式拒绝，不拿 HostLink 帧冒充 FINS/CIP</td></tr>
+</table>
+<p><b>改动</b>：<c>SevHostLinkWriteFrame.cs</c> 新增 <c>TryBuildRead/TryParseReadResponse/ReadResponseLength</c> 并收敛共用 <c>TryAppendHeader/Finalize</c>（写帧字节不变）；<c>SevOmronDeviceDriver.cs</c> 读实现整族替换、按模块名分派；新增 <c>SevHostLinkReadFrameTests.cs</c> 15 项（读帧 4、回包 6、驱动读集成 4、分派 1），期望值由 Python 直接 import 原厂 .py 调 <c>ReadAssembly/ReadPrase</c> 生成。</p>
+<p><b>验证</b>：网关构建 0 错误 0 警告；<c>RecvEvent.Tests</c> 157/157（原 142 + 15）。</p>
+<p><b>未验证</b>：无真实 PLC/串口，回包 19 字符前缀内容未实机核对；HostLink 的 TCP/UDP 承载未上设备；回包 BCC 按脚本不校验；32bit 字序原样透传；位/BOOL 读未实现（地址参数无位号字段，IntDataType 只声明 1/2）。</p>
 </body>
 </html>

@@ -1588,6 +1588,7 @@ case2_rot45_s2.828.iwcal
 <tr><td>测试</td><td><c>SevCommParamKeyTests</c> 替代桥测试；<c>RecvEvent.Tests</c> 172/172 通过</td><td>覆盖键解析、非法键、错误码透传语义</td></tr>
 </table>
 <p><b>验证</b>：全量 Release 构建 0 错误；<c>RecvEvent.Tests</c> 172/172。</p>
+<p><b>阶段一的过渡态（必须知道）</b>：界面侧 <c>GatewaySdkManager</c> 仍会 Init 一份客户端进程内的运行时，设备/地址配置落在客户端那份；而脚本/引擎的写读落在服务端那份。<b>在阶段二接通前，UI 建的设备对服务端脚本不可见，通信功能实际不可用</b>；另 cmd 端口目前只公布未监听（<c>ResolveGatewayCmdPort</c> 仅探测），由阶段二的 JSON 服务接管。</p>
 <p><b>未完成（阶段二）</b>：界面侧仍进程内直调 <c>SevGatewayRuntime</c>，未改成原厂 <c>GW-PlatformSDK</c> 式 TCP JSON 客户端（10000 cmd / 10001 pubsub）；<c>ToolControl.xaml.cs:495</c> 的「缺原生 DLL 禁用通信管理」尚未按新通道解除；<c>scommunication.dll</c> 帧封装未复刻（两端都用托管裸 JSON 时非字节级同构）；<c>RemoteMode=1</c>/<c>ThirdOwnr</c> 与 pub 订阅细节未取证。</p>
 </body>
 </html>

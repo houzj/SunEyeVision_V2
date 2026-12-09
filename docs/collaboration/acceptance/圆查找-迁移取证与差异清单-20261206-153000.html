@@ -1426,5 +1426,21 @@ case2_rot45_s2.828.iwcal
 <p><b>显式拒绝</b>：<c>GrayTrackEnable=true</c> 或 <c>GrayTrackDistol≠0</c>（<c>Cs.xml:115-119/:125-129</c> 只有名词与范围，无跟踪窗口口径）；<c>ModFineEdgeEnable=true</c>（<c>Algorithm.xml:24-27</c> 无细化口径）。</p>
 <p><b>验证</b>：构建 0 警告 0 错误；测试 18/18（真实运行 5：干净边缘 FlawNum=0；10px 台阶 OffsetThresh=5→1 个 6 类且区间正确、同图 OffsetThresh=50→0；GradEnable→9 类；遮挡条带→8 类断裂；Trainer 参考点落在真实边缘 ±1px 且可回读）。</p>
 <p><b>未验证</b>：训练掩膜按 <c>ModelImageMask</c> 原样存但不消费（无作用口径证据）；训练卡尺布点（间距=ModCaliperDist、首末留半宽）为实现推断，未与原生训练结果实机对照；<c>HalfKernelSize</c>→sigma 沿用 LineEdgeInsp 已验证口径；9 类判据为参数语义实现，未反编译原生分支对照。</p>
+
+<h2>95 标定第二轮取证：坐标系模块与文件格式（T158，2026-12-09）</h2>
+<p>截图 <c>artifacts/vm-evidence/shots2/r2-*.png</c>（80 张），汇总 <c>calib-matrix-round2.md</c>。</p>
+<table>
+<tr><th>项</th><th>结论</th><th>证据</th></tr>
+<tr><td>模块身份纠正</td><td>原厂「坐标系」= <b>Calibration/CoordinateModule</b>，不是 Calculation 的 <c>IMVSCalibTransformModu</c>（后者是「标定转换」，端口 TransPoint/WorldPointA/PixelScale，没有 CorCalibMatrix）</td><td><c>CoordinateModule.xml:31-72</c> 与 DLL 字符串</td></tr>
+<tr><td>端口</td><td>入：<c>CalibMatrix</c>(float 数组=9)、<c>InputImage</c>(必填)、<c>SrcPoint</c>、<c>SrcAngle</c>；出：<c>CorCalibMatrix</c>(数组，显示名「坐标系矩阵」)、<c>CoordinateOrigin</c>、<c>CoordinateAxisX/Y</c>（后三者 Visible=false）+ ModuRunTime/ModuStatus</td><td>与本方声明同名，可直接对齐</td></tr>
+<tr><td>输出语义</td><td>DLL 字符串含 <c>CorToCalibmatrix</c>、<c>GetProcessCalibMatrixInput</c>、<c>OutCalibMatrix Output Error</c>、<c>nCountCalibMatrix Count is not support</c> → <b>CorCalibMatrix 由「原点+两轴」换算而来</b>，入参矩阵只被整体消费并校验长度</td><td>字符串表</td></tr>
+<tr><td>参数</td><td>仅「基本参数」一页：<c>CordinateCreate</c> 0=绘制/1=订阅；<c>InputWay</c> 0=按点/1=按坐标/2=按矩阵（<c>AlgorithmTab.xml:11/74/83</c>）</td><td>实机 r2-13/15/19/73</td></tr>
+<tr><td>关键限制</td><td>「矩阵」链接框候选只有「无 / 变量管理」——<b>CalibMatrix 不能在参数页填常数、也不能选上游模块输出</b>，只能画布连线或全局变量</td><td>r2-75-popup-wide</td></tr>
+<tr><td>.xml 格式</td><td>「平移旋转标定」「N 点标定」的「生成标定文件」保存为 <b>.xml</b>（r2-61）；未跑完标定会弹「标定流程未完成」不落盘（r2-49/65）。从读写两端 DLL 字符串取到结构要素：根 <c>&lt;ParamRoot&gt;</c>、声明 <c>&lt;?xml version='1.0' encoding='UTF-8' standalone='yes'?&gt;</c>，键名 <c>CalibInputParam/CalibOutputParam/CalibFloatListParam/CalibPointFListParam/CalibParam/CalibPointList/CalibPointF/FloatList/Name/ParamName/ParamValue/ValueType/DataType/CalibMatrix/CalibBoardType/CalibStatus/CalibErrStatus/CalibType/CalibPathName/CreateCalibTime/CalibPointTotalNum/RotNum/TransNum/TotalNum/PicPointX/Y/PhysicalPointX/Y/ImagePointLst/WorldPointLst/TransError/RotError/TransWorldError/RotWorldError/RotMotionErrAvg*</c></td><td>消费端 <c>ReadCalibFileModu.dll</c> 同样出现 <c>ParamRoot/CalibInputParam/CalibPointList/FloatList/ParamName</c></td></tr>
+<tr><td>.iccal</td><td>扩展名归属 <c>Calibration/IMVSImageCalibModu</c>；<c>IMVSNImageCalibModu</c> 只出 .xml；安装目录/ProgramData/Documents 全盘无样本</td><td>需靶标图像序列才能生成</td></tr>
+</table>
+<p><b>未取得的运行时数值</b>：<c>CorCalibMatrix</c>/原点/两轴三组数值未取到。原因链已排除操作失误：① <c>InputImage</c> 必填，而流程 1 无图像源模块；② 按矩阵/按点的入参是链接框，候选为空；③ 画布端口拖拽在本机不生效（两次尝试都只选中节点、无连线）；④ 参数窗为模态且节点位于画布右缘被裁。</p>
+<p><b>环境经验（后续取证可省大量时间）</b>：每次工具调用会把 IDE 提前台导致双击退化成单击 → 需同一次调用内 <c>SetWindowPos(HWND_TOPMOST, SWP_NOACTIVATE)</c> → 双击 → 截图 → 还原；画布“空白”用所有 <c>ScrollViewer</c> 的 ScrollPattern <c>SetScrollPercent(0,0)</c> 复位；参数窗用 UIA <c>AutomationId=CloseWinButton</c> 的 InvokePattern 关闭；双击要点节点左侧图标；另存为用 Set-Clipboard + Ctrl+V 避开输入法。</p>
+<p><b>下一步前置</b>：要拿 <c>CorCalibMatrix</c> 与 <code>.xml</code> 样本，需新建 <c>evi2</c> 方案并加「读取图像」模块 + 一次成功连线；或改用本方模块喂常数矩阵做对照（但那样只能验证本方口径，不是原厂真值）。</p>
 </body>
 </html>

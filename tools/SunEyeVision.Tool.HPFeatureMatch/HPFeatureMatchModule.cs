@@ -14,8 +14,9 @@ namespace SunEyeVision.Tool.FeatureMatch;
 /// TimeOut = 0（:80），OutLineEnable = True（:196），UseMatchAllMode = False（:200），
 /// OKWhenNumIsZero = False（:208），NumLimitEnable/Low/High = False/0/99999（:92/:120/:64）。</item>
 /// <item>参数页另带 CurValue：MinScore 0.8、AngleStart/End -180/180
-/// （<c>IMVSHPFeatureMatchModuAlgorithmTab.xml</c>:74-80 / :126-144），首次打开页面即写入模块，
-/// 因此运行期实际生效值以参数表为准，这里只把 Algorithm.xml 当兜底默认。</item>
+/// （<c>IMVSHPFeatureMatchModuAlgorithmTab.xml</c>:74-80 / :126-144）。CurValue 只是设计期声明：
+/// 服务端按 Algorithm.xml 的 DefaultValue 建参数表，参数页按 Name 读模块表值（IntegerBx.GetParamUnit），
+/// 不回写 CurValue；运行默认仍取 AngleStart/End=-45/45，不取页签/内核 806 的 ∓180。</item>
 /// </list>
 /// </summary>
 public class HPFeatureMatchModule : FeatureMatchModuleBase

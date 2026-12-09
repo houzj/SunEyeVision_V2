@@ -1233,9 +1233,15 @@ public abstract class FeatureMatchModuleBase : SevModule
 }
 
 /// <summary>
-/// 运行页参数默认值（逐项对应包内 <c>*Algorithm.xml</c>，行号见各实现类的注释）。
-/// 注意：参数页 <c>*AlgorithmTab.xml</c> 另带一份 CurValue（首次打开页面即写入模块），
-/// 二者不一致的项（MinScore / AngleStart / AngleEnd）在实现类里注明。
+/// 运行页参数默认值（逐项对应包内 <c>*Algorithm.xml</c>，行号见各实现类注释）。
+///
+/// 原厂运行默认取模块 <c>*Algorithm.xml</c> 的 DefaultValue，既不是内核 AlgorithmRoot 默认，
+/// 也不是参数页 CurValue：服务端 ModuleFrame 建参数表时读 <c>%sAlgorithm.xml</c> 的
+/// AlgorithmParamList/ParamItem/DefaultValue（ModuleFrame.dll 内
+/// QueryConfigParam::QueryAlgorithmDefaultConfig，字符串文件偏移 0x2248e8 / 0x22c898）。
+/// 参数页打开时 IntegerBx.GetParamUnit 按 Name 从模块参数表读当前值（GetParamValue），
+/// 不会把页签 CurValue 回写模块。因此 AngleStart/End=-45/45 与内核 806/808 的 ∓180、
+/// 页签 CurValue 的 ∓180 同时存在时，运行默认仍是模块声明的 -45/45。
 /// </summary>
 public sealed class FeatureMatchParameterDefaults
 {

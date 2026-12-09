@@ -1658,5 +1658,19 @@ case2_rot45_s2.828.iwcal
 <p><b>实施</b>：EdgeFlaw <c>Algorithm.cs:395/433/369</c>（灰度选边、干扰点修正、接入）、<c>Trainer.cs:201/247</c>（精细两遍、灰度采样）、<c>Model.cs</c> 容器 v2 灰度段（兼容 v1）、<c>Module.cs:147</c> 取消拒绝；EdgePair <c>Algorithm.cs:466-505/677/602/697/377</c>（气泡、灰度评分、容忍）、<c>Trainer.cs:213/267/674/936</c>（精细、自动轨迹、ModelTranj 序列化）、<c>Module.cs:211-263</c>（CreateAutoTraj 接线）。</p>
 <p><b>验证</b>：EdgeFlawInsp 20/20、EdgePairFlawInsp 35/35；两工具构建 0 错误。新增用例：灰度选边、Distol 修正、气泡长度/灰度范围/突变次数、精细重布卡尺（单边与边缘对）、自动轨迹直线/圆环/无边对。</p>
 <p><b>仍受限</b>：EdgePair 的 <c>ModFineEdgeEnable</c> 未单独探针（按手册 13.5.5 与单边实测同口径实现）；<c>AutoTrajAutoCfg=1</c> 未解出（已注明）；<c>HalfKernelSize</c>/<c>FlawGrayTrackDisTol</c> 等真实键名与模块 XML 命名不同，实现按内核键读取。</p>
+
+<h2>112 默认值冲突裁决：模块 Algorithm.xml 才是运行真源（T181，2026-12-09）</h2>
+<p><b>裁决依据</b>：原厂服务端 `ModuleFrame.dll` 的 `QueryConfigParam::QueryAlgorithmDefaultConfig`（字符串偏移 `0x2248e8 / 0x22c898`）按 `%sAlgorithm.xml` 的 `AlgorithmParamList/ParamItem/DefaultValue` 建参数表；参数页 `IntegerBx.GetParamUnit` 按 `Name` 从模块参数表读当前值（`GetParamValue`），<b>不回写页签 `CurValue`</b>。本仓 `SevModule.ApplyDefaultParams`（`SevModule.cs:1871-1888`）先写 `Algorithm.xml` 默认值、再对「界面声明默认」`TryAdd`（只补缺、不覆盖）→ 与原厂一致。</p>
+<table>
+<tr><th>冲突项</th><th>模块 XML</th><th>内核表</th><th>裁决</th></tr>
+<tr><td>HP/Fast/Contour `AngleStart/End`</td><td>∓45</td><td>∓180</td><td><b>XML 正确</b>：内核 ∓180 是<b>建模默认</b>，运行参数由模块 XML 传入；页签 ∓180 只是设计期声明</td></tr>
+<tr><td>BoxMerge `DxThresh/DyThresh`</td><td>50</td><td>5</td><td><b>XML 正确</b>，同上</td></tr>
+<tr><td>GrayMatch `MaxOverlap`</td><td>80</td><td>40</td><td><b>XML 正确</b>（VA 版内核/Tab 40 是另一个模块，不能跨模块套用）</td></tr>
+<tr><td>EdgeFlaw `MaxFlawNum`</td><td>128</td><td>500</td><td><b>XML 正确</b>：Tab 的 500 声明被注释（`AlgorithmTab.xml:522-534`），无活动 UI 依据</td></tr>
+<tr><td>EdgePair `TrackEnable`</td><td>True</td><td>0</td><td><b>XML 正确</b>；`TrackEnable` 的执行含义仍未取证（此前已按推断接线并登记）</td></tr>
+<tr><td>ImgStitchCalib `ModelOptSampleNum`</td><td>40</td><td>50</td><td><b>XML 正确</b></td></tr>
+</table>
+<p><b>结论</b>：T180 报的「93 条默认值不同」中，<b>81 条属页签/内核的设计期值，12 条无覆盖项经裁决也全部以模块 XML 为运行真源</b>；<b>本轮不需要改任何算法默认值</b>，此前“疑似抄错”的 9 条高危不成立。代码只在 HP/Fast 的实现类补了证据注释（`HPFeatureMatchModule.cs:14-20`、`FastFeatureMatchModule.cs:12-16`、`FeatureMatchModuleBase.cs:1233-1247`）。</p>
+<p><b>推断/未验证</b>：`CurValue` 永不回写运行参数这一条，依据是 `ModuleFrame` 的字符串与参数页读取行为，属静态推断；若实机首次打开参数页后角度值变成 ∓180，则需回到本条重判。其余工具（BoxMerge/GrayMatch/Contour/EdgeFlaw/ImgStitchCalib）未逐一反编译参数装配，但同属「XML 默认 → 参数表」同一机制，按同一结论处理。</p>
 </body>
 </html>

@@ -12,6 +12,8 @@ namespace SunEyeVision.Tool.FeatureMatch;
 /// ScaleStart/End = 1（:20/:24），MinScore = 0.5（:52），MaxMatchNum = 1（:36），
 /// MaxOverlap = 50（:48），SortType = 2（:104），TimeOut = 0（:80），
 /// OutLineEnable = True（:156），UseMatchAllMode = False（:160），OKWhenNumIsZero = False（:164）。
+/// AngleStart/End = -45/45（:76/:56）同 HP：内核 808 的 ∓180 与页签 CurValue 不参与运行默认，
+/// 服务端建参数表取模块 Algorithm.xml 的 DefaultValue（ModuleFrame QueryAlgorithmDefaultConfig）。
 /// </summary>
 public class FastFeatureMatchModule : FeatureMatchModuleBase
 {

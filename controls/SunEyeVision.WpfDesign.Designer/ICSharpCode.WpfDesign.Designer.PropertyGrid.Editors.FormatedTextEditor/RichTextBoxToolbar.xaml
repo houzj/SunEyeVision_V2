@@ -33,13 +33,13 @@
     </StackPanel>
     <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
       <ToggleButton Command="EditingCommands.ToggleBold" CommandTarget="{Binding RichTextBox}">
-        <Image Source="pack://application:,,,/Frontend.Resources;component/ImageResources/edit-bold.png" />
+        <Image Source="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/edit-bold.png" />
       </ToggleButton>
       <ToggleButton Command="EditingCommands.ToggleItalic" Margin="3,0,0,0" CommandTarget="{Binding RichTextBox}">
-        <Image Source="pack://application:,,,/Frontend.Resources;component/ImageResources/edit-italic.png" />
+        <Image Source="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/edit-italic.png" />
       </ToggleButton>
       <ToggleButton Command="EditingCommands.ToggleUnderline" Margin="3,0,0,0" CommandTarget="{Binding RichTextBox}">
-        <Image Source="pack://application:,,,/Frontend.Resources;component/ImageResources/edit-underline.png" />
+        <Image Source="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/edit-underline.png" />
       </ToggleButton>
     </StackPanel>
   </StackPanel>

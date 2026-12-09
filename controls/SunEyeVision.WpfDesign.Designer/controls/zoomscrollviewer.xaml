@@ -57,10 +57,10 @@
           <Border Background="{TemplateBinding Control.Background}" BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}">
             <StackPanel Orientation="Horizontal" Background="#3000">
               <RepeatButton Name="uxPlus" Width="16" Height="16" Padding="0" BorderThickness="0" Style="{StaticResource ZoomButtonStyle}">
-                <Image Source="pack://application:,,,/Frontend.Resources;component/ImageResources/ZoomInFrontend.png" Stretch="Uniform" />
+                <Image Source="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ZoomInFrontend.png" Stretch="Uniform" />
               </RepeatButton>
               <RepeatButton Name="uxMinus" Width="16" Height="16" Padding="0" BorderThickness="0" Style="{StaticResource ZoomButtonStyle}">
-                <Image Source="pack://application:,,,/Frontend.Resources;component/ImageResources/ZoomOutFrontend.png" Stretch="Uniform" />
+                <Image Source="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ZoomOutFrontend.png" Stretch="Uniform" />
               </RepeatButton>
               <RepeatButton Name="uxReset" Width="16" Height="16" Padding="0" BorderThickness="0" Style="{StaticResource ZoomButtonStyle}">
                 <Border Background="#5000">

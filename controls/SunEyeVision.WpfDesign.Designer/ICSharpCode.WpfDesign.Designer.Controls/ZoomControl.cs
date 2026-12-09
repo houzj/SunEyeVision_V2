@@ -39,8 +39,8 @@ public class ZoomControl : ZoomScrollViewer
 	static ZoomControl()
 	{
 		AdditionalControlsProperty = DependencyProperty.Register("AdditionalControls", typeof(object), typeof(ZoomControl), new PropertyMetadata(null));
-		PanToolCursor = GetCursor("pack://application:,,,/Frontend.Resources;component/ImageResources/PanToolCursor.cur");
-		PanToolCursorMouseDown = GetCursor("pack://application:,,,/Frontend.Resources;component/ImageResources/PanToolCursorMouseDown.cur");
+		PanToolCursor = GetCursor("pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/PanToolCursor.cur");
+		PanToolCursorMouseDown = GetCursor("pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/PanToolCursorMouseDown.cur");
 		FrameworkElement.DefaultStyleKeyProperty.OverrideMetadata(typeof(ZoomControl), new FrameworkPropertyMetadata(typeof(ZoomControl)));
 	}
 

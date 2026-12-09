@@ -1,0 +1,135 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSEdgeFlawInspModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSEdgeFlawInspModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="InputImage" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="InImageWidth" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImageHeight" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImagePixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Position Correction Info" Style="FIXTURE">
+          <Filters>
+            <Combination Name="Fixtured Point" Style="POINT">
+              <Filters>
+                <Filter Name="FixtureInitPointX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="FixtureInitPointY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="FixtureInitAngle" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureInitScaleX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureInitScaleY" ValueType="float" IsForce="false"></Filter>
+            <Combination Name="Unfixtured Point" Style="POINT">
+              <Filters>
+                <Filter Name="FixtureRunPointX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="FixtureRunPointY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="FixtureRunAngle" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureRunScaleX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="FixtureRunScaleY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="FlawNum" ValueType="int" IsForce="true"></Filter>
+        <Combination Name="DefectBox" Style="ROIBOX" IsArray="true">
+          <Filters>
+            <Combination Name="Defect Center Point" Style="POINT">
+              <Filters>
+                <Filter Name="DefectCenterX" ValueType="float" IsForce="true" ArrayMatch="true"></Filter>
+                <Filter Name="DefectCenterY" ValueType="float" IsForce="true" ArrayMatch="true"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="DefectWidth" ValueType="float" IsForce="true" ArrayMatch="true"></Filter>
+            <Filter Name="DefectHeight" ValueType="float" IsForce="true" ArrayMatch="true"></Filter>
+            <Filter Name="DefectAngle" ValueType="float" IsForce="true" ArrayMatch="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="CaliperBox" Style="ROIBOX" IsArray="true">
+          <Filters>
+            <Combination Name="Caliper Center Point" Style="POINT">
+              <Filters>
+                <Filter Name="CaliperCenterX" ValueType="float" IsForce="true" ArrayMatch="true"></Filter>
+                <Filter Name="CaliperCenterY" ValueType="float" IsForce="true" ArrayMatch="true"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="CaliperWidth" ValueType="float" IsForce="true" ArrayMatch="true"></Filter>
+            <Filter Name="CaliperHeight" ValueType="float" IsForce="true" ArrayMatch="true"></Filter>
+            <Filter Name="CaliperAngle" ValueType="float" IsForce="true" ArrayMatch="true"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="DefectCaliperStart" ValueType="int" IsForce="true" ArrayMatch="true" IsArray="true"></Filter>
+        <Filter Name="DefectCaliperEnd" ValueType="int" IsForce="true" ArrayMatch="true" IsArray="true"></Filter>
+        <Filter Name="DefectType" ValueType="int" IsForce="true" ArrayMatch="true" IsArray="true"></Filter>
+        <Filter Name="FlawLen" ValueType="float" IsForce="true" ArrayMatch="true" IsArray="true"></Filter>
+        <Combination Name="EdgePoint" Style="POINT" IsArray="true">
+          <Filters>
+            <Filter Name="CaliperEdgePointX" ValueType="float" IsForce="false" ArrayMatch="true"></Filter>
+            <Filter Name="CaliperEdgePointY" ValueType="float" IsForce="false" ArrayMatch="true"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="EdgePointStatus" ValueType="int" IsForce="false" ArrayMatch="true" IsArray="true"></Filter>
+        <Filter Name="EdgePointNum" ValueType="int" IsForce="false"></Filter>
+        <Combination Name="CaliperIdeaPoint" Style="POINT" IsArray="true">
+          <Filters>
+            <Filter Name="CalipIdeaPointX" ValueType="float" IsForce="false" ArrayMatch="true"></Filter>
+            <Filter Name="CalipIdeaPointY" ValueType="float" IsForce="false" ArrayMatch="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Output Position Correction Info" Style="FIXTURE" Visible="false">
+          <Filters>
+            <Combination Name="Output Fixtured Point" Style="POINT" Visible="false">
+              <Filters>
+                <Filter Name="OutputFixtureInitPointX" ValueType="float" IsForce="false" Visible="false"></Filter>
+                <Filter Name="OutputFixtureInitPointY" ValueType="float" IsForce="false" Visible="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutputFixtureInitAngle" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureInitScaleX" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureInitScaleY" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Combination Name="Output Unfixtured Point" Style="POINT" Visible="false">
+              <Filters>
+                <Filter Name="OutputFixtureRunPointX" ValueType="float" IsForce="false" Visible="false"></Filter>
+                <Filter Name="OutputFixtureRunPointY" ValueType="float" IsForce="false" Visible="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutputFixtureRunAngle" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureRunScaleX" ValueType="float" IsForce="false" Visible="false"></Filter>
+            <Filter Name="OutputFixtureRunScaleY" ValueType="float" IsForce="false" Visible="false"></Filter>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

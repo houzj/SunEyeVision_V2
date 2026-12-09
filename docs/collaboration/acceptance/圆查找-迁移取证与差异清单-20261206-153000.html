@@ -1412,5 +1412,19 @@ case2_rot45_s2.828.iwcal
 <p><b>实现</b>：每工具新增 <c>MeasureCalib.cs</c>（解析/校验/Apply）：未连接→null 像素模式；已连接无值/≠9 个/<c>m20≠0</c>/<c>m21≠0</c>/<c>m22≠1</c>/线性块奇异 → 显式异常；<b>9 值全零按未标定保持像素模式</b>（原厂会置标志并输出全零矩阵，属有意偏离，已登记）。</p>
 <p><b>验证</b>：六工程 <c>--no-incremental</c> 构建 0 错误；新增 11 例：C2C 平移/缩放（含「半径与距离不随缩放改变」）、未连接像素输出不变、L2C/L2L/P2C/P2L/P2P 平移、P2P 旋转 90°、全零=未标定、m22≠1/m20≠0/奇异/8 元素显式报错、指定坐标系但无矩阵六工具均报错、端口数组归一化。</p>
 <p><b>未取证/未验证</b>：①<code>CalibTrans</code> 内核（<code>MVD_Algorithm</code> 算法 0x67）未反编译，方向依据第 91 节实机 + SDK 接口命名，未做同 9 值下本侧与原厂输出的 A/B 比对；②原厂退化行为未逐一实机复现，全零=像素模式为约定偏离；③L2L 的 5 个角度标识点用物理端点/交点 + 原厂常量 100/10000（像素量纲）计算，属混合量纲，按原厂保留未做视觉验证；④真实方案「连 CalibMatrix → 执行 → 读端口」双进程走查未做；⑤半径在物理模式下仍是像素半径（原厂只 CalibTrans 点），下游混用需注意。</p>
+
+<h2>94 边缘缺陷检测 IMVSEdgeFlawInspModu 迁移（T157，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据/实现</th><th>结论</th></tr>
+<tr><td>声明包</td><td>DefectDetection/IMVSEdgeFlawInspModu 9 份；SHA-256 前 16：<c>aed58796871f968d</c>/<c>574ace470928da86</c>/<c>2422ef4aac062677</c>/<c>4d7e6c4736b66151</c>/<c>d3959adb391fd022</c>/<c>502cbd9ef25e3b0f</c>/<c>f6d84990fc3dfb40</c>/<c>f9c8de7e3262fb14</c>/<c>83ff007233ff6709</c></td><td>逐字节一致；<b>未拷 <c>Librarys.Config</c></b>（它引用 v2 不存在的 <c>ModelCommonHelper.dll</c>），已登记</td></tr>
+<tr><td>端口/参数</td><td>输入 2（InputImage / 夹具，<c>.xml:26-58</c>，确认无 ROI/Mask/BlindPolygon）；输出 14（<c>:60-131</c>）；参数 23 项（<c>Algorithm.xml</c> 默认值：MaxFlawNum=128、CaliperHeight=50、CaliperWidth=5、EdgeStrength=25、LenThresh=2、OffsetThresh=50、EdgePointFindMode=1、GrayTrackEnable=False、OffsetEnable=True、CrackEnable=True、GradEnable=False、GradLen=2、GradThresh=3、GrayTrackDistol=0）</td><td>文件叶名与模块发布名脚本核对一致</td></tr>
+<tr><td>模型容器</td><td>自定义 <c>SEVEDG01</c>（<c>EdgeFlawInspModel.cs:58-82</c>，小端）：magic+版本+训练图宽高+轨迹（≤10 条、每条 ≤2048 段：直线 4×double / 圆弧 5×double）+卡尺（≤100000，含 center/angle/width/height/referenceX/Y/status）+参考状态+掩膜</td><td>按「不考虑兼容」自定义，不复刻原厂二进制；执行期用训练卡尺几何重新求边，保证 CaliperBox/CaliperIdeaPoint/DefectCaliperStart-End 与模型下标一一对应</td></tr>
+<tr><td>训练数据流</td><td><c>Panel_EdgepatMatch.CreateModel</c>（<c>Panel_EdgepatMatch.cs:307-359</c>）写原厂键 <c>ModelTranj/CreateModel/ModelImageData/ModelImageMask</c> → 工具 <c>OnBinaryParamChanged("CreateModel")</c>（<c>EdgeFlawInspModule.cs:39-43</c>）→ <c>BuildAndStoreModel</c>（<c>:112-176</c>）按 <c>EDGEINSP_TRAJ_LIST</c> 解析（<c>EdgeFlawInspTrainer.cs:54-118</c>，布局 <c>EdgeflawAlgorithmDef.cs:43-73</c>）→ 布卡尺取参考边 → 写 <c>SEVEDG01</c> 并回写 <c>ModelData/ModelProcessResult</c>，训练面板照旧显示</td><td>结构尺寸反射实测：<c>EDGEINSP_TRAJ_LIST=491564</c>、<c>EDGEINSP_TRAJ=49156</c>、元素 24、<c>EDGEINSP_EDGE_POINT_PRC_RESULT=5200016</c>，与实现常量一致</td></tr>
+<tr><td>DefectType</td><td><c>MVD_AlgoParamDefine.h:369-377</c>：<b>6 边缘位置偏移、7 边缘凸起/凹坑、8 边缘断裂、9 边缘阶梯差</b></td><td>本工具只产生 6/8/9；7 无对应参数开关，不产生（无开关可触发，非拒绝）</td></tr>
+<tr><td>判据</td><td>OffsetEnable/OffsetThresh <c>Cs.xml:85-94</c>；CrackEnable/LenThresh <c>:80-99</c>；GradEnable/GradLen/GradThresh <c>:100-114</c>；EdgePointFindMode <c>:20-38</c>；EdgePointPolarity <c>:45-64</c></td><td>聚合复用 LineEdgeInsp：缺失点→8；偏差&gt;OffsetThresh→6；GradEnable 时连续超 GradThresh 段长≥GradLen→9；连续同类聚段、LenThresh 作长度下限</td></tr>
+</table>
+<p><b>显式拒绝</b>：<c>GrayTrackEnable=true</c> 或 <c>GrayTrackDistol≠0</c>（<c>Cs.xml:115-119/:125-129</c> 只有名词与范围，无跟踪窗口口径）；<c>ModFineEdgeEnable=true</c>（<c>Algorithm.xml:24-27</c> 无细化口径）。</p>
+<p><b>验证</b>：构建 0 警告 0 错误；测试 18/18（真实运行 5：干净边缘 FlawNum=0；10px 台阶 OffsetThresh=5→1 个 6 类且区间正确、同图 OffsetThresh=50→0；GradEnable→9 类；遮挡条带→8 类断裂；Trainer 参考点落在真实边缘 ±1px 且可回读）。</p>
+<p><b>未验证</b>：训练掩膜按 <c>ModelImageMask</c> 原样存但不消费（无作用口径证据）；训练卡尺布点（间距=ModCaliperDist、首末留半宽）为实现推断，未与原生训练结果实机对照；<c>HalfKernelSize</c>→sigma 沿用 LineEdgeInsp 已验证口径；9 类判据为参数语义实现，未反编译原生分支对照。</p>
 </body>
 </html>

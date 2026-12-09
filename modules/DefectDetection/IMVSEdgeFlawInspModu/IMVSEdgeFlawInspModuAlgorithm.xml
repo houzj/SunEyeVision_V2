@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>	<ParamItem>
+            <Name>MaxFlawNum</Name>
+              <DefaultValue>128</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>CaliperHeight</Name>
+              <DefaultValue>50</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>CaliperWidth</Name>
+              <DefaultValue>5</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>EdgeStrength</Name>
+              <DefaultValue>25</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>LenThresh</Name>
+              <DefaultValue>2</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>OffsetThresh</Name>
+              <DefaultValue>50</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>EdgePointFindMode</Name>
+              <DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+            <Name>ModFineEdgeEnable</Name>
+              <DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+            <Name>GrayTrackEnable</Name>
+              <DefaultValue>False</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>EdgePointPolarity</Name>
+              <DefaultValue>3</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>HalfKernelSize</Name>
+              <DefaultValue>1</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>OffsetEnable</Name>
+              <DefaultValue>True</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>CrackEnable</Name>
+              <DefaultValue>True</DefaultValue>
+	</ParamItem>	<ParamItem>
+            <Name>GradEnable</Name>
+              <DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+            <Name>GradLen</Name>
+              <DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+            <Name>GradThresh</Name>
+              <DefaultValue>3</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+            <Name>GrayTrackDistol</Name>
+              <DefaultValue>0</DefaultValue>
+	</ParamItem>
+	  <ParamItem>		<Name>ModEdgePointEdgePolarity</Name>
+		<DefaultValue>3</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>		<Name>ModEdgeStrength</Name>
+		<DefaultValue>25</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>		<Name>ModCaliperHeight</Name>
+		<DefaultValue>50</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>		<Name>ModCaliperWidth</Name>
+		<DefaultValue>5</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>		<Name>ModCaliperDist</Name>
+		<DefaultValue>3</DefaultValue>
+	  </ParamItem>
+	  <ParamItem>		<Name>ModHalfKernelSize</Name>
+		<DefaultValue>1</DefaultValue>
+	  </ParamItem>
+</AlgorithmParamList>

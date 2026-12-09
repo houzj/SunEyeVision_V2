@@ -1,0 +1,665 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_Model Position Correction" CanTriggerRun = "TRUE">
+          <Items>
+            <RadioSelecter Name="RoiSelect">
+              <Description>ROI Creation</Description>
+              <DisplayName>ROI Creation</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <CustomVisible>False</CustomVisible>
+              <EnumEntrys>
+                <EnumEntry>
+                  <DisplayName>RunParam_Draw</DisplayName>
+                  <Value>0x0</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Assist0</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </RadioSelecter>
+            <GroupLinkItem Name="AssistGroup">
+              <LinkName>AssistGroup</LinkName>
+            </GroupLinkItem>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Edge Model" IsGenerate="False">
+      <TabType>1</TabType>
+      <Categorys>
+        <Category Name="Tab_Edge Model">
+          <Items>
+            <Panel_EdgepatMatch Name="EdgeFlawInspModel">
+              <Description>Edge Template Setting</Description>
+              <AccessMode>O</AccessMode>
+              <SubAlgorithmTabRoot>
+                <Tabs>
+                  <Tab Name="EdgepatMatchTab">
+                    <Categorys>
+                      <Category Name="Tab_Train Params">
+                        <Items>
+                          <Enumeration Name="ModEdgePointFindMode">
+                            <Description>Edge Type</Description>
+                            <DisplayName>Edge Type</DisplayName>
+                            <AccessMode>RW</AccessMode>
+                            <AlgorithmIndex>0x0101</AlgorithmIndex>
+                            <CurValue>0x1</CurValue>
+                            <DefaultValue>0x1</DefaultValue>
+                            <EnumEntrys>
+                              <EnumEntry Name="Best">
+                                <Description>RunParam_Max</Description>
+                                <DisplayName>RunParam_Max</DisplayName>
+                                <IsImplemented>0x1</IsImplemented>
+                                <Value>0x1</Value>
+                              </EnumEntry>
+                              <EnumEntry Name="First">
+                                <Description>First Edge</Description>
+                                <DisplayName>First Edge</DisplayName>
+                                <IsImplemented>0x1</IsImplemented>
+                                <Value>0x2</Value>
+                              </EnumEntry>
+                              <EnumEntry Name="Last">
+                                <Description>RunParam_Last</Description>
+                                <DisplayName>RunParam_Last</DisplayName>
+                                <IsImplemented>0x1</IsImplemented>
+                                <Value>0x3</Value>
+                              </EnumEntry>
+                            </EnumEntrys>
+                          </Enumeration>
+                          <Enumeration Name="ModEdgePointEdgePolarity">
+                            <Description>EdgePolarity</Description>
+                            <DisplayName>EdgePolarity</DisplayName>
+                            <AccessMode>RW</AccessMode>
+                            <AlgorithmIndex>0x0102</AlgorithmIndex>
+                            <CurValue>0x3</CurValue>
+                            <DefaultValue>0x3</DefaultValue>
+                            <EnumEntrys>
+                              <EnumEntry Name="B2W">
+                                <Description>Dark to Light.</Description>
+                                <DisplayName>Dark to Light</DisplayName>
+                                <IsImplemented>0x1</IsImplemented>
+                                <Value>0x1</Value>
+                              </EnumEntry>
+                              <EnumEntry Name="W2B">
+                                <Description>Light to Dark.</Description>
+                                <DisplayName>Light to Dark</DisplayName>
+                                <IsImplemented>0x1</IsImplemented>
+                                <Value>0x2</Value>
+                              </EnumEntry>
+                              <EnumEntry Name="All">
+                                <Description>RunParam_Both</Description>
+                                <DisplayName>RunParam_Both</DisplayName>
+                                <IsImplemented>0x1</IsImplemented>
+                                <Value>0x3</Value>
+                              </EnumEntry>
+                            </EnumEntrys>
+                          </Enumeration>
+                          <Integer Name="ModEdgeStrength">
+                            <Description>Edge Intensity</Description>
+                            <DisplayName>Edge Intensity</DisplayName>
+                            <SubscribeVisible>False</SubscribeVisible>
+                            <AccessMode>RW</AccessMode>
+                            <AlgorithmIndex>0x0104</AlgorithmIndex>
+                            <CurValue>25</CurValue>
+                            <DefaultValue>25</DefaultValue>
+                            <MinValue>1</MinValue>
+                            <MaxValue>255</MaxValue>
+                            <IncValue>1</IncValue>
+                          </Integer>
+                          <Integer Name="ModCaliperHeight">
+                            <Description>CaliperHeight</Description>
+                            <DisplayName>CaliperHeight</DisplayName>
+                            <SubscribeVisible>False</SubscribeVisible>
+                            <AccessMode>RW</AccessMode>
+                            <AlgorithmIndex>0x0106</AlgorithmIndex>
+                            <CurValue>50</CurValue>
+                            <DefaultValue>50</DefaultValue>
+                            <MinValue>1</MinValue>
+                            <MaxValue>1500</MaxValue>
+                            <IncValue>0x1</IncValue>
+                          </Integer>
+                          <Integer Name="ModCaliperWidth">
+                            <Description>CaliperWidth</Description>
+                            <DisplayName>CaliperWidth</DisplayName>
+                            <SubscribeVisible>False</SubscribeVisible>
+                            <AccessMode>RW</AccessMode>
+                            <AlgorithmIndex>0x0107</AlgorithmIndex>
+                            <CurValue>5</CurValue>
+                            <DefaultValue>5</DefaultValue>
+                            <MinValue>1</MinValue>
+                            <MaxValue>500</MaxValue>
+                            <IncValue>0x1</IncValue>
+                          </Integer>
+                          <Integer Name="ModCaliperDist">
+                            <Description>Caliper Spacing</Description>
+                            <DisplayName>Caliper Spacing</DisplayName>
+                            <SubscribeVisible>False</SubscribeVisible>
+                            <AccessMode>RW</AccessMode>
+                            <AlgorithmIndex>0x0104</AlgorithmIndex>
+                            <CurValue>3</CurValue>
+                            <DefaultValue>3</DefaultValue>
+                            <MinValue>1</MinValue>
+                            <MaxValue>1000</MaxValue>
+                            <IncValue>1</IncValue>
+                          </Integer>
+                          <Expand>
+                            <CurValue>False</CurValue>
+                            <Triggers>
+                              <Trigger>
+                                <Property>CurValue</Property>
+                                <Value>False</Value>
+                                <Setters>
+                                  <Setter>
+                                    <TargetName>ModHalfKernelSize</TargetName>
+                                    <OperationName>HiddenOperation</OperationName>
+                                  </Setter>
+                                  <Setter>
+                                    <TargetName>ModFineEdgeEnable</TargetName>
+                                    <OperationName>HiddenOperation</OperationName>
+                                  </Setter>
+                                  <!--                                   <Setter>
+                                    <TargetName>ModModifyWrongPts</TargetName>
+                                    <OperationName>HiddenOperation</OperationName>
+                                  </Setter>
+                                  <Setter>
+                                    <TargetName>ModCaliperDetectOrient</TargetName>
+                                    <OperationName>HiddenOperation</OperationName>
+                                  </Setter> -->
+                                  <!-- <Setter> -->
+                                  <!-- <TargetName>ProcType</TargetName> -->
+                                  <!-- <OperationName>HiddenOperation</OperationName> -->
+                                  <!-- </Setter> -->
+                                </Setters>
+                              </Trigger>
+                            </Triggers>
+                          </Expand>
+                          <Boolean Name="ModFineEdgeEnable">
+                            <AlgorithmIndex>0x0109</AlgorithmIndex>
+                            <CurValue>False</CurValue>
+                            <DefaultValue>False</DefaultValue>
+                            <Description>RunParam_FineEdgeEnable</Description>
+                            <DisplayName>RunParam_FineEdgeEnable</DisplayName>
+                            <AccessMode>RW</AccessMode>
+                          </Boolean>
+                          <!--                           <Boolean Name="ModModifyWrongPts" NameSpace="Standard">
+                            <AlgorithmIndex>0x0109</AlgorithmIndex>
+                            <CurValue>False</CurValue>
+                            <DefaultValue>False</DefaultValue>
+                            <Description>Modify Error Point</Description>
+                            <DisplayName>Modify Error Point</DisplayName>
+                            <Visibility>Beginner</Visibility>
+                            <AccessMode>RW</AccessMode>
+                            <Triggers>
+                              <MultiTrigger>
+                                <Conditions>
+                                  <Condition>
+                                    <Property>CurValue</Property>
+                                    <Value>True</Value>
+                                  </Condition>
+                                  <Condition>
+                                    <Property>CustomVisible</Property>
+                                    <Value>True</Value>
+                                  </Condition>
+                                </Conditions>
+                                <Setters>
+                                  <Setter>
+                                    <TargetName>ModModifyThresh</TargetName>
+                                    <OperationName>VisibleOperation</OperationName>
+                                  </Setter>
+                                </Setters>
+                              </MultiTrigger>
+                            </Triggers>
+                          </Boolean>
+                          <Integer Name="ModModifyThresh">
+                            <Description>Modify Distance Threshold of Edge Point</Description>
+                            <DisplayName>拟合偏离阈值</DisplayName>
+                            <Visibility>Beginner</Visibility>
+                            <AccessMode>RW</AccessMode>
+                            <AlgorithmIndex>0x0104</AlgorithmIndex>
+                            <CurValue>5</CurValue>
+                            <DefaultValue>5</DefaultValue>
+                            <MinValue>1</MinValue>
+                            <MaxValue>1000</MaxValue>
+                            <IncValue>1</IncValue>
+                            <CustomVisible>False</CustomVisible>
+                          </Integer>
+                          <Enumeration Name="ModCaliperDetectOrient" NameSpace="Standard">
+                            <Description>Caliper Detection Direction</Description>
+                            <DisplayName>Caliper Detection Direction</DisplayName>
+                            <Visibility>Expert</Visibility>
+                            <AccessMode>RW</AccessMode>
+                            <AlgorithmIndex>0x0102</AlgorithmIndex>
+                            <CurValue>0x1</CurValue>
+                            <DefaultValue>0x1</DefaultValue>
+                            <EnumEntrys>
+                              <EnumEntry Name="L2R" NameSpace="Standard">
+                                <Description>Left to Right</Description>
+                                <DisplayName>Left to Right</DisplayName>
+                                <IsImplemented>0x1</IsImplemented>
+                                <Value>0x1</Value>
+                              </EnumEntry>
+                              <EnumEntry Name="R2L" NameSpace="Standard">
+                                <Description>From Right to Left</Description>
+                                <DisplayName>From Right to Left</DisplayName>
+                                <IsImplemented>0x1</IsImplemented>
+                                <Value>0x2</Value>
+                              </EnumEntry>
+                            </EnumEntrys>
+                          </Enumeration> -->
+                          <Integer Name="ModHalfKernelSize">
+                            <Description>KernelSize</Description>
+                            <DisplayName>KernelSize</DisplayName>
+                            <SubscribeVisible>False</SubscribeVisible>
+                            <AccessMode>RW</AccessMode>
+                            <AlgorithmIndex>0x0103</AlgorithmIndex>
+                            <CurValue>0x1</CurValue>
+                            <DefaultValue>0x1</DefaultValue>
+                            <MinValue>0x1</MinValue>
+                            <MaxValue>50</MaxValue>
+                            <IncValue>0x1</IncValue>
+                          </Integer>
+                        </Items>
+                      </Category>
+                    </Categorys>
+                  </Tab>
+                </Tabs>
+              </SubAlgorithmTabRoot>
+            </Panel_EdgepatMatch>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <CustomParamENWidth>200</CustomParamENWidth>
+      <Categorys>
+        <Category Name="Tab_Detection Parameters" CanTriggerRun = "TRUE">
+          <Items>
+            <Enumeration Name="EdgePointFindMode">
+              <Description>Edge Type</Description>
+              <DisplayName>Edge Type</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0101</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="Best">
+                  <Description>RunParam_Max</Description>
+                  <DisplayName>RunParam_Max</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="First">
+                  <Description>First Edge</Description>
+                  <DisplayName>First Edge</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="Last">
+                  <Description>RunParam_Last</Description>
+                  <DisplayName>RunParam_Last</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Enumeration Name="EdgePointPolarity">
+              <Description>EdgePolarity</Description>
+              <DisplayName>EdgePolarity</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0102</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="B2W">
+                  <Description>Dark to Light.</Description>
+                  <DisplayName>Dark to Light</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="W2B">
+                  <Description>Light to Dark.</Description>
+                  <DisplayName>Light to Dark</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="All">
+                  <Description>RunParam_Both</Description>
+                  <DisplayName>RunParam_Both</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="EdgeStrength">
+              <Description>Edge Intensity</Description>
+              <DisplayName>Edge Intensity</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0104</AlgorithmIndex>
+              <CurValue>25</CurValue>
+              <DefaultValue>25</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <Integer Name="CaliperHeight">
+              <Description>CaliperHeight</Description>
+              <DisplayName>CaliperHeight</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0106</AlgorithmIndex>
+              <CurValue>50</CurValue>
+              <DefaultValue>50</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>1500</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="CaliperWidth">
+              <Description>CaliperWidth</Description>
+              <DisplayName>CaliperWidth</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0107</AlgorithmIndex>
+              <CurValue>5</CurValue>
+              <DefaultValue>5</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>500</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+          </Items>
+        </Category>
+        <Category Name="缺陷参数" CanTriggerRun = "TRUE">
+          <Items>
+            <Integer Name="LenThresh">
+              <Description>Defect Length Threshold</Description>
+              <DisplayName>Defect Length Threshold</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0104</AlgorithmIndex>
+              <CurValue>2</CurValue>
+              <DefaultValue>2</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>10000</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <Boolean Name="OffsetEnable">
+              <AlgorithmIndex>0x010A</AlgorithmIndex>
+              <CurValue>True</CurValue>
+              <DefaultValue>True</DefaultValue>
+              <Description>Location Defect Enable</Description>
+              <DisplayName>Location Defect Enable</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>OffsetThresh</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <Integer Name="OffsetThresh">
+              <Description>Location Deviation Threshold</Description>
+              <DisplayName>Location Deviation Threshold</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0104</AlgorithmIndex>
+              <CurValue>50</CurValue>
+              <DefaultValue>50</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>10000</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <Boolean Name="CrackEnable">
+              <AlgorithmIndex>0x010A</AlgorithmIndex>
+              <CurValue>True</CurValue>
+              <DefaultValue>True</DefaultValue>
+              <Description>Fracture Defect Enable</Description>
+              <DisplayName>Fracture Defect Enable</DisplayName>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+            <Boolean Name="GradEnable">
+              <AlgorithmIndex>0x010A</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Enable Hierarchical Defect</Description>
+              <DisplayName>Enable Hierarchical Defect</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>GradThresh</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GradLen</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <Integer Name="GradThresh">
+              <Description>阶梯偏离高度</Description>
+              <DisplayName>阶梯偏离高度</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0104</AlgorithmIndex>
+              <CurValue>3</CurValue>
+              <DefaultValue>3</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>10000</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <Integer Name="GradLen">
+              <Description>最小阶梯长度</Description>
+              <DisplayName>最小阶梯长度</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0104</AlgorithmIndex>
+              <CurValue>2</CurValue>
+              <DefaultValue>2</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>10000</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <Expand>
+              <CurValue>False</CurValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>GrayTrackEnable</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GrayTrackDistol</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>HalfKernelSize</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <!--                     <Setter>
+                      <TargetName>ModifyWrongPts</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>MaxFlawNum</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter> -->
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Expand>
+            <Boolean Name="GrayTrackEnable">
+              <AlgorithmIndex>0x0109</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>RunParam_GrayTrackEnable</Description>
+              <DisplayName>RunParam_GrayTrackEnable</DisplayName>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+            <!--             <Integer Name="MaxFlawNum">
+              <Description>最大缺陷数量</Description>
+              <DisplayName>最大缺陷数量</DisplayName>
+              <Visibility>Expert</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0113</AlgorithmIndex>
+              <CurValue>500</CurValue>
+              <DefaultValue>500</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>1000</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Boolean Name="ModifyWrongPts" NameSpace="Standard">
+              <AlgorithmIndex>0x0109</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Modify Error Point</Description>
+              <DisplayName>Modify Error Point</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ModifyThresh</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Boolean>
+            <Integer Name="ModifyThresh">
+              <Description>Modify Distance Threshold of Edge Point</Description>
+              <DisplayName>拟合偏离阈值</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0104</AlgorithmIndex>
+              <CurValue>5</CurValue>
+              <DefaultValue>5</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>1000</MaxValue>
+              <IncValue>1</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Integer> -->
+            <Integer Name="HalfKernelSize">
+              <Description>KernelSize</Description>
+              <DisplayName>KernelSize</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0103</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>50</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="GrayTrackDistol">
+              <Description>RunParam_GrayTrackDistol</Description>
+              <DisplayName>RunParam_GrayTrackDistol</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0103</AlgorithmIndex>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>100</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="FlawResult">
+              <Description>Defect Result</Description>
+              <DisplayName>Defect Result</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Edge Defect Result</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="CaliperResult">
+              <Description>检测卡尺</Description>
+              <DisplayName>检测卡尺</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Edge Caliper Result</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="EdgeLocation">
+              <Description>EdgePoint</Description>
+              <DisplayName>EdgePoint</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>EdgePoint</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="ResutlText">
+              <Description>Text</Description>
+              <DisplayName>RunParam_Text</DisplayName>
+              <AccessMode>O</AccessMode>
+              <PanVisible>False</PanVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Show Text</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

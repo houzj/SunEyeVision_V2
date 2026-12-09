@@ -1,0 +1,462 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSEdgeWidthFindModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSEdgeWidthFindModuCs.IMVSEdgeWidthFindModuTool">
+            \addtogroup 间距检测
+            @{
+            <summary>
+            @~chinese 间距检测工具 @~english Edge Distance Measurement Tool
+            </summary>
+        </member>
+        <member name="M:IMVSEdgeWidthFindModuCs.IMVSEdgeWidthFindModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.IMVSEdgeWidthFindModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.IMVSEdgeWidthFindModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.IMVSEdgeWidthFindModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSEdgeWidthFindModuCs.IMVSEdgeWidthFindModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSEdgeWidthFindModuCs.EdgeWidthFindRoiManager">
+            \addtogroup 间距检测
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSEdgeWidthFindModuCs.EdgeWidthFindRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSEdgeWidthFindModuCs.EdgeWidthFindRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSEdgeWidthFindModuCs.EdgeWidthFindRoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSEdgeWidthFindModuCs.EdgeWidthFindRoiManager.RoiAnnulus”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam">
+            <summary>
+            @~chinese 间距检测参数 @~english Edge Distance Measurement Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.HalfKernelSize">
+            <summary>
+            @~chinese 滤波尺寸，范围：[1,50] @~english Filter Size, Range:[1,50]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.ContrastTH">
+            <summary>
+            @~chinese 边缘阈值，范围：[0,255] @~english Edge Threshold, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge0Polarity">
+            <summary>
+            @~chinese 边缘0极性 @~english Edge 0 polarity
+            </summary>
+        </member>
+        <member name="T:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge0PolarityEnum">
+            <summary>
+            @~chinese 边缘0极性 @~english Edge 0 polarity
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge0PolarityEnum.BlackToWhite">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge0PolarityEnum.WhiteToBlack">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge0PolarityEnum.Both">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge1Polarity">
+            <summary>
+            @~chinese 边缘1极性 @~english Edge 1 polarity
+            </summary>
+        </member>
+        <member name="T:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge1PolarityEnum">
+            <summary>
+            @~chinese 边缘1极性 @~english Edge 1 polarity
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge1PolarityEnum.BlackToWhite">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge1PolarityEnum.WhiteToBlack">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge1PolarityEnum.Both">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Maximum">
+            <summary>
+            @~chinese 最大结果数，范围：[1,1000] @~english Max Result Number, Range:[1,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.SortType">
+            <summary>
+            @~chinese 排序方式 @~english Sort Type
+            </summary>
+        </member>
+        <member name="T:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.SortTypeEnum">
+            <summary>
+            @~chinese 排序方式 @~english Sort Type
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.SortTypeEnum.ScoreDescend">
+            <summary>
+            @~chinese 分数降序 @~english Score Descend
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.SortTypeEnum.ScoreAscend">
+            <summary>
+            @~chinese 分数升序 @~english Score Ascend
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.SortTypeEnum.OrientForward">
+            <summary>
+            @~chinese 方向正向 @~english Orient Forward
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.SortTypeEnum.OrientBackward">
+            <summary>
+            @~chinese 方向逆向 @~english Orient Backward
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.FindMode">
+            <summary>
+            @~chinese 边缘对类型 @~english Edge Pair Type
+            </summary>
+        </member>
+        <member name="T:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.FindModeEnum">
+            <summary>
+            @~chinese 边缘对类型 @~english Edge Pair Type
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.FindModeEnum.Widest">
+            <summary>
+            @~chinese 最宽 @~english Widest Rect
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.FindModeEnum.Narrowest">
+            <summary>
+            @~chinese 最窄 @~english Narrowest Rect
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.FindModeEnum.Strongest">
+            <summary>
+            @~chinese 最强 @~english Strongest Edge
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.FindModeEnum.Worst">
+            <summary>
+            @~chinese 最弱 @~english Min Contrast
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.FindModeEnum.First">
+            <summary>
+            @~chinese 第一对 @~english The First Pair
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.FindModeEnum.Last">
+            <summary>
+            @~chinese 最后一对 @~english The Last Pair
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.FindModeEnum.Nearest">
+            <summary>
+            @~chinese 最接近 @~english Best Rectangularity
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.FindModeEnum.Farthest">
+            <summary>
+            @~chinese 最不接近 @~english Worst Rectangularity
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.FindModeEnum.All">
+            <summary>
+            @~chinese 全部 @~english All
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.IdeaWidth">
+            <summary>
+            @~chinese 理想间距，范围：[1,10000] @~english Ideal Distance, Range:[1,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.FindOrient">
+            <summary>
+            @~chinese 查找方向 @~english Search Direction
+            </summary>
+        </member>
+        <member name="T:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.FindOrientEnum">
+            <summary>
+            @~chinese 查找方向 @~english Search Direction
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.FindOrientEnum.UpToDown">
+            <summary>
+            @~chinese 纵向投影或径向投影 @~english Vertical or radial projection
+            </summary>
+        </member>
+        <member name="F:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.FindOrientEnum.LeftToRight">
+            <summary>
+            @~chinese 横向投影或环向投影 @~english Horizontal or circumferential projection
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.MinScore">
+            <summary>
+            @~chinese 最小边缘分数，范围：[0,1.0] @~english Min Edge Score, Range:[0,1.0]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.NumLimitEnable">
+            <summary>
+            @~chinese 数量判断 @~english Quantity Check
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.NumLimitLow">
+            <summary>
+            @~chinese 数量判断，范围：[0,99999] @~english Quantity Check, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.NumLimitHigh">
+            <summary>
+            @~chinese 数量判断，范围：[0,99999] @~english Quantity Check, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.EdgeWidthLimitEnable">
+            <summary>
+            @~chinese 宽度判断 @~english Width Check
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.EdgeWidthLimitLow">
+            <summary>
+            @~chinese 宽度判断，范围：[0.1,99999] @~english Width Check, Range:[0.1,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.EdgeWidthLimitHigh">
+            <summary>
+            @~chinese 宽度判断，范围：[0.1,99999] @~english Width Check, Range:[0.1,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge0PointXLimitEnable">
+            <summary>
+            @~chinese 边缘点0X判断 @~english Edge Point 0X Check
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge0PointXLimitLow">
+            <summary>
+            @~chinese 边缘点0X范围，范围：[0,99999] @~english Edge Point 0X Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge0PointXLimitHigh">
+            <summary>
+            @~chinese 边缘点0X范围，范围：[0,99999] @~english Edge Point 0X Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge0PointYLimitEnable">
+            <summary>
+            @~chinese 边缘点0Y判断 @~english Edge Point 0Y Check
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge0PointYLimitLow">
+            <summary>
+            @~chinese 边缘点0Y范围，范围：[0,99999] @~english Edge Point 0Y Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge0PointYLimitHigh">
+            <summary>
+            @~chinese 边缘点0Y范围，范围：[0,99999] @~english Edge Point 0Y Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge1PointXLimitEnable">
+            <summary>
+            @~chinese 边缘点1X判断 @~english Edge Point 1X Check
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge1PointXLimitLow">
+            <summary>
+            @~chinese 边缘点1X范围，范围：[0,99999] @~english Edge Point 1X Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge1PointXLimitHigh">
+            <summary>
+            @~chinese 边缘点1X范围，范围：[0,99999] @~english Edge Point 1X Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge1PointYLimitEnable">
+            <summary>
+            @~chinese 边缘点1Y判断 @~english Edge Point 1Y Check
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge1PointYLimitLow">
+            <summary>
+            @~chinese 边缘点1Y范围，范围：[0,99999] @~english Edge Point 1Y Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.Edge1PointYLimitHigh">
+            <summary>
+            @~chinese 边缘点1Y范围，范围：[0,99999] @~english Edge Point 1Y Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="M:IMVSEdgeWidthFindModuCs.EdgeWidthFindParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult">
+            \addtogroup 间距检测
+            @{
+            <summary>
+            @~chinese 间距检测结果 @~english Edge Distance Measurement Result
+            </summary>
+        </member>
+        <member name="M:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.EdgeStatus">
+            <summary>
+            @~chinese 边缘状态 @~english EdgeStatus
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.CaliperEdgeNum">
+            <summary>
+            @~chinese 边缘个数 @~english CaliperEdgeNum
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.CaliperEdgePairWidth">
+            <summary>
+            @~chinese 测量宽度 @~english CaliperEdgePairWidth
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.CaliperEdgeScore">
+            <summary>
+            @~chinese 分数 @~english CaliperEdgeScore
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.CaliperEdge0Polarity">
+            <summary>
+            @~chinese 边缘0极性 @~english CaliperEdge0Polarity
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.CaliperEdge0Bias">
+            <summary>
+            @~chinese 边缘0位置 @~english CaliperEdge0Bias
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.EdgePoint0">
+            <summary>
+            @~chinese 边缘点0 @~english Edge Point 0
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.CaliperEdge1Polarity">
+            <summary>
+            @~chinese 边缘1极性 @~english CaliperEdge1Polarity
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.CaliperEdge1Bias">
+            <summary>
+            @~chinese 边缘1位置 @~english CaliperEdge1Bias
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.EdgePoint1">
+            <summary>
+            @~chinese 边缘点1 @~english Edge Point 1
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.Line0StartPoint">
+            <summary>
+            @~chinese 直线0起点 @~english Line0StartPoint
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.Line0EndPoint">
+            <summary>
+            @~chinese 直线0终点 @~english Line0EndPoint
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.Line0Angle">
+            <summary>
+            @~chinese 直线0角度 @~english Line0Angle
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.Line1StartPoint">
+            <summary>
+            @~chinese 直线1起点 @~english Line1StartPoint
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.Line1EndPoint">
+            <summary>
+            @~chinese 直线1终点 @~english Line1EndPoint
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.Line1Angle">
+            <summary>
+            @~chinese 直线1角度 @~english Line1Angle
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.Annulus0">
+            <summary>
+            @~chinese 圆弧0 @~english Annulus0
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.Annulus1">
+            <summary>
+            @~chinese 圆弧1 @~english Annulus1
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+        <member name="P:IMVSEdgeWidthFindModuCs.EdgeWidthFindResult.ROIAnnulus">
+            <summary>
+            @~chinese ROI圆弧 @~english ROIAnnulus
+            </summary>
+        </member>
+    </members>
+</doc>

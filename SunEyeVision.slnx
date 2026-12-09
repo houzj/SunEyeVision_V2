@@ -188,6 +188,10 @@
     <Project Path="tests/SunEyeVision.Tool.CaliperEdge.Tests/SunEyeVision.Tool.CaliperEdge.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.AngleBisectorFind/SunEyeVision.Tool.AngleBisectorFind.csproj" />
     <Project Path="tests/SunEyeVision.Tool.AngleBisectorFind.Tests/SunEyeVision.Tool.AngleBisectorFind.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.EdgeWidthFind/SunEyeVision.Tool.EdgeWidthFind.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.EdgeWidthFind.Tests/SunEyeVision.Tool.EdgeWidthFind.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.IntensityMeasure/SunEyeVision.Tool.IntensityMeasure.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.IntensityMeasure.Tests/SunEyeVision.Tool.IntensityMeasure.Tests.csproj" />
   </Folder>
 
   <Folder Name="/GateWay/">

@@ -1030,5 +1030,14 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p><b>改动</b>：<c>SevHostLinkWriteFrame.cs</c> 新增 <c>TryBuildRead/TryParseReadResponse/ReadResponseLength</c> 并收敛共用 <c>TryAppendHeader/Finalize</c>（写帧字节不变）；<c>SevOmronDeviceDriver.cs</c> 读实现整族替换、按模块名分派；新增 <c>SevHostLinkReadFrameTests.cs</c> 15 项（读帧 4、回包 6、驱动读集成 4、分派 1），期望值由 Python 直接 import 原厂 .py 调 <c>ReadAssembly/ReadPrase</c> 生成。</p>
 <p><b>验证</b>：网关构建 0 错误 0 警告；<c>RecvEvent.Tests</c> 157/157（原 142 + 15）。</p>
 <p><b>未验证</b>：无真实 PLC/串口，回包 19 字符前缀内容未实机核对；HostLink 的 TCP/UDP 承载未上设备；回包 BCC 按脚本不校验；32bit 字序原样透传；位/BOOL 读未实现（地址参数无位号字段，IntDataType 只声明 1/2）。</p>
+<h2>65 测量类工具迁移：间距检测 / 亮度测量（T122，2026-12-09）</h2>
+<table>
+<tr><th>工具</th><th>原厂包与哈希（前 16）</th><th>端口/参数依据</th><th>算法</th><th>测试</th></tr>
+<tr><td>IMVSEdgeWidthFindModu 间距检测</td><td>Measurement/IMVSEdgeWidthFindModu；<c>6bd7fb0cc4d9f64e</c>/<c>4a06add00d5fa420</c>/<c>e6afd299c47822c6</c>/<c>9c28dceaa18abb12</c>/<c>8d9f08e93e91ce64</c>/<c>6c5362d9589bbb70</c>（9 份逐字节）</td><td>端口 <c>.xml:29-73/76-213</c>；参数 <c>Algorithm.xml</c> 28 项 + <c>AlgorithmTab.xml:37-830</c>（FindMode 0x1..0x9、SortType 0..3、极性与五组限值、显隐 Trigger）</td><td><c>gen_measure_rectangle2</c> + <c>measure_pos("all")</c> 单剖面取全部边缘 → 按 Edge0/1 极性配对 → 9 种 FindMode → 4 种排序 → Maximum 截断 → 宽度与 X/Y 限值判定；屏蔽区多边形过滤边缘点</td><td>23/23</td></tr>
+<tr><td>IMVSIntensityMeasureModu 亮度测量</td><td>Measurement/IMVSIntensityMeasureModu；<c>48da34f293b8abe7</c>/<c>10f43e426d8bf75a</c>/<c>f66d5a2967ac87c4</c>/<c>4c9d903e928194b0</c>/<c>a43aace3eea2c46f</c>/<c>0122bace66ac9851</c>（9 份逐字节）</td><td>端口 <c>.xml:29-95/98-165</c>（LumMin/Max/Mean/Std/Histogram[256]/HistContrast/OutMask）；参数 <c>Algorithm.xml</c> 15 项、<c>AlgorithmTab.xml:45-314</c>（5 组 Enable+Low+High、范围与隐藏区间 Trigger）</td><td>ROI（全图/矩形/扇环/多边形）∩ InputMask → 256 级直方图 → Min/Max/Mean/Std（总体）/HistContrast（Otsu 两段均值差）→ 5 组 AND 判据；空区域抛错</td><td>11/11</td></tr>
+</table>
+<p><b>PixelCount 冲突（未交付）</b>：原厂 <c>IMVSPixelCountModu/ToolItemInfo.xml:6</c> 为 <c>&lt;isVisible&gt;false&lt;/isVisible&gt;</c>，与已交付 <c>PixelCountModuVA</c> 同 helpUrl、同显示名、同 Tip；VA 版已覆盖 ROI/InputMask/阈值范围列表/Count+Ratio/OutMask 全链。按「不造第二套」跳过，登记缺口。隐藏包的展示口径见第 60/65 节结论：原厂在 UI 层按 <c>IsVisible</c> 隐藏，不在加载器过滤（T125）。</p>
+<p><b>验证</b>：两工具与两个测试工程 Release 构建 0 错误 0 警告；测试 23/23、11/11；代码参数名 ⇄ Algorithm.xml、端口名 ⇄ 模块 xml、Display Mapping ⇄ 输出叶子均无差集；部署目录 <c>&lt;包&gt;Cs.dll</c> 与 artifacts/obj 产物逐字节一致。已在 <c>SunEyeVision.slnx</c> 登记 4 个工程。</p>
+<p><b>未验证</b>：L3 实机（拖拽/参数页/执行/结果/保存重开）；间距检测的环形/扇区 ROI 与 Annulus 结果语义无行号级证据，显式 NotSupported；新节点不写默认 ROI（原生 ResetDefaultRoi 反编译超时未取到）；FindMode 7/8、边缘对分数、EdgeStatus 值域为推断待核；亮度测量的统计口径沿用同族 Hist 工具实现，未与原件逐位对齐。</p>
 </body>
 </html>

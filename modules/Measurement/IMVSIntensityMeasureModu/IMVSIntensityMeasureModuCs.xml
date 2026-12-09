@@ -1,0 +1,213 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSIntensityMeasureModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSIntensityMeasureModuCs.IMVSIntensityMeasureModuTool">
+            \addtogroup 亮度测量
+            @{
+            <summary>
+            @~chinese 亮度测量工具 @~english Intensity Measurement Tool
+            </summary>
+        </member>
+        <member name="M:IMVSIntensityMeasureModuCs.IMVSIntensityMeasureModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSIntensityMeasureModuCs.IMVSIntensityMeasureModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IMVSIntensityMeasureModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IMVSIntensityMeasureModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSIntensityMeasureModuCs.IMVSIntensityMeasureModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSIntensityMeasureModuCs.IntensityMeasureRoiManager">
+            \addtogroup 亮度测量
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSIntensityMeasureModuCs.IntensityMeasureRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSIntensityMeasureModuCs.IntensityMeasureRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSIntensityMeasureModuCs.IntensityMeasureRoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSIntensityMeasureModuCs.IntensityMeasureRoiManager.RoiAnnulus”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSIntensityMeasureModuCs.IntensityMeasureRoiManager.MaskImage”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSIntensityMeasureModuCs.IntensityMeasureParam">
+            <summary>
+            @~chinese 亮度测量参数 @~english Intensity Measurement Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSIntensityMeasureModuCs.IntensityMeasureParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureParam.MaxValueLimitEnable">
+            <summary>
+            @~chinese 最大值判断 @~english Max Value Check
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureParam.MaxValueLimitLow">
+            <summary>
+            @~chinese 最大值范围，范围：[0,255] @~english Max Value Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureParam.MaxValueLimitHigh">
+            <summary>
+            @~chinese 最大值范围，范围：[0,255] @~english Max Value Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureParam.MinValueLimitEnable">
+            <summary>
+            @~chinese 最小值判断 @~english Min Value Check
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureParam.MinValueLimitLow">
+            <summary>
+            @~chinese 最小值范围，范围：[0,255] @~english Min Value Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureParam.MinValueLimitHigh">
+            <summary>
+            @~chinese 最小值范围，范围：[0,255] @~english Min Value Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureParam.MeanLimitEnable">
+            <summary>
+            @~chinese 均值判断 @~english Mean Value Check
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureParam.MeanLimitLow">
+            <summary>
+            @~chinese 均值范围，范围：[0,255] @~english Mean Value Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureParam.MeanLimitHigh">
+            <summary>
+            @~chinese 均值范围，范围：[0,255] @~english Mean Value Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureParam.StdLimitEnable">
+            <summary>
+            @~chinese 标准差判断 @~english SD Check
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureParam.StdLimitLow">
+            <summary>
+            @~chinese 标准差范围，范围：[0,255] @~english SD Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureParam.StdLimitHigh">
+            <summary>
+            @~chinese 标准差范围，范围：[0,255] @~english SD Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureParam.ContrastLimitEnable">
+            <summary>
+            @~chinese 对比度判断 @~english Contrast Judge
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureParam.ContrastLimitLow">
+            <summary>
+            @~chinese 对比度范围，范围：[0,255] @~english Contrast Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureParam.ContrastLimitHigh">
+            <summary>
+            @~chinese 对比度范围，范围：[0,255] @~english Contrast Range, Range:[0,255]
+            </summary>
+        </member>
+        <member name="M:IMVSIntensityMeasureModuCs.IntensityMeasureParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSIntensityMeasureModuCs.IntensityMeasureResult">
+            \addtogroup 亮度测量
+            @{
+            <summary>
+            @~chinese 亮度测量结果 @~english Intensity Measurement Result
+            </summary>
+        </member>
+        <member name="M:IMVSIntensityMeasureModuCs.IntensityMeasureResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureResult.LumMin">
+            <summary>
+            @~chinese 最小值 @~english LumMin
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureResult.LumMax">
+            <summary>
+            @~chinese 最大值 @~english LumMax
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureResult.LumMean">
+            <summary>
+            @~chinese 均值 @~english LumMean
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureResult.LumStd">
+            <summary>
+            @~chinese 标准差 @~english LumStd
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureResult.LumHistogram">
+            <summary>
+            @~chinese 直方图 @~english LumHistogram
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureResult.HistContrast">
+            <summary>
+            @~chinese 对比度 @~english HistContrast
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureResult.ROIAnnulus">
+            <summary>
+            @~chinese ROI圆弧 @~english ROIAnnulus
+            </summary>
+        </member>
+        <member name="P:IMVSIntensityMeasureModuCs.IntensityMeasureResult.OutputMask">
+            <summary>
+            @~chinese 输出掩膜 @~english Output Mask
+            </summary>
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,373 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSGrayMatchModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSGrayMatchModuCs.GrayMatchRoiManager">
+            \addtogroup 灰度匹配
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSGrayMatchModuCs.GrayMatchRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSGrayMatchModuCs.GrayMatchRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSGrayMatchModuCs.GrayMatchRoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSGrayMatchModuCs.GrayMatchRoiManager.BlindPolygonString”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSGrayMatchModuCs.GrayMatchParam">
+            <summary>
+            @~chinese 灰度匹配参数 @~english Gray Model Match Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSGrayMatchModuCs.GrayMatchParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.MinScore">
+            <summary>
+            @~chinese 最小匹配分数，范围：[0.1,1.0] @~english Min Match Score, Range:[0.1,1.0]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.MaxMatchNum">
+            <summary>
+            @~chinese 最大匹配个数，范围：[1,1000] @~english Max Number to find, Range:[1,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.AngleStep">
+            <summary>
+            @~chinese 角度步长，范围：[1,360] @~english Step Of Angle, Range:[1,360]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.AngleStart">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.AngleEnd">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.MaxOverlap">
+            <summary>
+            @~chinese 最大重叠率，范围：[0,100] @~english Overlap Threshold, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.SortType">
+            <summary>
+            @~chinese 排序类型 @~english Sort
+            </summary>
+        </member>
+        <member name="T:IMVSGrayMatchModuCs.GrayMatchParam.SortTypeEnum">
+            <summary>
+            @~chinese 排序类型 @~english Sort
+            </summary>
+        </member>
+        <member name="F:IMVSGrayMatchModuCs.GrayMatchParam.SortTypeEnum.Score">
+            <summary>
+            @~chinese 按分数降序排序 @~english Score: High to Low
+            </summary>
+        </member>
+        <member name="F:IMVSGrayMatchModuCs.GrayMatchParam.SortTypeEnum.Angle">
+            <summary>
+            @~chinese 按角度降序排序 @~english Angle: Big to Small
+            </summary>
+        </member>
+        <member name="F:IMVSGrayMatchModuCs.GrayMatchParam.SortTypeEnum.X">
+            <summary>
+            @~chinese 按X由小到大排序 @~english X: Small to Big
+            </summary>
+        </member>
+        <member name="F:IMVSGrayMatchModuCs.GrayMatchParam.SortTypeEnum.Y">
+            <summary>
+            @~chinese 按Y由小到大排序 @~english Y: Small to Big
+            </summary>
+        </member>
+        <member name="F:IMVSGrayMatchModuCs.GrayMatchParam.SortTypeEnum.XY">
+            <summary>
+            @~chinese X由小到大，Y由小到大 @~english X: Small to Big, Y: Small to Big
+            </summary>
+        </member>
+        <member name="F:IMVSGrayMatchModuCs.GrayMatchParam.SortTypeEnum.YX">
+            <summary>
+            @~chinese Y由小到大，X由小到大 @~english Y: Small to Big, X: Small to Big
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.Polarity">
+            <summary>
+            @~chinese 匹配极性 @~english Match Polarity
+            </summary>
+        </member>
+        <member name="T:IMVSGrayMatchModuCs.GrayMatchParam.PolarityEnum">
+            <summary>
+            @~chinese 匹配极性 @~english Match Polarity
+            </summary>
+        </member>
+        <member name="F:IMVSGrayMatchModuCs.GrayMatchParam.PolarityEnum.No">
+            <summary>
+            @~chinese 不考虑极性 @~english Ignored
+            </summary>
+        </member>
+        <member name="F:IMVSGrayMatchModuCs.GrayMatchParam.PolarityEnum.Yes">
+            <summary>
+            @~chinese 考虑极性 @~english Considered
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.TimeOut">
+            <summary>
+            @~chinese 超时控制，范围：[0,10000] @~english Overtime Control, Range:[0,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.OKWhenNumIsZero">
+            <summary>
+            @~chinese 忽略匹配个数 @~english Ignore number of matches
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.NumLimitEnable">
+            <summary>
+            @~chinese 数量判断 @~english Quantity Check
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.NumLimitLow">
+            <summary>
+            @~chinese 数量范围，范围：[0,99999] @~english Quantity Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.NumLimitHigh">
+            <summary>
+            @~chinese 数量范围，范围：[0,99999] @~english Quantity Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.AngleLimitEnable">
+            <summary>
+            @~chinese 角度判断 @~english Angle Check
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.AngleLimitLow">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.AngleLimitHigh">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.ScoreLimitEnable">
+            <summary>
+            @~chinese 分数判断 @~english Score Check
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.ScoreLimitLow">
+            <summary>
+            @~chinese 分数范围，范围：[0,1] @~english Score Range, Range:[0,1]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.ScoreLimitHigh">
+            <summary>
+            @~chinese 分数范围，范围：[0,1] @~english Score Range, Range:[0,1]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.MatchPointXLimitEnable">
+            <summary>
+            @~chinese 匹配点X判断 @~english Match Point X Check
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.MatchPointXLimitLow">
+            <summary>
+            @~chinese 匹配点X范围，范围：[-99999,99999] @~english Match Point X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.MatchPointXLimitHigh">
+            <summary>
+            @~chinese 匹配点X范围，范围：[-99999,99999] @~english Match Point X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.MatchPointYLimitEnable">
+            <summary>
+            @~chinese 匹配点Y判断 @~english Match Point Y Check
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.MatchPointYLimitLow">
+            <summary>
+            @~chinese 匹配点Y范围，范围：[-99999,99999] @~english Match Point Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.MatchPointYLimitHigh">
+            <summary>
+            @~chinese 匹配点Y范围，范围：[-99999,99999] @~english Match Point Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.BoxPointXLimitEnable">
+            <summary>
+            @~chinese 中心点X判断 @~english Central Point X Check
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.BoxPointXLimitLow">
+            <summary>
+            @~chinese 中心点X范围，范围：[-99999,99999] @~english Central Point X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.BoxPointXLimitHigh">
+            <summary>
+            @~chinese 中心点X范围，范围：[-99999,99999] @~english Central Point X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.BoxPointYLimitEnable">
+            <summary>
+            @~chinese 中心点Y判断 @~english Central Point Y Check
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.BoxPointYLimitLow">
+            <summary>
+            @~chinese 中心点Y范围，范围：[-99999,99999] @~english Central Point Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchParam.BoxPointYLimitHigh">
+            <summary>
+            @~chinese 中心点Y范围，范围：[-99999,99999] @~english Central Point Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="M:IMVSGrayMatchModuCs.GrayMatchParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSGrayMatchModuCs.IMVSGrayMatchModuTool">
+            \addtogroup 灰度匹配
+            @{
+            <summary>
+            @~chinese 灰度匹配工具 @~english Gray Model Match Tool
+            </summary>
+        </member>
+        <member name="M:IMVSGrayMatchModuCs.IMVSGrayMatchModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSGrayMatchModuCs.IMVSGrayMatchModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.IMVSGrayMatchModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.IMVSGrayMatchModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSGrayMatchModuCs.IMVSGrayMatchModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.IMVSGrayMatchModuTool.IsContainsModel">
+            @cond
+        </member>
+        <member name="M:IMVSGrayMatchModuCs.IMVSGrayMatchModuTool.ImportModelData(System.String[])">
+            @endcond
+            <summary>
+            @~chinese 导入数据 @~english Import Module Data
+            </summary>
+            <param name="strPaths">文件路径</param>
+        </member>
+        <member name="M:IMVSGrayMatchModuCs.IMVSGrayMatchModuTool.ClearModelData">
+            <summary>
+            @~chinese 清除所有模型数据 @~english Clear all model data
+            </summary>
+        </member>
+        <member name="T:IMVSGrayMatchModuCs.IMVSGrayMatchModelData">
+            @cond
+            <summary>
+            模型缓存数据 用于撤销重做
+            </summary>
+        </member>
+        <member name="T:IMVSGrayMatchModuCs.GrayMatchResult">
+            \addtogroup 灰度匹配
+            @{
+            <summary>
+            @~chinese 灰度匹配结果 @~english Gray Model Match Result
+            </summary>
+        </member>
+        <member name="M:IMVSGrayMatchModuCs.GrayMatchResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchResult.MatchStatus">
+            <summary>
+            @~chinese 匹配状态 @~english MatchStatus
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchResult.MatchNum">
+            <summary>
+            @~chinese 匹配个数 @~english MatchNum
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchResult.MatchModelIndex">
+            <summary>
+            @~chinese 匹配模板编号 @~english MatchModelIndex
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchResult.MatchModelName">
+            <summary>
+            @~chinese 匹配模板名称 @~english MatchModelName
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchResult.MatchRect">
+            <summary>
+            @~chinese 匹配框 @~english MatchRect
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchResult.MatchPoint">
+            <summary>
+            @~chinese 匹配点 @~english Match Point
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchResult.MatchScore">
+            <summary>
+            @~chinese 分数 @~english MatchScore
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchResult.BlindPolygonPointNum">
+            <summary>
+            @~chinese 多边形点数 @~english PolygonPointNum
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchResult.BlindPolygonPoints">
+            <summary>
+            @~chinese 多边形点集 @~english PolygonPoints
+            </summary>
+        </member>
+        <member name="P:IMVSGrayMatchModuCs.GrayMatchResult.OutputMask">
+            <summary>
+            @~chinese 输出掩膜 @~english Output Mask
+            </summary>
+        </member>
+    </members>
+</doc>

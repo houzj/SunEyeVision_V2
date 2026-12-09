@@ -1230,5 +1230,16 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p><b>显式拒绝（不静默忽略）</b>：<c>FuzzyedgeFlag=True</c>；<c>Position/PositionNeg/PositionNorm/PositionNormNeg/SizeNorm/SizeDiffNormAsym</c> 六组 Enable=True；<c>SizeDiffNorm</c> 只允许出厂恒通过曲线；曲线中点 <c>X1</c> 不参与计算（无证据）。共 54 项参数因此不读取。</p>
 <p><b>验证</b>：构建 0 警告 0 错误；测试 17/17（9 逻辑 + 3 像素格式 + 5 真实 HALCON：单边缘/极性过滤/边缘对/宽度判据/扇环 ROI）。</p>
 <p><b>未验证</b>：实机 L3；扇环多卡尺布局未取证（当前单径向卡尺，大角度扇区可能多检边）；评分曲线形状按 X0→XC 线性、Drop 反向，X1 未用；Position/Size 组判据未实现。</p>
+
+<h2>80 灰度匹配（非 VA）IMVSGrayMatchModu 迁移（T142，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据/实现</th><th>结论</th></tr>
+<tr><td>声明包</td><td>Location/IMVSGrayMatchModu 9 份；SHA-256 前 16：<c>d261794d63a1c1b4</c>/<c>b90cb7699917a726</c>/<c>7a3ab28b68dc074a</c>/<c>b372eade6f3e2b50</c>/<c>0419d70123d5823b</c>/<c>199eae2b8f81ed53</c>/<c>2b6cff65654c43a1</c>/<c>9c58733a8575def6</c>/<c>46fc48554f9049d5</c></td><td>逐字节一致；<b>原厂无 ToolItemInfo.xml</b>，未伪造。后果：工具箱不显示（<c>ToolBoxData.cs:100-110</c> 只收含该文件的目录），但方案仍可按 <c>ModulePathGenerate</c>/目录名加载（<c>SevModuleSet.cs:758-792</c>）</td></tr>
+<tr><td>与 VA 差异</td><td>端口无差异（两侧均无 MatchOutline/Scale/InputMask）；参数 33→31：MaxOverlap 40→80（<c>Algorithm.xml:41</c>）、新增 <c>AngleStep=8</c>（<c>:52-54</c>）、<c>MatchingPolarity</c>→<c>Polarity</c>（<c>:68-70</c>）、无 UseMatchAllMode/EndPyramidLevel；ROI <c>"Full Box Polygon"</c>（<c>GrayMatchParam.cs:606</c>）</td><td>声明自相矛盾：MinScore 页签 CurValue=0.8（<c>AlgorithmTab:70-71</c>）而 Algorithm.xml=0.5，运行期取 0.5（<c>SevModule.ApplyDefaultParams:1878-1887</c> 先写 XML 再 TryAdd）</td></tr>
+<tr><td>实现</td><td><c>tools/SunEyeVision.Tool.GrayMatch/GrayMatchModule.cs</c>（Compile Link 复用 HP 的 Core/Param）；NCC 走 <c>HalconNccMatchModel</c>（SEVNCC01 容器）；调用点 <c>:156/161/203-210/223/330/841</c>；控件层新增 <c>GrayMatchConfigPanalData</c>/<c>GrayMatchDialogData</c>/<c>GrayMatchDialogUI</c> 与 <c>GMBottomCommand</c></td><td><c>GMBottomCommand</c> 是必要加法：非 VA 页签元素名即 <c>GMBottomCommand</c>（<c>AlgorithmTab:854-862</c>），缺类会导致确认按钮不出现</td></tr>
+<tr><td>建模期参数</td><td><c>Polarity</c>、<c>AngleStep</c> 是 <c>create_ncc_model</c> 形参</td><td>运行页改值与模型不一致时显式要求重新训练（与 VA 同口径），不静默忽略</td></tr>
+</table>
+<p><b>验证</b>：构建 0 警告 0 错误；测试 10/10（7 逻辑 + 3 真实 HALCON：模型往返+命中 2 条、多边形检测域裁剪 1 条）；VA 回归 9/9 通过。</p>
+<p><b>未验证</b>：实机 L3（模块构造/参数页/训练窗仅编译级）；多边形 ROI 的输出取外接框、DetectAngle=0 沿用 HP 口径而非原厂证据；训练窗未移植原厂 DrawMask 自绘掩膜与画笔细化；UI 模型数据仅存 name/selected/data（与 VA 一致）；真实图像上步长 8 的命中率与 TimeOut 行为未验。</p>
 </body>
 </html>

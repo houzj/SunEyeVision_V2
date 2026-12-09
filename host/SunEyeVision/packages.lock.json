@@ -721,8 +721,12 @@
         "dependencies": {
           "SunEyeVision.Controls.RenderInterface": "[1.0.0, )",
           "SunEyeVision.Data": "[1.0.0, )",
+          "SunEyeVision.FeatureMatch.Ncc": "[1.0.0, )",
           "SunEyeVision.FeatureMatchUI": "[1.0.0, )"
         }
+      },
+      "suneyevision.featurematch.ncc": {
+        "type": "Project"
       },
       "suneyevision.featurematchui": {
         "type": "Project",
@@ -839,7 +843,8 @@
           "OPCFoundation.NetStandard.Opc.Ua.Client": "[1.5.378.176, )",
           "OPCFoundation.NetStandard.Opc.Ua.Configuration": "[1.5.378.176, )",
           "SunEyeVision.GateWay.CommonLib": "[1.0.0, )",
-          "System.IO.Ports": "[9.0.0, )"
+          "System.IO.Ports": "[9.0.0, )",
+          "pythonnet": "[3.2.1, )"
         }
       },
       "suneyevision.gateway.util": {

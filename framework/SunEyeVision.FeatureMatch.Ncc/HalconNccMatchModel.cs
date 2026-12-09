@@ -344,6 +344,40 @@ public static class HalconNccMatchModel
 		}
 	}
 
+	/// <summary>
+	/// 校验运行页角度步长与模型训练期步长一致（非 VA 灰度匹配把 AngleStep 声明在运行页：
+	/// IMVSGrayMatchModuAlgorithmTab.xml:87-97，默认 8）。
+	/// HALCON 的角度步长是 <c>create_ncc_model</c> 的建模期形参，<c>find_ncc_model</c> 不接受步长，
+	/// 因此运行页改值无法生效；不一致时按「需要重新训练」显式报错，不静默沿用。
+	/// </summary>
+	public static void ValidateAngleStep(HTuple modelId, double angleStepDeg)
+	{
+		if (angleStepDeg <= 0 || angleStepDeg > 180)
+		{
+			throw new InvalidOperationException($"角度步长必须在 (0,180]（当前 {angleStepDeg}）");
+		}
+		HOperatorSet.GetNccModelParams(modelId, out HTuple numLevels, out HTuple angleStart,
+			out HTuple angleExtent, out HTuple angleStep, out HTuple metric);
+		try
+		{
+			double actual = angleStep != null && angleStep.Length > 0 ? angleStep.D * 180.0 / Math.PI : double.NaN;
+			if (double.IsNaN(actual) || Math.Abs(actual - angleStepDeg) > 1e-3)
+			{
+				throw new InvalidOperationException(
+					$"模板训练时的角度步长（{actual:0.###}°）与运行页设置（{angleStepDeg:0.###}°）不同；"
+					+ "角度步长是建模期参数，请把步长改回或在训练窗重新训练模板");
+			}
+		}
+		finally
+		{
+			numLevels.Dispose();
+			angleStart.Dispose();
+			angleExtent.Dispose();
+			angleStep.Dispose();
+			metric.Dispose();
+		}
+	}
+
 	/// <summary>原厂匹配极性 → HALCON NCC metric；只有两个取值（GrayMatchVAParam.MatchingPolarityEnum :414-424）。</summary>
 	public static string ToMetric(int matchingPolarity)
 	{

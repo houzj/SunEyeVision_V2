@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：灰度匹配（原厂 Location/IMVSGrayMatchModu，非 VA 版）。
+    只依赖 Core / Contracts / Data / NCC 模型族，不引用 WPF / 控件层 / 宿主。
+    构建后把程序集铺到 Module(sp)\x64\Location\IMVSGrayMatchModu\，加载器按 <IMVSGrayMatchModu>Cs.dll 定位。
+    端口、参数、参数页与结果显示来自 modules/Location/IMVSGrayMatchModu/ 下的原厂声明包（9 份文件逐字节一致）。
+    执行链 / 限值判定 / 检测域 复用 HP 工具的公共源文件（Compile Link，单一来源）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。 -->
+    <AssemblyName>IMVSGrayMatchModuCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.GrayMatch</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Location\IMVSGrayMatchModu\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 与 HP 工具共用的执行辅助（检测域 / 输出掩膜 / 限值判定 / 排序 / 槽位命令）。 -->
+    <Compile Include="..\SunEyeVision.Tool.HPFeatureMatch\FeatureMatchCore.cs" Link="Shared\FeatureMatchCore.cs" />
+    <Compile Include="..\SunEyeVision.Tool.HPFeatureMatch\FeatureMatchParam.cs" Link="Shared\FeatureMatchParam.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.FeatureMatch.Ncc\SunEyeVision.FeatureMatch.Ncc.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SunEyeVision.Tool.GrayMatch.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

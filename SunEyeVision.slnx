@@ -225,6 +225,8 @@
     <Project Path="tests/SunEyeVision.Tool.ReadDatas.Tests/SunEyeVision.Tool.ReadDatas.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.GrayMatchVA/SunEyeVision.Tool.GrayMatchVA.csproj" />
     <Project Path="tests/SunEyeVision.Tool.GrayMatchVA.Tests/SunEyeVision.Tool.GrayMatchVA.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.GrayMatch/SunEyeVision.Tool.GrayMatch.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.GrayMatch.Tests/SunEyeVision.Tool.GrayMatch.Tests.csproj" />
   </Folder>
 
   <Folder Name="/GateWay/">

@@ -68,6 +68,7 @@
     <Project Path="controls/SunEyeVision.XmlUi/SunEyeVision.XmlUi.csproj" />
     <Project Path="controls/SunEyeVision.Controls.Wpf/SunEyeVision.Controls.Wpf.csproj" />
     <Project Path="controls/SunEyeVision.Controls.Wpf.Release/SunEyeVision.Controls.Wpf.Release.csproj" />
+    <Project Path="controls/SunEyeVision.Controls.Winform.Release/SunEyeVision.Controls.Winform.Release.csproj" />
     <Project Path="controls/SunEyeVision.GlobalScriptUI/SunEyeVision.GlobalScriptUI.csproj" />
     <Project Path="controls/SunEyeVision.WpfDesign.XamlDom/SunEyeVision.WpfDesign.XamlDom.csproj" />
     <Project Path="controls/SunEyeVision.WpfDesign/SunEyeVision.WpfDesign.csproj" />

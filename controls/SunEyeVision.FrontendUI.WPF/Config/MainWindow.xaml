@@ -1,0 +1,18 @@
+﻿<Controls:BaseWindow x:Class="${StandardNamespace}.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:Controls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls"
+        xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization"
+        xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme"
+        x:Name="PlatformSDKForm" ResizeMode="CanMinimize" MinButtonVisibility="Visible" MaxButtonVisibility="Visible" AllowsTransparency="False" ShowInTaskbar="True"
+        BorderBrush="#FF212121" SizeAble="False" Height="568" Width="726" Loaded="Window_Loaded" Closing="Window_Closing">
+    <Controls:BaseWindow.Resources>
+        <ResourceDictionary>
+            <BooleanToVisibilityConverter x:Key="bool2VisibilityConverter" />
+            <ResourceDictionary.MergedDictionaries>
+                <x:Static Member="Color:ColorThemesResourceDictionary.Instance"/>
+                <x:Static Member="Lang:LocalizationResourceDictionary.Instance"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Controls:BaseWindow.Resources>
+</Controls:BaseWindow>

@@ -22,19 +22,42 @@
 <body>
 
 <h1>二次开发工程生成改造方案（.NET 10 模板驱动）</h1>
-<p class="ev">编制时间：2026-12-09 16:41:44 ｜ 状态：设计待评审，未改代码 ｜ 关联：运行界面设计器「生成」按钮（导出二次开发工程）</p>
+<p class="ev">编制：2026-12-09 16:41:44 ｜ 本次修订：四问按原厂口径定案 + 补「Framework 4.6.1 → .NET 10」影响评估 ｜ 状态：设计已定案，未改代码 ｜ 关联：运行界面设计器「生成」按钮（导出二次开发工程）</p>
 
 <h2>1 一句话结论</h2>
-<p>原流程是「SharpDevelop 工程模型 + 旧式 .NET Framework csproj」，与我们的 <code>net10.0-windows</code> 运行库在**目标框架层面**不兼容，改名字/补程序集都救不回来。建议改成：<b>代码文件仍由 CodeBuild 生成，工程文件（.sln/.csproj）改由我们自己的 SDK 风格模板生成</b>，并补齐模板与配置文件的部署。</p>
+<p>代码文件仍由 CodeBuild 生成，<b>工程文件（.sln/.csproj）改由我们自己的 SDK 风格模板写出</b>。四个未决点全部按原厂口径落地：引用方式沿用原厂的 <code>&lt;Reference&gt;+&lt;HintPath&gt;</code>（不用 NuGet），WPF 与 Winform 两套模板都保留，生成物是<b>可独立运行的客户端</b>（原厂 <code>OutputType=WinExe</code>，自己加载 <code>Solution\release.sol</code>），并沿用原厂「生成目录自带运行环境」的布局。</p>
+<p class="note">唯一无法沿用原厂的，是<b>工程文件格式与三处 framework 专属配置</b>——这不是偏好问题：本方 63 个 <code>csproj</code> 实测全部是 <code>net10.0-windows</code>，原厂 <code>v4.6.1</code> 工程连引用都解析不了。详见第 6 章。</p>
 
-<h2>2 改前 / 改后（用户视角）</h2>
+<h2>2 四问定案（全部取原厂证据）</h2>
 <table>
-<tr><th style="width:16%">环节</th><th style="width:42%">改前（当前）</th><th style="width:42%">改后（目标）</th></tr>
-<tr><td>点击「生成」</td><td>读 <code>myLibs/…FrontendUI.WPF/Config/MainWindow.xaml</code> 立刻抛 <code>FileNotFoundException</code>（该目录本次才建，模板仍缺）</td><td>正常生成一个 VS 可打开的解决方案目录</td></tr>
-<tr><td>生成的工程</td><td>即使补齐模板，也是 <code>TargetFramework=Net461</code> 的旧式 csproj，引用 <code>..\Public_Release\myLibs\*.dll</code>（原厂布局）</td><td>SDK 风格 csproj，<code>net10.0-windows</code>，引用我们的发布 DLL</td></tr>
-<tr><td>打开/编译</td><td>Framework 工程无法引用 net10 程序集 → 编译失败</td><td>VS 直接可编译、可调试</td></tr>
-<tr><td>调试</td><td>无明确方式</td><td>VS 启动生成的 exe（外部启动），或附加到我们已发布的宿主进程</td></tr>
+<tr><th style="width:15%">问题</th><th style="width:55%">原厂做法与证据</th><th style="width:30%">定案</th></tr>
+<tr>
+<td>① 引用方式</td>
+<td><code>WPFApplication.xpt:102-266</code> 与 <code>WinformApplication.xpt:102-270</code> 全部是 <code>&lt;Reference Include="…"&gt;&lt;HintPath&gt;..\Public_Release\myLibs\*.dll&lt;/HintPath&gt;&lt;Private&gt;False&lt;/Private&gt;&lt;/Reference&gt;</code>，<b>无任何 NuGet / packages.config / feed 声明</b>；<code>PlatformSDKCS</code> 与 <code>UIVersionControlManager</code> 取自 <code>..\Public_Release\PublicFile\x64\</code>。</td>
+<td class="ok">HintPath 路径引用，不用 NuGet。<br>唯一偏离：<code>Private</code> 在 .NET 10 下必须为复制（原厂靠 App.config 的 probing 兜住，.NET Core+ 没有该机制）。</td>
+</tr>
+<tr>
+<td>② Winform 模板</td>
+<td>原厂<b>同时提供两套</b>：<code>myLibs\VM.CodeBuild\WPFApplication.xpt</code>（795 行，Subcategory=<code>WPF</code>，7 条 File、43 条 Reference、44 个 Copy 动作）与 <code>WinformApplication.xpt</code>（857 行，Subcategory=<code>WINFORM</code>，5 条 File、50 条 Reference、44 个 Copy 动作）。二者子分类不同、宿主控件不同：WPF 用 <code>VM.Controls.BaseWindow</code>，Winform 用 <code>MyForm : Form</code> + <code>VMControls.Winform.Release.ExportControl</code>。本方调用点两条都在（<code>CodeCreateBuilder.cs:502/1427</code>），界面下拉一条 2 个选项（<code>GetExportInfoView.xaml.cs:171-184</code>，<code>wpf</code>=1 默认、<code>winform</code>=2）。</td>
+<td class="ok">保留双模板入口。<br><b>判定：不是「不同平台」，是同一运行界面内容的两种宿主外壳</b>——都跑在 Windows，共用同一平台 SDK、服务端与方案文件，差异只在最外层窗口（WPF 窗口 vs WinForm 窗口）。<b>WPF 一路即完整可运行</b>，Winform 非必需。<br><span class="bad">但选项是暴露的</span>：界面能选 <code>winform</code>，选了就会走进生成分支而缺控件库 → 必须处置（明确报错占位，或补控件库）。</td>
+</tr>
+<tr>
+<td>②-附 两套的真实差异（数字）</td>
+<td>自有/第三方引用：WPF <b>34 条</b> vs Winform <b>35 条</b>，<b>只差 1 条</b>——<code>VMControls.Winform.Release</code>（本方对应 <code>SunEyeVision.Controls.Winform.Release</code>，原厂 <code>myLibs\VMControls.Winform.Release.dll</code> = 115,200 字节 + 1 个 .xml）。System 系列：WPF 9 条、Winform 15 条。模板内嵌源文件：WPF 7 条（含 Properties 2 条）、Winform 5 条。<br>设计器侧 Winform 代码<b>已迁入</b>：<code>CreateCodeWinform</code> 222 行（1394-1615）+ <code>InsertWindowDataControl</code> 133 行（1616-1748）+ <code>ModifyWinformChildXmlNode</code> 805 行（1749-2553）+ <code>SetWinformProperty</code> 59 行（2554-2612）= <b>1219 行 / 全文件 2613 行的 46.6%</b>；缺的只是那 1 个控件库（发布根实测 0 个 Winform 程序集）。</td>
+<td>结论：<b>Winform 不是「必须迁两套才能完整运行」</b>。缺 1 个控件库（115 KB）+ 1 套模板（857 行）；补它 = Winform 形态可用，不补 = WPF 形态完全不受影响，只需把选项挡掉。</td>
+</tr>
+<tr>
+<td>③ 工程用途</td>
+<td><code>WPFApplication.xpt:284-287</code> <code>&lt;OutputType&gt;WinExe&lt;/OutputType&gt;</code>；<code>:290-297</code> <code>App.xaml</code> 带 <code>StartupUri="MainWindow.xaml"</code>；<code>:350</code> <code>strSolutionName="release.sol"</code>，<code>:456-457</code> 用自身程序集路径拼 <code>Solution\release.sol</code> 并 <code>LoadSolution</code>；<code>PlatformSDKManager.cs</code>（<code>:592-790</code>）通过 <code>VM.PlatformSDKCS</code> 以 SDK 客户端方式连 server。</td>
+<td class="ok">独立可运行客户端，不是「仅供调试的壳」。生成物必须能被 F5 启动并独立加载方案运行。</td>
+</tr>
+<tr>
+<td>④ 部署路径</td>
+<td><code>WPFApplication.xpt:15-97</code> 的 <code>&lt;Actions&gt;</code>：生成时把 <code>myLibs</code>、<code>Module(sp)\x64\Global\*</code>、<code>ModuleProxy</code>、<code>Server</code>、<code>PublicFile\x64</code>、<code>GlobalScript</code>、<code>ColorCFG/ColorStyle/LangCFG</code>、<code>Lang\*.xaml</code>、<code>3rdLib\*</code>、<code>GateWay</code> 等<b>整份复制到 <code>..\Public_Release\</code></b>。原厂<b>不存在</b>「把生成的 DLL 塞进模块包」这一步——它是独立 exe + 自带运行环境，模块包是另一条产品线（视觉工具插件）的事。</td>
+<td class="ok">生成目录自带运行环境目录（镜像发布根），<b>与 <code>plugins/</code> 无关</b>。工具插件继续放 <code>plugins/</code>，两件事互不影响。</td>
+</tr>
 </table>
+<p class="note">关于你纠结的第 4 点：原厂「模块包」和我们「插件包」是<b>两个不同产品维度</b>——模块包/插件包是<b>视觉工具</b>的部署单位；二次开发工程是<b>运行界面客户端</b>，原厂从不把它的产物放进模块目录。所以这里不需要二选一，按原厂「自带运行环境」做即可，插件目录规则不动。</p>
 
 <h2>3 现状与证据</h2>
 
@@ -44,64 +67,100 @@
 <tr><td>只读 2 个模板文件</td><td><code>FrontendUI.Design.Coding/CodeCreateBuilder.cs:487</code>（读 <code>myLibs\SunEyeVision.FrontendUI.WPF\Config\MainWindow.xaml</code>）、<code>:496</code> 与 <code>:1420</code>（读 <code>Config\App.Config.xaml</code>）</td></tr>
 <tr><td>MainWindow.xaml 是<b>解析</b>而非拷贝</td><td><code>CodeCreateBuilder.cs:487-495</code> 用 <code>XmlDocument.Load</code> 后交 <code>InsertWindowData(...)</code> 生成代码；因此模板里的命名空间必须能解析到真实控件类型</td></tr>
 <tr><td>App.Config.xaml 是<b>整段内联</b></td><td><code>CodeCreateBuilder.cs:496-498</code> 读全文塞进占位符 <code>App_Config</code>，最终成为生成工程的 App.config</td></tr>
-<tr><td>工程/解决方案由 CodeBuild 创建</td><td><code>CodeCreateManager.cs:86 CreateVsSolution(...)</code> → 载入 <code>WPFApplication.xpt</code>/<code>WinformApplication.xpt</code> → <code>ProjectTemplateImpl.CreateAndOpenSolution</code></td></tr>
-<tr><td><b>目标框架硬编码 Net461</b></td><td><code>CodeCreateManager.cs</code>：<code>new ProjectTemplateOptions { ProjectBasePath = …, ProjectName = …, TargetFramework = TargetFramework.Net461 }</code></td></tr>
+<tr><td>工程/解决方案由 CodeBuild 创建</td><td><code>CodeCreateManager.cs:86 CreateVsSolution(...)</code> → 按 <code>isWin</code> 选 <code>WPFApplication.xpt</code>/<code>WinformApplication.xpt</code>（<code>:93</code>）→ 目录为 <code>&lt;solutionPath&gt;\&lt;SolutionName&gt;\&lt;ProjectName&gt;</code>（<code>:104</code>）</td></tr>
+<tr><td><b>目标框架硬编码 Net461</b></td><td><code>CodeCreateManager.cs:126-131</code>：<code>new ProjectTemplateOptions { ProjectBasePath=…, ProjectName=…, TargetFramework=TargetFramework.Net461 }</code></td></tr>
 <tr><td>工程模型只认旧框架</td><td><code>SunEyeVision.CodeBuild/CompilableProject.cs:40</code> 用 <code>TargetFrameworkVersion</code>；<code>DotNet20.cs / DotNet30.cs / DotNet35.cs</code> 分别固定 <code>v2.0 / v3.0 / v3.5</code>，无 net5+ 概念</td></tr>
-<tr><td>模板未迁移</td><td>原厂 <code>myLibs\VM.CodeBuild\{WPFApplication.xpt, WinformApplication.xpt}</code>（32/33 KB）在本方仓库中<b>不存在</b>（全仓无 <code>*.xpt</code>）</td></tr>
+<tr><td>模板未迁移</td><td>原厂 <code>myLibs\VM.CodeBuild\{WPFApplication.xpt, WinformApplication.xpt}</code>（32355 / 33946 字节）在本方仓库中<b>不存在</b>（全仓无 <code>*.xpt</code>）</td></tr>
 </table>
 
-<h3>3.2 原厂 WPF 模板引用清单（逐条核对，本方 14/14 齐备）</h3>
-<p class="ev">取自 <code>WPFApplication.xpt</code> 的 <code>&lt;Reference Include="…"&gt;&lt;HintPath&gt;..\Public_Release\myLibs\…&lt;/HintPath&gt;</code>，共 14 个；右侧是本方 <code>artifacts/Release/SunEyeVision</code> 的实际存在性（实测）。</p>
+<h3>3.2 原厂模板内嵌的 5 个源文件（= 我方模板的原文来源）</h3>
 <table>
-<tr><th style="width:6%">#</th><th style="width:34%">原厂引用</th><th style="width:38%">本方对应</th><th style="width:22%">部署目录存在</th></tr>
-<tr><td>1</td><td>Apps.BaseData</td><td>SunEyeVision.BaseData</td><td class="ok">是</td></tr>
-<tr><td>2</td><td>VM.Util</td><td>SunEyeVision.Util</td><td class="ok">是</td></tr>
-<tr><td>3</td><td>VM.Utility</td><td>SunEyeVision.Utility</td><td class="ok">是</td></tr>
-<tr><td>4</td><td>VM.PcUI</td><td>SunEyeVision.PcUi</td><td class="ok">是</td></tr>
-<tr><td>5</td><td>VMControls.WPF.Release</td><td>SunEyeVision.Controls.Wpf.Release</td><td class="ok">是</td></tr>
-<tr><td>6</td><td>Apps.BaseLog</td><td>SunEyeVision.BaseLog</td><td class="ok">是</td></tr>
-<tr><td>7</td><td>Apps.Log</td><td>SunEyeVision.Log</td><td class="ok">是</td></tr>
-<tr><td>8</td><td>Frontend.Base</td><td>SunEyeVision.Frontend.Base</td><td class="ok">是</td></tr>
-<tr><td>9</td><td>Frontend.Interface</td><td>SunEyeVision.Frontend.Interface</td><td class="ok">是</td></tr>
-<tr><td>10</td><td>Frontend.Resources</td><td>SunEyeVision.Frontend.Resources</td><td class="ok">是</td></tr>
-<tr><td>11</td><td>Frontend.Controls</td><td>SunEyeVision.Frontend.Controls</td><td class="ok">是</td></tr>
-<tr><td>12</td><td>PropertyGrid</td><td>SunEyeVision.PropertyGrid</td><td class="ok">是</td></tr>
-<tr><td>13</td><td>DesignerModifyDataSource</td><td>SunEyeVision.DesignerModifyDataSource</td><td class="ok">是</td></tr>
-<tr><td>14</td><td>Apps.Style</td><td>SunEyeVision.Style</td><td class="ok">是</td></tr>
+<tr><th style="width:22%">文件</th><th style="width:20%">原厂 buildAction</th><th style="width:58%">内容与占位符</th></tr>
+<tr><td><code>App.xaml</code></td><td>ApplicationDefinition</td><td><code>StartupUri="MainWindow.xaml"</code>，<code>x:Class="${StandardNamespace}.App"</code>，<code>Application.Resources</code> 为空</td></tr>
+<tr><td><code>App.xaml.cs</code></td><td>Code</td><td>空壳 <code>partial class App : Application</code>，仅 <code>using Apps.Localization</code></td></tr>
+<tr><td><code>MainWindow.xaml</code></td><td>Page</td><td>只有一句 <code>${MainWindow0_Xaml_Part0}</code>；实际内容由 <code>Config\MainWindow.xaml</code> 解析后注入</td></tr>
+<tr><td><code>MainWindow.xaml.cs</code></td><td>Code</td><td>约 290 行：<code>CheckPlatformSDKCS()</code>、进度遮罩、方案加载/保存回调、<code>FrontendWindowData.UpdateAssemblyInfo()</code>、<code>InitLang()</code>；注入点 <code>${MainWindow_CS_Part0}</code>、<code>${MainWindow_CS_Part1}</code></td></tr>
+<tr><td><code>PlatformSDKManager.cs</code></td><td>Code</td><td>约 200 行：单例 + <code>LoadSolution/SaveSolution/DestoryHandle</code> + 密码方案 <code>Decryption</code> 处理</td></tr>
 </table>
-<p class="note">结论：<b>缺的不是程序集，而是「目标框架 + 工程文件形态 + 模板部署」</b>。程序集映射是 1:1 改名，14 个全部到位。</p>
 
-<h3>3.3 模板内容里还有哪些原厂专属项</h3>
+<h3>3.3 原厂引用清单（WPF 34 条自有 + 9 条 System；Winform 多 1 条）与本方映射（逐条核对，实测发布根 <code>artifacts/Release/SunEyeVision</code>）</h3>
+<p class="ev">原文档此前只列了 14 条（末段那批）。实测：<code>WPFApplication.xpt</code> 共 <b>43</b> 条 Reference = 34 条自有/第三方 + 9 条 System 系列（System、System.Data、System.Drawing、System.Windows.Forms、System.Xml、PresentationCore、PresentationFramework、WindowsBase、WindowsFormsIntegration）；<code>WinformApplication.xpt</code> 共 <b>50</b> 条 = 35 条自有/第三方 + 15 条 System 系列，自有部分<b>只多 <code>VMControls.Winform.Release</code> 这 1 条</b>。下表 1–34 行即两套模板共有的自有部分，第 35 行为 Winform 独有；右列为本方发布根实测。</p>
 <table>
-<tr><th style="width:30%">项</th><th style="width:70%">实测内容</th></tr>
-<tr><td>生成工程的 App.config</td><td><code>&lt;supportedRuntime version="v4.0" sku=".NETFramework,Version=v4.6.1"/&gt;</code></td></tr>
-<tr><td>程序集探测路径</td><td><code>&lt;probing privatePath="myLibs;myLibs\Hik.VM.PcUI;myLibs\Hik.VM.GlobalScriptUI;3rdLib\ICSharpCode;3rdLib\MsgPack;3rdLib\MVVM;3rdLib\OpenCv;3rdLib\System;3rdLib\OxyPlot;GateWay;PublicFile\x64"/&gt;</code> —— 原厂安装布局，与本方单目录 + <code>myLibs</code> 不符</td></tr>
-<tr><td>模板内引用路径</td><td><code>..\Public_Release\myLibs\*.dll</code>、<code>..\Public_Release\PublicFile\x64\VM.PlatformSDKCS.dll</code></td></tr>
+<tr><th style="width:5%">#</th><th style="width:32%">原厂 Reference</th><th style="width:33%">本方对应程序集</th><th style="width:30%">状态</th></tr>
+<tr><td>1</td><td>VMControls.BaseInterface</td><td>SunEyeVision.Controls.BaseInterface</td><td class="ok">存在</td></tr>
+<tr><td>2</td><td>Apps.UIHelper</td><td>SunEyeVision.UIHelper</td><td class="ok">存在</td></tr>
+<tr><td>3</td><td>Apps.UIData</td><td>（发布根无同名程序集）</td><td class="bad">待核对：模板代码未直接使用，实施时确认类型归属</td></tr>
+<tr><td>4</td><td>Apps.XmlParser</td><td>SunEyeVision.XmlParser</td><td class="ok">存在</td></tr>
+<tr><td>5</td><td>Apps.Interface</td><td>SunEyeVision.AppInterface</td><td class="ok">存在</td></tr>
+<tr><td>6</td><td>Apps.PcUI</td><td>SunEyeVision.PcUi</td><td class="ok">存在</td></tr>
+<tr><td>7</td><td>VMControls.Interface</td><td>SunEyeVision.Controls.Interface</td><td class="ok">存在</td></tr>
+<tr><td>8</td><td>VM.Core</td><td>SunEyeVision.Core</td><td class="ok">存在</td></tr>
+<tr><td>9</td><td>VM.PlatformSDKCS</td><td>SunEyeVision.PlatformSDKCS</td><td class="ok">存在</td></tr>
+<tr><td>10</td><td>UIVersionControlManager</td><td>SunEyeVision.UIVersionControlManager</td><td class="ok">存在</td></tr>
+<tr><td>11</td><td>Apps.BaseData</td><td>SunEyeVision.BaseData</td><td class="ok">存在</td></tr>
+<tr><td>12</td><td>Apps.Data</td><td>SunEyeVision.Data</td><td class="ok">存在</td></tr>
+<tr><td>13</td><td>Apps.Localization</td><td>SunEyeVision.Localization</td><td class="ok">存在</td></tr>
+<tr><td>14</td><td>FrontendUI.Design</td><td>SunEyeVision.FrontendUI.Design</td><td class="ok">存在（模板代码 <code>UpdateAssemblyInfo()</code> 实际调用）</td></tr>
+<tr><td>15</td><td>ICSharpCode.WpfDesign.XamlDom</td><td>SunEyeVision.WpfDesign.XamlDom</td><td class="ok">存在</td></tr>
+<tr><td>16</td><td>ICSharpCode.WpfDesign</td><td>SunEyeVision.WpfDesign</td><td class="ok">存在</td></tr>
+<tr><td>17</td><td>ICSharpCode.WpfDesign.Designer</td><td>SunEyeVision.WpfDesign.Designer</td><td class="ok">存在</td></tr>
+<tr><td>18</td><td>VM.Xml</td><td>SunEyeVision.Xml</td><td class="ok">存在</td></tr>
+<tr><td>19</td><td>VM.Compress</td><td>（发布根无；合并进 SunEyeVision.Util）</td><td class="bad">待核对：不单独声明</td></tr>
+<tr><td>20</td><td>VM.Controls</td><td>SunEyeVision.Controls</td><td class="ok">存在（<code>BaseWindow</code> 在 <code>SevControls/BaseWindow.cs:31</code>）</td></tr>
+<tr><td>21</td><td>VM.Util</td><td>SunEyeVision.Util</td><td class="ok">存在</td></tr>
+<tr><td>22</td><td>VM.Utility</td><td>SunEyeVision.Utility</td><td class="ok">存在</td></tr>
+<tr><td>23</td><td>VM.PcUI</td><td>SunEyeVision.PcUi</td><td class="ok">存在</td></tr>
+<tr><td>24</td><td>VMControls.WPF.Release</td><td>SunEyeVision.Controls.Wpf.Release</td><td class="ok">存在</td></tr>
+<tr><td>25</td><td>Apps.BaseLog</td><td>SunEyeVision.BaseLog</td><td class="ok">存在</td></tr>
+<tr><td>26</td><td>Apps.Log</td><td>SunEyeVision.Log</td><td class="ok">存在</td></tr>
+<tr><td>27</td><td>Frontend.Base</td><td>SunEyeVision.Frontend.Base</td><td class="ok">存在</td></tr>
+<tr><td>28</td><td>Frontend.Interface</td><td>SunEyeVision.Frontend.Interface</td><td class="ok">存在</td></tr>
+<tr><td>29</td><td>Frontend.Resources</td><td>SunEyeVision.Frontend.Resources</td><td class="ok">存在</td></tr>
+<tr><td>30</td><td>Frontend.Controls</td><td>SunEyeVision.Frontend.Controls</td><td class="ok">存在</td></tr>
+<tr><td>31</td><td>PropertyGrid</td><td>SunEyeVision.PropertyGrid</td><td class="ok">存在</td></tr>
+<tr><td>32</td><td>DesignerModifyDataSource</td><td>SunEyeVision.DesignerModifyDataSource</td><td class="ok">存在</td></tr>
+<tr><td>33</td><td>Apps.Style</td><td>SunEyeVision.Style</td><td class="ok">存在</td></tr>
+<tr><td>34</td><td>Apps.ColorFun</td><td>SunEyeVision.ColorTheme</td><td class="ok">存在</td></tr>
+<tr><td>35</td><td>VMControls.Winform.Release（仅 Winform 模板）</td><td>（无 Winform 控件库）</td><td class="bad">缺失：Winform 分支无基础</td></tr>
+</table>
+<p class="note">结论：<b>缺的不是程序集，而是「工程文件形态 + 目标框架 + 模板部署」</b>。35 条里 31 条有 1:1 对应，3 条需实施时确认归属（UIData / Compress 已在别处合并，模板代码未直接使用），1 条是 Winform 硬缺口。</p>
+
+<h3>3.4 原厂 App.config 里的 framework 专属项（要从模板里剔除的）</h3>
+<p class="ev">来源 <code>myLibs\FrontendUI.WPF\Config\App.Config.xaml</code>（全文 2119 字节，由 <code>CodeCreateBuilder.cs:496</code> 原样内联成生成工程的 App.config）。</p>
+<table>
+<tr><th style="width:30%">项</th><th style="width:70%">原文 / 判定</th></tr>
+<tr><td>启动运行时</td><td><code>&lt;startup&gt;&lt;supportedRuntime version="v4.0" sku=".NETFramework,Version=v4.6.1"/&gt;</code> — .NET Core+ 无意义，删</td></tr>
+<tr><td>成员资格 / 角色</td><td><code>&lt;system.web&gt;</code> 内 <code>ClientFormsAuthenticationMembershipProvider</code> / <code>ClientRoleProvider</code>（依赖 System.Web.Extensions）+ <code>&lt;connectionStrings&gt;Data Source=|SQL/CE|</code> — .NET 10 无 System.Web；模板全文<b>无任何 ClientForms 调用</b>，属 VS 旧模板残留，删</td></tr>
+<tr><td>程序集探测</td><td><code>&lt;probing privatePath="myLibs;myLibs\Hik.VM.PcUI;…;PublicFile\x64"/&gt;</code> — .NET Core+ <b>不支持</b> probing privatePath，删；依赖改由复制到输出目录解决</td></tr>
+<tr><td>业务键（必须保留）</td><td><code>LangSet=zh-cn</code>、<code>ColorSet=1</code>、<code>StartServerByExe=1</code>、<code>StartClientMode=0</code>、<code>ServerSetting=127.0.0.1:5556</code> — 这些是产品运行参数，逐条保留</td></tr>
 </table>
 
 <h2>4 方案比较</h2>
 <table>
 <tr><th style="width:20%">方案</th><th style="width:40%">做法</th><th style="width:20%">问题</th><th style="width:20%">结论</th></tr>
 <tr><td>A 扩展 CodeBuild 支持 net10</td><td>给 <code>TargetFramework</code> 枚举加 net10，改 <code>CompilableProject</code> / <code>CSharpProject</code> 写 SDK 风格 csproj</td><td>SharpDevelop 的工程模型本质是旧式 csproj（<code>TargetFrameworkVersion</code>、显式 Compile/Page 列表），改成 SDK 风格等于重写其工程层；改动面覆盖整个迁入的 CodeBuild</td><td class="bad">不推荐</td></tr>
-<tr><td><b>B 分离：CodeBuild 只生成代码，工程文件由自有模板生成</b></td><td>保留 <code>InsertWindowData</code>/代码模板；新增「SDK 工程模板 + 占位符替换」自己写 .sln/.csproj；<code>CreateVsSolution</code> 不再走 xpt</td><td>需要自己维护 csproj 模板与引用清单（14 个，已核对齐备）</td><td class="ok">推荐</td></tr>
+<tr><td><b>B 分离：CodeBuild 只生成代码，工程文件由自有模板生成</b></td><td>保留 <code>InsertWindowData</code>/代码模板；新增「SDK 工程模板 + 占位符替换」自己写 .sln/.csproj；<code>CreateVsSolution</code> 不再走 xpt 的工程模型</td><td>需要自己维护 csproj 模板与引用清单（35 条已核对）</td><td class="ok">推荐（已定）</td></tr>
 <tr><td>C 生成后后处理</td><td>仍用 Net461 生成，再把 csproj 改写成 SDK 风格</td><td>依赖 SharpDevelop 生成物的结构，后续版本变化即碎；两套逻辑并存</td><td class="bad">不推荐</td></tr>
 </table>
 
 <h2>5 详细设计（方案 B）</h2>
 
-<h3>5.1 产物形态</h3>
+<h3>5.1 产物形态（按原厂 5.1 形态 + 自带运行环境）</h3>
 <pre>
-&lt;输出目录&gt;\&lt;SolutionName&gt;\
-├─ &lt;SolutionName&gt;.sln                     ← 我们生成（最小 sln，1 个工程）
-├─ &lt;ProjectName&gt;\
-│   ├─ &lt;ProjectName&gt;.csproj               ← 我们生成（SDK 风格）
-│   ├─ App.xaml / App.xaml.cs              ← 模板（占位符替换）
-│   ├─ App.config                          ← 来自 Config\App.Config.xaml（改成本方布局）
-│   ├─ MainWindow.xaml / .xaml.cs          ← CodeBuild 按配置模板生成（保持现状）
-│   ├─ AppDataCenter.cs                    ← 模板 + 生成片段
-│   └─ Properties\AssemblyInfo.cs（可选，SDK 风格下可省）
-└─ README.txt（生成说明：如何启动/附加调试）
+&lt;输出目录&gt;\
+├─ &lt;SolutionName&gt;\
+│   ├─ &lt;SolutionName&gt;.sln                ← 我们生成（最小 sln，1 个工程）
+│   └─ &lt;ProjectName&gt;\
+│       ├─ &lt;ProjectName&gt;.csproj          ← 我们生成（SDK 风格，net10.0-windows）
+│       ├─ App.xaml / App.xaml.cs         ← 原厂模板文件（改命名空间）
+│       ├─ App.config                     ← 来自 Config\App.Config.xaml（剔除 framework 专属项）
+│       ├─ MainWindow.xaml / .xaml.cs     ← 原厂模板 + CodeBuild 注入片段
+│       ├─ PlatformSDKManager.cs          ← 原厂模板（改命名空间）
+│       └─ Solution\release.sol           ← 运行时方案（原厂同路径约定）
+└─ Public_Release\                        ← 运行环境（按原厂 Actions 形态复制）
+    ├─ myLibs\  ├─ Module(sp)\  ├─ Lang\  ├─ ColorCFG\  …
 </pre>
+<p class="ev">原厂相对路径依据：<code>WPFApplication.xpt:16-97</code> 的 CopyDir 全指向 <code>..\Public_Release\…</code>；工程目录 <code>&lt;solutionPath&gt;\&lt;SolutionName&gt;\&lt;ProjectName&gt;</code> 见 <code>CodeCreateManager.cs:104</code>。</p>
 
 <h3>5.2 csproj 模板（SDK 风格）</h3>
 <pre>
@@ -113,79 +172,139 @@
     &lt;UseWindowsForms&gt;true&lt;/UseWindowsForms&gt;
     &lt;Nullable&gt;disable&lt;/Nullable&gt;
     &lt;StartupObject&gt;${StandardNamespace}.App&lt;/StartupObject&gt;
-    &lt;SevInstallDir Condition="'$(SevInstallDir)'==''"&gt;${SevInstallDir}&lt;/SevInstallDir&gt;
+    &lt;SevRuntimeDir Condition="'$(SevRuntimeDir)'==''"&gt;${SevRuntimeDir}&lt;/SevRuntimeDir&gt;
   &lt;/PropertyGroup&gt;
   &lt;ItemGroup&gt;
-    &lt;Reference Include="SunEyeVision.BaseData"&gt;&lt;HintPath&gt;$(SevInstallDir)\SunEyeVision.BaseData.dll&lt;/HintPath&gt;&lt;Private&gt;false&lt;/Private&gt;&lt;/Reference&gt;
-    …（其余 13 个同构，顺序按第 3.2 表）
+    &lt;Reference Include="SunEyeVision.Controls"&gt;
+      &lt;HintPath&gt;$(SevRuntimeDir)\SunEyeVision.Controls.dll&lt;/HintPath&gt;
+      &lt;Private&gt;false&lt;/Private&gt;
+    &lt;/Reference&gt;
+    …（其余按 3.3 表，顺序一致；Winform 分支文件名换 Form1/Program）
   &lt;/ItemGroup&gt;
 &lt;/Project&gt;
 </pre>
-<p class="note">引用方式二选一，需你确认：①<b>HintPath 指向发布目录</b>（简单、零打包，换机器要改 <code>SevInstallDir</code>）；②<b>NuGet/本地 feed 包</b>（干净，但要维护包）。本方案默认 ①，并把 <code>SevInstallDir</code> 写成生成时的绝对路径 + 可在工程里覆盖。</p>
+<p class="note"><b>与原厂的唯一差异：<code>Private</code></b>。原厂写 <code>False</code> 并靠 App.config 的 <code>probing privatePath</code> 在运行时找到 <code>myLibs</code>；.NET 10 没有该机制，<code>Private=false</code> 会让程序启动即 <code>FileNotFoundException</code>。因此本方案写 <code>Private=false</code> 同时<b>额外复制依赖到输出目录</b>（用 <code>&lt;None CopyToOutputDirectory&gt;</code> 清单，保持与原厂「工程不污染输出」的意图接近，但运行期可用）。这是框架能力差异，不是设计偏好。</p>
 
 <h3>5.3 模板与占位符</h3>
 <table>
 <tr><th style="width:26%">模板</th><th style="width:30%">来源</th><th style="width:44%">占位符</th></tr>
-<tr><td><code>Templates\WpfApp.csproj.tmpl</code></td><td>新建（内容如 5.2）</td><td><code>${StandardNamespace}</code>、<code>${SevInstallDir}</code></td></tr>
-<tr><td><code>Templates\App.xaml.tmpl</code> / <code>App.xaml.cs.tmpl</code></td><td>由原厂 <code>WPFApplication.xpt</code> 内嵌文件提取后改名</td><td><code>${StandardNamespace}</code>、<code>${LanguageDefine}</code></td></tr>
-<tr><td><code>Templates\AppDataCenter.cs.tmpl</code></td><td>同上</td><td>CodeBuild 生成的 <code>AppDataCenter_CS_Part1</code></td></tr>
-<tr><td><code>Config\MainWindow.xaml</code>、<code>Config\App.Config.xaml</code></td><td>原厂 <code>myLibs\FrontendUI.WPF\Config\</code> 迁入并改名（命名空间映射见 5.4）</td><td>保持现有 <code>AddFileStringParser</code> 键</td></tr>
+<tr><td><code>Templates\WpfApp.csproj.tmpl</code></td><td>新建（内容如 5.2）</td><td><code>${StandardNamespace}</code>、<code>${SevRuntimeDir}</code></td></tr>
+<tr><td><code>Templates\App.xaml.tmpl</code> / <code>App.xaml.cs.tmpl</code></td><td>原厂 <code>WPFApplication.xpt:290-315</code> 提取</td><td><code>${StandardNamespace}</code></td></tr>
+<tr><td><code>Templates\MainWindow.xaml.cs.tmpl</code></td><td>原厂 <code>:317-591</code> 提取</td><td><code>${StandardNamespace}</code>、<code>${MainWindow_CS_Part0}</code>、<code>${MainWindow_CS_Part1}</code></td></tr>
+<tr><td><code>Templates\PlatformSDKManager.cs.tmpl</code></td><td>原厂 <code>:592-790</code> 提取</td><td><code>${StandardNamespace}</code></td></tr>
+<tr><td><code>Templates\Winform\*.tmpl</code></td><td>原厂 <code>WinformApplication.xpt:294-855</code> 提取（本轮占位，缺控件库）</td><td><code>${Designer_Part0/1}</code>、<code>${Form1_CS_Part0}</code></td></tr>
+<tr><td><code>Config\MainWindow.xaml</code>、<code>Config\App.Config.xaml</code></td><td>原厂 <code>myLibs\FrontendUI.WPF\Config\</code> 迁入并改名（映射见 5.4）</td><td>保持现有 <code>AddFileStringParser</code> 键</td></tr>
 </table>
 
-<h3>5.4 命名空间映射（模板与生成代码统一口径）</h3>
+<h3>5.4 命名空间 / 类型映射（模板与生成代码统一口径）</h3>
 <table>
-<tr><th style="width:40%">原厂</th><th style="width:40%">本方</th><th style="width:20%">说明</th></tr>
-<tr><td>VM.Controls</td><td>SunEyeVision.Controls</td><td>BaseWindow 等</td></tr>
-<tr><td>Apps.Localization</td><td>SunEyeVision.Localization</td><td>LocalizationResourceDictionary</td></tr>
-<tr><td>Apps.ColorFun</td><td>SunEyeVision.ColorTheme</td><td>ColorThemesResourceDictionary（已核对类名与 Instance 成员一致）</td></tr>
-<tr><td>FrontendUI.WPF</td><td>SunEyeVision.FrontendUI.WPF</td><td>Root/ImageControl/Controller/OKNGControl 均已存在</td></tr>
-<tr><td>VMControls.WPF.Release.Front</td><td>—（删除）</td><td>模板中只声明未使用</td></tr>
+<tr><th style="width:40%">原厂</th><th style="width:40%">本方</th><th style="width:20%">证据 / 说明</th></tr>
+<tr><td>VM.Controls</td><td>SunEyeVision.Controls</td><td><code>BaseWindow</code>：<code>SevControls/BaseWindow.cs:31</code></td></tr>
+<tr><td>VM.Controls.HikMessageBox</td><td>SunEyeVision.Controls.SevMessageBox</td><td>迁入件已统一改名（<code>HikMessageBox→SevMessageBox</code>）</td></tr>
+<tr><td>Apps.Localization</td><td>SunEyeVision.Localization</td><td><code>LocalizationResourceDictionary</code></td></tr>
+<tr><td>Apps.ColorFun</td><td>SunEyeVision.ColorTheme</td><td><code>ColorThemesResourceDictionary</code></td></tr>
+<tr><td>Apps.PcUI(.Controls)</td><td>SunEyeVision.PcUi(.Controls)</td><td><code>Decryption</code> 等</td></tr>
+<tr><td>VM.PlatformSDKCS</td><td>SunEyeVision.PlatformSDKCS</td><td><code>ServerSDKManager</code>：<code>Sev.PlatformSDKCS/ServerSDKManager.cs:8</code></td></tr>
+<tr><td>VM.Core</td><td>SunEyeVision.Core</td><td><code>VmSolution</code> 等</td></tr>
+<tr><td>FrontendUI.Design</td><td>SunEyeVision.FrontendUI.Design</td><td><code>FrontendWindowData</code></td></tr>
+<tr><td>VMControls.WPF.Release.Front</td><td>SunEyeVision.Controls.Wpf.Release.Front</td><td><code>ProgressMask</code></td></tr>
+<tr><td>VMControls.Winform.Release.ExportControl</td><td>—（未迁）</td><td>Winform 分支硬缺口</td></tr>
 </table>
 
 <h3>5.5 生成流程（改造后）</h3>
 <pre>
 点击「生成」
- → 读 Config\MainWindow.xaml（解析控件树）+ Config\App.Config.xaml（内联）
- → CodeBuild 生成 .xaml/.xaml.cs/AppDataCenter 片段（现状不变）
- → 【新】按 Templates\WpfApp.csproj.tmpl + 14 个引用清单写 csproj
- → 【新】写最小 .sln（指向该 csproj）
- → 【新】写 README.txt（启动/附加说明）
- → 可选：调用 msbuild 编译验证（失败则明确报错，不吞异常）
+ → 读 Config\MainWindow.xaml（解析控件树）+ Config\App.Config.xaml（内联，剔除 framework 专属项）
+ → CodeBuild 生成 .xaml/.xaml.cs/PlatformSDKManager 片段（现状不变）
+ → 【新】按 Templates\*.tmpl + 3.3 引用清单写 csproj / sln / Solution\release.sol 占位
+ → 【新】按原厂 Actions 形态准备 Public_Release 运行环境
+ → 【新】写 README.txt（启动/附加说明、.NET 10 运行时要求）
+ → 可选：dotnet build 验证（失败按报错原文弹出，不吞异常）
 </pre>
 
-<h3>5.6 调试方式</h3>
+<h3>5.6 运行与调试（按原厂形态）</h3>
 <table>
 <tr><th style="width:24%">场景</th><th style="width:76%">做法</th></tr>
-<tr><td>VS 直接 F5 生成工程</td><td>生成的 exe 作为宿主客户端启动（<code>StartClientMode=1</code>，连接到运行时 Server）</td></tr>
-<tr><td>附加到已发布宿主</td><td>README 里给出：先启动 <code>SunEyeVision.exe</code>，VS「附加到进程」选 <code>SunEyeVision.exe</code>，断点打在生成工程的代码里（需该工程被宿主加载——由生成的插件 DLL 部署路径决定）</td></tr>
-<tr><td>命令行验证</td><td><code>dotnet build &lt;SolutionName&gt;.sln -c Release</code> 必须 0 错误</td></tr>
+<tr><td>F5 启动生成工程</td><td>生成物本身是 <code>WinExe</code> 客户端，按 App.config 的 <code>StartServerByExe</code>/<code>ServerSetting</code> 连 server，加载 <code>Solution\release.sol</code>（原厂 <code>MainWindow.xaml.cs</code> 同链路）</td></tr>
+<tr><td>附加到已发布宿主</td><td>README 给出：启动 <code>SunEyeVision.exe</code> → VS「附加到进程」；断点落在生成工程代码里</td></tr>
+<tr><td>命令行验证</td><td><code>dotnet build &lt;SolutionName&gt;\&lt;SolutionName&gt;.sln -c Release</code> 必须 0 错误</td></tr>
 </table>
 
-<h2>6 实施批次（每批独立验收）</h2>
+<h2>6 Framework 4.6.1 → net10.0-windows 影响评估</h2>
+
+<h3>6.1 先回答「影响有多大」：不是大小问题，而是必须换</h3>
+<p>本方 63 个 <code>csproj</code> 实测<b>全部</b>是 <code>net10.0-windows</code>（另 2 个 <code>net10.0</code>），发布根 288 个 dll 均为 net10 构建产物。<code>.NET Framework 4.6.1</code> 工程<b>不能引用 net10 程序集</b>（编译期即 <code>CS1705 / CS0246</code>），所以「保持 4.6.1、只改引用路径」不成立——生成物 100% 编不过。</p>
+<p>但反过来说：<b>框架升级的影响面很小，且全部集中在工程/配置层</b>。业务代码（控件树生成、模板源文件、平台调用链）几乎零改动。</p>
+
+<h3>6.2 逐项差异与处置</h3>
+<table>
+<tr><th style="width:16%">项</th><th style="width:30%">原厂（.NET Framework 4.6.1）</th><th style="width:26%">本方（net10.0-windows）</th><th style="width:28%">处置 / 依据</th></tr>
+<tr><td>工程文件格式</td><td>旧式 csproj：<code>TargetFrameworkVersion</code> + 显式 <code>Compile/Page</code> 列表</td><td>SDK 风格：<code>TargetFramework</code>，文件隐式包含</td><td>重写（隔离在一个写出器里）<br><span class="ev">CompilableProject.cs:40；DotNet20/30/35.cs</span></td></tr>
+<tr><td>目标框架</td><td>硬编码 <code>TargetFramework.Net461</code></td><td><code>net10.0-windows</code></td><td>改 1 处 + 模板<br><span class="ev">CodeCreateManager.cs:126-131</span></td></tr>
+<tr><td>依赖解析</td><td>HintPath + <code>Private=False</code> + <code>probing privatePath</code></td><td>HintPath；<b>无 probing privatePath</b></td><td>依赖复制到输出目录<br><span class="ev">App.Config.xaml runtime 段</span></td></tr>
+<tr><td>启动运行时声明</td><td><code>supportedRuntime sku=".NETFramework,Version=v4.6.1"</code></td><td><code>runtimeconfig.json</code>（SDK 自动生成）</td><td>删除该段</td></tr>
+<tr><td>成员资格 / 角色</td><td><code>System.Web.Extensions</code> ClientServices + <code>|SQL/CE|</code> 连接串</td><td>.NET 10 无 System.Web</td><td>删除（模板代码零引用，属 VS 旧模板残留）<br><span class="ev">WPFApplication.xpt 全文无 ClientForms</span></td></tr>
+<tr><td>程序集布局</td><td><code>..\Public_Release\myLibs</code>、<code>3rdLib\*</code>、<code>PublicFile\x64</code></td><td>发布根单目录 + <code>myLibs</code>（实测无 <code>3rdLib</code> 顶层，WpfDesign 等直接在主目录）</td><td>引用清单按本方布局重排（3.3 表）</td></tr>
+<tr><td>代码模板</td><td>5 个源文件</td><td>—</td><td><b>逐行沿用</b>，只改命名空间/类型名（5.4 表）</td></tr>
+<tr><td>编译链</td><td>CodeBuild 的 <code>CompileCode</code>（SharpDevelop 编译器）</td><td>不支持 net10</td><td>生成后改调 <code>dotnet build</code>；失败按原文报错</td></tr>
+<tr><td>目标机要求</td><td>.NET Framework 4.6.1（Win10/11 系统自带）</td><td><b>.NET 10 Desktop Runtime</b> 需安装</td><td>README 与交付说明中注明；可选 <code>SelfContained</code></td></tr>
+</table>
+
+<h3>6.3 影响范围量化</h3>
+<table>
+<tr><th style="width:26%">范围</th><th style="width:74%">内容</th></tr>
+<tr><td>要改（3 处）</td><td><code>CodeCreateManager.CreateVsSolution</code>（模板选择 + 目标框架，<code>:86-131</code>）、<code>CodeCreateBuilder.cs:502/1427</code> 两处调用、<code>:487/496/1420</code> 三处模板路径</td></tr>
+<tr><td>新增（5~8 个文件）</td><td><code>Templates\</code> 下 csproj/App/MainWindow/PlatformSDKManager/Winform 模板 + 一个「sln/csproj/运行环境」写出器 + README 模板</td></tr>
+<tr><td><b>不动</b></td><td><code>InsertWindowData</code>/<code>InsertWindowDataControl</code> 及其 199 个迁入文件的代码生成主体、设计器界面、运行界面运行时、平台 SDK 调用链</td></tr>
+</table>
+<p class="note">一句话：<b>Framework 升级动的是「外壳」（工程文件 + 启动配置 + 依赖落盘），不动「内核」（控件树生成与运行链路）</b>。所以工作量集中在 1 个写出器 + 5~8 个模板，不涉及全库重构。</p>
+
+<h2>7 实施批次（每批独立验收）</h2>
 <table>
 <tr><th style="width:8%">批次</th><th style="width:52%">内容</th><th style="width:40%">验收</th></tr>
-<tr><td>B1</td><td>迁入 <code>myLibs/FrontendUI.WPF/Config/{MainWindow.xaml, App.Config.xaml}</code> 并按 5.4 改名；部署目标补 <code>myLibs/SunEyeVision.FrontendUI.WPF/Config/</code></td><td>点「生成」不再抛 <code>FileNotFoundException</code>；目录里能看到这两个文件</td></tr>
-<tr><td>B2</td><td>新增 <code>Templates\*.tmpl</code>（csproj/App/AppDataCenter），实现「SDK 工程 + sln」写出，<code>CreateVsSolution</code> 改走自有模板</td><td>生成目录含 <code>.sln</code> + <code>.csproj</code>，<code>TargetFramework=net10.0-windows</code>，14 个引用齐全</td></tr>
-<tr><td>B3</td><td>生成后调用构建验证；失败按报错原文弹出，不静默</td><td><code>dotnet build</code> 0 错误；故意删一个引用时能看到明确错误</td></tr>
-<tr><td>B4</td><td>调试链路：README + 启动模式参数 + 附加说明；Winform 模板同法处理（如需支持）</td><td>按 README 操作能 F5 启动生成程序并命中宿主断点</td></tr>
+<tr><td>B1</td><td>迁入 <code>myLibs/FrontendUI.WPF/Config/{MainWindow.xaml, App.Config.xaml}</code> 并按 5.4 改名；部署到 <code>myLibs/SunEyeVision.FrontendUI.WPF/Config/</code></td><td>点「生成」不再抛 <code>FileNotFoundException</code>；目录里能看到这两个文件</td></tr>
+<tr><td>B2</td><td>从原厂 xpt 提取 5 个源文件为 <code>Templates\*.tmpl</code>（改命名空间）；新增 SDK 工程写出器（sln/csproj/README）</td><td>生成目录含 <code>.sln</code> + <code>.csproj</code>，<code>TargetFramework=net10.0-windows</code>，引用条目与 3.3 表一致</td></tr>
+<tr><td>B3</td><td>生成后调 <code>dotnet build</code> 验证；失败按报错原文弹出，不静默</td><td><code>dotnet build</code> 0 错误；故意删一个引用时能看到明确错误</td></tr>
+<tr><td>B4</td><td>运行环境目录（按原厂 Actions 形态）+ 实际启动验证（连 server、加载 <code>Solution\release.sol</code>）</td><td>生成的 exe 能起来并加载方案；无 <code>FileNotFoundException</code></td></tr>
+<tr><td>B5</td><td>Winform 分支：缺 <code>VMControls.Winform.Release</code> → 明确报错占位（不放行生成编不过的工程）</td><td>点 Winform 生成得到明确「缺控件库」提示，而不是一堆编译错误</td></tr>
 </table>
 
-<h2>7 风险</h2>
+<h2>8 风险</h2>
 <table>
 <tr><th style="width:32%">风险</th><th style="width:68%">说明与缓解</th></tr>
-<tr><td>生成的工程依赖发布目录绝对路径</td><td>换机器/换版本即失效。缓解：<code>SevInstallDir</code> 可在工程里覆盖；README 写明；后续可改本地 NuGet</td></tr>
-<tr><td>CodeBuild 代码生成部分仍耦合 SharpDevelop 内部类型</td><td>本方案只替换工程文件写出，代码生成沿用现状；若后续要彻底脱钩，另立任务</td></tr>
-<tr><td>模板内容需逐个文件核对（xpt 内嵌 5 个文件）</td><td>以 xpt 原文为准逐个提取，不凭记忆重写</td></tr>
-<tr><td>生成工程的插件部署路径未定</td><td>「生成到能被宿主加载」涉及插件目录规则，需在 B4 前明确</td></tr>
+<tr><td>目标机需 .NET 10 Desktop Runtime</td><td>与原厂「系统自带 4.6.1」不同。缓解：README/交付说明注明；必要时 <code>SelfContained</code>（体积变大）</td></tr>
+<tr><td>运行环境复制体积与耗时</td><td>原厂整份复制（<code>myLibs</code>/<code>Module(sp)</code>/<code>Server</code>/<code>Lang</code>…）。缓解：按原厂排除项同样排除（<code>xpt:19-27</code> 已排除 CodeBuild/FrontendUI.WPF 等自用目录）；实测发布根 424 项，首次复制耗时需实测</td></tr>
+<tr><td>引用清单与发布根不一致</td><td>硬编码清单会随版本漂移。缓解：清单由 3.3 表为基线，写出器按「表内程序集在 <code>SevRuntimeDir</code> 是否存在」校验，缺一个立即报错（不静默跳过）</td></tr>
+<tr><td>CodeBuild 编译链失效</td><td><code>CompileCode</code> 走 SharpDevelop，无法编 net10。缓解：B3 改为 <code>dotnet build</code></td></tr>
+<tr><td>Winform 无控件库</td><td>B5 占位报错；控件库迁移另立任务（不在本轮）</td></tr>
+<tr><td>生成工程依赖运行环境路径</td><td><code>SevRuntimeDir</code> 可在工程里覆盖；README 写明</td></tr>
 </table>
 
-<h2>8 未决问题（需要你定）</h2>
+<h2>9 剩余待决</h2>
 <ol>
-<li><b>引用方式</b>：HintPath 指向发布目录（默认），还是本地 NuGet 包？</li>
-<li><b>是否需要支持 Winform 模板</b>（原厂有 <code>WinformApplication.xpt</code>，我们当前只关注 WPF 运行界面）？</li>
-<li><b>生成工程的目标用途</b>：只用于「调试自己的界面代码」，还是要求它能独立发布运行（决定是否要复制插件 DLL/配置到生成目录）？</li>
-<li><b>插件部署路径</b>：生成的 DLL 放在宿主 <code>plugins/</code> 还是 <code>myLibs/</code>（影响附加调试与加载）？</li>
+<li><b>Winform 是否本轮交付</b>：原厂有模板，但本方缺 <code>VMControls.Winform.Release</code> 控件库。建议本轮只做「明确报错占位」，控件库迁移另立任务。</li>
+<li><b>运行环境复制范围</b>：严格照原厂整份（含 <code>Module(sp)</code>/<code>Server</code>/<code>ModuleProxy</code>），还是先做「最小可运行子集」（<code>myLibs</code> + <code>Lang</code> + <code>ColorCFG</code> + <code>ColorStyle</code> + <code>Config</code>）？原厂是整份。</li>
 </ol>
+
+<h2>10 实施记录与实测证据（2026-12-09 已实施）</h2>
+<p class="ev">以下每条都对应一次真实运行/构建结果，不是设计推定。</p>
+<table>
+<tr><th style="width:16%">项</th><th style="width:30%">原厂证据</th><th style="width:30%">本方实现</th><th style="width:24%">实测结果</th></tr>
+<tr><td>工程文件写出</td><td><code>WPFApplication.xpt:100-794</code> 的 Project/Items/Files</td><td>新增 <code>controls/SunEyeVision.CodeBuild/SunEyeVision.CodeBuild/SdkProjectWriter.cs</code>；<code>CodeCreateManager.CreateVsSolution</code> 改走该写出器</td><td>生成 <code>SevProjectDemo.sln</code> + <code>SevProjectDemo.csproj</code></td></tr>
+<tr><td>引用清单</td><td><code>xpt:102-266</code> 43 条 = 34 自有 + 9 System</td><td>32 条本方程序集（去掉已合并的 UIData/Compress，补迁入时拆出的 <code>SunEyeVision.PcUi.App</code>）</td><td>写 csproj 32 条；缺任一条立即抛「依赖程序集缺失」</td></tr>
+<tr><td>依赖落盘</td><td><code>&lt;Private&gt;False</code> + App.config <code>probing privatePath</code></td><td><code>&lt;Private&gt;true</code>（.NET 10 无 probing）</td><td>输出目录 116 个 dll，exe 自包含</td></tr>
+<tr><td>方案文件名</td><td><code>xpt:350</code> <code>release.sol</code></td><td>模板改 <code>release.sev</code>（本产品方案扩展名）</td><td>客户端启动后走 <code>Solution\release.sev</code></td></tr>
+<tr><td>AddIn 树</td><td><code>myLibs\VM.CodeBuild\AddIns\ICSharpCode.SharpDevelop.addin</code>（125,738 字节）</td><td>迁入 <code>controls/.../AddIns/</code>，<code>assembly=":ICSharpCode.SharpDevelop"</code> → <code>:SunEyeVision.CodeBuild</code>；主 csproj <code>CopyCodeBuildAddIns</code> 部署</td><td>导出不再抛 <code>DirectoryNotFoundException(AddIns 路径)</code></td></tr>
+<tr><td>默认导出图标</td><td><code>Applications\Resources\Server.ico</code>；<code>GetExportInfoView.xaml.cs:148</code> 按 <code>Resources\Server.ico</code> 读取</td><td>自有品牌图标同名落 <code>resources/Server.ico</code>，主 csproj 复制到 <code>Resources\</code></td><td>导出窗初始化不再抛 <code>Could not find file ...Server.ico</code></td></tr>
+<tr><td>运行环境</td><td><code>xpt:15-97</code> 的 44 个 CopyDir/CopyFile</td><td>复制 <code>Config/Lang/ColorCFG/ColorStyle/LangCFG/Resources/myLibs/Module(sp)/GateWay/GlobalScript/ErrorCode</code> + 根级 <code>ModulePathGenerate.txt</code>、<code>Librarys.Config</code>（必需）与 <code>App.ini</code>、<code>AppData.dat</code>、<code>ServerConfiguration.ini</code>（可选）</td><td>生成客户端独立启动，窗口标题「运行界面」</td></tr>
+<tr><td>设计器命名空间</td><td><code>InsertWindowData</code> 删除模板同名 <code>xmlns:controls</code></td><td>写出器注入 <code>clr-namespace:SunEyeVision.FrontendUI.Design.Controls;assembly=SunEyeVision.FrontendUI.Design</code></td><td>XAML <code>MC3000 undeclared prefix</code> 消失</td></tr>
+<tr><td>编译</td><td>原 <code>CompileCode</code> 走 Microsoft.Build 注册表工具集</td><td>改 <code>dotnet build</code> 子进程，失败抛末尾 30 行输出</td><td>故意留错时报「编译失败（dotnet build 退出码 1）：…」，不静默</td></tr>
+<tr><td>发布布局</td><td>根目录 0 pdb、无语言子目录、无 runtimes</td><td>主 csproj <code>TrimReleaseLayout</code>（pdb 移 <code>artifacts/symbols</code>、删语言目录与非 Windows runtimes）+ <code>build/Verify-Release.ps1</code></td><td>1672→1452 文件；校验 0 违规</td></tr>
+</table>
+<p class="note">端到端验证路径：设计器「导出」→ 名称/路径/类型（wpf + exe+工程）→ 生成 → <code>dotnet build</code> 0 错误 → 复制到仓库外重建（0 错误）→ 启动 <code>SevProjectDemo.exe</code>，进程存活、主窗口标题「运行界面」、无未处理异常。</p>
+<p class="note"><b>Winform 已完成（同日追加）</b>：迁入 <code>VMControls.Winform.Release</code>（48 类型 / 974 方法 / 349 属性 / 34 个 <code>.resources</code>——后者用反射逐个提取并按类型全名改前缀，csproj 以 <code>EmbeddedResource LogicalName</code> 保留），落 <code>controls/SunEyeVision.Controls.Winform.Release</code>；补迁 WPF 侧 <code>SevFrontendControl</code>（原 <code>VMControls.WPF.Release.VmFrontendControl</code>）；相机控件 <code>SevRealTimeAcqControl</code> 按原厂同样排除；Winform 模板 5 个源文件落 <code>Templates/Winform</code>。实测：选 <code>winform</code> + <code>exe+工程</code> → 生成 → 仓库外 <code>dotnet build</code> 0 错误 → 启动 <code>SevWinDemo.exe</code>，主窗口标题「运行界面」。</p>
+<p class="note">仍未完成：<code>myLibs/3rdLib</code> 物理归档——<b>有据否决</b>：把 <code>SunEyeVision.Core.dll</code> 从 stage 根移到 <code>myLibs\</code> 后启动，宿主直接弹「You must install .NET Desktop Runtime to run this application.」（截图 <code>.testdata/ui-check/staged-lib-missing.png</code>）。.NET Core+ 的 <code>deps.json</code> 只按应用目录解析，不支持原厂 <code>App.config</code> 的 <code>probing privatePath</code>，所以框架库不能像原厂那样移入子目录。</p>
+<p class="note"><b>发布快照（T7 已完成）</b>：<code>build/deploy-manifest.json</code>（层/白名单/禁入，不写具体文件名）+ <code>build/Stage-Release.ps1</code>（清空 → 组装 → <code>stage-report.json</code> → 子进程校验）。实测 <code>artifacts/stage/Release/SunEyeVision</code> = 1351 文件 / 459.5 MB / 根 dll 170 / 根 pdb 0 / 模块包 84，校验 0 违规。交付与出包只认 stage；<code>artifacts/Release</code> 保留为可被运行污染的工作目录。</p>
 
 </body>
 </html>

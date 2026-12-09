@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Resources;
 using System.Xml;
@@ -83,17 +85,16 @@ public class CodeCreateManager : IDisposable
 		StringParserPropertyContainer.FileCreation[keyName] = Content;
 	}
 
+	/// <summary>运行环境根目录（原厂 OriApplicationRootPath；本产品为发布根）。</summary>
+	public string ApplicationRootPath => startup?.OriApplicationRootPath;
+
+	internal IReadOnlyDictionary<string, string[]> WindowCodeDic => windowCodeDic;
+
 	public bool CreateVsSolution(string solutionPath, string SolutionName, string ProjectName, bool isWin = false)
 	{
-		bool result = false;
 		if (startup == null)
 		{
 			throw new Exception("startup is null");
-		}
-		string path = (isWin ? Path.Combine(startup.OriApplicationRootPath, "WinformApplication.xpt") : Path.Combine(startup.OriApplicationRootPath, "WPFApplication.xpt"));
-		if (!File.Exists(path))
-		{
-			throw new Exception("xpt Is Not Exist");
 		}
 		if (string.IsNullOrEmpty(solutionPath))
 		{
@@ -103,81 +104,9 @@ public class CodeCreateManager : IDisposable
 		{
 			throw new DirectoryNotFoundException(solutionPath);
 		}
-		DirectoryName directoryName = new DirectoryName(solutionPath + "\\" + SolutionName + "\\" + ProjectName);
-		ReadOnlyChrootFileSystem fileSystem = new ReadOnlyChrootFileSystem(SD.FileSystem, directoryName);
-		ProjectTemplateImpl projectTemplateImpl = null;
-		using (FileStream inStream = File.OpenRead(path))
-		{
-			XmlDocument xmlDocument = new XmlDocument();
-			xmlDocument.Load(inStream);
-			AddOtherWindowFileNode(xmlDocument);
-			if (xmlDocument.DocumentElement["Files"] != null)
-			{
-				new FileTemplateImpl(xmlDocument, fileSystem);
-			}
-			else
-			{
-				if (xmlDocument.DocumentElement["Project"] == null && xmlDocument.DocumentElement["Solution"] == null)
-				{
-					throw new TemplateLoadException("Unknown file format");
-				}
-				projectTemplateImpl = new ProjectTemplateImpl(xmlDocument, fileSystem);
-			}
-		}
-		ProjectTemplateResult projectTemplateResult = new ProjectTemplateResult(new ProjectTemplateOptions
-		{
-			ProjectBasePath = directoryName,
-			ProjectName = ProjectName,
-			TargetFramework = TargetFramework.Net461
-		});
-		if (projectTemplateImpl != null)
-		{
-			if (projectTemplateImpl.ProjectDescriptor != null)
-			{
-				projectTemplateImpl.ProjectDescriptor.AfterProjectCreationComplete += ProjectDescriptor_AfterProjectCreationComplete;
-			}
-			projectTemplateImpl.CreateAndOpenSolution(projectTemplateResult.Options, solutionPath + "\\" + SolutionName, SolutionName);
-			projectTemplateImpl.RunOpenActions(projectTemplateResult);
-			result = true;
-		}
-		return result;
-	}
-
-	private void AddOtherWindowFileNode(XmlDocument doc)
-	{
-		try
-		{
-			XmlNode xmlNode = doc.DocumentElement["Project"].GetElementsByTagName("Files")[0];
-			if (xmlNode == null)
-			{
-				return;
-			}
-			foreach (KeyValuePair<string, string[]> item in windowCodeDic)
-			{
-				string text = item.Value[0];
-				string text2 = item.Value[1];
-				if (text != null && text2 != null)
-				{
-					XmlElement xmlElement = doc.CreateElement("File");
-					xmlElement.SetAttribute("name", item.Key + ".xaml");
-					xmlElement.SetAttribute("buildAction", "Page");
-					xmlElement.SetAttribute("language", "XML");
-					XmlCDataSection newChild = doc.CreateCDataSection(text);
-					xmlElement.AppendChild(newChild);
-					XmlElement xmlElement2 = doc.CreateElement("File");
-					xmlElement2.SetAttribute("name", item.Key + ".xaml.cs");
-					xmlElement2.SetAttribute("SubType", "Code");
-					xmlElement2.SetAttribute("DependentUpon", item.Key + ".xaml");
-					XmlCDataSection newChild2 = doc.CreateCDataSection(text2);
-					xmlElement2.AppendChild(newChild2);
-					xmlNode.AppendChild(xmlElement);
-					xmlNode.AppendChild(xmlElement2);
-				}
-			}
-		}
-		catch
-		{
-		}
+		// 原厂由 SharpDevelop 的 ProjectTemplateImpl 按 xpt 生成 TargetFrameworkVersion v4.6.1 工程；
+		// 本产品运行库全部为 net10.0-windows，旧式工程模型无法引用，工程文件改由 SdkProjectWriter 生成。
+		return SdkProjectWriter.Write(this, solutionPath, SolutionName, ProjectName, isWin);
 	}
 
 	public void AddOtherWindowCode(string name, string Content1, string Content2)
@@ -209,30 +138,6 @@ public class CodeCreateManager : IDisposable
 		imageNames.Add(name);
 	}
 
-	private void ProjectDescriptor_AfterProjectCreationComplete(IProject project)
-	{
-		if (imageNames != null)
-		{
-			foreach (string imageName in imageNames)
-			{
-				FileProjectItem item = new FileProjectItem(project, ItemType.Resource, Path.Combine("Resources", imageName));
-				ProjectService.AddProjectItem(project, item);
-			}
-		}
-		if (contentNames != null)
-		{
-			foreach (string contentName in contentNames)
-			{
-				FileProjectItem item2 = new FileProjectItem(project, ItemType.Content, contentName);
-				ProjectService.AddProjectItem(project, item2);
-			}
-		}
-		if (project is MSBuildBasedProject && !string.IsNullOrEmpty(IcoName))
-		{
-			(project as MSBuildBasedProject).AddIcoInfo(IcoName);
-		}
-	}
-
 	public bool CompileCode(string solutionPath)
 	{
 		if (string.IsNullOrEmpty(solutionPath))
@@ -243,59 +148,24 @@ public class CodeCreateManager : IDisposable
 		{
 			throw new FileNotFoundException(solutionPath);
 		}
-		bool result = false;
-		ProjectCollection projectCollection = null;
-		Dictionary<string, string> globalProperties = new Dictionary<string, string>();
-		ILogger[] array = new ConsoleLogger[1]
+		// 原厂用 Microsoft.Build 的注册表工具集编译 v4.6.1 工程；SDK 风格工程在 .NET 10 下由 dotnet build 编译，
+		// 失败时把最后 30 行输出作为异常信息抛出（不静默返回 false）。
+		ProcessStartInfo startInfo = new ProcessStartInfo("dotnet", "build \"" + solutionPath + "\" -c Debug -v minimal -nologo")
 		{
-			new ConsoleLogger
-			{
-				Parameters = "ENABLEMPLOGGING;SHOWPROJECTFILE=TRUE;"
-			}
+			UseShellExecute = false,
+			RedirectStandardOutput = true,
+			RedirectStandardError = true,
+			CreateNoWindow = true
 		};
-		ILogger[] loggers = array;
-		ToolsetDefinitionLocations toolsetDefinitionLocations = ToolsetDefinitionLocations.Registry;
-		int maxNodeCount = 1;
-		bool onlyLogCriticalEvents = false;
-		bool detailedSummary = false;
-		bool logTaskInputs = false;
-		projectCollection = new ProjectCollection(globalProperties, loggers, null, toolsetDefinitionLocations, maxNodeCount, onlyLogCriticalEvents);
-		BuildParameters buildParameters = new BuildParameters(projectCollection);
-		if (!string.Equals(Environment.GetEnvironmentVariable("MSBUILDLOGASYNC"), "1", StringComparison.Ordinal))
+		using Process process = Process.Start(startInfo);
+		string output = process.StandardOutput.ReadToEnd() + process.StandardError.ReadToEnd();
+		process.WaitForExit();
+		if (process.ExitCode == 0)
 		{
-			buildParameters.UseSynchronousLogging = true;
+			return true;
 		}
-		bool enableNodeReuse = true;
-		List<ForwardingLoggerRecord> forwardingLoggers = new List<ForwardingLoggerRecord>();
-		buildParameters.EnableNodeReuse = enableNodeReuse;
-		buildParameters.NodeExeLocation = Assembly.GetExecutingAssembly().Location;
-		buildParameters.MaxNodeCount = maxNodeCount;
-		buildParameters.Loggers = projectCollection.Loggers;
-		buildParameters.ForwardingLoggers = forwardingLoggers;
-		buildParameters.ToolsetDefinitionLocations = ToolsetDefinitionLocations.ConfigurationFile | ToolsetDefinitionLocations.Registry;
-		buildParameters.DetailedSummary = detailedSummary;
-		buildParameters.LogTaskInputs = logTaskInputs;
-		string toolsVersion = null;
-		string[] targetsToBuild = new string[0];
-		new XmlReaderSettings().DtdProcessing = DtdProcessing.Ignore;
-		BuildManager defaultBuildManager = BuildManager.DefaultBuildManager;
-		defaultBuildManager.BeginBuild(buildParameters);
-		BuildRequestData requestData = new BuildRequestData(solutionPath, globalProperties, toolsVersion, targetsToBuild, null);
-		try
-		{
-			if (defaultBuildManager.PendBuildRequest(requestData).Execute().OverallResult == BuildResultCode.Success)
-			{
-				result = true;
-			}
-		}
-		catch
-		{
-			throw new Exception("CompileCode Defeated!");
-		}
-		finally
-		{
-			defaultBuildManager.EndBuild();
-		}
-		return result;
+		string[] lines = output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+		string tail = string.Join(Environment.NewLine, lines.Skip(Math.Max(0, lines.Length - 30)));
+		throw new Exception("编译失败（dotnet build 退出码 " + process.ExitCode + "）：" + Environment.NewLine + tail);
 	}
 }

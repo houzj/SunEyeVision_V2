@@ -351,6 +351,7 @@
     { "pattern": "UIVersionControlManager(?!CS)", "to": "SunEyeVision.UIVersionControlManager" },
     { "pattern": "PasswordWindowUI", "to": "SunEyeVision.PasswordWindowUI" },
     { "pattern": "WpfCustomPlot", "to": "SunEyeVision.WpfCustomPlot" },
+    { "pattern": "VMControls\\.Winform", "to": "SunEyeVision.Controls.Winform" },
     { "pattern": "VMControls\\.WPF", "to": "SunEyeVision.Controls.Wpf" },
     { "pattern": "VMControls\\.Interface", "to": "SunEyeVision.Controls.Interface" },
     { "pattern": "VMControls\\.BaseInterface", "to": "SunEyeVision.Controls.BaseInterface" },

@@ -3,6 +3,17 @@
 > 统一基线：`c78d2fb2a`（`feature/parallel-dev`；本表按此基线盘点，未推送）
 > 原则：**原厂是唯一基准**；平台能力已收口，工具线只消费平台，不自造接缝。
 
+## 二次开发工程生成 + 发布布局落地（2026-12-09 晚，本轮现行）
+
+- **生成链路打通（实测）**：运行界面设计器「导出」→ wpf → `exe+工程` → 生成 `SevProjectDemo.sln`/`.csproj`/模板源文件 → `dotnet build` 0 错误 → 复制到仓库外重建 0 错误 → 启动 `SevProjectDemo.exe`，进程存活、主窗口「运行界面」、无未处理异常。
+- **实现**：新增 `controls/SunEyeVision.CodeBuild/SunEyeVision.CodeBuild/SdkProjectWriter.cs`（SDK 风格 sln/csproj + 32 条引用 + 运行环境复制 + README）；模板 `controls/SunEyeVision.FrontendUI.WPF/Templates/*.tmpl`（从 `WPFApplication.xpt` 提取并改名）；配置 `controls/SunEyeVision.FrontendUI.WPF/Config/*`；`CodeCreateManager.CreateVsSolution` 不再走 xpt 工程模型，`CompileCode` 改 `dotnet build`（失败抛输出尾部 30 行）。
+- **顺带修复（均有实测）**：`AddIns/ICSharpCode.SharpDevelop.addin` 缺失（导出抛 `DirectoryNotFoundException(AddIns)`）、`Resources/Server.ico` 缺失（导出窗初始化抛 `FileNotFoundException`）、设计内容缺 `xmlns:controls`（XAML `MC3000`）、方案名 `release.sol→release.sev`、依赖 `<Private>false→true`（.NET 10 无 probing privatePath）、运行环境复制（Config/Lang/ColorCFG/ColorStyle/LangCFG/Resources/myLibs/Module(sp)/GateWay/GlobalScript/ErrorCode + 根级 `ModulePathGenerate.txt`、`Librarys.Config`、`App.ini`、`AppData.dat`、`ServerConfiguration.ini`）。
+- **发布布局**：主 csproj 新增 `TrimReleaseLayout`（构建期把 pdb 移 `artifacts/symbols`、删 13 个 NuGet 语言目录与非 Windows runtimes）+ `build/Verify-Release.ps1`（白名单校验）。实测 1672→1452 文件、根 pdb 0、校验 **0 违规**。
+- **Winform 已完成（同日追加）**：迁入 `VMControls.Winform.Release` → `controls/SunEyeVision.Controls.Winform.Release`（45 文件 / 48 类型 / 974 方法 / 349 属性；34 个嵌入 `.resources` 反射提取并按类型全名改前缀、`EmbeddedResource LogicalName` 保留；相机控件 `SevRealTimeAcqControl` 按原厂同样排除；补迁 WPF 侧 `SevFrontendControl` 并给 Wpf.Release 加 Design 引用）；Winform 模板 5 个源文件落 `Templates/Winform`。实测：选 winform + exe+工程 → 生成 → 仓库外 `dotnet build` 0 错误 → 启动 `SevWinDemo.exe`，主窗口「运行界面」。
+- **发布快照（T7 完成）**：`build/deploy-manifest.json`（层/白名单/禁入，不写具体文件名）+ `build/Stage-Release.ps1`（清空 → 组装 → `stage-report.json` → 子进程校验）。实测 `artifacts/stage/Release/SunEyeVision` = 1351 文件 / 459.5 MB / 根 dll 170 / 根 pdb 0 / 模块包 84，校验 0 违规；交付与出包只认 stage，`artifacts/Release` 保留为可被运行污染的工作目录。
+- **myLibs/3rdLib 物理归档：有据否决**。把 `SunEyeVision.Core.dll` 从 stage 根移入 `myLibs\` 后启动，宿主直接弹「You must install .NET Desktop Runtime to run this application.」（截图 `.testdata/ui-check/staged-lib-missing.png`）——.NET Core+ 的 `deps.json` 只按应用目录解析，不支持原厂 `App.config` 的 `probing privatePath`，框架库不能移入子目录。
+- **方案与证据**：`docs/01-方案设计/2026/12/09/二次开发工程生成改造方案-NET10模板驱动-20261209-164144.html` §10；发布结构方案见同目录 `工程结构与发布目录设计-对标原厂Applications布局-20261209-182635.html`。
+
 ## 运行界面（自定义UI设计 / 运行界面）迁移落地（2026-12-09，现行）
 
 承接原 `T7a`/`T7b` 挂起卡。本轮按「先取证到本地、再批量改名迁移」完成两端程序集落地：

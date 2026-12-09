@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：快速特征匹配（原厂 Location/IMVSFastFeatureMatchModu）。
+    与原厂一致，本包是 HP 的薄版本：执行链与模型槽位协议完全共用，
+    差异只有模块名、参数项集合、以及输出没有 MatchScaleX / MatchScaleY。
+    公共实现以「链接同一份源文件」的方式复用 HP 工具工程，不复制代码、不引用对方程序集
+    （加载器按模块目录加载 dll，跨工具引用会让 Fast 依赖 HP 的部署位置）。
+    构建后把程序集铺到 Module(sp)\x64\Location\IMVSFastFeatureMatchModu\。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>IMVSFastFeatureMatchModuCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.FeatureMatch</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Location\IMVSFastFeatureMatchModu\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 与 HP 共用的执行链 / 参数对象 / HALCON 算法（单一来源，避免两份实现漂移）。 -->
+    <Compile Include="..\SunEyeVision.Tool.HPFeatureMatch\FeatureMatchCore.cs" Link="Shared\FeatureMatchCore.cs" />
+    <Compile Include="..\SunEyeVision.Tool.HPFeatureMatch\FeatureMatchModuleBase.cs" Link="Shared\FeatureMatchModuleBase.cs" />
+    <Compile Include="..\SunEyeVision.Tool.HPFeatureMatch\FeatureMatchParam.cs" Link="Shared\FeatureMatchParam.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SunEyeVision.Tool.FastFeatureMatch.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

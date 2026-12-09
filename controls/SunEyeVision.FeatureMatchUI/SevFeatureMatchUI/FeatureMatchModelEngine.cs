@@ -9,7 +9,13 @@ public enum FeatureMatchPatternMode
 	PatE = 0,
 
 	/// <summary>金字塔特征模板（原厂 CreateDipolePyramid，轮廓匹配使用）。</summary>
-	Pyramid = 1
+	Pyramid = 1,
+
+	/// <summary>
+	/// 快速特征模板（原厂 CreateFastPatE）。建模方式与常规特征模板相同（同一 HALCON 形状模型），
+	/// 差别在原厂算法侧的搜索策略，不在模型本身；这里单列取值只为与训练入口一一对应。
+	/// </summary>
+	Fast = 2
 }
 
 /// <summary>

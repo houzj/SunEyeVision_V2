@@ -1,0 +1,561 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSHPFeatureMatchModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSHPFeatureMatchModuCs.HPFeatureMatchRoiManager">
+            \addtogroup 高精度匹配
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSHPFeatureMatchModuCs.HPFeatureMatchRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSHPFeatureMatchModuCs.HPFeatureMatchRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSHPFeatureMatchModuCs.HPFeatureMatchRoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSHPFeatureMatchModuCs.HPFeatureMatchRoiManager.BlindPolygonString”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSHPFeatureMatchModuCs.HPFeatureMatchRoiManager.MaskImage”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam">
+            <summary>
+            @~chinese 高精度匹配参数 @~english High Precision Match Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.UseMatchAllMode">
+            <summary>
+            @~chinese 全部搜索模式 @~english Search All Mode
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.MinScore">
+            <summary>
+            @~chinese 最小匹配分数，范围：[0,1.0] @~english Min Match Score, Range:[0,1.0]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.MaxMatchNum">
+            <summary>
+            @~chinese 最大匹配个数，范围：[1,50000] @~english Max Number to find, Range:[1,50000]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.Polarity">
+            <summary>
+            @~chinese 匹配极性 @~english Match Polarity
+            </summary>
+        </member>
+        <member name="T:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.PolarityEnum">
+            <summary>
+            @~chinese 匹配极性 @~english Match Polarity
+            </summary>
+        </member>
+        <member name="F:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.PolarityEnum.No">
+            <summary>
+            @~chinese 不考虑极性 @~english Ignored
+            </summary>
+        </member>
+        <member name="F:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.PolarityEnum.Yes">
+            <summary>
+            @~chinese 考虑极性 @~english Considered
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.AngleStart">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.AngleEnd">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.RangeScaleType">
+            <summary>
+            @~chinese 尺度范围类型 @~english RangeScaleType
+            </summary>
+        </member>
+        <member name="T:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.RangeScaleTypeEnum">
+            <summary>
+            @~chinese 尺度范围类型 @~english RangeScaleType
+            </summary>
+        </member>
+        <member name="F:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.RangeScaleTypeEnum.ScaleRange">
+            <summary>
+            @~chinese 尺度范围 @~english Scale Range
+            </summary>
+        </member>
+        <member name="F:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.RangeScaleTypeEnum.ScaleRangeXY">
+            <summary>
+            @~chinese 尺度范围XY @~english Scale RangeXY
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.ScaleStart">
+            <summary>
+            @~chinese 尺度范围，范围：[0.1,10] @~english Scale Range, Range:[0.1,10]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.ScaleEnd">
+            <summary>
+            @~chinese 尺度范围，范围：[0.1,10] @~english Scale Range, Range:[0.1,10]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.ScaleXStart">
+            <summary>
+            @~chinese X尺度范围，范围：[0.1,10] @~english X Scale Range, Range:[0.1,10]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.ScaleXEnd">
+            <summary>
+            @~chinese X尺度范围，范围：[0.1,10] @~english X Scale Range, Range:[0.1,10]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.ScaleYStart">
+            <summary>
+            @~chinese Y尺度范围，范围：[0.1,10] @~english Y Scale Range, Range:[0.1,10]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.ScaleYEnd">
+            <summary>
+            @~chinese Y尺度范围，范围：[0.1,10] @~english Y Scale Range, Range:[0.1,10]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.MaxOverlap">
+            <summary>
+            @~chinese 最大重叠率，范围：[0,100] @~english Overlap Threshold, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.SortType">
+            <summary>
+            @~chinese 排序类型 @~english Sort
+            </summary>
+        </member>
+        <member name="T:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.SortTypeEnum">
+            <summary>
+            @~chinese 排序类型 @~english Sort
+            </summary>
+        </member>
+        <member name="F:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.SortTypeEnum.Score">
+            <summary>
+            @~chinese 按分数降序排序 @~english Score: High to Low
+            </summary>
+        </member>
+        <member name="F:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.SortTypeEnum.Angle">
+            <summary>
+            @~chinese 按角度降序排序 @~english Angle: Big to Small
+            </summary>
+        </member>
+        <member name="F:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.SortTypeEnum.X">
+            <summary>
+            @~chinese 按X由小到大排序 @~english X: Small to Big
+            </summary>
+        </member>
+        <member name="F:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.SortTypeEnum.Y">
+            <summary>
+            @~chinese 按Y由小到大排序 @~english Y: Small to Big
+            </summary>
+        </member>
+        <member name="F:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.SortTypeEnum.XY">
+            <summary>
+            @~chinese X由小到大，Y由小到大 @~english X: Small to Big, Y: Small to Big
+            </summary>
+        </member>
+        <member name="F:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.SortTypeEnum.YX">
+            <summary>
+            @~chinese Y由小到大，X由小到大 @~english Y: Small to Big, X: Small to Big
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.MatchThresholdFlag">
+            <summary>
+            @~chinese 阈值类型 @~english Threshold Type
+            </summary>
+        </member>
+        <member name="T:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.MatchThresholdFlagEnum">
+            <summary>
+            @~chinese 阈值类型 @~english Threshold Type
+            </summary>
+        </member>
+        <member name="F:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.MatchThresholdFlagEnum.Auto">
+            <summary>
+            @~chinese 自动阈值 @~english Auto Threshold
+            </summary>
+        </member>
+        <member name="F:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.MatchThresholdFlagEnum.Model">
+            <summary>
+            @~chinese 模板阈值 @~english Model Threshold
+            </summary>
+        </member>
+        <member name="F:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.MatchThresholdFlagEnum.Manual">
+            <summary>
+            @~chinese 手动阈值 @~english Manual Threshold
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.MatchThresholdHigh">
+            <summary>
+            @~chinese 边缘阈值，范围：[1,255] @~english Edge Threshold, Range:[1,255]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.SpotterFlag">
+            <summary>
+            @~chinese 是否考虑噪点 @~english Noise Considered
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.MatchExtentRate">
+            <summary>
+            @~chinese 延拓阈值，范围：[0,90] @~english Extension Threshold, Range:[0,90]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.TimeOut">
+            <summary>
+            @~chinese 超时控制，范围：[0,10000] @~english Overtime Control, Range:[0,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.OutLineEnable">
+            <summary>
+            @~chinese 轮廓使能 @~english Contour Enabled
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.OKWhenNumIsZero">
+            <summary>
+            @~chinese 忽略匹配个数 @~english Ignore number of matches
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.NumLimitEnable">
+            <summary>
+            @~chinese 数量判断 @~english Quantity Check
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.NumLimitLow">
+            <summary>
+            @~chinese 数量范围，范围：[0,99999] @~english Quantity Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.NumLimitHigh">
+            <summary>
+            @~chinese 数量范围，范围：[0,99999] @~english Quantity Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.AngleLimitEnable">
+            <summary>
+            @~chinese 角度判断 @~english Angle Check
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.AngleLimitLow">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.AngleLimitHigh">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.ScaleLimitEnable">
+            <summary>
+            @~chinese 尺度判断 @~english Scale Check
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.ScaleLimitLow">
+            <summary>
+            @~chinese 尺度范围，范围：[0.0,10] @~english Scale Range, Range:[0.0,10]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.ScaleLimitHigh">
+            <summary>
+            @~chinese 尺度范围，范围：[0.0,10] @~english Scale Range, Range:[0.0,10]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.ScaleXLimitEnable">
+            <summary>
+            @~chinese X尺度判断 @~english X Scale Check
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.ScaleXLimitLow">
+            <summary>
+            @~chinese X尺度范围，范围：[0.0,10] @~english X Scale Range, Range:[0.0,10]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.ScaleXLimitHigh">
+            <summary>
+            @~chinese X尺度范围，范围：[0.0,10] @~english X Scale Range, Range:[0.0,10]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.ScaleYLimitEnable">
+            <summary>
+            @~chinese Y尺度判断 @~english Y Scale Check
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.ScaleYLimitLow">
+            <summary>
+            @~chinese Y尺度范围，范围：[0,10] @~english Y Scale Range, Range:[0,10]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.ScaleYLimitHigh">
+            <summary>
+            @~chinese Y尺度范围，范围：[0,10] @~english Y Scale Range, Range:[0,10]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.ScoreLimitEnable">
+            <summary>
+            @~chinese 分数判断 @~english Score Check
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.ScoreLimitLow">
+            <summary>
+            @~chinese 分数范围，范围：[0,1] @~english Score Range, Range:[0,1]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.ScoreLimitHigh">
+            <summary>
+            @~chinese 分数范围，范围：[0,1] @~english Score Range, Range:[0,1]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.MatchPointXLimitEnable">
+            <summary>
+            @~chinese 匹配点X判断 @~english Match Point X Check
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.MatchPointXLimitLow">
+            <summary>
+            @~chinese 匹配点X范围，范围：[-99999,99999] @~english Match Point X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.MatchPointXLimitHigh">
+            <summary>
+            @~chinese 匹配点X范围，范围：[-99999,99999] @~english Match Point X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.MatchPointYLimitEnable">
+            <summary>
+            @~chinese 匹配点Y判断 @~english Match Point Y Check
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.MatchPointYLimitLow">
+            <summary>
+            @~chinese 匹配点Y范围，范围：[-99999,99999] @~english Match Point Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.MatchPointYLimitHigh">
+            <summary>
+            @~chinese 匹配点Y范围，范围：[-99999,99999] @~english Match Point Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.BoxPointXLimitEnable">
+            <summary>
+            @~chinese 中心点X判断 @~english Central Point X Check
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.BoxPointXLimitLow">
+            <summary>
+            @~chinese 中心点X范围，范围：[-99999,99999] @~english Central Point X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.BoxPointXLimitHigh">
+            <summary>
+            @~chinese 中心点X范围，范围：[-99999,99999] @~english Central Point X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.BoxPointYLimitEnable">
+            <summary>
+            @~chinese 中心点Y判断 @~english Central Point Y Check
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.BoxPointYLimitLow">
+            <summary>
+            @~chinese 中心点Y范围，范围：[-99999,99999] @~english Central Point Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.BoxPointYLimitHigh">
+            <summary>
+            @~chinese 中心点Y范围，范围：[-99999,99999] @~english Central Point Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="M:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.GetModelStatus(System.Int32)">
+            <summary>
+            获取单个模板选择状态
+            @~english Get single model selected status
+            </summary>
+            <param name="index">模板索引</param>
+            <returns>模板选择状态</returns>
+        </member>
+        <member name="M:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.SetModelStatus(System.Int32,System.Boolean)">
+            <summary>
+            设置单个模板选择状态
+            @~english Get single model selected status
+            </summary>
+            <param name="index">模板索引</param>
+            <param name="value">选择状态</param>
+            <returns></returns>
+        </member>
+        <member name="M:IMVSHPFeatureMatchModuCs.HPFeatureMatchParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSHPFeatureMatchModuCs.IMVSHPFeatureMatchModuTool">
+            \addtogroup 高精度匹配
+            @{
+            <summary>
+            @~chinese 高精度匹配工具 @~english High Precision Match Tool
+            </summary>
+        </member>
+        <member name="M:IMVSHPFeatureMatchModuCs.IMVSHPFeatureMatchModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSHPFeatureMatchModuCs.IMVSHPFeatureMatchModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.IMVSHPFeatureMatchModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.IMVSHPFeatureMatchModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSHPFeatureMatchModuCs.IMVSHPFeatureMatchModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.IMVSHPFeatureMatchModuTool.IsContainsModel">
+            @cond
+        </member>
+        <member name="M:IMVSHPFeatureMatchModuCs.IMVSHPFeatureMatchModuTool.ImportModelData(System.String[])">
+            @endcond
+            <summary>
+            @~chinese 导入数据 @~english Import Module Data
+            </summary>
+            <param name="strPaths">文件路径</param>
+        </member>
+        <member name="M:IMVSHPFeatureMatchModuCs.IMVSHPFeatureMatchModuTool.ClearModelData">
+            <summary>
+            @~chinese 清除所有模型数据 @~english Clear all model data
+            </summary>
+        </member>
+        <member name="T:IMVSHPFeatureMatchModuCs.IMVSHPFeatureMatchModelData">
+            @cond
+            <summary>
+            模型缓存数据 用于撤销重做
+            </summary>
+        </member>
+        <member name="T:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult">
+            \addtogroup 高精度匹配
+            @{
+            <summary>
+            @~chinese 高精度匹配结果 @~english High Precision Match Result
+            </summary>
+        </member>
+        <member name="M:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult.MatchStatus">
+            <summary>
+            @~chinese 匹配状态 @~english MatchStatus
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult.MatchNum">
+            <summary>
+            @~chinese 匹配个数 @~english MatchNum
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult.MatchModelIndex">
+            <summary>
+            @~chinese 匹配模板编号 @~english MatchModelIndex
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult.MatchModelName">
+            <summary>
+            @~chinese 匹配模板名称 @~english MatchModelName
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult.MatchRect">
+            <summary>
+            @~chinese 匹配框 @~english MatchRect
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult.MatchPoint">
+            <summary>
+            @~chinese 匹配点 @~english Match Point
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult.MatchScale">
+            <summary>
+            @~chinese 尺度 @~english MatchScale
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult.MatchScaleX">
+            <summary>
+            @~chinese 尺度X @~english MatchScaleX
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult.MatchScaleY">
+            <summary>
+            @~chinese 尺度Y @~english MatchScaleY
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult.MatchScore">
+            <summary>
+            @~chinese 分数 @~english MatchScore
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult.MatchOutline">
+            <summary>
+            @~chinese 匹配轮廓信息 @~english MatchOutline
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult.MatchOutlineNum">
+            <summary>
+            @~chinese 匹配轮廓点个数 @~english MatchOutlineNum
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult.BlindPolygonPointNum">
+            <summary>
+            @~chinese 多边形点数 @~english PolygonPointNum
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult.BlindPolygonPoints">
+            <summary>
+            @~chinese 多边形点集 @~english PolygonPoints
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult.BlindPolygonString">
+            <summary>
+            @~chinese 屏蔽区字符串 @~english BlindPolygonString
+            </summary>
+        </member>
+        <member name="P:IMVSHPFeatureMatchModuCs.HPFeatureMatchResult.OutputMask">
+            <summary>
+            @~chinese 输出掩膜 @~english Output Mask
+            </summary>
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,481 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSFastFeatureMatchModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSFastFeatureMatchModuCs.FastFeatureMatchRoiManager">
+            \addtogroup 快速匹配
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSFastFeatureMatchModuCs.FastFeatureMatchRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSFastFeatureMatchModuCs.FastFeatureMatchRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSFastFeatureMatchModuCs.FastFeatureMatchRoiManager.RoiRectangle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSFastFeatureMatchModuCs.FastFeatureMatchRoiManager.BlindPolygonString”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSFastFeatureMatchModuCs.FastFeatureMatchRoiManager.MaskImage”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam">
+            <summary>
+            @~chinese 快速匹配参数 @~english Fast Match Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.UseMatchAllMode">
+            <summary>
+            @~chinese 全部搜索模式 @~english Search All Mode
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.MinScore">
+            <summary>
+            @~chinese 最小匹配分数，范围：[0,1.0] @~english Min Match Score, Range:[0,1.0]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.MaxMatchNum">
+            <summary>
+            @~chinese 最大匹配个数，范围：[1,50000] @~english Max Number to find, Range:[1,50000]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.Polarity">
+            <summary>
+            @~chinese 匹配极性 @~english Match Polarity
+            </summary>
+        </member>
+        <member name="T:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.PolarityEnum">
+            <summary>
+            @~chinese 匹配极性 @~english Match Polarity
+            </summary>
+        </member>
+        <member name="F:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.PolarityEnum.No">
+            <summary>
+            @~chinese 不考虑极性 @~english Ignored
+            </summary>
+        </member>
+        <member name="F:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.PolarityEnum.Yes">
+            <summary>
+            @~chinese 考虑极性 @~english Considered
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.AngleStart">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.AngleEnd">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.ScaleStart">
+            <summary>
+            @~chinese 尺度范围，范围：[0.1,10] @~english Scale Range, Range:[0.1,10]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.ScaleEnd">
+            <summary>
+            @~chinese 尺度范围，范围：[0.1,10] @~english Scale Range, Range:[0.1,10]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.MaxOverlap">
+            <summary>
+            @~chinese 最大重叠率，范围：[0,100] @~english Overlap Threshold, Range:[0,100]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.SortType">
+            <summary>
+            @~chinese 排序类型 @~english Sort
+            </summary>
+        </member>
+        <member name="T:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.SortTypeEnum">
+            <summary>
+            @~chinese 排序类型 @~english Sort
+            </summary>
+        </member>
+        <member name="F:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.SortTypeEnum.Score">
+            <summary>
+            @~chinese 按分数降序排序 @~english Score: High to Low
+            </summary>
+        </member>
+        <member name="F:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.SortTypeEnum.Angle">
+            <summary>
+            @~chinese 按角度降序排序 @~english Angle: Big to Small
+            </summary>
+        </member>
+        <member name="F:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.SortTypeEnum.X">
+            <summary>
+            @~chinese 按X由小到大排序 @~english X: Small to Big
+            </summary>
+        </member>
+        <member name="F:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.SortTypeEnum.Y">
+            <summary>
+            @~chinese 按Y由小到大排序 @~english Y: Small to Big
+            </summary>
+        </member>
+        <member name="F:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.SortTypeEnum.XY">
+            <summary>
+            @~chinese X由小到大，Y由小到大 @~english X: Small to Big, Y: Small to Big
+            </summary>
+        </member>
+        <member name="F:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.SortTypeEnum.YX">
+            <summary>
+            @~chinese Y由小到大，X由小到大 @~english Y: Small to Big, X: Small to Big
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.MatchThresholdFlag">
+            <summary>
+            @~chinese 阈值类型 @~english Threshold Type
+            </summary>
+        </member>
+        <member name="T:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.MatchThresholdFlagEnum">
+            <summary>
+            @~chinese 阈值类型 @~english Threshold Type
+            </summary>
+        </member>
+        <member name="F:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.MatchThresholdFlagEnum.Auto">
+            <summary>
+            @~chinese 自动阈值 @~english Auto Threshold
+            </summary>
+        </member>
+        <member name="F:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.MatchThresholdFlagEnum.Model">
+            <summary>
+            @~chinese 模板阈值 @~english Model Threshold
+            </summary>
+        </member>
+        <member name="F:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.MatchThresholdFlagEnum.Manual">
+            <summary>
+            @~chinese 手动阈值 @~english Manual Threshold
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.MatchThresholdHigh">
+            <summary>
+            @~chinese 边缘阈值，范围：[1,255] @~english Edge Threshold, Range:[1,255]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.SpotterFlag">
+            <summary>
+            @~chinese 是否考虑噪点 @~english Noise Considered
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.MatchExtentRate">
+            <summary>
+            @~chinese 延拓阈值，范围：[0,90] @~english Extension Threshold, Range:[0,90]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.TimeOut">
+            <summary>
+            @~chinese 超时控制，范围：[0,10000] @~english Overtime Control, Range:[0,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.OutLineEnable">
+            <summary>
+            @~chinese 轮廓使能 @~english Contour Enabled
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.OKWhenNumIsZero">
+            <summary>
+            @~chinese 忽略匹配个数 @~english Ignore number of matches
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.NumLimitEnable">
+            <summary>
+            @~chinese 数量判断 @~english Quantity Check
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.NumLimitLow">
+            <summary>
+            @~chinese 数量范围，范围：[0,99999] @~english Quantity Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.NumLimitHigh">
+            <summary>
+            @~chinese 数量范围，范围：[0,99999] @~english Quantity Range, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.AngleLimitEnable">
+            <summary>
+            @~chinese 角度判断 @~english Angle Check
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.AngleLimitLow">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.AngleLimitHigh">
+            <summary>
+            @~chinese 角度范围，范围：[-180,180] @~english Angle Range, Range:[-180,180]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.ScaleLimitEnable">
+            <summary>
+            @~chinese 尺度判断 @~english Scale Check
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.ScaleLimitLow">
+            <summary>
+            @~chinese 尺度范围，范围：[0.0,10] @~english Scale Range, Range:[0.0,10]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.ScaleLimitHigh">
+            <summary>
+            @~chinese 尺度范围，范围：[0.0,10] @~english Scale Range, Range:[0.0,10]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.ScoreLimitEnable">
+            <summary>
+            @~chinese 分数判断 @~english Score Check
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.ScoreLimitLow">
+            <summary>
+            @~chinese 分数范围，范围：[0,1] @~english Score Range, Range:[0,1]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.ScoreLimitHigh">
+            <summary>
+            @~chinese 分数范围，范围：[0,1] @~english Score Range, Range:[0,1]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.MatchPointXLimitEnable">
+            <summary>
+            @~chinese 匹配点X判断 @~english Match Point X Check
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.MatchPointXLimitLow">
+            <summary>
+            @~chinese 匹配点X范围，范围：[-99999,99999] @~english Match Point X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.MatchPointXLimitHigh">
+            <summary>
+            @~chinese 匹配点X范围，范围：[-99999,99999] @~english Match Point X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.MatchPointYLimitEnable">
+            <summary>
+            @~chinese 匹配点Y判断 @~english Match Point Y Check
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.MatchPointYLimitLow">
+            <summary>
+            @~chinese 匹配点Y范围，范围：[-99999,99999] @~english Match Point Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.MatchPointYLimitHigh">
+            <summary>
+            @~chinese 匹配点Y范围，范围：[-99999,99999] @~english Match Point Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.BoxPointXLimitEnable">
+            <summary>
+            @~chinese 中心点X判断 @~english Central Point X Check
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.BoxPointXLimitLow">
+            <summary>
+            @~chinese 中心点X范围，范围：[-99999,99999] @~english Central Point X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.BoxPointXLimitHigh">
+            <summary>
+            @~chinese 中心点X范围，范围：[-99999,99999] @~english Central Point X Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.BoxPointYLimitEnable">
+            <summary>
+            @~chinese 中心点Y判断 @~english Central Point Y Check
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.BoxPointYLimitLow">
+            <summary>
+            @~chinese 中心点Y范围，范围：[-99999,99999] @~english Central Point Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.BoxPointYLimitHigh">
+            <summary>
+            @~chinese 中心点Y范围，范围：[-99999,99999] @~english Central Point Y Range, Range:[-99999,99999]
+            </summary>
+        </member>
+        <member name="M:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.GetModelStatus(System.Int32)">
+            <summary>
+            获取单个模板选择状态
+            @~english Get single model selected status
+            </summary>
+            <param name="index">模板索引</param>
+            <returns>模板选择状态</returns>
+        </member>
+        <member name="M:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.SetModelStatus(System.Int32,System.Boolean)">
+            <summary>
+            设置单个模板选择状态
+            @~english Get single model selected status
+            </summary>
+            <param name="index">模板索引</param>
+            <param name="value">选择状态</param>
+            <returns></returns>
+        </member>
+        <member name="M:IMVSFastFeatureMatchModuCs.FastFeatureMatchParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSFastFeatureMatchModuCs.IMVSFastFeatureMatchModuTool">
+            \addtogroup 快速匹配
+            @{
+            <summary>
+            @~chinese 快速匹配工具 @~english Fast Match Tool
+            </summary>
+        </member>
+        <member name="M:IMVSFastFeatureMatchModuCs.IMVSFastFeatureMatchModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSFastFeatureMatchModuCs.IMVSFastFeatureMatchModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.IMVSFastFeatureMatchModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.IMVSFastFeatureMatchModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSFastFeatureMatchModuCs.IMVSFastFeatureMatchModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.IMVSFastFeatureMatchModuTool.IsContainsModel">
+            @cond
+        </member>
+        <member name="M:IMVSFastFeatureMatchModuCs.IMVSFastFeatureMatchModuTool.ImportModelData(System.String[])">
+            @endcond
+            <summary>
+            @~chinese 导入数据 @~english Import Module Data
+            </summary>
+            <param name="strPaths">文件路径</param>
+        </member>
+        <member name="M:IMVSFastFeatureMatchModuCs.IMVSFastFeatureMatchModuTool.ClearModelData">
+            <summary>
+            @~chinese 清除所有模型数据 @~english Clear all model data
+            </summary>
+        </member>
+        <member name="T:IMVSFastFeatureMatchModuCs.IMVSFastFeatureMatchModelData">
+            @cond
+            <summary>
+            模型缓存数据 用于撤销重做
+            </summary>
+        </member>
+        <member name="T:IMVSFastFeatureMatchModuCs.FastFeatureMatchResult">
+            \addtogroup 快速匹配
+            @{
+            <summary>
+            @~chinese 快速匹配结果 @~english Fast Match Result
+            </summary>
+        </member>
+        <member name="M:IMVSFastFeatureMatchModuCs.FastFeatureMatchResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchResult.MatchStatus">
+            <summary>
+            @~chinese 匹配状态 @~english MatchStatus
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchResult.MatchNum">
+            <summary>
+            @~chinese 匹配个数 @~english MatchNum
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchResult.MatchModelIndex">
+            <summary>
+            @~chinese 匹配模板编号 @~english MatchModelIndex
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchResult.MatchModelName">
+            <summary>
+            @~chinese 匹配模板名称 @~english MatchModelName
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchResult.MatchRect">
+            <summary>
+            @~chinese 匹配框 @~english MatchRect
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchResult.MatchPoint">
+            <summary>
+            @~chinese 匹配点 @~english Match Point
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchResult.MatchScale">
+            <summary>
+            @~chinese 尺度 @~english MatchScale
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchResult.MatchScore">
+            <summary>
+            @~chinese 分数 @~english MatchScore
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchResult.MatchOutline">
+            <summary>
+            @~chinese 匹配轮廓信息 @~english MatchOutline
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchResult.MatchOutlineNum">
+            <summary>
+            @~chinese 匹配轮廓点个数 @~english MatchOutlineNum
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchResult.BlindPolygonPointNum">
+            <summary>
+            @~chinese 多边形点数 @~english PolygonPointNum
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchResult.BlindPolygonPoints">
+            <summary>
+            @~chinese 多边形点集 @~english PolygonPoints
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchResult.BlindPolygonString">
+            <summary>
+            @~chinese 屏蔽区字符串 @~english BlindPolygonString
+            </summary>
+        </member>
+        <member name="P:IMVSFastFeatureMatchModuCs.FastFeatureMatchResult.OutputMask">
+            <summary>
+            @~chinese 输出掩膜 @~english Output Mask
+            </summary>
+        </member>
+    </members>
+</doc>

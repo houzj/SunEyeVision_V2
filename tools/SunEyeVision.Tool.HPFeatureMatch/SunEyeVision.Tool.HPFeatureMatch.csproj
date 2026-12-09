@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：高精度特征匹配（原厂 Location/IMVSHPFeatureMatchModu）。
+    只依赖 Core / Contracts / Data 与 HALCON 托管程序集，不引用 WPF / 控件层 / 宿主。
+    构建后把程序集铺到 Module(sp)\x64\Location\IMVSHPFeatureMatchModu\，加载器按 <IMVSHPFeatureMatchModu>Cs.dll 定位。
+    端口、参数、参数页与结果显示来自 modules/Location/IMVSHPFeatureMatchModu/ 下的原厂声明包。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。 -->
+    <AssemblyName>IMVSHPFeatureMatchModuCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.FeatureMatch</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Location\IMVSHPFeatureMatchModu\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 纯逻辑（尺度映射 / 限值判定 / 排序）对测试工程开放；Fast 工具以链接方式复用同一组公共文件。 -->
+    <InternalsVisibleTo Include="SunEyeVision.Tool.HPFeatureMatch.Tests" />
+    <InternalsVisibleTo Include="SunEyeVision.Tool.FastFeatureMatch.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

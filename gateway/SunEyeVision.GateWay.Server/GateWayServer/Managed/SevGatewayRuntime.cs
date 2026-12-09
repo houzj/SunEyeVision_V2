@@ -1717,6 +1717,13 @@ internal sealed class SevGatewayRuntime
 				LogHelper.objLog.Info($"[网关托管] {operation} 写节点成功 id={moduleId} 地址={addressId} 节点={nodeId} 值={text}");
 				return Ok;
 			}
+			// 协议族按设备族组帧（原厂模块虚表 +0x40 / mode 4），透传族保持原样直接发。
+			// 依据：脚本发送事件 HandleOutputByPython@0x180033a30 在原件调模块 +0x40（模块、返回字节、长度、地址）；
+			// 托管 GW_PF_WriteBytes 的入参同为「缓冲/长度/地址」，按同一接缝处理。
+			if (ProtocolDeviceNames.Contains(entry.Name ?? string.Empty))
+			{
+				return WriteProtocolSingle(entry, transport, addressId, payload, operation);
+			}
 			byte[] send = ApplyEndCode(entry, addressId, payload);
 			try
 			{
@@ -1729,6 +1736,54 @@ internal sealed class SevGatewayRuntime
 				return InvalidParam;
 			}
 		}
+	}
+
+	/// <summary>
+	/// 协议设备的单地址写（原厂虚表 <c>+0x40</c> / <c>CMitsuModule::WriteBytes@0x180013020</c>）。
+	///
+	/// 已证实：<c>WriteBytes(this, buffer, length, addressId)</c> → <c>CAddressNode::Write(mode=4, buffer, length)</c>，
+	/// mode 4 把项数强制为 1、用 <c>Py_BuildValue("y#", buffer, length)</c> 生成 <b>一个 bytes 值</b>，
+	/// 再走与 <c>+0x48</c> 相同的 <c>WriteArrayAssembly</c>；即「整段缓冲 = 一个字节值」，各协议族驱动用
+	/// <see cref="SevGatewayDeviceDriver.WriteSingle"/> 复用已有批量写组帧。
+	///
+	/// 未取证：<c>CAddressNode::Write</c> 另有 mode 1/2/3（整数/浮点/字符串）分支，入参分别是整数数组、
+	/// 浮点数组、字符串指针；本入口只拿到 UTF-8 文本，无法还原这些入参形态，故 <c>WriteString/Int/Float</c>
+	/// 对协议设备显式拒绝，不把文本直发当成功。
+	/// </summary>
+	private int WriteProtocolSingle(SevGatewayModuleEntry entry, SevGatewayTransport transport, int addressId,
+		byte[] payload, string operation)
+	{
+		if (!string.Equals(operation, "GW_PF_WriteBytes", StringComparison.Ordinal))
+		{
+			LogHelper.objLog.Error(
+				$"[网关托管] {operation} 写协议设备 {entry.Name} 的文本/数值模式"
+				+ $"（CAddressNode::Write 的 mode 1/2/3）尚未取证：本入口只有文本字节，无法还原整数/浮点数组，拒绝写入（地址={addressId}）。");
+			return InvalidParam;
+		}
+		if (payload == null || payload.Length == 0)
+		{
+			LogHelper.objLog.Error($"[网关托管] GW_PF_WriteBytes 写协议设备 {entry.Name} 的缓冲为空，原厂返回 0xE0000001。");
+			return InvalidParam;
+		}
+
+		SevSendValue value = new SevSendValue
+		{
+			Name = "bytes",
+			Type = GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_BYTE,
+			Length = payload.Length,
+			Value = payload
+		};
+		int code = SevGatewayDeviceDriver.Create(entry).WriteSingle(entry, transport, value, addressId);
+		if (code == Ok)
+		{
+			LogHelper.objLog.Info($"[网关托管] {operation} 单地址写成功 设备={entry.Name} 地址={addressId} 字节数={payload.Length}");
+		}
+		else
+		{
+			LogHelper.objLog.Error(
+				$"[网关托管] {operation} 单地址写失败 设备={entry.Name} 地址={addressId} 字节数={payload.Length} 错误码=0x{code:X8}");
+		}
+		return code;
 	}
 
 	/// <summary>读地址参数（键 <c>{addressId}#{name}</c>），未配置返回 <paramref name="fallback"/>。</summary>

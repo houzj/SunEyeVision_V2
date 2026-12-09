@@ -849,6 +849,17 @@ internal sealed class SevS7DeviceDriver : SevGatewayDeviceDriver
 		return fallback;
 	}
 
+	/// <summary>
+	/// 单地址写（虚表 <c>+0x40</c> / mode 4）：原厂把整段缓冲作为一个 bytes 值交给同一
+	/// <c>WriteArrayAssembly</c>，与 <see cref="SendValues"/> 单项写入等价
+	/// （SiemensS7S1200Module.py:250 起 bytes 分支；S200Smart 同）。
+	/// </summary>
+	internal override int WriteSingle(SevGatewayModuleEntry entry, SevGatewayTransport transport,
+		SevSendValue value, int addressId)
+	{
+		return WriteSingleAsBytes(entry, transport, value, addressId);
+	}
+
 	/// <summary>模块的 S7 会话：建链时的传输实例 + 协商出的 PDU 长度 + 自增 PDU 引用。</summary>
 	private sealed class SevS7Session
 	{

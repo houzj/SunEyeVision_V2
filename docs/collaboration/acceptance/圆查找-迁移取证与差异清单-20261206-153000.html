@@ -1050,5 +1050,24 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p>执行顺序按原生 <c>ProcessAlg</c>（REA 取证）：<c>SetImage → SetRoi → SetMask → Run → GetResult</c>；输出端口名逐项取自各包 <c>&lt;IMVS…Modu&gt;.xml</c>；卡尺长轴换算沿用已交付直线查找口径 <c>tools/SunEyeVision.Tool.LineFind/LineFindModule.cs:246-266</c>；Box 条目二进制 <c>framework/SunEyeVision.XmlParser/…/RoiParamExtern.cs:11-27</c>。</p>
 <p><b>验证</b>：三工具与三个测试工程 Release 构建 0 错误 0 警告；测试 13/13 ×3；静态核对输出端口/子端口/参数键在各自 module.xml 与 Algorithm.xml 中 0 缺失，Display.xml 47/47/31 个 Mapping 指针全部可解析；已登记 <c>SunEyeVision.slnx</c> 6 个工程，全量 Release 构建 0 错误。</p>
 <p><b>未验证</b>：L3 实机（拖拽/参数页/执行/结果/保存重开）；<c>InputMask/OutputMask</c> 未消费（与已交付 LineFind/CaliperEdge 基线一致，已知差距，未用空实现冒充）；RectFind 四边卡尺的边内外搜索方向与候选组合为按 ROI 四边推导，原厂内部布局未逐条取证；PairLine 用 <c>measure_pos</c> 手工配对而非 <c>measure_pairs</c>；三工具算法为 HALCON 等价实现，非 MVD 卡尺 SDK 逐位复刻。</p>
+
+<h2>67 协议族单地址写：+0x40 / mode 4 取证与接通（T127，2026-12-09）</h2>
+<p>问题：脚本发送事件与 <c>GW_PF_WriteBytes</c> 走的是「单地址写」，此前被我方当成透传族直发原始字节（再追加结束码）。本轮按原生虚表 <c>+0x40</c> 取证后改为按设备族组帧，并纠正此前「mode 4 把缓冲按项数重复成列表」的错误判断。</p>
+<p>样本：<c>ModuleProxyd\Module\ModbusModule\ModbusModule.dll</c>（1,019,392 字节，SHA-256 <c>2db9666690caf615e87868143f942d298743a77aecd6c27f304121814ce4dfe9</c>，导出目录名 <c>MitsuModule.dll</c>，即 13 个协议族模块同一宿主）。Ghidra 12.1.4 无头分析（REA 会话因 1MB 导入超 MCP 60s 超时改本地同版本）。</p>
+<table>
+<tr><th>地址</th><th>伪代码/汇编要点</th><th>结论</th></tr>
+<tr><td>vtable <c>0x1800c6cb8</c></td><td><c>+0x20=0x180012180</c>；<c>+0x40=0x180013020</c>；<c>+0x48=0x180013240</c></td><td>虚表项确认</td></tr>
+<tr><td><c>0x180013020</c> WriteBytes</td><td>通信对象空→<c>0xE0000105</c>；判连接；<c>FUN_180015230(module,&amp;node,addressId)</c> 查地址节点；节点空→<c>0xE0000001</c>；<c>EDX=4</c>、<c>R8=buffer</c>、<c>R9D=length</c> → call <c>0x18000d970</c></td><td>mode 4 + 整段缓冲 + 字节长度（已证实）</td></tr>
+<tr><td><c>0x18000da17-da4e</c></td><td><c>(mode-1)&amp;~5==0</c> 且 <c>mode!=6</c>（1/2/5）保留项数；<c>mode-3&lt;=1</c>（3/4）→ <c>MOV EBX,1</c> 写回项数</td><td>mode 4 项数恒为 1（已证实）</td></tr>
+<tr><td><c>0x18000de0c-de45</c></td><td>mode==4：<c>MOV ESI,[RSP+0x48]</c>（原 length）→ <c>MOV R8D,ESI</c>；<c>Py_BuildValue("y#", buffer, length)</c>；<c>PyList_SetItem</c> 索引 0；循环上界 <c>[RSP+0xb0]=1</c></td><td>生成「一个 bytes 值」（已证实）</td></tr>
+<tr><td><c>0x18000dfdf</c> 起</td><td>tuple(paramlist, values) → <c>PyObject_CallObject([module+8]+0x120)</c> 即 <c>WriteArrayAssembly</c>；返回值按 <c>"s#"</c> 取字节</td><td>与 <c>+0x48</c> 同一写链（已证实）</td></tr>
+<tr><td>mode 5 分支</td><td>值项步长 <c>0x248</c>：类型 +0（1 int / 2 float / 3·4 bytes）、值 +8、长度 -(4)；逐项 PyLong/PyFloat/Py_BuildValue("y#")</td><td><c>+0x48</c> = 多值 typed 数组（已证实）</td></tr>
+<tr><td>脚本调用点</td><td><c>CSendEventNode::HandleOutputByPython@0x180033a30</c>：调 <c>(*模块+0x40)(模块, 返回字节, 长度, 节点+0x1c)</c></td><td>脚本写走 +0x40（既有取证）</td></tr>
+</table>
+<p>随包 <c>.py</c> 侧一致：单值写就是各模块 <c>WriteArrayAssembly</c> 收到 <c>[bytes]</c>。例：<c>ModbusModule.py:322-357</c>（功能码固定 0x10，两字节一寄存器，python 实测 <c>[b"*"]</c> → <c>00000000000901100064000102002A</c>）；<c>OmronHostLinkSerialModule.py:193-201</c>（bytes 后一字节在前）；<c>MitsuModule.py:274-332</c>（同上）；S7/FINS/Keyence/Inovance 的 bytes 分支同一入口。</p>
+<p><b>实现</b>：新增 <c>SevGatewayDeviceDriver.WriteSingle</c>（默认显式拒绝）与 <c>protected WriteSingleAsBytes</c>（只接受 <c>FIELD_TYPE_BYTE</c>，长度取 <c>min(Length, Value.Length)</c>，空值拒绝，归一化后复用该族既有 <c>SendValues([bytes], 空分隔符, addressId)</c>）；Modbus/S7/欧姆龙/三菱/基恩士/汇川覆写；灯控/CIP/OPC UA 仍拒绝。<c>SevGatewayRuntime.WritePayload</c> 对协议设备改走 <c>WriteProtocolSingle</c>，<c>GW_PF_WriteBytes</c>（含脚本发送事件、11000 WriteBytes 键）走单 bytes 值组帧。</p>
+<p><b>行为变化</b>：协议设备的 <c>GW_PF_WriteString/Int/Float</c> 现显式失败（原厂对应 <c>CAddressNode::Write</c> mode 1/2/3，入参分别为字符串指针/整数数组/浮点数组，本入口只有 UTF-8 文本，映射未取证）。此前直发文本并当成功属假成功，按 rule-015 改拒绝。</p>
+<p><b>验证</b>：网关构建 0 警告 0 错误；<c>RecvEvent.Tests</c> 165/165（原 157 + 8：Modbus 单寄存器成功帧、非字节值拒绝、未连接 <c>0xE0000105</c>、地址节点 -1 拒绝、空值拒绝、HostLink 成功帧、Mitsu 单字节帧、基类默认拒绝）。</p>
+<p><b>未验证</b>：无真实 PLC/串口，回包按标准帧构造；<c>WritePayload</c> 分流无单测（测试工程无模块注册接缝）；S7 单值写依赖会话握手、FINS 依赖 SessionHandle/节点，仅复用批量写字节分支；mode 1/2/3 的单值入参形态未取证，故保持拒绝。</p>
 </body>
 </html>

@@ -802,4 +802,16 @@ internal sealed class SevOmronDeviceDriver : SevGatewayDeviceDriver
 		buffer[offset + 2] = (byte)(value >> 8);
 		buffer[offset + 3] = (byte)value;
 	}
+
+	/// <summary>
+	/// 单地址写（虚表 <c>+0x40</c> / mode 4）：原厂把整段缓冲作为一个 bytes 值交给同一
+	/// <c>WriteArrayAssembly</c>，与 <see cref="SendValues"/> 单项写入等价
+	/// （FINS 脚本 321-323 行、HostLink 脚本 193-201 行的 bytes 分支）。
+	/// <c>OmronCIPModule</c> 没有已接通的写帧，仍由 <see cref="SendValues"/> 显式拒绝。
+	/// </summary>
+	internal override int WriteSingle(SevGatewayModuleEntry entry, SevGatewayTransport transport,
+		SevSendValue value, int addressId)
+	{
+		return WriteSingleAsBytes(entry, transport, value, addressId);
+	}
 }

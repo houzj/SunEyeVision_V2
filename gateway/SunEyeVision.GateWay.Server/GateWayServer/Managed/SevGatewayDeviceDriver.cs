@@ -131,6 +131,61 @@ internal abstract class SevGatewayDeviceDriver
 			+ $"该族把多个值编码成设备报文的规则尚无证据，拒绝写入 {values?.Count ?? 0} 项。");
 		return SevGatewayRuntime.InvalidParam;
 	}
+
+	/// <summary>
+	/// 单地址写，对应原厂设备模块虚表 <c>+0x40</c> = <c>CMitsuModule::WriteBytes@0x180013020</c>（mode 4）。
+	///
+	/// 证据（模块 DLL 同一份 shim，sha256 <c>2db96666…</c>；本轮 Ghidra 12.1.4 复验）：
+	/// <list type="bullet">
+	/// <item><c>WriteBytes(this, buffer, length, addressId)</c>：未连接 → <c>0xE0000105</c>；
+	/// 取地址节点失败 → <c>0xE0000001</c>；成功则 <c>CAddressNode::Write(node, mode=4, buffer, length, 0,0,0)</c>
+	/// （<c>0x180013105-0x1800131c6</c>）。</item>
+	/// <item><c>CAddressNode::Write@0x18000d970</c>：mode 3/4 把「项数」强制为 1（<c>0x18000da37-d4e</c>），
+	/// mode 4 用 <c>Py_BuildValue("y#", buffer, length)</c> 生成 <b>一个 bytes 值</b>放入值列表（<c>0x18000de0c-de45</c>），
+	/// 再走与 <c>+0x48</c> 相同的 <c>WriteArrayAssembly(paramlist, values)</c>。</item>
+	/// </list>
+	/// 即：单地址写 = 把整段缓冲作为「一个字节值」交给该族的批量写组帧，无需另一套协议编码。
+	/// 默认实现显式拒绝；已实现 <see cref="SendValues"/> 的协议族按该口径覆写。
+	/// </summary>
+	internal virtual int WriteSingle(SevGatewayModuleEntry entry, SevGatewayTransport transport,
+		SevSendValue value, int addressId)
+	{
+		LogHelper.objLog.Error(
+			$"[网关托管] 设备 {entry?.Name} 的单地址写（原厂模块虚表 +0x40 / mode 4）未迁移："
+			+ "该族尚无单值组帧证据，拒绝写入。");
+		return SevGatewayRuntime.InvalidParam;
+	}
+
+	/// <summary>
+	/// 已实现 <see cref="SendValues"/> 的协议族共用实现：mode 4 只接受「一个字节值」，
+	/// 等价于把整段缓冲作为单项 <c>WriteArrayAssembly(paramlist, [bytes])</c>。
+	/// 非字节类型（1/2/3）走的是 mode 1/2/3，本入口没有对应入参形态，显式拒绝而不是按字节直发。
+	/// </summary>
+	protected int WriteSingleAsBytes(SevGatewayModuleEntry entry, SevGatewayTransport transport,
+		SevSendValue value, int addressId)
+	{
+		if (value == null || value.Type != GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_BYTE)
+		{
+			LogHelper.objLog.Error(
+				$"[网关托管] 设备 {entry?.Name} 的单地址写（+0x40 / mode 4）只接受字节值："
+				+ $"实际类型 {(value == null ? "null" : ((int)value.Type).ToString())}（mode 1/2/3 的入参形态未取证）。");
+			return SevGatewayRuntime.InvalidParam;
+		}
+		int byteLength = value.Value == null ? 0 : Math.Min(value.Length, value.Value.Length);
+		if (byteLength <= 0)
+		{
+			LogHelper.objLog.Error($"[网关托管] 设备 {entry?.Name} 的单地址写字节值为空（原厂返回 0xE0000001）。");
+			return SevGatewayRuntime.InvalidParam;
+		}
+		SevSendValue normalized = new SevSendValue
+		{
+			Name = value.Name,
+			Type = GatewaySdkDefine.GW_PF_eFIELD_TYPE.FIELD_TYPE_BYTE,
+			Length = byteLength,
+			Value = value.Value
+		};
+		return SendValues(entry, transport, new[] { normalized }, string.Empty, addressId);
+	}
 }
 
 /// <summary>通用管道：没有寄存器概念（TCP/UDP/串口透传），读取即「取接收队列」。</summary>
@@ -374,6 +429,16 @@ internal sealed class SevModbusDeviceDriver : SevGatewayDeviceDriver
 
 		LogHelper.objLog.Error($"[网关 Modbus] 批量写回包超时 {timeoutMs}ms（设备={entry.Name} 地址={addressId} 数量={registerCount}）。");
 		return SevGatewayRuntime.InvalidParam;
+	}
+
+	/// <summary>
+	/// 单地址写（虚表 <c>+0x40</c> / mode 4）：原厂把整段缓冲作为一个 bytes 值交给同一
+	/// <c>WriteArrayAssembly</c>，与 <see cref="SendValues"/> 单项写入等价（ModbusModule.py:322-357 的 bytes 分支）。
+	/// </summary>
+	internal override int WriteSingle(SevGatewayModuleEntry entry, SevGatewayTransport transport,
+		SevSendValue value, int addressId)
+	{
+		return WriteSingleAsBytes(entry, transport, value, addressId);
 	}
 
 	/// <summary>ASCII 帧以 CRLF 结尾：收到 <c>\n</c> 即视为整帧到齐。</summary>

@@ -703,4 +703,15 @@ internal sealed class SevKeyenceDeviceDriver : SevGatewayDeviceDriver
 			$"[网关 {protocol}] 地址 {addressId} 批量写回包超时 {timeoutMs}ms（设备={entry?.Name} 请求 {request.Length} 字节）。");
 		return SevGatewayRuntime.ErrorValueMismatch;
 	}
+
+	/// <summary>
+	/// 单地址写（虚表 <c>+0x40</c> / mode 4）：原厂把整段缓冲作为一个 bytes 值交给同一
+	/// <c>WriteArrayAssembly</c>，与 <see cref="SendValues"/> 单项写入等价
+	/// （KeyenceModule.py:60 起、InovanceH2UModule.py:146 起的 bytes 分支）。
+	/// </summary>
+	internal override int WriteSingle(SevGatewayModuleEntry entry, SevGatewayTransport transport,
+		SevSendValue value, int addressId)
+	{
+		return WriteSingleAsBytes(entry, transport, value, addressId);
+	}
 }

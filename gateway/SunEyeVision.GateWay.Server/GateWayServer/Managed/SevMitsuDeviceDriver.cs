@@ -1145,6 +1145,16 @@ internal sealed class SevMitsuDeviceDriver : SevGatewayDeviceDriver
 		return true;
 	}
 
+	/// <summary>
+	/// 单地址写（虚表 <c>+0x40</c> / mode 4）：原厂把整段缓冲作为一个 bytes 值交给同一
+	/// <c>WriteArrayAssembly</c>，与 <see cref="SendValues"/> 单项写入等价（四族脚本的 bytes 分支）。
+	/// </summary>
+	internal override int WriteSingle(SevGatewayModuleEntry entry, SevGatewayTransport transport,
+		SevSendValue value, int addressId)
+	{
+		return WriteSingleAsBytes(entry, transport, value, addressId);
+	}
+
 	/// <summary>从 <paramref name="from"/> 起找 CR（未找到返回 -1）。</summary>
 	private static int IndexOfCr(byte[] buffer, int length, int from)
 	{

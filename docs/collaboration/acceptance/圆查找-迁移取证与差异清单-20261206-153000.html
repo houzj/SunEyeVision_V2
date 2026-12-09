@@ -884,5 +884,22 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：<code>SunEyeVision.GateWay.Server</code> 0 错误 0 警告；<code>RecvEvent.Tests</code> 82/82 通过。</p>
 <p><b>未做与实机核对项</b>：① 协议族单地址写（原厂虚表 <code>+0x40</code> / <code>mode 4</code>）在托管侧仍走 <code>WritePayload</code> 直发原始字节，未按族组帧（<code>+0x40</code> 语义尚存疑，需补证后在 runtime 增加驱动接缝）；② S7 被动 TCP 服务端、UDP/串口承载未实现（<c>0xE0000007</c>）；③ HostLink 读写与 CIP 读写未迁移（FA000 帧、EtherNet/IP 会话/封装）；④ FINS BOOL 读仍拒绝（地址参数无位号字段）；⑤ 无真实 PLC，S7 的 <code>OffsetNum*8</code> 与 FINS 的 16 字节头需上台架复核。</p>
+<h2>56 脚本参数页：显示设置页签、页签显隐与导出工程回同步（T114，2026-12-09）</h2>
+<p>问题：Shell 脚本参数页只有输入/输出两个页签；宿主转发页签显隐接口时参数项未实现接口，调用静默落空；导出工程只写文件、无外部编辑回同步。</p>
+<table>
+<tr><th>项</th><th>原厂证据</th><th>结论</th></tr>
+<tr><td>第三页签</td><td><c>ShellRun.xaml:84-91</c>：第三 TabItem，<c>Visibility=IsDisplayParamTabVisible</c>，内容 <c>control:DisplayConfig</c>，<c>DataContext=ShellDisplayContainerA</c>；<c>DisplayConfig.xaml:79-105</c> 三列（参数名/类型/关联）+ <c>ItemsSource=DisplayItemsA</c>；<c>ButtonSelecter_Shell.cs:178-191</c> 懒建 <c>GroupDisplayParam</c> 并 <c>SetParentNode(this)</c>；<c>GroupDisplayParam.cs:61-74</c> 取 Owner <c>[Display]</c> 并过滤 <c>TypeA=="datarecord"</c></td><td>原厂不是跨层注入 DynamicObjectConfigControl，而是模块控件自带 <c>DisplayConfig</c> + 同命名空间模型；本侧补三页签与真实数据源</td></tr>
+<tr><td>页签显隐</td><td><c>ISpecialModuleParamTabVisible</c>（<c>VMControls.Interface/ISpecialModuleParamTabVisible.cs:5-10</c>）；<c>ButtonSelecter_Shell.cs:51-55/280-345/644-765</c>：三个 bool 默认 true、<c>SelectedTabIndex</c>、<c>SetParamTabVisible</c>（空名/未知名抛 <c>-536870911</c>，隐藏转可见时选中该页）、本地化页签名；宿主仅对 <c>StrModuleName=="ShellModule"</c> 转发</td><td>基类实现接口成员（算法逐条照搬），Shell 参数项声明接口；PyShell 原厂不实现，保持不实现</td></tr>
+<tr><td>右栏渲染面</td><td><c>ShellRun.xaml:138</c> <c>release:VmRenderControl</c>，<c>ShellRun.xaml.cs:40</c> 默认 <c>_isShowImage=false</c>、:198-264 显示时才把窗口加宽到 1450</td><td>原厂默认 Collapsed，只有脚本产出图像才显示；本侧无 T88 数据源，本轮不挂（挂上即永久空控件）</td></tr>
+<tr><td>导出工程回同步</td><td>客户端 <c>ShellRun.xaml.cs:641-712</c>：复制 <c>DefaultSln</c> → <c>UserScript_&lt;id&gt;</c>、写 <c>UserScript.cs</c>、打开目录，最后把 <c>Params["Exportsln"]</c> 置空；服务端 <c>ShellModuleManager.decompiled.cs:521-537/688-706</c>：收 <c>Exportsln</c> 记 mtime、2000ms 定时、距上次 &gt;2s 才 <c>UpdateScriptCode</c> 读回正文；<c>:633-686</c> 编译后 <c>WriteCodeToSln</c> 写回正文</td><td>本侧无服务端脚本宿主，回同步落在参数页：导出后 2s 定时检测 <c>UserScript.cs</c>，读回正文 → 走预编译链路，并把正文与 <c>UserProperty.cs</c> 写回导出工程；不写 <c>Exportsln</c>（写了就是死协议）</td></tr>
+</table>
+<table>
+<tr><th>改动</th><th>落点</th></tr>
+<tr><td>页签与显隐</td><td><c>ShellScriptVarItem.cs</c>：三个可见性 bool、<c>SelectedTabIndex</c>、<c>SetParamTabVisible</c>/<c>GetParamTabNames</c>（逐条对照原厂）、隐藏转可见时改选；<c>ButtonSelecter_Shell.cs</c> 声明接口</td></tr>
+<tr><td>显示设置页</td><td><c>ParamTemplates.Shell.xaml</c>：三页签（本地化标题、可见性、<c>SelectedIndex</c>）、显示设置页三列表头与只读列表；<c>ShellScriptVarItem.DisplayItemsA</c> 从模块 <c>[Display]</c> 过滤 <c>datarecord</c></td></tr>
+<tr><td>导出回同步</td><td><c>ShellScriptVarItem.cs</c>：<c>DispatcherTimer</c>（2000ms）+ 距上次 &gt;2s 才读回，正文变化触发预编译；编译后写回 <c>UserScript.cs</c> 与 <c>UserProperty.cs</c> 并重开监视；参数页 <c>Unloaded</c> 停表</td></tr>
+</table>
+<p><b>验证</b>：<c>SunEyeVision.XmlParser</c>、<c>XmlUi</c>、<c>ShellModule</c>、<c>PyShellModule</c> 均 0 错误（XmlUi 11 个 CS0105 为改动前既有）；<c>ShellModule.Tests</c> 61/61、<c>PyShellModule.Tests</c> 76/76。</p>
+<p><b>未验证/未做</b>：参数页未实机走查（三页签标题、空显示列表、<c>SetParamTabVisible</c> 生效并改选、VS 改 <c>UserScript.cs</c> 后 &gt;2s 正文刷新、关页停表）；显示项改名/形状按钮属 <c>DisplayObjectDecorate</c> 编辑能力且脚本显示项恒空，未迁移；右栏渲染面待 T88 与跨层渲染接口决策；导出工程模板仍为 net10.0（原厂 net461），待决策是否对齐。</p>
 </body>
 </html>

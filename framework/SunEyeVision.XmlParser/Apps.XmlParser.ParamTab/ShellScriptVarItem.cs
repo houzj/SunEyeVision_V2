@@ -1,5 +1,8 @@
 ﻿using SunEyeVision.Controls.BaseInterface;
+using SunEyeVision.Controls.Interface;
+using SunEyeVision.PlatformSDKCS;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -9,6 +12,7 @@ using System.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Threading;
 using Microsoft.Win32;
 using Mvvm.Commands;
 using SunEyeVision.Controls;
@@ -260,6 +264,36 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 
 	private readonly HashSet<string> _createdOutputPorts = new HashSet<string>(StringComparer.Ordinal);
 
+	// 页签可见性：原厂 ButtonSelecter_Shell.cs:51-55 三个字段默认全部 true。
+	private bool _isInputParamTabVisible = true;
+
+	private bool _isOutputParamTabVisible = true;
+
+	private bool _isDisplayParamTabVisible = true;
+
+	private int _selectedTabIndex;
+
+	// 「显示参数」页签的显示项缓存（对应原厂 GroupDisplayParam.DisplayItemsA）。
+	private IList _displayItems;
+
+	// 导出工程外部编辑回同步：原厂由脚本宿主 ShellModuleManager.exe 用 2s 定时器监视
+	// UserScript.cs（ShellModuleManager.decompiled.cs:81-83、177-180、688-706）。
+	private DispatcherTimer _exportWatchTimer;
+
+	private string _exportWatchPath;
+
+	private DateTime _exportLastWriteTime;
+
+	private bool _exportSyncBusy;
+
+	private DelegateCommand _stopExportWatchCommand;
+
+	/// <summary>原厂脚本宿主监视间隔 2000ms（ShellModuleManager.decompiled.cs:177）。</summary>
+	private const int ExportWatchIntervalMilliseconds = 2000;
+
+	/// <summary>原厂只在距上次记录超过 2 秒时读回（ShellModuleManager.decompiled.cs:699）。</summary>
+	private const double ExportWatchQuietSeconds = 2.0;
+
 	/// <summary>AlgorithmTab 里的默认脚本（XML 元素 Textinshell）。</summary>
 	public string Textinshell;
 
@@ -288,13 +322,211 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	public virtual bool SupportsProjectExport => false;
 
 	/// <summary>
-	/// 左栏形态：C# 脚本是「输入参数 / 输出参数」页签（ShellRun.xaml:68-91），
+	/// 左栏形态：C# 脚本是「输入参数 / 输出参数 / 显示参数」页签（ShellRun.xaml:68-91），
 	/// Python 脚本是上下分栏——输入在上、输出在下、中间分隔条（PyShellRun.xaml:54-65）。
 	/// </summary>
 	public virtual bool UsesSplitVariablePane => false;
 
 	/// <summary>页签形态（与 <see cref="UsesSplitVariablePane"/> 互斥，供模板控制可见性）。</summary>
 	public bool SupportsVariableTabs => !UsesSplitVariablePane;
+
+	/// <summary>
+	/// 输入页签是否可见（原厂 ButtonSelecter_Shell.cs:280-295，默认 true 见 :51）。
+	/// 宿主经 <c>ISpecialModuleParamTabVisible</c> 调用 <see cref="SetParamTabVisible"/> 改动本值
+	/// （原厂 ParamsConfigControlBase.xaml.cs:326-362：StrModuleName=="ShellModule" 时转发到参数项）。
+	/// </summary>
+	public bool IsInputParamTabVisible
+	{
+		get => _isInputParamTabVisible;
+		set
+		{
+			if (value == _isInputParamTabVisible)
+			{
+				return;
+			}
+			_isInputParamTabVisible = value;
+			OnPropertyChanged("IsInputParamTabVisible");
+			CheckAndUpdateSelectedTab();
+		}
+	}
+
+	/// <summary>输出页签是否可见（原厂 ButtonSelecter_Shell.cs:297-312，默认 true 见 :53）。</summary>
+	public bool IsOutputParamTabVisible
+	{
+		get => _isOutputParamTabVisible;
+		set
+		{
+			if (value == _isOutputParamTabVisible)
+			{
+				return;
+			}
+			_isOutputParamTabVisible = value;
+			OnPropertyChanged("IsOutputParamTabVisible");
+			CheckAndUpdateSelectedTab();
+		}
+	}
+
+	/// <summary>显示参数页签是否可见（原厂 ButtonSelecter_Shell.cs:314-329，默认 true 见 :55）。</summary>
+	public bool IsDisplayParamTabVisible
+	{
+		get => _isDisplayParamTabVisible;
+		set
+		{
+			if (value == _isDisplayParamTabVisible)
+			{
+				return;
+			}
+			_isDisplayParamTabVisible = value;
+			OnPropertyChanged("IsDisplayParamTabVisible");
+			CheckAndUpdateSelectedTab();
+		}
+	}
+
+	/// <summary>当前选中页签（原厂 ButtonSelecter_Shell.cs:331-345，XAML 绑 TabControl.SelectedIndex）。</summary>
+	public int SelectedTabIndex
+	{
+		get => _selectedTabIndex;
+		set
+		{
+			if (_selectedTabIndex == value)
+			{
+				return;
+			}
+			_selectedTabIndex = value;
+			OnPropertyChanged("SelectedTabIndex");
+		}
+	}
+
+	/// <summary>
+	/// 按页签名设置页签可见性（原厂 ButtonSelecter_Shell.cs:655-686）。
+	/// 未知页签名与空串都按原厂抛同一错误码；由隐藏转可见时顺带选中该页签。
+	/// </summary>
+	public void SetParamTabVisible(string tabName, bool isVisible)
+	{
+		if (string.IsNullOrEmpty(tabName))
+		{
+			throw new SevCoreException(-536870911);
+		}
+		int tabIndex = GetTabIndex(tabName);
+		if (tabIndex == -1)
+		{
+			throw new SevCoreException(-536870911);
+		}
+		bool wasVisible = false;
+		switch (tabIndex)
+		{
+			case 0:
+				wasVisible = IsInputParamTabVisible;
+				IsInputParamTabVisible = isVisible;
+				break;
+			case 1:
+				wasVisible = IsOutputParamTabVisible;
+				IsOutputParamTabVisible = isVisible;
+				break;
+			case 2:
+				wasVisible = IsDisplayParamTabVisible;
+				IsDisplayParamTabVisible = isVisible;
+				break;
+		}
+		if (!wasVisible && isVisible)
+		{
+			SelectedTabIndex = tabIndex;
+		}
+	}
+
+	/// <summary>三个页签的本地化名（原厂 ButtonSelecter_Shell.cs:752-765）。</summary>
+	public List<string> GetParamTabNames()
+	{
+		List<string> list = new List<string>();
+		try
+		{
+			list.Add(AppLocalizationService.GetLang("Tab_Input Params"));
+			list.Add(AppLocalizationService.GetLang("Tab_Output Params"));
+			list.Add(AppLocalizationService.GetLang("Tab_Display Params"));
+		}
+		catch (Exception)
+		{
+			// 原厂同样吞掉异常返回已收集的部分（:755-763）。
+		}
+		return list;
+	}
+
+	/// <summary>页签序号 → 可见性（原厂 ButtonSelecter_Shell.cs:644-653）。</summary>
+	private bool IsTabVisible(int index)
+	{
+		switch (index)
+		{
+			case 0:
+				return IsInputParamTabVisible;
+			case 1:
+				return IsOutputParamTabVisible;
+			case 2:
+				return IsDisplayParamTabVisible;
+			default:
+				return false;
+		}
+	}
+
+	/// <summary>页签名 → 序号；对不上返回 -1（原厂 ButtonSelecter_Shell.cs:701-726）。</summary>
+	private int GetTabIndex(string tabName)
+	{
+		Dictionary<int, string> names = new Dictionary<int, string>
+		{
+			{ 0, AppLocalizationService.GetLang("Tab_Input Params") },
+			{ 1, AppLocalizationService.GetLang("Tab_Output Params") },
+			{ 2, AppLocalizationService.GetLang("Tab_Display Params") }
+		};
+		foreach (KeyValuePair<int, string> item in names)
+		{
+			if (item.Value == tabName)
+			{
+				return item.Key;
+			}
+		}
+		return -1;
+	}
+
+	/// <summary>
+	/// 选中页签被隐藏时改选下一个可见页签（原厂 ButtonSelecter_Shell.cs:688-699、728-750）。
+	/// </summary>
+	private void CheckAndUpdateSelectedTab()
+	{
+		if (SelectedTabIndex == -1 || !IsTabVisible(SelectedTabIndex))
+		{
+			int num = FindNextVisibleTabIndex(SelectedTabIndex);
+			if (num == -1 && AnyTabVisible())
+			{
+				num = FindNextVisibleTabIndex(-1);
+			}
+			SelectedTabIndex = num;
+		}
+	}
+
+	/// <summary>是否存在任一可见页签（原厂 ButtonSelecter_Shell.cs:728-731）。</summary>
+	private bool AnyTabVisible()
+	{
+		return IsInputParamTabVisible || IsOutputParamTabVisible || IsDisplayParamTabVisible;
+	}
+
+	/// <summary>从 startIndex 之后环形找下一个可见页签（原厂 ButtonSelecter_Shell.cs:733-750）。</summary>
+	private int FindNextVisibleTabIndex(int startIndex)
+	{
+		for (int i = startIndex + 1; i < 3; i++)
+		{
+			if (IsTabVisible(i))
+			{
+				return i;
+			}
+		}
+		for (int j = 0; j < startIndex; j++)
+		{
+			if (IsTabVisible(j))
+			{
+				return j;
+			}
+		}
+		return -1;
+	}
 
 	public string ShellContentA
 	{
@@ -368,6 +600,65 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 				OnPropertyChanged("OutputVars");
 			}
 		}
+	}
+
+	/// <summary>
+	/// 「显示参数」页签的行集合（原厂 GroupDisplayParam.DisplayItemsA，DisplayConfig.xaml:96 绑定）。
+	///
+	/// 数据源与过滤规则按原厂：取模块 <c>[Display]</c> 参数根 <c>GetDisplayList()</c>，跳过
+	/// <c>TypeA == "datarecord"</c>（GroupDisplayParam.cs:61-74）。ShellModuleDisplay.xml 只声明
+	/// 一个 datarecord 对象，所以脚本模块该页签固定为空列表，与原厂一致。
+	///
+	/// 未迁移：行内改名与「形状属性」按钮（DisplayObjectDecorate 在 DynamicObjectConfigControl 程序集，
+	/// 该程序集反向引用 XmlParser，不能在此引用）；脚本模块显示项恒为空，这两条交互不可达。
+	/// </summary>
+	public IList DisplayItemsA
+	{
+		get
+		{
+			if (_displayItems == null)
+			{
+				_displayItems = BuildDisplayItems();
+			}
+			return _displayItems;
+		}
+	}
+
+	/// <summary>按模块显示根重建显示项（原厂 GroupDisplayParam.DisplayItemsA 的取数口径）。</summary>
+	private IList BuildDisplayItems()
+	{
+		List<ShellDisplayParamRow> rows = new List<ShellDisplayParamRow>();
+		try
+		{
+			SevModule module = GetSevModule();
+			if (module == null)
+			{
+				return rows;
+			}
+			if (!(SevSolution.Instance[((ISevFullPath)module).FullPath + ".[Display]"] is ParamRoot root))
+			{
+				return rows;
+			}
+			IList<object> displayList = root.GetDisplayList();
+			if (displayList == null)
+			{
+				return rows;
+			}
+			foreach (DynamicObject item in displayList.OfType<DynamicObject>())
+			{
+				// 原厂 GroupDisplayParam.cs:67-69 显式排除 datarecord（框架运行状态记录）。
+				if (item.TypeA == "datarecord")
+				{
+					continue;
+				}
+				rows.Add(new ShellDisplayParamRow(item));
+			}
+		}
+		catch (Exception ex)
+		{
+			SunEyeVision.Log.LogHelper.Error("读取显示参数列表失败:" + ex);
+		}
+		return rows;
 	}
 
 	/// <summary>引用程序集清单（原厂 ShellModuleControl.ScriptRefrence / ShellRefrences）。</summary>
@@ -706,8 +997,11 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	/// ① 目录为 <c>&lt;程序目录&gt;\data\UserScript\UserScript_&lt;ID&gt;</c>——原厂放在模块目录的
 	///    <c>UserScript\</c> 下，本产品安装目录写权限口径未定，沿用引用库 <c>data\ScriptRefs</c> 的同口径；
 	/// ② 工程是 SDK 风格 <c>net10.0-windows</c>（原厂模板为 net461 + CodeDom 时代格式）；
-	/// ③ 原厂导出后写 <c>Params["Exportsln"]</c>，由服务端补属性/引用并监视外部编辑回同步；
-	///    本侧在导出时一次写全属性与引用，外部编辑回同步未实现。
+	/// ③ 外部编辑回同步：原厂由服务端脚本宿主 ShellModuleManager.exe 收 <c>Params["Exportsln"]</c>
+	///    后监视 UserScript.cs（2s 定时器、改动间隔 &gt;2s 才读回，ShellModuleManager.decompiled.cs:521-537、
+	///    688-706）。本侧没有该宿主进程，改为在本参数项内用同口径定时器监视导出的 UserScript.cs，
+	///    读回后写正文并按参数页预编译链路重编译（<see cref="BeginExportWatch"/>）；
+	///    因此<strong>不写</strong> Exportsln 参数——本侧没有消费者，写了就是死协议。
 	/// </summary>
 	private void ExportProject()
 	{
@@ -726,18 +1020,173 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 				Directory.Delete(directory, recursive: true);
 			}
 			Directory.CreateDirectory(directory);
-			File.WriteAllText(Path.Combine(directory, "UserScript.cs"), ShellContentA ?? string.Empty, new UTF8Encoding(false));
+			string scriptPath = Path.Combine(directory, "UserScript.cs");
+			File.WriteAllText(scriptPath, ShellContentA ?? string.Empty, new UTF8Encoding(false));
 			File.WriteAllText(Path.Combine(directory, "UserProperty.cs"), BuildPropertyFile(), new UTF8Encoding(false));
 			File.WriteAllText(Path.Combine(directory, projectName + ".csproj"), BuildProjectFile(projectName), new UTF8Encoding(false));
 			File.WriteAllText(Path.Combine(directory, projectName + ".sln"), BuildSolutionFile(projectName), new UTF8Encoding(false));
 			// 原厂导出后直接打开工程目录（ShellRun.xaml.cs:697 Process.Start("explorer.exe", ...)）。
 			System.Diagnostics.Process.Start("explorer.exe", directory);
+			BeginExportWatch(scriptPath);
 			CompileResultA = "工程已导出：" + directory;
 		}
 		catch (Exception ex)
 		{
 			SevMessageBox.Show("导出工程失败：" + ex.Message, MessageIcons.Error);
 			SunEyeVision.Log.LogHelper.Error("导出工程失败:" + ex);
+		}
+	}
+
+	/// <summary>停止导出工程的监视入口（参数页 Unloaded 调用，原厂卸载时同样解除订阅，ShellRun.xaml:2、:759-778）。</summary>
+	public ICommand StopExportWatchCommand => _stopExportWatchCommand
+		?? (_stopExportWatchCommand = new DelegateCommand(StopExportWatch));
+
+	/// <summary>
+	/// 导出工程里 UserScript.cs 的路径。目录口径见 <see cref="ExportProject"/>（本侧沿用
+	/// data\ScriptRefs 的写入目录，原厂为脚本宿主目录下 UserScript\UserScript_&lt;模块ID&gt;）。
+	/// </summary>
+	private string BuildExportScriptPath(SevModule module)
+	{
+		string projectName = "UserScript_" + module.ID.ToString(CultureInfo.InvariantCulture);
+		return Path.Combine(AppContext.BaseDirectory, "data", "UserScript", projectName, "UserScript.cs");
+	}
+
+	/// <summary>
+	/// 编译时若导出工程文件已存在而监视未开，则重新启用监视（原厂 WriteCodeToSln 在文件存在时
+	/// 设置 bStartCheck=true 并开启定时器，ShellModuleManager.decompiled.cs:669-686）。
+	/// 只有带「导出工程」入口的脚本才有该路径（C# 脚本，SupportsProjectExport）。
+	/// </summary>
+	private void EnsureExportWatch(SevModule module)
+	{
+		if (!SupportsProjectExport || !string.IsNullOrEmpty(_exportWatchPath) || module == null)
+		{
+			return;
+		}
+		string path = BuildExportScriptPath(module);
+		if (File.Exists(path))
+		{
+			BeginExportWatch(path);
+		}
+	}
+
+	/// <summary>
+	/// 监视导出工程里的 UserScript.cs（原厂 ShellModuleManager.decompiled.cs:521-537 收到 Exportsln 后
+	/// 记录文件时间并启用定时器；:177-180 定时器 2000ms；:688-706 只有距上次记录超过 2s 才读回并
+	/// UpdateScriptCode 重编译）。
+	/// </summary>
+	private void BeginExportWatch(string scriptPath)
+	{
+		StopExportWatch();
+		if (string.IsNullOrEmpty(scriptPath) || !File.Exists(scriptPath))
+		{
+			return;
+		}
+		_exportWatchPath = scriptPath;
+		_exportLastWriteTime = File.GetLastWriteTime(scriptPath);
+		_exportWatchTimer = new DispatcherTimer
+		{
+			Interval = TimeSpan.FromMilliseconds(ExportWatchIntervalMilliseconds)
+		};
+		_exportWatchTimer.Tick += ExportWatchTick;
+		_exportWatchTimer.Start();
+	}
+
+	/// <summary>停止监视并释放定时器（页面卸载/重新导出时调用，避免参数项被定时器长期持有）。</summary>
+	public void StopExportWatch()
+	{
+		if (_exportWatchTimer != null)
+		{
+			_exportWatchTimer.Stop();
+			_exportWatchTimer.Tick -= ExportWatchTick;
+			_exportWatchTimer = null;
+		}
+		_exportWatchPath = null;
+	}
+
+	private void ExportWatchTick(object sender, EventArgs e)
+	{
+		string path = _exportWatchPath;
+		if (string.IsNullOrEmpty(path) || !File.Exists(path))
+		{
+			return;
+		}
+		DateTime stamp = File.GetLastWriteTime(path);
+		// 原厂：距上次记录的写入时间超过 2 秒才认定为外部编辑（ShellModuleManager.decompiled.cs:699）。
+		if (stamp.Subtract(_exportLastWriteTime).TotalSeconds <= ExportWatchQuietSeconds)
+		{
+			return;
+		}
+		_exportLastWriteTime = stamp;
+		// 加密未解锁时不回读：解锁态才允许改脚本（参数页 IsScriptReadOnly 语义）。
+		if (IsScriptReadOnly)
+		{
+			return;
+		}
+		if (_exportSyncBusy)
+		{
+			return;
+		}
+		string text;
+		try
+		{
+			text = File.ReadAllText(path, Encoding.UTF8);
+		}
+		catch (Exception ex)
+		{
+			SunEyeVision.Log.LogHelper.Error("读取导出工程脚本失败:" + ex);
+			return;
+		}
+		if (string.Equals(text, ShellContentA, StringComparison.Ordinal))
+		{
+			return;
+		}
+		SyncFromExportedFile(text);
+	}
+
+	/// <summary>把外部编辑的正文回写到正文并重编译（原厂 :702-703 UpdateScriptCode + 读回 strShellContent）。</summary>
+	private void SyncFromExportedFile(string text)
+	{
+		_exportSyncBusy = true;
+		try
+		{
+			ShellContentA = text;
+			// 原厂 UpdateScriptCode 让模块重编译并把 CompileResult 回给参数页（:702、:313-339）。
+			CompileShellCode();
+		}
+		finally
+		{
+			_exportSyncBusy = false;
+		}
+	}
+
+	/// <summary>
+	/// 编译后把当前正文与变量属性刷新到已导出的工程（原厂 ShellModuleManager.decompiled.cs:659-660
+	/// 的 WriteCodeToSln + SetPropertyToScriptSol；:669-686 写完同时更新记录时间，避免定时器重复触发）。
+	/// </summary>
+	private void RefreshExportArtifacts()
+	{
+		if (string.IsNullOrEmpty(_exportWatchPath))
+		{
+			return;
+		}
+		try
+		{
+			if (File.Exists(_exportWatchPath))
+			{
+				File.WriteAllText(_exportWatchPath, ShellContentA ?? string.Empty, new UTF8Encoding(false));
+				_exportLastWriteTime = File.GetLastWriteTime(_exportWatchPath);
+			}
+			string directory = Path.GetDirectoryName(_exportWatchPath);
+			string propertyPath = string.IsNullOrEmpty(directory) ? null : Path.Combine(directory, "UserProperty.cs");
+			// 原厂同样只在文件已存在时刷新（SetPropertyToScriptSol，:752-764）。
+			if (!string.IsNullOrEmpty(propertyPath) && File.Exists(propertyPath))
+			{
+				File.WriteAllText(propertyPath, BuildPropertyFile(), new UTF8Encoding(false));
+			}
+		}
+		catch (Exception ex)
+		{
+			SunEyeVision.Log.LogHelper.Error("刷新导出工程文件失败:" + ex);
 		}
 	}
 
@@ -993,6 +1442,10 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		{
 			WriteBinaryParam(module, CompileTriggerKey, ShellContentA ?? string.Empty);
 		}
+		// 原厂 CompileCode 末尾 WriteCodeToSln：导出工程文件存在就写回正文并重新启用监视
+		// （ShellModuleManager.decompiled.cs:669-686），因此重开程序后不必再点一次「导出工程」。
+		EnsureExportWatch(module);
+		RefreshExportArtifacts();
 		string result = WaitCompileResult(module);
 		CompileResultA = result ?? (ScriptLanguageName + "脚本预编译超时：模块未在等待时间内回写 CompileResult。");
 	}
@@ -1112,6 +1565,9 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		LoadPassword(module);
 		MyItemState = ItemState.Normal;
 		UpdateDisplayIndex();
+		// 参数重新读取后显示根可能已重建（原厂 GroupDisplayParam.UpdateDisplayItems 同样清缓存，:136-140）。
+		_displayItems = null;
+		OnPropertyChanged("DisplayItemsA");
 	}
 
 	private IEnumerable<ShellScriptVarItem> ParseRows(byte[] raw, bool isInput)
@@ -1380,5 +1836,59 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		item.SetParentNode(this);
 		rows.Add(item);
 		SetParamUnit();
+	}
+}
+
+/// <summary>
+/// 「显示参数」页签的一行（原厂 DynamicObjectConfigControl/DisplayObjectDecorate.cs 的只读展示字段）。
+///
+/// 取值口径：
+///   Name        ← DecorateSource.NameA（:60-64，原厂 XAML 再按 Lang:ResourceBinding 翻译）；
+///   ValueType   ← DisplayObjectDecorate.cs:90-104（outlinepoint→pointset、annularsector→annulus）；
+///   RelateIOPre ← DisplayObjectDecorate.cs:86（"输入"/"Output" 前缀）；
+///   RelateIO    ← DisplayObjectDecorate.cs:88（关联端口，XAML 取它的 Name）。
+/// 改名与形状配置命令属 DisplayObjectDecorate 的编辑能力，未迁移（见 ShellScriptParamItemBase.DisplayItemsA）。
+/// </summary>
+public sealed class ShellDisplayParamRow
+{
+	public ShellDisplayParamRow(DynamicObject source)
+	{
+		Name = source.NameA ?? string.Empty;
+		ValueType = MapValueType(source.TypeA);
+		RelateIO = source.RelateIO;
+		RelateIOPre = BuildRelateIOPre(RelateIO);
+	}
+
+	public string Name { get; }
+
+	public string ValueType { get; }
+
+	public string RelateIOPre { get; }
+
+	public SevIO RelateIO { get; }
+
+	/// <summary>显示类型映射（DisplayObjectDecorate.cs:90-104）。</summary>
+	private static string MapValueType(string type)
+	{
+		if (string.Equals(type, "outlinepoint", StringComparison.Ordinal))
+		{
+			return "pointset";
+		}
+		if (string.Equals(type, "annularsector", StringComparison.Ordinal))
+		{
+			return "annulus";
+		}
+		return type ?? string.Empty;
+	}
+
+	/// <summary>关联方向前缀（DisplayObjectDecorate.cs:86）；无关联端口时为空串。</summary>
+	private static string BuildRelateIOPre(SevIO relateIO)
+	{
+		if (relateIO?.Root == null || relateIO.Root.Inputs == null)
+		{
+			return string.Empty;
+		}
+		string direction = relateIO.Root.Inputs.Contains(relateIO) ? "输入" : AppLocalizationService.GetLang("Output");
+		return "(" + direction + ")";
 	}
 }

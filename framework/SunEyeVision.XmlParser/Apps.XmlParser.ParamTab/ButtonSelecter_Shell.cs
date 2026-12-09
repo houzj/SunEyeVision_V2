@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SunEyeVision.Controls.Interface;
 
 namespace SunEyeVision.XmlParser.ParamTab;
 
@@ -9,8 +10,13 @@ namespace SunEyeVision.XmlParser.ParamTab;
 /// 数据模板键 = AlgorithmTab 元素名 <c>ButtonSelecter_Shell</c>（见
 /// controls/SunEyeVision.XmlUi/styles/ParamTemplates.Shell.xaml）。
 /// 落库与端口语义见 <see cref="ShellScriptParamItemBase"/>；本类只声明 C# 侧变量类型白名单与缺能力文案。
+///
+/// 页签可见性：原厂同类声明 implements <c>ISpecialModuleParamTabVisible</c>
+/// （反编译 ButtonSelecter_Shell.cs:21），宿主在 StrModuleName=="ShellModule" 时经该接口转发
+/// SetParamTabVisible/GetParamTabNames（原厂 ParamsConfigControlBase.xaml.cs:290-362）。
+/// 本侧宿主同名转发实现已存在，故这里补上同一接口声明（实现体在基类）。
 /// </summary>
-public class ButtonSelecter_Shell : ShellScriptParamItemBase
+public class ButtonSelecter_Shell : ShellScriptParamItemBase, ISpecialModuleParamTabVisible
 {
 	/// <summary>原厂 ShellDynamicIO.IoSelectValueTypes：含 [] 数组形态（与 Python 脚本不同）。</summary>
 	private static readonly string[] ShellValueTypes = new string[18]

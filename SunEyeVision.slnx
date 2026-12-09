@@ -229,6 +229,10 @@
     <Project Path="tests/SunEyeVision.Tool.MarkInsp.Tests/SunEyeVision.Tool.MarkInsp.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.MarkInspVA/SunEyeVision.Tool.MarkInspVA.csproj" />
     <Project Path="tests/SunEyeVision.Tool.MarkInspVA.Tests/SunEyeVision.Tool.MarkInspVA.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.EdgeInspGroup/SunEyeVision.Tool.EdgeInspGroup.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.EdgeInspGroup.Tests/SunEyeVision.Tool.EdgeInspGroup.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.EdgePairInspGroup/SunEyeVision.Tool.EdgePairInspGroup.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.EdgePairInspGroup.Tests/SunEyeVision.Tool.EdgePairInspGroup.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.CalibTransform/SunEyeVision.Tool.CalibTransform.csproj" />
     <Project Path="tests/SunEyeVision.Tool.CalibTransform.Tests/SunEyeVision.Tool.CalibTransform.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.ScaleTransform/SunEyeVision.Tool.ScaleTransform.csproj" />

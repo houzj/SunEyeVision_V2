@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：边缘对组合缺陷检测（原厂 DefectDetection/IMVSEdgePairInspGroupModu）。
+    原厂托管类 IMVSEdgePairInspGroupModuTool : VmModule（反编译 Cs:80），不是 VmModuleSet；
+    IsContainsModel/IsDynamicModu/IsImportProcess 均为 true（Cs:109-113）。
+    子项由参数页 AddList_EdgeInspGroup 动态追加（AlgorithmTab.xml:35-41）：
+    LinePairIns（:39）/ CirclePairIns（:1257），执行时复用已交付的 LineEdgePairInsp / CircleEdgePairInsp。
+    只依赖 Core / Contracts / Data 与 HALCON 托管程序集，不引用 WPF / 宿主。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。 -->
+    <AssemblyName>IMVSEdgePairInspGroupModuCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.EdgePairInspGroup</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\DefectDetection\IMVSEdgePairInspGroupModu\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+    <!-- 子项算法复用已交付的单工具（内部类型经 InternalsVisibleTo 暴露，不再抄一遍算法）。 -->
+    <ProjectReference Include="..\SunEyeVision.Tool.LineEdgePairInsp\SunEyeVision.Tool.LineEdgePairInsp.csproj" />
+    <ProjectReference Include="..\SunEyeVision.Tool.CircleEdgePairInsp\SunEyeVision.Tool.CircleEdgePairInsp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SunEyeVision.Tool.EdgePairInspGroup.Tests" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

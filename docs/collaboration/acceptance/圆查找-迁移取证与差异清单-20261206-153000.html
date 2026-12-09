@@ -1551,5 +1551,18 @@ case2_rot45_s2.828.iwcal
 </table>
 <p><b>未解决（已登记）</b>：① <c>ModuleCommonMethodMgr</c> 因依赖边界仍由各面板自带；② <c>FullScreen</c> 双份（FeatureMatchUI 已有一份，后续应改引垫层并删自身副本）；③ <c>PatCreate</c> 原生建模未接通（建模显式拒绝）；④ <c>EncryptionAndDecryptionHelper</c> 三份（垫层 + XmlUi.ModelLibCrypto + MarkInspVAUI）行为一致待统一；⑤ 垫层类型与各面板内本地 shim 尚未收敛，需一次清理（另立任务）。</p>
 <p><b>验证</b>：垫层工程构建 0 错误；三个 Control.dll 的迁移 <c>-DryRun</c> 未解析引用全部归零。</p>
+
+<h2>104 缺陷检测复合组迁移（T169，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据/实现</th><th>结论</th></tr>
+<tr><td>声明包</td><td>EdgeInspGroup：<c>D9A29F0BD0553DAA</c>/<c>CA782FB6F21FAE89</c>/<c>BA4D17BBF2BA7626</c>/<c>E996197D612E1504</c>/<c>6453903D3A155A2C</c>/…/<c>3D8B150655EDF3D3</c>；EdgePairInspGroup：<c>F86429ABA06B5433</c>/<c>8C46DE44F85964F0</c>/<c>0011105236E6248D</c>/…/<c>F05A210A4002E386</c></td><td>各 9 份逐字节一致；两包均无 <c>Librarys.Config</c></td></tr>
+<tr><td>容器定性</td><td>反编译 <c>IMVSEdgeInspGroupModuCs:62</c> 为 <c>VmModule</c>（Pair <c>:80</c>），**不是 <c>VmModuleSet</c>**；子项是参数页 <c>AddList</c> 内部项，执行与聚合在原生 dll</td><td><b>无需改 <c>SevModuleSet</c></b>；接缝＝AddList 子项执行链，复用 LineFindGroup 先例</td></tr>
+<tr><td>子项模板</td><td>InspGroup <c>AlgorithmTab:22</c>（<c>InspGoupList</c>）子项 <c>:26 LineEdgeIns</c>、<c>:813 CircleEdgeIns</c>；PairGroup <c>:35</c> 子项 <c>:39 LinePairIns</c>、<c>:1257 CirclePairIns</c>；映射 <c>LineEdgeIns→IMVSLineEdgeInspModu</c> 等（逐项比对 <c>AlgorithmRoot</c> 参数集一致，仅 ROI 通道不同）</td><td>组参数：Pair 仅 <c>MidPointEnable=False</c>（<c>Algorithm.xml:1-6</c>）</td></tr>
+<tr><td>执行/聚合</td><td>逐子项读参数/ROI/标准输入 → 复用 4 个单工具的 <c>internal Algorithm.Run</c>（各 csproj 加 <c>InternalsVisibleTo</c>，不抄算法）→ <c>Aggregator</c> 按列表顺序拼接 → 逐端口回填（<c>ModuStatus/ModuRunTime</c> 由引擎上报）</td><td>动态端口只读「已连上游」<c>RelateIO!=null</c>，否则退回参数表同名键，避免未连端口的 0 覆盖参数页值</td></tr>
+<tr><td>显式拒绝</td><td>空组；列表项格式非法/未知模板；线/圆标准输入未启用且无继承 ROI 也无参数页 ROI；标准输入开启但端口未连（直线全 0 / 涡环外径 ≤0）；非法 ROI 形状</td><td>不猜换算、不空跑成功</td></tr>
+<tr><td>UI</td><td>两包均<b>无 <c>Control.dll</c></b>（原厂只有 Modu.dll + ModuCs.dll）</td><td>纯声明驱动，无需 XAML 迁移；单测验证 <c>AddList_EdgeInspGroup</c> 能解析两个 <c>SubModuleInfo</c>（含 <c>AlgorithmRoot</c>+<c>ModuleParamRoot</c>）</td></tr>
+</table>
+<p><b>验证</b>：两工具 Debug/Release 构建 0 警告 0 错误；测试 19/19 与 18/18（含 2 条 HALCON 实跑：两条 <c>LineEdgeIns</c> 合并 EdgePointNum=40/Caliper=40/StandardLine=2；两条 <c>LinePairIns</c> 合并 Min/MaxWidth 25~35、<c>MidPointEnable=True</c> 输出 20 个中点）。</p>
+<p><b>未验证</b>：参数页真实渲染与增删子项点击（结构只证明能解析）；继承 ROI 的像素 vs 归一化口径（证据显示 <c>SetInheritRoi/SetInputValue</c> 无归一化，但参数页编辑框写入口径未实机取证）；合并顺序/空组文案为重建口径，原厂是否另排序待实机；<c>DefectGeneralInfo</c> 每子项一条（组声明 IsArray=true）；<c>EdgeMiddlePoint</c> 取两边点均值为据声明实现；<c>ModuStatus</c> 沿用引擎默认。</p>
 </body>
 </html>

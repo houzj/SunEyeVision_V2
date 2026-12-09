@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  边缘对组合缺陷检测自测：
+    - 参数键名解析（<Hash>_<模板名>、<参数名>_<Hash>）与声明默认值；
+    - 子项读取（直线对 / 圆弧对，ROI 与标准输入）与非法项显式拒绝；
+    - MidPointEnable 中点输出；
+    - 两条子项合并（直线对 + 圆弧对，按列表顺序拼接）；
+    - 声明包按原厂 AlgorithmTab.xml 加载（AddList_EdgeInspGroup + LinePairIns/CirclePairIns）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>SunEyeVision.Tool.EdgePairInspGroup.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\SunEyeVision.Tool.EdgePairInspGroup\SunEyeVision.Tool.EdgePairInspGroup.csproj" />
+    <!-- 声明包加载用例：AddList_EdgeInspGroup 属于参数页程序集（不用于工具运行链）。 -->
+    <ProjectReference Include="..\..\framework\SunEyeVision.XmlParser\SunEyeVision.XmlParser.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>..\..\libs\halcon\net\halcondotnetxl.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- HALCON 托管程序集 Private=false，测试运行需要原生运行库（走加密狗许可）在本目录。 -->
+  <ItemGroup>
+    <None Include="..\..\libs\halcon\runtime\x64-win64\*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- 声明包副本：按原厂 AlgorithmTab.xml 做加载断言，不依赖调用方部署目录。 -->
+  <ItemGroup>
+    <None Include="..\..\modules\DefectDetection\IMVSEdgePairInspGroupModu\*.xml" Link="Declaration\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 参数页节点按 Librarys.Config 登记的程序集反射装配类型。 -->
+    <None Include="myLibs\Librarys.Config" Link="myLibs\Librarys.Config" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

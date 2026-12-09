@@ -1,0 +1,212 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSEdgePairInspGroupModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupParam">
+            \addtogroup 边缘对组合缺陷检测
+            @{
+            <summary>
+            @~chinese 边缘对组合缺陷检测参数 @~english Edge-pair Combination Defect Detection Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupParam.MidPointEnable">
+            <summary>
+            @~chinese 中心点使能 @~english Midpoint Enable
+            </summary>
+        </member>
+        <member name="M:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSEdgePairInspGroupModuCs.IMVSEdgePairInspGroupModuTool">
+            \addtogroup 边缘对组合缺陷检测
+            @{
+            <summary>
+            @~chinese 边缘对组合缺陷检测工具 @~english Edge-pair Combination Defect Detection Tool
+            </summary>
+        </member>
+        <member name="M:IMVSEdgePairInspGroupModuCs.IMVSEdgePairInspGroupModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSEdgePairInspGroupModuCs.IMVSEdgePairInspGroupModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.IMVSEdgePairInspGroupModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.IMVSEdgePairInspGroupModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSEdgePairInspGroupModuCs.IMVSEdgePairInspGroupModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.IMVSEdgePairInspGroupModuTool.IsContainsModel">
+            @cond
+        </member>
+        <member name="M:IMVSEdgePairInspGroupModuCs.IMVSEdgePairInspGroupModuTool.GetModel">
+            <summary>
+            获取数据
+            </summary>
+        </member>
+        <member name="M:IMVSEdgePairInspGroupModuCs.IMVSEdgePairInspGroupModuTool.ImportModel(System.Object)">
+            <summary>
+            设置数据
+            </summary>
+        </member>
+        <member name="M:IMVSEdgePairInspGroupModuCs.IMVSEdgePairInspGroupModuTool.ImportProcess">
+            <summary>
+            导入流程或Group时处理
+            </summary>
+        </member>
+        <member name="T:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult">
+            \addtogroup 边缘对组合缺陷检测
+            @{
+            <summary>
+            @~chinese 边缘对组合缺陷检测结果 @~english Edge-pair Combination Defect Detection Result
+            </summary>
+        </member>
+        <member name="M:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.FlawNum">
+            <summary>
+            @~chinese 缺陷个数 @~english FlawNum
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.FlawRect">
+            <summary>
+            @~chinese 缺陷框 @~english FlawRect
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.DefectSize">
+            <summary>
+            @~chinese 缺陷尺寸 @~english DefectSize
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.DefectArea">
+            <summary>
+            @~chinese 缺陷面积 @~english DefectArea
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.CaliperStart">
+            <summary>
+            @~chinese 卡尺起始值 @~english CaliperStart
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.CaliperEnd">
+            <summary>
+            @~chinese 卡尺终止值 @~english CaliperEnd
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.DefectType">
+            <summary>
+            @~chinese 缺陷类型 @~english DefectType
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.Edge0Point">
+            <summary>
+            @~chinese 边缘0轮廓点 @~english Edge 0 Point
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.Edge0PointStatus">
+            <summary>
+            @~chinese 边缘0轮廓点状态 @~english Edge0PointStatus
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.Edge0PointNum">
+            <summary>
+            @~chinese 边缘0轮廓点数 @~english Edge0PointNum
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.Edge1Point">
+            <summary>
+            @~chinese 边缘1轮廓点 @~english Edge 1 Point
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.Edge1PointStatus">
+            <summary>
+            @~chinese 边缘1轮廓点状态 @~english Edge1PointStatus
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.Edge1PointNum">
+            <summary>
+            @~chinese 边缘1轮廓点数 @~english Edge1PointNum
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.EdgeMiddlePoint">
+            <summary>
+            @~chinese 边缘中点 @~english Edge Middle Point
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.EdgeMiddlePointStatus">
+            <summary>
+            @~chinese 边缘中点状态 @~english EdgeMiddlePointStatus
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.EdgeMidPointNum">
+            <summary>
+            @~chinese 边缘中点数 @~english EdgeMiddlePointNum
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.CaliperPoint">
+            <summary>
+            @~chinese 卡尺点 @~english Caliper Point
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.CalipIdeaPointStatus">
+            <summary>
+            @~chinese 理想卡尺点状态 @~english CalipIdealPointStatus
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.CalipIdeaPointNum">
+            <summary>
+            @~chinese 理想卡尺点数量 @~english CalipIdealPointNum
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.StandardCircle">
+            <summary>
+            @~chinese 标准圆 @~english StandardCircle
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.StandardAnnulus">
+            <summary>
+            @~chinese 标准圆环 @~english StandardAnnulus
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.StandardLine">
+            <summary>
+            @~chinese 标准直线 @~english StandardLine
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.StandardLineAngle">
+            <summary>
+            @~chinese 标准直线角度 @~english StandardLineAngle
+            </summary>
+        </member>
+        <member name="P:IMVSEdgePairInspGroupModuCs.EdgePairInspGroupResult.DefectGeneralInfo">
+            <summary>
+            @~chinese 缺陷综合信息 @~english Defect General Information
+            </summary>
+        </member>
+    </members>
+</doc>

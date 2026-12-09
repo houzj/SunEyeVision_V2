@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>MidPointEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

@@ -27,6 +27,12 @@
     </Reference>
   </ItemGroup>
 
+  <!-- 边缘组合缺陷检测（IMVSEdgeInspGroupModu）复用本工具的算法入口与结果类型。 -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="IMVSEdgeInspGroupModuCs" />
+    <InternalsVisibleTo Include="SunEyeVision.Tool.EdgeInspGroup.Tests" />
+  </ItemGroup>
+
   <Target Name="DeployToolPackage" AfterTargets="Build">
     <MakeDir Directories="$(PackageDir)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />

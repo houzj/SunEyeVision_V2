@@ -2,7 +2,7 @@
   "_comment": "控件侧改名/资源映射表（T165）。由 utilities/migrate/Invoke-ControlXamlMigration.ps1 -RenameMapFile 读取。原厂证据与逐项说明见 utilities/migrate/README.md「控件侧垫层与改名映射」一节。",
   "_apply_order": "namespaces → assemblies → xmlns → types → members → resources；每段内按 key 长度从长到短替换，避免 VM.ModuleControl 抢先吃掉 VM.ModuleControl.Controls.FeatureMatch。",
   "_warnings": {
-    "SunEyeVision.Util.Model": "该命名空间下只有 SerializationUnit，实现是 BinaryFormatter；本仓未开启 EnableUnsafeBinaryFormatterSerialization（生成的 runtimeconfig 里为 false），.NET 10 下运行即抛 PlatformNotSupportedException。模型点数/边缘点数据请改用面板本地定长 codec（Inspect/MarkInsp 现有做法：int 条数 + 定长字段），不要把 SerializationUnit 留在生产路径上。"
+    "SunEyeVision.Util.Model": "该命名空间下只有 SerializationUnit（BinaryFormatter 实现）；本仓未开启 EnableUnsafeBinaryFormatterSerialization（runtimeconfig 里为 false），.NET 10 调用即抛 PlatformNotSupportedException。若本工程没有本地同名 SerializationUnit 承接，这条 using 就会把调用绑到它上面；点数/边缘点数据请改用本地定长 codec（int 条数 + 定长字段，遇非本格式显式抛错），不要把 SerializationUnit 留在生产路径。"
   },
   "namespaces": {
     "VM.ModuleControl.Controls.FeatureMatch": "SunEyeVision.ModuleControl.Controls.FeatureMatch",

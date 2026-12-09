@@ -31,6 +31,9 @@ public class InspectModule : SevModule
 
 	private const string TrainRoiKey = "SetROIData";
 
+	/// <summary>MVBI_BOX_F 的字节数（5×float=20），与原厂 ModuleDefine.RECT_ROI_SIZE 同口径。</summary>
+	private const int RoiBoxSize = 20;
+
 	private const string MatchModelKey = "AddMatchModelData";
 
 	private const string FixPointKey = "SetFixPoint";
@@ -204,8 +207,8 @@ public class InspectModule : SevModule
 	}
 
 	/// <summary>
-	/// SetROIData 布局：本方定义 5 个 float（中心X、中心Y、宽、高、角度），共 20 字节。
-	/// 原厂该键的载荷布局未公开（由 GetRoiBuffer 生成并直接交给 SDK 模块），这里显式定义并测试；
+	/// SetROIData 布局按原厂 <c>ModuleCommonMethodMgr.GetRoiBuffer</c>（ModuleCommonMethodMgr.cs:321-343）：
+	/// <c>[int32 条数=1]</c> + <c>MVBI_BOX_F</c>（5×float：中心X、中心Y、宽、高、角度），共 24 字节。
 	/// 键缺失/空载荷表示「全屏训练区域」（TrainRegionPage 全屏模式），此时按训练图整幅取参考块。
 	/// </summary>
 	private InspectRect ReadTrainRoi(int imageWidth, int imageHeight)
@@ -214,16 +217,21 @@ public class InspectModule : SevModule
 		{
 			return new InspectRect(imageWidth / 2.0, imageHeight / 2.0, imageWidth, imageHeight, 0);
 		}
-		if (data.Length != 20)
+		if (data.Length != 4 + RoiBoxSize)
 		{
 			throw new InvalidOperationException(
-				$"缺陷检测训练失败：SetROIData 载荷长度 {data.Length} 不是本方的 5×float=20 字节");
+				$"缺陷检测训练失败：SetROIData 载荷长度 {data.Length} 不是原厂的 [条数4]+[框{RoiBoxSize}]=24 字节");
 		}
-		float centerX = BitConverter.ToSingle(data, 0);
-		float centerY = BitConverter.ToSingle(data, 4);
-		float width = BitConverter.ToSingle(data, 8);
-		float height = BitConverter.ToSingle(data, 12);
-		float angle = BitConverter.ToSingle(data, 16);
+		int count = BitConverter.ToInt32(data, 0);
+		if (count < 1)
+		{
+			throw new InvalidOperationException($"缺陷检测训练失败：SetROIData 声明的 ROI 条数为 {count}");
+		}
+		float centerX = BitConverter.ToSingle(data, 4);
+		float centerY = BitConverter.ToSingle(data, 8);
+		float width = BitConverter.ToSingle(data, 12);
+		float height = BitConverter.ToSingle(data, 16);
+		float angle = BitConverter.ToSingle(data, 20);
 		if (width <= 0 || height <= 0)
 		{
 			throw new InvalidOperationException($"缺陷检测训练失败：SetROIData 尺寸无效 {width}×{height}");

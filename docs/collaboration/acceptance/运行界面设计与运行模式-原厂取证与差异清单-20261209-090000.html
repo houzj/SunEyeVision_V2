@@ -556,5 +556,36 @@ IL_0021: call void [ICSharpCode.WpfDesign.XamlDom]ICSharpCode.WpfDesign.XamlDom.
 <h3>13.3 未决风险（如实登记，未改代码）</h3>
 <p>自动化过程中出现 <b>2 次</b>崩溃（PID 34564 / 35792）：返回登录成功瞬间进程消失。Windows 应用日志：<code>SunEyeVision.exe</code> / <code>coreclr.dll</code> / 异常代码 <code>0xc00000fd</code>（STACK_OVERFLOW）。<code>log/UI/Ui.log</code> 末尾为 <code>LocalLanguageResourceDictionary::UpdateSource----start</code> 连续刷屏，无 <code>MainWindow_Closing</code> 记录（说明不是走 <code>Environment.Exit</code> 退出）。两次都发生在「多次输错口令、反复开关登录窗」之后；干净单次登录 2/2 成功。递归点未定位，需在稳定复现路径下用 dump（<code>dotnet-dump analyze</code> / <code>clrstack</code>）确认后再改。</p>
 
+<h2>14 「设置 → 权限设置」崩溃：开机自启动占位抛异常 + 字典回合并环（2026-12-09）</h2>
+
+<p class="note">现象：主窗「设置 → 权限设置」（以及软件设置/方案设置等同一对话框）打开或应用时进程消失。Windows 应用日志：<code>SunEyeVision.exe</code> / <code>coreclr.dll</code> / <code>0xc00000fd</code>（STACK_OVERFLOW）。用 <code>DOTNET_DbgEnableMiniDump</code> 抓取的转储显示崩溃线程停在菜单点击链 <code>ItemClickCommandExecute</code> → <code>ExcuteMethodByName</code>（<code>TitleMenueItemData.cs:331/345</code>）→ 反射调用 <code>AuthSet()</code>。</p>
+
+<h3>14.1 证据</h3>
+<table>
+<tr><th style="width:26%">项</th><th style="width:74%">内容</th></tr>
+<tr><td>菜单绑定</td><td><code>host/SunEyeVision/menuitems.xml:86-90</code>：「权限设置」→ <code>methodName=AuthSet</code>；<code>TitleMenueItemData.AuthSet()</code>（<code>:777</code>）→ <code>SoftwareSetDlgShow("itemauth")</code>（<code>:694</code>）→ <code>new SoftwareSetDlg()</code> → <code>ChangePage(accessPage)</code> → <code>ShowDialog()</code>。与原件 <code>ExeEntry/VisionMaster.AppMainWindow/TitleMenueItemData.cs:748</code> 逐行一致。</td></tr>
+<tr><td>本方占位缺陷</td><td><code>host/SunEyeVision/AppMainWindow/SoftWareData.cs:1440</code> 原为 <code>throw new NotSupportedException("开机自启动（Windows 任务计划 COM 组件）尚未接入 v2 解决方案。")</code>。日志实证：<code>SoftwareSetDlg::Apply</code> → <code>SetAutoLaunch</code> 抛出，被 <code>Apply()</code> 的 catch 弹 <code>SevMessageBox</code>（截图可见「开机自启动（Windows 任务计划 COM 组件）尚未接入 v2 解决方案。」）。</td></tr>
+<tr><td>原件实现</td><td>同文件 <code>:1441-1489</code>：用 <b>Windows 任务计划 COM</b>（<code>TaskSchedulerClass</code> / <code>ITaskFolder</code> / <code>IRegisteredTask</code>）维护任务 <code>AUTOSTARTTASK</code>：先按名删除同名任务；勾选时新建 <code>TASK_TRIGGER_LOGON</code>(9)、<code>Delay="PT{n}S"</code>、<code>Principal.RunLevel=HIGHEST</code>(1)、<code>ExecAction</code> 指向 <code>Application.ExecutablePath</code>、<code>ExecutionTimeLimit="PT0S"</code>、<code>DisallowStartIfOnBatteries=false</code>、<code>RunOnlyIfIdle=false</code>，<code>RegisterTaskDefinition(name, def, 2, null, null, 3, "")</code>。注册段原件是静默 <code>catch{}</code>。</td></tr>
+<tr><td>另一起栈溢出类</td><td><code>controls/SunEyeVision.XmlUi/styles/ParamTemplates.FormatSaveText.xaml</code> 曾反向合并主字典 <code>paramusercontroldatatemplate.xaml</code>，而主字典本来就合并了本文件 → 形成「主字典 → 本文件 → 主字典」包含环，加载时 <code>ResourceDictionary.set_Source</code> → <code>XamlReader.LoadBaml</code> 无限递归同样报 <code>0xc00000fd</code>。该回合并已删除（保留说明注释）。</td></tr>
+</table>
+
+<h3>14.2 修复</h3>
+<table>
+<tr><th style="width:34%">文件</th><th style="width:66%">改动</th></tr>
+<tr><td><code>host/SunEyeVision/AppMainWindow/SoftWareData.cs</code></td><td><code>SetAutoLaunch</code> 由抛异常改为按原件语义实现：用同一 COM（<code>Schedule.Service</code>）的晚绑定调用（不引入 taskschd 互操作程序集），先删同名任务、勾选时按原件属性重建；任务名沿用中立化后的 <code>SunEyeVision.HostAutoStart</code>；注册失败保留原件「不阻断保存」语义但写错误日志。</td></tr>
+<tr><td><code>controls/SunEyeVision.XmlUi/styles/ParamTemplates.FormatSaveText.xaml</code></td><td>删除回合并主字典的两行 <code>MergedDictionaries</code>，并注释说明包含环与实测崩溃栈。</td></tr>
+</table>
+
+<h3>14.3 验证（Release 实测）</h3>
+<table>
+<tr><th style="width:26%">项</th><th style="width:74%">结果</th></tr>
+<tr><td>打开权限设置</td><td>连续 3 轮「打开 → 确定」均正常；页面显示「权限设置 / 软件设置 / 方案设置 / 运行策略 / 采集策略」页签与「权限导入导出 / 启用加密」，不再弹错误框。</td></tr>
+<tr><td>开机自启勾选</td><td>「软件设置 → 开机软件自启动」打开后点「确定」：日志 <code>[SetAutoLaunch] 开机自启任务已注册，延迟 0 秒</code>；<code>schtasks /Query /TN SunEyeVision.HostAutoStart</code> 可见任务（Ready / Interactive only）。</td></tr>
+<tr><td>开机自启取消</td><td>关闭开关再「确定」：任务被删除（<code>schtasks /Query</code> 报找不到文件），进程存活。</td></tr>
+<tr><td>完整往返</td><td>权限设置 → 确定 → 工具栏「运行界面」→ 运行窗「主界面」→ 回到主工作台；进程存活。截图 <code>.testdata/frontend-ui/after-permset-and-runmode.png</code>。</td></tr>
+<tr><td>稳定性</td><td>修复前 3 次 <code>0xc00000fd</code>（2 次返回链路、1 次权限设置）；修复后 4 次打开权限设置 + 1 次完整往返均无崩溃，闲置数分钟仍响应正常。</td></tr>
+</table>
+<p class="note">仍存的不确定：三次崩溃的转储只能看到「点击链 + 反射调用」的栈顶（栈溢出时托管栈已不可完整回溯），无法 100% 归因到上述两处；修复后未再复现。若再现，按本节方法（<code>DOTNET_DbgEnableMiniDump=1</code> + <code>dotnet-dump analyze</code> + 卡死时 <code>dotnet-dump collect</code>）取证。</p>
+
 </body>
 </html>

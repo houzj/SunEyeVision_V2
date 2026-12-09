@@ -67,6 +67,16 @@
 | 待查风险 | 自动化中 2 次崩溃（PID 34564 / 35792）：登录成功瞬间进程消失，Windows 日志 `0xc00000fd`（STACK_OVERFLOW / coreclr.dll），日志末尾为 `LocalLanguageResourceDictionary::UpdateSource` 刷屏，未走 `Environment.Exit`；两次均在多次输错口令、反复开关登录窗之后，干净单次登录 2/2 成功。递归点未定位，未改代码 |
 | 未验 | 工具箱拖放放置组件（合成鼠标无法启动 WPF 的 OLE `DoDragDrop`，需真实鼠标）；保存/重开往返与旧 `DESIGNERBUFFER` 兼容；`FrontendFirst=true` 启动即运行界面；操作员登录替换主窗；二次开发工程导出实跑 |
 
+**第五批（2026-12-09：「设置 → 权限设置」崩溃）**
+
+| 项 | 结果 |
+|---|---|
+| 现象与证据 | 打开/应用设置对话框时进程消失，Windows 日志 `0xc00000fd`（STACK_OVERFLOW）。转储显示停在菜单点击链 `ItemClickCommandExecute` → `ExcuteMethodByName`（`TitleMenueItemData.cs:331/345`）→ `AuthSet()`；日志实证 `SoftwareSetDlg::Apply` → `SoftWareData.SetAutoLaunch` 抛 `NotSupportedException`（占位）后弹错框 |
+| 根因 1 | `SoftWareData.SetAutoLaunch`（`host/SunEyeVision/AppMainWindow/SoftWareData.cs:1440`）原为 `throw new NotSupportedException("开机自启动（Windows 任务计划 COM 组件）尚未接入…")`；原件 `SoftWareData.cs:1441-1489` 是用 Windows 任务计划 COM 维护开机自启任务。已按原件语义实现（同一 `Schedule.Service` COM 的晚绑定调用，属性逐项对齐：登录触发 + `PT{n}S` 延迟 + 最高权限 + 本程序路径 + `PT0S` 执行时限；任务名沿用 `SunEyeVision.HostAutoStart`） |
+| 根因 2 | `controls/SunEyeVision.XmlUi/styles/ParamTemplates.FormatSaveText.xaml` 反向合并主字典 `paramusercontroldatatemplate.xaml`，与主字典形成包含环 → `ResourceDictionary.set_Source` / `XamlReader.LoadBaml` 无限递归同样报 `0xc00000fd`。已删除该回合并并留注释 |
+| 实测 | 打开权限设置连续 3 轮正常、无错误框；勾选开机自启点确定 → `schtasks /Query /TN SunEyeVision.HostAutoStart` 见任务（Ready/Interactive only）；取消后任务被删除；随后「运行界面 → 返回」回主工作台，进程存活。修复前 3 次崩溃、修复后 4 次打开 + 1 次完整往返无崩溃 |
+| 未决 | 三次崩溃的转储只能回溯到「点击链 + 反射调用」栈顶，无法 100% 归因；修复后未复现。再现时按 `DOTNET_DbgEnableMiniDump=1` + `dotnet-dump` 取证 |
+
 ## 工具任务总表（2026-12-08 重建，现行唯一台账）
 
 本节取代此前全部工具卡清单：会话卡 `#1`–`#162`、「五档实施顺序」表、「第 3 档收尾状态」表、「任务计划重排」表。

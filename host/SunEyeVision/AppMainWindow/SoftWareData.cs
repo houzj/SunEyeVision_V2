@@ -1439,7 +1439,59 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 
 	private void SetAutoLaunch(bool? bIsAutoLaunch, int nDelayTime)
 	{
-		throw new NotSupportedException("开机自启动（Windows 任务计划 COM 组件）尚未接入 v2 解决方案。");
+		// 原件 ExeEntry/VisionMaster.AppMainWindow/SoftWareData.cs:1441-1489：
+		// 用 Windows 任务计划（Schedule.Service COM）维护开机自启任务——先删除同名任务，勾选时按
+		// 「登录时触发 + 延迟 PT{n}S + 最高权限 + 执行本程序」重建。原件用 taskschd 互操作类型；
+		// 本方不引入该互操作程序集，改用同一 COM 的晚绑定调用，任务属性与原件逐项对应。
+		dynamic service = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service"));
+		service.Connect(null, null, null, null);
+		dynamic root = service.GetFolder("\\");
+		try
+		{
+			List<string> existed = new List<string>();
+			foreach (dynamic task in root.GetTasks(0))
+			{
+				if ((string)task.Name == AUTOSTARTTASK)
+				{
+					existed.Add((string)task.Name);
+				}
+			}
+			foreach (string name in existed)
+			{
+				root.DeleteTask(name, 0);
+			}
+		}
+		catch (Exception ex)
+		{
+			SevMessageBox.Show(ex.Message, MessageIcons.Error);
+		}
+		if (bIsAutoLaunch != true)
+		{
+			return;
+		}
+		dynamic definition = service.NewTask(0);
+		definition.RegistrationInfo.Author = "SunEyeVision";
+		definition.RegistrationInfo.Description = AppLocalizationService.GetLang("Lang_Startuptask");
+		dynamic trigger = definition.Triggers.Create(9); // TASK_TRIGGER_LOGON
+		trigger.Delay = "PT" + nDelayTime + "S";
+		definition.Principal.RunLevel = 1; // TASK_RUNLEVEL_HIGHEST
+		try
+		{
+			dynamic action = definition.Actions.Create(0); // TASK_ACTION_EXEC
+			action.Path = System.Windows.Forms.Application.ExecutablePath;
+			action.WorkingDirectory = Environment.CurrentDirectory;
+			definition.Settings.ExecutionTimeLimit = "PT0S";
+			definition.Settings.DisallowStartIfOnBatteries = false;
+			definition.Settings.RunOnlyIfIdle = false;
+			// 2 = TASK_CREATE_OR_UPDATE，3 = TASK_LOGON_INTERACTIVE_TOKEN
+			root.RegisterTaskDefinition(AUTOSTARTTASK, definition, 2, null, null, 3, "");
+			LogHelper.Info("[SetAutoLaunch] 开机自启任务已注册，延迟 " + nDelayTime + " 秒");
+		}
+		catch (Exception ex)
+		{
+			// 原件该段为静默 catch；本方保留「不阻断设置保存」，但记录日志以便定位权限问题。
+			LogHelper.Error("[SetAutoLaunch] 注册开机自启任务失败：" + ex.Message);
+		}
 	}
 
 	private void CloseSoftewarePassword()

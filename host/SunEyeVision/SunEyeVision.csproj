@@ -150,10 +150,14 @@
       <Link>SunEyeVision.GateWay\Module\%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Include="resources\en-us.xaml;resources\zh-tw.xaml;resources\zh-cn.xaml">
-      <Link>Resources\%(Filename)%(Extension)</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+    <!--
+    语言字典只以 Page 形式编入主程序集（BAML），不再同时声明为 None 复制到输出目录。
+    原因（原件事实）：原厂 VisionMaster.exe 的 VisionMaster.g.resources 内含 zh-cn.baml，
+    而安装目录 Applications/Resources/ 里没有这几份 xaml（语言只另有 Applications/Lang 一套）。
+    运行期 LocalLanguageResourceDictionary 走相对 pack URI「Resources/<语言>.xaml」，
+    只能命中程序集资源；同一文件同时被 None 声明时 MSBuild 会把 Page 项丢掉，
+    导致 BAML 缺失（实测 exe 内无 zh-cn.baml）、字典恒空并反复触发重载。
+    -->
     <None Update="LangCFG\LanguageSet.cfg">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

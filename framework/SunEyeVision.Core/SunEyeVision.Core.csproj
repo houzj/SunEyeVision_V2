@@ -39,6 +39,7 @@
     <ProjectReference Include="../SunEyeVision.UIHelper/SunEyeVision.UIHelper.csproj" />
     <ProjectReference Include="../SunEyeVision.Data/SunEyeVision.Data.csproj" />
     <ProjectReference Include="../SunEyeVision.VersionControl/SunEyeVision.VersionControl.csproj" />
+    <ProjectReference Include="../SunEyeVision.UIVersionControlManager/SunEyeVision.UIVersionControlManager.csproj" />
     <ProjectReference Include="../SunEyeVision.ExternalCall/SunEyeVision.ExternalCall.csproj" />
     <ProjectReference Include="../SunEyeVision.Log/SunEyeVision.Log.csproj" />
     <ProjectReference Include="../SunEyeVision.Localization/SunEyeVision.Localization.csproj" />

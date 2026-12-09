@@ -5,13 +5,14 @@ namespace SunEyeVision.UIVersionControlManager;
 /// <summary>
 /// 版本/加密狗管理器默认实现。
 /// <para>
-/// 本产品不接加密狗，也不链接原厂 <c>VersionControl.dll</c>（该库的
-/// HelloWorld / GetDongleSeries / LoginDongle 三个导出已不再调用）。
-/// 等级按「不做限制」处理：登录恒成功、系列恒为最高级。
+/// 等级以平台推送的加密狗信息为准：<c>SevSolution.MSolutionManager_OnDongleCallBack</c>
+/// 收到 <c>IMVS_DONGLE_INFO</c> 后把 <c>nDongleSeries</c> 写入 <c>curDongleSeries</c>。
+/// 原件界面层就是用这个等级判断 PRO 能力（FrontendUI.Design.Controls/SubRoot.cs:270：
+/// 低于 PRO 时隐藏 SubRootTemplateType/SplitEditor 并禁用 ShowSplitterTipsExtension）。
 /// </para>
 /// <para>
-/// 平台后端可用时，<c>UIVersionControlManagerCS.VersionControlManager</c> 会被
-/// <c>SevVersionControlManager</c> 覆盖，改由平台回读真实等级；本实现只是兜底。
+/// 这里不再把等级强行置为最高级：那会让界面能力与原件不一致（分页布局区域提示、
+/// 布局分割样式属性页在低授权机器上本不该出现）。
 /// </para>
 /// </summary>
 internal class DefaultVersionControlManager : IVersionControlManager
@@ -22,7 +23,6 @@ internal class DefaultVersionControlManager : IVersionControlManager
 
 	public UIVersionControlManagerCS.DongleSeriesEnum GetSeries()
 	{
-		UIVersionControlManagerCS.curDongleSeries = UIVersionControlManagerCS.MaxLevel;
 		return UIVersionControlManagerCS.curDongleSeries;
 	}
 

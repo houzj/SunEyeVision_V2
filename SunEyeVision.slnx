@@ -176,6 +176,18 @@
     <Project Path="tools/SunEyeVision.Tool.ShadeCorrect/SunEyeVision.Tool.ShadeCorrect.csproj" />
     <Project Path="tools/SunEyeVision.Tool.SurfaceDefectFilter/SunEyeVision.Tool.SurfaceDefectFilter.csproj" />
     <Project Path="tools/SunEyeVision.Tool.VerticalLineFind/SunEyeVision.Tool.VerticalLineFind.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.CoordinateTransform/SunEyeVision.Tool.CoordinateTransform.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.CoordinateTransform.Tests/SunEyeVision.Tool.CoordinateTransform.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.SinglePointAlign/SunEyeVision.Tool.SinglePointAlign.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.SinglePointAlign.Tests/SunEyeVision.Tool.SinglePointAlign.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.MultiPointAlign/SunEyeVision.Tool.MultiPointAlign.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.MultiPointAlign.Tests/SunEyeVision.Tool.MultiPointAlign.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.EllipseFind/SunEyeVision.Tool.EllipseFind.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.EllipseFind.Tests/SunEyeVision.Tool.EllipseFind.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.CaliperEdge/SunEyeVision.Tool.CaliperEdge.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.CaliperEdge.Tests/SunEyeVision.Tool.CaliperEdge.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.AngleBisectorFind/SunEyeVision.Tool.AngleBisectorFind.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.AngleBisectorFind.Tests/SunEyeVision.Tool.AngleBisectorFind.Tests.csproj" />
   </Folder>
 
   <Folder Name="/GateWay/">

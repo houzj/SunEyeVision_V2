@@ -85,8 +85,10 @@ internal sealed class Bcr2dOptions
 ///   QRCode→"QR Code"，DMCode→"Data Matrix ECC 200"；每类单独建模后合并，保证参数（shape）只作用于 DM。
 ///   Polarity→"polarity"：0 "dark_on_light"、1 "light_on_dark"、2 "any"。
 ///   Mirror→"mirrored"：0 "no"、1 "yes"、2 "any"。
-///   Rectangle→DM "shape"：0 "square"、1 "rectangle"、2 "any"。
-///   PPM 取 get_data_code_2d_results 的 "module_size"；Rect 由 smallest_rectangle2_xld 给出。
+///   Rectangle→DM "symbol_shape"：0 "square"、1 "rectangle"、2 "any"
+///   （HALCON create_data_code_2d_model 的 DM 参数名是 symbol_shape，不是 shape；实测 shape/symbol_shape_hint 等都会 #8831）。
+///   PPM 取 get_data_code_2d_results 的 "module_width"（实测 module_size 不是合法结果名，会 #8831）。
+///   Rect 由 smallest_rectangle2_xld 给出。
 ///
 /// 未迁移/未映射：字符验证（VerifyEnable…）开启即抛 NotSupportedException；
 /// EdgeType/DistortionFlag/AppMode/MinBarSize/MaxBarSize/WaitingTime 无可靠 HALCON 等价参数，
@@ -239,7 +241,7 @@ internal static class Bcr2dAlgorithm
 			HTuple values = new HTuple(ToPolarity(options.Polarity), ToMirror(options.Mirror));
 			if (modelType == "Data Matrix ECC 200")
 			{
-				names = names.TupleConcat("shape");
+				names = names.TupleConcat("symbol_shape");
 				values = values.TupleConcat(ToShape(options.Rectangle));
 			}
 			HOperatorSet.CreateDataCode2dModel(new HTuple(modelType), names, values, out handle);
@@ -249,7 +251,7 @@ internal static class Bcr2dAlgorithm
 			{
 				return;
 			}
-			HOperatorSet.GetDataCode2dResults(handle, resultHandles, "module_size", out HTuple modules);
+			HOperatorSet.GetDataCode2dResults(handle, resultHandles, "module_width", out HTuple modules);
 			HOperatorSet.CountObj(symbols, out HTuple symbolCount);
 			int count = Math.Min(decoded.Length, Math.Min(symbolCount.I, remaining));
 			for (int i = 0; i < count; i++)

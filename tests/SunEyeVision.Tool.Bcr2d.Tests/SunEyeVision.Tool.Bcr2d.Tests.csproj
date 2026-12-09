@@ -17,4 +17,21 @@
   <ItemGroup>
     <ProjectReference Include="..\..\tools\SunEyeVision.Tool.Bcr2d\SunEyeVision.Tool.Bcr2d.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- 测试专用：生成 QR / Data Matrix 真实可解码图。只进测试工程，不进产品与工具程序集。 -->
+    <PackageReference Include="ZXing.Net" Version="0.16.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- HALCON 原生运行库：本机许可走硬件加密狗，测试进程直接加载算法运行时（与宿主同一份部署源）。 -->
+    <None Include="..\..\libs\halcon\runtime\x64-win64\*.dll" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- HALCON 托管程序集（工具工程以 Private=false 引用，不随工具 dll 复制；测试工程直接引用以便真实调用）。 -->
+    <Reference Include="halcondotnetxl">
+      <HintPath>..\..\libs\halcon\net\halcondotnetxl.dll</HintPath>
+    </Reference>
+  </ItemGroup>
 </Project>

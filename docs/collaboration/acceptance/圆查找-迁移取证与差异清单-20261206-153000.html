@@ -1163,5 +1163,27 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：Core 与网关 Release 构建 0 错误；<c>RecvEvent.Tests</c> 173/173（原 165 + 8：键识别/键解析正反例/端口文件缺失/fake 服务端成功解码与令牌 Op Size 校验/错误码透传/Code=0 无 Data 拒绝/无应答拒绝/真实服务端拒绝路径）。</p>
 <p><b>未验证/限制</b>：① 无真实设备与双进程实机，正向设备字节只经 fake 服务端验证；② 读缓冲固定 1024（<c>RowNum=1×1024</c>），平台 3027 请求不带调用方缓冲大小，<c>RowNum&gt;1</c> 需后续把 Size 透传到后端；③ <c>DataQueue-&lt;索引&gt;</c> 键仍走原平台队列通道，不在本任务；④ &gt;1 MiB 按上限截断，未分片；⑤ 读成功但设备返回 0 字节时工具侧按失败处理（不假成功）。</p>
+
+<h2>75 读码工具真实解码验证：2D 码与 5 种一维码制，修 2 个必崩缺陷（T136，2026-12-09）</h2>
+<p>生成方式：测试专用 <c>ZXing.Net</c>（仅加在两个测试工程，Apache-2.0，不进产品与工具程序集）生成码图 → 转 MONO8 <c>ImageData</c> → 调工具自身 <c>BcrAlgorithm.Run</c>/<c>Bcr2dAlgorithm.Run</c>，未直接调 HALCON 绕过工具。</p>
+<table>
+<tr><th>码制</th><th>生成</th><th>断言</th><th>结果</th></tr>
+<tr><td>QR</td><td>payload <c>HELLO-QR-2026</c>，240×240，Margin 4</td><td>Text 相等；Ppm(<c>module_width</c>)≈10；中心 (120,120)±8；宽高 &gt;100</td><td>通过</td></tr>
+<tr><td>Data Matrix</td><td>payload <c>HELLO-DM-2026</c>，240×240，FORCE_SQUARE</td><td>Text 相等；Ppm≈10；中心 ±8；宽高 &gt;80</td><td>通过</td></tr>
+<tr><td>CODE128</td><td>600×140，Margin 20</td><td><c>ABC-1234</c>，CodeType=10</td><td>通过</td></tr>
+<tr><td>EAN-13</td><td>输入 12 位 <c>590123412345</c></td><td>解出 <c>5901234123457</c>（校验位 7），CodeType=4</td><td>通过</td></tr>
+<tr><td>Code93</td><td><c>CODE93-TEST</c></td><td>Text 相等，CodeType=9</td><td>通过</td></tr>
+<tr><td>ITF25</td><td><c>1234567890</c></td><td>Text 相等，CodeType=7</td><td>通过</td></tr>
+<tr><td>Codabar</td><td><c>A12345B</c></td><td>Text 相等，CodeType=6</td><td>通过</td></tr>
+</table>
+<p>统一断言：文本、码制枚举、|角度|≤5°、Ppm∈[0.5,20]、宽度 &gt;100。</p>
+<p><b>修复的 2 个必崩缺陷（Bcr2d）</b></p>
+<table>
+<tr><th>缺陷</th><th>现象</th><th>根因</th><th>修复</th></tr>
+<tr><td><c>Bcr2dAlgorithm.cs:244</c></td><td>创建 DataMatrix 模型抛 <c>#8831 Unknown parameter name</c></td><td>用了 <c>"shape"</c></td><td>24.05 实测 DM 参数名是 <c>"symbol_shape"</c>（<c>shape</c>/<c>symbol_shape_hint</c>/<c>dm_shape</c>/<c>format</c> 均失败）</td></tr>
+<tr><td><c>Bcr2dAlgorithm.cs:254</c></td><td>QR/任何码解码成功后取结果抛 <c>#8831</c></td><td>用了 <c>"module_size"</c></td><td>合法结果名为 <c>"module_width"</c>/<c>module_height</c>；修复前 <c>Bcr2d.Run</c> 永远无法返回任何结果</td></tr>
+</table>
+<p><b>验证</b>：Bcr 22/22、Bcr2d 18/18，全部真实解码；Bcr2d 构建 0 错误（唯一告警为既有 SYSLIB0037）。</p>
+<p><b>仍未验证</b>：Bcr2d 的矩形 DataMatrix（Rectangle=1/2）、反色 <c>light_on_dark</c>、镜像、同图多码、旋转码；Bcr 字符验证仍显式拒绝；极小模块/低对比/旋转码；仓内与原厂安装未找到实拍样例图，全部为合成图。</p>
 </body>
 </html>

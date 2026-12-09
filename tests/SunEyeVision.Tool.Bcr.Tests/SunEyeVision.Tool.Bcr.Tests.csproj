@@ -19,6 +19,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- 测试专用：生成 CODE128 / EAN-13 / CODE93 等真实可解码一维码图。只进测试工程，不进产品与工具程序集。 -->
+    <PackageReference Include="ZXing.Net" Version="0.16.9" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- HALCON 原生运行库：本机许可走硬件加密狗，测试进程直接加载算法运行时（与宿主同一份部署源）。 -->
     <None Include="..\..\libs\halcon\runtime\x64-win64\*.dll" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
   </ItemGroup>

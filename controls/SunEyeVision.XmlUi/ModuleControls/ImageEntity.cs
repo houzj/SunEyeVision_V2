@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.IO;
 using SunEyeVision.Data;
+using SunEyeVision.ModuleControl;
 
 namespace SunEyeVision.XmlUi.ModuleControls;
 

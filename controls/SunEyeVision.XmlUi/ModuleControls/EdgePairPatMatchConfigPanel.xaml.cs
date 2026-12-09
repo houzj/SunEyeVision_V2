@@ -19,7 +19,7 @@ using SunEyeVision.Controls;
 using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Utility;
 using SunEyeVision.Controls.BaseInterface;
-using SunEyeVision.Controls.Interface;
+using SunEyeVision.ControlCompat;
 
 namespace SunEyeVision.XmlUi.ModuleControls;
 
@@ -245,7 +245,7 @@ public partial class EdgePairPatMatchConfigPanel : Control, IComponentConnector,
 		EdgePairPatMatchData model = new EdgePairPatMatchData();
 		try
 		{
-			byte[] libFile = ModelLibCrypto.GetLibFile(path);
+			byte[] libFile = EncryptionAndDecryptionHelper.GetLibFile(path);
 			if (libFile != null)
 			{
 				((BaseNode)(object)model).loadXml(libFile, false);

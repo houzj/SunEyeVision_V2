@@ -116,7 +116,11 @@ public class HPPyramidFeaturepatMatchDialogData : HPFeaturepatMatchDialogData
 		}
 	}
 
-	public int HighThreshold
+	/// <summary>
+	/// 金字塔模式的高阈值：有意隐藏基类同名属性（基类按 1..255 截断，金字塔模式不做截断，
+	/// 由金字塔建模参数自行校验），故用 new 显式声明隐藏，不是遗漏。
+	/// </summary>
+	public new int HighThreshold
 	{
 		get
 		{

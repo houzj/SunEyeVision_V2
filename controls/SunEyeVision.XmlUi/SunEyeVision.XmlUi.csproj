@@ -42,6 +42,12 @@
 
   <ItemGroup>
     <ProjectReference Include="../../framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
+    <!-- 特征匹配模板数据与建模引擎门面（T171）：Inspect 训练窗用同一份数据模型调用引擎，
+         不再把 FeatureMatchUI 的类型整份拷进本工程，也不反向引用 FeatureMatchUI（会经 Controls.Wpf 成环）。 -->
+    <ProjectReference Include="../../framework/SunEyeVision.FeatureMatch.Core/SunEyeVision.FeatureMatch.Core.csproj" />
+    <!-- 控件侧基类垫层（T165/T168）：GuideButton / ProgressDialog(Context) / OkNgSlider / MVBI_BOX_F /
+         FullScreen / ModelTrainStep 统一由 ControlCompat 提供，面板不再各留一份同名副本。 -->
+    <ProjectReference Include="../../framework/SunEyeVision.ControlCompat/SunEyeVision.ControlCompat.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />

@@ -7,6 +7,10 @@ namespace SunEyeVision.MarkInspUI;
 /// 训练页批量图片条目（原厂 <c>VMControls.WPF.ImageEntity</c> 的显示面）。
 /// 本仓 Controls.Wpf 内的同名类只有缩略图字段，参数页需要 ImageWidth/ImageHeight、标定状态与勾选状态，
 /// 因此按原厂 XAML/CS 实际使用面补本类；图片像素本身仍由 ImageData/CurImage 承载。
+///
+/// 注意：本类与垫层 <c>SunEyeVision.ModuleControl.ImageEntity</c>（原厂 VM.ModuleControl.ImageEntity，
+/// 承载 Buffer/Boxes/MatchBox/ImageScore 等模型侧字段）同名不同面，T168 收敛时**有意保留**本类：
+/// 面板绑定的是 IsChecked/ImageSource(ImageSource) 这套显示字段，与垫层属性面不兼容。
 /// </summary>
 public class ImageEntity : INotifyPropertyChanged
 {

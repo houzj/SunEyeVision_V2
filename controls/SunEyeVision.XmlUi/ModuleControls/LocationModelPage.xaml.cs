@@ -25,6 +25,10 @@ using SunEyeVision.Controls.RenderInterface;
 using SunEyeVision.Controls.Interface;
 using SunEyeVision.Controls;
 using SunEyeVision.XmlUi.ModuleControls;
+using SunEyeVision.ModuleControl;
+// 全屏窗唯一实现在垫层（原厂 VM.ModuleControl.FullScreen）；本文件同时 using 了 PcUi.Controls，
+// 那里另有一份同名 FullScreen，故用别名定死到垫层。
+using FullScreen = SunEyeVision.ModuleControl.FullScreen;
 using SunEyeVision.Utility;
 using SunEyeVision.Controls.BaseInterface;
 
@@ -293,7 +297,7 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 		{
 			TrainDataMgr.Instance.IsHasModel = false;
 			Arrow.IsChecked = true;
-			ReFreshMask(((FeaturepatMatchDataBase)featurepatMatchDialogData).otherMask);
+			ReFreshMask(((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).otherMask);
 			FeaturePatCreateByEraser();
 			GetBoundRect(ref MatchBox);
 			if (!SetFixPoint())
@@ -348,9 +352,9 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 			return;
 		}
 		byte[] bytes = BitConverter.GetBytes(1291786778);
-		if (((FeaturepatMatchDataBase)featurepatMatchDialogData).otherMask == null)
+		if (((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).otherMask == null)
 		{
-			((FeaturepatMatchDataBase)featurepatMatchDialogData).otherMask = new byte[CurImage.Width * CurImage.Height];
+			((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).otherMask = new byte[CurImage.Width * CurImage.Height];
 		}
 		int num = int.MaxValue;
 		int num2 = int.MaxValue;
@@ -358,7 +362,7 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 		int num4 = int.MinValue;
 		foreach (int num5 in indexs)
 		{
-			((FeaturepatMatchDataBase)featurepatMatchDialogData).otherMask[num5] = 1;
+			((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).otherMask[num5] = 1;
 			int num6 = num5 % CurImage.Width;
 			int num7 = num5 / CurImage.Width;
 			if (num > num6)
@@ -378,7 +382,7 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 				num4 = num7;
 			}
 		}
-		imageView.Source = InspectModuleCommon.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
+		imageView.Source = ModuleCommonMethodMgr.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
 		DrawMask(new System.Drawing.Point(num, num2), num3 - num + 1, num4 - num2 + 1, isNormal: false);
 	}
 
@@ -402,9 +406,9 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 	{
 		if (featurepatMatchDialogData != null)
 		{
-			if (((FeaturepatMatchDataBase)featurepatMatchDialogData).ItemsData == null)
+			if (((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).ItemsData == null)
 			{
-				((FeaturepatMatchDataBase)featurepatMatchDialogData).ItemsData = new ObservableCollection<IROI>();
+				((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).ItemsData = new ObservableCollection<IROI>();
 			}
 			DoClear();
 			RecordHistory();
@@ -454,9 +458,9 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 
 	private void DeleteRoi_OnClick(object sender, RoutedEventArgs e)
 	{
-		if ((sender as FrameworkElement)?.Tag is IROI roiItem && ((FeaturepatMatchDataBase)featurepatMatchDialogData).ItemsData.Contains(roiItem))
+		if ((sender as FrameworkElement)?.Tag is IROI roiItem && ((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).ItemsData.Contains(roiItem))
 		{
-			((FeaturepatMatchDataBase)featurepatMatchDialogData).ItemsData.Remove(roiItem);
+			((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).ItemsData.Remove(roiItem);
 		}
 	}
 
@@ -547,12 +551,12 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 		int num = (int)(position.Y * (double)CurImage.Width + position.X);
 		if (ClickRoiFlag)
 		{
-			foreach (RoiParameter itemsDatum in ((FeaturepatMatchDataBase)featurepatMatchDialogData).ItemsData)
+			foreach (RoiParameter itemsDatum in ((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).ItemsData)
 			{
 				itemsDatum.IsSelected = false;
 			}
 		}
-		byte[] otherMask = ((FeaturepatMatchDataBase)featurepatMatchDialogData).otherMask;
+		byte[] otherMask = ((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).otherMask;
 		if (otherMask != null)
 		{
 			byte b = otherMask[num];
@@ -565,7 +569,7 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 				tempImage.Focus();
 				if (!ClickRoiFlag)
 				{
-					foreach (RoiParameter itemsDatum2 in ((FeaturepatMatchDataBase)featurepatMatchDialogData).ItemsData)
+					foreach (RoiParameter itemsDatum2 in ((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).ItemsData)
 					{
 						itemsDatum2.IsSelected = false;
 					}
@@ -608,7 +612,7 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 	{
 		if (e.Key == Key.Delete)
 		{
-			byte[] otherMask = ((FeaturepatMatchDataBase)featurepatMatchDialogData).otherMask;
+			byte[] otherMask = ((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).otherMask;
 			if (otherMask != null)
 			{
 				ReViewMaskArea(otherMask);
@@ -625,19 +629,19 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 
 	private void InitData()
 	{
-		((FeaturepatMatchDataBase)featurepatMatchDialogData).otherMask = null;
+		((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).otherMask = null;
 		tempImage.Source = null;
-		((FeaturepatMatchDataBase)featurepatMatchDialogData).PointsData.Clear();
-		((FeaturepatMatchDataBase)featurepatMatchDialogData).ItemsData.Clear();
-		((FeaturepatMatchDataBase)featurepatMatchDialogData).NotifyPropertyChanged("EditOutlinePointsEnable");
+		((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).PointsData.Clear();
+		((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).ItemsData.Clear();
+		((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).NotifyPropertyChanged("EditOutlinePointsEnable");
 	}
 
 	private void DoClear()
 	{
 		if (featurepatMatchDialogData != null)
 		{
-			((FeaturepatMatchDataBase)featurepatMatchDialogData).ItemsData.Clear();
-			((FeaturepatMatchDataBase)featurepatMatchDialogData).otherMask = null;
+			((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).ItemsData.Clear();
+			((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).otherMask = null;
 		}
 		ClearMaskData();
 	}
@@ -673,14 +677,14 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 	{
 		if (CurImage != null)
 		{
-			imageView.Source = InspectModuleCommon.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
+			imageView.Source = ModuleCommonMethodMgr.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
 			DrawMask(new System.Drawing.Point(0, 0), (imageView.Source as WriteableBitmap).PixelWidth, (imageView.Source as WriteableBitmap).PixelHeight);
 		}
 	}
 
 	private unsafe void DrawMask(System.Drawing.Point point, int sWidth, int sHeight, bool isNormal = true)
 	{
-		if (imageView.Source == null || ((FeaturepatMatchDataBase)featurepatMatchDialogData).otherMask == null)
+		if (imageView.Source == null || ((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).otherMask == null)
 		{
 			return;
 		}
@@ -715,7 +719,7 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 				}
 			}
 		}
-		fixed (byte* otherMask = ((FeaturepatMatchDataBase)featurepatMatchDialogData).otherMask)
+		fixed (byte* otherMask = ((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).otherMask)
 		{
 			uint num6 = 0u;
 			int num7 = (int)Math.Ceiling(onePixelWidth);
@@ -771,9 +775,9 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 	{
 		try
 		{
-			((FeaturepatMatchDataBase)featurepatMatchDialogData).PointsData.Clear();
-			((FeaturepatMatchDataBase)featurepatMatchDialogData).NotifyPropertyChanged("EditOutlinePointsEnable");
-			((FeaturepatMatchDataBase)featurepatMatchDialogData).CurImageData = CurImage;
+			((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).PointsData.Clear();
+			((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).NotifyPropertyChanged("EditOutlinePointsEnable");
+			((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).CurImageData = CurImage;
 			featurepatMatchDialogData.CreateModel();
 		}
 		catch (Exception ex)
@@ -794,8 +798,8 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 		{
 			FeaturepatMatchDialogData val = new FeaturepatMatchDialogData
 			{
-				ItemsData = ((FeaturepatMatchDataBase)featurepatMatchDialogData).ItemsData,
-				otherMask = ((FeaturepatMatchDataBase)featurepatMatchDialogData).otherMask
+				ItemsData = ((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).ItemsData,
+				otherMask = ((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).otherMask
 			};
 			string text = Path.GetFullPath("./Temporary") + "\\FeaturepatMatch_" + (historyIndex + 1) + ".xml";
 			((BaseNode)(object)val).Save(text);
@@ -819,12 +823,12 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 		if (val != null)
 		{
 			((BaseNode)(object)val).loadXml(path, false);
-			if (((FeaturepatMatchDataBase)val).ItemsData != null)
+			if (((FeaturepatMatchDialogDataBase)val).ItemsData != null)
 			{
-				needSkipData.AddRange(((FeaturepatMatchDataBase)val).ItemsData);
+				needSkipData.AddRange(((FeaturepatMatchDialogDataBase)val).ItemsData);
 			}
-			((FeaturepatMatchDataBase)featurepatMatchDialogData).ItemsData = ((FeaturepatMatchDataBase)val).ItemsData;
-			((FeaturepatMatchDataBase)featurepatMatchDialogData).otherMask = ((FeaturepatMatchDataBase)val).otherMask;
+			((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).ItemsData = ((FeaturepatMatchDialogDataBase)val).ItemsData;
+			((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).otherMask = ((FeaturepatMatchDialogDataBase)val).otherMask;
 			FreshOtherMask();
 		}
 	}
@@ -833,7 +837,7 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 	{
 		if (featurepatMatchDialogData != null)
 		{
-			if (((FeaturepatMatchDataBase)featurepatMatchDialogData).otherMask != null)
+			if (((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).otherMask != null)
 			{
 				DrawMask();
 			}
@@ -850,14 +854,14 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 		{
 			return;
 		}
-		if (((FeaturepatMatchDataBase)featurepatMatchDialogData).ItemsData.Count > 0)
+		if (((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).ItemsData.Count > 0)
 		{
 			if (IsSetCrossByManual)
 			{
 				return;
 			}
 			PointCollection pointCollection = new PointCollection();
-			foreach (RoiParameter itemsDatum in ((FeaturepatMatchDataBase)featurepatMatchDialogData).ItemsData)
+			foreach (RoiParameter itemsDatum in ((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).ItemsData)
 			{
 				System.Windows.Point value = default;
 				if (itemsDatum is SevCoverRoiParameter)
@@ -884,16 +888,16 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 				}
 				pointCollection.Add(value);
 			}
-			((FeaturepatMatchDataBase)featurepatMatchDialogData).FixPointX = pointCollection.Sum((System.Windows.Point r) => r.X) / (double)pointCollection.Count;
-			((FeaturepatMatchDataBase)featurepatMatchDialogData).FixPointY = pointCollection.Sum((System.Windows.Point r) => r.Y) / (double)pointCollection.Count;
+			((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).FixPointX = pointCollection.Sum((System.Windows.Point r) => r.X) / (double)pointCollection.Count;
+			((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).FixPointY = pointCollection.Sum((System.Windows.Point r) => r.Y) / (double)pointCollection.Count;
 		}
 		else
 		{
 			IsSetCrossByManual = false;
 			if (!TrainDataMgr.Instance.IsHasModel)
 			{
-				((FeaturepatMatchDataBase)featurepatMatchDialogData).FixPointX = 0.0;
-				((FeaturepatMatchDataBase)featurepatMatchDialogData).FixPointY = 0.0;
+				((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).FixPointX = 0.0;
+				((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).FixPointY = 0.0;
 			}
 		}
 	}
@@ -1061,15 +1065,15 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 		box.width = 0f;
 		box.height = 0f;
 		box.angle = 0f;
-		if (featurepatMatchDialogData != null && ((FeaturepatMatchDataBase)featurepatMatchDialogData).ItemsData.Count > 0)
+		if (featurepatMatchDialogData != null && ((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).ItemsData.Count > 0)
 		{
 			PointCollection pointCollection = new PointCollection();
 			double num = 0.0;
 			double num2 = 0.0;
 			double num3 = 0.0;
 			double num4 = 0.0;
-			int count = ((FeaturepatMatchDataBase)featurepatMatchDialogData).ItemsData.Count;
-			foreach (RoiParameter itemsDatum in ((FeaturepatMatchDataBase)featurepatMatchDialogData).ItemsData)
+			int count = ((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).ItemsData.Count;
+			foreach (RoiParameter itemsDatum in ((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).ItemsData)
 			{
 				System.Windows.Point value = default;
 				if (itemsDatum is SevCoverRoiParameter)
@@ -1142,13 +1146,13 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 		IsHasCurImage = TrainDataMgr.Instance.CurImageData != null;
 		featurepatMatchDialogData = new FeaturepatMatchDialogData();
 		featurepatMatchDialogData = (FeaturepatMatchDialogData)moduleTrainData.FeatureMatchData.CopyModel(false);
-		CollectionChangedEventManager.AddHandler(((FeaturepatMatchDataBase)featurepatMatchDialogData).ItemsData, ItemsData_CollectionChanged);
+		CollectionChangedEventManager.AddHandler(((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).ItemsData, ItemsData_CollectionChanged);
 		DataContext = featurepatMatchDialogData;
 		imageView.DataContext = featurepatMatchDialogData;
-		((FeaturepatMatchDataBase)featurepatMatchDialogData).version = FeaturepatMatchDataBase.curVersion;
-		if (((FeaturepatMatchDataBase)featurepatMatchDialogData).CurImageData != null)
+		((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).version = FeaturepatMatchDialogDataBase.curVersion;
+		if (((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).CurImageData != null)
 		{
-			CurImage = ((FeaturepatMatchDataBase)featurepatMatchDialogData).CurImageData;
+			CurImage = ((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).CurImageData;
 		}
 		else
 		{
@@ -1166,9 +1170,9 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 
 	public void DeInit(ModuleTrainData moduleTrainData)
 	{
-		if (((FeaturepatMatchDataBase)featurepatMatchDialogData).CurImageData == null)
+		if (((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).CurImageData == null)
 		{
-			((FeaturepatMatchDataBase)featurepatMatchDialogData).CurImageData = CurImage;
+			((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).CurImageData = CurImage;
 		}
 		moduleTrainData.FeatureMatchData = featurepatMatchDialogData;
 		if (MatchBox.width > 0f && MatchBox.height > 0f)
@@ -1193,7 +1197,7 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 	{
 		try
 		{
-			((IUserBytesData)TrainDataMgr.Instance.Param)["AddMatchModelData"] = ((FeaturepatMatchDataBase)featurepatMatchDialogData).ModelData;
+			((IUserBytesData)TrainDataMgr.Instance.Param)["AddMatchModelData"] = ((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).ModelData;
 		}
 		catch (Exception ex)
 		{
@@ -1213,7 +1217,7 @@ public partial class LocationModelPage : UserControl, INotifyPropertyChanged, IC
 	{
 		try
 		{
-			((IUserBytesData)TrainDataMgr.Instance.Param)["SetFixPoint"] = TrainDataMgr.Instance.GetPointBuffer((float)((FeaturepatMatchDataBase)featurepatMatchDialogData).FixPointX, (float)((FeaturepatMatchDataBase)featurepatMatchDialogData).FixPointY);
+			((IUserBytesData)TrainDataMgr.Instance.Param)["SetFixPoint"] = TrainDataMgr.Instance.GetPointBuffer((float)((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).FixPointX, (float)((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).FixPointY);
 		}
 		catch
 		{

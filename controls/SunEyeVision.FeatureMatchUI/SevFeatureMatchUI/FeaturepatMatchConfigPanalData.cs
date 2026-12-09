@@ -16,7 +16,6 @@ using SunEyeVision.ModuleControl;
 using SunEyeVision.Xml;
 using Microsoft.Win32;
 using SunEyeVision.Controls;
-using SunEyeVision.ModuleControl;
 using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Controls.Interface;
 

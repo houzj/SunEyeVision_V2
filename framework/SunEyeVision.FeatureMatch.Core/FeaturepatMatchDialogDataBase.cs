@@ -10,36 +10,16 @@ using System.Windows;
 using System.Xml;
 using SunEyeVision.Data;
 using SunEyeVision.Log;
-using SunEyeVision.ModuleControl;
-using SunEyeVision.Controls.Interface;
-using SunEyeVision.Controls.BaseInterface;
-using SunEyeVision.Xml;
 using SunEyeVision.XmlParser.ParamTab;
+using SunEyeVision.Xml;
 using SunEyeVision.PcUi.ImageView;
 using SunEyeVision.Utility.SingleInstance;
 using SunEyeVision.Controls.RenderInterface;
 
-namespace SunEyeVision.XmlUi.ModuleControls;
+namespace SunEyeVision.ModuleControl;
 
-public class FeaturepatMatchDataBase : CompressMaskData, INotifyPropertyChanged
+public class FeaturepatMatchDialogDataBase : CompressMaskData, INotifyPropertyChanged
 {
-	/// <summary>
-	/// 模型版本升级入口（原厂 FeaturepatMatchDataBase.UpdateModuleModel：
-	/// FeaturepatMatchCompatible.cs:17-97 覆写它把旧版本模型重建成当前版本）。
-	/// 基类默认空实现，覆写方负责实际迁移。
-	/// </summary>
-	public virtual void UpdateModuleModel(IUserData userData, IParamsConfig param, string moduleTypeName)
-	{
-	}
-
-	/// <summary>模型复制（原厂 CopyModel(bool)：训练页开场把模块里的模型复制一份再编辑，避免直接改模块状态）。
-	/// 本方按基类深拷贝语义实现：复制可编辑的数据引用，不复制大图（由调用方按需取）。</summary>
-	public FeaturepatMatchDataBase CopyModel(bool excludeBigData)
-	{
-		FeaturepatMatchDataBase copy = DeepCopyModelData(excludeBigData);
-		return copy;
-	}
-
 	public string FeatureMatchName = string.Empty;
 
 	public static string curVersion = "V3.0.0 build0927";
@@ -341,7 +321,7 @@ public class FeaturepatMatchDataBase : CompressMaskData, INotifyPropertyChanged
 		otherMask = null;
 	}
 
-	public virtual FeaturepatMatchDataBase DeepCopyModelData(bool excludeBigData = false, bool isSaveImage = false)
+	public virtual FeaturepatMatchDialogDataBase DeepCopyModelData(bool excludeBigData = false, bool isSaveImage = false)
 	{
 		return null;
 	}
@@ -349,6 +329,46 @@ public class FeaturepatMatchDataBase : CompressMaskData, INotifyPropertyChanged
 	public virtual int GetOutLinePoints()
 	{
 		return -1;
+	}
+
+	/// <summary>
+	/// 模型大对象深拷贝（原厂 <c>FeatureMatchHelper.DeepCopyModelBigData</c> 的数据部分）：
+	/// 训练图、模型缩略图、掩膜、模型字节、边缘点。不带任何 UI 逻辑，供各模板数据共用。
+	/// </summary>
+	public void DeepCopyModelBigData(FeaturepatMatchDialogDataBase target)
+	{
+		if (target == null || CurImageDataA == null)
+		{
+			return;
+		}
+		int length = CurImageDataA.Height * CurImageDataA.Width;
+		target.CurImageDataA.ImageBuffer = new byte[length];
+		Buffer.BlockCopy(CurImageDataA.ImageBuffer, 0, target.CurImageDataA.ImageBuffer, 0, length);
+		if (ModelImageData != null)
+		{
+			target.ModelImageData = new ImageData();
+			int modelLength = ModelImageData.Height * ModelImageData.Width * 3;
+			target.ModelImageData.ImageBuffer = new byte[modelLength];
+			Buffer.BlockCopy(ModelImageData.ImageBuffer, 0, target.ModelImageData.ImageBuffer, 0, modelLength);
+			target.ModelImageData.Height = ModelImageData.Height;
+			target.ModelImageData.Width = ModelImageData.Width;
+			target.ModelImageData.PixelFormat = ModelImageData.PixelFormat;
+		}
+		if (otherMask != null)
+		{
+			target.otherMask = new byte[length];
+			Buffer.BlockCopy(otherMask, 0, target.otherMask, 0, length);
+		}
+		if (ModelData != null)
+		{
+			target.ModelData = new byte[ModelData.Length];
+			Buffer.BlockCopy(ModelData, 0, target.ModelData, 0, ModelData.Length);
+		}
+		target.PointsData = new ObservableCollection<MVBPATMATCH_EDGEPOINT_OUT>();
+		foreach (MVBPATMATCH_EDGEPOINT_OUT point in PointsData)
+		{
+			target.PointsData.Add(point);
+		}
 	}
 
 	public void SetCompareSit()

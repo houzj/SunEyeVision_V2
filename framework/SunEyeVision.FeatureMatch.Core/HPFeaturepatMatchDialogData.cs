@@ -346,7 +346,7 @@ public class HPFeaturepatMatchDialogData : FeaturepatMatchDialogDataBase
 			((FeaturepatMatchDialogDataBase)tempData).CurImageDataA.PixelFormat = CurImageDataA.PixelFormat;
 			if (!excludeBigData)
 			{
-				FeatureMatchHelper.DeepCopyModelBigData((FeaturepatMatchDialogDataBase)(object)this, (FeaturepatMatchDialogDataBase)(object)tempData);
+				DeepCopyModelBigData(tempData);
 				if (otherMask2 != null)
 				{
 					int num = CurImageDataA.Height * CurImageDataA.Width;
@@ -407,7 +407,8 @@ public class HPFeaturepatMatchDialogData : FeaturepatMatchDialogDataBase
 			PropertyInfo property = type.GetProperty("Instance", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
 			dynamic value = property.GetValue(null, null);
 			result = CreatePatE(value);
-			FeatureMatchHelper.RefreshModelImageData((FeaturepatMatchDialogDataBase)(object)this, false);
+			// 原厂此处调用 FeatureMatchHelper.RefreshModelImageData 刷新面板缩略图；
+			// 该助手属于面板层（WPF 位图重采样），数据层不再回刷，训练页按需自行刷新。
 		}
 		catch (Exception ex)
 		{

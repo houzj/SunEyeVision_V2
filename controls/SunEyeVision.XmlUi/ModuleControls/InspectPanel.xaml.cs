@@ -11,8 +11,6 @@ using System.Windows.Forms;
 using System.Windows.Markup;
 using System.Windows.Media;
 using SunEyeVision.Data;
-using SunEyeVision.Data;
-using SunEyeVision.Data;
 using SunEyeVision.ErrorCode;
 using SunEyeVision.Controls.Interface;
 using SunEyeVision.AppInterface;
@@ -22,16 +20,13 @@ using SunEyeVision.Core;
 using SunEyeVision.XmlParser.ParamTab;
 using SunEyeVision.PcUi.ImageView;
 using SunEyeVision.Xml;
-using SunEyeVision.PcUi.ImageView;
 using SunEyeVision.XmlUi.ModuleControls;
-using SunEyeVision.XmlUi.ModuleControls;
+using SunEyeVision.ModuleControl;
+using SunEyeVision.ControlCompat;
 using SunEyeVision.Controls;
-using SunEyeVision.XmlUi.ModuleControls;
 using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Utility;
 using SunEyeVision.Controls.BaseInterface;
-using SunEyeVision.Controls.Interface;
-using SunEyeVision.AppInterface;
 
 namespace SunEyeVision.XmlUi.ModuleControls;
 
@@ -179,7 +174,7 @@ public partial class InspectPanel : System.Windows.Controls.UserControl, IParent
 				ImageData modelImageData = GetModelImageData();
 				if (modelImageData != null)
 				{
-					ModelImage = InspectModuleCommon.ImageTool.BuiltImageSource(modelImageData.ImageBuffer, modelImageData.Width, modelImageData.Height, modelImageData.PixelFormat);
+					ModelImage = ModuleCommonMethodMgr.ImageTool.BuiltImageSource(modelImageData.ImageBuffer, modelImageData.Width, modelImageData.Height, modelImageData.PixelFormat);
 				}
 			}
 			int num = 0;
@@ -226,8 +221,8 @@ public partial class InspectPanel : System.Windows.Controls.UserControl, IParent
 			SevMessageBox.Show("Lang_PlzLoopStop", MessageIcons.Warning, isTranslate: true);
 			return;
 		}
-		InspectModuleCommon.Instance.Param = Param;
-		TrainDataMgr.Instance.CurImageData = InspectModuleCommon.Instance.GetCurImage(Module);
+		ModuleCommonMethodMgr.Instance.Param = Param;
+		TrainDataMgr.Instance.CurImageData = ModuleCommonMethodMgr.Instance.GetCurImage(Module);
 		if (ModelType == 0 && TrainDataMgr.Instance.CurImageData != null && TrainDataMgr.Instance.CurImageData.PixelFormat != PixelFormats.Gray8)
 		{
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_UnsupportFormatWarning"), MessageButtons.Normal, MessageIcons.Warning);
@@ -250,7 +245,7 @@ public partial class InspectPanel : System.Windows.Controls.UserControl, IParent
 				ImageData modelImageData = GetModelImageData();
 				if (modelImageData != null)
 				{
-					ModelImage = InspectModuleCommon.ImageTool.BuiltImageSource(modelImageData.ImageBuffer, modelImageData.Width, modelImageData.Height, modelImageData.PixelFormat);
+					ModelImage = ModuleCommonMethodMgr.ImageTool.BuiltImageSource(modelImageData.ImageBuffer, modelImageData.Width, modelImageData.Height, modelImageData.PixelFormat);
 				}
 			}
 			else
@@ -300,7 +295,7 @@ public partial class InspectPanel : System.Windows.Controls.UserControl, IParent
 		byte[] array = null;
 		try
 		{
-			array = ModelLibCrypto.GetLibFile(text);
+			array = EncryptionAndDecryptionHelper.GetLibFile(text);
 			if (array == null)
 			{
 				return;
@@ -329,16 +324,16 @@ public partial class InspectPanel : System.Windows.Controls.UserControl, IParent
 		{
 			_trainData.TrainRoiParam = null;
 			TrainData.loadXml(array);
-			if ((((FeaturepatMatchDataBase)TrainData.FeatureMatchData).PointsData == null || ((FeaturepatMatchDataBase)TrainData.FeatureMatchData).PointsData.Count == 0) && TrainData._pointsData != null)
+			if ((((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).PointsData == null || ((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).PointsData.Count == 0) && TrainData._pointsData != null)
 			{
-				((FeaturepatMatchDataBase)TrainData.FeatureMatchData).PointsData = (ObservableCollection<MVBPATMATCH_EDGEPOINT_OUT>)SerializationUnit.DeserializeObject(TrainData._pointsData);
+				((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).PointsData = (ObservableCollection<MVBPATMATCH_EDGEPOINT_OUT>)SerializationUnit.DeserializeObject(TrainData._pointsData);
 			}
 			try
 			{
 				if (TrainData._matchModelData != null && !TrainData.FeatureMatchData.IsSameVersion())
 				{
 					TrainData.FeatureMatchData.CreateModel();
-					TrainData._matchModelData = ((FeaturepatMatchDataBase)TrainData.FeatureMatchData).ModelData;
+					TrainData._matchModelData = ((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).ModelData;
 				}
 			}
 			catch (Exception ex3)
@@ -357,10 +352,10 @@ public partial class InspectPanel : System.Windows.Controls.UserControl, IParent
 				((IUserStringData)Param)["SkipHpMatch"] = ((TrainData._matchModelData != null) ? "False" : "True");
 			}
 			((IUserBytesData)Param)["AddInspModelData"] = TrainData._inspModelData;
-			((IUserBytesData)Param)["SetFixPoint"] = TrainDataMgr.Instance.GetPointBuffer((float)((FeaturepatMatchDataBase)TrainData.FeatureMatchData).FixPointX, (float)((FeaturepatMatchDataBase)TrainData.FeatureMatchData).FixPointY);
-			if (((FeaturepatMatchDataBase)TrainData.FeatureMatchData).CurImageData != null && modelType == 0)
+			((IUserBytesData)Param)["SetFixPoint"] = TrainDataMgr.Instance.GetPointBuffer((float)((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).FixPointX, (float)((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).FixPointY);
+			if (((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).CurImageData != null && modelType == 0)
 			{
-				((IUserBytesData)Param)["SetROIData"] = InspectModuleCommon.Instance.GetRoiBuffer(TrainData.TrainRoiParam, (float)((FeaturepatMatchDataBase)TrainData.FeatureMatchData).CurImageData.Width, (float)((FeaturepatMatchDataBase)TrainData.FeatureMatchData).CurImageData.Height);
+				((IUserBytesData)Param)["SetROIData"] = ModuleCommonMethodMgr.Instance.GetRoiBuffer(TrainData.TrainRoiParam, (float)((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).CurImageData.Width, (float)((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).CurImageData.Height);
 			}
 			if (_modelType != modelType)
 			{
@@ -373,7 +368,7 @@ public partial class InspectPanel : System.Windows.Controls.UserControl, IParent
 			{
 				throw new Exception(AppLocalizationService.GetLang("Lang_GetImageDataError"));
 			}
-			ModelImage = InspectModuleCommon.ImageTool.BuiltImageSource(modelImageData.ImageBuffer, modelImageData.Width, modelImageData.Height, modelImageData.PixelFormat);
+			ModelImage = ModuleCommonMethodMgr.ImageTool.BuiltImageSource(modelImageData.ImageBuffer, modelImageData.Width, modelImageData.Height, modelImageData.PixelFormat);
 			if (ModelType == 0)
 			{
 				SevMessageBox.Show(AppLocalizationService.GetLang("Lang_LoadSuccess"), MessageIcons.Ok);
@@ -434,7 +429,7 @@ public partial class InspectPanel : System.Windows.Controls.UserControl, IParent
 			{
 				TrainData.PrepareSDKImportData(Param, ModelType == 0);
 				string s = TrainData.ToXmlStringWithHead();
-				ModelLibCrypto.WriteLibFile(text, Encoding.UTF8.GetBytes(s));
+				EncryptionAndDecryptionHelper.WriteLibFile(text, Encoding.UTF8.GetBytes(s));
 				SevMessageBox.Show(AppLocalizationService.GetLang("Lang_SaveSuccess"), MessageIcons.Ok);
 				ConfigurationHelper.INISetDefaultOpenPath(System.IO.Path.GetDirectoryName(text), Module?.ModuleDir);
 			}
@@ -593,10 +588,10 @@ public partial class InspectPanel : System.Windows.Controls.UserControl, IParent
 			Module.UserData[key2] = null;
 			string key3 = moduleTypeName + "_PointsData";
 			Module.UserData[key3] = null;
-			if (((FeaturepatMatchDataBase)TrainData.FeatureMatchData).ModelData != null)
+			if (((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).ModelData != null)
 			{
-				Module.UserData[key] = ((FeaturepatMatchDataBase)TrainData.FeatureMatchData).ModelData;
-				((FeaturepatMatchDataBase)TrainData.FeatureMatchData).ModelData = null;
+				Module.UserData[key] = ((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).ModelData;
+				((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).ModelData = null;
 			}
 			if (TrainData._imagesData != null)
 			{
@@ -607,7 +602,7 @@ public partial class InspectPanel : System.Windows.Controls.UserControl, IParent
 			{
 				Module.UserData[key2] = bytes;
 			}
-			byte[] array = SerializationUnit.SerializeObject(((FeaturepatMatchDataBase)TrainData.FeatureMatchData).PointsData);
+			byte[] array = SerializationUnit.SerializeObject(((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).PointsData);
 			if (array != null)
 			{
 				Module.UserData[key3] = array;
@@ -633,20 +628,20 @@ public partial class InspectPanel : System.Windows.Controls.UserControl, IParent
 			if (array != null)
 			{
 				TrainData.loadXml(array);
-				if (((FeaturepatMatchDataBase)TrainData.FeatureMatchData).ModelData == null)
+				if (((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).ModelData == null)
 				{
 					string key2 = moduleTypeName + "_ModelData";
-					((FeaturepatMatchDataBase)TrainData.FeatureMatchData).ModelData = Module.UserData[key2];
+					((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).ModelData = Module.UserData[key2];
 				}
-				if (((FeaturepatMatchDataBase)TrainData.FeatureMatchData).PointsData == null || ((FeaturepatMatchDataBase)TrainData.FeatureMatchData).PointsData.Count == 0)
+				if (((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).PointsData == null || ((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).PointsData.Count == 0)
 				{
 					string key3 = moduleTypeName + "_PointsData";
 					byte[] bytes = Module.UserData[key3];
-					((FeaturepatMatchDataBase)TrainData.FeatureMatchData).PointsData = (ObservableCollection<MVBPATMATCH_EDGEPOINT_OUT>)SerializationUnit.DeserializeObject(bytes);
+					((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).PointsData = (ObservableCollection<MVBPATMATCH_EDGEPOINT_OUT>)SerializationUnit.DeserializeObject(bytes);
 				}
-				if (((FeaturepatMatchDataBase)TrainData.FeatureMatchData).PointsData == null)
+				if (((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).PointsData == null)
 				{
-					((FeaturepatMatchDataBase)TrainData.FeatureMatchData).PointsData = new ObservableCollection<MVBPATMATCH_EDGEPOINT_OUT>();
+					((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).PointsData = new ObservableCollection<MVBPATMATCH_EDGEPOINT_OUT>();
 				}
 			}
 		}

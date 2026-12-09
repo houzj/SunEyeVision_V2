@@ -1,22 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-  控件侧基类垫层（T165）：把原厂「控件基础库」里被模块面板依赖、而本仓缺失或签名不同的类型
+  控件侧基类垫层（T165/T173）：把原厂「控件基础库」里被模块面板依赖的类型
   按中性命名补齐，使带 <模块>Control.dll 的模块面板迁移从「每个面板各踩一遍编译错误」
   变成「copy + 改名 + 补清单」。
 
   来源程序集（原厂安装目录 Applications\myLibs\ 与 Module(sp)\x64\.CommonControl\）：
-    VM.ModuleControl.dll            训练向导/进度框/图像条目/结果弹窗按钮等控件侧类型
+    VM.ModuleControl.dll            训练向导/进度框/图像条目/结果弹窗按钮/ModuleCommonMethodMgr 等控件侧类型
     VM.ExternalCall.dll              HikExternalCall.PatCreate.*（特征建模原生库的托管壳）
     ModelCommonHelper.dll            ModelCommonHelper.EncryptionAndDecryptionHelper（模型文件加解密）
   证据：每个类型的 <summary> 里标注「原厂类型全名 + 反编译文件:行号」。
 
-  依赖边界：只依赖 Core / Contracts / Data（不依赖任何具体控件工程）。
-  因此依赖 PcUi ROI 参数（SevCoverRoiParameter）或 XmlParser 参数树（NameValueItem）的类型
-  不放进来，见 utilities/migrate/README.md 的「不垫层清单」。
+  T173 起 ModuleCommonMethodMgr 按原厂调用链迁移，需要参数树（XmlParser）、
+  ROI 参数与图像转换（PcUi）、模块/参数接口（Controls.Interface / Controls.BaseInterface）
+  与消息框存活标志（Controls），因此工程引用随之放宽到这些框架/控件基础库；
+  仍不引用任何具体模块面板工程。
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>SunEyeVision.ControlCompat</AssemblyName>
     <RootNamespace>SunEyeVision.ControlCompat</RootNamespace>
     <Nullable>disable</Nullable>
@@ -27,6 +30,15 @@
   <ItemGroup>
     <ProjectReference Include="../SunEyeVision.Core/SunEyeVision.Core.csproj" />
     <ProjectReference Include="../SunEyeVision.Data/SunEyeVision.Data.csproj" />
+    <ProjectReference Include="../SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
     <ProjectReference Include="../../contracts/SunEyeVision.Contracts/SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\ic_loading.png" />
   </ItemGroup>
 </Project>

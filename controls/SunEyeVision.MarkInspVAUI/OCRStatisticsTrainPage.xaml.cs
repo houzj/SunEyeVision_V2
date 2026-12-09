@@ -20,8 +20,6 @@ using System.Windows.Threading;
 using SunEyeVision.Data;
 using SunEyeVision.Data.Common;
 using SunEyeVision.Data.ShapeDefine;
-using SunEyeVision.Data;
-using SunEyeVision.Data;
 using SunEyeVision.ErrorCode;
 using SunEyeVision.Localization;
 using SunEyeVision.Log;
@@ -29,6 +27,10 @@ using Microsoft.Win32;
 using Mvvm.Commands;
 using SunEyeVision.Controls;
 using SunEyeVision.ModuleControl;
+// 训练页批量图片条目沿用 MarkInspUI 的显示面（原厂 VMControls.WPF.ImageEntity 的显示字段：
+// ImagePath/ImageWidth/ImageHeight/IsCalibrated/IsChecked），与垫层的 VM.ModuleControl.ImageEntity
+// （模型侧 Buffer/Boxes/MatchBox 字段）同名不同面，故用别名定死到 MarkInspUI 那份。
+using ImageEntity = SunEyeVision.MarkInspUI.ImageEntity;
 using SunEyeVision.Utility;
 using SunEyeVision.Controls.BaseInterface;
 using SunEyeVision.Controls.RenderInterface;
@@ -352,7 +354,7 @@ public partial class OCRStatisticsTrainPage : System.Windows.Controls.UserContro
 		}
 		try
 		{
-			CurImage = MarkInspModuleCommon.Instance.GetMono8ImageData(selectedImagePtr);
+			CurImage = ModuleCommonMethodMgr.Instance.GetMono8ImageData(selectedImagePtr);
 			byte[] array = new byte[len];
 			Marshal.Copy(selectedImagePtr, array, 0, len);
 			((IUserBytesData)OCRTrainDataMgr.Instance.Param)["SetTrainImage"] = array;
@@ -688,7 +690,7 @@ public partial class OCRStatisticsTrainPage : System.Windows.Controls.UserContro
 			if (array != null && array.Length != 0)
 			{
 				IntPtr intPtr = Marshal.UnsafeAddrOfPinnedArrayElement(array, 0);
-				CurImage = MarkInspModuleCommon.Instance.GetMono8ImageData(intPtr);
+				CurImage = ModuleCommonMethodMgr.Instance.GetMono8ImageData(intPtr);
 			}
 		}
 		catch
@@ -1207,7 +1209,7 @@ public partial class OCRStatisticsTrainPage : System.Windows.Controls.UserContro
 		//IL_0167: Unknown result type (might be due to invalid IL or missing references)
 		//IL_017a: Expected Obj, but got Unknown
 		bool flag = false;
-		List<ImageData> cacheImageList = MarkInspModuleCommon.Instance.GetCacheImageList(OCRTrainDataMgr.Instance.Module);
+		List<ImageData> cacheImageList = ModuleCommonMethodMgr.Instance.GetCacheImageList(OCRTrainDataMgr.Instance.Module);
 		if (cacheImageList != null && cacheImageList.Count > 0 && Enumerable.Count(_ImageList) < 500)
 		{
 			foreach (ImageData item in cacheImageList)
@@ -1571,7 +1573,7 @@ public partial class OCRStatisticsTrainPage : System.Windows.Controls.UserContro
 		string fullPath = System.IO.Path.GetFullPath("./TempImage");
 		if (string.IsNullOrEmpty(_imagePath))
 		{
-			_imagePath = MarkInspModuleCommon.Instance.GenerateUniqueText(8);
+			_imagePath = ModuleCommonMethodMgr.Instance.GenerateUniqueText(8);
 		}
 		return fullPath + "\\" + _imagePath;
 	}

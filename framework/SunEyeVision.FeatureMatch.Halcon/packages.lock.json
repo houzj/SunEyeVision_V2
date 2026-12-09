@@ -29,19 +29,6 @@
         "resolved": "2.6.0",
         "contentHash": "iF2dMiGpaya8Umwi0OfsGKtq3aMVgHVsBChwQL+NhShEsRorcoTinGf9FFNBnBMwJW2Vm0FqhtOaEBY0+74p6g=="
       },
-      "Microsoft-WindowsAPICodePack-Core": {
-        "type": "Transitive",
-        "resolved": "1.1.5",
-        "contentHash": "3feeT5wxrH/T4YmoZwCglVrUw6aS4+WJLA3FRADLVT2J85/zjptrCikvGNcLI1+gDeoI1AZ4w45gF2FvBv6eQw=="
-      },
-      "Microsoft-WindowsAPICodePack-Shell": {
-        "type": "Transitive",
-        "resolved": "1.1.5",
-        "contentHash": "lZ+oIxvTp1Ph0YrzFl3AKcrry7OCfi0awf43nrGwodWqDlFASktZ+pN532rbU/5o09irYjxVu1m3UxO5L1H8fw==",
-        "dependencies": {
-          "Microsoft-WindowsAPICodePack-Core": "1.1.5"
-        }
-      },
       "Microsoft.Bcl.AsyncInterfaces": {
         "type": "Transitive",
         "resolved": "10.0.3",
@@ -436,37 +423,10 @@
         "resolved": "1.6.11",
         "contentHash": "TRMqFpjSW4Fw29h2SFMURPYY9eLO28nwA75G9Pnx/ejZt8l9d9bPi7Ewu9Leatv5f6VF3AxtAEsJg9jlBAhdOg=="
       },
-      "suneyevision.appdata": {
-        "type": "Project",
-        "dependencies": {
-          "SunEyeVision.Identity": "[1.0.0, )",
-          "SunEyeVision.Localization": "[1.0.0, )",
-          "SunEyeVision.Utility": "[1.0.0, )"
-        }
-      },
       "suneyevision.appinterface": {
         "type": "Project",
         "dependencies": {
           "SunEyeVision.Xml": "[1.0.0, )"
-        }
-      },
-      "suneyevision.basecontrols": {
-        "type": "Project",
-        "dependencies": {
-          "Microsoft.Xaml.Behaviors.Wpf": "[1.1.135, )",
-          "Mvvm": "[1.0.4, )",
-          "SunEyeVision.BaseData": "[1.0.0, )",
-          "SunEyeVision.Controls": "[1.0.0, )",
-          "SunEyeVision.Controls.Interface": "[1.0.0, )",
-          "SunEyeVision.Controls.RenderInterface": "[1.0.0, )",
-          "SunEyeVision.Data": "[1.0.0, )",
-          "SunEyeVision.Localization": "[1.0.0, )",
-          "SunEyeVision.Log": "[1.0.0, )",
-          "SunEyeVision.PcUi": "[1.0.0, )",
-          "SunEyeVision.PcUi.App": "[1.0.0, )",
-          "SunEyeVision.UIHelper": "[1.0.0, )",
-          "SunEyeVision.Utility": "[1.0.0, )",
-          "WriteableBitmapEx": "[1.6.11, )"
         }
       },
       "suneyevision.basedata": {
@@ -480,12 +440,6 @@
       },
       "suneyevision.baselog": {
         "type": "Project"
-      },
-      "suneyevision.codecompletion": {
-        "type": "Project",
-        "dependencies": {
-          "SunEyeVision.Log": "[1.0.0, )"
-        }
       },
       "suneyevision.colortheme": {
         "type": "Project",
@@ -508,20 +462,6 @@
       "suneyevision.controls.baseinterface": {
         "type": "Project"
       },
-      "suneyevision.controls.data": {
-        "type": "Project",
-        "dependencies": {
-          "Mvvm": "[1.0.4, )",
-          "SunEyeVision.AppData": "[1.0.0, )",
-          "SunEyeVision.Controls.Interface": "[1.0.0, )",
-          "SunEyeVision.Data": "[1.0.0, )",
-          "SunEyeVision.Log": "[1.0.0, )",
-          "SunEyeVision.PcUi": "[1.0.0, )",
-          "SunEyeVision.Util": "[1.0.0, )",
-          "SunEyeVision.Utility": "[1.0.0, )",
-          "SunEyeVision.Xml": "[1.0.0, )"
-        }
-      },
       "suneyevision.controls.interface": {
         "type": "Project",
         "dependencies": {
@@ -531,51 +471,6 @@
       },
       "suneyevision.controls.renderinterface": {
         "type": "Project"
-      },
-      "suneyevision.controls.wpf": {
-        "type": "Project",
-        "dependencies": {
-          "Microsoft-WindowsAPICodePack-Shell": "[1.1.5, )",
-          "Microsoft.Xaml.Behaviors.Wpf": "[1.1.135, )",
-          "Mvvm": "[1.0.4, )",
-          "Newtonsoft.Json": "[13.0.4, )",
-          "SharpZipLib": "[1.4.2, )",
-          "SunEyeVision.AppData": "[1.0.0, )",
-          "SunEyeVision.AppInterface": "[1.0.0, )",
-          "SunEyeVision.BaseControls": "[1.0.0, )",
-          "SunEyeVision.BaseData": "[1.0.0, )",
-          "SunEyeVision.BaseLog": "[1.0.0, )",
-          "SunEyeVision.ColorTheme": "[1.0.0, )",
-          "SunEyeVision.Controls": "[1.0.0, )",
-          "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
-          "SunEyeVision.Controls.Data": "[1.0.0, )",
-          "SunEyeVision.Controls.Interface": "[1.0.0, )",
-          "SunEyeVision.Controls.RenderInterface": "[1.0.0, )",
-          "SunEyeVision.Core": "[1.0.0, )",
-          "SunEyeVision.CostomDialog": "[1.0.0, )",
-          "SunEyeVision.Data": "[1.0.0, )",
-          "SunEyeVision.DirectoryBrowser": "[1.0.0, )",
-          "SunEyeVision.ErrorCode": "[1.0.0, )",
-          "SunEyeVision.ExternalCall": "[1.0.0, )",
-          "SunEyeVision.GateWay.FrameworkData": "[1.0.0, )",
-          "SunEyeVision.GateWay.FrameworkMain": "[1.0.0, )",
-          "SunEyeVision.GateWay.Server": "[1.0.0, )",
-          "SunEyeVision.Localization": "[1.0.0, )",
-          "SunEyeVision.Log": "[1.0.0, )",
-          "SunEyeVision.PasswordWindowUI": "[1.0.0, )",
-          "SunEyeVision.PcUi": "[1.0.0, )",
-          "SunEyeVision.PcUi.App": "[1.0.0, )",
-          "SunEyeVision.PlatformSDKCS": "[1.0.0, )",
-          "SunEyeVision.UIHelper": "[1.0.0, )",
-          "SunEyeVision.UIVersionControlManager": "[1.0.0, )",
-          "SunEyeVision.User": "[1.0.0, )",
-          "SunEyeVision.Util": "[1.0.0, )",
-          "SunEyeVision.Utility": "[1.0.0, )",
-          "SunEyeVision.Xml": "[1.0.0, )",
-          "SunEyeVision.XmlParser": "[1.0.0, )",
-          "SunEyeVision.XmlUi": "[1.0.0, )",
-          "System.Management": "[9.0.0, )"
-        }
       },
       "suneyevision.core": {
         "type": "Project",
@@ -597,9 +492,6 @@
           "SunEyeVision.Utility": "[1.0.0, )",
           "SunEyeVision.VersionControl": "[1.0.0, )"
         }
-      },
-      "suneyevision.costomdialog": {
-        "type": "Project"
       },
       "suneyevision.data": {
         "type": "Project",
@@ -635,23 +527,15 @@
       "suneyevision.externalcall": {
         "type": "Project"
       },
-      "suneyevision.featurematch.ncc": {
-        "type": "Project"
-      },
-      "suneyevision.featurematchui": {
+      "suneyevision.featurematch.core": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Xaml.Behaviors.Wpf": "[1.1.135, )",
           "Mvvm": "[1.0.4, )",
-          "SunEyeVision.AppInterface": "[1.0.0, )",
-          "SunEyeVision.BaseControls": "[1.0.0, )",
-          "SunEyeVision.Controls": "[1.0.0, )",
           "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
           "SunEyeVision.Controls.Interface": "[1.0.0, )",
           "SunEyeVision.Controls.RenderInterface": "[1.0.0, )",
-          "SunEyeVision.Controls.Wpf": "[1.0.0, )",
           "SunEyeVision.Data": "[1.0.0, )",
-          "SunEyeVision.ExternalCall": "[1.0.0, )",
+          "SunEyeVision.ErrorCode": "[1.0.0, )",
           "SunEyeVision.Localization": "[1.0.0, )",
           "SunEyeVision.Log": "[1.0.0, )",
           "SunEyeVision.PcUi": "[1.0.0, )",
@@ -659,6 +543,9 @@
           "SunEyeVision.Xml": "[1.0.0, )",
           "SunEyeVision.XmlParser": "[1.0.0, )"
         }
+      },
+      "suneyevision.featurematch.ncc": {
+        "type": "Project"
       },
       "suneyevision.framework.container": {
         "type": "Project"
@@ -677,15 +564,6 @@
           "SunEyeVision.GateWay.Localization": "[1.0.0, )"
         }
       },
-      "suneyevision.gateway.control": {
-        "type": "Project",
-        "dependencies": {
-          "Microsoft.Xaml.Behaviors.Wpf": "[1.1.135, )",
-          "SunEyeVision.GateWay.Localization": "[1.0.0, )",
-          "SunEyeVision.GateWay.Util": "[1.0.0, )",
-          "System.Management": "[9.0.0, )"
-        }
-      },
       "suneyevision.gateway.data": {
         "type": "Project",
         "dependencies": {
@@ -693,32 +571,6 @@
           "SunEyeVision.GateWay.Interface": "[1.0.0, )",
           "SunEyeVision.GateWay.Localization": "[1.0.0, )",
           "SunEyeVision.GateWay.Util": "[1.0.0, )"
-        }
-      },
-      "suneyevision.gateway.frameworkdata": {
-        "type": "Project",
-        "dependencies": {
-          "Mvvm": "[1.0.4, )",
-          "SunEyeVision.BaseLog": "[1.0.0, )",
-          "SunEyeVision.CostomDialog": "[1.0.0, )",
-          "SunEyeVision.GateWay.Base.Xml": "[1.0.0, )",
-          "SunEyeVision.GateWay.CommonLib": "[1.0.0, )",
-          "SunEyeVision.GateWay.Control": "[1.0.0, )",
-          "SunEyeVision.GateWay.Data": "[1.0.0, )",
-          "SunEyeVision.GateWay.Localization": "[1.0.0, )",
-          "SunEyeVision.GateWay.Server": "[1.0.0, )",
-          "SunEyeVision.GateWay.Xml": "[1.0.0, )"
-        }
-      },
-      "suneyevision.gateway.frameworkmain": {
-        "type": "Project",
-        "dependencies": {
-          "SunEyeVision.GateWay.CommonLib": "[1.0.0, )",
-          "SunEyeVision.GateWay.Control": "[1.0.0, )",
-          "SunEyeVision.GateWay.FrameworkData": "[1.0.0, )",
-          "SunEyeVision.GateWay.Localization": "[1.0.0, )",
-          "SunEyeVision.GateWay.Server": "[1.0.0, )",
-          "SunEyeVision.GateWay.Xml": "[1.0.0, )"
         }
       },
       "suneyevision.gateway.interface": {
@@ -745,22 +597,6 @@
         "dependencies": {
           "Newtonsoft.Json": "[13.0.4, )",
           "SharpZipLib": "[1.4.2, )"
-        }
-      },
-      "suneyevision.gateway.xml": {
-        "type": "Project",
-        "dependencies": {
-          "Microsoft.Xaml.Behaviors.Wpf": "[1.1.135, )",
-          "Mvvm": "[1.0.4, )",
-          "SunEyeVision.GateWay.Base.Xml": "[1.0.0, )",
-          "SunEyeVision.GateWay.CommonLib": "[1.0.0, )",
-          "SunEyeVision.GateWay.Control": "[1.0.0, )",
-          "SunEyeVision.GateWay.Data": "[1.0.0, )",
-          "SunEyeVision.GateWay.Interface": "[1.0.0, )",
-          "SunEyeVision.GateWay.Localization": "[1.0.0, )",
-          "SunEyeVision.GateWay.Server": "[1.0.0, )",
-          "SunEyeVision.GateWay.Util": "[1.0.0, )",
-          "System.IO.Ports": "[9.0.0, )"
         }
       },
       "suneyevision.globalscript": {
@@ -796,13 +632,6 @@
         "type": "Project",
         "dependencies": {
           "SunEyeVision.PlatformSDKCS": "[1.0.0, )"
-        }
-      },
-      "suneyevision.passwordwindowui": {
-        "type": "Project",
-        "dependencies": {
-          "SunEyeVision.Controls": "[1.0.0, )",
-          "SunEyeVision.Localization": "[1.0.0, )"
         }
       },
       "suneyevision.pcui": {
@@ -875,22 +704,6 @@
           "SunEyeVision.Log": "[1.0.0, )"
         }
       },
-      "suneyevision.uiversioncontrolmanager": {
-        "type": "Project",
-        "dependencies": {
-          "SunEyeVision.BaseData": "[1.0.0, )"
-        }
-      },
-      "suneyevision.user": {
-        "type": "Project",
-        "dependencies": {
-          "SunEyeVision.Controls": "[1.0.0, )",
-          "SunEyeVision.Data": "[1.0.0, )",
-          "SunEyeVision.Log": "[1.0.0, )",
-          "SunEyeVision.Utility": "[1.0.0, )",
-          "System.Management": "[9.0.0, )"
-        }
-      },
       "suneyevision.util": {
         "type": "Project",
         "dependencies": {
@@ -958,32 +771,6 @@
           "SunEyeVision.WatchDog": "[1.0.0, )",
           "SunEyeVision.Xml": "[1.0.0, )",
           "System.IO.Ports": "[9.0.0, )"
-        }
-      },
-      "suneyevision.xmlui": {
-        "type": "Project",
-        "dependencies": {
-          "Microsoft.Xaml.Behaviors.Wpf": "[1.1.135, )",
-          "Mvvm": "[1.0.4, )",
-          "SunEyeVision.AppInterface": "[1.0.0, )",
-          "SunEyeVision.BaseControls": "[1.0.0, )",
-          "SunEyeVision.BaseData": "[1.0.0, )",
-          "SunEyeVision.BaseLog": "[1.0.0, )",
-          "SunEyeVision.CodeCompletion": "[1.0.0, )",
-          "SunEyeVision.Controls": "[1.0.0, )",
-          "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
-          "SunEyeVision.Controls.Interface": "[1.0.0, )",
-          "SunEyeVision.Controls.RenderInterface": "[1.0.0, )",
-          "SunEyeVision.Core": "[1.0.0, )",
-          "SunEyeVision.Data": "[1.0.0, )",
-          "SunEyeVision.Localization": "[1.0.0, )",
-          "SunEyeVision.Log": "[1.0.0, )",
-          "SunEyeVision.PcUi": "[1.0.0, )",
-          "SunEyeVision.PcUi.App": "[1.0.0, )",
-          "SunEyeVision.PlatformSDKCS": "[1.0.0, )",
-          "SunEyeVision.UIHelper": "[1.0.0, )",
-          "SunEyeVision.Xml": "[1.0.0, )",
-          "SunEyeVision.XmlParser": "[1.0.0, )"
         }
       }
     },

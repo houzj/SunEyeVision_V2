@@ -12,7 +12,8 @@ namespace SunEyeVision.ControlCompat;
 /// GetDecryptedData / GetEncryptedData 四个静态方法）。
 ///
 /// 语义：有加密狗时用狗内密钥加解密（模型文件 .emxml/.epmxml），无狗时原样读写。
-/// 与 XmlUi 内 ModelLibCrypto 的实现同源；差异：本类保留原厂类型名与 4 个方法名，
+/// 与 T168 前 XmlUi 内 ModelLibCrypto 的旧实现同源（该副本与 MarkInspVAUI 的旧副本已删除）；
+/// 差异：本类保留原厂类型名与 4 个方法名，
 /// 面板 code-behind 的调用点不用改名，只需把 using 从 ModelCommonHelper 换成 SunEyeVision.ControlCompat。
 /// </summary>
 public static class EncryptionAndDecryptionHelper

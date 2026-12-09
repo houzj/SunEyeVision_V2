@@ -30,6 +30,9 @@
     <ProjectReference Include="../SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />
     <ProjectReference Include="../SunEyeVision.BaseControls/SunEyeVision.BaseControls.csproj" />
     <ProjectReference Include="../SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
+    <!-- 控件侧基类垫层（T165/T168）：GuideButton / ModelTrainStep / MVBI_BOX_F / ResultOverviewPopupButton /
+         模型文件加解密（EncryptionAndDecryptionHelper）统一由 ControlCompat 提供，本工程不再各留一份副本。 -->
+    <ProjectReference Include="../../framework/SunEyeVision.ControlCompat/SunEyeVision.ControlCompat.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />
@@ -40,14 +43,7 @@
     <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Log/SunEyeVision.Log.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.ErrorCode/SunEyeVision.ErrorCode.csproj" />
-    <Reference Include="SunEyeVision.XmlUi">
-      <HintPath>../../artifacts/Release/SunEyeVision/SunEyeVision.XmlUi.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="SunEyeVision.FeatureMatchUI">
-      <HintPath>../../artifacts/Release/SunEyeVision/SunEyeVision.FeatureMatchUI.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
+    <!-- XmlUi / FeatureMatchUI 的类型经 MarkInspUI 的工程引用传递（T171），不再读 artifacts 里的旧 dll。 -->
   </ItemGroup>
 
   <Target Name="DeployToolPackage" AfterTargets="Build">

@@ -237,11 +237,11 @@ public partial class OCRTrainTargetPage : UserControl, INotifyPropertyChanged, I
 				undoEngine2.ReDo = (EventHandler<UndoEngine.UndoUnit>)Delegate.Combine(undoEngine2.ReDo, new EventHandler<UndoEngine.UndoUnit>(RedoUndo));
 				UndoEngine undoEngine3 = _undoEngine;
 				undoEngine3.UnDo = (EventHandler<UndoEngine.UndoUnit>)Delegate.Combine(undoEngine3.UnDo, new EventHandler<UndoEngine.UndoUnit>(RedoUndo));
-				((ItemsControl)(object)paramDivideUI).ItemsSource = MarkInspModuleCommon.Instance.GetItemSource("Tab_Character Model", "Tab_Char Sgt");
-				((ItemsControl)(object)paramTrainUI).ItemsSource = MarkInspModuleCommon.Instance.GetItemSource("Tab_Character Model", "Tab_Train Params");
-				((ItemsControl)(object)paramLocationUI).ItemsSource = MarkInspModuleCommon.Instance.GetItemSource("Tab_Character Model", "Tab_Exact Location Params");
-				_grayThreshItem = MarkInspModuleCommon.Instance.GetParamItem(((ItemsControl)(object)paramDivideUI).ItemsSource, "GrayThresh") as Integer;
-				_binaryImageShow = MarkInspModuleCommon.Instance.GetParamItem(((ItemsControl)(object)paramDivideUI).ItemsSource, "BinaryImageShow") as SunEyeVision.XmlParser.ParamTab.Boolean;
+				((ItemsControl)(object)paramDivideUI).ItemsSource = ModuleCommonMethodMgr.Instance.GetItemSource("Tab_Character Model", "Tab_Char Sgt");
+				((ItemsControl)(object)paramTrainUI).ItemsSource = ModuleCommonMethodMgr.Instance.GetItemSource("Tab_Character Model", "Tab_Train Params");
+				((ItemsControl)(object)paramLocationUI).ItemsSource = ModuleCommonMethodMgr.Instance.GetItemSource("Tab_Character Model", "Tab_Exact Location Params");
+				_grayThreshItem = ModuleCommonMethodMgr.Instance.GetParamItem(((ItemsControl)(object)paramDivideUI).ItemsSource, "GrayThresh") as Integer;
+				_binaryImageShow = ModuleCommonMethodMgr.Instance.GetParamItem(((ItemsControl)(object)paramDivideUI).ItemsSource, "BinaryImageShow") as SunEyeVision.XmlParser.ParamTab.Boolean;
 				if (_grayThreshItem != null)
 				{
 					_grayThreshItem.SetValueCompleted += GrayThresh_SetValue;
@@ -518,8 +518,8 @@ public partial class OCRTrainTargetPage : UserControl, INotifyPropertyChanged, I
 		{
 			return;
 		}
-		MarkInspModuleCommon.ImageTool.Clear();
-		ImageSource imageSource = MarkInspModuleCommon.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
+		ModuleCommonMethodMgr.ImageTool.Clear();
+		ImageSource imageSource = ModuleCommonMethodMgr.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
 		if (!(imageSource is WriteableBitmap { BackBuffer: var backBuffer } writeableBitmap))
 		{
 			return;
@@ -627,7 +627,7 @@ public partial class OCRTrainTargetPage : UserControl, INotifyPropertyChanged, I
 			if (array != null && array.Length != 0)
 			{
 				IntPtr intPtr = Marshal.UnsafeAddrOfPinnedArrayElement(array, 0);
-				CurImage = MarkInspModuleCommon.Instance.GetMono8ImageData(intPtr);
+				CurImage = ModuleCommonMethodMgr.Instance.GetMono8ImageData(intPtr);
 			}
 		}
 		catch
@@ -641,7 +641,7 @@ public partial class OCRTrainTargetPage : UserControl, INotifyPropertyChanged, I
 		GetTargetImage();
 		if (CurImage != null)
 		{
-			imageView.Source = MarkInspModuleCommon.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
+			imageView.Source = ModuleCommonMethodMgr.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
 			if (BoxCovers == null)
 			{
 				BoxCovers = new ObservableCollection<IROI>();
@@ -831,7 +831,7 @@ public partial class OCRTrainTargetPage : UserControl, INotifyPropertyChanged, I
 			IntPtr intPtr = BinarizationLocal();
 			if (intPtr != IntPtr.Zero)
 			{
-				BinaryImage = MarkInspModuleCommon.Instance.GetMono8ImageData(intPtr);
+				BinaryImage = ModuleCommonMethodMgr.Instance.GetMono8ImageData(intPtr);
 				Marshal.FreeHGlobal(intPtr);
 			}
 		}
@@ -843,7 +843,7 @@ public partial class OCRTrainTargetPage : UserControl, INotifyPropertyChanged, I
 		{
 			return IntPtr.Zero;
 		}
-		ImageSource imageSource = MarkInspModuleCommon.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
+		ImageSource imageSource = ModuleCommonMethodMgr.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
 		if (!(imageSource is WriteableBitmap writeableBitmap))
 		{
 			return IntPtr.Zero;
@@ -1048,7 +1048,7 @@ public partial class OCRTrainTargetPage : UserControl, INotifyPropertyChanged, I
 		{
 			return;
 		}
-		ImageSource imageSource = MarkInspModuleCommon.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
+		ImageSource imageSource = ModuleCommonMethodMgr.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
 		if (!(imageSource is WriteableBitmap writeableBitmap))
 		{
 			return;

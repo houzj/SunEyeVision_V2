@@ -11,6 +11,7 @@ using SunEyeVision.XmlParser.ParamTab;
 using SunEyeVision.Controls;
 using SunEyeVision.Core;
 using SunEyeVision.XmlUi.ModuleControls;
+using SunEyeVision.ModuleControl;
 using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Controls.BaseInterface;
 using SunEyeVision.Controls.Interface;
@@ -265,7 +266,7 @@ public partial class ModelTrainDialog : BaseWindow, INotifyPropertyChanged, ICom
 		if (pageLocationModel.CurImage != null && pageTrainRegion.imageView.ImageDataSource == null)
 		{
 			pageTrainRegion.imageView.ImageDataSource = pageLocationModel.CurImage;
-			pageTrainRegion.imageView.Source = InspectModuleCommon.ImageTool.BuiltImageSource(pageLocationModel.CurImage.ImageBuffer, pageLocationModel.CurImage.Width, pageLocationModel.CurImage.Height, pageLocationModel.CurImage.PixelFormat);
+			pageTrainRegion.imageView.Source = ModuleCommonMethodMgr.ImageTool.BuiltImageSource(pageLocationModel.CurImage.ImageBuffer, pageLocationModel.CurImage.Width, pageLocationModel.CurImage.Height, pageLocationModel.CurImage.PixelFormat);
 			pageTrainRegion.InitRoi();
 		}
 		if (pageLocationModel.MatchBox.width > 0f && pageLocationModel.MatchBox.height > 0f && TrainDataMgr.Instance.IsHasModel)
@@ -404,14 +405,14 @@ public partial class ModelTrainDialog : BaseWindow, INotifyPropertyChanged, ICom
 		{
 			return;
 		}
-		((UIElement)(object)gbBatchTrain).IsEnabled = ((FeaturepatMatchDataBase)moduleTrainData.FeatureMatchData).CurImageData != null && moduleTrainData.IsBatchTrain;
+		((UIElement)(object)gbBatchTrain).IsEnabled = ((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).CurImageData != null && moduleTrainData.IsBatchTrain;
 		TrainDataMgr.Instance.IsStartTrain = false;
 		TrainDataMgr.Instance.IsHasModel = false;
 		if (CurModelType == ModelType.Create)
 		{
 			pageLocationModel.Init(moduleTrainData);
 			pageTrainRegion.Init(moduleTrainData);
-			if ((((FeaturepatMatchDataBase)moduleTrainData.FeatureMatchData).PointsData != null && ((FeaturepatMatchDataBase)moduleTrainData.FeatureMatchData).PointsData.Count > 0) || moduleTrainData._matchModelData != null)
+			if ((((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).PointsData != null && ((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).PointsData.Count > 0) || moduleTrainData._matchModelData != null)
 			{
 				TrainDataMgr.Instance.IsHasModel = true;
 			}
@@ -556,7 +557,7 @@ public partial class ModelTrainDialog : BaseWindow, INotifyPropertyChanged, ICom
 			if (pageLocationModel.CurImage != null && pageTrainRegion.imageView.ImageDataSource == null)
 			{
 				pageTrainRegion.imageView.ImageDataSource = pageLocationModel.CurImage;
-				pageTrainRegion.imageView.Source = InspectModuleCommon.ImageTool.BuiltImageSource(pageLocationModel.CurImage.ImageBuffer, pageLocationModel.CurImage.Width, pageLocationModel.CurImage.Height, pageLocationModel.CurImage.PixelFormat);
+				pageTrainRegion.imageView.Source = ModuleCommonMethodMgr.ImageTool.BuiltImageSource(pageLocationModel.CurImage.ImageBuffer, pageLocationModel.CurImage.Width, pageLocationModel.CurImage.Height, pageLocationModel.CurImage.PixelFormat);
 				pageTrainRegion.InitRoi();
 			}
 			if (pageLocationModel.MatchBox.width > 0f && pageLocationModel.MatchBox.height > 0f && TrainDataMgr.Instance.IsHasModel)
@@ -573,7 +574,7 @@ public partial class ModelTrainDialog : BaseWindow, INotifyPropertyChanged, ICom
 			if (pageLocationModel.CurImage != null && pageTrainRegion.imageView.ImageDataSource == null)
 			{
 				pageTrainRegion.imageView.ImageDataSource = pageLocationModel.CurImage;
-				pageTrainRegion.imageView.Source = InspectModuleCommon.ImageTool.BuiltImageSource(pageLocationModel.CurImage.ImageBuffer, pageLocationModel.CurImage.Width, pageLocationModel.CurImage.Height, pageLocationModel.CurImage.PixelFormat);
+				pageTrainRegion.imageView.Source = ModuleCommonMethodMgr.ImageTool.BuiltImageSource(pageLocationModel.CurImage.ImageBuffer, pageLocationModel.CurImage.Width, pageLocationModel.CurImage.Height, pageLocationModel.CurImage.PixelFormat);
 				pageTrainRegion.InitRoi();
 			}
 			if (!TrainDataMgr.Instance.IsStartTrain)

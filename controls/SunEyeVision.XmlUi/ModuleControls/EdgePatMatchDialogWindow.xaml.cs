@@ -25,6 +25,10 @@ using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Utility;
 using SunEyeVision.Controls.BaseInterface;
 using SunEyeVision.Controls.Interface;
+using SunEyeVision.ControlCompat;
+// 全屏窗唯一实现在垫层（原厂 VM.ModuleControl.FullScreen）；本文件同时 using 了 PcUi.Controls，
+// 那里另有一份同名 FullScreen，故用别名定死到垫层。
+using FullScreen = SunEyeVision.ModuleControl.FullScreen;
 
 namespace SunEyeVision.XmlUi.ModuleControls;
 
@@ -427,7 +431,7 @@ public partial class EdgePatMatchDialogWindow : BaseWindow, IComponentConnector
 			edgepatMatchData.FixInitBuffer = ((IUserBytesData)OwnerModuleParam)["FixInit"];
 			edgepatMatchData.PrepareSDKImportData();
 			byte[] bytes = ((BaseNode)(object)edgepatMatchData).GetBytes();
-			ModelLibCrypto.WriteLibFile(saveFileDialog.FileName, bytes);
+			EncryptionAndDecryptionHelper.WriteLibFile(saveFileDialog.FileName, bytes);
 		}
 		catch (Exception ex)
 		{

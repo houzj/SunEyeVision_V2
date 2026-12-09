@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<controls:BaseWindow x:Class="SunEyeVision.XmlUi.ModuleControls.ModelTrainDialog" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:moduleLayout="clr-namespace:SunEyeVision.XmlUi.ModuleControls" xmlns:paramTab="clr-namespace:SunEyeVision.XmlUi.ParamTab" xmlns:local="clr-namespace:SunEyeVision.XmlUi.ModuleControls" x:Name="modelTrain" Title="{DynamicResource IMVSInspectModu}" Height="680" Width="1000">
+<controls:BaseWindow x:Class="SunEyeVision.XmlUi.ModuleControls.ModelTrainDialog" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:moduleLayout="clr-namespace:SunEyeVision.XmlUi.ModuleControls" xmlns:moduleControl="clr-namespace:SunEyeVision.ModuleControl;assembly=SunEyeVision.ControlCompat" xmlns:paramTab="clr-namespace:SunEyeVision.XmlUi.ParamTab" xmlns:local="clr-namespace:SunEyeVision.XmlUi.ModuleControls" x:Name="modelTrain" Title="{DynamicResource IMVSInspectModu}" Height="680" Width="1000">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
@@ -22,7 +22,7 @@
             <Setter Property="FontSize" Value="14px" />
             <Setter Property="FontFamily" Value="Microsoft YaHei" />
           </Style>
-          <Style x:Key="{x:Type moduleLayout:GuideButton}" TargetType="{x:Type moduleLayout:GuideButton}">
+          <Style x:Key="{x:Type moduleControl:GuideButton}" TargetType="{x:Type moduleControl:GuideButton}">
             <Setter Property="FrameworkElement.Height" Value="56" />
             <Setter Property="FrameworkElement.Width" Value="200" />
             <Setter Property="FrameworkElement.Cursor" Value="Hand" />
@@ -32,7 +32,7 @@
             <Setter Property="Control.FontFamily" Value="Microsoft YaHei" />
             <Setter Property="Control.Template">
               <Setter.Value>
-                <ControlTemplate TargetType="{x:Type moduleLayout:GuideButton}">
+                <ControlTemplate TargetType="{x:Type moduleControl:GuideButton}">
                   <Grid>
                     <Grid.ColumnDefinitions>
                       <ColumnDefinition Width="28" />
@@ -52,16 +52,16 @@
                           </Style>
                         </FrameworkElement.Style>
                       </Path>
-                      <TextBlock Name="label" FontFamily="Microsoft YaHei" FontSize="15" Foreground="#FFFFFF" FontWeight="Bold" Text="{TemplateBinding moduleLayout:GuideButton.LabelContent}" Style="{StaticResource label}" />
+                      <TextBlock Name="label" FontFamily="Microsoft YaHei" FontSize="15" Foreground="#FFFFFF" FontWeight="Bold" Text="{TemplateBinding moduleControl:GuideButton.LabelContent}" Style="{StaticResource label}" />
                     </Grid>
                     <Grid Column="1">
-                      <Image Name="Image" Source="{TemplateBinding moduleLayout:GuideButton.BackImage}" />
+                      <Image Name="Image" Source="{TemplateBinding moduleControl:GuideButton.BackImage}" />
                       <ContentPresenter Margin="10,12,0,0" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" HorizontalAlignment="Left" VerticalAlignment="Top" />
-                      <TextBlock Name="help" FontFamily="{TemplateBinding Control.FontFamily}" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="10,0,0,10" FontSize="10" Foreground="#575757" FontWeight="Normal" Text="{TemplateBinding moduleLayout:GuideButton.HelpContent}" />
+                      <TextBlock Name="help" FontFamily="{TemplateBinding Control.FontFamily}" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="10,0,0,10" FontSize="10" Foreground="#575757" FontWeight="Normal" Text="{TemplateBinding moduleControl:GuideButton.HelpContent}" />
                     </Grid>
                   </Grid>
                   <ControlTemplate.Triggers>
-                    <Trigger Property="moduleLayout:GuideButton.IsCurrentStep" Value="False">
+                    <Trigger Property="moduleControl:GuideButton.IsCurrentStep" Value="False">
                       <Setter Property="Control.Foreground" Value="#947764" />
                       <Setter TargetName="help" Property="TextBlock.Foreground" Value="#7B7B7B" />
                       <Setter TargetName="label" Property="TextBlock.Foreground" Value="#947764" />
@@ -125,17 +125,17 @@
           <ColumnDefinition Width="80" />
           <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
-        <moduleLayout:GuideButton x:Name="gbLocationModel" Grid.Column="0" IsCurrentStep="True" FrameworkElement.Height="56" LabelContent="1" HelpContent="{DynamicResource Lang_OCRDefect_Positioning_Help}" FrameworkElement.ToolTip="{DynamicResource Lang_OCRDefect_Positioning_Help}" ModelTrainStep="LocationModel" FrameworkElement.Margin="50,0,0,0" Click="GuideButton_OnClick">
+        <moduleControl:GuideButton x:Name="gbLocationModel" Grid.Column="0" IsCurrentStep="True" FrameworkElement.Height="56" LabelContent="1" HelpContent="{DynamicResource Lang_OCRDefect_Positioning_Help}" FrameworkElement.ToolTip="{DynamicResource Lang_OCRDefect_Positioning_Help}" ModelTrainStep="LocationModel" FrameworkElement.Margin="50,0,0,0" Click="GuideButton_OnClick">
           <TextBlock Text="{DynamicResource Lang_OCRDefect_Positioning}" ToolTip="{DynamicResource Lang_OCRDefect_Positioning}" />
-        </moduleLayout:GuideButton>
+        </moduleControl:GuideButton>
         <Image Width="80" Height="34" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="1" Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/fold.png" />
-        <moduleLayout:GuideButton x:Name="gbTrainRegion" Grid.Column="2" IsCurrentStep="False" FrameworkElement.Height="56" LabelContent="2" HelpContent="{DynamicResource Lang_DefectContrast_Region_Help}" FrameworkElement.ToolTip="{DynamicResource Lang_DefectContrast_Region_Help}" ModelTrainStep="TrainRegion" FrameworkElement.Margin="-10,0,0,0" FrameworkElement.Width="228" Click="GuideButton_OnClick">
+        <moduleControl:GuideButton x:Name="gbTrainRegion" Grid.Column="2" IsCurrentStep="False" FrameworkElement.Height="56" LabelContent="2" HelpContent="{DynamicResource Lang_DefectContrast_Region_Help}" FrameworkElement.ToolTip="{DynamicResource Lang_DefectContrast_Region_Help}" ModelTrainStep="TrainRegion" FrameworkElement.Margin="-10,0,0,0" FrameworkElement.Width="228" Click="GuideButton_OnClick">
           <TextBlock Text="{DynamicResource Lang_DefectContrast_Region}" ToolTip="{DynamicResource Lang_DefectContrast_Region}" />
-        </moduleLayout:GuideButton>
+        </moduleControl:GuideButton>
         <Image Width="80" Height="34" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="3" Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/fold.png" />
-        <moduleLayout:GuideButton x:Name="gbBatchTrain" Grid.Column="4" UIElement.IsEnabled="False" IsCurrentStep="False" FrameworkElement.Height="56" LabelContent="3" HelpContent="{DynamicResource Lang_DefectContrast_BatchTrain_Help}" FrameworkElement.ToolTip="{DynamicResource Lang_DefectContrast_BatchTrain_Help}" ModelTrainStep="BatchTrain" FrameworkElement.Margin="-10,0,0,0" Click="GuideButton_OnClick">
+        <moduleControl:GuideButton x:Name="gbBatchTrain" Grid.Column="4" UIElement.IsEnabled="False" IsCurrentStep="False" FrameworkElement.Height="56" LabelContent="3" HelpContent="{DynamicResource Lang_DefectContrast_BatchTrain_Help}" FrameworkElement.ToolTip="{DynamicResource Lang_DefectContrast_BatchTrain_Help}" ModelTrainStep="BatchTrain" FrameworkElement.Margin="-10,0,0,0" Click="GuideButton_OnClick">
           <TextBlock Text="{DynamicResource Lang_DefectContrast_BatchTrain}" ToolTip="{DynamicResource Lang_DefectContrast_BatchTrain}" />
-        </moduleLayout:GuideButton>
+        </moduleControl:GuideButton>
         <FrameworkElement.Style>
           <Style TargetType="{x:Type Grid}">
             <Setter Property="Visibility" Value="Visible" />

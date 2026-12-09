@@ -16,7 +16,6 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using SunEyeVision.Data;
-using SunEyeVision.Data;
 using SunEyeVision.ErrorCode;
 using SunEyeVision.Localization;
 using SunEyeVision.Log;
@@ -26,6 +25,7 @@ using SunEyeVision.PcUi.ImageView;
 using Microsoft.Win32;
 using SunEyeVision.Controls;
 using SunEyeVision.XmlUi.ModuleControls;
+using SunEyeVision.ModuleControl;
 using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Utility;
 using Mvvm.Commands;
@@ -489,10 +489,10 @@ public partial class BatchTrainPage : System.Windows.Controls.UserControl, INoti
 			{
 				_IsInit = true;
 				TrainDataMgr.Instance.DeleteImageEvent += DeleteImageEvent;
-				((ItemsControl)(object)paramTrainUI).ItemsSource = InspectModuleCommon.Instance.GetItemSource("Tab_Defect Model", "Tab_Train Params");
-				((ItemsControl)(object)paramVerifyUI).ItemsSource = InspectModuleCommon.Instance.GetItemSource("Tab_Defect Model", "Tab_Verify Params");
-				_bgNoiseType = InspectModuleCommon.Instance.GetParamItem(((ItemsControl)(object)paramTrainUI).ItemsSource, "BGNoiseRestrainType") as Enumeration;
-				SelectedROI = InspectModuleCommon.Instance.GetParamItem(((ItemsControl)(object)paramTrainUI).ItemsSource, "BGNoiseRestrainRegion") as ROISelecter;
+				((ItemsControl)(object)paramTrainUI).ItemsSource = ModuleCommonMethodMgr.Instance.GetItemSource("Tab_Defect Model", "Tab_Train Params");
+				((ItemsControl)(object)paramVerifyUI).ItemsSource = ModuleCommonMethodMgr.Instance.GetItemSource("Tab_Defect Model", "Tab_Verify Params");
+				_bgNoiseType = ModuleCommonMethodMgr.Instance.GetParamItem(((ItemsControl)(object)paramTrainUI).ItemsSource, "BGNoiseRestrainType") as Enumeration;
+				SelectedROI = ModuleCommonMethodMgr.Instance.GetParamItem(((ItemsControl)(object)paramTrainUI).ItemsSource, "BGNoiseRestrainRegion") as ROISelecter;
 				if (_bgNoiseType != null)
 				{
 					if (SelectedROI != null)
@@ -890,7 +890,7 @@ public partial class BatchTrainPage : System.Windows.Controls.UserControl, INoti
 		IsTrainFinish = moduleTrainData.IsTrainFinish;
 		if (TrainDataMgr.Instance.Owner.CurModelType == ModelType.Inherit)
 		{
-			_modelImage = moduleTrainData.FeatureMatchData == null ? null : ((FeaturepatMatchDataBase)moduleTrainData.FeatureMatchData).CurImageData;
+			_modelImage = moduleTrainData.FeatureMatchData == null ? null : ((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).CurImageData;
 		}
 		IsExportToModel = moduleTrainData.IsExportToModel;
 		SampleImages = (ObservableCollection<SampleImageData>)SerializationUnit.DeserializeObject(moduleTrainData._imagesData);
@@ -931,7 +931,7 @@ public partial class BatchTrainPage : System.Windows.Controls.UserControl, INoti
 			{
 				moduleTrainData.FeatureMatchData = new FeaturepatMatchDialogData();
 			}
-			((FeaturepatMatchDataBase)moduleTrainData.FeatureMatchData).CurImageData = _modelImage;
+			((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).CurImageData = _modelImage;
 			try
 			{
 				byte[] array = null;
@@ -1215,7 +1215,7 @@ public partial class BatchTrainPage : System.Windows.Controls.UserControl, INoti
 		//IL_0125: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0138: Expected Obj, but got Unknown
 		bool flag = false;
-		List<ImageData> cacheImageList = InspectModuleCommon.Instance.GetCacheImageList(TrainDataMgr.Instance.Module);
+		List<ImageData> cacheImageList = ModuleCommonMethodMgr.Instance.GetCacheImageList(TrainDataMgr.Instance.Module);
 		if (cacheImageList != null && cacheImageList.Count > 0 && Enumerable.Count(_ImageList) < 500)
 		{
 			foreach (ImageData item in cacheImageList)
@@ -1418,14 +1418,14 @@ public partial class BatchTrainPage : System.Windows.Controls.UserControl, INoti
 					if (image.IsCalibrated && image.IsOKCalibrated)
 					{
 						int num = 0;
-						IntPtr imagePtr = InspectModuleCommon.Instance.GetImagePtr(image.ImagePath, ref num);
+						IntPtr imagePtr = ModuleCommonMethodMgr.Instance.GetImagePtr(image.ImagePath, ref num);
 						if (imagePtr == IntPtr.Zero)
 						{
 							throw new Exception(AppLocalizationService.GetLang("Lang_GetImageDataError"));
 						}
 						if (TrainDataMgr.Instance.Owner.CurModelType == ModelType.Inherit && _modelImage == null)
 						{
-							_modelImage = InspectModuleCommon.Instance.GetMono8ImageData(imagePtr);
+							_modelImage = ModuleCommonMethodMgr.Instance.GetMono8ImageData(imagePtr);
 						}
 						byte[] array = new byte[num];
 						Marshal.Copy(imagePtr, array, 0, num);
@@ -1467,7 +1467,7 @@ public partial class BatchTrainPage : System.Windows.Controls.UserControl, INoti
 						if (image2.IsCalibrated && !image2.IsOKCalibrated)
 						{
 							int num2 = 0;
-							IntPtr imagePtr2 = InspectModuleCommon.Instance.GetImagePtr(image2.ImagePath, ref num2);
+							IntPtr imagePtr2 = ModuleCommonMethodMgr.Instance.GetImagePtr(image2.ImagePath, ref num2);
 							if (imagePtr2 == IntPtr.Zero)
 							{
 								throw new Exception(AppLocalizationService.GetLang("Lang_GetImageDataError"));
@@ -1560,7 +1560,7 @@ public partial class BatchTrainPage : System.Windows.Controls.UserControl, INoti
 					if (!image.IsCalibrated)
 					{
 						int num4 = 0;
-						IntPtr imagePtr = InspectModuleCommon.Instance.GetImagePtr(image.ImagePath, ref num4);
+						IntPtr imagePtr = ModuleCommonMethodMgr.Instance.GetImagePtr(image.ImagePath, ref num4);
 						if (imagePtr == IntPtr.Zero)
 						{
 							throw new Exception(AppLocalizationService.GetLang("Lang_GetImageDataError"));
@@ -1764,7 +1764,7 @@ public partial class BatchTrainPage : System.Windows.Controls.UserControl, INoti
 				SevMessageBox.Show(AppLocalizationService.GetLang("Lang_MatchErrorRegisterWarn"), MessageIcons.Warning);
 				return;
 			}
-			if (TrainDataMgr.Instance.Owner.pageTrainRegion.RectEnable && InspectModuleCommon.Instance.IsOverstep(CurImage, val.Boxes[0]))
+			if (TrainDataMgr.Instance.Owner.pageTrainRegion.RectEnable && ModuleCommonMethodMgr.Instance.IsOverstep(CurImage, val.Boxes[0]))
 			{
 				SevMessageBox.Show(AppLocalizationService.GetLang("Lang_ComparisonAreaRegisterWarn"), MessageIcons.Warning);
 				return;
@@ -1896,14 +1896,14 @@ public partial class BatchTrainPage : System.Windows.Controls.UserControl, INoti
 			return;
 		}
 		int num = 0;
-		IntPtr imagePtr = InspectModuleCommon.Instance.GetImagePtr(val.ImagePath, ref num);
+		IntPtr imagePtr = ModuleCommonMethodMgr.Instance.GetImagePtr(val.ImagePath, ref num);
 		if (imagePtr == IntPtr.Zero)
 		{
 			DeleteImage(lst.SelectedItem);
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_GetImageDataError"), MessageIcons.Error);
 			return;
 		}
-		ImageData mono8ImageData = InspectModuleCommon.Instance.GetMono8ImageData(imagePtr);
+		ImageData mono8ImageData = ModuleCommonMethodMgr.Instance.GetMono8ImageData(imagePtr);
 		if (mono8ImageData != null)
 		{
 			val.ImageWidth = mono8ImageData.Width;
@@ -1942,7 +1942,7 @@ public partial class BatchTrainPage : System.Windows.Controls.UserControl, INoti
 			return;
 		}
 		int num = 0;
-		IntPtr imagePtr = InspectModuleCommon.Instance.GetImagePtr(val.ImagePath, ref num);
+		IntPtr imagePtr = ModuleCommonMethodMgr.Instance.GetImagePtr(val.ImagePath, ref num);
 		if (imagePtr == IntPtr.Zero)
 		{
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_GetImageDataError"), MessageIcons.Error);
@@ -2028,12 +2028,12 @@ public partial class BatchTrainPage : System.Windows.Controls.UserControl, INoti
 		if (File.Exists(path))
 		{
 			int num = 0;
-			IntPtr imagePtr = InspectModuleCommon.Instance.GetImagePtr(path, ref num);
+			IntPtr imagePtr = ModuleCommonMethodMgr.Instance.GetImagePtr(path, ref num);
 			if (imagePtr == IntPtr.Zero)
 			{
 				return false;
 			}
-			ImageData imageData = InspectModuleCommon.Instance.GetMono8ImageData(imagePtr);
+			ImageData imageData = ModuleCommonMethodMgr.Instance.GetMono8ImageData(imagePtr);
 			List<byte> list = new List<byte>();
 			byte[] bytes = BitConverter.GetBytes(1);
 			list.AddRange(bytes);
@@ -2058,7 +2058,7 @@ public partial class BatchTrainPage : System.Windows.Controls.UserControl, INoti
 						Dispatcher.Invoke(() =>
 						{
 							//IL_0038: Unknown result type (might be due to invalid IL or missing references)
-							if (TrainDataMgr.Instance.Owner.pageTrainRegion.RectEnable && InspectModuleCommon.Instance.IsOverstep(imageData, boxes[0]))
+							if (TrainDataMgr.Instance.Owner.pageTrainRegion.RectEnable && ModuleCommonMethodMgr.Instance.IsOverstep(imageData, boxes[0]))
 							{
 								isCanMark = false;
 							}
@@ -2249,7 +2249,7 @@ public partial class BatchTrainPage : System.Windows.Controls.UserControl, INoti
 					{
 						PixelFormat = PixelFormats.Gray8
 					};
-					InspectModuleCommon.Instance.GetMono8ImageData(strImagePath, ref imageData.Width, ref imageData.Height, ref imageData.ImageBuffer);
+					ImageProcessManager.GetMono8ImageData(strImagePath, ref imageData.Width, ref imageData.Height, ref imageData.ImageBuffer);
 					if (imageData.ImageBuffer != null)
 					{
 						imageData.SaveGrayImage(newPath);
@@ -2330,7 +2330,7 @@ public partial class BatchTrainPage : System.Windows.Controls.UserControl, INoti
 		string fullPath = System.IO.Path.GetFullPath("./TempImage");
 		if (string.IsNullOrEmpty(_imagePath))
 		{
-			_imagePath = InspectModuleCommon.Instance.GenerateUniqueText(8);
+			_imagePath = ModuleCommonMethodMgr.Instance.GenerateUniqueText(8);
 		}
 		return fullPath + "\\" + _imagePath;
 	}

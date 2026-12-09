@@ -249,6 +249,11 @@
         "resolved": "4.13.0.20260222",
         "contentHash": "mf5PaHlhU/SnO5kWy7QqJnto4EEBVN0g7vQDMeCs4mkparaMUZKYSsnx22s7yLRsif0f7eYYVnViUqUDLA8Ymw=="
       },
+      "pythonnet": {
+        "type": "Transitive",
+        "resolved": "3.2.1",
+        "contentHash": "pipKytLDrYD/PyA+QdfB2Q3ysziIOQAc6QFJbqBZP/CW1mZDHNoo1nIOgA4DFHJtUGUzUVp59ZzwRDWXrfJvyA=="
+      },
       "runtime.android-arm.runtime.native.System.IO.Ports": {
         "type": "Transitive",
         "resolved": "9.0.0",
@@ -471,6 +476,22 @@
           "SunEyeVision.Utility": "[1.0.0, )"
         }
       },
+      "suneyevision.contracts": {
+        "type": "Project"
+      },
+      "suneyevision.controlcompat": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Contracts": "[1.0.0, )",
+          "SunEyeVision.Controls": "[1.0.0, )",
+          "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
+          "SunEyeVision.Controls.Interface": "[1.0.0, )",
+          "SunEyeVision.Core": "[1.0.0, )",
+          "SunEyeVision.Data": "[1.0.0, )",
+          "SunEyeVision.PcUi": "[1.0.0, )",
+          "SunEyeVision.XmlParser": "[1.0.0, )"
+        }
+      },
       "suneyevision.controls": {
         "type": "Project",
         "dependencies": {
@@ -549,6 +570,23 @@
       "suneyevision.externalcall": {
         "type": "Project"
       },
+      "suneyevision.featurematch.core": {
+        "type": "Project",
+        "dependencies": {
+          "Mvvm": "[1.0.4, )",
+          "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
+          "SunEyeVision.Controls.Interface": "[1.0.0, )",
+          "SunEyeVision.Controls.RenderInterface": "[1.0.0, )",
+          "SunEyeVision.Data": "[1.0.0, )",
+          "SunEyeVision.ErrorCode": "[1.0.0, )",
+          "SunEyeVision.Localization": "[1.0.0, )",
+          "SunEyeVision.Log": "[1.0.0, )",
+          "SunEyeVision.PcUi": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )",
+          "SunEyeVision.Xml": "[1.0.0, )",
+          "SunEyeVision.XmlParser": "[1.0.0, )"
+        }
+      },
       "suneyevision.framework.container": {
         "type": "Project"
       },
@@ -590,7 +628,8 @@
           "OPCFoundation.NetStandard.Opc.Ua.Client": "[1.5.378.176, )",
           "OPCFoundation.NetStandard.Opc.Ua.Configuration": "[1.5.378.176, )",
           "SunEyeVision.GateWay.CommonLib": "[1.0.0, )",
-          "System.IO.Ports": "[9.0.0, )"
+          "System.IO.Ports": "[9.0.0, )",
+          "pythonnet": "[3.2.1, )"
         }
       },
       "suneyevision.gateway.util": {

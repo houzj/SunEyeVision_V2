@@ -198,7 +198,7 @@ public partial class OCRModelTrainDialog : BaseWindow, INotifyPropertyChanged, I
 		{
 			((IUserStringData)OCRTrainDataMgr.Instance.Param)["TrainStop"] = "";
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			string text = AppLocalizationService.GetLang("Lang_StopTrainErr") + "\r\n(";
 			text += AppLocalizationService.GetLang("errInfo:");

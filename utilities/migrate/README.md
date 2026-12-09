@@ -89,7 +89,7 @@ PresentationCore、WindowsBase、System.*），去重后 **111 个外部类型**
 | 51 | `HikExternalCall.PatCreate.PatCreateManager` | VM.ExternalCall | 无同名 | 垫层 SunEyeVision.ExternalCall.PatCreate（原生库未部署，显式 NotSupported） |
 | 52 | `VM.ModuleControl.FeaturepatMatchDataBase` | VM.ModuleControl | 无同名 | 不垫层：FeatureMatch 域类型；项目内已有（XmlUi/ModuleControls/FeaturepatMatchDataBase.cs） |
 | 53 | `VM.ModuleControl.FeaturepatMatchDialogData` | VM.ModuleControl | 无同名 | 不垫层：同上（XmlUi/ModuleControls/InspectCompatShims.cs） |
-| 54 | `VM.ModuleControl.FullScreen` | VM.ModuleControl | 有：`controls\SunEyeVision.FeatureMatchUI\SevFeatureMatchUI\FullScreen.xaml.cs:7` | 垫层 SunEyeVision.ModuleControl |
+| 54 | `VM.ModuleControl.FullScreen` | VM.ModuleControl | 有：垫层 `framework\SunEyeVision.ControlCompat\ModuleControl\FullScreen.cs:18`（原 FeatureMatchUI 同类型副本已由 T168 删除） | 垫层 SunEyeVision.ModuleControl |
 | 55 | `VM.ModuleControl.GuideButton` | VM.ModuleControl | 无同名 | 垫层 SunEyeVision.ModuleControl |
 | 56 | `VM.ModuleControl.ImageEntity` | VM.ModuleControl | 无同名 | 垫层 SunEyeVision.ModuleControl |
 | 57 | `VM.ModuleControl.MVBI_BOX_F` | VM.ModuleControl | 无同名 | 垫层 SunEyeVision.ModuleControl |
@@ -164,34 +164,39 @@ PresentationCore、WindowsBase、System.*），去重后 **111 个外部类型**
 | `SunEyeVision.ModuleControl.ModelTrainStep` | `VM.ModuleControl.ModelTrainStep` | myLibs\VM.ModuleControl.dll → `ModelTrainStep.cs:1-16`（含 DetectTarget/BatchTrain/FinePositioning/AddMask 别名） |
 | `SunEyeVision.ModuleControl.GuideButton` | `VM.ModuleControl.GuideButton` | 同上 → `GuideButton.cs:1-80`（5 个依赖属性 + ModelTrainStep 普通属性） |
 | `SunEyeVision.ModuleControl.ProgressDialogContext` | `VM.ModuleControl.ProgressDialogContext` | 同上 → `ProgressDialogContext.cs:1-84`（属性名是 `Msg`，默认「正在加载」/0/true） |
-| `SunEyeVision.ModuleControl.ProgressDialog` | `VM.ModuleControl.ProgressDialog` | 同上 → `ProgressDialog.xaml` + `ProgressDialog.xaml.cs:1-86`（占位：无边框窗 + 文案 + 百分比） |
+| `SunEyeVision.ModuleControl.ProgressDialog` | `VM.ModuleControl.ProgressDialog` | 同上 → `ProgressDialog.xaml` + `ProgressDialog.xaml.cs:1-86`（原厂 XAML 原样迁移，含等待动画/渐变底/阴影） |
 | `SunEyeVision.ModuleControl.ModuleDefine` | `VM.ModuleControl.ModuleDefine` | 同上 → `ModuleDefine.cs:1-46`（RECT_ROI_SIZE = SizeOf(MVBI_BOX_F)） |
 | `SunEyeVision.ModuleControl.MVBI_BOX_F` | `VM.ModuleControl.MVBI_BOX_F` | 同上 → `MVBI_BOX_F.cs:1-58`（5×float；GetBoxesWithNum 头 4 字节为条数） |
 | `SunEyeVision.ModuleControl.ImageEntity` | `VM.ModuleControl.ImageEntity` | 同上 → `ImageEntity.cs:1-215` |
-| `SunEyeVision.ModuleControl.FullScreen` | `VM.ModuleControl.FullScreen` | 同上 → `FullScreen.xaml.cs:1-58`（SetChild/RemoveChild/Esc/双击关闭） |
-| `SunEyeVision.ModuleControl.ResultOverviewPopupButton` | `VM.ModuleControl.ResultOverviewPopupButton` | 同上 → `ResultOverviewPopupButton.xaml` + `.xaml.cs:1-65`（ButtonStyle/SubContent/HorizontalOffsetVal/VerticalOffsetVal） |
-| `SunEyeVision.ModuleControl.OkNgSlider` | `VM.ModuleControl.OkNgSlider` | 同上 → `OkNgSlider.xaml` + `.xaml.cs:1-120`（Value/RectMargin/RecColor） |
+| `SunEyeVision.ModuleControl.FullScreen` | `VM.ModuleControl.FullScreen` | 同上 → `FullScreen.xaml` + `FullScreen.xaml.cs:1-59`（SetChild/RemoveChild/Esc/双击关闭；同程序集 `WpfScreen.cs:1-72`） |
+| `SunEyeVision.ModuleControl.ResultOverviewPopupButton` | `VM.ModuleControl.ResultOverviewPopupButton` | 同上 → `ResultOverviewPopupButton.xaml` + `.xaml.cs:1-69`（ButtonStyle/SubContent/HorizontalOffsetVal/VerticalOffsetVal） |
+| `SunEyeVision.ModuleControl.OkNgSlider` | `VM.ModuleControl.OkNgSlider` | 同上 → `OkNgSlider.xaml` + `.xaml.cs:1-127`（Value/RectMargin/RecColor，原厂 SliderStyle） |
+| `SunEyeVision.ModuleControl.ModuleCommonMethodMgr` | `VM.ModuleControl.ModuleCommonMethodMgr` | 同上 → `ModuleCommonMethodMgr.cs:1-398`（参数树/图像缓存/图像指针/ROI 全部原厂实现） |
 | `SunEyeVision.ExternalCall.PatCreate.CREATE_PAT_INPUT_INFO` 等 4 个结构 | `HikExternalCall.PatCreate.*` | VM.ExternalCall.dll → `decompiled/Managed/MVDSDK.VM.ExternalCall.Project/HikExternalCall.PatCreate/*.cs` |
 | `SunEyeVision.ExternalCall.PatCreate.PatCreateManager` | `HikExternalCall.PatCreate.PatCreateManager` | 同上 → `PatCreateManager.cs:1-135`（8 个 DllImport 到 myLibs\PatCreate.dll） |
 | `SunEyeVision.ControlCompat.EncryptionAndDecryptionHelper` | `ModelCommonHelper.EncryptionAndDecryptionHelper` | `Module(sp)\x64\.CommonControl\ModelCommonHelper.dll`（该程序集只有这一个类型） |
 
 与原厂的**已知差异**（都在类型注释里写明）：
 
-1. `ProgressDialog` / `FullScreen` / `ResultOverviewPopupButton` / `OkNgSlider` 是**无原厂视觉资源的等价实现**：
-   原厂外观来自 VM.Controls / VM.PcUI / Apps.ColorFun 的样式包，本仓未迁；属性面、默认值、事件语义按原厂。
+1. `ProgressDialog` / `FullScreen` / `ResultOverviewPopupButton` / `OkNgSlider` 自 T173 起为**原厂 XAML + code-behind 原样迁移**：
+   原厂样式资源按 rule-026 映射到本仓同名设施（`SunEyeVision.PcUi` 的 SliderArrangeDictionary、`SunEyeVision.ColorTheme`、
+   `SunEyeVision.XmlUi` 的滑块图片、`SunEyeVision.ControlCompat` 的 `Resources/ic_loading.png`、`SunEyeVision.Localization`
+   的 ResourceBinding、`SevMessageBox.Alive` 取代 `HikMessageBox.Alive`），不再保留「等价实现」。
 2. `PatCreateManager` 的原生库 `PatCreate.dll` 未随本产品部署，建模入口显式抛 `NotSupportedException`
    （不返回空模型冒充成功）；接入点就是这 4 个方法体。
-3. `FILTER_EDGEPOINT_INFO` 的 `nWeight`/`nScore` 是 **short**（各 2 字节）。本仓 MarkInspUI 里的旧副本写成
-   `int`，按 int 读会让后续点整体错位，以本垫层为准。
-4. `FullScreen` 在原厂属 VM.ModuleControl.dll，本仓**已有一份同名同命名空间**的实现，但它在
-   `SunEyeVision.FeatureMatchUI` 程序集里（面板工程不会引用该程序集），所以垫层再给一份；
-   两份不会同时被引用（详见第 7 节）。
+3. `FILTER_EDGEPOINT_INFO` 的 `nWeight`/`nScore` 是 **short**（各 2 字节，顺序 fPointX/fPointY/nWeight/nScore）。
+   本仓 MarkInspUI 里曾有旧副本写成 `int` 且顺序是 nScore/nWeight，每个点 16 字节而非 12 字节，
+   会让 `CREATE_PAT_OUTPUT_INFO` 的 `Marshal.SizeOf` 与后续点整体错位；T168 已删除该副本，
+   面板统一引用本垫层定义（原厂证据：`FILTER_EDGEPOINT_INFO.cs:1-12`）。
+4. `FullScreen` 在原厂属 VM.ModuleControl.dll。`SunEyeVision.FeatureMatchUI` 里曾有一份同名同命名空间的实现，
+   T168 已删除并让该工程引用本垫层，现在全仓该类型只有垫层这一份（`controls/SunEyeVision.PcUi.App` 与
+   `controls/SunEyeVision.Frontend.Controls` 的同名类在各自命名空间，不是同一全名，见第 7 节）。
 
 **不垫层清单（附原因）**：
 
 | 原厂类型 | 不垫层原因 | 本仓替代 |
 |---|---|---|
-| `VM.ModuleControl.ModuleCommonMethodMgr` | 签名含 `HikCoverRoiParameter`（PcUi）与 `NameValueItem`（XmlParser 参数树），超出「只依赖 Core/Contracts/Data」边界 | 项目内等价：`SunEyeVision.XmlUi.ModuleControls.InspectModuleCommon`、`SunEyeVision.MarkInspUI.MarkInspModuleCommon` |
+| `VM.ModuleControl.ModuleCommonMethodMgr` | 原依赖面跨 PcUi ROI 参数（`SevCoverRoiParameter`）与 XmlParser 参数树（`NameValueItem`）；T173 起 ControlCompat 放宽引用并**按原厂完整实现**，不再垫等价物 | `framework/SunEyeVision.ControlCompat/ModuleControl/ModuleCommonMethodMgr.cs`（面板直接调用 `ModuleCommonMethodMgr.Instance`） |
 | `VM.ModuleControl.FeaturepatMatchDataBase` / `FeaturepatMatchDialogData` | FeatureMatch 域类型，依赖 `CompressMaskData` 与建模引擎，不属于通用控件垫层 | `controls/SunEyeVision.XmlUi/ModuleControls/FeaturepatMatchDataBase.cs`、`InspectCompatShims.cs` |
 | `HikExternalCall.ImageProcess.ImageProcessManager` | 同名类型已在 `SunEyeVision.PcUi.ImageView`，再垫会造成 CS0104/CS0433 | 直接把 `GetMono8ImageData` 由 private 放开为 public（`controls/SunEyeVision.PcUi/SevPcUI.ImageView/ImageProcessManager.cs:59`） |
 | `Hik.Util.Model.SerializationUnit` | **不可直接映射**：本仓 `SunEyeVision.Util.Model.SerializationUnit`（`framework/SunEyeVision.Util/Sev.Util.Model/SerializationUnit.cs:12-45`）实现是 `BinaryFormatter`，而全仓未开启 `EnableUnsafeBinaryFormatterSerialization`（生成的 `runtimeconfig.json` 里为 `false`），.NET 10 下调用即抛 `PlatformNotSupportedException`——编译能过、存点数时才炸 | 映射表 `_warnings` 会在迁移时告警；点数/边缘点数据走面板本地定长 codec（Inspect/MarkInsp 现状：int 条数 + 定长字段，遇非本格式显式抛错） |
@@ -255,7 +260,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File utilities\migrate\Invoke-Con
 |---|---|---|
 | `setBtn` 等「字段重复定义」 | code-behind 声明了 `internal Xxx setBtn;`，XAML 里同名 `Name=`/`x:Name=` 也会生成字段 | 删掉 code-behind 的冗余字段（原厂代码里该字段也未被使用） |
 | MC6023 | 同程序集自定义控件写在模板里用了 `Name=` | 用 `-FixLocalNames` 自动改 `x:Name=` |
-| `ModuleCommonMethodMgr` 未找到 | 见「不垫层清单」 | 面板工程里保留自己的 `*ModuleCommon`（已迁项目如此） |
+| `ModuleCommonMethodMgr` 未找到 | 已由 ControlCompat 提供（T173） | 面板 `using SunEyeVision.ModuleControl;` 后按原厂写法调用 |
 | `FeaturepatMatchDataBase` / `FeaturepatMatchDialogData` 未找到 | 同上 | 引用 XmlUi 的 `ModuleControls` 实现，或由 FeatureMatchUI 提供 |
 
 ## 6. 资源引用三分类（三个面板目录共 57 处 pack URI）
@@ -285,15 +290,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File utilities\migrate\Invoke-Con
 
 1. **`ModuleCommonMethodMgr` 仍要各面板自带**：若以后允许垫层引用 PcUi/XmlParser，应把它整体下沉到 ControlCompat，
    并删掉 XmlUi/MarkInspUI 里的两份副本（当前两份行为一致：端口取图 + 图像缓存/参数树占位）。
-2. **`FullScreen` 双份**：`controls/SunEyeVision.FeatureMatchUI/SevFeatureMatchUI/` 里已有一份
-   `SunEyeVision.ModuleControl.FullScreen`，与本垫层同名同命名空间。目前没有工程同时引用两者，不会冲突；
-   后续应让 FeatureMatchUI 引用 ControlCompat 并删掉自己那份。
+2. ~~**`FullScreen` 双份**~~（T168 已收敛）：`FeatureMatchUI` 已删掉自己那份并引用 ControlCompat，
+   XmlUi / MarkInspUI / MarkInspVAUI 的全屏按钮统一 `new SunEyeVision.ModuleControl.FullScreen()`。
+   残留非同一全名的同名类：`SunEyeVision.PcUi.Controls.FullScreen`（PcUi.App）、
+   `SunEyeVision.Frontend.Controls.FullScreen`（宿主侧独立实现），两者不在模块面板引用范围内。
 3. **`PatCreate` 原生建模未接通**：`PatCreate.dll` 在 `Applications\myLibs\`，未随产品发布，
    训练页调用会得到明确的 `NotSupportedException`。
-4. **`EncryptionAndDecryptionHelper` 三份**：本垫层 + `XmlUi/ModuleControls/ModelLibCrypto`（同名逻辑不同名）+
-   `MarkInspVAUI/EncryptionAndDecryptionHelper`。行为一致，后续统一到 ControlCompat。
-5. **`SunEyeVision.ControlCompat` 未进 `SunEyeVision.slnx`**（本任务硬约束不改 slnx）：面板工程要引用它时，
-   需先把它加进解决方案。
+4. ~~**`EncryptionAndDecryptionHelper` 三份**~~（T168 已收敛）：`XmlUi/ModuleControls/ModelLibCrypto` 与
+   `MarkInspVAUI/EncryptionAndDecryptionHelper` 已删除，面板统一 `using SunEyeVision.ControlCompat;`
+   调 `EncryptionAndDecryptionHelper.GetLibFile/WriteLibFile`（原厂 ModelCommonHelper.dll 四方法同名）。
+5. ~~**`SunEyeVision.ControlCompat` 未进 `SunEyeVision.slnx`**~~：已登记（`SunEyeVision.slnx:37`）。
 6. **`SunEyeVision.Util.Model.SerializationUnit` 是运行时地雷**：`BinaryFormatter` 在 .NET 10 默认禁用
    （`runtimeconfig.json` 里 `EnableUnsafeBinaryFormatterSerialization=false`），调用即 `PlatformNotSupportedException`。
    该命名空间下只有这一个类型，当前已迁面板都用各自的定长 codec，没有依赖它；但 `namespaces` 映射仍会把它

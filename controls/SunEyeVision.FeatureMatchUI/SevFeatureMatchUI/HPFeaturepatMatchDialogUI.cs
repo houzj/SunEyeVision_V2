@@ -35,7 +35,6 @@ using Microsoft.Win32;
 using Mvvm.Commands;
 using ConfigurationHelper = SunEyeVision.Utility.ConfigurationHelper;
 using SunEyeVision.Controls;
-using SunEyeVision.ModuleControl;
 using SunEyeVision.ModuleControl.Controls.FeatureMatch;
 using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Utility.SingleInstance;
@@ -128,8 +127,6 @@ public class HPFeaturepatMatchDialogUI : FeaturepatMatchDialogUIBase
 	private RadioButton curSelectedRadioButton;
 
 	private bool CrossIsReady = false;
-
-	private bool CrossIsSet = false;
 
 	private ICommand _ConfirmCommand;
 
@@ -1088,7 +1085,6 @@ public class HPFeaturepatMatchDialogUI : FeaturepatMatchDialogUIBase
 			{
 				((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).ItemsData = new ObservableCollection<IROI>();
 			}
-			CrossIsSet = false;
 			DoClear();
 		}
 		LogHelper.objLog.Info("Delete done.");
@@ -1610,7 +1606,6 @@ public class HPFeaturepatMatchDialogUI : FeaturepatMatchDialogUIBase
 	private void SetCrossSet()
 	{
 		CrossIsReady = false;
-		CrossIsSet = true;
 	}
 
 	private void ConfirmCommandExecute()

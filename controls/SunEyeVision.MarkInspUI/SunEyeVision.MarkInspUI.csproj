@@ -28,25 +28,16 @@
     <ProjectReference Include="../SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />
     <ProjectReference Include="../SunEyeVision.BaseControls/SunEyeVision.BaseControls.csproj" />
     <ProjectReference Include="../SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
+    <!-- 控件侧基类垫层（T165/T168）：GuideButton / ProgressDialog(Context) / ModelTrainStep / MVBI_BOX_F /
+         ModuleDefine / ResultOverviewPopupButton / PatCreate 结构族 / 模型文件加解密统一由 ControlCompat 提供。 -->
+    <ProjectReference Include="../../framework/SunEyeVision.ControlCompat/SunEyeVision.ControlCompat.csproj" />
     <!--
-      XmlUi 当前含有其它迁移线尚未提交完成的 ModuleControls 文件（工作区未跟踪），工程内构建会先失败。
-      这里直接引用本仓 Release 产物中的 XmlUi 程序集，仅用于 ParamListView 等类型解析；
-      运行时宿主同样加载该程序集，控件本体的构建不依赖 XmlUi 工程重编。
+      XmlUi / Controls.Wpf 改为工程引用（T171）：原先「读 artifacts 产物解析类型」的二进制引用会读到旧 dll。
+      特征匹配模板数据（HPFeaturepatMatchDialogData / FeatureMathSectorROIModel）已下沉到
+      framework/SunEyeVision.FeatureMatch.Core，本工程不再需要引用 FeatureMatchUI 面板工程。
     -->
-    <Reference Include="SunEyeVision.XmlUi">
-      <HintPath>../../artifacts/Release/SunEyeVision/SunEyeVision.XmlUi.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <!-- 同上：FeatureMatchUI 工程当前会经 Controls.Wpf -> XmlUi 形成参考环，这里引用 Release 产物做类型解析。 -->
-    <Reference Include="SunEyeVision.FeatureMatchUI">
-      <HintPath>../../artifacts/Release/SunEyeVision/SunEyeVision.FeatureMatchUI.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <!-- ImageEntity（训练页批量图片列表）在 Controls.Wpf；该工程当前同样位于 XmlUi 参考环内，用 Release 产物解析类型。 -->
-    <Reference Include="SunEyeVision.Controls.Wpf">
-      <HintPath>../../artifacts/Release/SunEyeVision/SunEyeVision.Controls.Wpf.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
+    <ProjectReference Include="../SunEyeVision.Controls.Wpf/SunEyeVision.Controls.Wpf.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.FeatureMatch.Core/SunEyeVision.FeatureMatch.Core.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />

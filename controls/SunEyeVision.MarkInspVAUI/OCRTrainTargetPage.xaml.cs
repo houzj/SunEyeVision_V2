@@ -17,7 +17,6 @@ using System.Windows.Media.Imaging;
 using SunEyeVision.Data;
 using SunEyeVision.Data.Common;
 using SunEyeVision.Data.ShapeDefine;
-using SunEyeVision.Data;
 using SunEyeVision.ErrorCode;
 using SunEyeVision.Localization;
 using SunEyeVision.Log;
@@ -315,11 +314,11 @@ public partial class OCRTrainTargetPage : UserControl, INotifyPropertyChanged, I
 				undoAddMask.ReDo = (EventHandler<UndoEngine.UndoUnit>)Delegate.Combine(undoAddMask.ReDo, new EventHandler<UndoEngine.UndoUnit>(RedoUndo));
 				UndoEngine undoAddMask2 = _undoAddMask;
 				undoAddMask2.UnDo = (EventHandler<UndoEngine.UndoUnit>)Delegate.Combine(undoAddMask2.UnDo, new EventHandler<UndoEngine.UndoUnit>(RedoUndo));
-				((ItemsControl)(object)paramDivideUI).ItemsSource = MarkInspModuleCommon.Instance.GetItemSource("Tab_Character Model", "Tab_Char Sgt");
-				((ItemsControl)(object)paramTrainUI).ItemsSource = MarkInspModuleCommon.Instance.GetItemSource("Tab_Character Model", "Tab_Train Params");
-				((ItemsControl)(object)paramLocationUI).ItemsSource = MarkInspModuleCommon.Instance.GetItemSource("Tab_Character Model", "Tab_Exact Location Params");
-				_grayThreshItem = MarkInspModuleCommon.Instance.GetParamItem(((ItemsControl)(object)paramDivideUI).ItemsSource, "GrayThresh") as Integer;
-				_binaryImageShow = MarkInspModuleCommon.Instance.GetParamItem(((ItemsControl)(object)paramDivideUI).ItemsSource, "BinaryImageShow") as SunEyeVision.XmlParser.ParamTab.Boolean;
+				((ItemsControl)(object)paramDivideUI).ItemsSource = ModuleCommonMethodMgr.Instance.GetItemSource("Tab_Character Model", "Tab_Char Sgt");
+				((ItemsControl)(object)paramTrainUI).ItemsSource = ModuleCommonMethodMgr.Instance.GetItemSource("Tab_Character Model", "Tab_Train Params");
+				((ItemsControl)(object)paramLocationUI).ItemsSource = ModuleCommonMethodMgr.Instance.GetItemSource("Tab_Character Model", "Tab_Exact Location Params");
+				_grayThreshItem = ModuleCommonMethodMgr.Instance.GetParamItem(((ItemsControl)(object)paramDivideUI).ItemsSource, "GrayThresh") as Integer;
+				_binaryImageShow = ModuleCommonMethodMgr.Instance.GetParamItem(((ItemsControl)(object)paramDivideUI).ItemsSource, "BinaryImageShow") as SunEyeVision.XmlParser.ParamTab.Boolean;
 				if (_grayThreshItem != null)
 				{
 					_grayThreshItem.SetValueCompleted += GrayThresh_SetValue;
@@ -1174,7 +1173,7 @@ public partial class OCRTrainTargetPage : UserControl, INotifyPropertyChanged, I
 				{
 					if (CurImage != null)
 					{
-						array = MarkInspModuleCommon.Instance.GetOneRoiBuffer((SevCoverRoiParameter)null, (float)CurImage.Width, (float)CurImage.Height);
+						array = ModuleCommonMethodMgr.Instance.GetOneRoiBuffer((SevCoverRoiParameter)null, (float)CurImage.Width, (float)CurImage.Height);
 					}
 				}
 				else
@@ -1271,7 +1270,7 @@ public partial class OCRTrainTargetPage : UserControl, INotifyPropertyChanged, I
 		{
 			return IntPtr.Zero;
 		}
-		ImageSource imageSource = MarkInspModuleCommon.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
+		ImageSource imageSource = ModuleCommonMethodMgr.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
 		if (!(imageSource is WriteableBitmap writeableBitmap))
 		{
 			return IntPtr.Zero;
@@ -1580,7 +1579,7 @@ public partial class OCRTrainTargetPage : UserControl, INotifyPropertyChanged, I
 		{
 			return;
 		}
-		WriteableBitmap writeableBitmap = MarkInspModuleCommon.ImageTool.Init(num3, num4, PixelFormats.Bgra32);
+		WriteableBitmap writeableBitmap = ModuleCommonMethodMgr.ImageTool.Init(num3, num4, PixelFormats.Bgra32);
 		if (writeableBitmap == null)
 		{
 			return;

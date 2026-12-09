@@ -6,7 +6,6 @@ using System.Windows.Media;
 using SunEyeVision.Data;
 using SunEyeVision.Data.Common;
 using SunEyeVision.Data.ShapeDefine;
-using SunEyeVision.Data;
 using SunEyeVision.ErrorCode;
 using SunEyeVision.Localization;
 using SunEyeVision.PcUi.ImageView;

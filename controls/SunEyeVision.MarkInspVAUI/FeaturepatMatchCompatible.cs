@@ -73,7 +73,7 @@ public class FeaturepatMatchCompatible : HPFeaturepatMatchDialogData
 							num = ((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).CurImageData.Width;
 							num2 = ((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).CurImageData.Height;
 						}
-						((IUserBytesData)param)["SetRoughRoiData"] = MarkInspModuleCommon.Instance.GetOneRoiBuffer(moduleTrainData.CreateRoiParam, (float)num, (float)num2);
+						((IUserBytesData)param)["SetRoughRoiData"] = ModuleCommonMethodMgr.Instance.GetOneRoiBuffer(moduleTrainData.CreateRoiParam, (float)num, (float)num2);
 						((IUserBytesData)param)["RoughModelTrain"] = ((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).ModelData;
 					}
 					catch (Exception ex)

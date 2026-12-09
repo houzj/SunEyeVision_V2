@@ -136,8 +136,8 @@ public partial class OCRTrainRegionPage : UserControl, IComponentConnector
 		{
 			return;
 		}
-		MarkInspModuleCommon.ImageTool.Clear();
-		ImageSource imageSource = MarkInspModuleCommon.ImageTool.BuiltImageSource(imageView.ImageDataSource.ImageBuffer, imageView.ImageDataSource.Width, imageView.ImageDataSource.Height, imageView.ImageDataSource.PixelFormat);
+		ModuleCommonMethodMgr.ImageTool.Clear();
+		ImageSource imageSource = ModuleCommonMethodMgr.ImageTool.BuiltImageSource(imageView.ImageDataSource.ImageBuffer, imageView.ImageDataSource.Width, imageView.ImageDataSource.Height, imageView.ImageDataSource.PixelFormat);
 		if (!(imageSource is WriteableBitmap { BackBuffer: var backBuffer } writeableBitmap))
 		{
 			return;
@@ -390,8 +390,8 @@ public partial class OCRTrainRegionPage : UserControl, IComponentConnector
 		}
 		if (imageView.ImageDataSource != null)
 		{
-			return MarkInspModuleCommon.Instance.GetOneRoiBuffer(_curRoiParam, (float)imageView.ImageDataSource.Width, (float)imageView.ImageDataSource.Height);
+			return ModuleCommonMethodMgr.Instance.GetOneRoiBuffer(_curRoiParam, (float)imageView.ImageDataSource.Width, (float)imageView.ImageDataSource.Height);
 		}
-		return MarkInspModuleCommon.Instance.GetOneRoiBuffer(_curRoiParam, 0f, 0f);
+		return ModuleCommonMethodMgr.Instance.GetOneRoiBuffer(_curRoiParam, 0f, 0f);
 	}
 }

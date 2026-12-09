@@ -132,8 +132,8 @@ public partial class OCRDefectPanel : System.Windows.Controls.UserControl, IPare
 			SevMessageBox.Show("Lang_PlzLoopStop", MessageIcons.Warning, isTranslate: true);
 			return;
 		}
-		MarkInspModuleCommon.Instance.Param = Param;
-		ImageData curImage = MarkInspModuleCommon.Instance.GetCurImage(Module);
+		ModuleCommonMethodMgr.Instance.Param = Param;
+		ImageData curImage = ModuleCommonMethodMgr.Instance.GetCurImage(Module);
 		OCRTrainDataMgr.Instance.Module = Module;
 		OCRTrainDataMgr.Instance.Param = Param;
 		if (curImage == null)
@@ -236,7 +236,7 @@ public partial class OCRDefectPanel : System.Windows.Controls.UserControl, IPare
 			((FeaturepatMatchDialogDataBase)TrainData.FeatureMatchData).CurImageData = OCRTrainDataMgr.Instance.GetRoughImage();
 			SevMessageBox.Show(AppLocalizationService.GetLang("加载模板文件成功") + "\r\n" + AppLocalizationService.GetLang("Lang_OCRDefect_LoadTemplateNote"), MessageIcons.Ok);
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			string text2 = AppLocalizationService.GetLang("Lang_LoadFail") + "\r\n(";
 			text2 += AppLocalizationService.GetLang("errInfo:");

@@ -523,6 +523,14 @@
       "suneyevision.contracts": {
         "type": "Project"
       },
+      "suneyevision.controlcompat": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Contracts": "[1.0.0, )",
+          "SunEyeVision.Core": "[1.0.0, )",
+          "SunEyeVision.Data": "[1.0.0, )"
+        }
+      },
       "suneyevision.controls": {
         "type": "Project",
         "dependencies": {
@@ -716,6 +724,22 @@
       "suneyevision.externalcall": {
         "type": "Project"
       },
+      "suneyevision.featurematch.core": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
+          "SunEyeVision.Controls.Interface": "[1.0.0, )",
+          "SunEyeVision.Controls.RenderInterface": "[1.0.0, )",
+          "SunEyeVision.Data": "[1.0.0, )",
+          "SunEyeVision.ErrorCode": "[1.0.0, )",
+          "SunEyeVision.Localization": "[1.0.0, )",
+          "SunEyeVision.Log": "[1.0.0, )",
+          "SunEyeVision.PcUi": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )",
+          "SunEyeVision.Xml": "[1.0.0, )",
+          "SunEyeVision.XmlParser": "[1.0.0, )"
+        }
+      },
       "suneyevision.featurematch.halcon": {
         "type": "Project",
         "dependencies": {
@@ -735,6 +759,7 @@
           "Mvvm": "[1.0.4, )",
           "SunEyeVision.AppInterface": "[1.0.0, )",
           "SunEyeVision.BaseControls": "[1.0.0, )",
+          "SunEyeVision.ControlCompat": "[1.0.0, )",
           "SunEyeVision.Controls": "[1.0.0, )",
           "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
           "SunEyeVision.Controls.Interface": "[1.0.0, )",
@@ -742,6 +767,7 @@
           "SunEyeVision.Controls.Wpf": "[1.0.0, )",
           "SunEyeVision.Data": "[1.0.0, )",
           "SunEyeVision.ExternalCall": "[1.0.0, )",
+          "SunEyeVision.FeatureMatch.Core": "[1.0.0, )",
           "SunEyeVision.Localization": "[1.0.0, )",
           "SunEyeVision.Log": "[1.0.0, )",
           "SunEyeVision.PcUi": "[1.0.0, )",
@@ -1145,12 +1171,14 @@
           "SunEyeVision.BaseData": "[1.0.0, )",
           "SunEyeVision.BaseLog": "[1.0.0, )",
           "SunEyeVision.CodeCompletion": "[1.0.0, )",
+          "SunEyeVision.ControlCompat": "[1.0.0, )",
           "SunEyeVision.Controls": "[1.0.0, )",
           "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
           "SunEyeVision.Controls.Interface": "[1.0.0, )",
           "SunEyeVision.Controls.RenderInterface": "[1.0.0, )",
           "SunEyeVision.Core": "[1.0.0, )",
           "SunEyeVision.Data": "[1.0.0, )",
+          "SunEyeVision.FeatureMatch.Core": "[1.0.0, )",
           "SunEyeVision.Localization": "[1.0.0, )",
           "SunEyeVision.Log": "[1.0.0, )",
           "SunEyeVision.PcUi": "[1.0.0, )",

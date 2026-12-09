@@ -1,87 +1,93 @@
 using System;
 using System.ComponentModel;
+using System.Threading;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Media;
+using SunEyeVision.Controls;
 
 namespace SunEyeVision.ModuleControl;
 
 /// <summary>
 /// 训练进度框（原厂 <c>VM.ModuleControl.ProgressDialog : Window</c>，VM.ModuleControl.dll）。
 /// 证据：myLibs\VM.ModuleControl.dll → ProgressDialog.xaml + ProgressDialog.xaml.cs:1-86。
-///
-/// 原厂视觉（等待动画、无边框阴影、HikMessageBox 顶置避让线程）依赖 VM.Controls 的样式资源，
-/// 本仓未迁该资源包，这里做**占位实现**：无边框窗口 + 文案 + 百分比，
-/// 数据上下文按原厂约定是 <see cref="ProgressDialogContext"/>（Msg / Percent / IsShowProgressBar）。
-/// 行为差异：原厂构造后另起后台线程每秒刷新 Topmost，这里不复制（占位窗不抢焦点）。
+/// 视觉原样见同目录 ProgressDialog.xaml；行为按原厂保留：
+/// - 不进任务栏，最小化时临时进任务栏（StateChanged）；
+/// - 后台线程每 100ms 刷新 Topmost，与 <see cref="SevMessageBox"/>（原厂 HikMessageBox）互斥置顶；
+/// - 数据上下文约定 <see cref="ProgressDialogContext"/>（Msg / Percent / IsShowProgressBar）。
 /// </summary>
-public class ProgressDialog : Window
+public partial class ProgressDialog : Window, INotifyPropertyChanged
 {
-	private readonly TextBlock msgBlock = new TextBlock();
+	private bool isShowIntaskbar;
 
-	private readonly TextBlock percentBlock = new TextBlock();
-
-	private readonly ProgressBar progressBar = new ProgressBar
-	{
-		Height = 6,
-		Minimum = 0,
-		Maximum = 100,
-		Margin = new Thickness(0, 8, 0, 0)
-	};
-
-	public ProgressDialog()
-	{
-		Width = 320;
-		Height = 120;
-		WindowStyle = WindowStyle.None;
-		ResizeMode = ResizeMode.NoResize;
-		ShowInTaskbar = false;
-		WindowStartupLocation = WindowStartupLocation.CenterOwner;
-		Background = Brushes.White;
-
-		StackPanel panel = new StackPanel { Margin = new Thickness(16) };
-		panel.Children.Add(msgBlock);
-		panel.Children.Add(progressBar);
-		panel.Children.Add(percentBlock);
-		Content = panel;
-
-		DataContextChanged += OnDataContextChanged;
-	}
-
-	/// <summary>原厂公开方法（ProgressDialog.xaml.cs:44-50）：手动触发属性变更通知。</summary>
-	public void OnPropertyChanged(string name)
-	{
-		PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-	}
+	private bool isAlive = true;
 
 	public event PropertyChangedEventHandler PropertyChanged;
 
-	private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+	public ProgressDialog()
 	{
-		if (e.OldValue is ProgressDialogContext oldContext)
+		InitializeComponent();
+		isShowIntaskbar = (ShowInTaskbar = false);
+		StateChanged += (object s, EventArgs e) =>
 		{
-			oldContext.PropertyChanged -= OnContextPropertyChanged;
-		}
-		if (e.NewValue is ProgressDialogContext newContext)
+			if (WindowState == WindowState.Minimized)
+			{
+				isShowIntaskbar = ShowInTaskbar;
+				ShowInTaskbar = true;
+			}
+			else
+			{
+				ShowInTaskbar = isShowIntaskbar;
+			}
+		};
+	}
+
+	public void OnPropertyChanged(string name)
+	{
+		if (PropertyChanged != null)
 		{
-			newContext.PropertyChanged += OnContextPropertyChanged;
-			Apply(newContext);
+			PropertyChanged(this, new PropertyChangedEventArgs(name));
 		}
 	}
 
-	private void OnContextPropertyChanged(object sender, PropertyChangedEventArgs e)
+	protected override void OnInitialized(EventArgs e)
 	{
-		if (sender is ProgressDialogContext context)
+		base.OnInitialized(e);
+		Thread thread = new Thread(() =>
 		{
-			Apply(context);
-		}
+			while (isAlive)
+			{
+				try
+				{
+					if (SevMessageBox.Alive)
+					{
+						Dispatcher.Invoke(() =>
+						{
+							Topmost = false;
+						});
+					}
+					else
+					{
+						Dispatcher.Invoke(() =>
+						{
+							if (!Topmost)
+							{
+								Topmost = true;
+							}
+						});
+					}
+				}
+				catch
+				{
+				}
+				Thread.Sleep(100);
+			}
+		});
+		thread.IsBackground = true;
+		thread.Start();
 	}
 
-	private void Apply(ProgressDialogContext context)
+	protected override void OnClosed(EventArgs e)
 	{
-		msgBlock.Text = context.Msg;
-		percentBlock.Text = context.Percent + "%";
-		progressBar.Value = context.Percent;
-		progressBar.Visibility = context.IsShowProgressBar ? Visibility.Visible : Visibility.Collapsed;
+		isAlive = false;
+		base.OnClosed(e);
 	}
 }

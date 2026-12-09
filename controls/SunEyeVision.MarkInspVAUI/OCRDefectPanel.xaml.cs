@@ -23,6 +23,7 @@ using SunEyeVision.PcUi.ImageView;
 
 using SunEyeVision.Controls;
 using SunEyeVision.ModuleControl;
+using SunEyeVision.ControlCompat;
 using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Utility;
 using SunEyeVision.Controls.BaseInterface;
@@ -140,8 +141,8 @@ public partial class OCRDefectPanel : System.Windows.Controls.UserControl, IPare
 			SevMessageBox.Show("Lang_PlzLoopStop", MessageIcons.Warning, isTranslate: true);
 			return;
 		}
-		MarkInspModuleCommon.Instance.Param = Param;
-		OCRTrainDataMgr.Instance.CurImageData = MarkInspModuleCommon.Instance.GetCurImage(Module);
+		ModuleCommonMethodMgr.Instance.Param = Param;
+		OCRTrainDataMgr.Instance.CurImageData = ModuleCommonMethodMgr.Instance.GetCurImage(Module);
 		OCRTrainDataMgr.Instance.Module = Module;
 		OCRTrainDataMgr.Instance.Param = Param;
 		if (OCRTrainDataMgr.Instance.CurImageData != null && OCRTrainDataMgr.Instance.CurImageData.PixelFormat != PixelFormats.Gray8)
@@ -287,7 +288,7 @@ public partial class OCRDefectPanel : System.Windows.Controls.UserControl, IPare
 			}
 			SevMessageBox.Show(AppLocalizationService.GetLang("加载模板文件成功") + "\r\n" + AppLocalizationService.GetLang("Lang_OCRDefect_LoadTemplateNote"), MessageIcons.Ok);
 		}
-		catch (VmException ex4)
+		catch (SevCoreException ex4)
 		{
 			string text5 = AppLocalizationService.GetLang("Lang_LoadFail") + "\r\n(";
 			text5 += AppLocalizationService.GetLang("errInfo:");
@@ -354,7 +355,7 @@ public partial class OCRDefectPanel : System.Windows.Controls.UserControl, IPare
 				SevMessageBox.Show(AppLocalizationService.GetLang("导出模板文件成功"), MessageIcons.Ok);
 				ConfigurationHelper.INISetDefaultOpenPath(Path.GetDirectoryName(text), Module?.ModuleDir);
 			}
-			catch (VmException ex2)
+			catch (SevCoreException ex2)
 			{
 				string strMsg2 = string.Format("{0}{1}{2}{3}", AppLocalizationService.GetLang("Savefailed"), Environment.NewLine, AppLocalizationService.GetLang("errInfo:"), ErrorCodeInfo.GetErrorInfo(ex2.errorCode));
 				SevMessageBox.Show(strMsg2, MessageIcons.Error);
@@ -447,10 +448,10 @@ public partial class OCRDefectPanel : System.Windows.Controls.UserControl, IPare
 					Marshal.FreeHGlobal(intPtr);
 					return moduleImages;
 				}
-				catch (Exception ex)
+				catch (Exception)
 				{
 					Marshal.FreeHGlobal(intPtr);
-					throw ex;
+					throw;
 				}
 			}
 		}
@@ -461,7 +462,7 @@ public partial class OCRDefectPanel : System.Windows.Controls.UserControl, IPare
 			LogHelper.moduleLog.Error("GetModelImages error: " + text);
 			if (bImport)
 			{
-				throw ex2;
+				throw;
 			}
 		}
 		return null;
@@ -707,7 +708,7 @@ public partial class OCRDefectPanel : System.Windows.Controls.UserControl, IPare
 			byte[] value = new byte[1] { Convert.ToByte(0) };
 			Module.UserData["SDKImportDataFlag"] = value;
 		}
-		catch (VmException ex4)
+		catch (SevCoreException ex4)
 		{
 			string text5 = "LoadModuleData error! (";
 			text5 += AppLocalizationService.GetLang("errInfo:");

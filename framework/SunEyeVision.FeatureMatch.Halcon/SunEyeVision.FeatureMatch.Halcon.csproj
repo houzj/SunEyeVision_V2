@@ -3,7 +3,9 @@
   特征匹配建模算法（HALCON 链路）。
   职责：把模板配置窗采集到的「图像 + 原厂 ROI」对齐成 HALCON 区域，用 HALCON 形状模板建模，
         并把模型序列化成字节回写 ModelData；执行侧复用同一序列化模型。
-  分工：ROI 的交互与语义保持原厂实现不变（FeatureMatchUI），本程序集只做数据对齐与算法。
+  分工：ROI 的交互与语义保持原厂实现不变（FeatureMatchUI），本程序集只做数据对齐与算法；
+        模板数据模型已下沉到 framework/SunEyeVision.FeatureMatch.Core（T171），
+        因此本程序集不再引用控件面板工程，只依赖数据/契约层。
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -13,10 +15,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\SunEyeVision.FeatureMatch.Core\SunEyeVision.FeatureMatch.Core.csproj" />
     <ProjectReference Include="..\SunEyeVision.Data\SunEyeVision.Data.csproj" />
     <ProjectReference Include="..\SunEyeVision.FeatureMatch.Ncc\SunEyeVision.FeatureMatch.Ncc.csproj" />
     <ProjectReference Include="..\..\controls\SunEyeVision.Controls.RenderInterface\SunEyeVision.Controls.RenderInterface.csproj" />
-    <ProjectReference Include="..\..\controls\SunEyeVision.FeatureMatchUI\SunEyeVision.FeatureMatchUI.csproj" />
   </ItemGroup>
 
   <ItemGroup>

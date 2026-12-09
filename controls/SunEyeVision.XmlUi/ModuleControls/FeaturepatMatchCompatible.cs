@@ -30,28 +30,28 @@ public class FeaturepatMatchCompatible : FeaturepatMatchDialogData
 			{
 				ModuleTrainData moduleTrainData = new ModuleTrainData();
 				moduleTrainData.loadXmlByString(Encoding.UTF8.GetString(array));
-				if (((FeaturepatMatchDataBase)moduleTrainData.FeatureMatchData).ModelData == null)
+				if (((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).ModelData == null)
 				{
 					string key2 = moduleTypeName + "_ModelData";
-					((FeaturepatMatchDataBase)moduleTrainData.FeatureMatchData).ModelData = userData[key2];
+					((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).ModelData = userData[key2];
 				}
-				if (((FeaturepatMatchDataBase)moduleTrainData.FeatureMatchData).PointsData == null || ((FeaturepatMatchDataBase)moduleTrainData.FeatureMatchData).PointsData.Count == 0)
+				if (((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).PointsData == null || ((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).PointsData.Count == 0)
 				{
 					string key3 = moduleTypeName + "_PointsData";
 					byte[] bytes = userData[key3];
-					((FeaturepatMatchDataBase)moduleTrainData.FeatureMatchData).PointsData = (ObservableCollection<MVBPATMATCH_EDGEPOINT_OUT>)SerializationUnit.DeserializeObject(bytes);
+					((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).PointsData = (ObservableCollection<MVBPATMATCH_EDGEPOINT_OUT>)SerializationUnit.DeserializeObject(bytes);
 				}
-				if (((FeaturepatMatchDataBase)moduleTrainData.FeatureMatchData).PointsData == null)
+				if (((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).PointsData == null)
 				{
-					((FeaturepatMatchDataBase)moduleTrainData.FeatureMatchData).PointsData = new ObservableCollection<MVBPATMATCH_EDGEPOINT_OUT>();
+					((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).PointsData = new ObservableCollection<MVBPATMATCH_EDGEPOINT_OUT>();
 				}
 				if (!moduleTrainData.FeatureMatchData.IsSameVersion())
 				{
 					moduleTrainData.FeatureMatchData.CreateModel();
 					try
 					{
-						((IUserBytesData)param)["SetFixPoint"] = TrainDataMgr.Instance.GetPointBuffer((float)((FeaturepatMatchDataBase)moduleTrainData.FeatureMatchData).FixPointX, (float)((FeaturepatMatchDataBase)moduleTrainData.FeatureMatchData).FixPointY);
-						((IUserBytesData)param)["AddMatchModelData"] = ((FeaturepatMatchDataBase)moduleTrainData.FeatureMatchData).ModelData;
+						((IUserBytesData)param)["SetFixPoint"] = TrainDataMgr.Instance.GetPointBuffer((float)((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).FixPointX, (float)((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).FixPointY);
+						((IUserBytesData)param)["AddMatchModelData"] = ((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).ModelData;
 					}
 					catch (Exception ex)
 					{
@@ -66,17 +66,17 @@ public class FeaturepatMatchCompatible : FeaturepatMatchDialogData
 						userData[key] = null;
 						string key5 = moduleTypeName + "_PointsData";
 						userData[key5] = null;
-						if (((FeaturepatMatchDataBase)moduleTrainData.FeatureMatchData).ModelData != null)
+						if (((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).ModelData != null)
 						{
-							userData[key4] = ((FeaturepatMatchDataBase)moduleTrainData.FeatureMatchData).ModelData;
-							((FeaturepatMatchDataBase)moduleTrainData.FeatureMatchData).ModelData = null;
+							userData[key4] = ((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).ModelData;
+							((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).ModelData = null;
 						}
 						array = Encoding.UTF8.GetBytes(moduleTrainData.ToXmlStringWithHead(IsShort: true));
 						if (array != null)
 						{
 							userData[key] = array;
 						}
-						byte[] array2 = SerializationUnit.SerializeObject(((FeaturepatMatchDataBase)moduleTrainData.FeatureMatchData).PointsData);
+						byte[] array2 = SerializationUnit.SerializeObject(((FeaturepatMatchDialogDataBase)moduleTrainData.FeatureMatchData).PointsData);
 						if (array2 != null)
 						{
 							userData[key5] = array2;

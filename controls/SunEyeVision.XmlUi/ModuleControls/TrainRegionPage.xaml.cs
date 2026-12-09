@@ -15,6 +15,7 @@ using SunEyeVision.Localization;
 using SunEyeVision.PcUi.ImageView;
 using SunEyeVision.Controls;
 using SunEyeVision.XmlUi.ModuleControls;
+using SunEyeVision.ModuleControl;
 using SunEyeVision.Controls.BaseInterface;
 
 namespace SunEyeVision.XmlUi.ModuleControls;
@@ -143,8 +144,8 @@ public partial class TrainRegionPage : UserControl, IComponentConnector
 			_isPixelChange = false;
 			return;
 		}
-		InspectModuleCommon.ImageTool.Clear();
-		ImageSource imageSource = InspectModuleCommon.ImageTool.BuiltImageSource(imageView.ImageDataSource.ImageBuffer, imageView.ImageDataSource.Width, imageView.ImageDataSource.Height, imageView.ImageDataSource.PixelFormat);
+		ModuleCommonMethodMgr.ImageTool.Clear();
+		ImageSource imageSource = ModuleCommonMethodMgr.ImageTool.BuiltImageSource(imageView.ImageDataSource.ImageBuffer, imageView.ImageDataSource.Width, imageView.ImageDataSource.Height, imageView.ImageDataSource.PixelFormat);
 		if (!(imageSource is WriteableBitmap { BackBuffer: var backBuffer } writeableBitmap))
 		{
 			_isPixelChange = false;
@@ -477,8 +478,8 @@ public partial class TrainRegionPage : UserControl, IComponentConnector
 		}
 		if (imageView.ImageDataSource != null)
 		{
-			return InspectModuleCommon.Instance.GetRoiBuffer(_curRoiParam, (float)imageView.ImageDataSource.Width, (float)imageView.ImageDataSource.Height);
+			return ModuleCommonMethodMgr.Instance.GetRoiBuffer(_curRoiParam, (float)imageView.ImageDataSource.Width, (float)imageView.ImageDataSource.Height);
 		}
-		return InspectModuleCommon.Instance.GetRoiBuffer(_curRoiParam, 0f, 0f);
+		return ModuleCommonMethodMgr.Instance.GetRoiBuffer(_curRoiParam, 0f, 0f);
 	}
 }

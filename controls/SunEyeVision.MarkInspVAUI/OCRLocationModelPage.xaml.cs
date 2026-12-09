@@ -18,7 +18,6 @@ using System.Windows.Media.Imaging;
 using SunEyeVision.Data;
 using SunEyeVision.Data.Common;
 using SunEyeVision.Data.ShapeDefine;
-using SunEyeVision.Data;
 using SunEyeVision.ErrorCode;
 using SunEyeVision.Localization;
 using SunEyeVision.Log;
@@ -485,7 +484,7 @@ public partial class OCRLocationModelPage : UserControl, INotifyPropertyChanged,
 			if (!_IsInit)
 			{
 				FreshOtherMask();
-				((ItemsControl)(object)paramSearchUI).ItemsSource = MarkInspModuleCommon.Instance.GetItemSource("Tab_Character Model", "Tab_Search Params");
+				((ItemsControl)(object)paramSearchUI).ItemsSource = ModuleCommonMethodMgr.Instance.GetItemSource("Tab_Character Model", "Tab_Search Params");
 				this.imageViewBox.MouseLeftButtonDown += imageView_MouseLeftButtonDown;
 				ImageViewBox imageViewBox = this.imageViewBox;
 				imageViewBox.OnFreshExtendContent = (ImageViewBox.FreshExtendContent)Delegate.Combine(imageViewBox.OnFreshExtendContent, new ImageViewBox.FreshExtendContent(imageView_OnFreshExtendContent));
@@ -1289,13 +1288,13 @@ public partial class OCRLocationModelPage : UserControl, INotifyPropertyChanged,
 			RefreshPoints();
 			num = 0;
 		}
-		catch (Exception ex)
+		catch (Exception)
 		{
 			Dispatcher.Invoke(() =>
 			{
 				windowShadow.Visibility = Visibility.Collapsed;
 			});
-			throw ex;
+			throw;
 		}
 		Dispatcher.Invoke(() =>
 		{
@@ -1772,7 +1771,7 @@ public partial class OCRLocationModelPage : UserControl, INotifyPropertyChanged,
 		{
 			((IUserStringData)OCRTrainDataMgr.Instance.Param)["RoughMatchInfoSour"] = ((int)CurModelType).ToString();
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			string text = AppLocalizationService.GetLang("errCode:") + $"{ex.errorCode:X}" + "\r\n";
 			text = text + AppLocalizationService.GetLang("errInfo:") + ErrorCodeInfo.GetErrorInfo(ex.errorCode);
@@ -1831,17 +1830,17 @@ public partial class OCRLocationModelPage : UserControl, INotifyPropertyChanged,
 		{
 			if (CreateImage != null)
 			{
-				return MarkInspModuleCommon.Instance.GetOneRoiBuffer(_createRoi, (float)CreateImage.Width, (float)CreateImage.Height);
+				return ModuleCommonMethodMgr.Instance.GetOneRoiBuffer(_createRoi, (float)CreateImage.Width, (float)CreateImage.Height);
 			}
-			return MarkInspModuleCommon.Instance.GetOneRoiBuffer(_createRoi, 0f, 0f);
+			return ModuleCommonMethodMgr.Instance.GetOneRoiBuffer(_createRoi, 0f, 0f);
 		}
 		if (CurModelType == RoughModelType.Inherit)
 		{
 			if (InheritImage != null)
 			{
-				return MarkInspModuleCommon.Instance.GetOneRoiBuffer(_inheritRoi, (float)InheritImage.Width, (float)InheritImage.Height);
+				return ModuleCommonMethodMgr.Instance.GetOneRoiBuffer(_inheritRoi, (float)InheritImage.Width, (float)InheritImage.Height);
 			}
-			return MarkInspModuleCommon.Instance.GetOneRoiBuffer(_inheritRoi, 0f, 0f);
+			return ModuleCommonMethodMgr.Instance.GetOneRoiBuffer(_inheritRoi, 0f, 0f);
 		}
 		return null;
 	}

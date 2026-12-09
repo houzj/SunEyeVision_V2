@@ -25,6 +25,7 @@ using SunEyeVision.Xml;
 using SunEyeVision.PcUi.ImageView;
 using SunEyeVision.Controls;
 using SunEyeVision.ModuleControl;
+using SunEyeVision.ExternalCall.PatCreate;
 using SunEyeVision.Utility;
 using SunEyeVision.Controls.BaseInterface;
 using SunEyeVision.Controls.RenderInterface;
@@ -247,7 +248,7 @@ public partial class OCRLocationModelPage : UserControl, INotifyPropertyChanged,
 			if (!_IsInit)
 			{
 				FreshOtherMask();
-				((ItemsControl)(object)paramSearchUI).ItemsSource = MarkInspModuleCommon.Instance.GetItemSource("Tab_Character Model", "Tab_Search Params");
+				((ItemsControl)(object)paramSearchUI).ItemsSource = ModuleCommonMethodMgr.Instance.GetItemSource("Tab_Character Model", "Tab_Search Params");
 				NeedBuild = true;
 				SevImageView hikImageView = imageView;
 				hikImageView.OnPixelChange = (SevImageView.PixelChange)Delegate.Combine(hikImageView.OnPixelChange, new SevImageView.PixelChange(imageView_OnPixelChange));
@@ -357,7 +358,7 @@ public partial class OCRLocationModelPage : UserControl, INotifyPropertyChanged,
 		imageData.PixelFormat = PixelFormats.Gray8;
 		try
 		{
-			MarkInspImageProcess.GetMono8ImageDataByFileDialog(ref imageData.Width, ref imageData.Height, ref imageData.ImageBuffer, ref path);
+			ImageProcessManager.GetMono8ImageDataByFileDialog(ref imageData.Width, ref imageData.Height, ref imageData.ImageBuffer, ref path);
 			if (imageData.ImageBuffer == null)
 			{
 				return;
@@ -519,7 +520,7 @@ public partial class OCRLocationModelPage : UserControl, INotifyPropertyChanged,
 				num4 = num7;
 			}
 		}
-		imageView.Source = MarkInspModuleCommon.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
+		imageView.Source = ModuleCommonMethodMgr.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
 		DrawMask(new System.Drawing.Point(num, num2), num3 - num + 1, num4 - num2 + 1, isNormal: false);
 	}
 
@@ -918,7 +919,7 @@ public partial class OCRLocationModelPage : UserControl, INotifyPropertyChanged,
 	{
 		if (CurImage != null)
 		{
-			imageView.Source = MarkInspModuleCommon.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
+			imageView.Source = ModuleCommonMethodMgr.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
 			DrawMask(new System.Drawing.Point(0, 0), (imageView.Source as WriteableBitmap).PixelWidth, (imageView.Source as WriteableBitmap).PixelHeight);
 		}
 	}
@@ -1085,13 +1086,13 @@ public partial class OCRLocationModelPage : UserControl, INotifyPropertyChanged,
 			NeedBuild = false;
 			num = 0;
 		}
-		catch (Exception ex)
+		catch (Exception)
 		{
 			Dispatcher.Invoke(() =>
 			{
 				windowShadow.Visibility = Visibility.Collapsed;
 			});
-			throw ex;
+			throw;
 		}
 		Dispatcher.Invoke(() =>
 		{
@@ -1886,9 +1887,9 @@ public partial class OCRLocationModelPage : UserControl, INotifyPropertyChanged,
 		}
 		if (imageView.ImageDataSource != null)
 		{
-			return MarkInspModuleCommon.Instance.GetOneRoiBuffer(hikCoverRoiParameter, (float)imageView.ImageDataSource.Width, (float)imageView.ImageDataSource.Height);
+			return ModuleCommonMethodMgr.Instance.GetOneRoiBuffer(hikCoverRoiParameter, (float)imageView.ImageDataSource.Width, (float)imageView.ImageDataSource.Height);
 		}
-		return MarkInspModuleCommon.Instance.GetOneRoiBuffer(hikCoverRoiParameter, 0f, 0f);
+		return ModuleCommonMethodMgr.Instance.GetOneRoiBuffer(hikCoverRoiParameter, 0f, 0f);
 	}
 
 	public void Init(ModuleTrainData moduleTrainData)

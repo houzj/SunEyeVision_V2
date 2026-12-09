@@ -11,6 +11,9 @@
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- 与 XmlUi / MarkInspUI / MarkInspVAUI 同口径：原厂配套的 Mvvm 1.0.4 是 .NET Framework 包，
+         .NET 10 下必然报 NU1701（已按其 ICommand 实现面移植，见上方 PackageReference 注释）。 -->
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <!-- 原件第三方依赖：Mvvm 1.0.4 只提供 ICommand 实现（Mvvm.Commands.DelegateCommand），与其它迁移层一致走 NuGet。 -->
@@ -18,6 +21,9 @@
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
   </ItemGroup>
   <ItemGroup>
+    <!-- 纯数据 + 建模引擎接缝（T171）：模板数据与 IFeatureMatchModelEngine 已在
+         framework/SunEyeVision.FeatureMatch.Core，本面板工程只保留面板/训练交互。 -->
+    <ProjectReference Include="../../framework/SunEyeVision.FeatureMatch.Core/SunEyeVision.FeatureMatch.Core.csproj" />
     <ProjectReference Include="../SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
     <ProjectReference Include="../SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
     <ProjectReference Include="../SunEyeVision.Controls.Wpf/SunEyeVision.Controls.Wpf.csproj" />
@@ -33,5 +39,8 @@
     <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Log/SunEyeVision.Log.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
+    <!-- 控件侧基类垫层（T165/T168）：原厂 VM.ModuleControl.FullScreen 统一由 ControlCompat 提供，
+         本工程不再自带一份同名 FullScreen.xaml（原先与垫层重复，见垫层 README 第 7 节）。 -->
+    <ProjectReference Include="../../framework/SunEyeVision.ControlCompat/SunEyeVision.ControlCompat.csproj" />
   </ItemGroup>
 </Project>

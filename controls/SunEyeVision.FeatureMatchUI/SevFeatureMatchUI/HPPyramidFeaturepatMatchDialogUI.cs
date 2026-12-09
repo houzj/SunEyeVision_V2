@@ -4,7 +4,6 @@ using System.Windows;
 using SunEyeVision.Controls.BaseInterface;
 using SunEyeVision.XmlParser.ParamTab;
 using SunEyeVision.ModuleControl;
-using SunEyeVision.ModuleControl;
 
 namespace SunEyeVision.Tool.ContourMatch.UI;
 

@@ -189,14 +189,14 @@ public class ModuleTrainData : BaseNode
 		SDKImportData = new SDKInspectData();
 		SDKImportData.UserInterfaceData = new SDKInspectUIData();
 		SDKImportData.ModuleModelData = new SDKInspectModelData();
-		byte[] modelData = ((FeaturepatMatchDataBase)FeatureMatchData).ModelData;
+		byte[] modelData = ((FeaturepatMatchDialogDataBase)FeatureMatchData).ModelData;
 		if (isCreate)
 		{
 			if (modelData != null)
 			{
 				SDKImportData.UserInterfaceData.IMVSInspectModu_ModelData_ByteArray = modelData;
 			}
-			_pointsData = SerializationUnit.SerializeObject(((FeaturepatMatchDataBase)FeatureMatchData).PointsData);
+			_pointsData = SerializationUnit.SerializeObject(((FeaturepatMatchDialogDataBase)FeatureMatchData).PointsData);
 			SDKImportData.UserInterfaceData.IMVSInspectModu_PointsData_ByteArray = _pointsData;
 			try
 			{
@@ -212,10 +212,10 @@ public class ModuleTrainData : BaseNode
 				text += text2;
 				LogHelper.moduleLog.Error(text);
 			}
-			SDKImportData.ModuleModelData.SetFixPoint_ByteArray = TrainDataMgr.Instance.GetPointBuffer((float)((FeaturepatMatchDataBase)FeatureMatchData).FixPointX, (float)((FeaturepatMatchDataBase)FeatureMatchData).FixPointY);
-			if (((FeaturepatMatchDataBase)FeatureMatchData).CurImageData != null)
+			SDKImportData.ModuleModelData.SetFixPoint_ByteArray = TrainDataMgr.Instance.GetPointBuffer((float)((FeaturepatMatchDialogDataBase)FeatureMatchData).FixPointX, (float)((FeaturepatMatchDialogDataBase)FeatureMatchData).FixPointY);
+			if (((FeaturepatMatchDialogDataBase)FeatureMatchData).CurImageData != null)
 			{
-				SDKImportData.ModuleModelData.SetROIData_ByteArray = InspectModuleCommon.Instance.GetRoiBuffer(TrainRoiParam, (float)((FeaturepatMatchDataBase)FeatureMatchData).CurImageData.Width, (float)((FeaturepatMatchDataBase)FeatureMatchData).CurImageData.Height);
+				SDKImportData.ModuleModelData.SetROIData_ByteArray = ModuleCommonMethodMgr.Instance.GetRoiBuffer(TrainRoiParam, (float)((FeaturepatMatchDialogDataBase)FeatureMatchData).CurImageData.Width, (float)((FeaturepatMatchDialogDataBase)FeatureMatchData).CurImageData.Height);
 			}
 			ModelType = 0;
 		}
@@ -223,13 +223,13 @@ public class ModuleTrainData : BaseNode
 		{
 			ModelType = 1;
 		}
-		((FeaturepatMatchDataBase)FeatureMatchData).ModelData = null;
+		((FeaturepatMatchDialogDataBase)FeatureMatchData).ModelData = null;
 		byte[] bytes = Encoding.UTF8.GetBytes(ToXmlStringWithHead(IsShort: true));
 		if (bytes != null)
 		{
 			SDKImportData.UserInterfaceData.IMVSInspectModu_TrainData_ByteArray = bytes;
 		}
-		((FeaturepatMatchDataBase)FeatureMatchData).ModelData = modelData;
+		((FeaturepatMatchDialogDataBase)FeatureMatchData).ModelData = modelData;
 		_inspModelData = ((IUserBytesData)paramsConfig)["GetInspModelData"];
 		SDKImportData.ModuleModelData.AddInspModelData_ByteArray = _inspModelData;
 	}

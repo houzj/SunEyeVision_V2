@@ -1,7 +1,5 @@
 using SunEyeVision.ModuleControl;
 using SunEyeVision.Tool.ContourMatch.UI;
-using SunEyeVision.ModuleControl;
-using SunEyeVision.Tool.ContourMatch.UI;
 
 namespace SunEyeVision.XmlParser.ParamTab;
 

@@ -375,8 +375,8 @@ public partial class OCRStatisticsTrainPage : System.Windows.Controls.UserContro
 		{
 			return;
 		}
-		MarkInspModuleCommon.ImageTool.Clear();
-		ImageSource imageSource = MarkInspModuleCommon.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
+		ModuleCommonMethodMgr.ImageTool.Clear();
+		ImageSource imageSource = ModuleCommonMethodMgr.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
 		if (!(imageSource is WriteableBitmap { BackBuffer: var backBuffer } writeableBitmap))
 		{
 			return;
@@ -557,7 +557,7 @@ public partial class OCRStatisticsTrainPage : System.Windows.Controls.UserContro
 			((IUserStringData)OCRTrainDataMgr.Instance.Param)["ExactMatchTrain"] = "";
 			NextImageDisplay();
 		}
-		catch (VmException ex2)
+		catch (SevCoreException ex2)
 		{
 			string text3 = AppLocalizationService.GetLang("Lang_NextImageExactError") + "\r\n(";
 			text3 += AppLocalizationService.GetLang("errInfo:");
@@ -940,7 +940,7 @@ public partial class OCRStatisticsTrainPage : System.Windows.Controls.UserContro
 			if (array != null && array.Length != 0)
 			{
 				IntPtr intPtr = Marshal.UnsafeAddrOfPinnedArrayElement(array, 0);
-				CurImage = MarkInspModuleCommon.Instance.GetMono8ImageData(intPtr);
+				CurImage = ModuleCommonMethodMgr.Instance.GetMono8ImageData(intPtr);
 			}
 		}
 		catch
@@ -1060,7 +1060,7 @@ public partial class OCRStatisticsTrainPage : System.Windows.Controls.UserContro
 		{
 			return;
 		}
-		ImageSource imageSource = MarkInspModuleCommon.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
+		ImageSource imageSource = ModuleCommonMethodMgr.ImageTool.BuiltImageSource(CurImage.ImageBuffer, CurImage.Width, CurImage.Height, CurImage.PixelFormat);
 		if (!(imageSource is WriteableBitmap writeableBitmap))
 		{
 			return;
@@ -1404,7 +1404,7 @@ public partial class OCRStatisticsTrainPage : System.Windows.Controls.UserContro
 		{
 			((IUserStringData)OCRTrainDataMgr.Instance.Param)[cmd] = "";
 		}
-		catch (VmException ex2)
+		catch (SevCoreException ex2)
 		{
 			if (cmd == "TrainCurImage")
 			{
@@ -1627,7 +1627,7 @@ public partial class OCRStatisticsTrainPage : System.Windows.Controls.UserContro
 		//IL_0123: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0136: Expected Obj, but got Unknown
 		bool flag = false;
-		List<ImageData> cacheImageList = MarkInspModuleCommon.Instance.GetCacheImageList(OCRTrainDataMgr.Instance.Module);
+		List<ImageData> cacheImageList = ModuleCommonMethodMgr.Instance.GetCacheImageList(OCRTrainDataMgr.Instance.Module);
 		if (cacheImageList != null && cacheImageList.Count > 0 && Enumerable.Count(_ImageList) < 500)
 		{
 			foreach (ImageData item in cacheImageList)
@@ -1937,7 +1937,7 @@ public partial class OCRStatisticsTrainPage : System.Windows.Controls.UserContro
 						{
 							PixelFormat = PixelFormats.Gray8
 						};
-						MarkInspImageProcess.GetMono8ImageData(strImagePath, ref imageData.Width, ref imageData.Height, ref imageData.ImageBuffer);
+						ImageProcessManager.GetMono8ImageData(strImagePath, ref imageData.Width, ref imageData.Height, ref imageData.ImageBuffer);
 						if (imageData.ImageBuffer != null)
 						{
 							imageData.SaveGrayImage(newPath);
@@ -1999,7 +1999,7 @@ public partial class OCRStatisticsTrainPage : System.Windows.Controls.UserContro
 		string fullPath = Path.GetFullPath("./TempImage");
 		if (string.IsNullOrEmpty(_imagePath))
 		{
-			_imagePath = MarkInspModuleCommon.Instance.GenerateUniqueText(8);
+			_imagePath = ModuleCommonMethodMgr.Instance.GenerateUniqueText(8);
 		}
 		return fullPath + "\\" + _imagePath;
 	}

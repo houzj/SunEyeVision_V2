@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ToolBoxItemData>
+    <name>Calculation</name>
+	<priority>8</priority>
+	<priorityStrategyInfo>Position:3.5;Recognition:4.5</priorityStrategyInfo>
+</ToolBoxItemData>

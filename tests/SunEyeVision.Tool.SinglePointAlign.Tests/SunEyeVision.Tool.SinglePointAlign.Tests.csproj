@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 单点对位自测：只测算法闭式公式与角度归一化（不依赖平台执行）。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>SunEyeVision.Tool.SinglePointAlign.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\SunEyeVision.Tool.SinglePointAlign\SunEyeVision.Tool.SinglePointAlign.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>..\..\libs\halcon\net\halcondotnetxl.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- HALCON 托管程序集 Private=false，测试运行需要原生运行库在本目录。 -->
+  <ItemGroup>
+    <None Include="..\..\libs\halcon\runtime\x64-win64\halcon.dll" Link="halcon.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\libs\halcon\runtime\x64-win64\halconxl.dll" Link="halconxl.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

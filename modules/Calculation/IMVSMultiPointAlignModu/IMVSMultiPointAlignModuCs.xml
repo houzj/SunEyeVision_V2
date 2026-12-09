@@ -1,0 +1,99 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSMultiPointAlignModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSMultiPointAlignModuCs.IMVSMultiPointAlignModuTool">
+            \addtogroup 点集对位
+            @{
+            <summary>
+            @~chinese 点集对位工具 @~english Point Set Alignment Tool
+            </summary>
+        </member>
+        <member name="M:IMVSMultiPointAlignModuCs.IMVSMultiPointAlignModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSMultiPointAlignModuCs.IMVSMultiPointAlignModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSMultiPointAlignModuCs.IMVSMultiPointAlignModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSMultiPointAlignModuCs.IMVSMultiPointAlignModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSMultiPointAlignModuCs.IMVSMultiPointAlignModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSMultiPointAlignModuCs.MultiPointAlignParam">
+            \addtogroup 点集对位
+            @{
+            <summary>
+            @~chinese 点集对位参数 @~english Point Set Alignment Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSMultiPointAlignModuCs.MultiPointAlignParam.TargetPointInput1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMultiPointAlignModuCs.MultiPointAlignParam.ObjectPointInput1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMultiPointAlignModuCs.MultiPointAlignParam.TargetPointInput2”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMultiPointAlignModuCs.MultiPointAlignParam.ObjectPointInput2”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMultiPointAlignModuCs.MultiPointAlignParam.TargetPointInput3”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMultiPointAlignModuCs.MultiPointAlignParam.ObjectPointInput3”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMultiPointAlignModuCs.MultiPointAlignParam.TargetPointInput4”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMultiPointAlignModuCs.MultiPointAlignParam.ObjectPointInput4”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMultiPointAlignModuCs.MultiPointAlignParam.TargetPointInput5”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMultiPointAlignModuCs.MultiPointAlignParam.ObjectPointInput5”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMultiPointAlignModuCs.MultiPointAlignParam.TargetPointInput6”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMultiPointAlignModuCs.MultiPointAlignParam.ObjectPointInput6”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMultiPointAlignModuCs.MultiPointAlignParam.TargetPointInput7”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMultiPointAlignModuCs.MultiPointAlignParam.ObjectPointInput7”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMultiPointAlignModuCs.MultiPointAlignParam.TargetPointInput8”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMultiPointAlignModuCs.MultiPointAlignParam.ObjectPointInput8”忽略有格式错误的 XML 注释 -->
+        <member name="M:IMVSMultiPointAlignModuCs.MultiPointAlignParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSMultiPointAlignModuCs.MultiPointAlignResult">
+            \addtogroup 点集对位
+            @{
+            <summary>
+            @~chinese 点集对位结果 @~english Point Set Alignment Result
+            </summary>
+        </member>
+        <member name="M:IMVSMultiPointAlignModuCs.MultiPointAlignResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSMultiPointAlignModuCs.MultiPointAlignResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSMultiPointAlignModuCs.MultiPointAlignResult.DeltaX">
+            <summary>
+            @~chinese x偏移 @~english DeltaX
+            </summary>
+        </member>
+        <member name="P:IMVSMultiPointAlignModuCs.MultiPointAlignResult.DeltaY">
+            <summary>
+            @~chinese y偏移 @~english DeltaY
+            </summary>
+        </member>
+        <member name="P:IMVSMultiPointAlignModuCs.MultiPointAlignResult.DeltaTheta">
+            <summary>
+            @~chinese theta偏移 @~english DeltaTheta
+            </summary>
+        </member>
+    </members>
+</doc>

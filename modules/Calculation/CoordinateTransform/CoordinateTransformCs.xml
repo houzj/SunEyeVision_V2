@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>CoordinateTransformCs</name>
+    </assembly>
+    <members>
+        <member name="T:CoordinateTransformCs.CoordinateTransformTool">
+            \addtogroup 坐标转换
+            @{
+            <summary>
+            @~chinese 坐标转换工具 @~english Coordinate Transformation Tool
+            </summary>
+        </member>
+        <member name="M:CoordinateTransformCs.CoordinateTransformTool.#ctor">
+            @cond
+        </member>
+        <member name="F:CoordinateTransformCs.CoordinateTransformTool._result">
+            @endcond
+        </member>
+        <member name="P:CoordinateTransformCs.CoordinateTransformTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:CoordinateTransformCs.CoordinateTransformTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:CoordinateTransformCs.CoordinateTransformTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:CoordinateTransformCs.CoordinateTransformParam">
+            \addtogroup 坐标转换
+            @{
+            <summary>
+            @~chinese 坐标转换参数 @~english Coordinate Transformation Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:CoordinateTransformCs.CoordinateTransformParam.DicingPoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:CoordinateTransformCs.CoordinateTransformParam.DicingImageWidth”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:CoordinateTransformCs.CoordinateTransformParam.DicingImageHeight”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:CoordinateTransformCs.CoordinateTransformParam.SrcInputPoint”忽略有格式错误的 XML 注释 -->
+        <member name="P:CoordinateTransformCs.CoordinateTransformParam.CorrectEnable">
+            <summary>
+            @~chinese 坐标转换使能 @~english Coordinate Conversion
+            </summary>
+        </member>
+        <member name="M:CoordinateTransformCs.CoordinateTransformParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:CoordinateTransformCs.CoordinateTransformResult">
+            \addtogroup 坐标转换
+            @{
+            <summary>
+            @~chinese 坐标转换结果 @~english Coordinate Transformation Result
+            </summary>
+        </member>
+        <member name="M:CoordinateTransformCs.CoordinateTransformResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:CoordinateTransformCs.CoordinateTransformResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:CoordinateTransformCs.CoordinateTransformResult.DstOutputPoint">
+            <summary>
+            @~chinese 输出点 @~english Dst Output Point
+            </summary>
+        </member>
+    </members>
+</doc>

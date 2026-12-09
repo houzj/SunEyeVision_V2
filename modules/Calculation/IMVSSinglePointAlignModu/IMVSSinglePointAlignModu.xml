@@ -1,0 +1,58 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSSinglePointAlignModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSSinglePointAlignModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="TargetPointInput" Style="POINT">
+          <Filters>
+            <Filter Name="TargetPointX" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="TargetPointY" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="TargetAngle" ValueType="float" IsForce="true"></Filter>
+        <Combination Name="ObjectPointInput" Style="POINT">
+          <Filters>
+            <Filter Name="ObjectPointX" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="ObjectPointY" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="ObjectAngle" ValueType="float" IsForce="true"></Filter>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="DeltaX" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="DeltaY" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="DeltaTheta" ValueType="float" IsForce="true" IsArray="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

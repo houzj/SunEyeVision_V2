@@ -1,0 +1,88 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSSinglePointAlignModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSSinglePointAlignModuCs.IMVSSinglePointAlignModuTool">
+            <summary>
+            CH: 单点对位 | EN: One Point Counterpoint
+            </summary>
+        </member>
+        <member name="P:IMVSSinglePointAlignModuCs.IMVSSinglePointAlignModuTool.ModuResult">
+            <summary>
+            CH: 模块结果对象 | EN: Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSSinglePointAlignModuCs.IMVSSinglePointAlignModuTool.ModuParams">
+            <summary>
+            CH: 模块参数对象 | EN: Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSSinglePointAlignModuCs.IMVSSinglePointAlignModuTool.Run">
+            <summary>
+            CH: 模块自执行 | EN: Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSSinglePointAlignModuCs.SinglePointAlignParam">
+            <summary>
+            CH: 单点对位 | EN: Single Point Alignment
+            </summary>
+        </member>
+        <member name="P:IMVSSinglePointAlignModuCs.SinglePointAlignParam.TargetPointInput">
+            <summary>
+            CH: 目标点输入 | EN: TargetPointInput
+            </summary>
+        </member>
+        <member name="P:IMVSSinglePointAlignModuCs.SinglePointAlignParam.TargetAngle">
+            <summary>
+            CH: 目标角度 | EN: TargetAngle
+            </summary>
+        </member>
+        <member name="P:IMVSSinglePointAlignModuCs.SinglePointAlignParam.ObjectPointInput">
+            <summary>
+            CH: 对象点输入 | EN: ObjectPointInput
+            </summary>
+        </member>
+        <member name="P:IMVSSinglePointAlignModuCs.SinglePointAlignParam.ObjectAngle">
+            <summary>
+            CH: 对象角度 | EN: ObjectAngle
+            </summary>
+        </member>
+        <member name="M:IMVSSinglePointAlignModuCs.SinglePointAlignParam.#ctor(System.UInt32)">
+            <summary>
+            CH: 构造函数 | EN: Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSSinglePointAlignModuCs.SinglePointAlignResult">
+            <summary>
+            CH: 单点对位 | EN: Single Point Alignment
+            </summary>
+        </member>
+        <member name="M:IMVSSinglePointAlignModuCs.SinglePointAlignResult.#ctor">
+            <summary>
+            CH: 构造函数 | EN: Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSSinglePointAlignModuCs.SinglePointAlignResult.ModuStatus">
+            <summary>
+            CH: 模块状态 | EN: ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSSinglePointAlignModuCs.SinglePointAlignResult.DeltaX">
+            <summary>
+            CH: x偏移 | EN: DeltaX
+            </summary>
+        </member>
+        <member name="P:IMVSSinglePointAlignModuCs.SinglePointAlignResult.DeltaY">
+            <summary>
+            CH: y偏移 | EN: DeltaY
+            </summary>
+        </member>
+        <member name="P:IMVSSinglePointAlignModuCs.SinglePointAlignResult.DeltaTheta">
+            <summary>
+            CH: theta偏移 | EN: DeltaTheta
+            </summary>
+        </member>
+    </members>
+</doc>

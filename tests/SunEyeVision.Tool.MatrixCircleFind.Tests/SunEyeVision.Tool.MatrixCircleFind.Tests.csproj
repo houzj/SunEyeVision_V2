@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 阵列圆查找工具自测：声明包端口/参数核对 + 阵列格换算 + 位深守卫 + 真实 HALCON 运行链。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>SunEyeVision.Tool.MatrixCircleFind.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\SunEyeVision.Tool.MatrixCircleFind\SunEyeVision.Tool.MatrixCircleFind.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 声明包原件（端口/参数核对用）：直接取仓库里的迁移副本，避免测试另存一份口径。 -->
+    <None Include="..\..\modules\Location\IMVSMatrixCircleFindModu\IMVSMatrixCircleFindModu.xml" CopyToOutputDirectory="PreserveNewest" Link="Declaration\IMVSMatrixCircleFindModu.xml" />
+    <None Include="..\..\modules\Location\IMVSMatrixCircleFindModu\IMVSMatrixCircleFindModuAlgorithm.xml" CopyToOutputDirectory="PreserveNewest" Link="Declaration\IMVSMatrixCircleFindModuAlgorithm.xml" />
+    <None Include="..\..\modules\Location\IMVSMatrixCircleFindModu\IMVSMatrixCircleFindModuAlgorithmTab.xml" CopyToOutputDirectory="PreserveNewest" Link="Declaration\IMVSMatrixCircleFindModuAlgorithmTab.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- HALCON 原生运行库：本机许可走硬件加密狗，测试进程直接加载算法运行时（与宿主同一份部署源）。 -->
+    <None Include="..\..\libs\halcon\runtime\x64-win64\*.dll" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- HALCON 托管程序集（工具工程以 Private=false 引用，不随工具 dll 复制；测试工程直接引用以便真实调用）。 -->
+    <Reference Include="halcondotnetxl">
+      <HintPath>..\..\libs\halcon\net\halcondotnetxl.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

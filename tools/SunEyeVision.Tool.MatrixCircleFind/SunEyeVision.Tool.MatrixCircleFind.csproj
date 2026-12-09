@@ -1,0 +1,52 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：阵列圆查找（原厂 Location/IMVSMatrixCircleFindModu）。
+    程序集只依赖 Core / Contracts / Data 与 HALCON 托管程序集，不引用 WPF / 宿主。
+    构建后把程序集铺到 artifacts 的 Module(sp)\x64\Location\IMVSMatrixCircleFindModu\，
+    由加载器按 <IMVSMatrixCircleFindModu>Cs.dll 定位。
+    端口、参数、参数页与结果显示全部来自 modules/Location/IMVSMatrixCircleFindModu/ 下的声明包。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。 -->
+    <AssemblyName>IMVSMatrixCircleFindModuCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.MatrixCircleFind</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Location\IMVSMatrixCircleFindModu\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+    复用已交付的圆查找实现（卡尺排布 / gen_measure_rectangle2 + measure_pos / fit_circle_contour_xld / 判据），
+    不重写算法。原厂阵列圆「算法原理基于圆查找」（.tools/vm-manual.txt:7336），
+    与 HPFeatureMatch → FastFeatureMatch / GrayMatch 的共享口径相同：链接源码，不引用工具程序集
+    （工具 dll 分散在各模块目录，运行时按模块目录加载，跨模块程序集引用无法解析）。
+    -->
+    <Compile Include="..\SunEyeVision.Tool.CircleFind\CircleFindAlgorithm.cs" Link="Reuse\CircleFindAlgorithm.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 纯逻辑（阵列格换算 / 位深守卫 / 判据聚合）对本工具测试工程开放。 -->
+    <InternalsVisibleTo Include="SunEyeVision.Tool.MatrixCircleFind.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- HALCON 托管程序集：与其它算法层一致，引用但不私有复制（运行时由宿主目录提供）。 -->
+    <Reference Include="halcondotnetxl">
+      <HintPath>../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

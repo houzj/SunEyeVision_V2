@@ -1308,5 +1308,16 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 <p><b>显式缺口</b>：参数页 Control 未迁移（原厂动态增删项 UI 不在本批，新模块只能靠方案里已保存的 <c>OutputField/BytesData/SubscribeField</c>）；<c>PyShellContent</c> 内联脚本文本不支持（只按 <c>PyScriptPath</c> 文件加载，路径无效即 <c>FileNotFoundException</c>）；分析脚本输出端口在无 <c>OutputField</c> 时首次执行后建立并回写，不把方案标脏。</p>
 <p><b>验证</b>：两工具构建 0 错误；测试 28/28 与 14/14（含真实执行随包脚本：分析 <c>"0000006400000012"</c>→100/18；组装 <c>['1','2']</c>→<c>10 00 3A 00000001 00000002</c>）。</p>
 <p><b>未验证</b>：未启动原厂 VM 逐值对照；未跑真实设备/双进程整链（<c>artifacts/Release/SunEyeVision.PlatformService</c> 未铺 <c>Module(sp)</c> 声明）；字节端序语义来自网关同枚举实现，未对原厂单步复核；脚本入参「十六进制文本直传」由端口类型 + 脚本 docstring 支撑，未做函数级反汇编确认（REA 两次 60s 超时）。</p>
+
+<h2>87 阵列圆查找 IMVSMatrixCircleFindModu 迁移（T150，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据/实现</th><th>结论</th></tr>
+<tr><td>声明包</td><td>Location/IMVSMatrixCircleFindModu 9 份；SHA-256 前 16：<c>1548d29dfb4bbc9a</c>/<c>2d5b69c17d201ee7</c>/<c>fe659aaea8c6f7ce</c>/<c>56edab32f8ff4135</c>/<c>88d5d154707de79b</c>/<c>daaa0d5bf97b4039</c>/<c>608a4d1f9f019d98</c>/<c>3a836d7265f961c8</c>/<c>0a3f3dec13ee79af</c></td><td>逐字节一致；输入 5、输出 20 全部落地</td></tr>
+<tr><td>缺口 1：ROI 结构体</td><td>新增 <c>framework/.../PlatformSDKCS/RoiMatrixCircle.cs</c>（Pack=1，38 字节）：写侧 <c>RoiParamExtern.cs:143-159</c>（type=11/ver=0/CenterX..Angle/M/N/Radius/MinRadius）、读侧 <c>ROIMatrixCircle.cs:9-25/29-40</c>、载荷 0x24 <c>SevRoiCodec.cs:58</c></td><td>无需改 <c>SevRoiCodec.PayloadSizes</c>（已含 MATRIXCIRCLE）</td></tr>
+<tr><td>缺口 2：格→单圆</td><td>M 横/N 纵与等距排列 <c>vm-manual.txt:2725/7334</c>；步距 横=Width/(M-1)、纵=Height/(N-1)，圆心局部坐标 <c>(col·step, row·step)</c> 以左上为原点 <c>MartrixCircleBackControl.xaml.cs:196-214</c>（序号=row*M+col <c>:213</c>）、<c>RectROI.cs:578-583</c>；整组绕矩形中心旋转；半径按图宽还原 <c>ROIMatrixCircle.cs:35-36</c></td><td>实现 <c>MatrixCircleFindAlgorithm.CellCenter</c>；<b>拒绝</b>全屏头（无 M/N/内外径来源）、非 MatrixCircle 条目、多条阵列条目</td></tr>
+<tr><td>实现</td><td>逐格调用已交付圆查找（csproj 链接 <c>..\SunEyeVision.Tool.CircleFind\CircleFindAlgorithm.cs</c>，不引用工具程序集）；格数组长度恒等于格数，失败格填 0 不用格中心冒充圆心；位深守卫在逐格循环之前，非 Mono8 不被逐格 catch 吞掉</td><td>照抄原厂拼写 <c>CircleCoutourPoint</c>；<c>MatrixCircleFindNum</c> 元素文本多余 <c>&gt;</c> 原样保留（测试锁定为 <c>"&gt;"</c>，端口仍按属性建）</td></tr>
+</table>
+<p><b>验证</b>：构建 0 警告 0 错误；测试 18/18（真实运行 5：640×480 4×3 阵列格数/圆心±1px/半径 30±1/格序、缺一格该格状态 0 其余正常、RadNum=12+EdgeThresh=30、个数判据、90° 旋转布点）；CircleFind 回归构建 0/0。</p>
+<p><b>未验证</b>：实机 L3（端口发布、参数页绘制阵列圆）；逐格判定组合（<c>ModuStatus=全部格找到且通过判据</c>）为约定，原厂精确组合无证据；<c>CoarseDetectFlag/CCDSampleScale/CCDCircleThresh</c> 读入不参与布点；<c>RadWidth</c> 未消费；M/N=1 退化布点按画布公式，未与原厂实机对照。</p>
 </body>
 </html>

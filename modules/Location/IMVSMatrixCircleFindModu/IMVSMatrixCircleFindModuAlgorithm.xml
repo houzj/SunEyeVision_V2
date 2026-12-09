@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>CoarseDetectFlag</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CCDSampleScale</Name>
+		<DefaultValue>8</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>RejectDist</Name>
+		<DefaultValue>5</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>EdgeThresh</Name>
+		<DefaultValue>15</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>EdgeWidth</Name>
+		<DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>RadiusLimitHigh</Name>
+		<DefaultValue>99999</DefaultValue>
+	</ParamItem>
+	
+	<ParamItem>
+		<Name>RadWidth</Name>
+		<DefaultValue>5</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>RadNum</Name>
+		<DefaultValue>30</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>FitErrorLimitHigh</Name>
+		<DefaultValue>100</DefaultValue>
+	</ParamItem>
+	
+	<ParamItem>
+		<Name>FindMode</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>FitFun</Name>
+		<DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>FitErrorLimitLow</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<!-- <ParamItem>
+		<Name>MaxRadius</Name>
+		<DefaultValue>100</DefaultValue>
+	</ParamItem> -->
+	<ParamItem>
+		<Name>InitType</Name>
+		<DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>RejectNum</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<!-- <ParamItem>
+		<Name>CenterYLimitLow</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CenterYLimitHigh</Name>
+		<DefaultValue>99999</DefaultValue>
+	</ParamItem> -->
+	<ParamItem>
+		<Name>FitErrorLimitEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<!-- <ParamItem>
+		<Name>CenterYLimitEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem> -->
+	<ParamItem>
+		<Name>EdgePolarity</Name>
+		<DefaultValue>3</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CCDCircleThresh</Name>
+		<DefaultValue>10</DefaultValue>
+	</ParamItem>
+	<!-- <ParamItem>
+		<Name>MinRadius</Name>
+		<DefaultValue>10</DefaultValue>
+	</ParamItem> -->
+	<ParamItem>
+		<Name>ProLength</Name>
+		<DefaultValue>5</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>RadiusLimitEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>OutputCircleNumEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>OutputCircleNumLimitLow</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>OutputCircleNumLimitHigh</Name>
+		<DefaultValue>25</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>RadiusLimitLow</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>FitPointsLimitEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>FitPointsLimitLow</Name>
+		<DefaultValue>3</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>FitPointsLimitHigh</Name>
+		<DefaultValue>200</DefaultValue>
+	</ParamItem>
+	<!-- <ParamItem>
+		<Name>StartAngle</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>AngleExtend</Name>
+		<DefaultValue>360</DefaultValue>
+	</ParamItem> -->
+	<ParamItem>
+		<Name>OutputCoutourPoint</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

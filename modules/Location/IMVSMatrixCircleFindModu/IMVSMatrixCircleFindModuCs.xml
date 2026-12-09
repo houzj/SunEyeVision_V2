@@ -1,0 +1,381 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSMatrixCircleFindModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSMatrixCircleFindModuCs.MatrixCircleFindRoiManager">
+            \addtogroup 阵列圆查找
+            @{
+            <summary>
+            @~chinese ROI管理类 @~english ROI Manager Class
+            </summary>
+        </member>
+        <member name="M:IMVSMatrixCircleFindModuCs.MatrixCircleFindRoiManager.#ctor">
+            @cond
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <member name="M:IMVSMatrixCircleFindModuCs.MatrixCircleFindRoiManager.#ctor(VM.PlatformSDKCS.CModuleParamBase,System.String,System.String)">
+            <summary>
+            构造函数
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSMatrixCircleFindModuCs.MatrixCircleFindRoiManager.BlindPolygonString”忽略有格式错误的 XML 注释 -->
+        <member name="T:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam">
+            <summary>
+            @~chinese 阵列圆查找参数 @~english Matrix Circle Find Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.ModuRoiManager">
+            <summary>
+            @~chinese ROI管理器 @~english ROI Manager
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.MinRadius">
+            <summary>
+            @~chinese 扇环半径，范围：[1,10000] @~english Sector Radius, Range:[1,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.MaxRadius">
+            <summary>
+            @~chinese 扇环半径，范围：[1,10000] @~english Sector Radius, Range:[1,10000]
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.FindMode">
+            <summary>
+            @~chinese 边缘类型 @~english Edge Type
+            </summary>
+        </member>
+        <member name="T:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.FindModeEnum">
+            <summary>
+            @~chinese 边缘类型 @~english Edge Type
+            </summary>
+        </member>
+        <member name="F:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.FindModeEnum.Best">
+            <summary>
+            @~chinese 最强 @~english Strongest Edge
+            </summary>
+        </member>
+        <member name="F:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.FindModeEnum.Largest">
+            <summary>
+            @~chinese 最后一条 @~english Last Edge
+            </summary>
+        </member>
+        <member name="F:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.FindModeEnum.SMALLEST">
+            <summary>
+            @~chinese 第一条 @~english First Edge
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.EdgePolarity">
+            <summary>
+            @~chinese 边缘极性 @~english EdgePolarity
+            </summary>
+        </member>
+        <member name="T:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.EdgePolarityEnum">
+            <summary>
+            @~chinese 边缘极性 @~english EdgePolarity
+            </summary>
+        </member>
+        <member name="F:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.EdgePolarityEnum.BlackToWhite">
+            <summary>
+            @~chinese 从黑到白 @~english Dark to Light
+            </summary>
+        </member>
+        <member name="F:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.EdgePolarityEnum.WhiteToBlack">
+            <summary>
+            @~chinese 从白到黑 @~english Light to Dark
+            </summary>
+        </member>
+        <member name="F:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.EdgePolarityEnum.Both">
+            <summary>
+            @~chinese 任意极性 @~english Both
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.EdgeThresh">
+            <summary>
+            @~chinese 边缘阈值，范围：[0,255] @~english Edge Threshold, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.EdgeWidth">
+            <summary>
+            @~chinese 滤波尺寸，范围：[1,50] @~english Filter Size, Range:[1,50]
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.RadWidth">
+            <summary>
+            @~chinese 卡尺宽度，范围：[1,500] @~english CaliperWidth, Range:[1,500]
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.RadNum">
+            <summary>
+            @~chinese 卡尺数量，范围：[3,1000] @~english Caliper Number, Range:[3,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.RejectNum">
+            <summary>
+            @~chinese 剔除点数，范围：[0,997] @~english Reject Number, Range:[0,997]
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.CoarseDetectFlag">
+            <summary>
+            @~chinese 初定位 @~english Initial Locating
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.CCDSampleScale">
+            <summary>
+            @~chinese 下采样系数，范围：[1,8] @~english Subsampling Coefficient, Range:[1,8]
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.CCDCircleThresh">
+            <summary>
+            @~chinese 圆定位敏感度，范围：[1,1000] @~english Locating Sensitivity, Range:[1,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.RejectDist">
+            <summary>
+            @~chinese 剔除距离，范围：[1,1000] @~english Distance to Remove, Range:[1,1000]
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.ProLength">
+            <summary>
+            @~chinese 投影宽度，范围：[1,500] @~english Projection Width, Range:[1,500]
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.InitType">
+            <summary>
+            @~chinese 初始拟合 @~english Initial Fit
+            </summary>
+        </member>
+        <member name="T:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.InitTypeEnum">
+            <summary>
+            @~chinese 初始拟合 @~english Initial Fit
+            </summary>
+        </member>
+        <member name="F:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.InitTypeEnum.ALS">
+            <summary>
+            @~chinese 全局 @~english Global
+            </summary>
+        </member>
+        <member name="F:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.InitTypeEnum.LLS">
+            <summary>
+            @~chinese 局部 @~english Local
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.FitFun">
+            <summary>
+            @~chinese 拟合方式 @~english Fit Mode
+            </summary>
+        </member>
+        <member name="T:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.FitFunEnum">
+            <summary>
+            @~chinese 拟合方式 @~english Fit Mode
+            </summary>
+        </member>
+        <member name="F:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.FitFunEnum.LS">
+            <summary>
+            @~chinese 最小二乘 @~english Least Squares
+            </summary>
+        </member>
+        <member name="F:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.FitFunEnum.Huber">
+            <summary>
+            @~chinese huber @~english huber
+            </summary>
+        </member>
+        <member name="F:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.FitFunEnum.Tukey">
+            <summary>
+            @~chinese tukey @~english tukey
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.OutputCoutourPoint">
+            <summary>
+            @~chinese 输出轮廓点 @~english Output Contour Point
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.RadiusLimitEnable">
+            <summary>
+            @~chinese 半径判断 @~english Radius Check
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.RadiusLimitLow">
+            <summary>
+            @~chinese 半径判断，范围：[0,99999] @~english Radius Check, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.RadiusLimitHigh">
+            <summary>
+            @~chinese 半径判断，范围：[0,99999] @~english Radius Check, Range:[0,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.OutputCircleNumEnable">
+            <summary>
+            @~chinese 圆个数判断 @~english Find Circle Num Check
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.OutputCircleNumLimitLow">
+            <summary>
+            @~chinese 圆个数判断，范围：[1,25] @~english Find Circle Num Check, Range:[1,25]
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.OutputCircleNumLimitHigh">
+            <summary>
+            @~chinese 圆个数判断，范围：[1,25] @~english Find Circle Num Check, Range:[1,25]
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.FitErrorLimitEnable">
+            <summary>
+            @~chinese 拟合误差判断 @~english Fit Error Check
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.FitErrorLimitLow">
+            <summary>
+            @~chinese 拟合误差范围，范围：[0,100.0] @~english Fit Error Range, Range:[0,100.0]
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.FitErrorLimitHigh">
+            <summary>
+            @~chinese 拟合误差范围，范围：[0,100.0] @~english Fit Error Range, Range:[0,100.0]
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.FitPointsLimitEnable">
+            <summary>
+            @~chinese 匹配点数判断 @~english Fit Points Check
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.FitPointsLimitLow">
+            <summary>
+            @~chinese 拟合点数范围，范围：[3,99999] @~english Fit Points Range, Range:[3,99999]
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.FitPointsLimitHigh">
+            <summary>
+            @~chinese 拟合点数范围，范围：[3,99999] @~english Fit Points Range, Range:[3,99999]
+            </summary>
+        </member>
+        <member name="M:IMVSMatrixCircleFindModuCs.MatrixCircleFindParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSMatrixCircleFindModuCs.IMVSMatrixCircleFindModuTool">
+            \addtogroup 阵列圆查找
+            @{
+            <summary>
+            @~chinese 阵列圆查找工具 @~english Matrix Circle Find Tool
+            </summary>
+        </member>
+        <member name="M:IMVSMatrixCircleFindModuCs.IMVSMatrixCircleFindModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSMatrixCircleFindModuCs.IMVSMatrixCircleFindModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.IMVSMatrixCircleFindModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.IMVSMatrixCircleFindModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSMatrixCircleFindModuCs.IMVSMatrixCircleFindModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSMatrixCircleFindModuCs.MatrixCircleFindResult">
+            \addtogroup 阵列圆查找
+            @{
+            <summary>
+            @~chinese 阵列圆查找结果 @~english Matrix Circle Find Result
+            </summary>
+        </member>
+        <member name="M:IMVSMatrixCircleFindModuCs.MatrixCircleFindResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindResult.OutputCircleAnnulusStatus">
+            <summary>
+            @~chinese 单个圆查找状态 @~english Output Circle Annulus Status
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindResult.OutputCircleAnnulus">
+            <summary>
+            @~chinese 输出圆环 @~english OutputCircleAnnulus
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindResult.FitError">
+            <summary>
+            @~chinese 拟合误差 @~english Fit Error
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindResult.CircleCoutourPoint">
+            <summary>
+            @~chinese 圆轮廓点 @~english CircleCoutourPoint
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindResult.EdgePointStatus">
+            <summary>
+            @~chinese 轮廓点状态 @~english EdgePointStatus
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindResult.EdgePointNum">
+            <summary>
+            @~chinese 边缘点个数 @~english EdgePointNum
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindResult.ROIAnnulus">
+            <summary>
+            @~chinese ROI圆弧 @~english ROIAnnulus
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindResult.CaliperBoxNum">
+            <summary>
+            @~chinese 卡尺框个数 @~english Caliper Box Num
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindResult.CaliperBox">
+            <summary>
+            @~chinese 卡尺框 @~english Caliper Box
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindResult.DetectCaliperBox">
+            <summary>
+            @~chinese 卡尺框检测区 @~english Detect Caliper Box
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindResult.BlindPolygonPointNum">
+            <summary>
+            @~chinese 多边形点数 @~english PolygonPointNum
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindResult.BlindPolygonPoints">
+            <summary>
+            @~chinese 多边形点集 @~english PolygonPoints
+            </summary>
+        </member>
+        <member name="P:IMVSMatrixCircleFindModuCs.MatrixCircleFindResult.BlindPolygonString">
+            <summary>
+            @~chinese 屏蔽区字符串 @~english BlindPolygonString
+            </summary>
+        </member>
+    </members>
+</doc>

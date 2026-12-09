@@ -205,6 +205,8 @@
     <Project Path="tests/SunEyeVision.Tool.SendDatas.Tests/SunEyeVision.Tool.SendDatas.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.QuadrangleFind/SunEyeVision.Tool.QuadrangleFind.csproj" />
     <Project Path="tests/SunEyeVision.Tool.QuadrangleFind.Tests/SunEyeVision.Tool.QuadrangleFind.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.MatrixCircleFind/SunEyeVision.Tool.MatrixCircleFind.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.MatrixCircleFind.Tests/SunEyeVision.Tool.MatrixCircleFind.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.LineAlign/SunEyeVision.Tool.LineAlign.csproj" />
     <Project Path="tests/SunEyeVision.Tool.LineAlign.Tests/SunEyeVision.Tool.LineAlign.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.DataAnalysis/SunEyeVision.Tool.DataAnalysis.csproj" />

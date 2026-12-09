@@ -11,6 +11,7 @@ using System.Windows.Forms;
 using System.Windows.Markup;
 using System.Windows.Media;
 using SunEyeVision.Data;
+using SunEyeVision.Data.Common;
 using SunEyeVision.ErrorCode;
 using SunEyeVision.Controls.Interface;
 using SunEyeVision.AppInterface;
@@ -530,7 +531,7 @@ public partial class InspectPanel : System.Windows.Controls.UserControl, IParent
 	/// 差异：本仓控件层不引入 OpenCV，这里直接取训练图（CurImageData）作为预览数据，不画框；
 	/// 框的绘制在训练页（TrainRegionPage）的图像画布上完成。已登记为 UI 差异。
 	/// </summary>
-	private ImageData GetModelImageData()
+	private unsafe ImageData GetModelImageData()
 	{
 		try
 		{
@@ -539,14 +540,67 @@ public partial class InspectPanel : System.Windows.Controls.UserControl, IParent
 			{
 				return null;
 			}
-			return new ImageData
+			// 原厂 InspectPanel.xaml.cs:530-607：ROI/匹配框用 OpenCV 画到模型预览图上再转 Rgb24。
+			// 本仓等价设施：ImageSaveOpenCvHelper.bytesToMat + Mat.DrawRect 扩展（SunEyeVision.Data.Common）。
+			OpenCvSharp.Mat modelMat = SunEyeVision.Data.Common.ImageSaveOpenCvHelper.bytesToMat(source);
+			int width = source.Width;
+			int height = source.Height;
+			int minSide = ((width < height) ? width : height);
+			int strokeThickness = minSide / 100;
+			if (strokeThickness < 2)
 			{
-				Width = source.Width,
-				Height = source.Height,
-				PixelFormat = source.PixelFormat,
-				DetailedPixelFormat = source.DetailedPixelFormat,
-				ImageBuffer = source.ImageBuffer
-			};
+				strokeThickness = 2;
+			}
+			SunEyeVision.Data.ShapeDefine.Rect trainRoiRect = ModuleCommonMethodMgr.Instance.RoiToRect(TrainData.TrainRoiParam, "#0F6AFC");
+			if (trainRoiRect != null)
+			{
+				trainRoiRect.StrokeThickness = strokeThickness;
+				modelMat.DrawRect(trainRoiRect);
+			}
+			SunEyeVision.Data.ShapeDefine.Rect matchRect = ModuleCommonMethodMgr.Instance.RoiToRect(TrainData.MatchBox, "#F76900");
+			if (matchRect != null)
+			{
+				matchRect.StrokeThickness = strokeThickness;
+				modelMat.DrawRect(matchRect);
+			}
+			if (TrainData._matchBoxData != null && TrainData._matchBoxData.Length != 0)
+			{
+				MVBI_BOX_F[] boxes = MVBI_BOX_F.GetBoxesWithNum(TrainData._matchBoxData);
+				if (boxes != null && boxes.Length != 0)
+				{
+					for (int i = 0; i < boxes.Length; i++)
+					{
+						SunEyeVision.Data.ShapeDefine.Rect boxRect = new SunEyeVision.Data.ShapeDefine.Rect();
+						boxRect.WidthA = boxes[i].width;
+						boxRect.HeightA = boxes[i].height;
+						boxRect.CenterXA = boxes[i].center_x;
+						boxRect.CenterYA = boxes[i].center_y;
+						boxRect.AngleA = boxes[i].angle;
+						boxRect.ColorA = "#F76900";
+						boxRect.StrokeThickness = strokeThickness;
+						modelMat.DrawRect(boxRect);
+					}
+				}
+			}
+			ImageData imageData = new ImageData();
+			imageData.Width = width;
+			imageData.Height = height;
+			imageData.PixelFormat = PixelFormats.Rgb24;
+			byte* dataPointer = modelMat.DataPointer;
+			if (dataPointer == null)
+			{
+				return null;
+			}
+			int pixelCount = imageData.Width * imageData.Height;
+			int byteCount = pixelCount * 3;
+			imageData.ImageBuffer = new byte[byteCount];
+			for (int j = 0; j < pixelCount; j++)
+			{
+				imageData.ImageBuffer[3 * j] = dataPointer[3 * j + 2];
+				imageData.ImageBuffer[3 * j + 1] = dataPointer[3 * j + 1];
+				imageData.ImageBuffer[3 * j + 2] = dataPointer[3 * j];
+			}
+			return imageData;
 		}
 		catch (Exception ex)
 		{

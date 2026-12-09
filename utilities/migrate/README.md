@@ -29,7 +29,7 @@
 统计口径：对 `IMVSInspectModuControl.dll`、`IMVSMarkInspModuControl.dll`、`IMVSMarkInspModuVAControl.dll`
 读元数据 TypeRef 表（`System.Reflection.Metadata`），剔除 BCL/WPF（mscorlib、PresentationFramework、
 PresentationCore、WindowsBase、System.*），去重后 **111 个外部类型**：本仓已有同名同命名空间 **77 个**，
-缺 **34 个** = 本仓改名 13 + 换命名空间 1 + NuGet 提供 3 + 垫层 14 + 不垫层 3。
+缺 **34 个** = 本仓改名 13 + 换命名空间 1 + NuGet 提供 3 + 垫层 15 + 不垫层 2（T173 把 ModuleCommonMethodMgr 从「不垫层」移入垫层）。
 
 原厂 DLL 位置：
 `C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\DefectDetection\{IMVSInspectModu|IMVSMarkInspModu|IMVSMarkInspModuVA}\*.dll`
@@ -94,7 +94,7 @@ PresentationCore、WindowsBase、System.*），去重后 **111 个外部类型**
 | 56 | `VM.ModuleControl.ImageEntity` | VM.ModuleControl | 无同名 | 垫层 SunEyeVision.ModuleControl |
 | 57 | `VM.ModuleControl.MVBI_BOX_F` | VM.ModuleControl | 无同名 | 垫层 SunEyeVision.ModuleControl |
 | 58 | `VM.ModuleControl.ModelTrainStep` | VM.ModuleControl | 无同名 | 垫层 SunEyeVision.ModuleControl |
-| 59 | `VM.ModuleControl.ModuleCommonMethodMgr` | VM.ModuleControl | 无同名 | 不垫层：依赖 PcUi ROI 参数与 XmlParser 参数树；项目内已有等价（InspectModuleCommon / MarkInspModuleCommon） |
+| 59 | `VM.ModuleControl.ModuleCommonMethodMgr` | VM.ModuleControl | 有：垫层 `framework\SunEyeVision.ControlCompat\ModuleControl\ModuleCommonMethodMgr.cs`（T173 按原厂完整实现，面板直接调用） | 垫层 SunEyeVision.ModuleControl |
 | 60 | `VM.ModuleControl.ModuleDefine` | VM.ModuleControl | 无同名 | 垫层 SunEyeVision.ModuleControl |
 | 61 | `VM.ModuleControl.ProgressDialog` | VM.ModuleControl | 无同名 | 垫层 SunEyeVision.ModuleControl |
 | 62 | `VM.ModuleControl.ProgressDialogContext` | VM.ModuleControl | 无同名 | 垫层 SunEyeVision.ModuleControl |

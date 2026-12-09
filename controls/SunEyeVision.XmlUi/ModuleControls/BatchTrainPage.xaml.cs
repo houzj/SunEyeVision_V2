@@ -1909,15 +1909,56 @@ public partial class BatchTrainPage : System.Windows.Controls.UserControl, INoti
 			val.ImageWidth = mono8ImageData.Width;
 			val.ImageHeight = mono8ImageData.Height;
 			CurImage = mono8ImageData;
-			// 占位：原厂把检测框/匹配框/相似度文字画到图像上（Apps.Data.ShapeDefine.Rect / Text +
-			// DrawShapeHelper.PretreatTexts，官方 ShapeDefine 未迁移）。这里只记录，不绘制，避免用错形状类型。
+			// 原厂 BatchTrainPage.xaml.cs:1916-1932：把检测框加入 ShapeList（ROI_COLOR）。
 			if (val.Boxes != null && val.Boxes.Length != 0)
 			{
-				SunEyeVision.Log.LogHelper.Info($"缺陷检测训练图框数={val.Boxes.Length}（绘制占位，未画）");
+				for (int i = 0; i < val.Boxes.Length; i++)
+				{
+					MVBI_BOX_F drawBox = val.Boxes[i];
+					SunEyeVision.Data.ShapeDefine.Rect rect = new SunEyeVision.Data.ShapeDefine.Rect();
+					rect.Width = drawBox.width;
+					rect.Height = drawBox.height;
+					rect.Angle = drawBox.angle;
+					rect.CenterX = drawBox.center_x;
+					rect.CenterY = drawBox.center_y;
+					rect.Color = "#0F6AFC";
+					rect.Opacity = 1.0;
+					rect.StrokeThickness = 1.0;
+					ShapeList.Add(rect);
+				}
 			}
 			if (TrainDataMgr.Instance.Owner.CurModelType == ModelType.Create && TrainDataMgr.Instance.IsHasModel)
 			{
 				DrawMatchBox(val.MatchBox);
+			}
+			// 原厂 BatchTrainPage.xaml.cs:1937-1964：验证图叠加相似度文字。
+			if (val.IsVerify)
+			{
+				string text = AppLocalizationService.GetLang("Lang_OKImageSimilarity");
+				if (TrainDataMgr.Instance.IsEnglish)
+				{
+					text += " ";
+				}
+				text = text + val.ImageScore + "%";
+				SunEyeVision.Data.ShapeDefine.Text text2 = new SunEyeVision.Data.ShapeDefine.Text();
+				text2.PositionX = 6f;
+				text2.PositionY = 6f;
+				text2.Content = text;
+				text2.FontSize = 14;
+				text2.Opacity = 1.0;
+				text2.StrokeThickness = 1.0;
+				if (val.IsOKVerify)
+				{
+					text2.Color = "#FF00d53c";
+				}
+				else
+				{
+					text2.Color = "#FFCA0831";
+				}
+				List<object> textItems = new List<object>();
+				textItems.Add(text2);
+				object item = SunEyeVision.BaseControls.Base.ImageView.Shape.DrawShapeHelper.PretreatTexts(textItems);
+				ShapeList.Add(item);
 			}
 		}
 		Marshal.FreeHGlobal(imagePtr);
@@ -1925,8 +1966,23 @@ public partial class BatchTrainPage : System.Windows.Controls.UserControl, INoti
 
 	private void DrawMatchBox(MVBI_BOX_F box)
 	{
-		// 占位：原厂用 Apps.Data.ShapeDefine.Rect 把匹配框加入 ShapeList（绘制层未迁移）。
-		SunEyeVision.Log.LogHelper.Info($"缺陷检测训练图匹配框 center=({box.center_x},{box.center_y}) size={box.width}x{box.height}（绘制占位，未画）");
+		// 原厂 BatchTrainPage.xaml.cs:1967-1990：匹配框加入 ShapeList（MATCH_BOX_COLOR）。
+		try
+		{
+			SunEyeVision.Data.ShapeDefine.Rect rect = new SunEyeVision.Data.ShapeDefine.Rect();
+			rect.Width = box.width;
+			rect.Height = box.height;
+			rect.Angle = box.angle;
+			rect.CenterX = box.center_x;
+			rect.CenterY = box.center_y;
+			rect.Color = "#F76900";
+			rect.Opacity = 1.0;
+			rect.StrokeThickness = 1.0;
+			ShapeList.Add(rect);
+		}
+		catch
+		{
+		}
 	}
 
 

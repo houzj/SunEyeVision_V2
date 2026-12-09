@@ -35,6 +35,7 @@
     <Project Path="framework/SunEyeVision.FeatureMatch.Halcon/SunEyeVision.FeatureMatch.Halcon.csproj" />
     <Project Path="framework/SunEyeVision.FeatureMatch.Ncc/SunEyeVision.FeatureMatch.Ncc.csproj" />
     <Project Path="framework/SunEyeVision.ControlCompat/SunEyeVision.ControlCompat.csproj" />
+    <Project Path="framework/SunEyeVision.FeatureMatch.Core/SunEyeVision.FeatureMatch.Core.csproj" />
     <Project Path="framework/SunEyeVision.UnRedo/SunEyeVision.UnRedo.csproj" />
     <Project Path="framework/SunEyeVision.DesignerModifyDataSource/SunEyeVision.DesignerModifyDataSource.csproj" />
     <Project Path="framework/SunEyeVision.VisionSdk/SunEyeVision.VisionSdk.csproj" />

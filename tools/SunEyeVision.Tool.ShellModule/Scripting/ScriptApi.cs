@@ -161,8 +161,8 @@ public abstract class ScriptMethods
 
 	/// <summary>
 	/// 通信模块（原厂 <c>ScriptMethods.GlobalCommunicateModule</c>，固定 11000）。
-	/// 写请求按原厂键格式经 <see cref="SevCommWriteBridge"/> 转给主程序进程的网关；
-	/// 通道不可用时 SendData 返回错误码，不伪造成功。
+	/// 写请求按原厂键格式交给平台二进制参数，由模块 11000 同进程的网关引擎写设备
+	/// （验收文档第 105 节）；写失败时 SendData 返回错误码，不伪造成功。
 	/// </summary>
 	public GlobalCommModule GlobalCommunicateModule => GlobalCommModule.Instance;
 

@@ -1,5 +1,6 @@
 using System;
 using SunEyeVision.Core;
+using SunEyeVision.PlatformSDKCS;
 
 namespace SunEyeVision.Tool.ShellModule.Scripting;
 
@@ -193,9 +194,9 @@ public enum DeviceType
 
 /// <summary>
 /// 通信模块（原厂 <c>Script.Methods.GlobalCommModule</c>，固定模块 ID 11000）。
-/// 写请求按原厂键格式 <c>WriteXxx-{dev}#{addr}</c> 经 <see cref="SevCommWriteBridge"/> 转给主程序进程的网关
-/// （验收文档第 50/51 节：平台内核 <c>CClientManager::PF_SetBinaryData</c> 恒带地址段）。
-/// 通道不可用时返回错误码，不伪造成功。
+/// 写请求按原厂键格式 <c>WriteXxx-{dev}#{addr}</c> 交给平台二进制参数（模块 11000），
+/// 由模块内的网关引擎写设备（验收文档第 105 节：平台内核 <c>CClientManager::PF_SetBinaryData</c>
+/// 恒带地址段、硬编码模块 11000）。写失败时返回错误码，不伪造成功。
 /// </summary>
 public sealed class GlobalCommModule
 {
@@ -302,8 +303,8 @@ public sealed class DeviceAddress
 }
 
 /// <summary>
-/// 脚本通信写的键与值转换（原厂键格式 <c>WriteXxx-{dev}#{addr}</c>，见验收文档第 50 节）。
-/// 通道不可用返回 <see cref="SevCommWriteBridge.GatewayRejected"/>，不伪造成功。
+/// 脚本通信写的键与值转换（原厂键格式 <c>WriteXxx-{dev}#{addr}</c>，见验收文档第 105 节）。
+/// 写失败返回网关错误码，不伪造成功。
 /// </summary>
 internal static class CommWriteKey
 {
@@ -372,10 +373,10 @@ internal static class CommWriteKey
 
 	internal static int Send(string key, byte[] value)
 	{
-		if (!SevCommWriteBridge.TryWrite(key, value, out int code))
-		{
-			return SevCommWriteBridge.GatewayRejected;
-		}
-		return code;
+		// 原厂脚本写通信的同一接缝：脚本 → 平台二进制参数（模块 11000）→ 模块内网关写设备。
+		// 模块 11000 与网关引擎同处本进程（验收文档第 105 节），键由平台后端直接落到网关运行时；
+		// 返回网关错误码（0=成功），非法键/设备不存在/未连接/写失败均为非 0，不伪造成功。
+		return ServerSDKManager.serverSDKManager.mModuleManager.SetBinaryData(
+			SevSolution.CommManagerModuleId, key, value);
 	}
 }

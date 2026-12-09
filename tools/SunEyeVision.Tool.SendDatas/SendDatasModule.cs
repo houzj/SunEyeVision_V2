@@ -27,8 +27,8 @@ namespace SunEyeVision.Tool.SendDatas;
 ///   1) OutputType=1 + 设备类型 Serial/TCPClient/TCPServer/UDP：按 BasicItem1..16（参数页 BasicSend 行，
 ///      默认 BasicItem1#SendData1#1，Algorithm.xml:199-202）取 SendData&lt;n&gt; 端口值，走真实写链
 ///      <c>ModuleManager.SetBinaryData(SevSolution.CommManagerModuleId, "WriteString-/WriteBytes-&lt;设备&gt;", …)</c>
-///      （SevCommManagerModule.SetString/SetBytes，SevCommManagerModule.cs:36-116；双进程由
-///      SevCorePlatformBackend.SetBinaryParam → SevCommWriteBridge 转发，SevCorePlatformBackend.cs:2146-2153）；
+///      （SevCommManagerModule.SetString/SetBytes，SevCommManagerModule.cs:36-116；模块 11000 与网关引擎
+///      同进程，键由 SevCorePlatformBackend.SetBinaryParam 直接落网关运行时，SevCorePlatformBackend.cs:2146）；
 ///   2) OutputType=2：按 GlobalVar1..16 行逐行写变量表（SevScriptVariableChannel.WriteValue，真实的变量模块
 ///      二进制参数入口）；
 ///   3) OutputType=0（数据队列）、3（视觉控制器 IO）、4（发送事件）以及 1 的 Modbus/PLC 设备分支：
@@ -308,7 +308,7 @@ public class SendDatasModule : SevModule
 
 	/// <summary>
 	/// 真实写入口：与读侧对称的平台写接缝（SevCommManagerModule.SetString/SetBytes，
-	/// SevCommManagerModule.cs:36-116；双进程由写桥转发）。
+	/// SevCommManagerModule.cs:36-116）。模块 11000 与网关引擎同进程，键由平台后端直接落网关（验收文档第 105 节）。
 	/// </summary>
 	private void WriteBinaryKey(string key, byte[] payload)
 	{

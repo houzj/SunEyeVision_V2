@@ -1,0 +1,151 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>CameraIOModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:CameraIOModuleCs.CameraIOModuleTool">
+            \addtogroup 相机IO通信
+            @{
+            <summary>
+            @~chinese 相机IO通信工具 @~english Camera IO Tool
+            </summary>
+        </member>
+        <member name="M:CameraIOModuleCs.CameraIOModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:CameraIOModuleCs.CameraIOModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:CameraIOModuleCs.CameraIOModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:CameraIOModuleCs.CameraIOModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:CameraIOModuleCs.CameraIOModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="M:CameraIOModuleCs.CameraIOModuleTool.ReFlashReadyState">
+            @cond
+        </member>
+        <member name="T:CameraIOModuleCs.CameraIOParam">
+            \addtogroup 相机IO通信
+            @{
+            <summary>
+            @~chinese 相机IO通信参数 @~english Camera IO Param
+            </summary>
+        </member>
+        <member name="P:CameraIOModuleCs.CameraIOParam.CameraType">
+            <summary>
+            @~chinese 相机类型 @~english Camera Type
+            </summary>
+        </member>
+        <member name="T:CameraIOModuleCs.CameraIOParam.CameraTypeEnum">
+            <summary>
+            @~chinese 相机类型 @~english Camera Type
+            </summary>
+        </member>
+        <member name="F:CameraIOModuleCs.CameraIOParam.CameraTypeEnum.CommonCamera">
+            <summary>
+            @~chinese 普通相机 @~english CommonCamera
+            </summary>
+        </member>
+        <member name="F:CameraIOModuleCs.CameraIOParam.CameraTypeEnum.SmartCamera">
+            <summary>
+            @~chinese 智能相机 @~english SmartCamera
+            </summary>
+        </member>
+        <member name="F:CameraIOModuleCs.CameraIOParam.CameraTypeEnum.DalsaCamera">
+            <summary>
+            @~chinese 线阵相机 @~english Dalsa Camera
+            </summary>
+        </member>
+        <member name="P:CameraIOModuleCs.CameraIOParam.DurationTimeEnable">
+            <summary>
+            @~chinese 持续时间使能 @~english DurationTimeEnable
+            </summary>
+        </member>
+        <member name="P:CameraIOModuleCs.CameraIOParam.IODurationTime">
+            <summary>
+            @~chinese 持续时间，范围：[1,10000] @~english Duration, Range:[1,10000]
+            </summary>
+        </member>
+        <member name="P:CameraIOModuleCs.CameraIOParam.IOEnableElectricalLevel">
+            <summary>
+            @~chinese 有效电平（弃用） @~english Active Level(Obsolete)
+            </summary>
+        </member>
+        <member name="T:CameraIOModuleCs.CameraIOParam.IOEnableElectricalLevelEnum">
+            <summary>
+            @~chinese 有效电平 @~english Active Level
+            </summary>
+        </member>
+        <member name="F:CameraIOModuleCs.CameraIOParam.IOEnableElectricalLevelEnum.High">
+            <summary>
+            @~chinese 高电平有效 @~english Active High
+            </summary>
+        </member>
+        <member name="F:CameraIOModuleCs.CameraIOParam.IOEnableElectricalLevelEnum.Low">
+            <summary>
+            @~chinese 低电平有效 @~english Active Low
+            </summary>
+        </member>
+        <member name="P:CameraIOModuleCs.CameraIOParam.IOOutType">
+            <summary>
+            @~chinese 输出类型 @~english Output Type
+            </summary>
+        </member>
+        <member name="T:CameraIOModuleCs.CameraIOParam.IOOutTypeEnum">
+            <summary>
+            @~chinese 输出类型 @~english Output Type
+            </summary>
+        </member>
+        <member name="F:CameraIOModuleCs.CameraIOParam.IOOutTypeEnum.Ok">
+            <summary>
+            @~chinese OK时输出 @~english Output when OK
+            </summary>
+        </member>
+        <member name="F:CameraIOModuleCs.CameraIOParam.IOOutTypeEnum.Ng">
+            <summary>
+            @~chinese NG时输出 @~english Output when NG
+            </summary>
+        </member>
+        <member name="M:CameraIOModuleCs.CameraIOParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:CameraIOModuleCs.CameraIOResult">
+            \addtogroup 相机IO通信
+            @{
+            <summary>
+            @~chinese 相机IO通信结果 @~english Camera IO Result
+            </summary>
+        </member>
+        <member name="M:CameraIOModuleCs.CameraIOResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:CameraIOModuleCs.CameraIOResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:CameraIOModuleCs.CameraIOResult.StrResult">
+            <summary>
+            @~chinese 结果（STRING） @~english StrResult
+            </summary>
+        </member>
+    </members>
+</doc>

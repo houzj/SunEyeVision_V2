@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <Category Name="Lang_InputCfg">
+          <Items>
+            <ButtonSelecter Name="IO0InputString">
+              <Description>Description_IO Output Condition</Description>
+              <DisplayName>RunParam_IO0</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>string</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>io0</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>io0</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="IO1InputString">
+              <Description>Description_IO Output Condition</Description>
+              <DisplayName>IO1 Output Condition</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>True</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>string</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>io1</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>io1</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="IO2InputString">
+              <Description>Description_IO Output Condition</Description>
+              <DisplayName>IO2 Output Condition</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>True</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>string</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>io2</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>io2</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="IO3InputString">
+              <Description>Description_IO Output Condition</Description>
+              <DisplayName>IO3 Output Condition</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>string</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>io3</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>io3</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="IO4InputString">
+              <Description>Description_IO Output Condition</Description>
+              <DisplayName>IO4 Output Condition</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>string</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>io4</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>io4</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <Enumeration_CameraSelector Name="CameraID">
+              <Description>Relate Camera</Description>
+              <DisplayName>Relate Camera</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>-1</CurValue>
+              <DefaultValue>-1</DefaultValue>
+              <IsForce>True</IsForce>
+              <Initers>
+                <Setter>
+                  <TargetName>EnumEntrys</TargetName>
+                  <OperationName>GetGlobalModuleListOperation</OperationName>
+                  <OperationParams>6</OperationParams>
+                </Setter>
+              </Initers>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>UpdateModuleStateOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Enumeration_CameraSelector>
+          </Items>
+        </Category>
+        <Category Name="Tab_Run Params">
+          <Items>
+            <Enumeration Name="CameraType">
+              <Description>Camera Type</Description>
+              <DisplayName>Camera Type</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="CommonCamera">
+                  <Description>CommonCamera</Description>
+                  <DisplayName>CommonCamera</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="SmartCamera">
+                  <Description>SmartCamera</Description>
+                  <DisplayName>SmartCamera</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>2</Value>
+                </EnumEntry>
+                <EnumEntry Name="DalsaCamera">
+                  <Description>DalsaCamera</Description>
+                  <DisplayName>DalsaCamera</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>2</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>DurationTimeEnable</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>IO0InputString</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>3</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>IO0InputString</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>IO3InputString</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>IO4InputString</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Enumeration>
+            <Boolean Name="DurationTimeEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>True</CurValue>
+              <DefaultValue>True</DefaultValue>
+              <Description>DurationTimeEnable</Description>
+              <DisplayName>DurationTimeEnable</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>True</CustomVisible>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>IODurationTime</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Boolean>
+            <Integer Name="IODurationTime">
+              <Description>Duration(ms)</Description>
+              <DisplayName>RunParam_Duration</DisplayName>
+              <AccessMode>Rw</AccessMode>
+              <AlgorithmIndex>0x0</AlgorithmIndex>
+              <CurValue>500</CurValue>
+              <DefaultValue>500</DefaultValue>
+              <MinValue>1</MinValue>
+              <MaxValue>10000</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <Enumeration Name="IOEnableElectricalLevel" IsAbandon="True">
+              <Description>IO Actvie Level, Active-High or Active-Low</Description>
+              <DisplayName>RunParam_Active Level</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>0x2</CurValue>
+              <DefaultValue>0x2</DefaultValue>
+              <CustomVisible>False</CustomVisible>
+              <EnumEntrys>
+                <EnumEntry Name="High">
+                  <Description>Active High</Description>
+                  <DisplayName>Active High</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Low">
+                  <Description>Active Low</Description>
+                  <DisplayName>Active Low</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Enumeration Name="IOOutType">
+              <Description>IO Output, Active when OK or NG</Description>
+              <DisplayName>Lang_CalculatorCType</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>0x2</CurValue>
+              <DefaultValue>0x2</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="Ok">
+                  <Description>Output when OK</Description>
+                  <DisplayName>Output when OK</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Ng">
+                  <Description>Output when NG</Description>
+                  <DisplayName>Output when NG</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtons>
+    <!-- 通信类去除"执行"按钮
+     <BottomCommand>
+	   <Description>Execute</Description>
+	   <DisplayName>Execute</DisplayName>
+	   <Visibility>Beginner</Visibility>
+	   <AccessMode>O</AccessMode>   
+	   <CommandSetter>
+			<OperationName>ExcuteMethodOperation</OperationName>
+			<OperationParams>SelfExcuteModule</OperationParams>
+	   </CommandSetter>	   
+	 </BottomCommand>
+	 -->
+    <BottomCommand>
+      <Description>Confirm</Description>
+      <DisplayName>Confirm</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>CloseParamsTabControl</OperationParams>
+      </CommandSetter>
+    </BottomCommand>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

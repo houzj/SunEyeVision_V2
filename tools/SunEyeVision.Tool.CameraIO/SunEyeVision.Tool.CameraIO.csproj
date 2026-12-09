@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：相机IO通信（原厂 Communication/CameraIOModule，工具箱名 CameraIOOutput）。
+    只依赖 Core / Contracts / Data，不引用 WPF / 宿主；不直接链接原厂原生库。
+    构建后把程序集铺到 Module(sp)\x64\Communication\CameraIOModule\，由加载器按 <CameraIOModule>Cs.dll 定位。
+    端口、参数、参数页与结果显示全部来自 modules/Communication/CameraIOModule/ 下的声明包。
+    执行侧显式拒绝相机 IO 写入（相机契约未迁移），参数/条件/StrResult 纯逻辑见 CameraIOLogic。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。 -->
+    <AssemblyName>CameraIOModuleCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.CameraIO</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Communication\CameraIOModule\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 纯逻辑步骤（参数解析 / IO 条件路数 / 电平反转 / StrResult 聚合）对测试工程开放。 -->
+    <InternalsVisibleTo Include="SunEyeVision.Tool.CameraIO.Tests" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

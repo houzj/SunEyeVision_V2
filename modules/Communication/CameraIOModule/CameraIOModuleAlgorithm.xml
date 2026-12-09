@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>IOOutType</Name>
+		<DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>DurationTimeEnable</Name>
+		<DefaultValue>True</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>IODurationTime</Name>
+		<DefaultValue>500</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CameraType</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CameraID</Name>
+		<DefaultValue>-1</DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

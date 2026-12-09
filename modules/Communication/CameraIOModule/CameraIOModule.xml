@@ -1,0 +1,56 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>CameraIOModule</CurValue>
+        </String>
+        <String Name="ModuleDisplayName">
+          <CurValue>CameraIOModule</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>CameraIOModule</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Filter Name="io1" StructName="io1" ValueType="string" IsForce="false"></Filter>
+        <Filter Name="io2" StructName="io2" ValueType="string" IsForce="false"></Filter>
+        <Filter Name="io0" StructName="io0" ValueType="string" IsForce="false"></Filter>
+        <Filter Name="io3" StructName="io3" ValueType="string" IsForce="false"></Filter>
+        <Filter Name="io4" StructName="io4" ValueType="string" IsForce="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" StructName="ModuStatus" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="StrResult" StructName="StrResult" ValueType="string" IsForce="true"></Filter>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo">
+      <Items>
+        <String Name="pubaddress">
+          <CurValue>0</CurValue>
+        </String>
+        <Integer Name="cycleid">
+          <CurValue>0</CurValue>
+        </Integer>
+      </Items>
+    </Category>
+  </Categorys>
+</ParamRoot>

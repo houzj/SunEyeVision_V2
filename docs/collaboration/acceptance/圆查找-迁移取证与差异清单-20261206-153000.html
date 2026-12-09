@@ -1457,5 +1457,17 @@ case2_rot45_s2.828.iwcal
 <p><b>显式拒绝</b>：<c>GrayTrackEnable=true</c>（<c>Cs.xml:191-195</c> 只有名词）、<c>GrayTrackDistol≠0</c>（<c>:201-205</c> 只有范围）、<c>BubbleEnable=true</c>（<c>:161-190</c> 四参数无灰度突变+长度聚合口径，DefectType 10 声明但不产出）、<c>ModFineEdgeEnable=true</c>、<b><c>CreateAutoTraj</c> 命令</b>（<c>Panel_EdgePairpatMatch.cs:413-418</c> 写该键；实现体在 <c>MVD_Algorithm.dll</c> 的 <c>IAutoGetTrajTool</c> 未取到，训练页该按钮抛 NotSupported，保留手绘轨迹）。</p>
 <p><b>验证</b>：构建 0 警告 0 错误；测试 28/28（真实运行 9：宽度合规→0 缺陷且统计≈30、WidthPairNum=17；宽度 60→1 个类型 1；遮挡→类型 4；开关关断→缺陷消失；整段偏移 20→类型 2；极性反向→0 边缘对；三亮带 Nearest→全选 30；Trainer 参考边 y≈100/130）。</p>
 <p><b>未验证</b>：未装宿主端到端；<c>CalTraj/EdgeMiddlePoint</c> 的输出门控无单测（需 SevModule 实例）；未实机确认页签 UI 初值；<c>TrackEnable</c> 为推断接线（True 输出 CalTrajPoint/CalTrajFlag，False 空数组）已登记；<c>verify-tool-ports.ps1</c> 在 PS 5.1 下解析报错（脚本用了 PS7 语法），与本改无关。</p>
+
+<h2>97 相机 IO 模块迁移（T164，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据/实现</th><th>结论</th></tr>
+<tr><td>声明包</td><td>Communication/CameraIOModule 9 份；SHA-256 前 16：<c>79ca9770178e74d3</c>/<c>c85bebb817bcd1ad</c>/<c>815d068f8ce57ecc</c>/<c>92548b1ffa2eb1f3</c>/<c>4abd93995f958af5</c>/<c>36e08836ddd4aab4</c>/<c>b70528c3d0d61e97</c>/<c>03551b45a15e5936</c>/<c>181fbae6363d3aea</c></td><td>原厂无 <c>Librarys.Config</c>；<c>ToolItemInfo.xml:3</c> name=<c>CameraIOOutput</c>、<c>:5</c> displayType=<c>COMMUNCATION</c>（原厂缺 I，照抄）</td></tr>
+<tr><td>端口/参数</td><td>输入 <c>io1,io2,io0,io3,io4</c>（声明顺序保留，<c>xml:31-35</c>）；输出 <c>ModuRunTime/ModuStatus/StrResult</c>（<c>:40-42</c>）；参数 <c>IOOutType=2</c>、<c>DurationTimeEnable=True</c>、<c>IODurationTime=500</c>、<c>CameraType=1</c>、<c>CameraID=-1</c>（<c>Algorithm.xml:4-21</c>）；<c>ModuleDisplayName</c> 重复两次（<c>xml:12/21</c>）原样保留</td><td>参数页 5 个 ButtonSelecter + <c>Enumeration_CameraSelector</c> + CameraType/Boolean/Integer/IOOutType/GroupLinkItem/BottomCommand 全部有同名类</td></tr>
+<tr><td>UI</td><td>用 <c>ilspycmd -p</c> 反编译 <c>CameraIOModuleControl.dll</c>：里面只有 <c>Enumeration_CameraSelector</c> 一个类（datatemplate 仅转引共享模板），已按继承 <c>Enumeration_ModuleSelector</c> 迁到 <c>framework/.../ParamTab/Enumeration_CameraSelector.cs:26</c>，<c>:30</c> 重写 <c>OpenGlobalCamera</c></td><td>模板 <c>EnumerationCamera</c> 已存在（<c>paramusercontroldatatemplate.xaml:433</c>），可直接渲染；参数页无补不出的控件</td></tr>
+<tr><td>纯逻辑</td><td><c>CameraIOLogic</c>：Parse（默认值与 1..3/1..2/1..10000 校验，<c>:113</c>）、<c>GetConditionInputNames</c>（普通 2 路 io1,io2 / 智能 3 路 io0,io1,io2 / 线阵 4 路 io0..io3，<c>:155</c>）、<c>ShouldInvert</c>（严格 "OK"/"NG" 区分大小写、与 IOOutType 一致才反转，<c>:170</c>）、<c>AggregateResult</c>（全部 OK 才 OK，<c>:184</c>）、<c>BuildPlan</c>（<c>:204</c>）</td><td>执行侧显式 <c>NotSupportedException</c>（<c>CameraIOModule.cs:68</c>）：v2 无相机契约，<c>ICameraAdapter</c> 只在 legacy 且无 IO 写方法，不能下发 LineSelector/LineInverter；不空跑成功</td></tr>
+</table>
+<p><b>证据冲突（待裁决）</b>：手册 <c>.tools/vm-manual.txt:17102-17108</c> 写线阵 4 路；原生 <c>CameraIOModule.dll</c>（sha256 <c>3c44541f…</c>）<c>CCameraIOModule::Process@0x18000ae60</c> 的 <c>io%d</c> 循环覆盖 <c>io0..io4</c> 共 5 个条件槽。本实现按手册 4 路（io0..io3），<c>io4</c> 端口仍声明并校验但不参与求值；若按原生 5 路需另行取证并改口径。</p>
+<p><b>验证</b>：工具与 XmlParser 构建 0 警告 0 错误；测试 10/10（端口声明顺序、默认值与非法参数、2/3/4 路映射、OK/NG 严格匹配、全 OK 聚合、普通/智能计划、非 OK/NG 不反转但 StrResult=NG）。</p>
+<p><b>未验证</b>：真实相机 IO 写入（按设计拒绝）；参数页实际渲染与相机选择器点击（未启 GUI）；线阵路数冲突如上。</p>
 </body>
 </html>

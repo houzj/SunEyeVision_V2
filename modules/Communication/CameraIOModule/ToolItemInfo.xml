@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ToolBoxItemData>
+  <name>CameraIOOutput</name>
+  <priority>2</priority>
+  <displayType>COMMUNCATION</displayType>
+  <toolTip>CameraIOOutput</toolTip>
+  <helpUrl>GUID-802798BF-D673-4B4F-A19C-3497A37DB695</helpUrl>
+</ToolBoxItemData>

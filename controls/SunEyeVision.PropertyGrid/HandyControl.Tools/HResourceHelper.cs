@@ -34,7 +34,7 @@ public class HResourceHelper
 	{
 		return new ResourceDictionary
 		{
-			Source = new Uri("pack://application:,,,/PropertyGrid;component/Themes/Theme.xaml")
+			Source = new Uri("pack://application:,,,/SunEyeVision.PropertyGrid;component/Themes/Theme.xaml")
 		};
 	}
 }

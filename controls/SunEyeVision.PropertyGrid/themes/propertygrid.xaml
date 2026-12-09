@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:hc="clr-namespace:SunEyeVision.PropertyGrid.Controls" xmlns:system="clr-namespace:System;assembly=mscorlib" xmlns:tools="clr-namespace:SunEyeVision.PropertyGrid.Tools" xmlns:converter="clr-namespace:SunEyeVision.PropertyGrid.Tools.Converter">
   <ResourceDictionary.MergedDictionaries>
-    <ResourceDictionary Source="/PropertyGrid;component/Themes/AlignmentStyle.xaml" />
-    <ResourceDictionary Source="/PropertyGrid;component/Themes/ExpanderBaseStyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.PropertyGrid;component/Themes/AlignmentStyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.PropertyGrid;component/Themes/ExpanderBaseStyle.xaml" />
     <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ExpanderStyle/ExpanderStyle.xaml" />
     <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ScrollBarStyle/RecScrollBarStyle.xaml" />
   </ResourceDictionary.MergedDictionaries>

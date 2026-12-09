@@ -3,6 +3,6 @@
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/Themes/Generic.xaml" />
     <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/Themes/Generic.xaml" />
-    <ResourceDictionary Source="/PropertyGrid;component/Themes/Theme.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.PropertyGrid;component/Themes/Theme.xaml" />
   </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

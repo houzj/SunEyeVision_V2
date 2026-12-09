@@ -1185,5 +1185,18 @@ HALCON 侧用 <code>region_to_bin(region, 255, 0, width, height)</code> 生成 <
 </table>
 <p><b>验证</b>：Bcr 22/22、Bcr2d 18/18，全部真实解码；Bcr2d 构建 0 错误（唯一告警为既有 SYSLIB0037）。</p>
 <p><b>仍未验证</b>：Bcr2d 的矩形 DataMatrix（Rectangle=1/2）、反色 <c>light_on_dark</c>、镜像、同图多码、旋转码；Bcr 字符验证仍显式拒绝；极小模块/低对比/旋转码；仓内与原厂安装未找到实拍样例图，全部为合成图。</p>
+
+<h2>76 灰度匹配 VA 迁移与 NCC 训练能力（T132，2026-12-09）</h2>
+<table>
+<tr><th>项</th><th>证据/实现</th><th>结论</th></tr>
+<tr><td>声明包</td><td>Location/IMVSGrayMatchModuVA 9 份；SHA-256 前 16：<c>4adfba1c01c9c6d3</c>/<c>de105a1f87db60ca</c>/<c>b92119e39976d848</c>/<c>ec081a2e6771ab6c</c>/<c>9c005c9e0b32d4c8</c>/<c>f091f4e45fb0e87c</c>/<c>199eae2b8f81ed53</c>/<c>2b6cff65654c43a1</c>/<c>9c58733a8575def6</c></td><td>逐字节一致；<c>GuidTemp.txt</c> 未拷（装载链只读 <c>Cs.dll</c>/<c>Control.dll</c>/Librarys.Config，见 <c>SevModuleSet.cs:753-812</c>）</td></tr>
+<tr><td>端口/参数</td><td>输入 3 组 <c>.xml:29-74</c>；输出 13 顶层 36 叶子 <c>:76-161</c>（无 MatchOutline/Scale/InputMask）；ROI 子项平铺、BlindPolygon 平铺；33 项默认值 <c>Algorithm.xml:36/48/52/68/74/80/104/124/128/132</c>；页面 <c>AlgorithmTab.xml:26/104-145/208-263</c></td><td>与 HP 的结构差异按声明实现；<c>MatchingPolarity</c> 与隐藏 <c>Polarity</c> 共用 AlgorithmIndex 0x0001010A，执行期只读前者</td></tr>
+<tr><td>NCC 能力</td><td>新增低层工程 <c>framework/SunEyeVision.FeatureMatch.Ncc/</c>：<c>HalconNccMatchModel.Create:139</c>（CreateNccModel + SetNccModelOrigin + 序列化）、<c>Deserialize:227</c>、<c>Find:308</c>、<c>ToMetric:389</c>；容器格式 <c>SEVNCC01</c> + 宽高 + 行列偏移 + 长度 + HALCON 序列化字节（:1-40）</td><td><c>EndPyramidLevel</c> 映射：0 → 全部层；N&gt;0 → <c>[模型层数, N]</c>（HALCON 两值语义 <c>halcondotnetxl.xml:38867</c>），N≥模型层数报错；TimeOut&gt;0 → <c>SetNccModelParam("timeout")</c></td></tr>
+<tr><td>训练接线</td><td><c>HalconFeatureMatchEngine.cs:56-66/201-236/252-262</c> 新增 GrayVA 分支与 NCC 建模式；<c>FeatureMatchModelEngine.cs</c> 增 <c>PatternMode.GrayVA=3</c> 与 5 个 NCC 选项字段</td><td>PatE/Fast/Pyramid 分支未改；<c>App.cs:108</c> 单条注入即覆盖，无需新增</td></tr>
+<tr><td>工具</td><td><c>tools/SunEyeVision.Tool.GrayMatchVA/</c>（Compile Link 复用 HP 的 <c>FeatureMatchCore.cs</c>/<c>FeatureMatchParam.cs</c>）</td><td>Box ROI（其它类型显式拒绝）→ 屏蔽区 → 逐槽反序列化 NCC → 校验极性 → Find → 命中框按位姿旋转 → 限值/排序 → 13 组输出；空模型/非 NCC 字节显式报错</td></tr>
+<tr><td>控件</td><td><c>GrayMatchVADialogData.cs</c>、<c>GrayMatchVADialogUI.cs</c>（<c>.gmvaxml</c>、PatternMode=GrayVA）、<c>GrayMatchVAConfigPanalData.cs</c>（DisplayType 返回基类名命中模板键）、<c>GMVABottomCommand.cs</c>（ItemName=GrayMatchPat）</td><td>只做加法；ParamTypeList 原本已登记这些类型名，未改</td></tr>
+</table>
+<p><b>验证</b>：GrayVA 构建 0 警告 0 错误；测试 9/9（5 条纯逻辑 + 4 条真实 HALCON NCC：模型往返+命中、手动金字塔/结束层拒绝/极性拒绝、TimeOut、外来字节拒绝）；HP 20/20、Fast 7/7 回归通过；ContourMatch 构建 0/0；全量 Release 构建 0 错误。</p>
+<p><b>未验证</b>：实机 L3（模块加载/参数页/训练窗/跑图/结果显示）；<c>EndPyramidLevel</c> 映射按参数名与 HALCON 两值语义推导，无原生 <c>ProcessAlg</c> 汇编证据；训练链只做编译级接线（无控件层测试宿主），未自动验证 <c>CandidateData</c> 为 SEVNCC01 容器；极性为建模期属性，运行期改动报「请重新训练」；fix point 语义按相对重心实现，未与原厂模型数值比对；匹配框按模板外接框旋转，未复刻原厂可能的非矩形框。</p>
 </body>
 </html>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  灰度匹配（NCC）模型族：建模 / 序列化 / 查找。
+
+  分层理由：训练在 framework/SunEyeVision.FeatureMatch.Halcon（依赖控件层 ROI），
+  执行在 tools/SunEyeVision.Tool.GrayMatchVA（只允许依赖 Core/Contracts/Data）。
+  两边都要用同一份 NCC 容器与查找实现，因此下沉成独立工程：只依赖 HALCON 托管程序集，
+  不引用 WPF / 控件层，工具可以直接引用而不违反"工具 Runtime 不反依 UI"。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

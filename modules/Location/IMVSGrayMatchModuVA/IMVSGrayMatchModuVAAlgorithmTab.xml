@@ -1,0 +1,864 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_ROI Area" CanTriggerRun = "TRUE">
+          <Items>
+            <GroupLinkItem Name="OutputMaskImageGroup">
+              <LinkName>OutputMaskImageGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="RoiSelectGroup">
+              <LinkName>RoiSelectGroup</LinkName>
+            </GroupLinkItem>
+            <ROISelecter Name="RoiType">
+              <Description>Shape</Description>
+              <DisplayName>Shape</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <!--是否全屏True/False-->
+              <FullScreenEnable>True</FullScreenEnable>
+              <SelectType>Single</SelectType>
+              <!--ROI的可选类型（根据实际情况选择）-->
+              <ROISelection>Box</ROISelection>
+            </ROISelecter>
+            <GroupLinkItem Name="InheritWayGroup">
+              <LinkName>InheritWayGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="AssistGroup">
+              <LinkName>AssistGroup</LinkName>
+            </GroupLinkItem>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Gray Scale Template">
+	  <TabType>1</TabType>
+      <Categorys>
+        <CategoryNoHead Name="Tab_Gray Scale Template">
+          <Items>
+            <GrayMatchVAConfigPanalData Name="GrayMatchPat">
+              <Description>Train Pattern Settings</Description>
+			  <DisplayName>Train Pattern Settings</DisplayName>
+              <AccessMode>O</AccessMode>
+            </GrayMatchVAConfigPanalData>
+          </Items>
+        </CategoryNoHead>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Run Params" CanTriggerRun = "TRUE">
+          <Items>
+		    <Boolean Name="UseMatchAllMode">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>RunParam_Use Match All Mode Tip</Description>
+              <DisplayName>RunParam_Use Match All Mode</DisplayName>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+            <Float Name="MinScore">
+              <Description>Min Matching Score of Feature Matching</Description>
+              <DisplayName>Min Match Score</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x00010105</AlgorithmIndex>
+              <CurValue>0.5</CurValue>
+              <DefaultValue>0.5</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>1</MaxValue>
+              <IncValue>0.01</IncValue>
+            </Float>
+            <Integer Name="MaxMatchNum">
+              <Description>Max Num of results in Feature Matching</Description>
+              <DisplayName>RunParam_Max Number to find</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x00010106</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0xC350</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <IntegerBettween Name="RangAngle">
+              <Description>AngleRange</Description>
+              <DisplayName>AngleRange</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0000</AlgorithmIndex>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>-180</MinValue>
+              <MaxValue>180</MaxValue>
+              <IncValue>0x1</IncValue>
+              <Integers>
+                <Integer Name="AngleStart">
+                  <Description>Angle Start</Description>
+                  <DisplayName>Angle Start</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x00010107</AlgorithmIndex>
+                  <CurValue>-45</CurValue>
+                  <DefaultValue>-45</DefaultValue>
+                  <MinValue>-180</MinValue>
+                  <MaxValue>180</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+                <Integer Name="AngleEnd">
+                  <Description>Angle End</Description>
+                  <DisplayName>Angle End</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x00010108</AlgorithmIndex>
+                  <CurValue>45</CurValue>
+                  <DefaultValue>45</DefaultValue>
+                  <MinValue>-180</MinValue>
+                  <MaxValue>180</MaxValue>
+                  <IncValue>0x1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+            <Expand>
+              <CurValue>False</CurValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>MaxOverlap</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SortType</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>TimeOut</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>MatchingPolarity</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>EndPyramidLevel</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Expand>
+            <Integer Name="MaxOverlap">
+              <Description>Max Coverage of Feature Matching</Description>
+              <DisplayName>Overlap Threshold</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0001010B</AlgorithmIndex>
+              <CurValue>0x28</CurValue>
+              <DefaultValue>0x28</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0x64</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Enumeration Name="SortType">
+              <Description>Sort Type of Feature Matching</Description>
+              <DisplayName>RunParam_Sort</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0309</AlgorithmIndex>
+              <CurValue>0x2</CurValue>
+              <DefaultValue>0x2</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="Score">
+                  <Description>Score: High to Low.</Description>
+                  <DisplayName>RunParam_Score: High to Low</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="Angle">
+                  <Description>Angle: Big to Small.</Description>
+                  <DisplayName>RunParam_Angle: Big to Small</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+                <EnumEntry Name="X">
+                  <Description>X: Small to Big</Description>
+                  <DisplayName>RunParam_X: Small to Big</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x4</Value>
+                </EnumEntry>
+                <EnumEntry Name="Y">
+                  <Description>Y:Small to Big</Description>
+                  <DisplayName>RunParam_Y: Small to Big</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x5</Value>
+                </EnumEntry>
+                <EnumEntry Name="XY">
+                  <Description>First X: Small to Big, then Y: Small to Big.</Description>
+                  <DisplayName>RunParam_X: Small to Big, Y: Small to Big</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x6</Value>
+                </EnumEntry>
+                <EnumEntry Name="YX">
+                  <Description>First Y: Small to Big, then X: Small to Big.</Description>
+                  <DisplayName>RunParam_Y: Small to Big, X: Small to Big</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x7</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+			<Integer Name="Polarity">
+              <Description>Match Polarity (ignore or not) of Feature Matching</Description>
+              <DisplayName>Match Polarity</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0001010A</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+			  <CustomVisible>False</CustomVisible>
+              <DefaultValue>0x1</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0x1</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+			<Enumeration Name="MatchingPolarity">
+              <Description>Match Polarity (ignore or not) of Feature Matching</Description>
+              <DisplayName>Match Polarity</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0001010A</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="No">
+                  <Description>Ignored</Description>
+                  <DisplayName>Ignored</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="Yes">
+                  <Description>Considered</Description>
+                  <DisplayName>Considered</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="TimeOut">
+              <Description>Timeout Control Of Feature Matching</Description>
+              <DisplayName>RunParam_Overtime Control</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0001010D</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0x2710</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="EndPyramidLevel">
+              <Description>Feature Matches the number of pyramid layers</Description>
+              <DisplayName>RunParam_EndPyramidLevel Feature</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0001010E</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0x8</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Check Result" SubscribeVisible="False" CanTriggerRun = "TRUE">
+          <Items>
+            <Boolean Name="OKWhenNumIsZero">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>OKWhenMatchNumIsZero</Description>
+              <DisplayName>OKWhenMatchNumIsZero</DisplayName>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+            <Boolean Name="NumLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Quantity Check</Description>
+              <DisplayName>Quantity Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>NumAngleLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <IntegerBettween Name="NumAngleLimit">
+              <Description>Quantity Range</Description>
+              <DisplayName>Quantity Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>99999</MaxValue>
+              <IncValue>1</IncValue>
+              <Integers>
+                <Integer Name="NumLimitLow">
+                  <Description>Quantity Lower Limit</Description>
+                  <DisplayName>Quantity Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>1</IncValue>
+                </Integer>
+                <Integer Name="NumLimitHigh">
+                  <Description>Quantity Upper Limit</Description>
+                  <DisplayName>Quantity Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>99999</CurValue>
+                  <DefaultValue>99999</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+            <Boolean Name="AngleLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Angle Check</Description>
+              <DisplayName>Angle Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangeAngleLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangeAngleLimit">
+              <Description>AngleRange</Description>
+              <DisplayName>AngleRange</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>-180</MinValue>
+              <MaxValue>180</MaxValue>
+              <IncValue>0.1</IncValue>
+              <Floats>
+                <Float Name="AngleLimitLow">
+                  <Description>Angle Lowe Limit</Description>
+                  <DisplayName>Angle Lowe Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>-180</CurValue>
+                  <DefaultValue>-180</DefaultValue>
+                  <MinValue>-180</MinValue>
+                  <MaxValue>180</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+                <Float Name="AngleLimitHigh">
+                  <Description>Angle Upper Limit</Description>
+                  <DisplayName>Angle Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>180</CurValue>
+                  <DefaultValue>180</DefaultValue>
+                  <MinValue>-180</MinValue>
+                  <MaxValue>180</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+            <Expand>
+              <CurValue>False</CurValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ScoreLimitEnable</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>MatchPointXLimitEnable</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>MatchPointYLimitEnable</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>BoxPointXLimitEnable</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>BoxPointYLimitEnable</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Expand>
+            <Boolean Name="ScoreLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Score Check</Description>
+              <DisplayName>Score Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangeScoreLimit</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangeScoreLimit">
+              <Description>Score Range</Description>
+              <DisplayName>Score Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <CustomVisible>False</CustomVisible>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>1</MaxValue>
+              <IncValue>0.01</IncValue>
+              <Floats>
+                <Float Name="ScoreLimitLow">
+                  <Description>Score Lower Limit</Description>
+                  <DisplayName>Score Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>1</MaxValue>
+                  <IncValue>0.01</IncValue>
+                </Float>
+                <Float Name="ScoreLimitHigh">
+                  <Description>Score Upper Limit</Description>
+                  <DisplayName>Score Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>1</CurValue>
+                  <DefaultValue>1</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>1</MaxValue>
+                  <IncValue>0.01</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+            <Boolean Name="MatchPointXLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Match Point X Check</Description>
+              <DisplayName>Match Point X Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangeMatchPointXLimit</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangeMatchPointXLimit">
+              <Description>Match Point X Range</Description>
+              <DisplayName>Match Point X Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>-99999</MinValue>
+              <MaxValue>99999</MaxValue>
+              <CustomVisible>False</CustomVisible>
+              <IncValue>0.1</IncValue>
+              <Floats>
+                <Float Name="MatchPointXLimitLow">
+                  <Description>Match Point X Lower Limit</Description>
+                  <DisplayName>Match Point X Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>-99999</CurValue>
+                  <DefaultValue>-99999</DefaultValue>
+                  <MinValue>-99999</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+                <Float Name="MatchPointXLimitHigh">
+                  <Description>Match Point X Upper Limit</Description>
+                  <DisplayName>Match Point X Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>99999</CurValue>
+                  <DefaultValue>99999</DefaultValue>
+                  <MinValue>-99999</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+            <Boolean Name="MatchPointYLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Match Point Y Check</Description>
+              <DisplayName>Match Point Y Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangeMatchPointYLimit</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangeMatchPointYLimit">
+              <Description>Match Point Y Range</Description>
+              <DisplayName>Match Point Y Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>-99999</MinValue>
+              <CustomVisible>False</CustomVisible>
+              <MaxValue>99999</MaxValue>
+              <IncValue>0.1</IncValue>
+              <Floats>
+                <Float Name="MatchPointYLimitLow">
+                  <Description>Match Point Y Lower Limit</Description>
+                  <DisplayName>Match Point Y Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>-99999</CurValue>
+                  <DefaultValue>-99999</DefaultValue>
+                  <MinValue>-99999</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+                <Float Name="MatchPointYLimitHigh">
+                  <Description>Match Point Y Upper Limit</Description>
+                  <DisplayName>Match Point Y Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>99999</CurValue>
+                  <DefaultValue>99999</DefaultValue>
+                  <MinValue>-99999</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+            <Boolean Name="BoxPointXLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Central Point X Check</Description>
+              <DisplayName>Central Point X Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangeBoxPointXLimit</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangeBoxPointXLimit">
+              <Description>Central Point X Range</Description>
+              <DisplayName>Central Point X Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>-99999</MinValue>
+              <MaxValue>99999</MaxValue>
+              <CustomVisible>False</CustomVisible>
+              <IncValue>0.1</IncValue>
+              <Floats>
+                <Float Name="BoxPointXLimitLow">
+                  <Description>Central Point X Lower Limit</Description>
+                  <DisplayName>Central Point X Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>-99999</CurValue>
+                  <DefaultValue>-99999</DefaultValue>
+                  <MinValue>-99999</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+                <Float Name="BoxPointXLimitHigh">
+                  <Description>Central Point X Upper Limit</Description>
+                  <DisplayName>Central Point X Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>99999</CurValue>
+                  <DefaultValue>99999</DefaultValue>
+                  <MinValue>-99999</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+            <Boolean Name="BoxPointYLimitEnable">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Central Point Y Check</Description>
+              <DisplayName>Central Point Y Check</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>True</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangeBoxPointYLimit</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangeBoxPointYLimit">
+              <Description>Central Point Y Range</Description>
+              <DisplayName>Central Point Y Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>-99999</MinValue>
+              <MaxValue>99999</MaxValue>
+              <CustomVisible>False</CustomVisible>
+              <IncValue>0.1</IncValue>
+              <Floats>
+                <Float Name="BoxPointYLimitLow">
+                  <Description>Central Point Y Lower Limit</Description>
+                  <DisplayName>Central Point Y Lower Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>-99999</CurValue>
+                  <DefaultValue>-99999</DefaultValue>
+                  <MinValue>-99999</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+                <Float Name="BoxPointYLimitHigh">
+                  <Description>Central Point Y Upper Limit</Description>
+                  <DisplayName>Central Point Y Upper Limit</DisplayName>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>99999</CurValue>
+                  <DefaultValue>99999</DefaultValue>
+                  <MinValue>-99999</MinValue>
+                  <MaxValue>99999</MaxValue>
+                  <IncValue>0.1</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+          </Items>
+        </Category>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="CheckZone">
+              <Description>ROI</Description>
+              <DisplayName>ROI</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="MatchResults">
+              <Description>Match Result</Description>
+              <DisplayName>Match Result</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Feature Match Result</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="MatchLocation">
+              <Description>Matching Location</Description>
+              <DisplayName>Match Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Feature Match Points</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <!-- <ImageViewConfig Name="MatchOutlinePoints"> -->
+            <!-- <Description>Match Contour Point</Description> -->
+            <!-- <DisplayName>Match Contour Point</DisplayName> -->
+            <!-- <PanVisible>False</PanVisible> -->
+            <!-- <Visibility>Beginner</Visibility> -->
+            <!-- <AccessMode>O</AccessMode> -->
+            <!-- <BrigdgeSetter> -->
+            <!-- <TargetName>BridgeObj</TargetName> -->
+            <!-- <OperationName>GetDisplayObjectOperation</OperationName> -->
+            <!-- <OperationParams>Feature Match Contour Points</OperationParams> -->
+            <!-- </BrigdgeSetter> -->
+            <!-- </ImageViewConfig> -->
+            <ImageViewConfig Name="FixtureInitPoint">
+              <Description>Fixtured Point</Description>
+              <DisplayName>Fixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Fixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <!--<Value>False</Value>-->
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Fixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureRunPoint">
+              <Description>Unfixtured Point</Description>
+              <DisplayName>Unfixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Unfixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <!--<Value>False</Value>-->
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Unfixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="ResutlText">
+              <Description>Text</Description>
+              <DisplayName>RunParam_Text</DisplayName>
+              <AccessMode>O</AccessMode>
+              <PanVisible>False</PanVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Show Text</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup2</LinkName>
+    </GroupLinkItem>
+    <GMVABottomCommand>
+      <Description>Confirm</Description>
+      <DisplayName>Confirm</DisplayName>
+      <AccessMode>O</AccessMode>
+      <CommandSetter>
+        <OperationName>ExcuteMethodOperation</OperationName>
+        <OperationParams>SaveUIData</OperationParams>
+      </CommandSetter>
+    </GMVABottomCommand>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

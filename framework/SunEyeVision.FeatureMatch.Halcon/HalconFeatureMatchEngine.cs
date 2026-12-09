@@ -5,6 +5,7 @@ using System.Windows;
 using HalconDotNet;
 using SunEyeVision.Controls.RenderInterface;
 using SunEyeVision.Data;
+using SunEyeVision.FeatureMatch.Ncc;
 using SunEyeVision.ModuleControl;
 using SunEyeVision.PcUi.ImageView;
 using SunEyeVision.XmlParser.ParamTab;
@@ -52,6 +53,14 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 				template = reduced;
 			}
 			GetDomainCenter(template, out double centerRow, out double centerColumn);
+
+			// 灰度匹配（IMVSGrayMatchModuVA）走 NCC 模型族：模型字节是 NCC 容器，与形状模型不互通。
+			// 该分支是本类新增的独立路径，PatE / Fast / Pyramid 三个既有分支未改。
+			if (mode == FeatureMatchPatternMode.GrayVA)
+			{
+				data.ModelData = CreateNccPattern(template, data, options);
+				return 0;
+			}
 
 			HTuple modelId = mode == FeatureMatchPatternMode.Pyramid
 				? CreatePyramidModel(template, data as HPPyramidFeaturepatMatchDialogData, options)
@@ -203,11 +212,52 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 		{
 			throw new ArgumentException($"建模数据必须是 {nameof(FeaturepatMatchDialogDataBase)}", nameof(modelData));
 		}
+		// 灰度匹配模型（本方 NCC 容器）不能按形状模型反序列化，先按容器头分流。
+		if (HalconNccMatchModel.IsContainer(data))
+		{
+			HTuple nccModelId = HalconNccMatchModel.Deserialize(data, out _);
+			HOperatorSet.ClearNccModel(nccModelId);
+			target.ModelData = data;
+			return true;
+		}
 		// 反序列化用于校验字节有效（模型句柄只在本次调用有效，持久化保存的是字节本身）。
 		HTuple modelId = DeserializeModel(data);
 		HOperatorSet.ClearShapeModel(modelId);
 		target.ModelData = data;
 		return true;
+	}
+
+	/// <summary>
+	/// 灰度匹配的 NCC 建模（原厂 CreateGrayPatEVA 在本仓的等价实现）。
+	///
+	/// 与形状模型分支的差别：
+	/// - 建模参数取 <see cref="FeatureMatchTrainOptions"/> 里的 NCC 专有项（金字塔自动/手动、模型角度、匹配极性）；
+	/// - 模型字节是本方 NCC 容器（见 <see cref="HalconNccMatchModel"/>），不是 HALCON 形状模型字节；
+	/// - NCC 模型没有轮廓，不写 PointsData（<c>FillEdgePoints</c> 只对形状模型有意义）。
+	/// </summary>
+	private static byte[] CreateNccPattern(HObject template, FeaturepatMatchDialogDataBase data,
+		FeatureMatchTrainOptions options)
+	{
+		if (options.AngleStepDegrees.HasValue && options.AngleStepDegrees.Value <= 0)
+		{
+			throw new InvalidOperationException($"建模失败：角度步长必须大于 0（当前 {options.AngleStepDegrees.Value} 度）");
+		}
+		HalconNccMatchModel.NccTrainOptions ncc = new HalconNccMatchModel.NccTrainOptions
+		{
+			AutoPyramidLevel = options.NccAutoPyramidLevel,
+			PyramidLevel = options.NccPyramidLevel,
+			AngleStartDeg = options.NccAngleStartDegrees,
+			AngleEndDeg = options.NccAngleEndDegrees,
+			AngleStepDeg = options.AngleStepDegrees ?? new HalconNccMatchModel.NccTrainOptions().AngleStepDeg,
+			MatchingPolarity = options.MatchingPolarity
+		};
+		// 原厂模板基准点（FixPointX/Y，像素）；两者都为 0 视为未设置，按区域重心。
+		if (Math.Abs(data.FixPointX) > 1e-9 || Math.Abs(data.FixPointY) > 1e-9)
+		{
+			ncc.FixPointRow = data.FixPointY;
+			ncc.FixPointColumn = data.FixPointX;
+		}
+		return HalconNccMatchModel.Create(template, ncc, out _);
 	}
 
 	/// <summary>把 MONO8 图像转成 HALCON 图像；调用方负责释放。</summary>

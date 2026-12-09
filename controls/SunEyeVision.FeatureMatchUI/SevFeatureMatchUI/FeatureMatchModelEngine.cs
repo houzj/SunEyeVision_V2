@@ -15,7 +15,13 @@ public enum FeatureMatchPatternMode
 	/// 快速特征模板（原厂 CreateFastPatE）。建模方式与常规特征模板相同（同一 HALCON 形状模型），
 	/// 差别在原厂算法侧的搜索策略，不在模型本身；这里单列取值只为与训练入口一一对应。
 	/// </summary>
-	Fast = 2
+	Fast = 2,
+
+	/// <summary>
+	/// 灰度匹配模板（原厂 <c>CreateGrayPatEVA</c>）。建模产物是 NCC 模型（HALCON ncc_model），
+	/// 与 PatE/Fast/Pyramid 的形状模型字节不互通；模型容器见 HalconNccMatchModel。
+	/// </summary>
+	GrayVA = 3
 }
 
 /// <summary>
@@ -43,6 +49,30 @@ public sealed class FeatureMatchTrainOptions
 
 	/// <summary>搜索图最小对比度。null = HALCON <c>minContrast</c> 的 <c>"auto"</c>。</summary>
 	public int? MinContrast { get; set; }
+
+	/// <summary>
+	/// 匹配极性（原厂 <c>MatchingPolarity</c>：0 不考虑 / 1 考虑，默认 1）。
+	/// 灰度匹配把它映射成 NCC 模型的 metric（<c>ignore_global_polarity</c> / <c>use_polarity</c>）；
+	/// NCC 的 metric 是建模期属性，运行页改值需要重新训练。
+	/// 证据：GrayMatchVAParam.MatchingPolarityEnum（反编译 Cs :414-424）。
+	/// </summary>
+	public int MatchingPolarity { get; set; } = 1;
+
+	/// <summary>
+	/// 灰度匹配金字塔层数是否自动（原厂 <c>PyramidNumLevelFlag</c>：1 自动 / 0 手动，默认 1）。
+	/// 证据：GrayMatchVADialogData.pyramidNumLevelFlag 初值 1（反编译 Control :80），
+	/// 以及 MVDAlgorithmSDK 训练示例 <c>GrayPatMatchTrainForm.cs:426-430</c>（Flag=0 时才写 PyramidNumLevel）。
+	/// </summary>
+	public bool NccAutoPyramidLevel { get; set; } = true;
+
+	/// <summary>手动金字塔层数（原厂 <c>PyramidNumLevel</c>，默认 5，范围 1–8；仅手动模式生效）。</summary>
+	public int NccPyramidLevel { get; set; } = 5;
+
+	/// <summary>模型起始角度（度，原厂 <c>ModelAngleStart</c>，默认 -45）。</summary>
+	public double NccAngleStartDegrees { get; set; } = -45;
+
+	/// <summary>模型终止角度（度，原厂 <c>ModelAngleEnd</c>，默认 45）。</summary>
+	public double NccAngleEndDegrees { get; set; } = 45;
 }
 
 /// <summary>

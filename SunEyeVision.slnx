@@ -33,6 +33,7 @@
     <Project Path="framework/SunEyeVision.ModuleFrame/SunEyeVision.ModuleFrame.csproj" />
     <Project Path="framework/SunEyeVision.GlobalScript/SunEyeVision.GlobalScript.csproj" />
     <Project Path="framework/SunEyeVision.FeatureMatch.Halcon/SunEyeVision.FeatureMatch.Halcon.csproj" />
+    <Project Path="framework/SunEyeVision.FeatureMatch.Ncc/SunEyeVision.FeatureMatch.Ncc.csproj" />
     <Project Path="framework/SunEyeVision.UnRedo/SunEyeVision.UnRedo.csproj" />
     <Project Path="framework/SunEyeVision.DesignerModifyDataSource/SunEyeVision.DesignerModifyDataSource.csproj" />
     <Project Path="framework/SunEyeVision.VisionSdk/SunEyeVision.VisionSdk.csproj" />
@@ -220,6 +221,8 @@
     <Project Path="tests/SunEyeVision.Tool.FastFeatureMatch.Tests/SunEyeVision.Tool.FastFeatureMatch.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.ReadDatas/SunEyeVision.Tool.ReadDatas.csproj" />
     <Project Path="tests/SunEyeVision.Tool.ReadDatas.Tests/SunEyeVision.Tool.ReadDatas.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.GrayMatchVA/SunEyeVision.Tool.GrayMatchVA.csproj" />
+    <Project Path="tests/SunEyeVision.Tool.GrayMatchVA.Tests/SunEyeVision.Tool.GrayMatchVA.Tests.csproj" />
   </Folder>
 
   <Folder Name="/GateWay/">

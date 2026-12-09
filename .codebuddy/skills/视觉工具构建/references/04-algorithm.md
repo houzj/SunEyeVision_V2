@@ -92,3 +92,22 @@ public static HObject ToHImage(ImageData image)
 | 未绘制屏蔽区 | 参数是空头 `[0][0]` | 长度 `<6` 直接跳过（`ContourMatchParam.EnsureEmptyExternRoi` 写这个头） |
 
 **判定**：区域没传到算法（只在结果里发布）＝ 未实现；区域传了但没挖屏蔽区 ＝ 部分实现，必须在差异清单登记。
+
+## 9 算法语义取证：优先「黑箱探针」，其次反编译（2026-12-09 补充）
+
+**结论**：换成 HALCON 后，算法层是迁移的最大成本；但「原厂判据/角度单位/矩阵语义」多数可以先通过**直接调用原厂 SDK DLL** 探针拿到，不必先把 52MB 的 `MVD_Algorithm.dll` 全量反编译。
+
+已用此法一次取到结论的实例：
+- `MVDSinglePointAlignCpp.dll`：`Δθ=θ1−θ2`、单位是**度**、归一化 (−180,180]；
+- `MVDPointSetAlignCpp.dll`：Δθ 单位是度、ΔX/ΔY 与 HALCON 同口径、点数 <2 返回 `0x80100004`；
+- `MVDMatrixToParamCpp.dll`：`Process("*.iwcal")` 只回填 9 float、**不做分解**（Translate/Scale 是模块层算的）；
+- 标定矩阵语义：原厂 VM 实机喂已知点对 → 读结果表 + `.iwcal` 字节，反推行优先 3×3、平移在第 3 列、方向 pixel→world。
+
+**方法**：
+1. 先 `dumpbin /exports`（或 REA `inspect_native_exports`）找工厂函数（`Create*ToolInstance`）；
+2. 按 vtable 找 `Process/GetResult`（可用 `dumpbin /disasm` + `.rdata` vtable 解析）；
+3. 写最小 C++ 探针（参数取 8 字节结构体按 rdx/r8 传），用**已知输入 → 读输出**反推单位/区间/符号/错误码；
+4. 探针产物与结论一并落 `artifacts/vm-evidence/<topic>-probe/`，报告写「接口地址 + 实测值」；
+5. 只有探针拿不到的**内部判据**（如卡尔曼增益、软阈值权重、气泡聚合）才回到反编译，拿不到就显式拒绝。
+
+**注意**：探针是「调 DLL」，不是联调；不需要 GUI/原厂 VM，符合当前「不做联调」的约束。

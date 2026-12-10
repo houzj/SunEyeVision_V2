@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Resources;
+using System.Text;
 using System.Xml;
 using Microsoft.Build.Evaluation;
 using Microsoft.Build.Execution;
@@ -148,15 +149,18 @@ public class CodeCreateManager : IDisposable
 		{
 			throw new FileNotFoundException(solutionPath);
 		}
-		// 原厂用 Microsoft.Build 的注册表工具集编译 v4.6.1 工程；SDK 风格工程在 .NET 10 下由 dotnet build 编译，
-		// 失败时把最后 30 行输出作为异常信息抛出（不静默返回 false）。
+		// 原厂用 Microsoft.Build 的注册表工具集编译 v4.6.1 工程；SDK 风格工程在 .NET 10 下由 dotnet build 编译。
+		// dotnet CLI 输出为 UTF-8，重定向后必须显式指定解码编码，否则按系统代码页（GBK）解码会出现乱码。
 		ProcessStartInfo startInfo = new ProcessStartInfo("dotnet", "build \"" + solutionPath + "\" -c Debug -v minimal -nologo")
 		{
 			UseShellExecute = false,
 			RedirectStandardOutput = true,
 			RedirectStandardError = true,
-			CreateNoWindow = true
+			CreateNoWindow = true,
+			StandardOutputEncoding = Encoding.UTF8,
+			StandardErrorEncoding = Encoding.UTF8
 		};
+		startInfo.EnvironmentVariables["DOTNET_CLI_UI_LANGUAGE"] = "zh-CN";
 		using Process process = Process.Start(startInfo);
 		string output = process.StandardOutput.ReadToEnd() + process.StandardError.ReadToEnd();
 		process.WaitForExit();
@@ -165,7 +169,11 @@ public class CodeCreateManager : IDisposable
 			return true;
 		}
 		string[] lines = output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-		string tail = string.Join(Environment.NewLine, lines.Skip(Math.Max(0, lines.Length - 30)));
-		throw new Exception("编译失败（dotnet build 退出码 " + process.ExitCode + "）：" + Environment.NewLine + tail);
+		// 只回显 error 行（MSB3277 之类警告会淹没弹框），没有 error 行时退回末尾 15 行。
+		string[] errorLines = lines.Where(l => l.Contains(": error ") || l.Contains("error MC") || l.Contains("error CS")).Take(8).ToArray();
+		string detail = errorLines.Length > 0
+			? string.Join(Environment.NewLine, errorLines)
+			: string.Join(Environment.NewLine, lines.Skip(Math.Max(0, lines.Length - 15)));
+		throw new Exception("编译失败（dotnet build 退出码 " + process.ExitCode + "）：" + Environment.NewLine + detail);
 	}
 }

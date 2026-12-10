@@ -95,6 +95,10 @@ internal static class SdkProjectWriter
 
 	internal static bool Write(CodeCreateManager manager, string solutionPath, string solutionName, string projectName, bool isWin)
 	{
+		if (!IsValidNamespaceName(projectName))
+		{
+			throw new ArgumentException("工程名必须是合法命名空间名（字母或下划线开头，仅含字母、数字、下划线）：" + projectName);
+		}
 		string runtimeDir = manager.ApplicationRootPath;
 		if (string.IsNullOrEmpty(runtimeDir) || !Directory.Exists(runtimeDir))
 		{
@@ -204,6 +208,27 @@ internal static class SdkProjectWriter
 			throw new FileNotFoundException("导出图标缺失: " + source);
 		}
 		File.Copy(source, target, true);
+	}
+
+	/// <summary>工程名会作为根命名空间与 XAML x:Class 前缀，必须是合法 C# 标识符（不能以数字开头）。</summary>
+	private static bool IsValidNamespaceName(string name)
+	{
+		if (string.IsNullOrEmpty(name))
+		{
+			return false;
+		}
+		if (!char.IsLetter(name[0]) && name[0] != '_')
+		{
+			return false;
+		}
+		foreach (char c in name)
+		{
+			if (!char.IsLetterOrDigit(c) && c != '_')
+			{
+				return false;
+			}
+		}
+		return true;
 	}
 
 	private static string ParseTemplateFile(string templateDir, string fileName)

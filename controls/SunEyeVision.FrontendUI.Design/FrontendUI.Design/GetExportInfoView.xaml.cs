@@ -184,6 +184,22 @@ public partial class GetExportInfoView : BaseWindow, IComponentConnector
 		progectType.SelectedIndex = 0;
 	}
 
+	/// <summary>
+	/// 工程名会同时作为生成工程的根命名空间与 XAML x:Class 前缀，必须是合法 C# 标识符。
+	/// 原厂只校验 ^[0-9a-zA-Z]*$，全数字名（如 11111）能过校验，随后 dotnet build 报
+	/// MC6029「名称在默认命名空间中无效」——这里前置拦截。
+	/// </summary>
+	private static bool IsValidNamespaceName(string name)
+	{
+		if (string.IsNullOrEmpty(name)) return false;
+		if (!char.IsLetter(name[0]) && name[0] != '_') return false;
+		foreach (char c in name)
+		{
+			if (!char.IsLetterOrDigit(c) && c != '_') return false;
+		}
+		return true;
+	}
+
 	private bool CheckProjectName(string name, string iconPath, string location, string type)
 	{
 		if (name.Length == 0)
@@ -195,6 +211,12 @@ public partial class GetExportInfoView : BaseWindow, IComponentConnector
 		if (name.EndsWith(".", StringComparison.Ordinal))
 		{
 			tbErrorTips.Text = ResourceBinding.FindResoure("Lang_Err") + ":" + ResourceBinding.FindResoure("Lang_Name") + " " + ResourceBinding.FindResoure("格式错误");
+			tbErrorTips.Visibility = Visibility.Visible;
+			return false;
+		}
+		if (!IsValidNamespaceName(name))
+		{
+			tbErrorTips.Text = ResourceBinding.FindResoure("Lang_Err") + ":" + ResourceBinding.FindResoure("Lang_Name") + " 必须是合法命名空间名（字母或下划线开头，仅含字母、数字、下划线）";
 			tbErrorTips.Visibility = Visibility.Visible;
 			return false;
 		}

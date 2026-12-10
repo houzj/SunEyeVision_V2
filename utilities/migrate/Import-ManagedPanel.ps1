@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory = $true)][string]$AssemblyPath,
     [Parameter(Mandatory = $true)][string]$OutDir,
     [string]$TablePath = (Join-Path $PSScriptRoot 'rename-table.json'),
@@ -37,6 +37,12 @@ try {
         $orig = $text
         foreach ($r in $table.replacements) {
             if ($text.Contains($r.from)) { $text = $text.Replace($r.from, $r.to) }
+        }
+        # 令牌级：按正则替换整段命名空间/程序集令牌，顺序敏感（长令牌在前），由 rename-table.json 维护
+        if ($table.tokenReplacements) {
+            foreach ($t in $table.tokenReplacements) {
+                $text = [regex]::Replace($text, $t.pattern, $t.to)
+            }
         }
         if ($text -ne $orig) {
             [System.IO.File]::WriteAllText($f.FullName, $text, (New-Object System.Text.UTF8Encoding($false)))

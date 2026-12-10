@@ -45,6 +45,12 @@
     <ProjectReference Include="../SunEyeVision.Controls.Data/SunEyeVision.Controls.Data.csproj" />
     <ProjectReference Include="../SunEyeVision.XmlUi/SunEyeVision.XmlUi.csproj" />
     <ProjectReference Include="../SunEyeVision.Controls.Wpf/SunEyeVision.Controls.Wpf.csproj" />
+    <!--
+    SevFrontendControl（原厂 VMControls.WPF.Release.Front/VmFrontendControl）承载
+    FrontendUI.Design.FrontendRootControl（运行界面根控件），原厂该程序集同样引用 FrontendUI.Design；
+    不引用会形成缺类型。引用方向为 Wpf.Release → Design，Design 不反引 Wpf.Release，无循环。
+    -->
+    <ProjectReference Include="../SunEyeVision.FrontendUI.Design/SunEyeVision.FrontendUI.Design.csproj" />
   </ItemGroup>
 
   <ItemGroup>

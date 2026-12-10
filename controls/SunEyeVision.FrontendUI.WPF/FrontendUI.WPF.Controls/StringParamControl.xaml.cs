@@ -8,9 +8,9 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Markup;
 using SunEyeVision.Data;
-using SunEyeVision.Controls.Interface;
+using SunEyeVision.AppInterface;
 using SunEyeVision.Log;
-using Frontend.Base;
+using SunEyeVision.Frontend.Base;
 using SunEyeVision.Frontend.Base.Utility;
 using SunEyeVision.FrontendUI.WPF.Helper;
 using ICSharpCode.WpfDesign.XamlDom;
@@ -19,6 +19,7 @@ using SunEyeVision.Core;
 using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Controls.BaseInterface;
 using SunEyeVision.Controls.Interface;
+using static SunEyeVision.Frontend.Base.Utility.Resource;
 
 namespace SunEyeVision.FrontendUI.WPF.Controls;
 
@@ -497,7 +498,7 @@ public partial class StringParamControl : BaseControl, IComponentConnector
 					{
 						StringParamProperty = ((IUserStringData)ivmmodule.Params)[strs[strs.Length - 1]];
 					}
-					catch (VmException ex2)
+					catch (SevCoreException ex2)
 					{
 						LogHelper.frontedLog.Error((object)ex2);
 					}

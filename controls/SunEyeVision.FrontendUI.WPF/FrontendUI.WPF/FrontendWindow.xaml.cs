@@ -21,9 +21,9 @@ using System.Xml;
 using System.Xml.Linq;
 using SunEyeVision.Log;
 using SunEyeVision.PcUi.App;
-using SunEyeVision.PcUi.Controls;
+using SunEyeVision.PcUi.App.Controls;
 using SunEyeVision.UIHelper.Extern;
-using Frontend.Base;
+using SunEyeVision.Frontend.Base;
 using SunEyeVision.Frontend.Base.Interface;
 using SunEyeVision.Frontend.Base.UpgradeCore;
 using SunEyeVision.FrontendUI.WPF.Coding;
@@ -31,7 +31,7 @@ using SunEyeVision.FrontendUI.WPF.Controls;
 using SunEyeVision.FrontendUI.WPF.Controls.Design;
 using SunEyeVision.FrontendUI.WPF.Helper;
 using SunEyeVision.FrontendUI.WPF.Localized;
-using SevPcUI.Commom;
+using SunEyeVision.PcUi.Commom;
 using ICSharpCode.WpfDesign;
 using ICSharpCode.WpfDesign.Designer;
 using ICSharpCode.WpfDesign.Designer.PropertyGrid;
@@ -169,7 +169,6 @@ public partial class FrontendWindow : BaseWindow, IComponentConnector
 
 	private string CFGPath = ConfigurationHelper.GetConfig("ApplicationName") + ".cfg";
 
-	internal PropertyGridView propertyGrid;
 
 	public bool IsBusy
 	{
@@ -606,7 +605,7 @@ public partial class FrontendWindow : BaseWindow, IComponentConnector
 		});
 	}
 
-	private void OnComponentsDeleting(object sender, ComponentsDeletingArgs e)
+	private void OnComponentsDeleting(object sender, DesignSurface.ComponentsDeletingArgs e)
 	{
 		DesignSurface val = (DesignSurface)((sender is DesignSurface) ? sender : null);
 		if (val == null)
@@ -656,7 +655,7 @@ public partial class FrontendWindow : BaseWindow, IComponentConnector
 		XamlLoadSettings val = new XamlLoadSettings();
 		val.DesignerAssemblies.Add(GetType().Assembly);
 		bool flag = DocumentManager.Instance().TempDesignerBuffer == null;
-		XmlParser xmlParser = new XmlParser();
+		SunEyeVision.Frontend.Base.UpgradeCore.XmlParser xmlParser = new SunEyeVision.Frontend.Base.UpgradeCore.XmlParser();
 		if (xmlParser.Obsolete(flag ? DocumentManager.Instance().SolutionDesignerBuffer : DocumentManager.Instance().TempDesignerBuffer))
 		{
 			XDocument xDocument = xmlParser.UpgradeToXAML(flag ? DocumentManager.Instance().SolutionDesignerBuffer : DocumentManager.Instance().TempDesignerBuffer, out var info);
@@ -684,7 +683,7 @@ public partial class FrontendWindow : BaseWindow, IComponentConnector
 		{
 			_mainDesignSurface.AddService(typeof(PropertyGridView), (object)propertyGrid);
 		}
-		bool errorsMessage = _mainDesignSurface.GetErrorsMessage(!flag);
+		bool errorsMessage = _mainDesignSurface.GetErrorsMessage(!flag).Count > 0;
 		if (!errorsMessage || !flag)
 		{
 			return !errorsMessage;
@@ -875,7 +874,7 @@ public partial class FrontendWindow : BaseWindow, IComponentConnector
 		try
 		{
 			bool flag2 = DocumentManager.Instance().TempDesignerBuffer == null;
-			XmlParser xmlParser = new XmlParser();
+			SunEyeVision.Frontend.Base.UpgradeCore.XmlParser xmlParser = new SunEyeVision.Frontend.Base.UpgradeCore.XmlParser();
 			if (xmlParser.Obsolete(flag2 ? DocumentManager.Instance().SolutionDesignerBuffer : DocumentManager.Instance().TempDesignerBuffer))
 			{
 				XDocument xDocument = xmlParser.UpgradeToXAML(flag2 ? DocumentManager.Instance().SolutionDesignerBuffer : DocumentManager.Instance().TempDesignerBuffer, out var info);
@@ -918,7 +917,7 @@ public partial class FrontendWindow : BaseWindow, IComponentConnector
 		lock (SolutionFileHelper.GetInstance()._Lock)
 		{
 		}
-		if (SolutionFileHelper.GetInstance().IsModifyFromSev && SevMessageBox.Show("Lang_LogTips", "检测到修改:是否同步主界面修改?", MessageButtons.YesOrNo, MessageIcons.Question, isTranslate: true) == SunEyeVision.Controls.DialogResult.Yes)
+		if (SolutionFileHelper.GetInstance().IsModifyFromVM && SevMessageBox.Show("Lang_LogTips", "检测到修改:是否同步主界面修改?", MessageButtons.YesOrNo, MessageIcons.Question, isTranslate: true) == SunEyeVision.Controls.DialogResult.Yes)
 		{
 			SolutionFileHelper.GetInstance().SaveDesingerBuffer();
 			DocumentManager.Instance().isSolutionDesignerBuffer_Loaded = false;
@@ -1933,10 +1932,4 @@ public partial class FrontendWindow : BaseWindow, IComponentConnector
 		PerformAction(ApplicationCommands.Delete);
 	}
 
-	[DebuggerNonUserCode]
-	[GeneratedCode("PresentationBuildTasks", "4.0.0.0")]
-	internal Delegate _CreateDelegate(Type delegateType, string handler)
-	{
-		return Delegate.CreateDelegate(delegateType, this, handler);
-	}
 }

@@ -1,0 +1,187 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  运行界面设计器（原厂 myLibs\FrontendUI.Design.dll，2.98 MB / 558 类）。
+    来源：ilspycmd 反编译自上述程序集（SHA256 0ED30C106BD3B4D5F75DB4A108B7D01F88FEB55910E2621148660F3DBD2C2098），
+    经 utilities/migrate/Import-ManagedPanel.ps1 + rename-table.json 机械改名后落盘，未改行为。
+    命名中立化：FrontendUI.Design.* → SunEyeVision.FrontendUI.Design.*，其对外的 VM.*/Apps.*/VMControls.*/
+    HikPcUI.*/HandyControl.* 依赖同步指向本方已迁工程。
+    FrontendUI.Design.Coding（生成二次开发工程）依赖原厂 VM.CodeBuild，已随 SunEyeVision.CodeBuild 一并迁入。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <OutputType>Library</OutputType>
+    <AssemblyName>SunEyeVision.FrontendUI.Design</AssemblyName>
+    <RootNamespace>SunEyeVision.FrontendUI.Design</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 原件 LogicalName 为小写路径（BAML 资源名），与设计数据里的 pack URI 对应，保持原样。 -->
+    <Page Include="controls\themes\addbutton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/addbutton.xaml" />
+    <Page Include="controls\themes\attachbutton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/attachbutton.xaml" />
+    <Page Include="controls\themes\basecontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/basecontrol.xaml" />
+    <Page Include="controls\themes\booleanparamcontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/booleanparamcontrol.xaml" />
+    <Page Include="controls\themes\checkbox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/checkbox.xaml" />
+    <Page Include="controls\themes\checkbutton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/checkbutton.xaml" />
+    <Page Include="controls\themes\combinbutton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/combinbutton.xaml" />
+    <Page Include="controls\themes\commandbutton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/commandbutton.xaml" />
+    <Page Include="controls\themes\conditionallightcontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/conditionallightcontrol.xaml" />
+    <Page Include="controls\themes\customcontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/customcontrol.xaml" />
+    <Page Include="controls\themes\customtitlebar.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/customtitlebar.xaml" />
+    <Page Include="controls\themes\dockcontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/dockcontrol.xaml" />
+    <Page Include="controls\themes\frontendtabcontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/frontendtabcontrol.xaml" />
+    <Page Include="controls\themes\frontendtabitem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/frontendtabitem.xaml" />
+    <Page Include="controls\themes\frontendwindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/frontendwindow.xaml" />
+    <Page Include="controls\themes\frontendwindowclone.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/frontendwindowclone.xaml" />
+    <Page Include="controls\themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/generic.xaml" />
+    <Page Include="controls\themes\groupbox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/groupbox.xaml" />
+    <Page Include="controls\themes\label.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/label.xaml" />
+    <Page Include="controls\themes\methodbutton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/methodbutton.xaml" />
+    <Page Include="controls\themes\numberictextbox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/numberictextbox.xaml" />
+    <Page Include="controls\themes\okngcontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/okngcontrol.xaml" />
+    <Page Include="controls\themes\picbox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/picbox.xaml" />
+    <Page Include="controls\themes\picbutton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/picbutton.xaml" />
+    <Page Include="controls\themes\rootcontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/rootcontrol.xaml" />
+    <Page Include="controls\themes\selectedrectangle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/selectedrectangle.xaml" />
+    <Page Include="controls\themes\signalstatuslightcontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/signalstatuslightcontrol.xaml" />
+    <Page Include="controls\themes\splitbutton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/splitbutton.xaml" />
+    <Page Include="controls\themes\stringtextbox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/stringtextbox.xaml" />
+    <Page Include="controls\themes\subwindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/subwindow.xaml" />
+    <Page Include="controls\themes\tab.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/tab.xaml" />
+    <Page Include="controls\themes\tabcolumnitem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/tabcolumnitem.xaml" />
+    <Page Include="controls\themes\titlebar.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/titlebar.xaml" />
+    <Page Include="controls\themes\titlebarhandle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/titlebarhandle.xaml" />
+    <Page Include="controls\themes\titlebarhandleforroot.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/titlebarhandleforroot.xaml" />
+    <Page Include="controls\themes\updownbutton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/updownbutton.xaml" />
+    <Page Include="controls\themes\workstatuscontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/workstatuscontrol.xaml" />
+    <Page Include="controls\themes\worldclock.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/themes/worldclock.xaml" />
+    <Page Include="FrontendUI.Design.ConfigWin\LayoutSetWin.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="configwin/layoutsetwin.xaml" />
+    <Page Include="FrontendUI.Design.Controls\CalculatorParamControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/paramcontrol/calculatorparamcontrol.xaml" />
+    <Page Include="FrontendUI.Design.Controls\Controller.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/basecontrols/controller.xaml" />
+    <Page Include="FrontendUI.Design.Controls\DataGrid.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/datagrid/datagrid.xaml" />
+    <Page Include="FrontendUI.Design.Controls\ImageControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/render/imagecontrol.xaml" />
+    <Page Include="FrontendUI.Design.Controls\ImageListPanel.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/imagelist/imagelistpanel.xaml" />
+    <Page Include="FrontendUI.Design.Controls\ImageWordButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="view/imagewordbutton.xaml" />
+    <Page Include="FrontendUI.Design.Controls\ImageWordRadioButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="view/imagewordradiobutton.xaml" />
+    <Page Include="FrontendUI.Design.Controls\LabelArray.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/labelarray/labelarray.xaml" />
+    <Page Include="FrontendUI.Design.Controls\LineDiagramArray.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/linediagramarray/linediagramarray.xaml" />
+    <Page Include="FrontendUI.Design.Controls\LogControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/logcontrol/logcontrol.xaml" />
+    <Page Include="FrontendUI.Design.Controls\MultiImageControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/render/multiimagecontrol.xaml" />
+    <Page Include="FrontendUI.Design.Controls\MultilineDiagram.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/multilinediagram/multilinediagram.xaml" />
+    <Page Include="FrontendUI.Design.Controls\NumbericParamControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/paramcontrol/numbericparamcontrol.xaml" />
+    <Page Include="FrontendUI.Design.Controls\ParamSettingsArray.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/paramsettingsarray/paramsettingsarray.xaml" />
+    <Page Include="FrontendUI.Design.Controls\PieControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/piecontrol/piecontrol.xaml" />
+    <Page Include="FrontendUI.Design.Controls\ProductionStatistics.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/productionstatistics/productionstatistics.xaml" />
+    <Page Include="FrontendUI.Design.Controls\StringParamControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/paramcontrol/stringparamcontrol.xaml" />
+    <Page Include="FrontendUI.Design.Controls\SubWindowDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/subwindow/subwindowdialog.xaml" />
+    <Page Include="FrontendUI.Design.Controls\TableControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/basecontrols/tablecontrol.xaml" />
+    <Page Include="FrontendUI.Design.Controls\TextEditBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="view/runview/texteditbox.xaml" />
+    <Page Include="FrontendUI.Design.DesignTemplate\DesignTemplateManagement.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="designtemplate/designtemplatemanagement.xaml" />
+    <Page Include="FrontendUI.Design.Editors.FrameEditor\DataGridColumnInfoEditorUserControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/frameeditor/datagridcolumninfoeditorusercontrol.xaml" />
+    <Page Include="FrontendUI.Design.Editors.FrameEditor\DataGridColumnInfoEditorWin.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/frameeditor/datagridcolumninfoeditorwin.xaml" />
+    <Page Include="FrontendUI.Design.Editors.FrameEditor\DataSourceUserControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/frameeditor/datasourceusercontrol.xaml" />
+    <Page Include="FrontendUI.Design.Editors.FrameEditor\ListSourceUserControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/frameeditor/listsourceusercontrol.xaml" />
+    <Page Include="FrontendUI.Design.Editors.FrameEditor\ListSourceWin.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/frameeditor/listsourcewin.xaml" />
+    <Page Include="FrontendUI.Design.Editors\BindingPathCollectionTreeView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/customereditor/bindingpathcollectiontreeview.xaml" />
+    <Page Include="FrontendUI.Design.Editors\CellAlignEditorPanel.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/cellaligneditor/cellaligneditorpanel.xaml" />
+    <Page Include="FrontendUI.Design.Editors\ColorConditionEditorDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/customereditor/colorconditioneditordialog.xaml" />
+    <Page Include="FrontendUI.Design.Editors\ExpandChartDataSouceEditWin.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/frameeditor/expandchartdatasouceeditwin.xaml" />
+    <Page Include="FrontendUI.Design.Editors\ExpandChartDataSourceEditUserControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/frameeditor/expandchartdatasourceeditusercontrol.xaml" />
+    <Page Include="FrontendUI.Design.Editors\LabelArrayEditorDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/customereditor/labelarrayeditordialog.xaml" />
+    <Page Include="FrontendUI.Design.Editors\LayoutTypeEditorWin.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/frameeditor/layouttypeeditorwin.xaml" />
+    <Page Include="FrontendUI.Design.Editors\LineDiagramEditorDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/customereditor/linediagrameditordialog.xaml" />
+    <Page Include="FrontendUI.Design.Editors\MethodSourceEditorDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/customereditor/methodsourceeditordialog.xaml" />
+    <Page Include="FrontendUI.Design.Editors\MultiImageSourcesEditorDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/customereditor/multiimagesourceseditordialog.xaml" />
+    <Page Include="FrontendUI.Design.Editors\ParamArrayEditorDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/customereditor/paramarrayeditordialog.xaml" />
+    <Page Include="FrontendUI.Design.Editors\PieControlEditorDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/customereditor/piecontroleditordialog.xaml" />
+    <Page Include="FrontendUI.Design.Editors\ProcessInfoEditorControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/customereditor/processinfoeditorcontrol.xaml" />
+    <Page Include="FrontendUI.Design.Editors\ProduStatisEditorDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/customereditor/produstatiseditordialog.xaml" />
+    <Page Include="FrontendUI.Design.Editors\ShapesConfig.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/customereditor/shapesconfig.xaml" />
+    <Page Include="FrontendUI.Design.Editors\TableControlSourcesEditorDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/customereditor/tablecontrolsourceseditordialog.xaml" />
+    <Page Include="FrontendUI.Design.Editors\TreeViewControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/customereditor/treeviewcontrol.xaml" />
+    <Page Include="FrontendUI.Design.Editors\UpperAndLowerLimitsEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/customereditor/upperandlowerlimitseditor.xaml" />
+    <Page Include="FrontendUI.Design.Editors\ValveSourceDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/frameeditor/valvesourcedialog.xaml" />
+    <Page Include="FrontendUI.Design.Extensions\SubRootRightContextMenu.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="extensions/subrootrightcontextmenu.xaml" />
+    <Page Include="FrontendUI.Design.Guide\ControlDrag.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="guide/controldrag.xaml" />
+    <Page Include="FrontendUI.Design.Guide\GuidePages.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="guide/guidepages.xaml" />
+    <Page Include="FrontendUI.Design.Guide\LayoutSegment.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="guide/layoutsegment.xaml" />
+    <Page Include="FrontendUI.Design.Guide\LayoutSetting.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="guide/layoutsetting.xaml" />
+    <Page Include="FrontendUI.Design.Guide\OtherFunction.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="guide/otherfunction.xaml" />
+    <Page Include="FrontendUI.Design.Guide\SolutionTemplate.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="guide/solutiontemplate.xaml" />
+    <Page Include="FrontendUI.Design.View\CustomFrameType.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="view/customframetype.xaml" />
+    <Page Include="FrontendUI.Design.View\DesignerLayoutTemplateWin.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="view/designerlayouttemplatewin.xaml" />
+    <Page Include="FrontendUI.Design.View\DeviceSelectPanel.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="view/deviceselectpanel.xaml" />
+    <Page Include="FrontendUI.Design.View\FramePannel.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="view/frametype/framepannel.xaml" />
+    <Page Include="FrontendUI.Design.View\FrameUserControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="view/frametype/frameusercontrol.xaml" />
+    <Page Include="FrontendUI.Design.View\LayoutTemplatePannel.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="view/layouttemplate/layouttemplatepannel.xaml" />
+    <Page Include="FrontendUI.Design\ButtonSelecter.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="externcontrol/buttonselecter.xaml" />
+    <Page Include="FrontendUI.Design\EditFrontendWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editfrontendwindow.xaml" />
+    <Page Include="FrontendUI.Design\FrontendEdit.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="frontendedit.xaml" />
+    <Page Include="FrontendUI.Design\FrontendRootControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="frontendrootcontrol.xaml" />
+    <Page Include="FrontendUI.Design\GetExportInfoView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="coding/getexportinfoview.xaml" />
+    <Page Include="FrontendUI.Design\PageNumControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="externcontrol/pagenumcontrol.xaml" />
+    <Page Include="FrontendUI.Design\StatusBar.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="statusbar.xaml" />
+    <Page Include="FrontendUI.Design\ToolBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="toolbox.xaml" />
+    <Page Include="testdesigner\custombasecontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="testdesigner/custombasecontrol.xaml" />
+    <Page Include="themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/generic.xaml" />
+    <Page Include="tool\helperresource\frametypehelper.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="tool/helperresource/frametypehelper.xaml" />
+    <Page Include="tool\helperresource\subroottemplatehelper.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="tool/helperresource/subroottemplatehelper.xaml" />
+    <Page Include="tool\helperresource\titlebartemplatehelper.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="tool/helperresource/titlebartemplatehelper.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Mvvm" Version="1.0.4" />
+    <PackageReference Include="OxyPlot.Wpf" Version="2.1.2" />
+    <PackageReference Include="Microsoft-WindowsAPICodePack-Shell" Version="1.1.5" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.CommonData/SunEyeVision.CommonData.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.ErrorCode/SunEyeVision.ErrorCode.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Frontend.Resources/SunEyeVision.Frontend.Resources.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Frontend.Base/SunEyeVision.Frontend.Base.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Frontend.Data/SunEyeVision.Frontend.Data.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Frontend.Interface/SunEyeVision.Frontend.Interface.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.BaseLog/SunEyeVision.BaseLog.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.UIHelper/SunEyeVision.UIHelper.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Util/SunEyeVision.Util.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.AppInterface/SunEyeVision.AppInterface.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.AppData/SunEyeVision.AppData.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.User/SunEyeVision.User.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.UIVersionControlManager/SunEyeVision.UIVersionControlManager.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.DesignerModifyDataSource/SunEyeVision.DesignerModifyDataSource.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.Wpf/SunEyeVision.Controls.Wpf.csproj" />
+    <ProjectReference Include="../SunEyeVision.BaseControls/SunEyeVision.BaseControls.csproj" />
+    <ProjectReference Include="../SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
+    <ProjectReference Include="../SunEyeVision.PcUi.App/SunEyeVision.PcUi.App.csproj" />
+    <ProjectReference Include="../SunEyeVision.PasswordWindowUI/SunEyeVision.PasswordWindowUI.csproj" />
+    <ProjectReference Include="../SunEyeVision.XmlUi/SunEyeVision.XmlUi.csproj" />
+    <ProjectReference Include="../SunEyeVision.WpfCustomPlot/SunEyeVision.WpfCustomPlot.csproj" />
+    <ProjectReference Include="../SunEyeVision.PropertyGrid/SunEyeVision.PropertyGrid.csproj" />
+    <ProjectReference Include="../SunEyeVision.WpfDesign/SunEyeVision.WpfDesign.csproj" />
+    <ProjectReference Include="../SunEyeVision.WpfDesign.Designer/SunEyeVision.WpfDesign.Designer.csproj" />
+    <ProjectReference Include="../SunEyeVision.WpfDesign.XamlDom/SunEyeVision.WpfDesign.XamlDom.csproj" />
+    <ProjectReference Include="../SunEyeVision.Frontend.Controls/SunEyeVision.Frontend.Controls.csproj" />
+    <ProjectReference Include="../SunEyeVision.CodeBuild/SunEyeVision.CodeBuild.csproj" />
+    <ProjectReference Include="../../gateway/SunEyeVision.CostomDialog/SunEyeVision.CostomDialog.csproj" />
+  </ItemGroup>
+</Project>

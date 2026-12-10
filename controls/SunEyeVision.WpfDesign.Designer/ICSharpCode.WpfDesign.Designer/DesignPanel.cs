@@ -574,7 +574,7 @@ public sealed class DesignPanel : Decorator, IDesignPanel, IInputElement, INotif
 		{
 			ResourceDictionary resourceDictionary = new ResourceDictionary
 			{
-				Source = new Uri("/ICSharpCode.WpfDesign.Designer;component/themes/Generic.xaml", UriKind.Relative)
+				Source = new Uri("/SunEyeVision.WpfDesign.Designer;component/themes/Generic.xaml", UriKind.Relative)
 			};
 			_contextmenuStyle = (Style)resourceDictionary["ContextMenuStyle"];
 			_separatorStyle = (Style)resourceDictionary["SeparatorStyle"];

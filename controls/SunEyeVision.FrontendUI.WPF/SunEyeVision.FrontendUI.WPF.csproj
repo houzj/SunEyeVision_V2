@@ -5,10 +5,9 @@
     → SunEyeVision.*；资源 Uri /Apps.Style;component/ 等同步改名。
 
     状态：源码已迁完，**尚未接入 v2/SunEyeVision.slnx、也未被任何工程 ProjectReference**，
-    因此不影响全量构建。当前未编译通过的唯一原因是第三方设计器框架版本：
-    原厂 3rdLib\ICSharpCode 的 WpfDesign 是定制分支（含 ScaleConvert / SliderValueConvert），
-    NuGet 的 1.0.17 与 8.1.56 都没有这两个类型。要闭口需先按 1.0.0.0 把
-    WpfDesign / WpfDesign.Designer / WpfDesign.XamlDom 迁成可编译工程，再回来接本工程。
+    因此不影响全量构建。第三方设计器框架按原厂 1.0.0.0 定制分支接入源码工程
+    （SunEyeVision.WpfDesign / .Designer / .XamlDom，含定制 ScaleConvert / SliderValueConvert），
+    不再引用 NuGet ICSharpCode.WpfDesigner；命名空间 ICSharpCode.WpfDesign* 属第三方原名保留。
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -37,7 +36,6 @@
     <Page Include="controls\styles\updownbutton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/updownbutton.xaml" />
     <Page Include="FrontendUI.WPF.Controls\BooleanParamControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/booleanparamcontrol.xaml" />
     <Page Include="FrontendUI.WPF.Controls\CalculatorParamControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/calculatorparamcontrol.xaml" />
-    <Page Include="FrontendUI.WPF.Controls\CameraPreviewControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/camerapreviewcontrol.xaml" />
     <Page Include="FrontendUI.WPF.Controls\CommandButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/commandbutton.xaml" />
     <Page Include="FrontendUI.WPF.Controls\ConditionalLightControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/conditionallightcontrol.xaml" />
     <Page Include="FrontendUI.WPF.Controls\Controller.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/controller.xaml" />
@@ -80,7 +78,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="ICSharpCode.WpfDesigner" Version="1.0.17" />
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
     <PackageReference Include="Mvvm" Version="1.0.4" />
   </ItemGroup>
@@ -90,6 +87,7 @@
     <ProjectReference Include="../../framework/SunEyeVision.CommonData/SunEyeVision.CommonData.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.ErrorCode/SunEyeVision.ErrorCode.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Frontend.Resources/SunEyeVision.Frontend.Resources.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Frontend.Base/SunEyeVision.Frontend.Base.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Log/SunEyeVision.Log.csproj" />
@@ -108,6 +106,10 @@
     <ProjectReference Include="../SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
     <ProjectReference Include="../SunEyeVision.PcUi.App/SunEyeVision.PcUi.App.csproj" />
     <ProjectReference Include="../SunEyeVision.Style/SunEyeVision.Style.csproj" />
+    <ProjectReference Include="../SunEyeVision.WpfDesign/SunEyeVision.WpfDesign.csproj" />
+    <ProjectReference Include="../SunEyeVision.WpfDesign.Designer/SunEyeVision.WpfDesign.Designer.csproj" />
+    <ProjectReference Include="../SunEyeVision.WpfDesign.XamlDom/SunEyeVision.WpfDesign.XamlDom.csproj" />
+    <ProjectReference Include="../SunEyeVision.CodeBuild/SunEyeVision.CodeBuild.csproj" />
     <ProjectReference Include="../SunEyeVision.XmlUi/SunEyeVision.XmlUi.csproj" />
   </ItemGroup>
 </Project>

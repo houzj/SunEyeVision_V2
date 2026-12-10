@@ -1,0 +1,170 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>FrontendUI.WPF</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <UseWPF>True</UseWPF>
+    <UseWindowsForms>True</UseWindowsForms>
+    <TargetFramework>net461</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup>
+    <Page Remove="controls\styles\basecontrol.xaml" />
+    <Page Remove="controls\styles\groupbox.xaml" />
+    <Page Remove="controls\styles\label.xaml" />
+    <Page Remove="controls\styles\numberictextbox.xaml" />
+    <Page Remove="controls\styles\picbox.xaml" />
+    <Page Remove="controls\styles\rootcontrol.xaml" />
+    <Page Remove="controls\styles\stringtextbox.xaml" />
+    <Page Remove="controls\styles\tab.xaml" />
+    <Page Remove="controls\styles\tabcolumnitem.xaml" />
+    <Page Remove="controls\styles\tabcontrol.xaml" />
+    <Page Remove="controls\styles\updownbutton.xaml" />
+    <Page Remove="FrontendUI.WPF.Controls\BooleanParamControl.xaml" />
+    <Page Remove="FrontendUI.WPF.Controls\CalculatorParamControl.xaml" />
+    <Page Remove="FrontendUI.WPF.Controls\CameraPreviewControl.xaml" />
+    <Page Remove="FrontendUI.WPF.Controls\CommandButton.xaml" />
+    <Page Remove="FrontendUI.WPF.Controls\ConditionalLightControl.xaml" />
+    <Page Remove="FrontendUI.WPF.Controls\Controller.xaml" />
+    <Page Remove="FrontendUI.WPF.Controls\ImageControl.xaml" />
+    <Page Remove="FrontendUI.WPF.Controls\ImageControl2.xaml" />
+    <Page Remove="FrontendUI.WPF.Controls\MultiImageControl.xaml" />
+    <Page Remove="FrontendUI.WPF.Controls\NumbericParamControl.xaml" />
+    <Page Remove="FrontendUI.WPF.Controls\OKNGControl.xaml" />
+    <Page Remove="FrontendUI.WPF.Controls\SignalStatusLightControl.xaml" />
+    <Page Remove="FrontendUI.WPF.Controls\StringParamControl.xaml" />
+    <Page Remove="FrontendUI.WPF.Controls\SubWindow.xaml" />
+    <Page Remove="FrontendUI.WPF.Controls\SubWindowDialog.xaml" />
+    <Page Remove="FrontendUI.WPF.Controls\TableControl.xaml" />
+    <Page Remove="FrontendUI.WPF.Controls\TreeViewControl.xaml" />
+    <Page Remove="FrontendUI.WPF.Controls\WorkStatusControl.xaml" />
+    <Page Remove="FrontendUI.WPF.Editors\BindingPathCollectionEditor.xaml" />
+    <Page Remove="FrontendUI.WPF.Editors\BindingPathCollectionTreeView.xaml" />
+    <Page Remove="FrontendUI.WPF.Editors\ColorConditionEditorDialog.xaml" />
+    <Page Remove="FrontendUI.WPF.Editors\CurProcessInfoEditor.xaml" />
+    <Page Remove="FrontendUI.WPF.Editors\CurProcessInfoEditorWindow.xaml" />
+    <Page Remove="FrontendUI.WPF.Editors\FontStyleEditor.xaml" />
+    <Page Remove="FrontendUI.WPF.Editors\FontStyleEditorWindow.xaml" />
+    <Page Remove="FrontendUI.WPF.Editors\ImageDataBindingPathEditor.xaml" />
+    <Page Remove="FrontendUI.WPF.Editors\MultiImageSourcesEditor.xaml" />
+    <Page Remove="FrontendUI.WPF.Editors\MultiImageSourcesEditorDialog.xaml" />
+    <Page Remove="FrontendUI.WPF.Editors\OpenItemsCollectionEditor.xaml" />
+    <Page Remove="FrontendUI.WPF.Editors\ShapeBindingPathEditor.xaml" />
+    <Page Remove="FrontendUI.WPF.Editors\ShapesConfig.xaml" />
+    <Page Remove="FrontendUI.WPF.Editors\SubWindowBindingPathEditor.xaml" />
+    <Page Remove="FrontendUI.WPF.Editors\SubWindowPasswordEditor.xaml" />
+    <Page Remove="FrontendUI.WPF.Editors\TabControlSourcesEditor.xaml" />
+    <Page Remove="FrontendUI.WPF.Editors\TabControlSourcesEditorDialog.xaml" />
+    <Page Remove="FrontendUI.WPF.Editors\TableControlSourcesEditor.xaml" />
+    <Page Remove="FrontendUI.WPF.Editors\TableControlSourcesEditorDialog.xaml" />
+    <Page Remove="FrontendUI.WPF\FrontendRootControl.xaml" />
+    <Page Remove="FrontendUI.WPF\FrontendWindow.xaml" />
+    <Page Remove="FrontendUI.WPF\GetExportInfoView.xaml" />
+    <Page Remove="FrontendUI.WPF\ToolBox.xaml" />
+    <Page Remove="themes\generic.xaml" />
+    <Page Include="controls\styles\basecontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/basecontrol.xaml" />
+    <Page Include="controls\styles\groupbox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/groupbox.xaml" />
+    <Page Include="controls\styles\label.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/label.xaml" />
+    <Page Include="controls\styles\numberictextbox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/numberictextbox.xaml" />
+    <Page Include="controls\styles\picbox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/picbox.xaml" />
+    <Page Include="controls\styles\rootcontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/rootcontrol.xaml" />
+    <Page Include="controls\styles\stringtextbox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/stringtextbox.xaml" />
+    <Page Include="controls\styles\tab.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/tab.xaml" />
+    <Page Include="controls\styles\tabcolumnitem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/tabcolumnitem.xaml" />
+    <Page Include="controls\styles\tabcontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/tabcontrol.xaml" />
+    <Page Include="controls\styles\updownbutton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/styles/updownbutton.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\BooleanParamControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/booleanparamcontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\CalculatorParamControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/calculatorparamcontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\CameraPreviewControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/camerapreviewcontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\CommandButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/commandbutton.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\ConditionalLightControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/conditionallightcontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\Controller.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/controller.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\ImageControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/imagecontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\ImageControl2.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/imagecontrol2.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\MultiImageControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/multiimagecontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\NumbericParamControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/numbericparamcontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\OKNGControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/okngcontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\SignalStatusLightControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/signalstatuslightcontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\StringParamControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/stringparamcontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\SubWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/subwindow.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\SubWindowDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/subwindowdialog.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\TableControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/tablecontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\TreeViewControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/treeviewcontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Controls\WorkStatusControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/workstatuscontrol.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\BindingPathCollectionEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/bindingpathcollectioneditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\BindingPathCollectionTreeView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/bindingpathcollectiontreeview.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\ColorConditionEditorDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/colorconditioneditordialog.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\CurProcessInfoEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/curprocessinfoeditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\CurProcessInfoEditorWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/curprocessinfoeditorwindow.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\FontStyleEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/fontstyleeditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\FontStyleEditorWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/fontstyleeditorwindow.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\ImageDataBindingPathEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/imagedatabindingpatheditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\MultiImageSourcesEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/multiimagesourceseditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\MultiImageSourcesEditorDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/multiimagesourceseditordialog.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\OpenItemsCollectionEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/openitemscollectioneditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\ShapeBindingPathEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/shapebindingpatheditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\ShapesConfig.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/shapesconfig.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\SubWindowBindingPathEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/subwindowbindingpatheditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\SubWindowPasswordEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/subwindowpasswordeditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\TabControlSourcesEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/tabcontrolsourceseditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\TabControlSourcesEditorDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/tabcontrolsourceseditordialog.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\TableControlSourcesEditor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/tablecontrolsourceseditor.xaml" />
+    <Page Include="FrontendUI.WPF.Editors\TableControlSourcesEditorDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="editors/tablecontrolsourceseditordialog.xaml" />
+    <Page Include="FrontendUI.WPF\FrontendRootControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="frontendrootcontrol.xaml" />
+    <Page Include="FrontendUI.WPF\FrontendWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="frontendwindow.xaml" />
+    <Page Include="FrontendUI.WPF\GetExportInfoView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="getexportinfoview.xaml" />
+    <Page Include="FrontendUI.WPF\ToolBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="toolbox.xaml" />
+    <Page Include="themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/generic.xaml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Apps.UIHelper" />
+    <Reference Include="System.Xml" />
+    <Reference Include="VM.PlatformSDKCS" />
+    <Reference Include="VM.Controls" />
+    <Reference Include="VM.PcUI" />
+    <Reference Include="ICSharpCode.WpfDesign" />
+    <Reference Include="VM.CommonData">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\myLibs\VM.CommonData.dll</HintPath>
+    </Reference>
+    <Reference Include="Frontend.Base" />
+    <Reference Include="VM.Utility" />
+    <Reference Include="ICSharpCode.WpfDesign.Designer" />
+    <Reference Include="Apps.PcUI" />
+    <Reference Include="VMControls.Interface" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="VMControls.WPF" />
+    <Reference Include="VM.Core" />
+    <Reference Include="System.Core" />
+    <Reference Include="Apps.XmlUI">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\myLibs\Apps.XmlUI.dll</HintPath>
+    </Reference>
+    <Reference Include="PasswordWindowUI">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\myLibs\PasswordWindowUI.dll</HintPath>
+    </Reference>
+    <Reference Include="Apps.Interface" />
+    <Reference Include="Apps.XmlParser" />
+    <Reference Include="MvCameraControl.Net" />
+    <Reference Include="Apps.Data" />
+    <Reference Include="VMBaseControls" />
+    <Reference Include="VM.Xml" />
+    <Reference Include="ICSharpCode.WpfDesign.XamlDom" />
+    <Reference Include="Mvvm" />
+    <Reference Include="VM.CodeBuild" />
+    <Reference Include="Apps.Log" />
+    <Reference Include="log4net" />
+    <Reference Include="VM.User">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\myLibs\VM.User.dll</HintPath>
+    </Reference>
+    <Reference Include="Apps.Localization" />
+    <Reference Include="VMControls.BaseInterface" />
+    <Reference Include="Apps.ErrorCode">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\myLibs\Apps.ErrorCode.dll</HintPath>
+    </Reference>
+    <Reference Include="VMControls.RenderInterface" />
+    <Reference Include="VM.Util" />
+  </ItemGroup>
+</Project>

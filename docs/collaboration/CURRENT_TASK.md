@@ -3,6 +3,102 @@
 > 统一基线：`c78d2fb2a`（`feature/parallel-dev`；本表按此基线盘点，未推送）
 > 原则：**原厂是唯一基准**；平台能力已收口，工具线只消费平台，不自造接缝。
 
+## 二次开发工程生成 + 发布布局落地（2026-12-09 晚，本轮现行）
+
+- **生成链路打通（实测）**：运行界面设计器「导出」→ wpf → `exe+工程` → 生成 `SevProjectDemo.sln`/`.csproj`/模板源文件 → `dotnet build` 0 错误 → 复制到仓库外重建 0 错误 → 启动 `SevProjectDemo.exe`，进程存活、主窗口「运行界面」、无未处理异常。
+- **实现**：新增 `controls/SunEyeVision.CodeBuild/SunEyeVision.CodeBuild/SdkProjectWriter.cs`（SDK 风格 sln/csproj + 32 条引用 + 运行环境复制 + README）；模板 `controls/SunEyeVision.FrontendUI.WPF/Templates/*.tmpl`（从 `WPFApplication.xpt` 提取并改名）；配置 `controls/SunEyeVision.FrontendUI.WPF/Config/*`；`CodeCreateManager.CreateVsSolution` 不再走 xpt 工程模型，`CompileCode` 改 `dotnet build`（失败抛输出尾部 30 行）。
+- **顺带修复（均有实测）**：`AddIns/ICSharpCode.SharpDevelop.addin` 缺失（导出抛 `DirectoryNotFoundException(AddIns)`）、`Resources/Server.ico` 缺失（导出窗初始化抛 `FileNotFoundException`）、设计内容缺 `xmlns:controls`（XAML `MC3000`）、方案名 `release.sol→release.sev`、依赖 `<Private>false→true`（.NET 10 无 probing privatePath）、运行环境复制（Config/Lang/ColorCFG/ColorStyle/LangCFG/Resources/myLibs/Module(sp)/GateWay/GlobalScript/ErrorCode + 根级 `ModulePathGenerate.txt`、`Librarys.Config`、`App.ini`、`AppData.dat`、`ServerConfiguration.ini`）。
+- **发布布局**：主 csproj 新增 `TrimReleaseLayout`（构建期把 pdb 移 `artifacts/symbols`、删 13 个 NuGet 语言目录与非 Windows runtimes）+ `build/Verify-Release.ps1`（白名单校验）。实测 1672→1452 文件、根 pdb 0、校验 **0 违规**。
+- **Winform 已完成（同日追加）**：迁入 `VMControls.Winform.Release` → `controls/SunEyeVision.Controls.Winform.Release`（45 文件 / 48 类型 / 974 方法 / 349 属性；34 个嵌入 `.resources` 反射提取并按类型全名改前缀、`EmbeddedResource LogicalName` 保留；相机控件 `SevRealTimeAcqControl` 按原厂同样排除；补迁 WPF 侧 `SevFrontendControl` 并给 Wpf.Release 加 Design 引用）；Winform 模板 5 个源文件落 `Templates/Winform`。实测：选 winform + exe+工程 → 生成 → 仓库外 `dotnet build` 0 错误 → 启动 `SevWinDemo.exe`，主窗口「运行界面」。
+- **发布快照（T7 完成）**：`build/deploy-manifest.json`（层/白名单/禁入，不写具体文件名）+ `build/Stage-Release.ps1`（清空 → 组装 → `stage-report.json` → 子进程校验）。实测 `artifacts/stage/Release/SunEyeVision` = 1351 文件 / 459.5 MB / 根 dll 170 / 根 pdb 0 / 模块包 84，校验 0 违规；交付与出包只认 stage，`artifacts/Release` 保留为可被运行污染的工作目录。
+- **myLibs/3rdLib 物理归档：有据否决**。把 `SunEyeVision.Core.dll` 从 stage 根移入 `myLibs\` 后启动，宿主直接弹「You must install .NET Desktop Runtime to run this application.」（截图 `.testdata/ui-check/staged-lib-missing.png`）——.NET Core+ 的 `deps.json` 只按应用目录解析，不支持原厂 `App.config` 的 `probing privatePath`，框架库不能移入子目录。
+- **方案与证据**：`docs/01-方案设计/2026/12/09/二次开发工程生成改造方案-NET10模板驱动-20261209-164144.html` §10；发布结构方案见同目录 `工程结构与发布目录设计-对标原厂Applications布局-20261209-182635.html`。
+
+## 运行界面（自定义UI设计 / 运行界面）迁移落地（2026-12-09，现行）
+
+承接原 `T7a`/`T7b` 挂起卡。本轮按「先取证到本地、再批量改名迁移」完成两端程序集落地：
+
+**取证（只读，未改原厂）**
+
+- 反编译落到 `docs/07-工具逆向/decompiled/FrontendUIDesign/`（457 文件 / 331 cs / 110 XAML，原厂 `FrontendUI.Design.dll` SHA256 `0ED30C10…2098`）与 `FrontendUIWpf/`（184 文件 / 130 cs / 53 XAML，`FrontendUI.WPF.dll` SHA256 `6AFC096A…6629`），索引见同目录 `README.md`。
+- 链路证据与差异清单：`docs/collaboration/acceptance/运行界面设计与运行模式-原厂取证与差异清单-20261209-090000.html`（§7 为实施后回填）。
+- 关键证据：设计器入口 `FrontendWindowData.cs:706`；运行窗口 `FrontendWindowData.cs:856`（`DesignerBuffer` 解析成 Window）；宿主编排 `FrontendWindow.cs:431/434/439`；设计方案存 `VmSolution.UserData["DESIGNERBUFFER"]`（`DocumentManager.cs:62-124`，写时末尾补零、读时丢 1 字节）；启动条件 `FrontendFirst` 与操作员登录（E 盘宿主树 `App.cs:167-186`、`AccessManagerHelper.cs:113-136`）。
+
+**迁移与构建（实测）**
+
+| 工程 | 规模 | 状态 |
+|---|---|---|
+| `controls/SunEyeVision.FrontendUI.Design`（原 `FrontendUI.Design.dll`） | 331 cs + 110 XAML | Release **0 错误 0 警告**，已登记 `SunEyeVision.slnx` |
+| `controls/SunEyeVision.FrontendUI.WPF`（原 `FrontendUI.WPF.dll`） | 130 cs + 52 XAML | Release **0 错误 0 警告**，已登记 `SunEyeVision.slnx`（原「NuGet WpfDesigner 缺 ScaleConvert」改为引用本方 WpfDesign 三工程） |
+
+- 改名通道：`utilities/migrate/rename-table.json` 新增 `tokenReplacements`（整令牌正则替换），`Import-ManagedPanel.ps1` 支持该通道；两程序集整包重迁，未逐文件手改。
+- 宿主接线：`TitleMenueItemData.EditFrontendUI()` 恢复原件行为（`new EditFrontendWindow()` + Owner + `ShowDialog`）；`ToolControl` 反射键与 DLL 名同步改名；宿主工程新增 Design 工程引用。
+- 全量：`dotnet build SunEyeVision.slnx -c Release` **0 错误**，输出含两工程 DLL。
+
+**缺口（显式化，不静默）**
+
+1. 「生成二次开发工程」`Coding/CodeCreateBuilder` 依赖未迁的原厂 CodeBuild → 两工程均未迁该目录，调用点改显式 `NotSupportedException`。
+2. `CameraPreviewControl` 依赖相机 SDK（`MvCamCtrl`/`MyCamera`）→ 未迁；工具箱 18 项不含它，无其他控件引用。
+3. `Frontend.Base.Utility.Resource`、`GrobalVariableHelper` 全局变量重载、`ICSharpCode.WpfDesign.XamlDom.PropertyTransValidateEventArgs/XamlPropertyValidationFunc` 反编译未导出，按 IL 引用签名与同产品同名实现重建（**推断，待复核**）。
+4. `IPropertyGrid` 补 `Reload()`、`PropertyGrid.Reload` 转 public、`GetErrorsMessage` 调用按 `.Count > 0` 取「有无错误」（适配更新版 WpfDesign，调用点驱动）。
+
+**未验（需实机）**：设计器打开/拖放/属性面板/保存；保存重开往返与旧方案 `DESIGNERBUFFER` 兼容（旧 XAML 内含 `assembly=FrontendUI.WPF` 与公钥令牌，改名后可能 `XamlReader.Load` 失败）；四条运行入口（`FrontendFirst`、操作员登录替换主窗、SDK 宿主、主窗运行界面）；缩放自适应。
+
+**第二批（2026-12-09 续）**
+
+| 项 | 结果 |
+|---|---|
+| 运行模式三处入口 | `Startup/App.cs`（`ShowFrontendUI`）、`AppMainWindow/AccessManagerHelper.cs`（操作员登录替换主窗）、`Startup/MainWindowData.cs`（`OpenRunSetCommandExcute`）由占位改为原件行为（`InitRunWindowFromDesignData` → `Show` + `ReplaceMainWindow/RegisterMainWindow` → 旧主窗清 DataContext 并 `Close`；空窗口保持原厂「什么都不做」） |
+| 代码生成 | 原厂 `VM.CodeBuild.dll`（199 源文件）整包改名迁入 `controls/SunEyeVision.CodeBuild` 并登入 slnx；Design/WPF 的 `Coding` 目录与调用点恢复，`NotSupportedException` 桩全部移除 |
+| 部署资源 | 新增 `CopyFrontendUiAssets` 构建目标：`Config/DefaultDesign.xaml`、`DefaultSubDesign.xaml` → `<exe>/myLibs/Config/`；`Resources/Frontend/**`（33 文件，含 `ToolItemInfo.xml`）→ `<exe>/Resources/Frontend/`；已实测产物存在 |
+| 构建 | `dotnet build SunEyeVision.slnx -c Release` 0 错误（Design / WPF / CodeBuild / 宿主均 0 错误） |
+
+**工具箱来源**（决定设计器可用性）：不从 `toolboxcontrol2.xml` 读，而是反射 `ActivatorWrap.TypeTable` 中带 `[ShowInDesignerAsDataSource]`（分类 ∈ 基础/Layout/其他/Chart）的类型（`DesignerDataSourceHelper.cs:88`、`BaseControlReflectionAlgorithom.cs:12-16`）；该特性只在设计器侧控件上，故工具箱只依赖 `SunEyeVision.FrontendUI.Design.dll` 被加载，`toolboxcontrol2.xml` 为遗留配置不随迁。
+
+**本轮无法自动验证**：本机桌面自动化工具 `E:\SunEyeVision_V2\.tools\agent-desktop` 报 `The path cannot be traversed because it contains an untrusted mount point`（复制亦失败），设计器打开/运行模式/保存重开/代码生成实跑四项只能人工验收，步骤见取证文档 §9.2。
+
+**第三批（2026-12-09 收口：IL 复核 + 解析链路探针）**
+
+| 项 | 结果 |
+|---|---|
+| IL 复核 | 4 个推断重建类型全部取证：`Resource` 枚举须为**嵌套**（IL 123 处 `Resource/CommandType`，含 `Enum.TryParse<Resource/CommandType>` 泛型实参）→ 已改为 `public class Resource` 内嵌三枚举，11 个消费文件加 `using static` 保持裸名；其余 3 个类型（`GrobalVariableHelper` 两个全局变量重载、`PropertyTransValidateEventArgs(string)`、`XamlPropertyValidationFunc.OnPropertyTransValidate(object, …)`）签名与 IL 一致，无需改。原始安装包 `Frontend.Base.dll` / `ICSharpCode.WpfDesign.XamlDom.dll` 均不含这些类型，且 WPF 的 AssemblyRef 记录 `XamlDom 5.1.6.0` 而安装包只有 1.0.0.0 无 bindingRedirect —— 原厂安装自身不自洽，本方重建属必要兼容层 |
+| 解析链路探针 | 新增 `tests/SunEyeVision.FrontendUI.Tests`（net10.0-windows + UseWPF + xunit，已登入 slnx `/Tests/`）：UT1 `DefaultDesign.xaml` → `FrontendWindow`；UT2 `DefaultSubDesign.xaml` → `SubRoot : RootControl`；UT3 实测对象树 8 节点含 `DockControl`/`FrontendTabControl`。`dotnet test` 3/3 通过 |
+| 构建 | `dotnet build SunEyeVision.slnx -c Release` 0 错误（含新测试工程） |
+| 产品耦合风险（登记） | `FrontendWindow` 构造触碰 `FrontendWindowData.Instance.DisplayMode`（`FrontendWindow.cs:190`）→ 无条件 `Init()` → `SevSolution`/`ActivatorWrap` 静态构造，要求 `<exe>/ModulePathGenerate.txt` 与 `<exe>/myLibs/Librarys.Config` 就位；宿主启动会先初始化，运行态无影响，但任何非宿主入口在构造该窗口前必须先初始化核心运行时，否则真实原因被 `XamlParseException` 掩盖。探针已在测试侧隔离，产品代码未改 |
+
+探针结论边界：只证明「设计数据 → 真实 WPF 对象树」，**不证明**渲染布局、鼠标交互、保存往返；窗口未 Show，UT3 走逻辑树。
+
+**第四批（2026-12-09 实机走查：设计器画布 + 运行模式返回）**
+
+| 项 | 结果 |
+|---|---|
+| 设计器打不开 | 根因是批量改名漏了**程序集名** `Frontend.Resources`（XAML 里仍写 `/Frontend.Resources;component/...`）→ 10 处包 URI 改为 `SunEyeVision.Frontend.Resources` 并补工程引用；修复后设计器正常打开 |
+| 设计器画布空白 | 根因 `SunEyeVision.WpfDesign.Designer` 迁移丢失 `[assembly: ThemeInfo]` → 不加载 `themes/generic.xaml` → `DesignSurface.Template == null` → `PART_DesignContent` 未挂 → 设计根 `0x0 / 未 Loaded`。已为 WpfDesign.Designer / FrontendUI.Design / FrontendUI.WPF 补 `Properties/ThemeInfo.cs`，撤销手工合并绕过，改 46 处旧程序集名包 URI；实测画布显示「运行界面」窗口（标题栏 + 图像页签 + 占位提示），截图 `.testdata/frontend-ui/designer-after-themeinfo.png` |
+| 运行模式返回 | 实测可返回：运行窗标题栏「主界面」→ 弹 `LoginWindow`（管理员口令 `123456`，来自 `<exe>/SunEyeVision.dll.config` 的 `AccessInfo`）→ 登录后运行窗关闭、主工作台重开（流程1 + 结果区 + 右上「管理员」），进程存活，截图 `.testdata/frontend-ui/after-return-mainwindow.png`。原厂 `FrontendWindowData.cs:486-508` 本就在 `UserType != 0` 时要求先登录、取消则静默 return，故「点返回没反应」属原厂语义而非缺陷 |
+| 待查风险 | 自动化中 2 次崩溃（PID 34564 / 35792）：登录成功瞬间进程消失，Windows 日志 `0xc00000fd`（STACK_OVERFLOW / coreclr.dll），日志末尾为 `LocalLanguageResourceDictionary::UpdateSource` 刷屏，未走 `Environment.Exit`；两次均在多次输错口令、反复开关登录窗之后，干净单次登录 2/2 成功。递归点未定位，未改代码 |
+| 未验 | 工具箱拖放放置组件（合成鼠标无法启动 WPF 的 OLE `DoDragDrop`，需真实鼠标）；保存/重开往返与旧 `DESIGNERBUFFER` 兼容；`FrontendFirst=true` 启动即运行界面；操作员登录替换主窗；二次开发工程导出实跑 |
+
+**第五批（2026-12-09：「设置 → 权限设置」崩溃）**
+
+| 项 | 结果 |
+|---|---|
+| 现象与证据 | 打开/应用设置对话框时进程消失，Windows 日志 `0xc00000fd`（STACK_OVERFLOW）。转储显示停在菜单点击链 `ItemClickCommandExecute` → `ExcuteMethodByName`（`TitleMenueItemData.cs:331/345`）→ `AuthSet()`；日志实证 `SoftwareSetDlg::Apply` → `SoftWareData.SetAutoLaunch` 抛 `NotSupportedException`（占位）后弹错框 |
+| 根因 1 | `SoftWareData.SetAutoLaunch`（`host/SunEyeVision/AppMainWindow/SoftWareData.cs:1440`）原为 `throw new NotSupportedException("开机自启动（Windows 任务计划 COM 组件）尚未接入…")`；原件 `SoftWareData.cs:1441-1489` 是用 Windows 任务计划 COM 维护开机自启任务。已按原件语义实现（同一 `Schedule.Service` COM 的晚绑定调用，属性逐项对齐：登录触发 + `PT{n}S` 延迟 + 最高权限 + 本程序路径 + `PT0S` 执行时限；任务名沿用 `SunEyeVision.HostAutoStart`） |
+| 根因 2 | `controls/SunEyeVision.XmlUi/styles/ParamTemplates.FormatSaveText.xaml` 反向合并主字典 `paramusercontroldatatemplate.xaml`，与主字典形成包含环 → `ResourceDictionary.set_Source` / `XamlReader.LoadBaml` 无限递归同样报 `0xc00000fd`。已删除该回合并并留注释 |
+| 实测 | 打开权限设置连续 3 轮正常、无错误框；勾选开机自启点确定 → `schtasks /Query /TN SunEyeVision.HostAutoStart` 见任务（Ready/Interactive only）；取消后任务被删除；随后「运行界面 → 返回」回主工作台，进程存活。修复前 3 次崩溃、修复后 4 次打开 + 1 次完整往返无崩溃 |
+| 未决 | 三次崩溃的转储只能回溯到「点击链 + 反射调用」栈顶，无法 100% 归因；修复后未复现。再现时按 `DOTNET_DbgEnableMiniDump=1` + `dotnet-dump` 取证 |
+
+**第六批（2026-12-09：设置导航 + 权限链路占位）**
+
+| 项 | 结果 |
+|---|---|
+| 导航切换失效 | 根因：导航按控件 Name 匹配，命名中立化把 XAML 的 `rbt_vmset` 改成 `rbt_sevset`，但 `SoftwareSetDlg.SetType_Click` 的 `case` 仍是旧名 → 点「软件设置」等不命中。已对齐并加注释；实测五个页签真实点击均正确切换内容 |
+| 权限设置页是否迁完 | 复核结论：XAML 111 行 / cs 546 行与原件（111/551）逐行对应。之前只剩两行是 `InitInfo()` 按角色控制可见性（与原件一致）+ `AccessInfo` 被写成空（`curLoginUser=0/adminEnable=0`）走了「未启用权限」分支；恢复授权后完整显示取消加密/修改密码/技术员/权限分配/操作员 |
+| 「权限分配」占位 | 原件是 `AccessModuleManager` 对话框，本方原为 `NotSupportedException`。已迁移 `host/SunEyeVision.HostShell/Main/AccessModuleManager.xaml(.cs)`（分组 + 全选 + 逐项开关 + 写回 `SevModule.ConfigAvailable`），HostShell 补 `Frontend.Base` 引用 |
+| 操作员登录切换 | `Main.AccessManager.AccessManagerHelper` 原为占位抛异常，已按原件补回 `InitRunWindowFromDesignData → ReplaceMainWindow → 关旧主窗`；HostShell 补 `FrontendUI.Design` 引用 |
+| 风险登记 | 未启用权限状态下点「确定」会经 `AccessApply→SaveInfo→SaveAccessInfo` 把内存结构写回；若进程启动未成功载入授权（`curLoginUser=0`）会清空管理员口令。与原厂代码一致，未改 |
+| 未验 | 操作员登录后的主窗替换（需先启用操作员口令）；有模块方案的权限分配勾选写回 |
+
 ## 工具任务总表（2026-12-08 重建，现行唯一台账）
 
 本节取代此前全部工具卡清单：会话卡 `#1`–`#162`、「五档实施顺序」表、「第 3 档收尾状态」表、「任务计划重排」表。

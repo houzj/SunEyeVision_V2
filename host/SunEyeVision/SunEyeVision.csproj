@@ -98,6 +98,13 @@
     <ProjectReference Include="../../controls/SunEyeVision.GlobalScriptUI/SunEyeVision.GlobalScriptUI.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.PasswordWindowUI/SunEyeVision.PasswordWindowUI.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.Controls.Wpf.Release/SunEyeVision.Controls.Wpf.Release.csproj" />
+    <!--
+    Winform 运行界面导出控件库：宿主不直接使用其类型，引用只为随发布部署 dll。
+    二次开发工程（Winform 模板）的引用清单要求它在运行环境目录（SdkProjectWriter 会校验，缺失即报错）。
+    -->
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.Winform.Release/SunEyeVision.Controls.Winform.Release.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.FrontendUI.Design/SunEyeVision.FrontendUI.Design.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.FrontendUI.WPF/SunEyeVision.FrontendUI.WPF.csproj" />
     <ProjectReference Include="../../gateway/SunEyeVision.CostomDialog/SunEyeVision.CostomDialog.csproj" />
     <ProjectReference Include="../SunEyeVision.HostShell/SunEyeVision.HostShell.csproj" />
   </ItemGroup>
@@ -150,10 +157,14 @@
       <Link>SunEyeVision.GateWay\Module\%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Include="resources\en-us.xaml;resources\zh-tw.xaml;resources\zh-cn.xaml">
-      <Link>Resources\%(Filename)%(Extension)</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+    <!--
+    语言字典只以 Page 形式编入主程序集（BAML），不再同时声明为 None 复制到输出目录。
+    原因（原件事实）：原厂 VisionMaster.exe 的 VisionMaster.g.resources 内含 zh-cn.baml，
+    而安装目录 Applications/Resources/ 里没有这几份 xaml（语言只另有 Applications/Lang 一套）。
+    运行期 LocalLanguageResourceDictionary 走相对 pack URI「Resources/<语言>.xaml」，
+    只能命中程序集资源；同一文件同时被 None 声明时 MSBuild 会把 Page 项丢掉，
+    导致 BAML 缺失（实测 exe 内无 zh-cn.baml）、字典恒空并反复触发重载。
+    -->
     <None Update="LangCFG\LanguageSet.cfg">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -220,6 +231,15 @@
     -->
     <None Update="resources\SoftWareItems.xml">
       <Link>Resources\SoftWareItems.xml</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!--
+    导出二次开发工程的默认应用图标：GetExportInfoView.xaml.cs:148 按 <exe>\Resources\Server.ico 读取，
+    缺失时导出窗初始化直接抛 FileNotFoundException（实测 "Could not find file ...\Resources\Server.ico"）。
+    原厂为 Applications\Resources\Server.ico；本方用自有品牌图标同内容，不携带原厂图标。
+    -->
+    <None Include="resources\Server.ico">
+      <Link>Resources\Server.ico</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
@@ -375,8 +395,77 @@
   工程引用保证编出来，构建后把 dll 复制进 myLibs，否则 App.cs 会记录
   「撤销重做服务实现不存在」，工具栏撤销/重做与撤销记录都不可用。
   -->
+  <!--
+  运行界面（运行器）运行期目录：原件 myLibs\FrontendUI.WPF\ 下放 FrontendWindowData.dat，
+  FrontendUI.Design.Controls/FrontendWindow.cs:83 按「<程序目录>\myLibs\<运行器>\FrontendWindowData.dat」
+  读写窗口位置；目录不存在时保存位置会抛 DirectoryNotFoundException（被 catch 吞掉，表现为位置永不保存）。
+  -->
+  <Target Name="CopyFrontendRunAssets" AfterTargets="Build">
+    <ItemGroup>
+      <_FrontendRunAssets Include="../../controls/SunEyeVision.FrontendUI.WPF/FrontendWindowData.dat" />
+      <_FrontendRunConfig Include="../../controls/SunEyeVision.FrontendUI.WPF/Config/*" />
+      <_FrontendRunTemplates Include="../../controls/SunEyeVision.FrontendUI.WPF/Templates/**/*" />
+    </ItemGroup>
+    <MakeDir Directories="$(OutDir)myLibs\SunEyeVision.FrontendUI.WPF;$(OutDir)myLibs\SunEyeVision.FrontendUI.WPF\Config;$(OutDir)myLibs\SunEyeVision.FrontendUI.WPF\Templates;$(OutDir)Config" />
+    <Copy SourceFiles="@(_FrontendRunAssets)" DestinationFolder="$(OutDir)myLibs\SunEyeVision.FrontendUI.WPF" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_FrontendRunConfig)" DestinationFolder="$(OutDir)myLibs\SunEyeVision.FrontendUI.WPF\Config" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_FrontendRunTemplates)" DestinationFiles="@(_FrontendRunTemplates->'$(OutDir)myLibs\SunEyeVision.FrontendUI.WPF\Templates\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="../../controls/SunEyeVision.FrontendUI.WPF/Config/localized.xml" DestinationFolder="$(OutDir)Config" SkipUnchangedFiles="true" />
+  </Target>
+
   <Target Name="CopyUnRedoServiceToMyLibs" AfterTargets="Build">
     <Copy SourceFiles="$(OutDir)SunEyeVision.UnRedo.dll" DestinationFolder="$(OutDir)myLibs" SkipUnchangedFiles="true" />
+  </Target>
+
+  <!--
+  运行界面（自定义UI）运行时按原厂布局读两份磁盘资源，缺失时被 catch 吞掉、表现为界面/图标空白而不是报错：
+    1) 默认界面模板：<exe>/myLibs/Config/DefaultDesign.xaml、DefaultSubDesign.xaml
+       —— DocumentManager.GetDefaultDesignerPath()（Design 工程 FrontendUI.Design.Helper/DocumentManager.cs:216）
+    2) 工具箱图标与帮助配置：<exe>/Resources/Frontend/**
+       —— ToolBoxHelper.cs:23 与 EditFrontendWindow.xaml.cs:358
+  源文件在 controls/SunEyeVision.FrontendUI.Design 下，按原厂目录形态复制。
+  -->
+  <Target Name="CopyFrontendUiAssets" AfterTargets="Build">
+    <ItemGroup>
+      <FrontendUiDesignConfig Include="$(MSBuildProjectDirectory)\..\..\controls\SunEyeVision.FrontendUI.Design\Config\*.xaml" />
+      <FrontendUiDesignResources Include="$(MSBuildProjectDirectory)\..\..\controls\SunEyeVision.FrontendUI.Design\Resources\Frontend\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(FrontendUiDesignConfig)" DestinationFolder="$(OutDir)myLibs\Config" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(FrontendUiDesignResources)"
+          DestinationFiles="@(FrontendUiDesignResources->'$(OutDir)Resources\Frontend\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+  <!--
+  导出二次开发工程依赖 SharpDevelop 的 AddIn 树：CodeCreateManager.Init 要求
+  <CodeBuild.dll 所在目录>\AddIns\*.addin 存在，缺失直接抛 DirectoryNotFoundException（实测导出时弹该路径）。
+  原件在 Applications\myLibs\VM.CodeBuild\AddIns；本方只保留一个 addin，程序集导入名改为本产品程序集。
+  -->
+  <Target Name="CopyCodeBuildAddIns" AfterTargets="Build">
+    <MakeDir Directories="$(OutDir)AddIns" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\..\..\controls\SunEyeVision.CodeBuild\SunEyeVision.CodeBuild\AddIns\ICSharpCode.SharpDevelop.addin"
+          DestinationFolder="$(OutDir)AddIns" SkipUnchangedFiles="true" />
+  </Target>
+
+  <!--
+  发布布局裁剪：构建会把 NuGet 的调试符号、语言资源与非 Windows 运行时一并灌进发布根，
+  与原厂 Applications 布局不符（原厂根目录 0 个 pdb、无语言子目录、无 runtimes）。
+    pdb 移到 artifacts\symbols\<配置>\<程序>，不丢失；
+    语言资源目录与 runtimes 的非 Windows 平台目录直接删除（运行时按需回退到中性资源）。
+  -->
+  <PropertyGroup>
+    <SevSymbolsDir>$(V2ArtifactsRoot)..\symbols\$(Configuration)\$(MSBuildProjectName)\</SevSymbolsDir>
+  </PropertyGroup>
+  <Target Name="TrimReleaseLayout" AfterTargets="Build">
+    <ItemGroup>
+      <_SevPdb Include="$(OutDir)*.pdb" />
+      <_SevLangDir Include="$(OutDir)cs;$(OutDir)de;$(OutDir)es;$(OutDir)fr;$(OutDir)it;$(OutDir)ja;$(OutDir)ko;$(OutDir)pl;$(OutDir)pt-BR;$(OutDir)ru;$(OutDir)tr;$(OutDir)zh-Hans;$(OutDir)zh-Hant" />
+      <_SevRuntimeNonWin Include="$(OutDir)runtimes\android-arm\;$(OutDir)runtimes\android-arm64\;$(OutDir)runtimes\android-x64\;$(OutDir)runtimes\android-x86\;$(OutDir)runtimes\linux-arm\;$(OutDir)runtimes\linux-arm64\;$(OutDir)runtimes\linux-bionic-arm64\;$(OutDir)runtimes\linux-bionic-x64\;$(OutDir)runtimes\linux-musl-arm\;$(OutDir)runtimes\linux-musl-arm64\;$(OutDir)runtimes\linux-musl-x64\;$(OutDir)runtimes\linux-x64\;$(OutDir)runtimes\maccatalyst-arm64\;$(OutDir)runtimes\maccatalyst-x64\;$(OutDir)runtimes\osx-arm64\;$(OutDir)runtimes\osx-x64\;$(OutDir)runtimes\unix\" />
+    </ItemGroup>
+    <MakeDir Directories="$(SevSymbolsDir)" />
+    <Move SourceFiles="@(_SevPdb)" DestinationFolder="$(SevSymbolsDir)" />
+    <RemoveDir Directories="@(_SevLangDir)" />
+    <RemoveDir Directories="@(_SevRuntimeNonWin)" />
   </Target>
 
 </Project>

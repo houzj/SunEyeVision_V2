@@ -85,12 +85,12 @@ public partial class GroupParam : UserControl, IComponentConnector
 					booleanControl.OffContent = new Image
 					{
 						Stretch = Stretch.None,
-						Source = new BitmapImage(new Uri("/Apps.XmlUI;component/Resources/swith_off.png"))
+						Source = new BitmapImage(new Uri("/SunEyeVision.XmlUi;component/Resources/swith_off.png"))
 					};
 					booleanControl.OnContent = new Image
 					{
 						Stretch = Stretch.None,
-						Source = new BitmapImage(new Uri("/Apps.XmlUI;component/Resources/swith_on.png"))
+						Source = new BitmapImage(new Uri("/SunEyeVision.XmlUi;component/Resources/swith_on.png"))
 					};
 					Grid.SetRow(booleanControl, i);
 					Grid.SetColumn(booleanControl, 1);

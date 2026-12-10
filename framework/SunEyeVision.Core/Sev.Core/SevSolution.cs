@@ -4069,6 +4069,17 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			DogState = DogStateEnum.NORMAL;
 			string text = SunEyeVision.Util.StringUtil.UTF8GetString(moduleInfo.strDongleType);
 			UIVersionControlManagerCS.DongleSeriesEnum nDongleSeries = (UIVersionControlManagerCS.DongleSeriesEnum)moduleInfo.nDongleSeries;
+			// 原件由服务端推送加密狗状态，界面据此判断 PRO 能力：
+			// 运行界面设计器 SubRoot.cs:270 用 IsDongleLowerThanConfig(ProLevel) 决定是否隐藏
+			// 「SubRootTemplateType / SplitEditor」属性并禁用 ShowSplitterTipsExtension（「分页布局区域」提示）。
+			// 本方默认的 DefaultVersionControlManager.GetSeries() 恒返回 MaxLevel，会把真实等级盖掉，
+			// 因此这里把推送等级记为当前等级，并改用返回该等级的 SevVersionControlManager。
+			UIVersionControlManagerCS.curDongleSeries = nDongleSeries;
+			UIVersionControlManagerCS.VersionControlManager = new SevVersionControlManager(ServerSDKManager.serverSDKManager.mSolutionManager);
+			// 界面层（FrontendUI.Design 的 SubRoot/CustomTitleBar、ComprehensiveConfigManager）读的是
+			// SunEyeVision.UIVersionControlManager 程序集里那份同名类型，这里同步写入推送等级。
+			SunEyeVision.UIVersionControlManager.UIVersionControlManagerCS.curDongleSeries =
+				(SunEyeVision.UIVersionControlManager.UIVersionControlManagerCS.DongleSeriesEnum)(int)nDongleSeries;
 			StrDogState = text + "(" + nDongleSeries.ToString() + ")";
 			StrDongleSerialNo = SunEyeVision.Util.StringUtil.UTF8GetString(moduleInfo.strDongleSerialNo) ?? "";
 			SoftLanguage = moduleInfo.nSoftLanguage;

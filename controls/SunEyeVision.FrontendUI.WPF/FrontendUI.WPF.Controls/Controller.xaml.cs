@@ -151,7 +151,7 @@ public sealed partial class Controller : BaseControl, IComponentConnector
 		object newValue = e.NewValue;
 		if (newValue != null)
 		{
-			controller.dataSourceInfo = (((newValue as IVmFullPath).FullPath == "") ? "AllProcess" : (newValue as IVmFullPath).FullPath);
+			controller.dataSourceInfo = (((newValue as ISevFullPath).FullPath == "") ? "AllProcess" : (newValue as ISevFullPath).FullPath);
 		}
 		else
 		{
@@ -183,8 +183,8 @@ public sealed partial class Controller : BaseControl, IComponentConnector
 	{
 		try
 		{
-			IVMRun vMRun;
-			if ((vMRun = DataSource as IVMRun) != null && CheckRun(DataSource))
+			ISevRun vMRun;
+			if ((vMRun = DataSource as ISevRun) != null && CheckRun(DataSource))
 			{
 				Task.Run(() =>
 				{
@@ -212,7 +212,7 @@ public sealed partial class Controller : BaseControl, IComponentConnector
 	{
 		try
 		{
-			if (DataSource is IVMRun iVMRun && CheckRun(DataSource))
+			if (DataSource is ISevRun iVMRun && CheckRun(DataSource))
 			{
 				iVMRun.ContinuousRunEnable = !iVMRun.ContinuousRunEnable;
 			}
@@ -239,10 +239,4 @@ public sealed partial class Controller : BaseControl, IComponentConnector
 		return result;
 	}
 
-	[DebuggerNonUserCode]
-	[GeneratedCode("PresentationBuildTasks", "4.0.0.0")]
-	internal Delegate _CreateDelegate(Type delegateType, string handler)
-	{
-		return Delegate.CreateDelegate(delegateType, this, handler);
-	}
 }

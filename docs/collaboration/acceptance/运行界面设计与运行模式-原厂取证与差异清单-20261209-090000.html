@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>运行界面设计与运行模式 原厂取证与差异清单（2026-12-09）</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1180px;margin:24px auto;padding:0 16px;line-height:1.6;color:#222}
+h1{font-size:1.45em;border-bottom:2px solid #444;padding-bottom:6px}
+h2{font-size:1.18em;margin-top:28px;border-left:4px solid #2b6cb0;padding-left:8px}
+h3{font-size:1.02em;margin-top:20px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.9em}
+th,td{border:1px solid #bbb;padding:5px 8px;text-align:left;vertical-align:top}
+th{background:#f0f3f7}
+code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:.92em;word-break:break-all}
+.warn{color:#b7791f}
+.ok{color:#2f855a}
+.bad{color:#c53030}
+.g1{background:#e6f4ea;color:#1e6b3a;padding:0 5px;border-radius:3px;font-size:.85em}
+.g2{background:#fff4d6;color:#8a5a00;padding:0 5px;border-radius:3px;font-size:.85em}
+.g3{background:#f1f1f1;color:#555;padding:0 5px;border-radius:3px;font-size:.85em}
+.note{background:#f8fafc;border-left:3px solid #cbd5e0;padding:8px 12px;margin:10px 0;font-size:.93em}
+ul,ol{margin:6px 0 6px 22px;padding:0}
+li{margin:3px 0}
+</style>
+</head>
+<body>
+<h1>运行界面（自定义UI设计 / 自定义UI运行）原厂取证与差异清单（2026-12-09）</h1>
+
+<p>取证对象是原厂 VisionMaster 的「运行界面」两条链路：<strong>自定义UI设计</strong>（设计器）与<strong>自定义UI运行</strong>（前端运行态）。两个程序集本轮已反编译落本地，原厂命名未改：</p>
+<table>
+<tr><th>程序集</th><th>原厂文件</th><th>SHA256</th><th>反编译落点</th><th>文件数</th></tr>
+<tr><td>FrontendUI.Design.dll</td><td>原厂 <code>myLibs\FrontendUI.Design.dll</code>（2.98 MB）</td><td><code>0ED30C106BD3B4D5F75DB4A108B7D01F88FEB55910E2621148660F3DBD2C2098</code></td><td><code>docs/07-工具逆向/decompiled/FrontendUIDesign/</code></td><td>457（331 个 .cs）</td></tr>
+<tr><td>FrontendUI.WPF.dll</td><td>原厂 <code>myLibs\FrontendUI.WPF.dll</code>（715 KB）</td><td><code>6AFC096AA9BCF2DD4034D35F019E1D9E5B7182EF2CC8DC0E043414E745A06629</code></td><td><code>docs/07-工具逆向/decompiled/FrontendUIWpf/</code></td><td>184（130 个 .cs）</td></tr>
+</table>
+
+<p class="note"><strong>路径约定</strong>（下文引用均按此展开）：<br>
+<strong>〔本方〕</strong>= <code>D:\MyWork\SunEyeVision_V2-dev-parallel\</code>，证据路径直接写仓库相对路径；<br>
+<strong>〔E盘树〕</strong>= <code>E:\SunEyeVision_V2\docs\07-工具逆向\decompiled\</code>，属<strong>另一工作区</strong>的反编译树，本轮只读取引用、未做任何修改；<br>
+<strong>〔原厂安装〕</strong>= <code>C:\Program Files\VisionMaster4.4.0\Applications\</code>，本轮补齐了配置文件与图标的实物证据（仓库内无副本）。<br>
+<strong>证据分级</strong>：<span class="g1">已证实</span> = 本地文件可直接复核到行；<span class="g2">推断</span> = 由已证实事实推出、未经运行验证；<span class="g3">未确认</span> = 现有证据不足以下结论。本文不把推断写成结论。</p>
+
+<h2>1 一句话结论</h2>
+<p>原厂的「运行界面」是两段拼接的：<strong>设计器</strong>（<code>FrontendUI.Design</code>，独立设计窗，产物存进方案的 <code>DESIGNERBUFFER</code>）+ <strong>运行态</strong>（<code>FrontendUI.WPF</code>，把缓冲里的 XAML 还原成控件树、按宿主尺寸缩放后替换主窗）。本方这两套 UI 的<strong>源码都已迁入仓库</strong>，但两工程<strong>都没挂进 slnx、也没有任何工程引用</strong>，宿主侧三个入口（菜单「运行界面设计」、操作员登录、<code>FrontendFirst</code>）目前是<strong>显式未实现桩</strong>——所以结论是：<strong>源码就位、链路未接通，用户当前既打不开设计器，也进不了运行界面</strong>；且操作员账号或 <code>FrontendFirst=1</code> 会在启动阶段抛未捕获异常（见 §5 P0-3）。</p>
+
+<h2>2 改前 / 改后（用户视角）</h2>
+
+<h3>2.1 改前：原厂 VisionMaster 里用户看到的样子</h3>
+<ul>
+<li><strong>打开设计器</strong>：主界面菜单点「运行界面设计」（内部名 <code>EditFrontendUI</code>），弹出一个独立设计窗（标题栏 + 左侧工具箱 + 中间深色画布 + 右侧 270 px 属性页），模态阻塞主界面，关掉才回到主界面。</li>
+<li><strong>设计器能做什么</strong>：从左侧工具箱把 18 种控件拖到 722×534 的默认画布上（图像、多图像、运行控制、运行状态、OK/NG、文本框、表格、按钮、开关、数值/变量/字符设置、信号灯、条件信号灯、图片、组合框、子界面、Tab 页）；选中控件后在右侧改属性、挑绑定路径（绑模块输出/全局变量/本地变量）；支持多 Tab 页、子界面嵌套、撤销重做、对齐/布局、导出二次开发工程。</li>
+<li><strong>保存</strong>：不单独存界面文件，直接写进当前方案（<code>.solution</code>）的 <code>VmSolution.Instance.UserData["DESIGNERBUFFER"]</code>，UTF-8 字节 + 末尾补 1 个 0 字节；读的时候丢掉最后 1 字节。</li>
+<li><strong>进运行态</strong>：操作员账号（登录用户枚举值 3）登录后<strong>不显示主界面框架</strong>，直接把设计好的运行界面当主窗显示；技术员/管理员账号启动时若配置 <code>FrontendFirst=1</code> 也直接进运行界面；技术员登录过程中还有一条「切到前端运行窗」的路径（替换主窗并关掉旧主窗）；「运行设置」也能切过去。</li>
+<li><strong>运行界面长相</strong>：没有菜单、没有工具箱、没有属性页，只有设计好的控件铺满窗口；窗口尺寸变化时控件按比例缩放（<code>AutoChangeSizeForSDKMode</code>）。</li>
+</ul>
+
+<h3>2.2 改后：本方当前工作区里的样子</h3>
+<ul>
+<li><strong>代码在，但没接上</strong>：设计器源码在 <code>controls/SunEyeVision.FrontendUI.Design/</code>（558 类，本轮机械改名迁入，正在修编译），运行界面源码在 <code>controls/SunEyeVision.FrontendUI.WPF/</code>（130 个 .cs）；两工程都不在 <code>SunEyeVision.slnx</code> 里，也没有任何工程 ProjectReference 它们。</li>
+<li><strong>菜单点不动</strong>：点「运行界面设计」只弹一句提示「前端界面设计器（FrontendUI.Design）尚未接入 v2，功能不可用。」</li>
+<li><strong>运行态进不去</strong>：操作员登录或 <code>FrontendFirst=1</code> 时，<code>ShowFrontendUI()</code> 直接 <code>throw new NotSupportedException(...)</code>；登录后切换主窗、以及「运行设置」入口同样是显式异常/提示框。</li>
+<li><strong>对用户的净效果</strong>：本版本看不到设计器，也看不到运行界面；如果拿操作员账号登录，启动会在主窗显示前中断（见 §5 P0-3）。</li>
+</ul>
+
+<h2>3 证据表（项 | 原厂值 | 证据 文件:行号）</h2>
+<table>
+<tr><th style="width:15%">项</th><th style="width:47%">原厂值</th><th style="width:38%">证据（文件:行号）与等级</th></tr>
+
+<tr><td>设计器入口</td><td><code>public static void EditFrontendUI(object parent = null)</code>：<code>new EditFrontendWindow()</code> → <code>DisplayMode=Editing</code> → <code>IsSDKMode=true</code> → 设 Owner（Window 或 IntPtr）→ <code>ShowInTaskbar=true</code> → <code>ShowDialog()</code> → 复位 <code>IsSDKMode=false</code></td><td><code>docs/07-工具逆向/decompiled/FrontendUIDesign/FrontendUI.Design/FrontendWindowData.cs:706-724</code>（Editing 在 709、IsSDKMode 在 710/724）<br><span class="g1">已证实</span></td></tr>
+
+<tr><td>设计器窗口承载</td><td>标题栏文本绑 <code>EditFrontTitle</code>，正文只有 <code>&lt;local:FrontendEdit x:Name="mainEditView"/&gt;</code>，即设计器全部内容在 FrontendEdit 视图内</td><td><code>…/FrontendUIDesign/FrontendUI.Design/EditFrontendWindow.xaml:10-33</code>；代码侧 <code>EditFrontendWindow.xaml.cs:26</code><br><span class="g1">已证实</span></td></tr>
+
+<tr><td>设计器布局</td><td>三列：左 <code>Auto</code>（工具箱展开宽 215，可折叠为 0）/ 中 <code>*</code> 画布 / 右 <code>270</code>（属性页）；顶部 40 px 标题栏</td><td><code>…/FrontendUIDesign/FrontendUI.Design/FrontendEdit.xaml:200-204</code>（列宽 201-203）、<code>:404-409</code>（工具箱 215 / 折叠 0）<br><span class="g1">已证实</span></td></tr>
+
+<tr><td>设计器工具箱数据源</td><td>不是 XML：<code>ToolBoxHelper.GetToolBoxItems()</code> 反射扫描控件类（<code>ClassReflection</code>），按 基础 / Layout / 其他 / Chart / 组件 / 数据 分类；图标目录 <code>&lt;currentPath&gt;/Resources/Frontend/</code></td><td><code>…/FrontendUIDesign/FrontendUI.Design.Tool/ToolBoxHelper.cs:21</code>（图标目录）、<code>:257-268</code>（六类汇总）；<code>…/FrontendUI.Design/ToolBox.xaml.cs:242-246</code><br><span class="g1">已证实</span></td></tr>
+
+<tr><td>运行模式构建入口</td><td><code>Window InitRunWindowFromDesignData()</code>：<code>DisplayMode=Running</code>，<code>CommonMethod.ParseXaml(DocumentManager.InstanceP.SolutionDesignerBuffer) as Window</code>，随后触发 <code>OnInitDesignerSurfaceEndChanged()</code></td><td><code>…/FrontendUIDesign/FrontendUI.Design/FrontendWindowData.cs:856-868</code>（Running 在 858、解析在 862）<br><span class="g1">已证实</span></td></tr>
+
+<tr><td>XAML 解析实现</td><td><code>XmlReader.Create(memory)</code> + <code>XamlReader.Load(reader)</code>，异常只记日志并返回 null（不抛出）</td><td><code>…/FrontendUIDesign/FrontendUI.Design.Common/CommonMethod.cs:200-217</code><br><span class="g1">已证实</span></td></tr>
+
+<tr><td>运行窗替换（设计器侧）</td><td><code>ReLoad()</code>：先 <code>Dispose()</code> → 取运行窗 → <code>ShowInTaskbar=true</code> → <code>Show()</code> → <code>Ioc.Get&lt;IApplicationOperation&gt;()?.ReplaceMainWindow(window)</code> → <code>BDisposeMainWindow=false</code> → <code>Close()</code></td><td><code>…/FrontendUIDesign/FrontendUI.Design.Controls/FrontendWindow.cs:431-442</code>（取窗 434、替换 439）<br><span class="g1">已证实</span></td></tr>
+
+<tr><td>启动分支（宿主）</td><td>取 <code>GetLoginUser()</code>：<code>!= 3</code> 时看配置 <code>FrontendFirst</code>，true → <code>ShowFrontendUI()</code>，false → <code>ShowMainWindow()</code>；<code>== 3</code>（操作员）<strong>无条件</strong> <code>ShowFrontendUI()</code></td><td><code>E:\SunEyeVision_V2\docs\07-工具逆向\decompiled\HostShell\ExeEntry\VisionMaster\App.cs:167-186</code>（另一工作区 decompiled 树）<br><span class="g1">已证实</span></td></tr>
+
+<tr><td>启动装载（宿主）</td><td><code>ShowFrontendUI()</code>：<code>InitRunWindowFromDesignData()</code> → <code>Application.Current.MainWindow = window</code> → <code>ShowInTaskbar=true</code> → <code>Show()</code> → <code>Ioc…RegisterMainWindow(window)</code></td><td><code>…\HostShell\ExeEntry\VisionMaster\App.cs:231-242</code>（E 盘树）<br><span class="g1">已证实</span></td></tr>
+
+<tr><td>登录后切换运行窗</td><td><code>GetLoginUser()==3</code> 且 <code>isShowFront</code> 为真时，Dispatcher 投递：取旧 <code>MainWindow</code> → 构建运行窗 → Show → <code>ReplaceMainWindow</code> → 旧窗 DataContext=null 并 Close</td><td><code>…\HostShell\ExeEntry\VisionMaster.AppMainWindow\AccessManagerHelper.cs:113-136</code>（E 盘树；判断 113、替换 130）<br><span class="g1">已证实</span></td></tr>
+
+<tr><td>宿主菜单入口</td><td><code>EditFrontendUI()</code>：<code>new EditFrontendWindow()</code>；若 <code>Application.Current.MainWindow != null</code> 则设 Owner；<code>ShowDialog()</code>（返回值忽略）</td><td><code>…\HostShell\ExeEntry\VisionMaster.AppMainWindow\TitleMenueItemData.cs:1545-1557</code>（E 盘树；new 在 1549）<br><span class="g1">已证实</span></td></tr>
+
+<tr><td>工具窗反射入口</td><td><code>ToolControl.EditFrontendUI()</code>：<code>LoadFrontendDesignDllAssembly()</code> → <code>ActivatorWrap.TypeTable["FrontendUI.Design.FrontendWindowData"]</code> → 反射 <code>EditFrontendUI</code>（DeclaredOnly+Static+Public）→ <code>Invoke(this, [GetWindowOwner()])</code></td><td><code>…\WpfControls\VMControls.WPF\ToolControl.xaml.cs:1197-1215</code>（E 盘树）<br><span class="g1">已证实</span></td></tr>
+
+<tr><td>持久化写入</td><td><code>SolutionDesignerBuffer</code> setter：<code>VmSolution.Instance.UserData["DESIGNERBUFFER"] = StringUtil.UTF8GetBytesPadZero(value.ToArray())</code>（末尾补 0）</td><td><code>…/FrontendUIDesign/FrontendUI.Design.Helper/DocumentManager.cs:117</code><br><span class="g1">已证实</span></td></tr>
+
+<tr><td>持久化读取</td><td>getter：<code>new MemoryStream(array, 0, array.Length - 1, writable:true, publiclyVisible:true)</code>（丢最后 1 字节）→ <code>XmlDocument.Load</code> → <code>OuterXml</code> 重新 UTF-8 化 → 记 <code>_smd5/_dmd5</code>；buffer 为 null 时走 <code>Init()</code> 读默认界面</td><td><code>…/DocumentManager.cs:64-105</code>（丢字节在 78）；<code>IsLoadDefaultDesignerBuffer</code> 在 62<br><span class="g1">已证实</span></td></tr>
+
+<tr><td>默认界面取值路径</td><td><code>IsSDKMode</code> → <code>&lt;currentPath&gt;/Config/DefaultDesign.xaml</code>；否则 → <code>&lt;currentPath&gt;/myLibs/Config/DefaultDesign.xaml</code>；子界面同名规则 <code>DefaultSubDesign.xaml</code>；<code>Init()</code> 在 229 行 <code>File.ReadAllBytes</code></td><td><code>…/DocumentManager.cs:206-224</code>、<code>:229</code><br><span class="g1">已证实</span></td></tr>
+
+<tr><td>默认运行窗口 XAML（非 SDK）</td><td>根节点 <code>controls:FrontendWindow</code>（<code>FrontendUI.Design.Controls</code>）：<code>WindowStyle=SingleBorderWindow</code>、<code>ResizeMode=CanResize</code>、<code>SizeAble=True</code>、关闭/最小化/最大化按钮均 Collapsed、<code>Title="PreViewWindow"</code>、<code>800×600</code>、<code>Background=#383838</code>；内容 = <code>TitleBar</code> + <code>DockControl &gt; FrontendTabControl &gt; FrontendTabItem &gt; SubRoot</code></td><td><code>C:\Program Files\VisionMaster4.4.0\Applications\myLibs\Config\DefaultDesign.xaml:1-32</code><br><span class="g1">已证实</span></td></tr>
+
+<tr><td>默认子界面 XAML</td><td>根 <code>controls:SubRoot</code>：<code>Width=600 Height=420 AutoStrechA=False</code>，无子元素</td><td><code>C:\Program Files\VisionMaster4.4.0\Applications\myLibs\Config\DefaultSubDesign.xaml:1-12</code><br><span class="g1">已证实</span></td></tr>
+
+<tr><td>默认画布内容（SDK 模式）</td><td><code>Root Size="722,534"</code>；<code>ImageControl 690×392 @ Margin 16,16</code>；<code>Controller 330×60 @ 36,432</code>；<code>OKNGControl 80×80 @ 610,423</code>；根节点 <code>assembly=FrontendUI.WPF</code></td><td><code>C:\Program Files\VisionMaster4.4.0\Applications\myLibs\FrontendUI.WPF\Config\DefaultDesign.xaml:1-5</code><br><span class="g1">已证实</span></td></tr>
+
+<tr><td>运行工具箱清单（18 项）</td><td>「基础」14 项：图像 ImageControl / 多图像 MultiImageControl / 运行控制 Controller / 运行状态 WorkStatusControl / OK-NG OKNGControl / 文本框 Label / 表格 TableControl / 按钮 CommandButton / 开关控制 BooleanParamControl / 参数设置 NumbericParamControl / 设置变量 CalculatorParamControl / 字符设置 StringParamControl / 信号灯 SignalStatusLightControl / 条件信号灯 ConditionalLightControl；「其他」4 项：图片 PicBox / 组合框 GroupBox / 子界面 SubWindow / Tab页 Tab。<strong>注意</strong>：组合框的类名是 <code>GroupBox</code>，不是原生 <code>System.Windows.Controls.GroupBox</code></td><td><code>C:\Program Files\VisionMaster4.4.0\Applications\myLibs\FrontendUI.WPF\Config\toolboxcontrol2.xml:3-20</code>（每行一项）<br>加载代码：<code>…/FrontendUIWpf/FrontendUI.WPF/ToolBox.xaml.cs:144</code>（<code>myLibs\FrontendUI.WPF\Config\toolboxcontrol2.xml</code>，<code>SerializationHelper.DeSerialization</code>）<br><span class="g1">已证实</span></td></tr>
+
+<tr><td>程序集强名称</td><td>每项 <code>Assembly="FrontendUI.WPF, Version=1.0.0.0, Culture=neutral, PublicKeyToken=4df814adf3f91828"</code>；加载时按 <code>Assembly.FullName</code> 全等匹配，类型解析失败只是把该项从工具箱移除（不报错）</td><td><code>…\myLibs\FrontendUI.WPF\Config\toolboxcontrol2.xml:3</code>（其余 3-20 同）；匹配逻辑 <code>…/FrontendUI.WPF/ToolBox.xaml.cs:150-173</code>（全等匹配在 204）<br><span class="g1">已证实</span></td></tr>
+
+<tr><td>前端运行配置项</td><td><code>LangSet=zh-cn</code>（语言）、<code>ColorSet=1</code>、<code>StartServerByExe=1</code>（1=exe 启服务）、<code>StartClientMode=0</code>（0=默认 VM，1=二次开发方式）、<code>ServerSetting=127.0.0.1:5556</code></td><td><code>C:\Program Files\VisionMaster4.4.0\Applications\myLibs\FrontendUI.WPF\Config\App.Config.xaml:10-18</code><br><span class="g1">已证实</span></td></tr>
+
+<tr><td>二次开发宿主模板</td><td><code>Controls:BaseWindow x:Class="${StandardNamespace}.MainWindow"</code>（<code>VM.Controls.BaseWindow</code>）：<code>ResizeMode=CanMinimize</code>、<code>Min/MaxButtonVisibility=Visible</code>、<code>ShowInTaskbar=True</code>、<code>SizeAble=False</code>、<code>726×568</code>、<code>BorderBrush=#FF212121</code>，挂 <code>Color:ColorThemesResourceDictionary</code> 与 <code>Lang:LocalizationResourceDictionary</code></td><td><code>C:\Program Files\VisionMaster4.4.0\Applications\myLibs\FrontendUI.WPF\Config\MainWindow.xaml:1-18</code><br><span class="g1">已证实</span></td></tr>
+
+<tr><td>运行根控件装载</td><td><code>LoadFrontendSource()</code>：<code>VmSolution.Instance.UserData["DESIGNERBUFFER"]</code> → <code>new MemoryStream(array, 0, array.Length - 1)</code> → <code>XamlReader.Load</code> → 若是 <code>Root</code> 则绑 <code>IsParamsEditState</code>、<code>AutoChangeSizeForSDKMode(root.Size, 实际宽高)</code>、<code>Content = root</code></td><td><code>…/FrontendUIWpf/FrontendUI.WPF/FrontendRootControl.xaml.cs:70-107</code>（长度-1 在 78、Load 在 88、Content 在 105）；尺寸缩放入口 <code>:109-126</code><br><span class="g1">已证实</span></td></tr>
+
+<tr><td>绑定数据模型</td><td><code>BindingData : BaseNode</code>，字段 <code>type / propertyName / bindingPath / valveNames(List&lt;string&gt;)</code>，另有常量 <code>CustomShapePropertyName="ConstShape"</code>；接口侧 <code>IBinding.BindingPath</code>、<code>IParseDataPath.ParseBindingPath(BindingPath, customInfos)</code></td><td><code>〔本方〕framework/SunEyeVision.Frontend.Data/BindingData.cs:8-16</code>；<code>framework/SunEyeVision.Frontend.Interface/IParseDataPath.cs:7</code>（这两个工程已迁并 0 错误，结构即原厂结构）<br><span class="g1">已证实</span></td></tr>
+
+<tr><td>二次开发工程生成</td><td>设计器工具栏按钮 → <code>CreateCodeExcute()</code>：<code>DoSave(...)</code> 后 <code>CodeCreateBuilder codeCreateBuilder = new CodeCreateBuilder {...}</code> 生成二次开发工程</td><td><code>…/FrontendUIDesign/FrontendUI.Design/FrontendEdit.xaml.cs:1448-1451</code>（命令绑定在 181）<br><span class="g1">已证实</span></td></tr>
+</table>
+
+<h2>4 对照表（项 | 原厂 | 本方 | 判定）</h2>
+<table>
+<tr><th style="width:16%">项</th><th style="width:30%">原厂</th><th style="width:42%">本方（截至 2026-12-09 本文写作时）</th><th style="width:12%">判定</th></tr>
+
+<tr><td>设计器 UI 源码</td><td><code>FrontendUI.Design.dll</code> 558 类 / 2.98 MB</td><td><code>controls/SunEyeVision.FrontendUI.Design/</code>，机械改名迁入；<code>FrontendUI.Design.Coding</code> 整目录排除（<code>SunEyeVision.FrontendUI.Design.csproj:8</code>）</td><td class="warn">已迁移，未接通</td></tr>
+
+<tr><td>运行界面 UI 源码</td><td><code>FrontendUI.WPF.dll</code> 130 cs</td><td><code>controls/SunEyeVision.FrontendUI.WPF/</code>；csproj 自述「尚未接入 v2/SunEyeVision.slnx、也未被任何工程 ProjectReference」（<code>SunEyeVision.FrontendUI.WPF.csproj:7</code>）</td><td class="warn">已迁移，未接入</td></tr>
+
+<tr><td>工程登记</td><td>原厂随产品部署为 <code>myLibs\*.dll</code></td><td><code>SunEyeVision.slnx</code> 的 <code>/Controls/</code> 段没有任何 FrontendUI 工程，只有一行注释说明未挂（<code>SunEyeVision.slnx:56</code>）</td><td class="bad">未实现</td></tr>
+
+<tr><td>菜单「运行界面设计」</td><td>直接 <code>new EditFrontendWindow()</code> 打开设计器（<code>TitleMenueItemData.cs:1545-1557</code>）</td><td>同位置改为提示框「前端界面设计器（FrontendUI.Design）尚未接入 v2，功能不可用。」（<code>host/SunEyeVision/AppMainWindow/TitleMenueItemData.cs:1577-1582</code>）</td><td class="bad">未实现</td></tr>
+
+<tr><td>工具窗「编辑运行界面」</td><td>反射 <code>FrontendUI.Design.FrontendWindowData.EditFrontendUI(owner)</code></td><td>反射代码仍在且已无改名残留（<code>controls/SunEyeVision.Controls.Wpf/SevControls.WPF/ToolControl.xaml.cs:1098-1118</code>），但目标程序集未挂工程/未部署 → 实际不可达；设计器侧 <code>EditFrontendUI</code> 本身已迁入（<code>controls/SunEyeVision.FrontendUI.Design/FrontendUI.Design/FrontendWindowData.cs:705-724</code>）</td><td class="warn">代码在位，不可达</td></tr>
+
+<tr><td>操作员启动进运行态</td><td><code>loginUser==3</code> → <code>ShowFrontendUI()</code> 替换主窗</td><td><code>ShowFrontendUI()</code> 直接 <code>throw new NotSupportedException("前端运行界面（FrontendUI.Design）尚未接入 v2 解决方案…")</code>（<code>host/SunEyeVision/Startup/App.cs:238-241</code>）</td><td class="bad">未实现（且有启动中断风险，见 §5）</td></tr>
+
+<tr><td><code>FrontendFirst</code> 配置</td><td>true → 启动即进运行界面（<code>App.cs:169-176</code>）</td><td>分支保留、最终落到同一个 <code>ShowFrontendUI()</code> 桩（<code>host/SunEyeVision/Startup/App.cs:186-190</code>）</td><td class="bad">未实现</td></tr>
+
+<tr><td>登录后切换主窗</td><td>构建运行窗 → <code>ReplaceMainWindow</code> → 关旧窗</td><td>Dispatcher 内 <code>throw new NotSupportedException(...)</code>（<code>host/SunEyeVision/AppMainWindow/AccessManagerHelper.cs:118-125</code>；原逻辑注释在 118-120、throw 在 123）</td><td class="bad">未实现</td></tr>
+
+<tr><td>「运行设置」入口</td><td><code>OpenRunSetCommandExcute</code> → 切前端运行态</td><td>弹出提示框「前端运行界面（FrontendUI.Design）尚未接入 v2，无法切换到前端运行态。」（<code>host/SunEyeVision/Startup/MainWindowData.cs:966-971</code>）</td><td class="bad">未实现</td></tr>
+
+<tr><td>方案内持久化</td><td><code>UserData["DESIGNERBUFFER"]</code>，UTF-8 + 末尾补 1 字节；读时丢 1 字节</td><td>设计器侧 <code>DocumentManager.cs:117</code> 同构；运行界面侧另有 <code>FrontendUI.WPF.Helper/DocumentManager.cs:91</code> 同构（<code>StringUtil.UTF8GetBytesPadZero</code>）</td><td class="ok">已一致（代码级）</td></tr>
+
+<tr><td>运行根控件加载</td><td>丢末字节 + <code>XamlReader.Load</code> + 按宿主尺寸缩放</td><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF/FrontendRootControl.xaml.cs:73-105</code>：取 <code>DESIGNERBUFFER</code>、<code>array.Length - 1</code>、<code>XamlReader.Load</code>、<code>Content = root</code>，逐行同构</td><td class="ok">已一致（代码级）</td></tr>
+
+<tr><td>默认界面资源</td><td><code>myLibs\Config\DefaultDesign.xaml</code>（运行窗壳）、<code>DefaultSubDesign.xaml</code>（子界面）、<code>FrontendUI.WPF\Config\DefaultDesign.xaml</code>（722×534 画布）、<code>App.Config.xaml</code>、<code>MainWindow.xaml</code>、<code>toolboxcontrol2.xml</code>、<code>localized*.xml</code></td><td>仓库内只有读取这些路径的代码，<strong>没有任何对应文件</strong>（全局搜索 <code>DefaultDesign.xaml</code> / <code>toolboxcontrol2.xml</code> 无命中；<code>controls/SunEyeVision.FrontendUI.WPF</code> 与 <code>…Design</code> 下无 Config 目录）</td><td class="bad">未实现（部署缺失）</td></tr>
+
+<tr><td>工具箱清单文件</td><td><code>myLibs\FrontendUI.WPF\Config\toolboxcontrol2.xml</code>，18 项</td><td>类全部已迁（<code>FrontendUI.WPF.Controls/*.cs</code> 18 个目标类型齐备）；但本方读取路径已改名为 <code>myLibs\SunEyeVision.FrontendUI.WPF\Config\toolboxcontrol2.xml</code>（<code>ToolBox.xaml.cs:144</code>），该文件不存在 → 工具箱会是空的（<code>list == null</code> 直接 return，<code>:145-148</code>）</td><td class="bad">不一致（文件缺失 + 路径改名）</td></tr>
+
+<tr><td>工具箱图标</td><td>16 个 PNG 在 <code>Applications\Resources\Fronted\</code>（图像/图片/按钮/文本框/表格/矩形/运行控制/运行状态/ok和ng/ic_*）</td><td>两工程内无任何 .png（<code>find … -iname *.png</code> 无命中）；且本方清单若照抄 <code>pack://SiteOfOrigin:,,,/Resources/Fronted/…</code> 也需同步部署</td><td class="bad">未迁移</td></tr>
+
+<tr><td>强名称 token</td><td><code>PublicKeyToken=4df814adf3f91828</code>（<code>toolboxcontrol2.xml:3</code>）</td><td>两 csproj 均无 <code>SignAssembly</code>/<code>PublicKey</code>/<code>AssemblyOriginatorKeyFile</code>，即无强名称</td><td class="warn">不一致（预期，但牵出旧方案兼容问题）</td></tr>
+
+<tr><td>二次开发生成</td><td><code>CreateCodeBuilder</code> 产出工程</td><td>设计器：<code>CreateCodeExcute()</code>（1445）显式 <code>NotSupportedException("生成二次开发工程尚未迁移：原厂 CodeBuild 程序集未迁入。")</code>（<code>controls/SunEyeVision.FrontendUI.Design/FrontendUI.Design/FrontendEdit.xaml.cs:1445-1449</code>）；运行界面：<code>CreateCodeAsBtn_Click</code> 仍 <code>new CodeCreateBuilder(...)</code>（<code>FrontendWindow.xaml.cs:1263-1278</code>），而 <code>CodeCreateBuilder.cs:20</code> <code>using SunEyeVision.CodeBuild;</code> —— 本方无此工程（<code>framework/SunEyeVision.CodeBuild</code> 不存在）</td><td class="bad">未实现</td></tr>
+
+<tr><td>绑定取值链路</td><td>运行期按 <code>bindingPath</code> 从模块输出/全局变量/本地变量取值</td><td>契约与数据模型已在（<code>BindingData.cs:8-16</code>、<code>IParseDataPath.cs:7</code>），但本轮反编译树里搜不到 <code>ParseBindingPath</code> 的实现体，无法指认落点</td><td class="warn">未确认</td></tr>
+</table>
+
+<h2>5 缺口与优先级</h2>
+<table>
+<tr><th style="width:7%">优先级</th><th style="width:20%">缺口</th><th style="width:40%">现状证据</th><th style="width:33%">影响 / 建议动作</th></tr>
+
+<tr><td class="bad">P0-1</td><td>两工程编译通过 + 挂 slnx</td><td><code>SunEyeVision.slnx:56</code> 仅注释；<code>grep ProjectReference</code> 全仓无 <code>SunEyeVision.FrontendUI.WPF</code> / <code>.Design</code> 引用</td><td>不挂工程 → 程序集不产出 → 任何入口接线都没有目标可加载。先出 dll，再谈接线。</td></tr>
+
+<tr><td class="bad">P0-2</td><td>宿主入口接线（5 处）</td><td>菜单桩 <code>TitleMenueItemData.cs:1577</code>；启动桩 <code>Startup/App.cs:240</code>；登录切换桩 <code>AppMainWindow/AccessManagerHelper.cs:118-127</code>；运行设置桩 <code>Startup/MainWindowData.cs:968-973</code>；工具窗反射路径已存在但目标不可达 <code>ToolControl.xaml.cs:1098</code></td><td>5 处全部接回原厂语义（构建运行窗 / Show / ReplaceMainWindow / 关旧窗），设计器菜单直开 <code>EditFrontendWindow</code>。</td></tr>
+
+<tr><td class="bad">P0-3</td><td>启动阶段未捕获异常</td><td><code>Startup/App.cs</code> 的 <code>try/catch</code> 只包住 <code>PreLoadPage</code>（try 在 159、catch 在 168、到 170 结束），登录分支在 184-199、<code>ShowFrontendUI()</code> 在 188/199，<strong>都在 try 之外</strong>；桩在 240 行抛 <code>NotSupportedException</code></td><td>操作员账号登录或 <code>FrontendFirst=1</code> 时异常会冒到主线程（很可能直接崩启动）。P0-1/P0-2 完成前，至少应先降级为「提示 + 回退主界面」而不是抛异常。<span class="g1">已证实（代码路径）</span>／<span class="g3">实机表现未验</span></td></tr>
+
+<tr><td class="warn">P1-1</td><td>部署资源（6 类文件）</td><td>见 §4「默认界面资源」「工具箱清单文件」「工具箱图标」三行；仓库内零文件</td><td>不补这些文件，设计器打开即 <code>File.ReadAllBytes</code> 失败（<code>DocumentManager.cs:229</code>）、工具箱为空（<code>ToolBox.xaml.cs:145-148</code>）。需要连带确认落盘目录名用原厂 <code>FrontendUI.WPF</code> 还是本方 <code>SunEyeVision.FrontendUI.WPF</code>（本方代码已按后者写死）。</td></tr>
+
+<tr><td class="warn">P1-2</td><td>旧方案 <code>DESIGNERBUFFER</code> 兼容</td><td>缓冲里的 XAML 根节点带 <code>assembly=FrontendUI.WPF</code>（<code>…\myLibs\FrontendUI.WPF\Config\DefaultDesign.xaml:1</code>）和 <code>PublicKeyToken=4df814adf3f91828</code>（<code>toolboxcontrol2.xml:3</code>）；本方程序集名已改为 <code>SunEyeVision.FrontendUI.WPF</code> 且未签名，<code>XamlReader.Load</code>（<code>FrontendRootControl.xaml.cs:88</code>）需解析这些 xmlns</td><td>用原厂 <code>.solution</code> 直接打开本方版本，运行窗 XAML 很可能解析失败（找不到 <code>FrontendUI.WPF</code> 程序集）。<span class="g2">推断</span>：需在解析前做程序集名/令牌映射，或提供迁移期 shim。必须先实测再定方案。</td></tr>
+
+<tr><td class="warn">P2</td><td>二次开发工程生成</td><td>设计器 <code>FrontendEdit.xaml.cs:1445-1449</code> 显式异常；运行界面 <code>CodeCreateBuilder.cs:20</code> 依赖未迁的 <code>SunEyeVision.CodeBuild</code></td><td>属独立能力，不阻塞设计器/运行态主链；但要保证 WPF 工程能编译（该 using 在 <code>FrontendUI.WPF.Coding</code>，需排除或补桩），否则 P0-1 过不去。</td></tr>
+</table>
+
+<h3>5.1 未迁移项单列</h3>
+<table>
+<tr><th style="width:6%">#</th><th style="width:26%">未迁移项</th><th style="width:38%">证据</th><th style="width:30%">处置口径</th></tr>
+<tr><td>U1</td><td><code>FrontendUI.Design.Coding</code>（整目录，生成二次开发工程）</td><td>csproj 注释 <code>SunEyeVision.FrontendUI.Design.csproj:8</code>；本方目录下无 <code>FrontendUI.Design.Coding</code></td><td>随 U2 一起做；当前调用点显式抛 <code>NotSupportedException</code>，不静默</td></tr>
+<tr><td>U2</td><td><code>SunEyeVision.CodeBuild</code>（原厂 VM.CodeBuild）</td><td>全仓仅 <code>FrontendUI.WPF.Coding/CodeCreateBuilder.cs:20</code> 一处 <code>using SunEyeVision.CodeBuild;</code>；<code>framework/SunEyeVision.CodeBuild</code> 不存在，slnx 无登记</td><td>要么迁工程，要么在 WPF 工程排除 <code>FrontendUI.WPF.Coding</code> 并登记缺口（两者需二选一，不能留着编译不过）</td></tr>
+<tr><td>U3</td><td>前端配置/默认界面文件（<code>App.Config.xaml</code>、<code>MainWindow.xaml</code>、<code>DefaultDesign.xaml</code>、<code>DefaultSubDesign.xaml</code>、<code>toolboxcontrol2.xml</code>、<code>localized*.xml</code>）</td><td>原厂安装目录 <code>Applications\myLibs\Config\</code> 与 <code>…\myLibs\FrontendUI.WPF\Config\</code>；本方无副本</td><td>按部署目录整体搬运并改名；<code>toolboxcontrol2.xml</code> 里的 Assembly 串要同步改成本方程序集名（去掉 Version/PublicKeyToken）</td></tr>
+<tr><td>U4</td><td>工具箱图标 16 个 PNG</td><td>原厂 <code>Applications\Resources\Fronted\</code>（16 个）；本方 0 个</td><td>随 U3 一起搬，清单里 <code>pack://SiteOfOrigin</code> 路径保持相对 AppBase</td></tr>
+<tr><td>U5</td><td>宿主 4 个入口 + 设计器菜单</td><td>见 §5 P0-2 各行</td><td>P0-2 统一处理</td></tr>
+<tr><td>U6</td><td>绑定取值实现（<code>ParseBindingPath</code>）</td><td>本方只有接口 <code>IParseDataPath.cs:7</code>，无实现；<code>docs/07-工具逆向/decompiled</code> 两棵树内也无实现体</td><td>先确认原厂实现所在程序集（本轮未反编译），再决定是否已随 <code>SunEyeVision.Frontend.Controls</code> 迁入</td></tr>
+</table>
+
+<h2>6 验证状态（已做 / 未做 / 未验）</h2>
+
+<h3>6.1 已做</h3>
+<table>
+<tr><th style="width:24%">动作</th><th style="width:76%">具体与结果</th></tr>
+<tr><td>反编译产物落本地</td><td><code>FrontendUIDesign/</code> 457 文件（331 cs）、<code>FrontendUIWpf/</code> 184 文件（130 cs），本轮实测 <code>find | wc -l</code> 与任务基线一致；原厂类名/命名空间未改。</td></tr>
+<tr><td>关键链路逐行核对</td><td>已复核并修正一处引用偏差：任务基线写的「<code>FrontendWindow.cs:434</code> ReLoad()」实际是 <strong>431 行方法声明、434 行取运行窗、439 行 <code>ReplaceMainWindow</code></strong>；同理设计器 <code>EditFrontendUI</code> 声明在 <strong>706</strong>（Editing 709、IsSDKMode 710/724）。已核对行号：<code>FrontendWindowData.cs</code> 706-724 / 856-868；<code>FrontendWindow.cs</code> 431-442；<code>CommonMethod.cs</code> 200-217；<code>FrontendRootControl.xaml.cs</code> 70-107、109-126；<code>DocumentManager.cs</code> 62-124、206-244；<code>EditFrontendWindow.xaml</code> 10-33；<code>FrontendEdit.xaml</code> 200-204、404-409；<code>ToolBoxHelper.cs</code> 21、257-268；<code>FrontendEdit.xaml.cs</code> 1448-1451。</td></tr>
+<tr><td>宿主链路核对（E 盘树，只读）</td><td><code>App.cs</code> 167-186（登录分支）、231-242（ShowFrontendUI）；<code>AccessManagerHelper.cs</code> 113-136；<code>TitleMenueItemData.cs</code> 1545-1557；<code>ToolControl.xaml.cs</code> 1197-1215。未修改该工作区任何文件。</td></tr>
+<tr><td>原厂配置/资源实物取证</td><td>补齐了上一轮只有「结论」没有行号的配置项：<code>App.Config.xaml</code> 10-18、<code>MainWindow.xaml</code> 1-18、<code>FrontendUI.WPF\Config\DefaultDesign.xaml</code> 1-5、<code>DefaultSubDesign.xaml</code> 1-12、<code>toolboxcontrol2.xml</code> 3-20、宿主 <code>myLibs\Config\DefaultDesign.xaml</code> 1-32 / <code>DefaultSubDesign.xaml</code> 1-12。</td></tr>
+<tr><td>本方现状核对</td><td><code>SunEyeVision.slnx:56</code>（未挂注释）；两 csproj 无强名称、无相互引用；<code>FrontendUI.WPF.csproj:7</code> 自述未接入；<code>Design.csproj:8</code> 说明 Coding 未迁；<code>FrontendEdit.xaml.cs:1445-1449</code> 显式异常；4 处宿主桩（见 §5 P0-2）；<code>ToolBox.xaml.cs:144</code> 路径已改名。</td></tr>
+<tr><td>缺口登记</td><td><code>FrontendUI.Design.Coding</code> 排除并在调用点改为 <code>NotSupportedException</code>（不做静默降级）；<code>SunEyeVision.CodeBuild</code> 缺失已单列 U2。</td></tr>
+</table>
+<p class="note">本方侧两工程正处于并行迁移中（本文写作时 <code>FrontendUI.Design</code> 还在修编译），<strong>本方文件的行号会随修改漂移</strong>；引用一律以「方法名 + 写作时行号」为准，复核时先用方法名定位再校行号。原厂反编译树与本方 <code>framework/</code> 下已冻结的工程不受影响。</p>
+
+<h3>6.2 未做</h3>
+<table>
+<tr><th style="width:24%">未做项</th><th style="width:76%">说明</th></tr>
+<tr><td>未构建</td><td>本文<strong>没有</strong>跑 <code>dotnet build</code>/MSBuild，两工程「能否 0 错误」本文不作结论（迁移并行进行中，以构建日志为准）。</td></tr>
+<tr><td>未挂 slnx</td><td>两工程仍未登记，产物不会出现在 <code>artifacts/Release</code>。</td></tr>
+<tr><td>未接线</td><td>菜单/启动/登录切换/运行设置/工具窗反射 5 条入口均未接回真实实现。</td></tr>
+<tr><td>未部署资源</td><td>U3/U4 的配置文件与图标一个都没进仓库，也没有部署脚本改动。</td></tr>
+<tr><td>未重新反编译</td><td>本文全部结论取自既有反编译树与原厂安装目录实物文件，未重跑 ilspycmd，未改证据树。</td></tr>
+</table>
+
+<h3>6.3 未验（不得记作通过）</h3>
+<table>
+<tr><th style="width:26%">未验项</th><th style="width:74%">需要的验收方式</th></tr>
+<tr><td>设计器交互</td><td>拖入 18 种控件、选中改属性、绑定路径选择、撤销重做、多 Tab、子界面嵌套、对齐/布局 —— 需实机逐项操作。</td></tr>
+<tr><td>保存→重开往返</td><td>设计后保存方案、重开方案，确认 <code>DESIGNERBUFFER</code> 末尾补零/丢字节不破坏 XAML，且 md5 逻辑（<code>_smd5/_dmd5</code>）不误判「未修改」。</td></tr>
+<tr><td>四条运行入口</td><td>操作员登录、<code>FrontendFirst=1</code>、技术员登录切换、运行设置切换 —— 各自实机确认「进得去、回得来」。</td></tr>
+<tr><td>缩放效果</td><td><code>AutoChangeSizeForSDKMode</code>（<code>Root.cs:109-113</code> / <code>FrontendRootControl.xaml.cs:109-126</code>）在不同宿主尺寸下的比例与控件位置。</td></tr>
+<tr><td>旧方案兼容</td><td>用原厂 <code>.solution</code> 在本方打开（对应 §5 P1-2 推断）。</td></tr>
+<tr><td>二次开发生成</td><td>CodeBuild 迁移后生成工程的完整性与可编译性。</td></tr>
+</table>
+
+<p class="note">本文只写这一份文档：未改任何代码、未改其他文档、未跑构建、未触碰 <code>E:\SunEyeVision_V2</code> 工作区。文中 <span class="g2">推断</span> 项（尤其 P1-2 旧方案 xmlns 兼容）需实测后再升级为结论。</p>
+
+<h2>7 2026-12-09 迁移落地状态（构建实测，更新本篇 §5/§6 结论）</h2>
+
+<p class="note">本节为实施后回填：§3–§6 的取证与缺口结论不变，这里补「两工程是否真的编译通过、缺口怎么处置」。实机交互仍未验。</p>
+
+<h3>7.1 已做（本轮实测）</h3>
+<table>
+<tr><th style="width:26%">项</th><th style="width:74%">结果</th></tr>
+<tr><td>批量改名迁移</td><td><code>utilities/migrate/Import-ManagedPanel.ps1</code> + <code>rename-table.json</code>（本轮新增 <code>tokenReplacements</code> 整令牌替换通道，覆盖 FrontendUI.*、Frontend.*、HandyControl→SunEyeVision.PropertyGrid、VM.*/Apps.*/Hik* 与 <code>VmSolution→SevSolution</code> 等平台类型）。两程序集整包重迁，未逐文件手改。</td></tr>
+<tr><td>设计器工程</td><td><code>controls/SunEyeVision.FrontendUI.Design</code>：331 cs + 110 XAML，<code>dotnet build -c Release</code> <strong>0 错误 0 警告</strong>。</td></tr>
+<tr><td>运行界面工程</td><td><code>controls/SunEyeVision.FrontendUI.WPF</code>：130 cs + 52 XAML，Release <strong>0 错误 0 警告</strong>（原「NuGet WpfDesigner 缺 ScaleConvert」改为引用本方 <code>SunEyeVision.WpfDesign{,.Designer,.XamlDom}</code> 三工程）。</td></tr>
+<tr><td>解决方案登记</td><td>两工程已登入 <code>SunEyeVision.slnx</code> 的 <code>/Controls/</code>；<code>dotnet build SunEyeVision.slnx -c Release</code> <strong>0 错误</strong>，构建输出含两工程 DLL。</td></tr>
+<tr><td>宿主入口接线</td><td><code>host/SunEyeVision/AppMainWindow/TitleMenueItemData.cs</code> 的 <code>EditFrontendUI()</code> 由「提示框占位」改为原件行为（<code>new EditFrontendWindow()</code> + 主窗 Owner + <code>ShowDialog()</code>）；宿主已加 <code>FrontendUI.Design</code> 工程引用。<code>ToolControl</code> 反射入口的类型键与 DLL 名同步改为 <code>SunEyeVision.FrontendUI.Design</code>。</td></tr>
+</table>
+
+<h3>7.2 缺口处置（未实现，已显式化）</h3>
+<table>
+<tr><th style="width:26%">缺口</th><th style="width:74%">处置与证据</th></tr>
+<tr><td>生成二次开发工程</td><td><strong>已解决（2026-12-09 第二批）</strong>：原厂 <code>VM.CodeBuild.dll</code> 已整包改名迁入 <code>controls/SunEyeVision.CodeBuild</code>，两工程的 <code>Coding/CodeCreateBuilder</code> 目录恢复、调用点（设计器 <code>FrontendEdit.CreateCodeExcute</code>、运行界面 <code>CreateCodeAsBtn_Click</code>）接回真实实现；三工程 Release 0 错误。</td></tr>
+<tr><td>相机预览控件</td><td><code>CameraPreviewControl</code> 依赖原厂相机 SDK（<code>MvCamCtrl</code> / <code>MyCamera</code>，本方无该程序集）→ 未迁、未登记 Page；无其他控件引用它。等相机线。工具箱 18 项不含该控件。</td></tr>
+<tr><td>重建类型（推断，需复核）</td><td>ilspy 未导出 <code>Frontend.Base.Utility.Resource</code>（含 <code>Pattern/CommandType/EnumValueType</code> 与 5 个转换方法）、<code>Frontend.Base.Utility.GrobalVariableHelper</code> 的全局变量重载、<code>ICSharpCode.WpfDesign.XamlDom.PropertyTransValidateEventArgs/XamlPropertyValidationFunc</code>。按 IL 引用签名（<code>GetGlobalVar(string)</code>）与同产品设计器同名实现重建，落在 <code>framework/SunEyeVision.Frontend.Base</code> 与 <code>controls/SunEyeVision.WpfDesign.XamlDom</code>。<span class="g2">属推断，未取得原件签名级证据。</span></td></tr>
+<tr><td>第三方接口差异</td><td>运行界面按更新版 WpfDesign 编译：<code>IPropertyGrid</code> 补 <code>Reload()</code>（<code>PropertyGrid.Reload</code> 由 private 改 public）；<code>GetErrorsMessage</code> 在原件返回 <code>List&lt;string&gt;</code>，调用点按 <code>.Count &gt; 0</code> 取「是否有错」。均为调用点证据驱动的适配，未改行为语义。</td></tr>
+</table>
+
+<h3>7.3 未验（必须实机）</h3>
+<table>
+<tr><th style="width:26%">项</th><th style="width:74%">原因</th></tr>
+<tr><td>设计器打开与交互</td><td>未启动产品：工具箱拖放、属性面板、页面/子界面、保存。</td></tr>
+<tr><td>保存/重开往返</td><td><code>DESIGNERBUFFER</code> 写入后重开方案能否还原界面；命名空间改名后旧方案（内含 <code>assembly=FrontendUI.WPF</code> 与公钥令牌）能否 <code>XamlReader.Load</code>，属 §5 P1-2 推断，仍待实测。</td></tr>
+<tr><td>四条运行入口</td><td><code>FrontendFirst</code> 配置、操作员登录替换主窗、SDK 二次开发宿主、主窗「运行界面」——均需实机确认。</td></tr>
+<tr><td>缩放与自适应</td><td><code>AutoChangeSizeForSDKMode</code> 在不同宿主尺寸下的表现。</td></tr>
+</table>
+
+<h2>8 工具箱来源与运行时资源部署（2026-12-09 续查）</h2>
+
+<p class="note">本轮为「设计器打开后到底能不能用」补的取证：工具箱列表不是读配置文件，而是反射注册表；缺资源时表现为图标空白/运行界面空白，不报错。</p>
+
+<h3>8.1 工具箱列表来源（已证实）</h3>
+<table>
+<tr><th style="width:30%">结论</th><th style="width:70%">证据</th></tr>
+<tr><td>工具箱项 = 反射筛选，不读 <code>toolboxcontrol2.xml</code></td><td><code>framework/SunEyeVision.DesignerModifyDataSource/DesignerDataSourceHelper.cs:88</code> 遍历 <code>ActivatorWrap.TypeTable</code>；筛选条件见 <code>BaseControlReflectionAlgorithom.cs:12-16</code>：须为 <code>FrameworkElement</code> 且带 <code>[ShowInDesignerAsDataSource]</code>，分类 ∈ {基础, Layout, 其他, Chart}。</td></tr>
+<tr><td>该特性只挂在设计器侧控件</td><td><code>grep ShowInDesignerAsDataSource</code>：命中全部在 <code>controls/SunEyeVision.FrontendUI.Design/FrontendUI.Design.Controls/**</code> 与 <code>FrontendUI.Design.Common/**</code>；<code>SunEyeVision.FrontendUI.WPF</code> 侧 0 命中。</td></tr>
+<tr><td>因此工具箱只依赖 Design 程序集被加载</td><td><code>FrontendWindowData.LoadFrontendDesignDllAssembly()</code>（<code>FrontendWindowData.cs:723</code> 起）→ <code>UpdateAssemblyInfo()</code> → <code>DesignerDataSourceHelper.UpdateSourceInfo()</code>。运行界面程序集不参与工具箱，无需为其单独入 <code>Librarys.Config</code>。</td></tr>
+<tr><td><code>toolboxcontrol2.xml</code> 为遗留配置</td><td>全仓 <code>grep toolboxcontrol</code>：仅反编译产物与安装目录存在，本方代码无读取点；<span class="g2">不随迁</span>。</td></tr>
+</table>
+
+<h3>8.2 运行时按路径读取的资源（原厂有、本方先前未部署，本轮已补）</h3>
+<table>
+<tr><th style="width:26%">资源</th><th style="width:30%">读取点</th><th style="width:44%">处置</th></tr>
+<tr><td>默认界面模板 <code>DefaultDesign.xaml</code> / <code>DefaultSubDesign.xaml</code></td><td><code>DocumentManager.GetDefaultDesignerPath()</code>（<code>DocumentManager.cs:216-224</code>）读 <code>&lt;exe&gt;/myLibs/Config/DefaultDesign.xaml</code>（SDK 模式读 <code>&lt;exe&gt;/Config/</code>）</td><td>原厂文件已按改名规则转换（<code>assembly=SunEyeVision.FrontendUI.Design</code>、<code>SunEyeVision.Localization</code>）落到 <code>controls/SunEyeVision.FrontendUI.Design/Config/</code>，待随包部署到 <code>myLibs/Config/</code>。<strong>缺该文件时 <code>Init()</code> 抛异常被 catch 记日志后返回空</strong>（<code>DocumentManager.cs:96-99</code>），表现为运行界面空白而非报错。</td></tr>
+<tr><td>工具箱图标与帮助配置</td><td><code>ToolBoxHelper._strDesignerToolItemIconFoler = &lt;exe&gt;/Resources/Frontend/</code>（<code>ToolBoxHelper.cs:23</code>）；<code>EditFrontendWindow.xaml.cs:358</code> 读 <code>&lt;exe&gt;/Resources/Frontend/ToolItemInfo.xml</code></td><td>原厂 33 个文件（图标 PNG + <code>ToolItemInfo.xml</code>）已整目录迁入 <code>controls/SunEyeVision.FrontendUI.Design/Resources/Frontend/</code>，待部署。</td></tr>
+</table>
+
+<h2>9 第二批落地（2026-12-09 续，运行模式 + 代码生成 + 部署资源）</h2>
+
+<h3>9.1 已做（构建实测）</h3>
+<table>
+<tr><th style="width:28%">项</th><th style="width:72%">结果</th></tr>
+<tr><td>运行模式三处入口</td><td><code>host/SunEyeVision/Startup/App.cs</code>（<code>ShowFrontendUI</code>）、<code>host/SunEyeVision/AppMainWindow/AccessManagerHelper.cs</code>（操作员登录替换主窗）、<code>host/SunEyeVision/Startup/MainWindowData.cs</code>（<code>OpenRunSetCommandExcute</code>）均由「抛异常/弹提示」改为原件行为：<code>InitRunWindowFromDesignData()</code> → 非空才 <code>Show</code> + <code>ReplaceMainWindow/RegisterMainWindow</code> → 旧主窗清 <code>DataContext</code> 并 <code>Close</code>；空窗口保持原厂「什么都不做」。</td></tr>
+<tr><td>代码生成（二次开发工程）</td><td><code>controls/SunEyeVision.CodeBuild</code>（原厂 <code>VM.CodeBuild.dll</code>，199 源文件）迁入并登入 <code>SunEyeVision.slnx</code>；Design/WPF 的 <code>Coding</code> 恢复。三工程 Release 0 错误。</td></tr>
+<tr><td>部署资源</td><td><code>host/SunEyeVision/SunEyeVision.csproj</code> 新增 <code>CopyFrontendUiAssets</code>：构建后把默认界面模板复制到 <code>&lt;exe&gt;/myLibs/Config/</code>、图标与帮助配置复制到 <code>&lt;exe&gt;/Resources/Frontend/</code>。已实测产物存在。</td></tr>
+<tr><td>全量构建</td><td><code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误；<code>artifacts/Release/SunEyeVision</code> 已含 <code>myLibs/Config/DefaultDesign.xaml</code> 与 <code>Resources/Frontend/</code>。</td></tr>
+</table>
+
+<h3>9.2 未验（本轮无法自动验证，原因如实记录）</h3>
+<table>
+<tr><th style="width:28%">项</th><th style="width:72%">原因与手工步骤</th></tr>
+<tr><td>设计器实机打开</td><td>本机桌面自动化工具（<code>E:\SunEyeVision_V2\.toolsgent-desktop</code>）当前不可用：直接运行与复制均报 <code>The path cannot be traversed because it contains an untrusted mount point</code>（E 盘为固定 NTFS 卷但被系统判为不可信挂载点），无其他副本。需人工：启动 <code>artifacts/Release/SunEyeVision/SunEyeVision.exe</code> → 菜单「运行界面设计」→ 看左侧工具箱是否列出「基础/Layout/其他/Chart」四组控件、图标是否显示。</td></tr>
+<tr><td>运行模式切换</td><td>同上原因未自动验证。人工：①主窗「运行界面」按钮（<code>OpenRunSetCommandExcute</code>）切换；②配置 <code>FrontendFirst=true</code> 重启；③操作员账号登录。</td></tr>
+<tr><td>保存/重开往返</td><td>同上。人工：设计器拖控件 → 保存方案 → 关闭重开 → 确认界面还原；同时确认 <code>DESIGNERBUFFER</code> 内的类型名已是 <code>SunEyeVision.FrontendUI.Design.Controls.*</code>。</td></tr>
+<tr><td>代码生成实跑</td><td>迁移仅验证编译；导出二次开发工程需人工点「生成」并检查输出工程可打开。</td></tr>
+</table>
+
+<h2>10 重建类型的 IL 复核（2026-12-09）</h2>
+<p>范围：上一轮迁移中 4 处「反编译未导出定义、按调用点推断重建」的类型。本轮为只读取证，未改动任何 .cs/.csproj/配置；工具为 .NET 全局工具 <code>ilspycmd</code>，对象是原厂安装目录 <code>C:\Program Files\VisionMaster4.4.0</code> 下的 DLL。</p>
+<pre>ilspycmd.cmd &lt;dll&gt; -l c            # 列类（含嵌套类）
+ilspycmd.cmd &lt;dll&gt; -l s            # 列结构体（本版本把 enum 计入 struct 表）
+ilspycmd.cmd &lt;dll&gt; -t &lt;全名&gt; -il   # 单类型 IL</pre>
+<p>IL 全文导出：<code>ilspycmd "...\myLibs\FrontendUI.WPF.dll" -il &gt; %TEMP%\fe_wpf.il</code>（134,761 行、5.05 MB）。下文「IL 第 N 行」均指该文件；设计程序集 IL 另导出为 <code>%TEMP%\fe_design.il</code>（11.2 MB）。</p>
+
+<h3>10.1 判定总表</h3>
+<table>
+<tr><th style="width:15%">类型</th><th style="width:28%">原厂是否存在（程序集 / 查了什么）</th><th style="width:20%">本方重建签名</th><th style="width:19%">与 IL 调用点是否一致</th><th style="width:18%">判定</th></tr>
+<tr>
+<td><code>Frontend.Base.Utility.Resource</code>（含 3 枚举 + 5 方法）</td>
+<td><b>安装目录不存在</b>。查 <code>myLibs\Frontend.Base.dll</code>：<code>-l c</code> 33 行、<code>-l s</code> 0 行均无；<code>-t</code> 报 not found（exit 65）。但消费点 IL 的作用域写作 <code>[Frontend.Base]</code>，说明运行期确有该类型，只是安装包里的 <code>Frontend.Base.dll</code> 与运行界面控件非同一次构建。唯一同名逻辑实现是设计程序集 <code>FrontendUI.Design.Common.CommonResource</code>。</td>
+<td>命名空间顶层 <code>enum CommandType/Pattern/EnumValueType</code> + <code>public static class Resource</code> 的 5 个静态方法（形参为顶层枚举）</td>
+<td><b>部分一致</b>：方法名/参数个数/返回类型/枚举成员名与方法体一致；<b>类型嵌套不一致</b>：IL 全部 123 处引用都是 <code>Resource/CommandType</code> 这类嵌套形态</td>
+<td><b>不一致需改</b>（仅类型标识；方法语义已证实）</td>
+</tr>
+<tr>
+<td><code>Frontend.Base.Utility.GrobalVariableHelper</code></td>
+<td><b>安装目录不存在</b>（<code>Frontend.Base.dll</code> 的 <code>-l c</code> 无该类型，<code>-t</code> not found）；消费点 IL 作用域同为 <code>[Frontend.Base]</code>。设计程序集另有 <code>FrontendUI.Design.Data.GrobalVariableHelper</code>，只提供 uint 重载。</td>
+<td><code>SunEyeVision.Frontend.Base.Utility.GrobalVariableHelper</code>：4 个设计侧同名方法 + <code>GetGlobalVar(string)</code> + <code>SetGlobalVar(string,string)</code></td>
+<td><b>一致</b>：<code>GetGlobalVar(string)→string</code> 2 处、<code>SetGlobalVar(string,string)→void</code> 2 处，命名空间/类型名/返回类型逐项对上</td>
+<td><b>已证实（签名）</b>；方法实现仍为推断</td>
+</tr>
+<tr>
+<td><code>ICSharpCode.WpfDesign.XamlDom.PropertyTransValidateEventArgs</code></td>
+<td><b>不存在</b>。<code>3rdLib\ICSharpCode\ICSharpCode.WpfDesign.XamlDom.dll</code>（1.0.0.0，<code>-l c</code> 67 行类型清单）无此类，<code>-t</code> not found；<code>Development\V4.x\ComControls\Assembly\</code> 副本 SHA256 完全相同。而 <code>FrontendUI.WPF.dll</code> 引用的 XamlDom 版本是 <b>5.1.6.0</b>，安装目录没有该版本、<code>VisionMaster.exe.config</code> 也无 bindingRedirect。</td>
+<td><code>public class PropertyTransValidateEventArgs : EventArgs</code>，只读 <code>PropertyName</code>，<code>ctor(string)</code></td>
+<td><b>构造签名一致</b>：IL 21 处 <code>newobj ...::.ctor(string)</code>，实参为 <code>ldstr "OverRideWidth"</code> 等字符串</td>
+<td><b>已证实（ctor）</b>；基类与 <code>PropertyName</code> 成员仍为推断</td>
+</tr>
+<tr>
+<td><code>ICSharpCode.WpfDesign.XamlDom.XamlPropertyValidationFunc.OnPropertyTransValidate</code></td>
+<td><b>不存在</b>（同上 DLL、同 SHA256，<code>-t</code> not found）</td>
+<td><code>public static void OnPropertyTransValidate(object, PropertyTransValidateEventArgs)</code>，另含 <code>static event EventHandler&lt;PropertyTransValidateEventArgs&gt; PropertyTransValidate</code></td>
+<td><b>方法一致</b>：IL 21 处 <code>call void ...OnPropertyTransValidate(object, class ...PropertyTransValidateEventArgs)</code>，静态调用、返回 void、两参数类型全对上</td>
+<td><b>已证实（方法签名）</b>；类是否 static、事件成员是否存在仍为推断</td>
+</tr>
+</table>
+
+<h3>10.2 逐条证据</h3>
+
+<h4>10.2.1 Resource：类型在哪儿、缺在哪、IL 要什么</h4>
+<p>① 安装目录 <code>Frontend.Base.dll</code> 里没有：</p>
+<pre>&gt; ilspycmd.cmd "C:\Program Files\VisionMaster4.4.0\Applications\myLibs\Frontend.Base.dll" -l c
+Class Frontend.Base.Utility.DataSourceHelper
+Class Frontend.Base.Utility.PropertyFilter
+Class Frontend.Base.Utility.CustomPropertyDescriptor
+Class Frontend.Base.Utility.DecimalFormatter
+Class Frontend.Base.Utility.Formatter
+...（共 33 行，无 Resource、无 GrobalVariableHelper）
+
+&gt; ilspycmd.cmd "...\Frontend.Base.dll" -l s
+（0 行输出）
+
+&gt; ilspycmd.cmd "...\Frontend.Base.dll" -t "Frontend.Base.Utility.Resource" -il
+Could not find a type named 'Frontend.Base.Utility.Resource'.   （exit 65）</pre>
+<p>② 同一逻辑唯一可对照的原厂实现是设计程序集里的 <code>CommonResource</code>（<code>-t FrontendUI.Design.Common.CommonResource</code>），其结构为 <code>public class CommonResource</code> + <b>嵌套</b> <code>enum CommandType/Pattern/EnumValueType</code> + 5 个静态方法（<code>EnumValueTypeConvertsToString</code>、<code>StringToEnumValueTypeConverts</code>、<code>CommandTypeConvertsToString</code>、<code>StringToCommandTypeConverts</code>、<code>StringToPatternTypeConverts</code>）。方法体与本方 <code>Resource.cs</code> 逐字相同（含 <code>StringToPatternTypeConverts</code> 里 <code>"intT"</code> 这个原厂笔误），差异只在：原厂方法带 <code>[EnumDisplay]</code> 特性、且类型是嵌套而非顶层。</p>
+<p>③ 运行界面控件的 IL 只认嵌套形态（全文 123 处引用 <code>Frontend.Base.Utility.Resource</code>，全部带 <code>/</code>；其中静态方法调用 12 处）：</p>
+<pre>IL 32479:  [2] valuetype [Frontend.Base]Frontend.Base.Utility.Resource/CommandType,      // CommandTypeEditor
+IL 32775:  IL_0032: call bool [mscorlib]System.Enum::TryParse&lt;valuetype [Frontend.Base]Frontend.Base.Utility.Resource/CommandType&gt;(string, !!0&amp;)
+IL 32926:  [2] valuetype [Frontend.Base]Frontend.Base.Utility.Resource/Pattern,           // PatternEditor
+IL 33223:  IL_0032: call bool [mscorlib]System.Enum::TryParse&lt;valuetype [Frontend.Base]Frontend.Base.Utility.Resource/Pattern&gt;(string, !!0&amp;)
+IL 46751:  .field private valuetype [Frontend.Base]Frontend.Base.Utility.Resource/CommandType _type      // CommandButton
+IL 47056:  IL_0040: call valuetype [Frontend.Base]Frontend.Base.Utility.Resource/CommandType [Frontend.Base]Frontend.Base.Utility.Resource::StringToCommandTypeConverts(string)
+IL 49322:  .field private valuetype [Frontend.Base]Frontend.Base.Utility.Resource/Pattern _paramType     // ConditionalLightControl
+IL 50692:  IL_0040: call valuetype [Frontend.Base]Frontend.Base.Utility.Resource/Pattern [Frontend.Base]Frontend.Base.Utility.Resource::StringToPatternTypeConverts(string)
+IL 44228:  IL_016f: callvirt instance void FrontendUI.WPF.Controls.NumbericTextBox::set_CurrentPattern(valuetype [Frontend.Base]Frontend.Base.Utility.Resource/Pattern)
+IL 61152:  .field ... valuetype [Frontend.Base]Frontend.Base.Utility.Resource/EnumValueType _vtype       // Label
+IL 61153:  IL_00d0: call string [Frontend.Base]Frontend.Base.Utility.Resource::EnumValueTypeConvertsToString(valuetype [Frontend.Base]Frontend.Base.Utility.Resource/EnumValueType)
+IL 64081:  IL_0040: call valuetype [Frontend.Base]Frontend.Base.Utility.Resource/EnumValueType [Frontend.Base]Frontend.Base.Utility.Resource::StringToEnumValueTypeConverts(string)</pre>
+<p>四种被调方法签名去重后只有 4 条（<code>CommandTypeConvertsToString</code> 在 WPF.dll 中无调用，仅设计侧调用其 <code>CommonResource</code> 同名方法）：</p>
+<pre>string Resource::EnumValueTypeConvertsToString(valuetype Resource/EnumValueType)
+valuetype Resource/EnumValueType Resource::StringToEnumValueTypeConverts(string)
+valuetype Resource/CommandType   Resource::StringToCommandTypeConverts(string)
+valuetype Resource/Pattern       Resource::StringToPatternTypeConverts(string)</pre>
+<p><b>结论</b>：方法语义与枚举成员已证实；<b>类型标识不一致</b>——原厂是「<code>Resource</code> 容器 + 嵌套枚举」，本方是「顶层枚举 + <code>Resource</code> 静态类」。IL 里没有任何一处引用顶层的 <code>Frontend.Base.Utility.CommandType</code>，连 <code>Enum.TryParse&lt;T&gt;</code> 的泛型实参也写死嵌套类型。</p>
+
+<h4>10.2.2 GrobalVariableHelper：新增的两个重载正是原厂运行期契约</h4>
+<p>① 设计侧同名类只有 uint 重载：</p>
+<pre>&gt; ilspycmd.cmd "...\myLibs\FrontendUI.Design.dll" -t "FrontendUI.Design.Data.GrobalVariableHelper" | Select-String 'public static'
+public static VariableManager GlobalVariableManager
+public static string[] GetArrayGlobalVar(string varName)
+public static string[] GetArrayLocalVar(IVmModule localVarModule, string varName)
+public static string GetArray2StringGloabalVar(string strVarName)
+public static string GetArray2StringLocalVar(IVmModule localVarModule, string strVarName)
+public static void   SetGlobalVar(uint moduleID, string strParam, string strVal)
+public static string GetGlobalVar(uint moduleID, string strParam)</pre>
+<p>即：设计程序集里<b>没有</b> <code>GetGlobalVar(string)</code>、<code>SetGlobalVar(string,string)</code>，且命名空间是 <code>FrontendUI.Design.Data</code> 而非 <code>Frontend.Base.Utility</code>。</p>
+<p>② 运行界面控件的 IL 明确要求这两个便捷重载，且作用域是 <code>[Frontend.Base]</code>：</p>
+<pre>IL 61089:  Label/&lt;&gt;c__DisplayClass23_0.&lt;GetGlobalVarParamUnit&gt;b__0
+           IL_0010: call string [Frontend.Base]Frontend.Base.Utility.GrobalVariableHelper::GetGlobalVar(string)
+IL 100409: StringParamControl/&lt;&gt;c__DisplayClass36_0.&lt;GetGlobalVarParamUnit&gt;b__0
+           IL_0010: call string [Frontend.Base]Frontend.Base.Utility.GrobalVariableHelper::GetGlobalVar(string)
+IL 101891: StringParamControl::StringTextBox_LostFocus
+           IL_00ff: call void [Frontend.Base]Frontend.Base.Utility.GrobalVariableHelper::SetGlobalVar(string, string)
+IL 102177: StringParamControl::StringTextBox_LostKeyboardFocus
+           IL_0105: call void [Frontend.Base]Frontend.Base.Utility.GrobalVariableHelper::SetGlobalVar(string, string)</pre>
+<p><b>结论</b>：本方 <code>GetGlobalVar(string)</code> / <code>SetGlobalVar(string,string)</code> 的命名空间、类型名、参数、返回类型与 IL 完全一致，<b>签名已证实</b>；但原厂这两个方法体不可见（安装包缺 <code>Frontend.Base.dll</code> 对应构建），本方用 <code>SevModuleExtern.GetGlobalVarModule()</code> 再转调 uint 重载的实现属推断，语义合理（与「无模块即抛异常」的自定义行为一致，原厂行为未知）。</p>
+
+<h4>10.2.3 PropertyTransValidateEventArgs：安装包版本不自洽</h4>
+<pre>&gt; ilspycmd.cmd "...\3rdLib\ICSharpCode\ICSharpCode.WpfDesign.XamlDom.dll" -l c
+（67 行类型清单：XamlDocument / XamlParser / XamlProperty / XamlTypeFinder ... 无 PropertyTransValidateEventArgs、无 XamlPropertyValidationFunc）
+&gt; ilspycmd.cmd "...\ICSharpCode.WpfDesign.XamlDom.dll" -t "ICSharpCode.WpfDesign.XamlDom.PropertyTransValidateEventArgs" -il
+Could not find a type named 'ICSharpCode.WpfDesign.XamlDom.PropertyTransValidateEventArgs'.   （exit 65）</pre>
+<p>两份 XamlDom 副本（<code>Applications\3rdLib\ICSharpCode\</code> 与 <code>Development\V4.x\ComControls\Assembly\</code>）SHA256 均为 <code>BF7C4EAEB9B9A7A893A9FE94C9CE31A7B3427E1F8A704FCFF80169D2173BA42F</code>，版本 1.0.0.0。而 WPF.dll 的 AssemblyRef 是 5.1.6.0：</p>
+<pre>&gt; [Reflection.Assembly]::ReflectionOnlyLoadFrom("...\FrontendUI.WPF.dll").GetReferencedAssemblies()
+Name                          Version
+Frontend.Base                 1.0.0.0
+ICSharpCode.WpfDesign.XamlDom 5.1.6.0
+&gt; grep -i "WpfDesign|Frontend.Base|bindingRedirect" "...\Applications\VisionMaster.exe.config"
+（无输出）</pre>
+<p>消费点 IL（21 处，全部成对出现）：</p>
+<pre>IL_0017: ldstr "OverRideWidth"
+IL_001c: newobj instance void [ICSharpCode.WpfDesign.XamlDom]ICSharpCode.WpfDesign.XamlDom.PropertyTransValidateEventArgs::.ctor(string)
+IL_0021: call void [ICSharpCode.WpfDesign.XamlDom]ICSharpCode.WpfDesign.XamlDom.XamlPropertyValidationFunc::OnPropertyTransValidate(object, class [ICSharpCode.WpfDesign.XamlDom]ICSharpCode.WpfDesign.XamlDom.PropertyTransValidateEventArgs)</pre>
+<p>首参在调用点由 <code>newobj instance void [mscorlib]System.Object::.ctor()</code> 产生，即 <code>new object()</code>。</p>
+<p><b>结论</b>：<code>ctor(string)</code> 与本方一致，<b>已证实</b>；<code>: EventArgs</code> 基类与 <code>PropertyName</code> 成员在消费点 IL 中不可见（只出现 <code>class</code> 类型），<b>仍为推断</b>。原厂安装包本身引用 5.1.6.0 却实装 1.0.0.0 且无绑定重定向，说明该类型来自未随安装包发布的新版 XamlDom，本方重建是必要的兼容层。</p>
+
+<h4>10.2.4 XamlPropertyValidationFunc.OnPropertyTransValidate：只有静态方法被证实</h4>
+<p>同上：<code>-t "ICSharpCode.WpfDesign.XamlDom.XamlPropertyValidationFunc" -il</code> 报 <code>Could not find a type named ...</code>（exit 65），两份副本均无。</p>
+<p>IL 中 21 处调用签名唯一：</p>
+<pre>call void [ICSharpCode.WpfDesign.XamlDom]ICSharpCode.WpfDesign.XamlDom.XamlPropertyValidationFunc::OnPropertyTransValidate(object, class [ICSharpCode.WpfDesign.XamlDom]ICSharpCode.WpfDesign.XamlDom.PropertyTransValidateEventArgs)</pre>
+<p><b>结论</b>：静态方法签名（2 参数、返回 void）<b>已证实</b>；类是否 <code>static</code>、是否另有 <code>PropertyTransValidate</code> 事件均无 IL 证据——全文检索 <code>add_PropertyTransValidate</code> / <code>remove_PropertyTransValidate</code> 为 0 处，<b>事件成员仍为推断</b>（不影响消费点，可保留）。</p>
+
+<h3>10.3 需改代码条目（本轮只记录，未改动）</h3>
+<p>唯一「不一致需改」的是 <code>Resource</code> 的类型嵌套。要还原原厂类型标识，应改 <code>framework/SunEyeVision.Frontend.Base/Frontend.Base.Utility/Resource.cs</code>：把三个枚举移进 <code>Resource</code>，方法签名的形参类型随之变成嵌套类型，方法体保持不变：</p>
+<pre>public class Resource   // 原厂是否 static 不可证；设计侧镜像 CommonResource 是 public class
+{
+    public enum CommandType   { ParameterConfiguration, ParameterReset }
+    public enum Pattern       { intType, floatType }
+    public enum EnumValueType { stringType, intType, floatType }
+
+    public static string EnumValueTypeConvertsToString(EnumValueType enumValueType) { ... }
+    public static EnumValueType StringToEnumValueTypeConverts(string enumValueType) { ... }
+    public static string CommandTypeConvertsToString(CommandType commandType) { ... }
+    public static CommandType StringToCommandTypeConverts(string commandType) { ... }
+    public static Pattern StringToPatternTypeConverts(string patternType) { ... }
+}</pre>
+<p>随之需要动的是 11 个消费文件（现状用裸名 <code>CommandType</code>/<code>Pattern</code>/<code>EnumValueType</code>）。改动量最小的做法是在各文件加 <code>using static SunEyeVision.Frontend.Base.Utility.Resource;</code>，裸名即可继续编译；否则需全部改为 <code>Resource.Pattern</code> 形式。</p>
+<table>
+<tr><th style="width:52%">文件</th><th style="width:14%">引用处数</th><th style="width:34%">涉及的枚举</th></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Controls/Label.cs</code></td><td>12</td><td><code>EnumValueType</code></td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Controls/CommandButton.xaml.cs</code></td><td>6</td><td><code>CommandType</code></td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Editors/CommandTypeConvert.cs</code></td><td>6</td><td><code>CommandType</code></td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Editors/CommandTypeEditor.cs</code></td><td>4</td><td><code>CommandType</code></td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Controls/ConditionalLightControl.xaml.cs</code></td><td>3</td><td><code>Pattern</code></td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Controls/NumbericTextBox.cs</code></td><td>3</td><td><code>Pattern</code>（含 <code>DependencyProperty.Register(typeof(Pattern))</code>）</td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Controls/NumbericParamControl.xaml.cs</code></td><td>3</td><td><code>Pattern</code></td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Editors/PatternConvert.cs</code></td><td>3</td><td><code>Pattern</code></td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Editors/PatternEditor.cs</code></td><td>2</td><td><code>Pattern</code></td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Controls/StringParamControl.xaml.cs</code></td><td>1</td><td><code>Pattern</code>（私有字段）</td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/FrontendUI.WPF.Controls/CalculatorParamControl.xaml.cs</code></td><td>1</td><td><code>Pattern</code></td></tr>
+</table>
+<p>另外两点如实记录，不列为「需改」：</p>
+<ul>
+<li><code>Resource</code> 是否还带 <code>CommonResource</code> 那 18 个 <code>const</code>（<code>CONTROLLER_FILTER</code>、<code>GLOBALVARIABLEMODULEID=13000</code> 等）：消费点 IL 中常量已内联，无法取证，<b>仍为推断</b>。本方当前 <code>Resource</code> 未带常量；若后续有反射/序列化按名取值需求再补。</li>
+<li><code>PropertyTransValidateEventArgs</code> 的基类与 <code>XamlPropertyValidationFunc</code> 的事件成员：无 IL 证据，<b>仍为推断</b>，但当前实现满足全部 21 个消费点，且无订阅者时事件转发无副作用。</li>
+</ul>
+
+<h3>10.4 影响面与结论</h3>
+<p>扫描原厂安装目录全部 2,540 个 DLL（其中 <code>Applications</code> 子树 1,104 个）里的 5 个 Resource 转换方法名，命中只有 <code>FrontendUI.WPF.dll</code> 与 <code>FrontendUI.Design.dll</code>（以及 Development 下的 Design 副本）；对 <code>Applications</code> 子树再扫 <code>GrobalVariableHelper</code> 类型名，同样只命中这两个程序集。也就是说这些契约的消费方全部在本方已迁移、已重编译的两个工程内，<b>嵌套差异不会导致本方产物运行期失败</b>，但会破坏与原厂二进制的类型标识兼容（外部插件按 <code>Resource+CommandType</code> 绑定、或持久化中出现枚举全名时会失效）。</p>
+<p>4 条复核结果汇总：签名层面 3 条已证实（GrobalVariableHelper 两个重载、PropertyTransValidateEventArgs.ctor、OnPropertyTransValidate 方法），1 条结构不一致（Resource 的枚举嵌套）；实现层面 Resource 的方法体有原厂 <code>CommonResource</code> 逐字对照，GrobalVariableHelper 的便捷重载实现、EventArgs 基类/属性、事件成员仍属推断，已在 §10.2、§10.3 逐条标注。</p>
+
+<h2>11 复核结论已落地 + 解析链路探针（2026-12-09 收口）</h2>
+
+<h3>11.1 第 10 节「需改」项已按 IL 证据改正</h3>
+<table>
+<tr><th style="width:30%">项</th><th style="width:70%">处置</th></tr>
+<tr><td><code>Frontend.Base.Utility.Resource</code> 枚举层级</td><td>按 IL「<code>Resource/CommandType</code> 嵌套形态（123 处，含 <code>Enum.TryParse&lt;Resource/CommandType&gt;</code> 泛型实参）」把 <code>CommandType</code> / <code>Pattern</code> / <code>EnumValueType</code> 移入 <code>public class Resource</code> 内部（<code>framework/SunEyeVision.Frontend.Base/Frontend.Base.Utility/Resource.cs</code>）；11 个消费文件加 <code>using static SunEyeVision.Frontend.Base.Utility.Resource;</code> 保持裸名可编译。</td></tr>
+<tr><td>其余 3 个类型</td><td>IL 复核已证实签名一致（<code>GrobalVariableHelper.GetGlobalVar(string)</code>/<code>SetGlobalVar(string,string)</code>、<code>PropertyTransValidateEventArgs(string)</code>、<code>XamlPropertyValidationFunc.OnPropertyTransValidate(object, …)</code>），无需改动。</td></tr>
+<tr><td>构建</td><td><code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误。</td></tr>
+</table>
+<p class="note">补充事实（来自复核）：安装目录 <code>myLibs\Frontend.Base.dll</code> 与 <code>3rdLib\ICSharpCode\ICSharpCode.WpfDesign.XamlDom.dll</code> 均不含上述类型；WPF 的 AssemblyRef 记录 <code>XamlDom 5.1.6.0</code> 而安装包只有 1.0.0.0 且无 bindingRedirect —— 原厂安装自身不自洽，本方重建属必要兼容层，不是改名引入的缺失。</p>
+
+<h3>11.2 解析链路探针（替代无法进行的 UI 自动化）</h3>
+<table>
+<tr><th style="width:26%">项</th><th style="width:74%">结果</th></tr>
+<tr><td>测试工程</td><td><code>tests/SunEyeVision.FrontendUI.Tests</code>（net10.0-windows + UseWPF + xunit，已登入 <code>SunEyeVision.slnx</code> 的 <code>/Tests/</code>）</td></tr>
+<tr><td>UT1 默认主界面</td><td><code>Config/DefaultDesign.xaml</code> 经 <code>XamlReader.Load</code> 得到 <code>Window</code>，根类型 <code>SunEyeVision.FrontendUI.Design.Controls.FrontendWindow</code> — 通过</td></tr>
+<tr><td>UT2 默认子界面</td><td><code>Config/DefaultSubDesign.xaml</code> 根类型 <code>…Controls.SubRoot</code> 且 <code>is RootControl</code> — 通过</td></tr>
+<tr><td>UT3 控制树</td><td>实测对象树 8 节点：<code>FrontendWindow → DockControl → TitleBar → FrontendTabControl → FrontendTabItem → SubRoot → GridBlockRender → GridCellLineRender</code>，断言 <code>DockControl</code>/<code>FrontendTabControl</code> 存在 — 通过</td></tr>
+<tr><td>执行结果</td><td><code>dotnet test tests/SunEyeVision.FrontendUI.Tests/… -c Release</code>：总计 3，通过 3，失败 0</td></tr>
+</table>
+<p class="note">结论范围：本探针证明「设计数据 → 真实 WPF 对象树」，<strong>不证明</strong>渲染布局、鼠标交互与保存往返。窗口未 Show，UT3 走逻辑树 + 白名单内容属性。</p>
+
+<h3>11.3 产品侧耦合风险（登记，未改代码）</h3>
+<p><code>FrontendWindow</code> 构造函数触碰 <code>FrontendWindowData.Instance.DisplayMode</code>（<code>FrontendWindow.cs:190</code>），而 <code>FrontendWindowData</code> 构造无条件 <code>Init()</code> → <code>AddHandlerVM()</code> → <code>SevSolution</code> 静态构造，要求 <code>&lt;exe&gt;/ModulePathGenerate.txt</code>（<code>SevSolution.cs:1488</code>）与 <code>&lt;exe&gt;/myLibs/Librarys.Config</code>（<code>ActivatorWrap.cs:467/492</code>）就位。正常宿主启动会先完成这些初始化，运行态无影响；但任何「非宿主入口」（设计器预览宿主、单元测试、外部工具）在构造该窗口前必须先初始化核心运行时，否则真实原因会被 <code>XamlParseException</code>（构造函数抛异常）掩盖。探针已在测试侧用 <code>RuntimeHelpers.GetUninitializedObject</code> 隔离该前置依赖，产品代码未改。</p>
+
+<h2>12 设计器画布空白的根因：丢失 ThemeInfo（2026-12-09 第三批）</h2>
+
+<p class="note">本节为「设计器能打开、但画布空白且放不进组件」的取证与结论。两条独立取证（框架层 / 业务层）指向同一处，属于<b>迁移丢失</b>，不是设计缺陷。</p>
+
+<h3>12.1 证据</h3>
+<table>
+<tr><th style="width:26%">证据</th><th style="width:74%">内容</th></tr>
+<tr><td>原厂第三方程序集声明</td><td><code>ICSharpCode.WpfDesign.Designer</code> 的 <code>Properties/AssemblyInfo.cs:20</code>：<code>[assembly: ThemeInfo(ResourceDictionaryLocation.None, ResourceDictionaryLocation.SourceAssembly)]</code>；实测原厂 dll 元数据含 <code>ThemeInfoAttribute</code>。</td></tr>
+<tr><td>本方迁移缺失</td><td><code>controls/SunEyeVision.WpfDesign.Designer</code> 无 <code>Properties/AssemblyInfo.cs</code>；编译产物 dll 内 <code>ThemeInfoAttribute</code> 计数 <b>0</b>。</td></tr>
+<tr><td>原厂业务 XAML 反证</td><td>原厂 <code>FrontendEdit.xaml:5-12</code> 只合并 5 个业务字典，全库 <code>grep designsurface.xaml</code> 无命中 —— 画布模板完全依赖第三方程序集的 ThemeInfo 隐式主题加载，不在业务 XAML 手工合并。</td></tr>
+<tr><td>运行日志（修复前）</td><td><code>log/FrontendUI/FrontendUI.log</code>：<code>templateNull=True panelSize=0x0 viewSize=0x0 loaded=False</code>（DesignSurface 无模板）。</td></tr>
+<tr><td>运行日志（修复后）</td><td>同文件：<code>templateNull=False viewSize=1280x693 loaded=True</code>。</td></tr>
+</table>
+
+<h3>12.2 因果链（已证实）</h3>
+<pre>
+缺 [assembly: ThemeInfo]
+  → WPF 不加载本程序集 themes/generic.xaml
+  → DesignSurface 隐式样式取不到，Template == null
+  → DesignSurface.OnApplyTemplate 不执行（DesignSurface.cs:424-430）
+  → PART_DesignContent.Content 从未被设为 _designPanel
+  → _designPanel 整体不在可视树
+  → RootItem.View（FrontendWindowClone）永不 Loaded、ActualSize = 0x0
+  → 画布空白；没有落点容器，组件自然放不进去
+</pre>
+
+<h3>12.3 修复</h3>
+<table>
+<tr><th style="width:34%">文件</th><th style="width:66%">改动</th></tr>
+<tr><td><code>controls/SunEyeVision.WpfDesign.Designer/Properties/ThemeInfo.cs</code></td><td>新增 <code>[assembly: ThemeInfo(None, SourceAssembly)]</code>（原厂 AssemblyInfo:20）</td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.Design/Properties/ThemeInfo.cs</code></td><td>新增（原厂 AssemblyInfo:18）</td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.WPF/Properties/ThemeInfo.cs</code></td><td>新增（原厂 AssemblyInfo:16）</td></tr>
+<tr><td><code>controls/SunEyeVision.FrontendUI.Design/FrontendUI.Design/FrontendEdit.xaml</code></td><td>撤销临时绕过（曾显式合并 designsurface.xaml/controlstyles.xaml），恢复原厂 5 个业务字典</td></tr>
+<tr><td>WpfDesign 三件套 / 两前端工程</td><td>46 处 pack URI 旧程序集名改为 <code>/SunEyeVision.WpfDesign*;component/</code>、<code>/SunEyeVision.Frontend.Resources;component/</code>（右键菜单样式、图标、缩放光标依赖）</td></tr>
+</table>
+
+<h3>12.4 验证</h3>
+<table>
+<tr><th style="width:26%">项</th><th style="width:74%">结果</th></tr>
+<tr><td>构建</td><td><code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误</td></tr>
+<tr><td>设计器画布</td><td>已显示「运行界面」窗口：标题栏 + 「图像」页签 + 橙色选中框 + 缩放柄 + 原厂同款占位提示「分页布局区域 请从左侧拖放<b>布局</b>样式」。截图 <code>.testdata/frontend-ui/designer-after-themeinfo.png</code></td></tr>
+<tr><td>工具箱 / 属性面板</td><td>基础/布局/图表三组 18 项带图标；右侧「布局分割样式 / 基础设置」正常</td></tr>
+<tr><td>拖放放置组件</td><td><span class="g2">未验</span>：本机自动化只能合成 <code>mouse_event</code>，WPF 拖放走 OLE DragDrop，合成事件无法启动 <code>DoDragDrop</code>，需真实鼠标人工确认。</td></tr>
+</table>
+<p class="note">附带发现（不改代码，登记为隐患）：<code>SunEyeVision.Frontend.Controls</code>、<code>SunEyeVision.PropertyGrid</code>、<code>SunEyeVision.Frontend.Resources</code> 也是「有 themes/generic.xaml、无 ThemeInfo」，是否与各自原厂一致尚未逐一取证；Designer 另缺原厂 <code>XmlnsDefinition/XmlnsPrefix</code>（当前无消费点）。</p>
+
+<h2>13 运行模式「返回」链路：原厂要求登录，实测已能回主窗（2026-12-09）</h2>
+
+<p class="note">本节回应「运行模式点返回没反应/程序退出」的反馈。结论：返回链路的代码与原厂逐行一致；「点返回像没反应」的原厂语义是<b>必须先登录</b>（非 None 用户直接 return，且不弹任何提示）。实测登录后能正常回主工作台。</p>
+
+<h3>13.1 证据（原厂源码 vs 本方）</h3>
+<table>
+<tr><th style="width:22%">环节</th><th style="width:39%">原厂</th><th style="width:39%">本方</th></tr>
+<tr><td>返回命令</td><td><code>decompiled/FrontendUIDesign/FrontendUI.Design/FrontendWindowData.cs:239</code> <code>SwitchMainWindowCommand</code></td><td><code>controls/SunEyeVision.FrontendUI.Design/FrontendUI.Design/FrontendWindowData.cs:239</code>（同名同实现）</td></tr>
+<tr><td>权限前置判断</td><td>同文件 <code>:486-508</code>：<code>if (_userLogin == null || (UserType != 0 &amp;&amp; _userLogin() != true) || (frontendWindow = Obj as FrontendWindow) == null) return;</code></td><td>同文件 <code>:485-508</code>，逐行一致（机械改名迁入）</td></tr>
+<tr><td>用户类型来源</td><td><code>FrontendWindowData.cs:144</code> <code>public int UserType =&gt; (int)CodeManager.GetInstance().GetLoginUser();</code></td><td>同位置一致。<code>AccessUser</code>：None=0 / Admin=1 / Tech=2 / Operator=3</td></tr>
+<tr><td>登录窗委托</td><td><code>HostShell/ExeEntry/VisionMaster.AppMainWindow/TitleMenueItemData.cs:1824</code> 起 <code>_userLoginAction</code>（<code>new LoginWindow(); SetUserStatus(true); ShowDialog();</code>）</td><td><code>host/SunEyeVision/AppMainWindow/TitleMenueItemData.cs:1848</code> 起，一致</td></tr>
+<tr><td>切回主窗委托</td><td><code>TitleMenueItemData.cs:1651-1667</code> <code>showwindow</code>：<code>BeginInvoke</code> → 主窗是 <code>MainWindow</code> 就 <code>Show()</code>，否则 <code>App.ShowMainWindow()</code></td><td><code>host/SunEyeVision/AppMainWindow/TitleMenueItemData.cs:1667-1681</code>，一致</td></tr>
+<tr><td>主窗重建</td><td><code>ExeEntry/VisionMaster/App.cs:354-366</code> <code>ShowMainWindow()</code></td><td><code>host/SunEyeVision/Startup/App.cs:365-378</code>，逐行一致</td></tr>
+<tr><td>主窗注册/替换</td><td><code>ExeEntry/VisionMaster/ApplicationOperation.cs</code>（<code>UnRegisterMainWindow</code> 置 <code>MainWindow=null</code> 并摘 <code>Closing</code> 处理）</td><td><code>host/SunEyeVision/Startup/ApplicationOperation.cs</code>，一致</td></tr>
+</table>
+
+<h3>13.2 实测（Release，2026-12-09 13:20 与 13:23）</h3>
+<table>
+<tr><th style="width:30%">步骤</th><th style="width:70%">观察</th></tr>
+<tr><td>引导窗口 → 「通用方案」 → 工具栏「运行界面」</td><td>运行窗「运行界面」出现（标题栏 主界面/窗口拖动/置顶/最小化/最大化/关闭 + 图像页签）</td></tr>
+<tr><td>运行窗标题栏「主界面」（即返回）</td><td>弹出 <code>LoginWindow</code>：管理员/技术员/操作员 三个角色，仅管理员可用（配置里只有管理员口令）</td></tr>
+<tr><td>输入管理员口令 <code>123456</code> → 登录</td><td>运行窗隐藏并关闭；主工作台重新出现（菜单 文件/设置/工具/系统/帮助、工具栏、流程1 画布、流程图像/模块结果、历史结果）；右上角显示「管理员」；进程存活</td></tr>
+</table>
+<p class="note">口令来源：<code>&lt;exe&gt;/SunEyeVision.dll.config</code> 的 <code>AccessInfo</code>（Base64，结构 <code>AccessUserInfo</code>：<code>curLoginUser</code>=1、<code>adminEnable</code>=1、<code>adminCode</code>=<code>123456</code>）。截图：<code>.testdata/frontend-ui/after-return-mainwindow.png</code>。</p>
+<p class="note">因此「点返回没反应」不是缺陷：<code>UserType != 0</code> 时原厂就要求先登录，登录取消则静默 <code>return</code>（原厂同样不弹提示）。要免登录返回，应把登录用户设为 <code>None(0)</code> 或按原厂权限体系配置。</p>
+
+<h3>13.3 未决风险（如实登记，未改代码）</h3>
+<p>自动化过程中出现 <b>2 次</b>崩溃（PID 34564 / 35792）：返回登录成功瞬间进程消失。Windows 应用日志：<code>SunEyeVision.exe</code> / <code>coreclr.dll</code> / 异常代码 <code>0xc00000fd</code>（STACK_OVERFLOW）。<code>log/UI/Ui.log</code> 末尾为 <code>LocalLanguageResourceDictionary::UpdateSource----start</code> 连续刷屏，无 <code>MainWindow_Closing</code> 记录（说明不是走 <code>Environment.Exit</code> 退出）。两次都发生在「多次输错口令、反复开关登录窗」之后；干净单次登录 2/2 成功。递归点未定位，需在稳定复现路径下用 dump（<code>dotnet-dump analyze</code> / <code>clrstack</code>）确认后再改。</p>
+
+<h2>14 「设置 → 权限设置」崩溃：开机自启动占位抛异常 + 字典回合并环（2026-12-09）</h2>
+
+<p class="note">现象：主窗「设置 → 权限设置」（以及软件设置/方案设置等同一对话框）打开或应用时进程消失。Windows 应用日志：<code>SunEyeVision.exe</code> / <code>coreclr.dll</code> / <code>0xc00000fd</code>（STACK_OVERFLOW）。用 <code>DOTNET_DbgEnableMiniDump</code> 抓取的转储显示崩溃线程停在菜单点击链 <code>ItemClickCommandExecute</code> → <code>ExcuteMethodByName</code>（<code>TitleMenueItemData.cs:331/345</code>）→ 反射调用 <code>AuthSet()</code>。</p>
+
+<h3>14.1 证据</h3>
+<table>
+<tr><th style="width:26%">项</th><th style="width:74%">内容</th></tr>
+<tr><td>菜单绑定</td><td><code>host/SunEyeVision/menuitems.xml:86-90</code>：「权限设置」→ <code>methodName=AuthSet</code>；<code>TitleMenueItemData.AuthSet()</code>（<code>:777</code>）→ <code>SoftwareSetDlgShow("itemauth")</code>（<code>:694</code>）→ <code>new SoftwareSetDlg()</code> → <code>ChangePage(accessPage)</code> → <code>ShowDialog()</code>。与原件 <code>ExeEntry/VisionMaster.AppMainWindow/TitleMenueItemData.cs:748</code> 逐行一致。</td></tr>
+<tr><td>本方占位缺陷</td><td><code>host/SunEyeVision/AppMainWindow/SoftWareData.cs:1440</code> 原为 <code>throw new NotSupportedException("开机自启动（Windows 任务计划 COM 组件）尚未接入 v2 解决方案。")</code>。日志实证：<code>SoftwareSetDlg::Apply</code> → <code>SetAutoLaunch</code> 抛出，被 <code>Apply()</code> 的 catch 弹 <code>SevMessageBox</code>（截图可见「开机自启动（Windows 任务计划 COM 组件）尚未接入 v2 解决方案。」）。</td></tr>
+<tr><td>原件实现</td><td>同文件 <code>:1441-1489</code>：用 <b>Windows 任务计划 COM</b>（<code>TaskSchedulerClass</code> / <code>ITaskFolder</code> / <code>IRegisteredTask</code>）维护任务 <code>AUTOSTARTTASK</code>：先按名删除同名任务；勾选时新建 <code>TASK_TRIGGER_LOGON</code>(9)、<code>Delay="PT{n}S"</code>、<code>Principal.RunLevel=HIGHEST</code>(1)、<code>ExecAction</code> 指向 <code>Application.ExecutablePath</code>、<code>ExecutionTimeLimit="PT0S"</code>、<code>DisallowStartIfOnBatteries=false</code>、<code>RunOnlyIfIdle=false</code>，<code>RegisterTaskDefinition(name, def, 2, null, null, 3, "")</code>。注册段原件是静默 <code>catch{}</code>。</td></tr>
+<tr><td>另一起栈溢出类</td><td><code>controls/SunEyeVision.XmlUi/styles/ParamTemplates.FormatSaveText.xaml</code> 曾反向合并主字典 <code>paramusercontroldatatemplate.xaml</code>，而主字典本来就合并了本文件 → 形成「主字典 → 本文件 → 主字典」包含环，加载时 <code>ResourceDictionary.set_Source</code> → <code>XamlReader.LoadBaml</code> 无限递归同样报 <code>0xc00000fd</code>。该回合并已删除（保留说明注释）。</td></tr>
+</table>
+
+<h3>14.2 修复</h3>
+<table>
+<tr><th style="width:34%">文件</th><th style="width:66%">改动</th></tr>
+<tr><td><code>host/SunEyeVision/AppMainWindow/SoftWareData.cs</code></td><td><code>SetAutoLaunch</code> 由抛异常改为按原件语义实现：用同一 COM（<code>Schedule.Service</code>）的晚绑定调用（不引入 taskschd 互操作程序集），先删同名任务、勾选时按原件属性重建；任务名沿用中立化后的 <code>SunEyeVision.HostAutoStart</code>；注册失败保留原件「不阻断保存」语义但写错误日志。</td></tr>
+<tr><td><code>controls/SunEyeVision.XmlUi/styles/ParamTemplates.FormatSaveText.xaml</code></td><td>删除回合并主字典的两行 <code>MergedDictionaries</code>，并注释说明包含环与实测崩溃栈。</td></tr>
+</table>
+
+<h3>14.3 验证（Release 实测）</h3>
+<table>
+<tr><th style="width:26%">项</th><th style="width:74%">结果</th></tr>
+<tr><td>打开权限设置</td><td>连续 3 轮「打开 → 确定」均正常；页面显示「权限设置 / 软件设置 / 方案设置 / 运行策略 / 采集策略」页签与「权限导入导出 / 启用加密」，不再弹错误框。</td></tr>
+<tr><td>开机自启勾选</td><td>「软件设置 → 开机软件自启动」打开后点「确定」：日志 <code>[SetAutoLaunch] 开机自启任务已注册，延迟 0 秒</code>；<code>schtasks /Query /TN SunEyeVision.HostAutoStart</code> 可见任务（Ready / Interactive only）。</td></tr>
+<tr><td>开机自启取消</td><td>关闭开关再「确定」：任务被删除（<code>schtasks /Query</code> 报找不到文件），进程存活。</td></tr>
+<tr><td>完整往返</td><td>权限设置 → 确定 → 工具栏「运行界面」→ 运行窗「主界面」→ 回到主工作台；进程存活。截图 <code>.testdata/frontend-ui/after-permset-and-runmode.png</code>。</td></tr>
+<tr><td>稳定性</td><td>修复前 3 次 <code>0xc00000fd</code>（2 次返回链路、1 次权限设置）；修复后 4 次打开权限设置 + 1 次完整往返均无崩溃，闲置数分钟仍响应正常。</td></tr>
+</table>
+<p class="note">仍存的不确定：三次崩溃的转储只能看到「点击链 + 反射调用」的栈顶（栈溢出时托管栈已不可完整回溯），无法 100% 归因到上述两处；修复后未再复现。若再现，按本节方法（<code>DOTNET_DbgEnableMiniDump=1</code> + <code>dotnet-dump analyze</code> + 卡死时 <code>dotnet-dump collect</code>）取证。</p>
+
+<h2>15 设置对话框导航切换失效 + 权限链路两处占位补回（2026-12-09）</h2>
+
+<h3>15.1 导航切换失效（本次修复）</h3>
+<table>
+<tr><th style="width:24%">项</th><th style="width:76%">内容</th></tr>
+<tr><td>现象</td><td>设置对话框左侧点「软件设置 / 方案设置 / 运行策略 / 采集策略」，单选按钮高亮切换了，但右侧内容仍停在「权限设置」。</td></tr>
+<tr><td>根因（已证实）</td><td>导航用控件名匹配：<code>SoftwareSetDlg.SetType_Click</code> 里 <code>switch ((sender as RadioButton).Name)</code>。原件 XAML 名为 <code>rbt_vmset</code>（<code>HostShell/Main/VisionMasterMain/SoftwareSetDlg.xaml:67</code>），命名中立化时本方 XAML 改成了 <code>rbt_sevset</code>（<code>host/SunEyeVision.HostShell/Main/SoftwareSetDlg.xaml:67</code>），但 <code>switch</code> 里的 <code>case "rbt_vmset"</code> 没同步 → 点「软件设置」不命中任何分支，页面不切换。</td></tr>
+<tr><td>修复</td><td><code>case "rbt_sevset"</code> 与 XAML 名称对齐，并加注释说明「此处按控件 Name 匹配，改名必须同步」。</td></tr>
+<tr><td>实测</td><td>真实鼠标逐个点击五个页签：软件设置 → 「开机软件自启动 / 关闭软件密码 / 自动加载指定方案」；方案设置 → 「方案自动切换」；运行策略 → 「策略模式」；权限设置 → 「取消加密 / 修改密码 / 技术员权限 / 权限分配 / 操作员权限」；内容均正确切换。</td></tr>
+</table>
+
+<h3>15.2 权限设置页本身是否迁完（复核结论）</h3>
+<p><code>AccessPage.xaml</code> 111 行、<code>AccessPage.xaml.cs</code> 546 行，与原件（111 / 551 行）逐行对应，仅命名空间/程序集改名。之前截图只剩「权限导入导出 + 启用加密」不是控件缺失：<code>InitInfo()</code> 按登录角色决定三个区块可见性（<code>AccessPage.xaml.cs:111-158</code>，与原件一致），当时 <code>AccessInfo</code> 已被写成 <code>curLoginUser=0 / adminEnable=0 / adminCode=''</code>，页面走「未启用权限」分支。恢复授权配置后页面完整显示「取消加密 / 修改密码 / 技术员权限 / 技术员密码 / 权限分配 / 操作员权限 / 操作员密码 / 操作员使能」。</p>
+<p class="note">注意：在「未启用权限」状态下点「确定」会经 <code>AccessApply → SaveInfo → SetTechEnable/SetOperatorEnable → SaveAccessInfo</code> 把当前内存中的结构写回；若进程启动时未成功载入授权（<code>curLoginUser=0</code>），写回的就是空结构，会清掉管理员口令。此路径与原厂代码一致，属既有风险，本轮未改，登记于此。</p>
+
+<h3>15.3 补回的两处权限占位</h3>
+<table>
+<tr><th style="width:26%">位置</th><th style="width:74%">处置</th></tr>
+<tr><td>「权限分配」按钮</td><td><code>AccessPage.xaml.cs</code> 原为 <code>throw new NotSupportedException("权限模块管理…")</code>；原件 <code>HostShell/Main/VisionMasterMain/AccessPage.xaml.cs:247-248</code> 是打开 <code>AccessModuleManager</code>。已按原件迁移该对话框到 <code>host/SunEyeVision.HostShell/Main/AccessModuleManager.xaml(.cs)</code>（按流程分组列出模块、组全选、逐项开关、确定写回 <code>SevModule.ConfigAvailable</code>），并替换占位调用；<code>HostShell</code> 补 <code>SunEyeVision.Frontend.Base</code> 工程引用（<code>ModuleTagInfoProxy</code> 来源）。</td></tr>
+<tr><td>操作员登录后的前端切换</td><td><code>host/SunEyeVision.HostShell/Main.AccessManager/AccessManagerHelper.cs</code> 原为 <code>throw new NotSupportedException("前端运行界面…")</code>；原件同文件 <code>:57-70</code> 是 <code>FrontendWindowData.Instance.InitRunWindowFromDesignData()</code> → <code>Show()</code> → <code>ReplaceMainWindow</code> → 旧主窗清 <code>DataContext</code> 并 <code>Close</code>。已按原件补回；<code>HostShell</code> 补 <code>SunEyeVision.FrontendUI.Design</code> 工程引用。</td></tr>
+</table>
+
+<h3>15.4 验证与未验</h3>
+<table>
+<tr><th style="width:26%">项</th><th style="width:74%">结果</th></tr>
+<tr><td>构建</td><td><code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误。</td></tr>
+<tr><td>导航切换</td><td>五页签真实点击均正确切换（见 15.1）。</td></tr>
+<tr><td>权限分配对话框</td><td>启用技术员权限后可打开，标题「权限分配」、提示「选择开放给技术员的工具模块：」、含「开放所有工具」全选与分组列表；当前「通用方案」流程内无模块，列表为空（与原厂同源取值逻辑一致）。<span class="g2">有模块方案的勾选写回未验。</span></td></tr>
+<tr><td>操作员登录切换</td><td><span class="g2">未验</span>：需先在权限设置里启用操作员并设置口令，再以操作员登录，确认主窗被运行界面替换。</td></tr>
+</table>
+
+</body>
+</html>

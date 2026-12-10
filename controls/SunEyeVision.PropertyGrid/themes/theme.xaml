@@ -1,13 +1,13 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:PropertyGrid.Themes">
   <ResourceDictionary.MergedDictionaries>
-    <ResourceDictionary Source="/PropertyGrid;component/Themes/Sizes.xaml" />
-    <ResourceDictionary Source="/PropertyGrid;component/Themes/Geometries.xaml" />
-    <ResourceDictionary Source="/PropertyGrid;component/Themes/Brushes.xaml" />
-    <ResourceDictionary Source="/PropertyGrid;component/Themes/AlignmentStyle.xaml" />
-    <ResourceDictionary Source="/PropertyGrid;component/Themes/PropertyGrid.xaml" />
-    <ResourceDictionary Source="/PropertyGrid;component/Themes/ImageSelectorBaseStyle.xaml" />
-    <ResourceDictionary Source="/PropertyGrid;component/Themes/ToggleButton.xaml" />
-    <ResourceDictionary Source="/PropertyGrid;component/Themes/Button.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.PropertyGrid;component/Themes/Sizes.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.PropertyGrid;component/Themes/Geometries.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.PropertyGrid;component/Themes/Brushes.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.PropertyGrid;component/Themes/AlignmentStyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.PropertyGrid;component/Themes/PropertyGrid.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.PropertyGrid;component/Themes/ImageSelectorBaseStyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.PropertyGrid;component/Themes/ToggleButton.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.PropertyGrid;component/Themes/Button.xaml" />
   </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

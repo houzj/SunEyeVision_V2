@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:PropertyGrid.Themes" xmlns:hc="clr-namespace:SunEyeVision.PropertyGrid.Controls" xmlns:system="clr-namespace:System;assembly=mscorlib" xmlns:tools="clr-namespace:SunEyeVision.PropertyGrid.Tools">
   <ResourceDictionary.MergedDictionaries>
-    <ResourceDictionary Source="/PropertyGrid;component/Themes/Sizes.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.PropertyGrid;component/Themes/Sizes.xaml" />
   </ResourceDictionary.MergedDictionaries>
   <Style x:Key="ComboBoxItemCapsuleBaseStyle" TargetType="{x:Type ComboBoxItem}" BasedOn="{x:Null}">
     <Setter Property="MinWidth" Value="40" />

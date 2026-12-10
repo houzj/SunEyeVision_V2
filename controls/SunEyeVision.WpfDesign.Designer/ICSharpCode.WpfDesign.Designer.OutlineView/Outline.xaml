@@ -22,8 +22,8 @@
                     <VisualState x:Name="Unchecked" />
                   </VisualStateGroup>
                 </VisualStateManager.VisualStateGroups>
-                <Image Name="eye" Stretch="None" Visibility="Hidden" Source="pack://application:,,,/Frontend.Resources;component/ImageResources/Icons.16x16.WpfOutline.Eye.png" />
-                <Image Name="closed_eye" Stretch="None" Source="pack://application:,,,/Frontend.Resources;component/ImageResources/Icons.16x16.WpfOutline.EyeClose.png" />
+                <Image Name="eye" Stretch="None" Visibility="Hidden" Source="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/Icons.16x16.WpfOutline.Eye.png" />
+                <Image Name="closed_eye" Stretch="None" Source="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/Icons.16x16.WpfOutline.EyeClose.png" />
               </Grid>
             </ControlTemplate>
           </Setter.Value>
@@ -49,7 +49,7 @@
                     <VisualState x:Name="Unchecked" />
                   </VisualStateGroup>
                 </VisualStateManager.VisualStateGroups>
-                <Image Name="locked" Width="16" Height="16" Stretch="Uniform" Visibility="Hidden" Source="pack://application:,,,/Frontend.Resources;component/ImageResources/lock.png" />
+                <Image Name="locked" Width="16" Height="16" Stretch="Uniform" Visibility="Hidden" Source="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/lock.png" />
                 <Ellipse Name="unlocked" Width="6" Height="6" Stroke="#FF000000" StrokeThickness="1" />
               </Grid>
             </ControlTemplate>
@@ -65,7 +65,7 @@
         <DockPanel>
           <ToggleButton DockPanel.Dock="Right" Width="20" Margin="0,0,5,0" Style="{StaticResource lockedStyle}" Visibility="{Binding IsVisualNode}" IsChecked="{Binding IsDesignTimeLocked}" />
           <ToggleButton DockPanel.Dock="Right" Width="20" Margin="0,0,5,0" Style="{StaticResource eyeStyle}" Visibility="{Binding IsVisualNode}" IsChecked="{Binding IsDesignTimeVisible}" />
-          <Default:IconItem Icon="pack://application:,,,/Frontend.Resources;component/ImageResources/Tag.png" Text="{Binding Name}" />
+          <Default:IconItem Icon="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/Tag.png" Text="{Binding Name}" />
         </DockPanel>
       </HierarchicalDataTemplate>
     </ResourceDictionary>

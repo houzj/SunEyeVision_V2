@@ -29,12 +29,13 @@ internal sealed class ParameterHighlightingOutputFormatter : TextWriterTokenWrit
 		{
 			parameterStartOffset = b.Length;
 		}
-		((TextWriterTokenWriter)this).StartNode(node);
+		// 原件对基类的非虚调用；强转直译会变 callvirt 回到本类重写 → 自递归，改用 base.。
+		base.StartNode(node);
 	}
 
 	public override void EndNode(AstNode node)
 	{
-		((TextWriterTokenWriter)this).EndNode(node);
+		base.EndNode(node);
 		if (node is ParameterDeclaration)
 		{
 			if (parameterIndex == highlightedParameterIndex)

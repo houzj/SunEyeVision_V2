@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<vmControls:BaseWindow x:Class="FrontendUI.Design.Editors.BindingPathCollectionTreeView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:local="clr-namespace:FrontendUI.Design.Editors" xmlns:controls="clr-namespace:FrontendUI.Design.Controls" xmlns:vmControls="clr-namespace:VM.Controls;assembly=VM.Controls" xmlns:Lang="clr-namespace:Apps.Localization;assembly=Apps.Localization" xmlns:Color="clr-namespace:Apps.ColorFun;assembly=Apps.ColorFun" Width="680" Height="480" WindowStartupLocation="CenterScreen" Title="{Lang:LangResource Lang_SetCnfg}" Loaded="Window_Loaded">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid Background="#F2F3F5">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="10" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Border Grid.Row="1" Margin="10" BorderBrush="#E0DFDE" BorderThickness="1">
+      <Grid Background="#FFFFFF">
+        <local:TreeViewControl x:Name="treeView" MouseDoubleClick="TreeView_MouseDoubleClick" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+      </Grid>
+    </Border>
+  </Grid>
+</vmControls:BaseWindow>

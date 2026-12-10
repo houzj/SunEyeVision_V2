@@ -1,0 +1,198 @@
+${StandardHeader.C#}
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using SunEyeVision.Core;
+using SunEyeVision.PlatformSDKCS;
+using SunEyeVision.PcUi.App;
+
+namespace ${StandardNamespace}
+{
+    public class PlatformSDKManager : INotifyPropertyChanged
+    {
+        #region PropertyChanged
+        public event PropertyChangedEventHandler PropertyChanged;
+        public void OnPropertyChanged(string name)
+        {
+            PropertyChangedEventHandler handler = PropertyChanged;
+            if (handler != null)
+            {
+                handler(this, new PropertyChangedEventArgs(name));
+            }
+        }
+        #endregion
+        #region
+        private static PlatformSDKManager _PlatformSDKManager = null;
+        static PlatformSDKManager()
+        {
+            _PlatformSDKManager = new PlatformSDKManager();
+        }
+        public static PlatformSDKManager CreateInstance()
+        {
+            return _PlatformSDKManager;
+        }
+        #endregion
+        #region Property
+
+        public uint _ProgressValue;
+        public uint ProgressValue
+        {
+            get
+            {
+                return _ProgressValue;
+            }
+            set
+            {
+                if (_ProgressValue != value)
+                {
+                    _ProgressValue = value;
+                    OnPropertyChanged("ProgressValue");
+                }
+            }
+        }
+
+
+        public bool _IsShowProgressBar;
+        public bool IsShowProgressBar
+        {
+            get
+            {
+                return _IsShowProgressBar;
+            }
+            set
+            {
+                if (_IsShowProgressBar != value)
+                {
+                    _IsShowProgressBar = value;
+                    OnPropertyChanged("IsShowProgressBar");
+                }
+            }
+        }
+
+        public bool _IsShow;
+        public bool IsShow
+        {
+            get
+            {
+                return _IsShow;
+            }
+            set
+            {
+                if (_IsShow != value)
+                {
+                    _IsShow = value;
+                    OnPropertyChanged("IsShow");
+                }
+            }
+        }
+
+        public string _ProgressMessage;
+        public string ProgressMessage
+        {
+            get
+            {
+                return _ProgressMessage;
+            }
+            set
+            {
+                if (_ProgressMessage != value)
+                {
+                    _ProgressMessage = value;
+                    OnPropertyChanged("ProgressMessage");
+                }
+            }
+        }
+
+        #endregion
+		  #region 内部方法
+
+        private void internalLoad(string path)
+        {
+            uint pnHasPwd = 0;
+            uint pnValidFormat = 0;
+            try
+            {
+                ServerSDKManager.serverSDKManager.mSolutionManager.CheckSolution(path, ref pnHasPwd, ref pnValidFormat);//是否有密码，格式是否有效(1有效)
+            }
+            catch (SevCoreException ex)
+            {
+                SunEyeVision.Controls.SevMessageBox.Show(SunEyeVision.Localization.AppLocalizationService.GetLang("Lang_LogTips")
+                    , SunEyeVision.Localization.AppLocalizationService.GetLang("校验") + SunEyeVision.Localization.AppLocalizationService.GetLang("异常") + ex.ToString(), SunEyeVision.Controls.MessageIcons.Error);
+                return;
+            }
+            string passWord = "";
+            if (pnHasPwd == 1)
+            {
+                Decryption decryption = new Decryption();
+                decryption.SolutionPath = path;
+                Nullable<bool> DialogResult = decryption.ShowDialog();
+                if (DialogResult != true)
+                {
+                    return;
+                }
+                passWord = decryption.AccessAdministatorCode;
+            }
+            SevSolution.Load(path, passWord);
+        }
+
+        #endregion
+
+        #region
+        public Task LoadSolution(string path)
+        {
+            return Task.Factory.StartNew(delegate
+            {
+                App.Current.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    try
+                    {
+                        internalLoad(path);
+                    }
+                    catch
+                    { }
+                }));
+            });
+        }
+
+        public void SaveSolution(string path)
+        {
+            try
+            {
+                //Console.WriteLine(System.DateTime.Now);
+                SevSolutionInfo.Save(path);
+                //Console.WriteLine(System.DateTime.Now);
+            }
+            catch (SevCoreException ex)
+            { 
+            
+            }
+        }
+        public void DestoryHandle(Action fun = null)
+        {
+            IsShow = true;
+            ProgressMessage = SunEyeVision.Localization.AppLocalizationService.GetLang("正在关闭方案");
+            AsyncDestroyHandle(fun);
+        }
+        private async void AsyncDestroyHandle(Action fun)
+        {
+            Task deInitTask = Task.Factory.StartNew(delegate
+            {
+                
+                ServerSDKManager.serverSDKManager.mSevInterfaceManager.DestoryHandle(ImvsSdkDefine.IMVS_CLIENT_TAKE_OVER_STATE_NOT_NEED);
+                
+                if (fun != null)
+                {
+                    fun();
+                }
+            });
+            await deInitTask;
+            IsShow = false;
+        }
+
+        #endregion
+
+    }
+}

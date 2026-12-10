@@ -14,6 +14,9 @@
     两个键用 DynamicResource 在运行时解析：本文件由主字典聚合，若再写 <ResourceDictionary Source=主字典>
     就会形成「主字典 → 本文件 → 主字典」的包含环，加载时无限递归导致栈溢出。
   -->
+  <!-- 禁止在此合并 paramusercontroldatatemplate.xaml：主字典已合并本文件，
+       再回合并会形成「主字典 → 本文件 → 主字典」的包含环，加载时无限递归栈溢出
+       （实测崩溃栈：ResourceDictionary.set_Source → XamlReader.LoadBaml 循环，异常码 0xc00000fd）。 -->
 
   <!-- 格式化：数据规则一行 = 规则文本，占位符写法见 Format.cs 与 FormatLogic.cs 头注释 -->
   <DataTemplate x:Key="FormatRowItem">

@@ -34,6 +34,7 @@ using SunEyeVision.Host.AppMainWindow;
 using SunEyeVision.Host.Project;
 using SunEyeVision.HostShell.Main;
 using SunEyeVision.HostShell.Main.AppMainWindow;
+using SunEyeVision.FrontendUI.Design;
 using DelegateCommand = Mvvm.Commands.DelegateCommand;
 
 namespace SunEyeVision.Host;
@@ -965,9 +966,23 @@ public class MainWindowData : NotifyPropertyChangedBase
 
 	private void OpenRunSetCommandExcute()
 	{
-		// 原件按前端设计数据构建运行窗口（FrontendWindowData.InitRunWindowFromDesignData）并替换主窗，
-		// 依赖 FrontendUI.Design，本产品未接入，没有可切换的前端运行界面。
-		SevMessageBox.Show("前端运行界面（FrontendUI.Design）尚未接入 v2，无法切换到前端运行态。", MessageIcons.Warning);
+		// 原件 ExeEntry/VisionMaster/MainWindowData.cs:966-982 OpenRunSetCommandExcute：
+		// 按前端设计数据构建运行窗口，追加本地化资源，Show 后替换主窗、清旧主窗 DataContext 并 Close。
+		// 窗口为空时原件不做任何事，此处保持同语义。
+		Window window = FrontendWindowData.Instance.InitRunWindowFromDesignData();
+		if (window != null)
+		{
+			window.Resources.MergedDictionaries.Add(LocalizationResourceDictionary.Instance);
+			window.ShowInTaskbar = true;
+			window.Show();
+			Window currentMainWindow = Application.Current.MainWindow;
+			MainWindow oldMainWindow = currentMainWindow as MainWindow;
+			mainWindowState = oldMainWindow.WindowState;
+			Ioc.Get<IApplicationOperation>()?.ReplaceMainWindow(window);
+			oldMainWindow.DataContext = null;
+			oldMainWindow.Close();
+			IsOpenParams = false;
+		}
 	}
 
 	internal void PreLoad()

@@ -56,7 +56,9 @@
     <Project Path="controls/SunEyeVision.ModuleParamTool/SunEyeVision.ModuleParamTool.csproj" />
     <Project Path="controls/SunEyeVision.WpfCustomPlot/SunEyeVision.WpfCustomPlot.csproj" />
     <Project Path="controls/SunEyeVision.Frontend.Controls/SunEyeVision.Frontend.Controls.csproj" />
-    <!-- controls/SunEyeVision.FrontendUI.Wpf 暂未挂入：依赖相机 SDK（MvCamCtrl/MyCamera）与旧类型，本身编译不过。 -->
+    <Project Path="controls/SunEyeVision.FrontendUI.WPF/SunEyeVision.FrontendUI.WPF.csproj" />
+    <Project Path="controls/SunEyeVision.FrontendUI.Design/SunEyeVision.FrontendUI.Design.csproj" />
+    <Project Path="controls/SunEyeVision.CodeBuild/SunEyeVision.CodeBuild.csproj" />
     <Project Path="controls/SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
     <Project Path="controls/SunEyeVision.PcUi.App/SunEyeVision.PcUi.App.csproj" />
     <Project Path="controls/SunEyeVision.BaseControls/SunEyeVision.BaseControls.csproj" />
@@ -69,6 +71,7 @@
     <Project Path="controls/SunEyeVision.XmlUi/SunEyeVision.XmlUi.csproj" />
     <Project Path="controls/SunEyeVision.Controls.Wpf/SunEyeVision.Controls.Wpf.csproj" />
     <Project Path="controls/SunEyeVision.Controls.Wpf.Release/SunEyeVision.Controls.Wpf.Release.csproj" />
+    <Project Path="controls/SunEyeVision.Controls.Winform.Release/SunEyeVision.Controls.Winform.Release.csproj" />
     <Project Path="controls/SunEyeVision.GlobalScriptUI/SunEyeVision.GlobalScriptUI.csproj" />
     <Project Path="controls/SunEyeVision.WpfDesign.XamlDom/SunEyeVision.WpfDesign.XamlDom.csproj" />
     <Project Path="controls/SunEyeVision.WpfDesign/SunEyeVision.WpfDesign.csproj" />
@@ -316,5 +319,6 @@
 
   <Folder Name="/Tests/">
     <Project Path="tests/SunEyeVision.PlatformRoundtripHarness/SunEyeVision.PlatformRoundtripHarness.csproj" />
+    <Project Path="tests/SunEyeVision.FrontendUI.Tests/SunEyeVision.FrontendUI.Tests.csproj" />
   </Folder>
 </Solution>

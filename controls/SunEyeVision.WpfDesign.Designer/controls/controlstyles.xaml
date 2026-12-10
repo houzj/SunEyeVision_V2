@@ -174,7 +174,7 @@
           <Border Background="{DynamicResource {x:Static SystemColors.GradientActiveCaptionBrushKey}}" BorderBrush="{DynamicResource {x:Static SystemColors.WindowFrameBrushKey}}" BorderThickness="1,1,1,1">
             <DockPanel Margin="4,0,4,4">
               <DockPanel Height="26" Dock="Top">
-                <Image Width="16" Height="16" Margin="1,0,0,0" Source="pack://application:,,,/Frontend.Resources;component/ImageResources/Icons.32x32.EmptyProjectIcon.png" Visibility="{Binding Path=(Window.Icon), Converter={x:Static Converters:CollapsedWhenNotNull.Instance}, RelativeSource={RelativeSource TemplatedParent}}" />
+                <Image Width="16" Height="16" Margin="1,0,0,0" Source="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/Icons.32x32.EmptyProjectIcon.png" Visibility="{Binding Path=(Window.Icon), Converter={x:Static Converters:CollapsedWhenNotNull.Instance}, RelativeSource={RelativeSource TemplatedParent}}" />
                 <Image Width="16" Height="16" Margin="1,0,0,0" Source="{TemplateBinding Window.Icon}" Visibility="{Binding Path=(Window.Icon), Converter={x:Static Converters:CollapsedWhenZero.Instance}, RelativeSource={RelativeSource TemplatedParent}}" />
                 <Button Name="CloseButton" Content="r" FontFamily="Marlett" VerticalAlignment="Top" Width="43" Height="17" DockPanel.Dock="Right" />
                 <Button Name="MinimizeButton" Content="1" FontFamily="Marlett" VerticalAlignment="Top" Width="25" Height="17" DockPanel.Dock="Right" Visibility="{Binding Path=(Window.ResizeMode), Mode=TwoWay, Converter={x:Static Converters:EnumCollapsed.Instance}, ConverterParameter=NoResize, RelativeSource={RelativeSource TemplatedParent}}" />

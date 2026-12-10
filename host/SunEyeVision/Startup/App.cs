@@ -28,6 +28,7 @@ using SunEyeVision.Host.AppMainWindow;
 using SunEyeVision.Host.Project;
 using SunEyeVision.HostShell.Main;
 using SunEyeVision.HostShell.AppMainWindow;
+using SunEyeVision.FrontendUI.Design;
 // 原件 App 使用 [VM.Controls]VM.Controls.DialogResult，与 XmlUi.ParamTabControl.DialogResult 同名，需显式区分。
 using DialogResult = SunEyeVision.Controls.DialogResult;
 
@@ -237,7 +238,17 @@ public class App : Application
 
 	private static void ShowFrontendUI()
 	{
-		throw new NotSupportedException("前端运行界面（FrontendUI.Design）尚未接入 v2 解决方案，FrontendFirst / 操作员登录的前端运行模式不可用。");
+		// 原件 ExeEntry/VisionMaster/App.cs:231-242 ShowFrontendUI：
+		// 按前端设计数据构建运行窗口，非空才接管为主窗口、设置任务栏显示、Show 后注册主窗口。
+		// 窗口为空时原件不做任何事，此处保持同语义（不额外造默认窗口）。
+		Window window = FrontendWindowData.Instance.InitRunWindowFromDesignData();
+		if (window != null)
+		{
+			Application.Current.MainWindow = window;
+			window.ShowInTaskbar = true;
+			window.Show();
+			Ioc.Get<IApplicationOperation>()?.RegisterMainWindow(window);
+		}
 	}
 
 	private void DeEventWait()

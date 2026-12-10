@@ -34,7 +34,7 @@ public class SolutionFileHelper
 
 	private string _tempStrDesingerBuffer;
 
-	public bool IsModifyFromSev = false;
+	public bool IsModifyFromVM = false;
 
 	public bool IsConvertFromVMDoing = false;
 
@@ -189,9 +189,9 @@ public class SolutionFileHelper
 		if (orgTempStrDesingerBuffer.Contains(oldName))
 		{
 			orgTempStrDesingerBuffer = orgTempStrDesingerBuffer.Replace(oldName, newName);
-			if (!IsModifyFromSev)
+			if (!IsModifyFromVM)
 			{
-				IsModifyFromSev = true;
+				IsModifyFromVM = true;
 			}
 		}
 	}
@@ -205,9 +205,9 @@ public class SolutionFileHelper
 		{
 			string pattern = "(\\b\\w+=\"[^;\"]*" + moduleName + "[^;\"]*\"(\\s+\\w+=\"[^\"]*\"){0,})|(\\b\\w+=\"[^;\"]*" + moduleName + "[^;\"]*\")|([^;\"]*" + moduleName + "[^;\"]*;?)";
 			orgTempStrDesingerBuffer = Regex.Replace(orgTempStrDesingerBuffer, pattern, "");
-			if (!IsModifyFromSev)
+			if (!IsModifyFromVM)
 			{
-				IsModifyFromSev = true;
+				IsModifyFromVM = true;
 			}
 		}
 	}
@@ -381,9 +381,9 @@ public class SolutionFileHelper
 				break;
 			}
 			orgTempStrDesingerBuffer = orgTempStrDesingerBuffer.Replace(empty, newValue);
-			if (!IsModifyFromSev)
+			if (!IsModifyFromVM)
 			{
-				IsModifyFromSev = true;
+				IsModifyFromVM = true;
 			}
 		}
 		text = null;
@@ -410,9 +410,9 @@ public class SolutionFileHelper
 			}
 			string newValue = orgTempStrDesingerBuffer2.String2Base64();
 			orgTempStrDesingerBuffer = orgTempStrDesingerBuffer.Replace(empty, newValue);
-			if (!IsModifyFromSev)
+			if (!IsModifyFromVM)
 			{
-				IsModifyFromSev = true;
+				IsModifyFromVM = true;
 			}
 		}
 		text = null;
@@ -448,7 +448,7 @@ public class SolutionFileHelper
 	{
 		try
 		{
-			if (IsModifyFromSev && !string.IsNullOrWhiteSpace(_tempStrDesingerBuffer))
+			if (IsModifyFromVM && !string.IsNullOrWhiteSpace(_tempStrDesingerBuffer))
 			{
 				MemoryStream memoryStream = new MemoryStream();
 				byte[] bytes = Encoding.UTF8.GetBytes(_tempStrDesingerBuffer);
@@ -466,7 +466,7 @@ public class SolutionFileHelper
 	private void ReSet()
 	{
 		_isLoad = false;
-		IsModifyFromSev = false;
+		IsModifyFromVM = false;
 		_tempStrDesingerBuffer = string.Empty;
 		IsSolutionDesignerModified = false;
 	}

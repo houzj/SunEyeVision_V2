@@ -1,0 +1,484 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="SunEyeVision.FrontendUI.Design.FrontendEdit" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:FWControls="clr-namespace:SunEyeVision.Frontend.Controls;assembly=SunEyeVision.Frontend.Controls" xmlns:local="clr-namespace:SunEyeVision.FrontendUI.Design" xmlns:sd="http://sharpdevelop.net" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:Controls2="clr-namespace:SunEyeVision.FrontendUI.Design.Controls" xmlns:themes="clr-namespace:Microsoft.Windows.Themes;assembly=PresentationFramework.Aero" xmlns:view="clr-namespace:SunEyeVision.FrontendUI.Design.View" xmlns:bh="clr-namespace:SunEyeVision.FrontendUI.Design.behaviors" xmlns:pg="clr-namespace:SunEyeVision.PropertyGrid.Controls;assembly=SunEyeVision.PropertyGrid" xmlns:tool="clr-namespace:SunEyeVision.FrontendUI.Design.Tool" xmlns:i="clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors" xmlns:ei="http://schemas.microsoft.com/expression/2010/interactions" xmlns:convert="clr-namespace:SunEyeVision.FrontendUI.Design.Convert" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:controls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:designer="clr-namespace:ICSharpCode.WpfDesign.Designer;assembly=SunEyeVision.WpfDesign.Designer" xmlns:BaseData="clr-namespace:SunEyeVision.BaseData;assembly=SunEyeVision.BaseData" xmlns:common="clr-namespace:SunEyeVision.FrontendUI.Design.Common" x:Name="us">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ScrollBarStyle/RecScrollBarStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ExpanderStyle/ExpanderStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/colorresources/designeruicolor.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/NormalButtonStyle.xaml" />
+        <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
+      </ResourceDictionary.MergedDictionaries>
+      <BaseData:TypeFilterConverter x:Key="typeFilterConverter" />
+      <convert:NullObjectToVisibilityConverter x:Key="NullObjectToVisibilityConverter" />
+      <BooleanToVisibilityConverter x:Key="bool2VisibilityConverter" />
+      <convert:SpecDifValueConverter x:Key="specDifConverter" SpecDifVal="-100" />
+      <Style x:Key="busyStyle" TargetType="{x:Type FrameworkElement}">
+        <Style.Triggers>
+          <DataTrigger Value="True" Binding="{Binding IsBusy, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}">
+            <Setter Property="IsEnabled" Value="False" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+      <Style x:Key="PropertyTabControlStyle" TargetType="{x:Type TabControl}" BasedOn="{StaticResource busyStyle}">
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type TabControl}">
+              <Grid Name="templateRoot" ClipToBounds="True" SnapsToDevicePixels="True" KeyboardNavigation.TabNavigation="Local" Background="#FAFAFC">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Name="ColumnDefinition0" />
+                  <ColumnDefinition Name="ColumnDefinition1" Width="0" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Name="RowDefinition0" Height="Auto" />
+                  <RowDefinition Name="RowDefinition1" Height="*" />
+                </Grid.RowDefinitions>
+                <TabPanel Name="headerPanel" Background="#00FFFFFF" Grid.Column="0" IsItemsHost="True" Margin="2,2,2,0" Grid.Row="0" KeyboardNavigation.TabIndex="1" ZIndex="1" />
+                <Rectangle Fill="#CCC7C6" Height="1" VerticalAlignment="Bottom">
+                  <UIElement.Effect>
+                    <DropShadowEffect Color="White" ShadowDepth="1" />
+                  </UIElement.Effect>
+                </Rectangle>
+                <Border Name="contentPanel" BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}" Background="{TemplateBinding Control.Background}" Grid.Column="0" KeyboardNavigation.DirectionalNavigation="Contained" Grid.Row="1" KeyboardNavigation.TabIndex="2" KeyboardNavigation.TabNavigation="Local">
+                  <ContentPresenter Name="PART_SelectedContentHost" ContentSource="SelectedContent" Margin="{TemplateBinding Control.Padding}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" />
+                </Border>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter TargetName="templateRoot" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" Property="TextElement.Foreground" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="btnstyle" TargetType="{x:Type Button}">
+        <Setter Property="Width" Value="66" />
+        <Setter Property="Margin" Value="4,0,4,0" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Button}">
+              <Border Name="bd" BorderBrush="#f76900" BorderThickness="1" CornerRadius="2" Background="#733a10">
+                <TextBlock Name="tb" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{TemplateBinding ContentControl.Content}" FontSize="12" Foreground="#BEBEBE" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter TargetName="bd" Property="Border.Background" Value="#F76900" />
+                  <Setter TargetName="bd" Property="Border.BorderBrush" Value="#F76900" />
+                  <Setter TargetName="tb" Property="TextBlock.Foreground" Value="#FCFCFC" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="{x:Type Button}" TargetType="{x:Type Button}">
+        <Setter Property="Width" Value="66" />
+        <Setter Property="Margin" Value="4,0,4,0" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Button}">
+              <Border Name="bd" BorderBrush="#c9c9ca" BorderThickness="1" CornerRadius="2" Background="#E4E4E4">
+                <TextBlock Name="tb" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{TemplateBinding ContentControl.Content}" FontSize="12" Foreground="#666666" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="bd" Property="Border.Background" Value="#F76900" />
+                  <Setter TargetName="bd" Property="Border.BorderBrush" Value="#F76900" />
+                  <Setter TargetName="tb" Property="TextBlock.Foreground" Value="#FCFCFC" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="sp1" TargetType="{x:Type Separator}">
+        <Setter Property="Background" Value="#D9D9D9" />
+        <Setter Property="Margin" Value="45,0,0,0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Separator}">
+              <Border BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}" Background="{TemplateBinding Control.Background}" Height="1" SnapsToDevicePixels="True" />
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="sp2" TargetType="{x:Type Separator}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Width" Value="1" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="Margin" Value="7,0,7,0" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Separator}">
+              <Grid Height="18" Width="1">
+                <Line VerticalAlignment="Center" HorizontalAlignment="Center" X1="0" Y1="0" X2="0" Y2="18" Stroke="{DynamicResource DI_Titlebar_SplitLine_Color}" StrokeDashArray="0.75,0.5" StrokeThickness="4" />
+              </Grid>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <ControlTemplate x:Key="MenuControlTemplate1" TargetType="{x:Type Menu}">
+        <Border Background="#00FFFFFF" SnapsToDevicePixels="True">
+          <ItemsPresenter SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" />
+        </Border>
+      </ControlTemplate>
+      <Style x:Key="SwitchCheck" TargetType="{x:Type CheckBox}">
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type CheckBox}">
+              <Grid Background="{DynamicResource DI_ToolBox_CollapsedArea_Background}">
+                <Image Name="img" Source="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/triangle_open_normal.png" Width="10" Height="6" HorizontalAlignment="Right" VerticalAlignment="Center" />
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="ToggleButton.IsChecked" Value="True">
+                  <Setter TargetName="img" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/triangle_close_normal.png" />
+                </Trigger>
+                <Trigger Property="ToggleButton.IsChecked" Value="False">
+                  <Setter TargetName="img" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/triangle_open_normal.png" />
+                </Trigger>
+                <MultiTrigger>
+                  <MultiTrigger.Conditions>
+                    <Condition Property="UIElement.IsMouseOver" Value="True" />
+                    <Condition Property="ToggleButton.IsChecked" Value="True" />
+                  </MultiTrigger.Conditions>
+                  <Setter TargetName="img" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/triangle_close_focus.png" />
+                </MultiTrigger>
+                <MultiTrigger>
+                  <MultiTrigger.Conditions>
+                    <Condition Property="UIElement.IsMouseOver" Value="True" />
+                    <Condition Property="ToggleButton.IsChecked" Value="False" />
+                  </MultiTrigger.Conditions>
+                  <Setter TargetName="img" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/triangle_open_focus.png" />
+                </MultiTrigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="TopPlaceTabItem" TargetType="{x:Type TabItem}">
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="FontFamily" Value="Microsoft YaHei" />
+        <Setter Property="Foreground" Value="{DynamicResource DI_Tab_Foreground}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type TabItem}">
+              <Grid Height="38">
+                <ContentPresenter Name="ContentSite" Margin="8,0" VerticalAlignment="Center" HorizontalAlignment="Center" ContentSource="Header" TextBlock.FontWeight="Bold" TextBlock.FontSize="12" TextBlock.Foreground="#4D4D4D" />
+                <Border Name="Border" Background="#00FFFFFF" BorderBrush="{DynamicResource DI_Tab_SelectedBorderBrush}" />
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="TabItem.IsSelected" Value="True">
+                  <Setter TargetName="Border" Property="Border.Background" Value="#14F76900" />
+                  <Setter TargetName="Border" Property="Border.BorderThickness" Value="0,0,0,2" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="PropertyGridStyle" TargetType="{x:Type pg:PropertyGrid}">
+        <Setter Property="Background" Value="{DynamicResource DI_PropertyGrid_Background}" />
+        <Setter Property="Foreground" Value="{DynamicResource DI_PropertyGrid_Foreground}" />
+        <Setter Property="pg:PropertyGrid.SplitLineBorderBrush" Value="{DynamicResource DI_PropertyGrid_SplitLineBorderBrush}" />
+        <Setter Property="pg:PropertyGrid.EditorBackground" Value="{DynamicResource DI_PropertyGrid_EditorBackground}" />
+        <Setter Property="pg:PropertyGrid.EditorBorderBrush" Value="{DynamicResource DI_PropertyGrid_EditorBorderBrush}" />
+        <Setter Property="pg:PropertyGrid.EditorButtonBackground" Value="{DynamicResource DI_PropertyGrid_EditorButtonBackground}" />
+        <Setter Property="pg:PropertyGrid.EditorForeground" Value="{DynamicResource DI_PropertyGrid_EditorForeground}" />
+        <Setter Property="pg:PropertyGrid.EditorHoverBorderBrush" Value="{DynamicResource DI_PropertyGrid_EditorHoverBorderBrush}" />
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid Name="Grid">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="40" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition />
+      <ColumnDefinition Width="270" />
+    </Grid.ColumnDefinitions>
+    <Border Name="TitleBar" Grid.Row="0" Grid.ColumnSpan="3" Background="{DynamicResource DI_Titlebar_Background}" BorderThickness="0,0,0,1" BorderBrush="#CCC7C6" Height="40">
+      <ScrollViewer Name="m_HorScroll" Focusable="False" Background="#00FFFFFF" Style="{StaticResource titleBarShrinkScrollViewer}" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto" PreviewMouseWheel="ScrollViewer_PreviewMouseWheel">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="auto" />
+            <ColumnDefinition />
+            <ColumnDefinition Width="auto" />
+          </Grid.ColumnDefinitions>
+          <Menu Name="Menu" Template="{DynamicResource MenuControlTemplate1}" Style="{StaticResource busyStyle}" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="10,0,0,0" UseLayoutRounding="True">
+            <controls:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_文件_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_文件_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_文件_click.png" DisableIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_文件_disable.png" ToolTip="{Lang:LangResource Open}" Visibility="{Binding IsShowinSubDesign, ElementName=us, Converter={StaticResource bool2VisibilityConverter}}" Click="OpenBtn_OnClick" />
+            <controls:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_保存_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_保存_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_保存_click.png" DisableIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_保存_disable.png" ToolTip="{Lang:LangResource Lang_SaveAs}" Visibility="{Binding IsShowinSubDesign, ElementName=us, Converter={StaticResource bool2VisibilityConverter}}" Click="SaveAsBtn_Click" />
+            <Separator Style="{StaticResource sp2}" Visibility="{Binding IsShowinSubDesign, ElementName=us, Converter={StaticResource bool2VisibilityConverter}}" />
+            <controls:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_方案模版_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_方案模版_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_方案模版_click.png" DisableIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_方案模版_disable.png" ToolTip="{Lang:LangResource Lang_DesignTemplate}" Visibility="{Binding IsShowDesignTemplate, ElementName=us, Converter={StaticResource bool2VisibilityConverter}}" Click="DesignTemplateManaggement_Click" />
+            <controls:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_保存为模版_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_保存为模版_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_保存为模版_click.png" DisableIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_保存为模版_disable.png" ToolTip="{Lang:LangResource Lang_SaveTemplate}" Visibility="{Binding IsShowDesignTemplate, ElementName=us, Converter={StaticResource bool2VisibilityConverter}}" Click="SaveDesignTemplate_OnClick" />
+            <Separator Style="{StaticResource sp2}" Visibility="{Binding IsShowDesignTemplate, ElementName=us, Converter={StaticResource bool2VisibilityConverter}}" />
+            <controls:IconMenuItem Height="32" Width="32" NormalIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_顶层_normal.png" ClickIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_顶层_click.png" HoverIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_顶层_click.png" DisableIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_顶层_disable.png" ToolTip="{Lang:LangResource Lang_TopLay}" Click="SetTopBtn_OnClick" />
+            <controls:IconMenuItem Height="32" Width="32" NormalIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_上一层_normal.png" ClickIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_上一层_click.png" HoverIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_上一层_click.png" DisableIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_上一层_disable.png" ToolTip="{Lang:LangResource Lang_UpLay}" Click="SetFrontBtn_OnClick" />
+            <controls:IconMenuItem Height="32" Width="32" NormalIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_底层_normal.png" ClickIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_底层_click.png" HoverIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_底层_click.png" DisableIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_底层_disable.png" ToolTip="{Lang:LangResource Lang_BtmLay}" Click="SetBottomBtn_OnClick" />
+            <controls:IconMenuItem Height="32" Width="32" NormalIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_下一层_normal.png" ClickIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_下一层_click.png" HoverIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_下一层_click.png" DisableIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_下一层_disable.png" ToolTip="{Lang:LangResource Lang_DownLay}" Click="SetBackBtn_OnClick" />
+            <Separator Style="{StaticResource sp2}" />
+            <controls:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_对齐方式_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_对齐方式_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_对齐方式_click.png" DisableIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_对齐方式_disable.png" ToolTip="{Lang:LangResource Lang_Align}">
+              <controls:IconMenuItem NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_左对齐.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_左对齐.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_左对齐.png" Header="{Lang:LangResource Lang_LeftAlg}" Click="AlignLeftBtn_OnClick" />
+              <controls:IconMenuItem NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_水平居中.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_水平居中.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_水平居中.png" Header="{Lang:LangResource Lang_HorMid}" Click="AlignCentertBtn_OnClick" />
+              <controls:IconMenuItem NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_右对齐.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_右对齐.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_右对齐.png" Header="{Lang:LangResource Lang_RightAlg}" Click="AlignRightBtn_OnClick" />
+              <Separator Style="{StaticResource sp1}" />
+              <controls:IconMenuItem NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_顶部对齐.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_顶部对齐.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_顶部对齐.png" Header="{Lang:LangResource Lang_TopAlg}" Click="AlignUptBtn_OnClick" />
+              <controls:IconMenuItem NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_垂直居中.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_垂直居中.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_垂直居中.png" Header="{Lang:LangResource Lang_VerMid}" Click="AlignVCentertBtn_OnClick" />
+              <controls:IconMenuItem NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_底部对齐.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_底部对齐.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_底部对齐.png" Header="{Lang:LangResource Lang_BtmAlg}" Click="AlignDowntBtn_OnClick" />
+            </controls:IconMenuItem>
+            <Separator Style="{StaticResource sp2}" />
+            <controls:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_分布方式_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_分布方式_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_分布方式_click.png" DisableIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_分布方式_disable.png" ToolTip="{Lang:LangResource Lang_Distribution}">
+              <controls:IconMenuItem NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_水平居中对齐.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_水平居中对齐.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_水平居中对齐.png" Header="{Lang:LangResource Lang_HorLay}" Click="HCenter_OnClick" />
+              <controls:IconMenuItem NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_垂直居中对齐.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_垂直居中对齐.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_垂直居中对齐.png" Header="{Lang:LangResource Lang_VerLay}" Click="VCenter_OnClick" />
+            </controls:IconMenuItem>
+            <Separator Style="{StaticResource sp2}" />
+            <controls:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_撤销_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_撤销_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_撤销_click.png" DisableIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_撤销_disable.png" DataContext="{Binding MainSurface, ElementName=us}" IsEnabled="{Binding UnRedoService.CanUndo}" ToolTip="{Lang:LangResource Lang_Undo}" Click="UndoBtn_OnClick" />
+            <controls:IconMenuItem Height="32" Width="32" NormalIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_重做_normal.png" ClickIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_重做_click.png" HoverIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_重做_click.png" DisableIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_重做_disable.png" DataContext="{Binding MainSurface, ElementName=us}" IsEnabled="{Binding UnRedoService.CanRedo}" ToolTip="{Lang:LangResource Lang_Redo}" Click="RedoBtn_OnClick" />
+            <Separator Style="{StaticResource sp2}" />
+            <controls:IconMenuItem Height="32" Width="32" NormalIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_清空_normal.png" ClickIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_清空_click.png" HoverIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_清空_click.png" DisableIcon="/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_清空_disable.png" ToolTip="{Lang:LangResource Lang_Delet}" Click="DeleteBtn_OnClick" />
+            <controls:IconMenuItem Height="32" Width="32" NormalIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_适合像素_normal.png" ClickIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_适合像素_click.png" HoverIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_适合像素_click.png" DisableIcon="pack://application:,,,/SunEyeVision.Style;component/Resources/Frontend/ic_fronted_适合像素_disable.png" ToolTip="{Lang:LangResource Lang_AdapRes}" Click="AdjuctRes_OnClick" />
+          </Menu>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left">
+            <Separator Style="{StaticResource sp2}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Grid.Row="2" Margin="10,0" Background="#00FFFFFF">
+              <FrameworkElement.Resources>
+                <ResourceDictionary>
+                  <designer:ScaleConvert x:Key="ScaleConvert" />
+                  <designer:SliderValueConvert x:Key="SliderValueConvert" />
+                </ResourceDictionary>
+              </FrameworkElement.Resources>
+              <Slider Name="Slider" VerticalAlignment="Center" Orientation="Horizontal" Height="12" Minimum="0" Maximum="1" Width="100" Margin="2,0" Value="{Binding Scale, Converter={StaticResource SliderValueConvert}, Mode=TwoWay}" DataContext="{Binding ., ElementName=ds}">
+                <FrameworkElement.Resources>
+                  <ResourceDictionary>
+                    <Style x:Key="{x:Type RepeatButton}" TargetType="{x:Type RepeatButton}">
+                      <Setter Property="UIElement.SnapsToDevicePixels" Value="True" />
+                      <Setter Property="FrameworkElement.OverridesDefaultStyle" Value="True" />
+                      <Setter Property="IsTabStop" Value="False" />
+                      <Setter Property="Focusable" Value="False" />
+                      <Setter Property="Template">
+                        <Setter.Value>
+                          <ControlTemplate TargetType="{x:Type RepeatButton}">
+                            <Border Background="#00FFFFFF" />
+                          </ControlTemplate>
+                        </Setter.Value>
+                      </Setter>
+                    </Style>
+                    <Style x:Key="SliderThumbStyle" TargetType="{x:Type Thumb}">
+                      <Setter Property="Focusable" Value="False" />
+                      <Setter Property="FrameworkElement.OverridesDefaultStyle" Value="True" />
+                      <Setter Property="Height" Value="{Binding Height, RelativeSource={RelativeSource TemplatedParent}}" />
+                      <Setter Property="Width" Value="6" />
+                      <Setter Property="Template">
+                        <Setter.Value>
+                          <ControlTemplate TargetType="{x:Type Thumb}">
+                            <Canvas SnapsToDevicePixels="True">
+                              <UIElement.RenderTransform>
+                                <TranslateTransform X="0" Y="0" />
+                              </UIElement.RenderTransform>
+                              <Border BorderBrush="{DynamicResource DI_Titlebar_ResizeSlider_ThumbBorderBrush}" BorderThickness="1" Background="{TemplateBinding Control.Foreground}" Width="{TemplateBinding FrameworkElement.Width}" Height="{TemplateBinding FrameworkElement.Height}" />
+                            </Canvas>
+                          </ControlTemplate>
+                        </Setter.Value>
+                      </Setter>
+                    </Style>
+                    <ControlTemplate x:Key="HorizontalSlider" TargetType="{x:Type Slider}">
+                      <Grid>
+                        <Border Name="TrackBackground" VerticalAlignment="Center" HorizontalAlignment="Stretch" Height="2" CornerRadius="2" BorderThickness="0" Background="{TemplateBinding Control.Background}" />
+                        <Rectangle VerticalAlignment="Stretch" Fill="{TemplateBinding Control.Background}" Width="2" Margin="0,2" />
+                        <Track Name="PART_Track" VerticalAlignment="Center">
+                          <Track.Thumb>
+                            <Thumb Style="{StaticResource SliderThumbStyle}" />
+                          </Track.Thumb>
+                        </Track>
+                      </Grid>
+                    </ControlTemplate>
+                    <Style x:Key="{x:Type Slider}" TargetType="{x:Type Slider}">
+                      <Setter Property="UIElement.SnapsToDevicePixels" Value="True" />
+                      <Setter Property="FrameworkElement.OverridesDefaultStyle" Value="True" />
+                      <Style.Triggers>
+                        <Trigger Property="Slider.Orientation" Value="Horizontal">
+                          <Setter Property="Slider.TickFrequency" Value="50" />
+                          <Setter Property="Background" Value="{DynamicResource DI_Titlebar_ResizeSlider_Background}" />
+                          <Setter Property="Foreground" Value="{DynamicResource DI_Titlebar_ResizeSlider_Foreround}" />
+                          <Setter Property="Template" Value="{StaticResource HorizontalSlider}" />
+                        </Trigger>
+                      </Style.Triggers>
+                    </Style>
+                  </ResourceDictionary>
+                </FrameworkElement.Resources>
+              </Slider>
+              <FWControls:FWButton Width="20" Height="20" Foreground="{DynamicResource DI_Titlebar_Foreground}" Background="#00FFFFFF">
+                <Control.Template>
+                  <ControlTemplate>
+                    <Border Background="{TemplateBinding Control.Background}">
+                      <Path Height="12" Width="12" Stroke="{TemplateBinding Control.Foreground}" StrokeThickness="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Path.Data>
+                          <GeometryGroup>
+                            <EllipseGeometry RadiusX="4" RadiusY="4" Center="5,5" />
+                            <LineGeometry StartPoint="8,8" EndPoint="12,12" />
+                          </GeometryGroup>
+                        </Path.Data>
+                      </Path>
+                    </Border>
+                  </ControlTemplate>
+                </Control.Template>
+              </FWControls:FWButton>
+              <TextBlock HorizontalAlignment="Center" Width="40" VerticalAlignment="Center" FontSize="13px" FontFamily="Microsoft YaHei" Foreground="{DynamicResource DI_Titlebar_Foreground}" Text="{Binding Scale, Converter={StaticResource ScaleConvert}, ConverterParameter=int, StringFormat='{}{0}%'}" DataContext="{Binding ., ElementName=ds}" />
+            </StackPanel>
+            <Separator Style="{StaticResource sp2}" />
+            <Button Margin="5 0" ToolTip="{Lang:LangResource Layout_Set}" Visibility="{Binding IsShowLayoutSetBtn, ElementName=us, Converter={StaticResource bool2VisibilityConverter}}" Click="btnLayoutSet_Click">
+              <FrameworkElement.Style>
+                <Style BasedOn="{StaticResource FrontendLayoutSetBtn}" TargetType="{x:Type Button}">
+                  <Style.Triggers>
+                    <DataTrigger Value="True" Binding="{Binding IsBusy, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}">
+                      <Setter Property="IsEnabled" Value="False" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </FrameworkElement.Style>
+            </Button>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" Visibility="{Binding IsShowinSubDesign, ElementName=us, Converter={StaticResource bool2VisibilityConverter}}">
+            <Button Name="PreViewBtn" Height="24" Style="{StaticResource FrontEditButtonStyle}" Content="{Lang:LangResource Lang_PreView}" Click="PreViewBtn_Click" />
+            <Button Name="CreateCodeBtn" Height="24" Content="{Lang:LangResource 导出}" Command="{Binding CreateCodeCommand, ElementName=us}">
+              <FrameworkElement.Style>
+                <Style BasedOn="{StaticResource FrontEditButtonStyle}" TargetType="{x:Type Button}">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Style.Triggers>
+                    <MultiDataTrigger>
+                      <MultiDataTrigger.Conditions>
+                        <Condition Value="1" Binding="{Binding UserType, Source={x:Static local:FrontendWindowData.Instance}}" />
+                        <Condition Value="false" Binding="{Binding IsSDKMode, Source={x:Static local:FrontendWindowData.Instance}}" />
+                        <Condition Value="false" Binding="{Binding IsSubDesign, ElementName=us}" />
+                      </MultiDataTrigger.Conditions>
+                      <Setter Property="Visibility" Value="Visible" />
+                    </MultiDataTrigger>
+                    <MultiDataTrigger>
+                      <MultiDataTrigger.Conditions>
+                        <Condition Value="0" Binding="{Binding UserType, Source={x:Static local:FrontendWindowData.Instance}}" />
+                        <Condition Value="false" Binding="{Binding IsSDKMode, Source={x:Static local:FrontendWindowData.Instance}}" />
+                        <Condition Value="false" Binding="{Binding IsSubDesign, ElementName=us}" />
+                      </MultiDataTrigger.Conditions>
+                      <Setter Property="Visibility" Value="Visible" />
+                    </MultiDataTrigger>
+                    <DataTrigger Value="True" Binding="{Binding IsCodeCreating, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}">
+                      <Setter Property="IsEnabled" Value="False" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </FrameworkElement.Style>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </ScrollViewer>
+    </Border>
+    <Grid Name="toolGrid" Column="0" Row="1">
+      <CheckBox Name="toolCheckBox" Grid.Column="0" Grid.Row="1" Height="22" MinWidth="32" Visibility="Collapsed">
+        <FrameworkElement.Style>
+          <Style BasedOn="{StaticResource SwitchCheck}" TargetType="{x:Type CheckBox}">
+            <Setter Property="ToggleButton.IsChecked" Value="True" />
+          </Style>
+        </FrameworkElement.Style>
+      </CheckBox>
+      <Grid ZIndex="2" Visibility="Collapsed" PreviewMouseDown="Grid_PreviewMouseDown">
+        <TextBlock Margin="0 10 5 0" VerticalAlignment="Top" TextWrapping="Wrap" Text="工具箱" Foreground="{DynamicResource DI_ToolBox_Foreground}" FontSize="14" Width="{Binding FontSize, RelativeSource={RelativeSource Mode=Self}}">
+          <FrameworkElement.Style>
+            <Style TargetType="{x:Type TextBlock}">
+              <Style.Triggers>
+                <DataTrigger Value="True" Binding="{Binding ElementName=toolCheckBox, Path=IsChecked}">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <DataTrigger Value="False" Binding="{Binding ElementName=toolCheckBox, Path=IsChecked}">
+                  <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </FrameworkElement.Style>
+        </TextBlock>
+      </Grid>
+      <local:ToolBox x:Name="toolBox" Panel.ZIndex="3" Effect="{x:Null}">
+        <FrameworkElement.Style>
+          <Style BasedOn="{StaticResource busyStyle}" TargetType="{x:Type local:ToolBox}">
+            <Style.Triggers>
+              <DataTrigger Value="True" Binding="{Binding ElementName=toolCheckBox, Path=IsChecked}">
+                <Setter Property="Width" Value="215" />
+              </DataTrigger>
+              <DataTrigger Value="False" Binding="{Binding ElementName=toolCheckBox, Path=IsChecked}">
+                <Setter Property="Width" Value="0" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </FrameworkElement.Style>
+      </local:ToolBox>
+    </Grid>
+    <Grid Name="Designer" Column="1" Row="1">
+      <Border Background="#343538">
+        <i:Interaction.Behaviors>
+          <bh:MouseDragDropBehavior DragMoveOver="ToolBoxItem_DragOver" DragMoveLeave="ToolBoxItem_DragLeave" DragMoveEnter="ToolBoxItem_DragEnter" />
+        </i:Interaction.Behaviors>
+        <Grid>
+          <Grid>
+            <FrameworkElement.Style>
+              <Style TargetType="{x:Type Grid}">
+                <Style.Triggers>
+                  <DataTrigger Value="True" Binding="{Binding IsBusy, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}">
+                    <Setter Property="IsEnabled" Value="False" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </FrameworkElement.Style>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="33" />
+              <RowDefinition />
+            </Grid.RowDefinitions>
+            <Grid Background="{DynamicResource DI_UIDesigner_HeaderBackground}">
+              <ContentControl Height="33" VerticalAlignment="Top" HorizontalAlignment="Stretch" Content="{Binding ElementName=us, Path=ExtenContent}" />
+            </Grid>
+            <designer:DesignSurface Name="ds" Grid.Row="1" GridLineThickness="0.1" Control.Background="{DynamicResource DI_UIDesigner_Background}" GridLineBrush="{DynamicResource DI_UIDesigner_GridLineBrush}">
+              <!--Unknown connection ID: 35-->
+            </designer:DesignSurface>
+          </Grid>
+          <FWControls:ProgressMask Name="progressMask" Visibility="Collapsed" IsShowProgressBar="False" Message="{Lang:LangResource Lang_InterfaceInitialization}" />
+        </Grid>
+      </Border>
+    </Grid>
+    <Grid Row="1" Column="2" RowSpan="1" Margin="-1,0,3,-1">
+      <Border Background="{DynamicResource DI_PropertyGrid_Background}" BorderBrush="{DynamicResource DI_PropertyGrid_SplitLineBorderBrush}">
+        <TabControl Name="settingTab" Background="#00FFFFFF" BorderBrush="#00FFFFFF" BorderThickness="0" Padding="0" Style="{StaticResource PropertyTabControlStyle}">
+          <TabItem Name="PropertyTabItem" Header="{Lang:LangResource Layout_split_style}">
+            <pg:PropertyGrid Name="propertyGrid2" Style="{StaticResource PropertyGridStyle}" Group="Layout" SelectedObject="{Binding EditData.SelectedObject, ElementName=us}">
+              <i:Interaction.Triggers>
+                <core:DataTrigger xmlns:core="clr-namespace:Microsoft.Xaml.Behaviors.Core;assembly=Microsoft.Xaml.Behaviors" Value="0" core:PropertyChangedTrigger.Binding="{Binding ItemsSource.Count, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=pg:PropertyGrid}}">
+                  <core:CallMethodAction MethodName="ChangedTabItemVisibility" TargetObject="{Binding ElementName=us}" />
+                </core:DataTrigger>
+              </i:Interaction.Triggers>
+            </pg:PropertyGrid>
+            <FrameworkElement.Style>
+              <Style BasedOn="{StaticResource TopPlaceTabItem}" TargetType="{x:Type TabItem}">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                  <DataTrigger Value="True" Binding="{Binding EditData.SelectedObject, ElementName=us, Converter={StaticResource typeFilterConverter}, ConverterParameter={x:Type common:ITemplateSelectable}}">
+                    <Setter Property="Visibility" Value="Visible" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </FrameworkElement.Style>
+            <i:Interaction.Triggers>
+              <core:PropertyChangedTrigger Binding="{Binding Visibility, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=TabItem}}" xmlns:core="clr-namespace:Microsoft.Xaml.Behaviors.Core;assembly=Microsoft.Xaml.Behaviors">
+                <core:CallMethodAction MethodName="TabItemVisibilityChanged" TargetObject="{Binding ElementName=us}" />
+              </core:PropertyChangedTrigger>
+            </i:Interaction.Triggers>
+          </TabItem>
+          <TabItem Style="{StaticResource TopPlaceTabItem}" Header="{Lang:LangResource Lang_BaseSettings}" Visibility="{Binding ElementName=propertyGrid, Path=SelectedObject, Converter={StaticResource NullObjectToVisibilityConverter}}">
+            <pg:PropertyGrid Name="propertyGrid" Style="{StaticResource PropertyGridStyle}" SelectedObject="{Binding EditData.SelectedObject, ElementName=us}" />
+          </TabItem>
+        </TabControl>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

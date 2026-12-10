@@ -27,6 +27,7 @@ using SunEyeVision.XmlUi;
 using SunEyeVision.XmlUi.ParamTab;
 using SunEyeVision.Frontend.Base;
 using SunEyeVision.Frontend.Base.Interface;
+using SunEyeVision.FrontendUI.Design;
 using Mvvm.Commands;
 using SunEyeVision.PasswordWindowUI;
 using SunEyeVision.UIVersionControlManager;
@@ -1576,9 +1577,13 @@ public class TitleMenueItemData : ItemData
 
 	public void EditFrontendUI()
 	{
-		// 原件打开 FrontendUI.Design 的 EditFrontendWindow（前端 HMI 设计器），该程序集未接入 v2。
-		// 反射调用会吞异常，这里显式提示，避免表现为「点了没反应」。
-		SevMessageBox.Show("前端界面设计器（FrontendUI.Design）尚未接入 v2，功能不可用。", MessageIcons.Warning);
+		// 原件 TitleMenueItemData.EditFrontendUI：直接构造设计器主窗，以主窗为 Owner 模态打开。
+		EditFrontendWindow window = new EditFrontendWindow();
+		if (System.Windows.Application.Current != null && System.Windows.Application.Current.MainWindow != null)
+		{
+			window.Owner = System.Windows.Application.Current.MainWindow;
+		}
+		window.ShowDialog();
 	}
 
 	public void ComprehensiveConfig()

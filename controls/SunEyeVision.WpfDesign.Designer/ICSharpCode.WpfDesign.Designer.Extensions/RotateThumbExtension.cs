@@ -50,7 +50,7 @@ public sealed class RotateThumbExtension : SelectionAdornerProvider
 	{
 		DesignerThumb designerThumb = new RotateThumb();
 		designerThumb.Cursor = Cursors.Hand;
-		designerThumb.Cursor = ZoomControl.GetCursor("pack://application:,,,/Frontend.Resources;component/ImageResources/rotate.cur");
+		designerThumb.Cursor = ZoomControl.GetCursor("pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/rotate.cur");
 		designerThumb.Alignment = PlacementAlignment.Top;
 		AdornerPanel.SetPlacement(designerThumb, new RelativePlacement(HorizontalAlignment.Center, VerticalAlignment.Top)
 		{

@@ -1,0 +1,12 @@
+﻿  <appSettings>
+    <!--语言-->
+    <add key="LangSet" value="zh-cn"/>
+    <!--颜色-->
+    <add key="ColorSet" value="1"/>
+    <!--启动服务形式(0代表默认系统服务, 1代表exe方式启动)-->
+    <add key="StartServerByExe" value="1"/>
+    <!--启动客户端形式(0代表默认VM, 1代表二次开发方式启动)-->
+    <add key="StartClientMode" value="0"/>
+    <!--远程Server地址,用于连接不同主机中的server-->
+    <add key="ServerSetting" value="127.0.0.1:5556"/>
+  </appSettings>

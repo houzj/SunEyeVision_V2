@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Markup;
 using SunEyeVision.FrontendUI.WPF.Controls;
 using ICSharpCode.WpfDesign.PropertyGrid;
-using PasswordWindowUI;
+using SunEyeVision.PasswordWindowUI;
 
 namespace SunEyeVision.FrontendUI.WPF.Editors;
 

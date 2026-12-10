@@ -147,7 +147,7 @@ public class FeaturepatMatchConfigPanalDataDecorate : NotifyPropertyChangedBase,
 				catch (Exception ex)
 				{
 					LogHelper.objLog.Error(ex.Message);
-					return new BitmapImage(new Uri("/Apps.XmlUI;component/Resources/特征模板_image.png", UriKind.RelativeOrAbsolute));
+					return new BitmapImage(new Uri("/SunEyeVision.XmlUi;component/Resources/特征模板_image.png", UriKind.RelativeOrAbsolute));
 				}
 			}
 			return _ImageSource;

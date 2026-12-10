@@ -2,7 +2,7 @@
 <ContextMenu x:Class="ICSharpCode.WpfDesign.Designer.Extensions.EditStyleContextMenu" xmlns="http://schemas.microsoft.com/netfx/2007/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:Translation="clr-namespace:ICSharpCode.WpfDesign.Designer" xmlns:extensions="clr-namespace:ICSharpCode.WpfDesign.Designer.Extensions">
   <MenuItem Header="{Binding EditStyle, Source={x:Static Translation:Translations.Instance}}" Click="Click_EditStyle">
     <MenuItem.Icon>
-      <Image Source="pack://application:,,,/Frontend.Resources;component/ImageResources/edit.png" />
+      <Image Source="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/edit.png" />
     </MenuItem.Icon>
   </MenuItem>
 </ContextMenu>

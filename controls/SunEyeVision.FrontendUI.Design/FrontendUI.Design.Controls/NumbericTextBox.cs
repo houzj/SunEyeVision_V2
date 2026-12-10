@@ -1,0 +1,218 @@
+using System;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using SunEyeVision.Log;
+using SunEyeVision.FrontendUI.Design.Common;
+using SunEyeVision.FrontendUI.Design.Extension;
+
+namespace SunEyeVision.FrontendUI.Design.Controls;
+
+[TemplatePart(Name = "PART_NumUp", Type = typeof(UpDownButton))]
+[TemplatePart(Name = "PART_NumDown", Type = typeof(UpDownButton))]
+[TemplatePart(Name = "PART_TextBlock", Type = typeof(TextBlock))]
+public class NumbericTextBox : TextBox
+{
+	private UpDownButton _numUpButton;
+
+	private UpDownButton _numDownButton;
+
+	private TextBlock _textBlock;
+
+	private const string Integerpattern = "^-?\\d+$";
+
+	private const string Floatpattern = "^-?\\d+(\\.\\d+)?$";
+
+	private string _value = "0";
+
+	public static readonly DependencyProperty CurrentPatternProperty;
+
+	public static readonly DependencyProperty ValidProperty;
+
+	public string Value
+	{
+		get
+		{
+			return _value;
+		}
+		set
+		{
+			if (!(value == _value))
+			{
+				_value = value;
+				if (ValueChanged != null)
+				{
+					ValueChanged(this, new EventArgs());
+				}
+			}
+		}
+	}
+
+	public CommonResource.Pattern CurrentPattern
+	{
+		get
+		{
+			return (CommonResource.Pattern)GetValue(CurrentPatternProperty);
+		}
+		set
+		{
+			SetValue(CurrentPatternProperty, value);
+		}
+	}
+
+	public bool Valid
+	{
+		get
+		{
+			return (bool)GetValue(ValidProperty);
+		}
+		set
+		{
+			SetValue(ValidProperty, value);
+		}
+	}
+
+	public event EventHandler ValidChanged;
+
+	public event EventHandler Verified;
+
+	public event EventHandler ValueChanged;
+
+	static NumbericTextBox()
+	{
+		CurrentPatternProperty = DependencyProperty.Register("CurrentPattern", typeof(CommonResource.Pattern), typeof(NumbericTextBox), new PropertyMetadata(CommonResource.Pattern.intType, CurrentPatternCallBack));
+		ValidProperty = DependencyProperty.Register("Valid", typeof(bool), typeof(NumbericTextBox), new PropertyMetadata(true, ValidCallBack));
+		FrameworkElement.StyleProperty.OverrideMetadata(typeof(UpDownButton));
+		FrameworkElement.StyleProperty.OverrideMetadata(typeof(NumbericTextBox));
+	}
+
+	public NumbericTextBox()
+	{
+		Text = "0";
+	}
+
+	public override void OnApplyTemplate()
+	{
+		base.OnApplyTemplate();
+		ControlTemplate template = Template;
+		_numUpButton = (UpDownButton)template.FindName("PART_NumUp", this);
+		_numDownButton = (UpDownButton)template.FindName("PART_NumDown", this);
+		_textBlock = (TextBlock)template.FindName("PART_TextBlock", this);
+		if (_textBlock == null)
+		{
+			return;
+		}
+		_textBlock.SizeChanged += (object s, SizeChangedEventArgs e) =>
+		{
+			UpDownButton numDownButton = _numDownButton;
+			UpDownButton numUpButton = _numUpButton;
+			UpDownButton numDownButton2 = _numDownButton;
+			double num = (_numUpButton.Height = e.NewSize.Height / 2.0);
+			double num3 = (numDownButton2.Height = num);
+			double width = (numUpButton.Width = num3);
+			numDownButton.Width = width;
+		};
+		_numUpButton.Click += (object s, RoutedEventArgs e) =>
+		{
+			bool flag = CurrentPattern == CommonResource.Pattern.intType;
+			double num = (flag ? 1.0 : 0.1);
+			try
+			{
+				Text = (flag ? (int.Parse(Value) + (int)num).ToString("D") : (double.Parse(Value) + num).ToString());
+			}
+			catch (Exception message)
+			{
+				LogHelper.frontedLog.Error(message);
+			}
+			ChangedFocus();
+		};
+		_numDownButton.Click += (object s, RoutedEventArgs e) =>
+		{
+			bool flag = CurrentPattern == CommonResource.Pattern.intType;
+			double num = (flag ? 1.0 : 0.1);
+			try
+			{
+				Text = (flag ? (int.Parse(Value) - (int)num).ToString("D") : (double.Parse(Value) - num).ToString());
+			}
+			catch (Exception message)
+			{
+				LogHelper.frontedLog.Error(message);
+			}
+			ChangedFocus();
+		};
+	}
+
+	private void ChangedFocus()
+	{
+		Focus();
+		Keyboard.ClearFocus();
+	}
+
+	protected override void OnTextChanged(TextChangedEventArgs e)
+	{
+		base.OnTextChanged(e);
+		OnVerify();
+	}
+
+	protected override void OnLostFocus(RoutedEventArgs e)
+	{
+		base.OnLostFocus(e);
+		OnVerify();
+	}
+
+	protected virtual void OnVerify()
+	{
+		Valid = Verify(Text);
+		if (Verified != null)
+		{
+			Verified(this, new EventArgs());
+		}
+	}
+
+	protected virtual void OnValidChanged()
+	{
+		if (ValidChanged != null)
+		{
+			ValidChanged(this, new EventArgs());
+		}
+	}
+
+	private bool Verify(string input)
+	{
+		if (string.IsNullOrEmpty(input))
+		{
+			return false;
+		}
+		bool flag = CurrentPattern == CommonResource.Pattern.intType;
+		string pattern = (flag ? "^-?\\d+$" : "^-?\\d+(\\.\\d+)?$");
+		if (!Regex.IsMatch(input, pattern))
+		{
+			return false;
+		}
+		int result = 0;
+		double result2 = 0.0;
+		bool flag2 = (flag ? int.TryParse(input, out result) : double.TryParse(input, out result2));
+		if (flag2)
+		{
+			Value = (flag ? result.ToString("D") : result2.ToString());
+		}
+		return flag2;
+	}
+
+	private static void CurrentPatternCallBack(DependencyObject sender, DependencyPropertyChangedEventArgs e)
+	{
+		if (sender is NumbericTextBox numbericTextBox)
+		{
+			numbericTextBox.OnVerify();
+		}
+	}
+
+	private static void ValidCallBack(DependencyObject sender, DependencyPropertyChangedEventArgs e)
+	{
+		if (sender is NumbericTextBox numbericTextBox)
+		{
+			numbericTextBox.OnValidChanged();
+		}
+	}
+}

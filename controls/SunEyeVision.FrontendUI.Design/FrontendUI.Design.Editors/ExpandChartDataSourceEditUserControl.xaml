@@ -1,0 +1,398 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="SunEyeVision.FrontendUI.Design.Editors.ExpandChartDataSourceEditUserControl" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:hik="clr-namespace:SunEyeVision.Frontend.Interface;assembly=SunEyeVision.Frontend.Interface" xmlns:i="clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors" xmlns:dm="clr-namespace:SunEyeVision.DesignerModifyDataSource;assembly=SunEyeVision.DesignerModifyDataSource" xmlns:ct="clr-namespace:SunEyeVision.FrontendUI.Design.Convert" xmlns:local="clr-namespace:SunEyeVision.FrontendUI.Design.Editors" xmlns:FWControls="clr-namespace:SunEyeVision.Frontend.Controls;assembly=SunEyeVision.Frontend.Controls" Background="#00FFFFFF">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/ColorResources/ColorStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ScrollBarStyle/RecScrollBarStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ListBoxStyle/ListBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/TreeViewStyle/TreeViewStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/Themes/Generic.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <BooleanToVisibilityConverter x:Key="BoolToVisibleConverter" />
+      <ct:SpecDifValueConverter x:Key="SpecDifValueConverter" SpecDifVal="-15" />
+      <local:InsTreeDataTemplateSelector x:Key="InsTreeDataTemplateSelector" />
+      <local:InsOutputDicTreeDataTemplateSelector x:Key="InsOutputDicTreeDataTemplateSelector" />
+      <local:GlobalTreeDataTemplateSelector x:Key="GlobalParamTreeDataTS" />
+      <Style x:Key="ViewItemStyle" TargetType="{x:Type TreeViewItem}">
+        <Setter Property="Background" Value="#00FFFFFF" />
+        <Setter Property="HorizontalContentAlignment" Value="{Binding HorizontalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Foreground" Value="#BFBFBF" />
+        <Setter Property="FrameworkElement.FocusVisualStyle" Value="{StaticResource TreeViewItemFocusVisual}" />
+        <Setter Property="TreeViewItem.IsExpanded" Value="True" />
+        <Setter Property="Focusable" Value="{Binding IsSelectable}" />
+        <Setter Property="TreeViewItem.IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type TreeViewItem}">
+              <Grid>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="1" />
+                  <RowDefinition />
+                </Grid.RowDefinitions>
+                <Border Name="Bd" Width="200" BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}" SnapsToDevicePixels="True" Height="35">
+                  <Grid VerticalAlignment="Center">
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="*" />
+                      <RowDefinition Height="1" />
+                    </Grid.RowDefinitions>
+                    <DockPanel>
+                      <FWControls:FWToggleButton Name="Expander" ClickMode="Press" Margin="6" Style="{StaticResource FW_CollapseToExpand_ToggleButton_Style}" IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}" />
+                      <ContentPresenter Name="PART_Header" ContentSource="Header" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" />
+                    </DockPanel>
+                  </Grid>
+                </Border>
+                <StackPanel Name="sp" Grid.Row="1" Background="{StaticResource AppOrange}" />
+                <ItemsPresenter Name="ItemsHost" Grid.Row="2" Margin="24,2,0,2" />
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="TreeViewItem.IsExpanded" Value="False">
+                  <Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed" />
+                  <Setter TargetName="sp" Property="Visibility" Value="Hidden" />
+                </Trigger>
+                <Trigger Property="ItemsControl.HasItems" Value="False">
+                  <Setter TargetName="Expander" Property="Visibility" Value="Collapsed" />
+                  <Setter TargetName="sp" Property="Visibility" Value="Hidden" />
+                </Trigger>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter TargetName="Bd" Property="Border.Background" Value="#e7e5e4" />
+                </Trigger>
+                <Trigger Property="TreeViewItem.IsSelected" Value="True" />
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" Property="Foreground" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+          <Trigger Property="VirtualizingPanel.IsVirtualizing" Value="True">
+            <Setter Property="ItemsPanel">
+              <Setter.Value>
+                <ItemsPanelTemplate>
+                  <VirtualizingStackPanel />
+                </ItemsPanelTemplate>
+              </Setter.Value>
+            </Setter>
+          </Trigger>
+        </Style.Triggers>
+      </Style>
+      <HierarchicalDataTemplate x:Key="App" ItemsSource="{Binding InspectionList}">
+        <StackPanel Orientation="Vertical">
+          <TextBlock FontSize="16" VerticalAlignment="Center" Margin="10,0" Text="{Binding Name}" />
+        </StackPanel>
+      </HierarchicalDataTemplate>
+      <HierarchicalDataTemplate x:Key="Ins">
+        <Border Name="bd" Padding="2">
+          <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" FontWeight="Normal" Text="{Binding Name}" ToolTip="{Binding Name}" />
+        </Border>
+        <DataTemplate.Triggers>
+          <Trigger Property="UIElement.IsMouseOver" Value="True">
+            <Setter TargetName="bd" Property="Border.Background" Value="#e7e5e4" />
+          </Trigger>
+        </DataTemplate.Triggers>
+      </HierarchicalDataTemplate>
+      <HierarchicalDataTemplate x:Key="InsWithOutputDic" ItemsSource="{Binding OutputDic}">
+        <Grid>
+          <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" FontWeight="Normal" Text="{Binding Name}" />
+        </Grid>
+      </HierarchicalDataTemplate>
+      <HierarchicalDataTemplate x:Key="OutputDic">
+        <Border Name="bd" Padding="2">
+          <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" FontWeight="Normal" Text="{Binding Name}" ToolTip="{Binding Name}" />
+        </Border>
+        <DataTemplate.Triggers>
+          <Trigger Property="UIElement.IsMouseOver" Value="True">
+            <Setter TargetName="bd" Property="Border.Background" Value="#e7e5e4" />
+          </Trigger>
+        </DataTemplate.Triggers>
+      </HierarchicalDataTemplate>
+      <HierarchicalDataTemplate x:Key="GlobalParamContainer" ItemsSource="{Binding Value.HierarchyParamNameList}">
+        <StackPanel Orientation="Vertical">
+          <TextBlock FontSize="16" VerticalAlignment="Center" Margin="10,0" Text="{Binding Name}" />
+        </StackPanel>
+      </HierarchicalDataTemplate>
+      <HierarchicalDataTemplate x:Key="SubParamName">
+        <Border Name="bd" Padding="2">
+          <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" FontWeight="Normal" Text="{Binding NameA}" ToolTip="{Binding FullNameA}" />
+        </Border>
+        <DataTemplate.Triggers>
+          <Trigger Property="UIElement.IsMouseOver" Value="True">
+            <Setter TargetName="bd" Property="Border.Background" Value="#e7e5e4" />
+          </Trigger>
+        </DataTemplate.Triggers>
+      </HierarchicalDataTemplate>
+      <ControlTemplate x:Key="GlobalParamsListTemplate">
+        <Border Margin="15,5,5,5" Padding="0,5,0,0" Background="#f2f3f5" CornerRadius="2" BorderThickness="1" BorderBrush="#66666666">
+          <ScrollViewer Padding="0 5" Grid.Row="0" Style="{DynamicResource RecScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Hidden" MaxHeight="220">
+            <TreeView Name="treeView" Grid.Row="0" BorderThickness="0" HorizontalContentAlignment="Stretch" ItemTemplateSelector="{StaticResource GlobalParamTreeDataTS}" Style="{StaticResource ApplicationTreeViewStyle}" ItemsSource="{Binding GlobalParamsList, Source={x:Static dm:GlobalParamInfoHelper.Instance}}">
+              <ItemsControl.ItemContainerStyle>
+                <Style BasedOn="{StaticResource ViewItemStyle}" TargetType="{x:Type TreeViewItem}">
+                  <Setter Property="Foreground" Value="#4D4D4D" />
+                  <Style.Triggers>
+                    <Trigger Property="UIElement.IsMouseOver" Value="True">
+                      <Setter Property="Background" Value="#e7e5e4" />
+                    </Trigger>
+                  </Style.Triggers>
+                </Style>
+              </ItemsControl.ItemContainerStyle>
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel Orientation="Vertical" Width="200" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <i:Interaction.Triggers>
+                <i:EventTrigger EventName="MouseDoubleClick">
+                  <i:InvokeCommandAction Command="{Binding AddChartCommand}" CommandParameter="{Binding SelectedItem, ElementName=treeView}" />
+                </i:EventTrigger>
+              </i:Interaction.Triggers>
+            </TreeView>
+          </ScrollViewer>
+        </Border>
+      </ControlTemplate>
+      <ControlTemplate x:Key="insListTemplate">
+        <Border Margin="15,5,5,5" Padding="0,5,0,0" Background="#f2f3f5" CornerRadius="2" BorderThickness="1" BorderBrush="#66666666">
+          <ScrollViewer Padding="0 5" Grid.Row="0" Style="{DynamicResource RecScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Hidden" MaxHeight="220">
+            <TreeView Name="treeView" Grid.Row="0" BorderThickness="0" HorizontalContentAlignment="Stretch" ItemTemplateSelector="{StaticResource InsTreeDataTemplateSelector}" Style="{StaticResource ApplicationTreeViewStyle}" ItemsSource="{Binding AppList, Source={x:Static dm:AppInfoHelper.Instance}}">
+              <ItemsControl.ItemContainerStyle>
+                <Style BasedOn="{StaticResource ViewItemStyle}" TargetType="{x:Type TreeViewItem}">
+                  <Setter Property="Foreground" Value="#4D4D4D" />
+                  <Style.Triggers>
+                    <Trigger Property="UIElement.IsMouseOver" Value="True">
+                      <Setter Property="Background" Value="#e7e5e4" />
+                    </Trigger>
+                  </Style.Triggers>
+                </Style>
+              </ItemsControl.ItemContainerStyle>
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel Orientation="Vertical" Width="200" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <i:Interaction.Triggers>
+                <i:EventTrigger EventName="MouseDoubleClick">
+                  <i:InvokeCommandAction Command="{Binding AddChartCommand}" CommandParameter="{Binding SelectedItem, ElementName=treeView}" />
+                </i:EventTrigger>
+              </i:Interaction.Triggers>
+            </TreeView>
+          </ScrollViewer>
+        </Border>
+      </ControlTemplate>
+      <ControlTemplate x:Key="insOutputListTemplate">
+        <Border Margin="15,5,5,5" Padding="0,5,0,0" Background="#f2f3f5" CornerRadius="2" BorderThickness="1" BorderBrush="#66666666">
+          <ScrollViewer Padding="0 5" Grid.Row="0" Style="{DynamicResource RecScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" MaxHeight="220">
+            <TreeView Name="treeView" Grid.Row="0" BorderThickness="0" HorizontalContentAlignment="Stretch" ItemTemplateSelector="{StaticResource InsOutputDicTreeDataTemplateSelector}" Style="{StaticResource ApplicationTreeViewStyle}" ItemsSource="{Binding AppList, Source={x:Static dm:AppInfoHelper.Instance}}">
+              <ItemsControl.ItemContainerStyle>
+                <Style BasedOn="{StaticResource ViewItemStyle}" TargetType="{x:Type TreeViewItem}">
+                  <Setter Property="Foreground" Value="#4D4D4D" />
+                  <Style.Triggers>
+                    <Trigger Property="UIElement.IsMouseOver" Value="True">
+                      <Setter Property="Background" Value="#e7e5e4" />
+                    </Trigger>
+                  </Style.Triggers>
+                </Style>
+              </ItemsControl.ItemContainerStyle>
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel Orientation="Vertical" Width="200" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <i:Interaction.Triggers>
+                <i:EventTrigger EventName="MouseDoubleClick">
+                  <i:InvokeCommandAction Command="{Binding AddChartCommand}" CommandParameter="{Binding SelectedItem, ElementName=treeView}" />
+                </i:EventTrigger>
+              </i:Interaction.Triggers>
+            </TreeView>
+          </ScrollViewer>
+        </Border>
+      </ControlTemplate>
+      <ControlTemplate x:Key="imageRadioBtn" TargetType="{x:Type RadioButton}">
+        <Border Name="radioButtonBorder" CornerRadius="3" BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}" Background="{TemplateBinding Control.Background}">
+          <Grid>
+            <Border Name="tips" CornerRadius="3" Background="#f2f3f5" Visibility="Visible" IsHitTestVisible="False" />
+            <StackPanel Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Center">
+              <ScrollViewer Grid.Row="0" Style="{DynamicResource RecScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" MaxHeight="{Binding ElementName=radioButtonBorder, Path=ActualHeight, Converter={StaticResource SpecDifValueConverter}}">
+                <ItemsControl Name="ic" Margin="0,0,5,0" ItemsSource="{Binding ImageInspectionConfigList}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <ContentControl>
+                        <FrameworkElement.Style>
+                          <Style TargetType="{x:Type ContentControl}">
+                            <Setter Property="Template">
+                              <Setter.Value>
+                                <ControlTemplate>
+                                  <StackPanel Orientation="Horizontal">
+                                    <TextBlock Name="txt" FontSize="15" Foreground="#666666" Cursor="Hand" VerticalAlignment="Center" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}">
+                                      <TextBlock.Text>
+                                        <MultiBinding StringFormat="{}{0}-{1}">
+                                          <Binding Path="CurInspection.Owner.Name" />
+                                          <Binding Path="CurInspection.Name" />
+                                        </MultiBinding>
+                                      </TextBlock.Text>
+                                      <UIElement.InputBindings>
+                                        <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding DoubleCommand}" />
+                                      </UIElement.InputBindings>
+                                    </TextBlock>
+                                    <FWControls:FWButton Name="btn" Visibility="Hidden" ToolTip="{DynamicResource 删除}" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource FW_RoundGrayDeleteIcon_Button_Style}" CommandParameter="{Binding .}" Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}}" />
+                                  </StackPanel>
+                                  <ControlTemplate.Triggers>
+                                    <Trigger Property="UIElement.IsMouseOver" Value="True">
+                                      <Setter TargetName="btn" Property="Visibility" Value="Visible" />
+                                      <Setter TargetName="txt" Property="TextBlock.Foreground" Value="{StaticResource AppOrange}" />
+                                    </Trigger>
+                                  </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                              </Setter.Value>
+                            </Setter>
+                          </Style>
+                        </FrameworkElement.Style>
+                      </ContentControl>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Name="txtTip1" FontSize="15" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#666666" Text="{DynamicResource 点击}" />
+                <FWControls:FWToggleButton Name="add" ToolTip="{DynamicResource 点击增加绑定的检测项渲染窗口}" Margin="0" HorizontalAlignment="Center" Style="{StaticResource FW_SquarePlusIcon_ToggleButton_Style}" />
+                <TextBlock Name="txtTip2" FontSize="15" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#666666" Text="{DynamicResource 增加绑定的检测项渲染窗口}" />
+              </StackPanel>
+            </StackPanel>
+            <Popup Name="PART_Popup1" AllowsTransparency="True" StaysOpen="False" Margin="1" PopupAnimation="{DynamicResource {x:Static SystemParameters.ComboBoxPopupAnimationKey}}" Placement="MousePoint" IsOpen="{Binding ElementName=add, Path=IsChecked}">
+              <Border Margin="15,5,5,5" Padding="0,5,0,0" Background="#f2f3f5" CornerRadius="2" BorderThickness="1" BorderBrush="#66666666">
+                <ScrollViewer Grid.Row="0" Style="{DynamicResource RecScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Hidden" MaxHeight="220">
+                  <TreeView Name="treeView" Grid.Row="0" BorderThickness="0" HorizontalContentAlignment="Stretch" ItemTemplateSelector="{StaticResource InsTreeDataTemplateSelector}" Style="{StaticResource ApplicationTreeViewStyle}" ItemsSource="{Binding AppList, Source={x:Static dm:AppInfoHelper.Instance}}">
+                    <ItemsControl.ItemContainerStyle>
+                      <Style BasedOn="{StaticResource ViewItemStyle}" TargetType="{x:Type TreeViewItem}">
+                        <Setter Property="Foreground" Value="#4D4D4D" />
+                        <Style.Triggers>
+                          <Trigger Property="UIElement.IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="#e7e5e4" />
+                          </Trigger>
+                        </Style.Triggers>
+                      </Style>
+                    </ItemsControl.ItemContainerStyle>
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Vertical" Width="200" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <i:Interaction.Triggers>
+                      <i:EventTrigger EventName="MouseDoubleClick">
+                        <i:InvokeCommandAction Command="{Binding AddChartCommand}" CommandParameter="{Binding SelectedItem, ElementName=treeView}" />
+                      </i:EventTrigger>
+                    </i:Interaction.Triggers>
+                  </TreeView>
+                </ScrollViewer>
+              </Border>
+            </Popup>
+          </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+          <DataTrigger Value="0" Binding="{Binding ImageInspectionConfigList.Count}">
+            <Setter TargetName="tips" Property="UIElement.Visibility" Value="Visible" />
+            <Setter TargetName="txtTip1" Property="UIElement.Visibility" Value="Visible" />
+            <Setter TargetName="txtTip2" Property="UIElement.Visibility" Value="Visible" />
+            <Setter TargetName="add" Property="FrameworkElement.Margin" Value="5,0,5,0" />
+            <Setter TargetName="add" Property="FrameworkElement.ToolTip" Value="{x:Null}" />
+          </DataTrigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate>
+      <ControlTemplate x:Key="noneImageRadioBtn" TargetType="{x:Type RadioButton}">
+        <Border Name="radioButtonBorder" CornerRadius="3" BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="0" Background="{TemplateBinding Control.Background}">
+          <Grid>
+            <Border Name="tips" CornerRadius="3" Background="#f2f3f5" IsHitTestVisible="False" />
+            <StackPanel Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Center">
+              <ScrollViewer Style="{DynamicResource RecScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" MaxHeight="{Binding ElementName=radioButtonBorder, Path=ActualHeight, Converter={StaticResource SpecDifValueConverter}}">
+                <ItemsControl Name="ic" Margin="0,0,5,0" ItemsSource="{Binding ChartConfigList}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <ContentControl>
+                        <FrameworkElement.Style>
+                          <Style TargetType="{x:Type ContentControl}">
+                            <Setter Property="Template">
+                              <Setter.Value>
+                                <ControlTemplate>
+                                  <StackPanel Orientation="Horizontal">
+                                    <TextBlock Name="txt" FontSize="15" Foreground="#666666" Cursor="Hand" VerticalAlignment="Center" Text="{Binding Name}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}">
+                                      <UIElement.InputBindings>
+                                        <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding OpenViewBoxConfigBoxCommand}" />
+                                      </UIElement.InputBindings>
+                                    </TextBlock>
+                                    <FWControls:FWButton Name="btn" Visibility="Visible" ToolTip="{DynamicResource 删除}" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource FW_RoundGrayDeleteIcon_Button_Style}" Command="{Binding DeleteCommand}" />
+                                  </StackPanel>
+                                  <ControlTemplate.Triggers>
+                                    <Trigger Property="UIElement.IsMouseOver" Value="True">
+                                      <Setter TargetName="txt" Property="TextBlock.Foreground" Value="{StaticResource AppOrange}" />
+                                    </Trigger>
+                                  </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                              </Setter.Value>
+                            </Setter>
+                          </Style>
+                        </FrameworkElement.Style>
+                      </ContentControl>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+              <StackPanel Name="tip1" Orientation="Horizontal">
+                <TextBlock Name="txtTip1" FontSize="15" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#666666" Text="{DynamicResource 点击}" />
+                <FWControls:FWToggleButton Name="add" ToolTip="{DynamicResource 点击增加绑定的图表数据}" Visibility="Collapsed" Margin="0" HorizontalAlignment="Center" Style="{StaticResource FW_SquarePlusIcon_ToggleButton_Style}" />
+                <TextBlock Name="txtTip2" FontSize="15" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#666666" Text="增加绑定的图表数据" />
+              </StackPanel>
+            </StackPanel>
+            <Popup Name="PART_Popup1" AllowsTransparency="True" StaysOpen="False" Margin="1" PopupAnimation="{DynamicResource {x:Static SystemParameters.ComboBoxPopupAnimationKey}}" Placement="MousePoint" IsOpen="{Binding ElementName=add, Path=IsChecked}">
+              <ContentControl Name="popUpContent" Template="{StaticResource insOutputListTemplate}" />
+            </Popup>
+          </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+          <DataTrigger Value="0" Binding="{Binding ChartConfigList.Count}">
+            <Setter TargetName="txtTip1" Property="UIElement.Visibility" Value="Visible" />
+            <Setter TargetName="txtTip2" Property="UIElement.Visibility" Value="Visible" />
+            <Setter TargetName="add" Property="UIElement.Visibility" Value="Visible" />
+            <Setter TargetName="add" Property="FrameworkElement.Margin" Value="5,0,5,0" />
+            <Setter TargetName="add" Property="FrameworkElement.ToolTip" Value="{x:Null}" />
+          </DataTrigger>
+          <DataTrigger Value="True" Binding="{Binding IsCanAddMultiConfigData}">
+            <Setter TargetName="add" Property="UIElement.Visibility" Value="Visible" />
+          </DataTrigger>
+          <DataTrigger Value="False" Binding="{Binding IsInsOutputConfigData}">
+            <Setter TargetName="popUpContent" Property="Control.Template" Value="{StaticResource insListTemplate}" />
+          </DataTrigger>
+          <DataTrigger Value="True" Binding="{Binding IsGlobalParamsConfigData}">
+            <Setter TargetName="popUpContent" Property="Control.Template" Value="{StaticResource GlobalParamsListTemplate}" />
+          </DataTrigger>
+          <DataTrigger Value="" Binding="{Binding DisplyTypeName}">
+            <Setter TargetName="tip1" Property="UIElement.Visibility" Value="Collapsed" />
+          </DataTrigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate>
+      <Style x:Key="WinRadioButtonStyle" TargetType="{x:Type RadioButton}">
+        <Setter Property="BorderBrush" Value="#00FFFFFF" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Template" Value="{StaticResource noneImageRadioBtn}" />
+        <Style.Triggers>
+          <DataTrigger Value="True" Binding="{Binding IsImageChart}">
+            <Setter Property="Template" Value="{StaticResource imageRadioBtn}" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+      <Style x:Key="DeleteImage" TargetType="{x:Type Image}">
+        <Setter Property="Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_tab_delete_normal.png" />
+        <Style.Triggers>
+          <Trigger Property="UIElement.IsMouseOver" Value="True">
+            <Setter Property="Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_tab_delete_click.png" />
+          </Trigger>
+        </Style.Triggers>
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Border CornerRadius="3" BorderBrush="#FF000000" BorderThickness="1" ClipToBounds="True" Background="#FFFF0000">
+    <RadioButton Style="{StaticResource WinRadioButtonStyle}" />
+  </Border>
+</UserControl>

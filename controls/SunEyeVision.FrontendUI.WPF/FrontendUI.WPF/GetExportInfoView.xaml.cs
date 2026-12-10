@@ -19,8 +19,8 @@ public partial class GetExportInfoView : BaseWindow, IComponentConnector
 	private enum ExportExeType
 	{
 		Exe = 1,
-		VmCodeProject,
-		ExeAndVmCodeProject
+		SevCodeProject,
+		ExeAndSevCodeProject
 	}
 
 	private enum ExportProjectType

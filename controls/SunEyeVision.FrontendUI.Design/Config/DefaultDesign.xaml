@@ -1,0 +1,33 @@
+<controls:FrontendWindow 
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        xmlns:frontend="clr-namespace:SunEyeVision.FrontendUI.Design;assembly=SunEyeVision.FrontendUI.Design"
+         xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization"
+        xmlns:controls="clr-namespace:SunEyeVision.FrontendUI.Design.Controls;assembly=SunEyeVision.FrontendUI.Design" 
+        WindowStyle="SingleBorderWindow"
+        ResizeMode="CanResize" SizeAble="True"
+        ShowInTaskbar="True"
+        CloseButtonVisibility="Collapsed" MinButtonVisibility="Collapsed"
+        MaxButtonVisibility="Collapsed" 
+        Title="PreViewWindow" Width="800" Height="600" Background="#383838">
+    <controls:FrontendWindow.TitleBar>
+        <frontend:TitleBar/>
+    </controls:FrontendWindow.TitleBar>
+
+
+
+    <controls:DockControl>
+        <controls:FrontendTabControl>
+            <controls:FrontendTabItem>
+                <controls:SubRoot>
+
+                </controls:SubRoot>
+            </controls:FrontendTabItem>
+        </controls:FrontendTabControl>
+    </controls:DockControl>
+    
+</controls:FrontendWindow>
+                      

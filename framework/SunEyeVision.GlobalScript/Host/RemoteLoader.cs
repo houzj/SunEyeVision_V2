@@ -243,8 +243,10 @@ public class RemoteLoader : MarshalByRefObject
 					metadata.Add(Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(loaded.Location));
 				}
 			}
+			string scriptOutputDir = Path.Combine(ApplicationPath, "GlobalUserScript");
+			Directory.CreateDirectory(scriptOutputDir);
 			string outputAssembly = Path.Combine(
-				ApplicationPath,
+				scriptOutputDir,
 				"GlobalUserScript_" + DateTime.Now.ToString("yyyyMMddHHmmssfff") + "_" +
 				Environment.CurrentManagedThreadId + ".dll");
 			_outputAssemblyPath = outputAssembly;

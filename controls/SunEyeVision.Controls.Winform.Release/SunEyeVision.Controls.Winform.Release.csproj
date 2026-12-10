@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化，未改行为）：
+    来源 myLibs\VMControls.Winform.Release.dll（115,200 B，SHA-256 2DF94E84D186F08D36FAE02B9CE3786EBDD1AA741510731716E85D1605E77BAB）
+    源命名空间 VMControls.Winform.Release / VMControls.Winform.Release.ExportControl
+             → SunEyeVision.Controls.Winform.Release / SunEyeVision.Controls.Winform.Release.ExportControl
+    34 个嵌入 .resources 按类型全名（仅改前缀）保留为 EmbeddedResource：
+      ComponentResourceManager(typeof(X)) 按 "<类型全名>.resources" 查找，缺任一条运行期抛 MissingManifestResourceException。
+  职责：Winform 宿主的运行界面导出控件，每个控件内部承载
+        SunEyeVision.FrontendUI.Design.Controls 的同名 WPF 控件（Winform 二次开发工程模板的控件来源）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.Controls.Winform.Release</AssemblyName>
+    <RootNamespace>SunEyeVision.Controls.Winform.Release</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.UIHelper/SunEyeVision.UIHelper.csproj" />
+    <ProjectReference Include="../SunEyeVision.FrontendUI.Design/SunEyeVision.FrontendUI.Design.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.Wpf.Release/SunEyeVision.Controls.Wpf.Release.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+    SevRealTimeAcqControl 包装 WPF 侧 VMControls.WPF.Release.VmRealTimeAcqControl（依赖 MvCamCtrl 相机 SDK）。
+    原厂同款在 Wpf.Release 也未纳入编译（MvCamCtrl.NET 未接），故此处同样排除，不造已编译的假象。
+    工具箱 18 项不含该控件，Winform 模板不引用它。
+    -->
+    <Compile Remove="SunEyeVision.Controls.Winform.Release\SevRealTimeAcqControl.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\*.resources">
+      <LogicalName>%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

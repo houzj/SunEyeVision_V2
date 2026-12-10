@@ -78,9 +78,9 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 
 	private bool isdispoed = false;
 
-	private const string strFrontendDesignPath = "myLibs\\FrontendUI.Design.dll";
+	private const string strFrontendDesignPath = "myLibs\\SunEyeVision.FrontendUI.Design.dll";
 
-	private const string strGACFrontendDesignPath = "FrontendUI.Design.dll";
+	private const string strGACFrontendDesignPath = "SunEyeVision.FrontendUI.Design.dll";
 
 	public ISevSolution Solution
 	{
@@ -1047,10 +1047,10 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 	private void LoadFrontendDesignDllAssembly()
 	{
 		string currentPath = CurrentPathHelper.Instance.GetCurrentPath();
-		string text = Path.Combine(currentPath, "FrontendUI.Design.dll");
+		string text = Path.Combine(currentPath, "SunEyeVision.FrontendUI.Design.dll");
 		if (!File.Exists(text))
 		{
-			text = Path.Combine(currentPath, "myLibs\\FrontendUI.Design.dll");
+			text = Path.Combine(currentPath, "myLibs\\SunEyeVision.FrontendUI.Design.dll");
 		}
 		if (File.Exists(text))
 		{
@@ -1095,10 +1095,10 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 		try
 		{
 			LoadFrontendDesignDllAssembly();
-			Type type = (Type)ActivatorWrap.TypeTable["FrontendUI.Design.FrontendWindowData"];
+			Type type = (Type)ActivatorWrap.TypeTable["SunEyeVision.FrontendUI.Design.FrontendWindowData"];
 			if (type == null)
 			{
-				SevMessageBox.Show(AppLocalizationService.GetLang("未知类型") + "FrontendUI.Design.FrontendWindowData", MessageIcons.Warning);
+				SevMessageBox.Show(AppLocalizationService.GetLang("未知类型") + "SunEyeVision.FrontendUI.Design.FrontendWindowData", MessageIcons.Warning);
 				return;
 			}
 			MethodInfo method = type.GetMethod("EditFrontendUI", BindingFlags.DeclaredOnly | BindingFlags.Static | BindingFlags.Public);

@@ -3,8 +3,8 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/Apps.Style;component/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
-        <ResourceDictionary Source="/Apps.Style;component/TextBoxStyle/TextBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/TextBoxStyle/TextBoxStyle.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <local:TreeViewDeepthConverter x:Key="treeViewDeepthConverter" />
       <HierarchicalDataTemplate x:Key="SevIoTreeItemTemplate" DataType="{x:Type local:SevIoTreeNode}" ItemsSource="{Binding ChildrenNodes}">
@@ -43,7 +43,7 @@
       <TextBlock Foreground="{DynamicResource Col_SubForm_HeaderBrush_Foreground}" Text="{DynamicResource 参数查找工具}" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="13" FontWeight="Bold" />
       <Button Margin="8,0" ToolTip="{DynamicResource Lang_Help}" WindowChrome.IsHitTestVisibleInChrome="True" Command="{Binding ElementName=mw, Path=OpenHelpCommand}">
         <ContentControl.Content>
-          <Image Name="img" Width="14" Height="14" Stretch="Uniform" Source="/Apps.Style;component/Resources/btn_help.png" />
+          <Image Name="img" Width="14" Height="14" Stretch="Uniform" Source="/SunEyeVision.Style;component/Resources/btn_help.png" />
         </ContentControl.Content>
         <Control.Template>
           <ControlTemplate TargetType="{x:Type Button}">
@@ -67,11 +67,11 @@
     </Grid.RowDefinitions>
     <StackPanel Orientation="Horizontal">
       <ComboBox Name="cb_Procedure" Style="{StaticResource ListViewComboBoxStyle}" SelectedIndex="0" Height="32" Width="182" DisplayMemberPath="ProcedureName" Margin="10" ItemsSource="{Binding Procedures, Source={x:Static local:MainWindowData.Instance}}" SelectionChanged="cb_Procedure_SelectionChanged" />
-      <controls:IconMenuItem ToolTip="{DynamicResource 刷新}" Margin="0,10" ShowMask="False" Height="24" Width="30" HoverIcon="/Apps.Style;component/Resources/ic_dialog_sync_click.png" ClickIcon="/Apps.Style;component/Resources/ic_dialog_sync_click.png" Click="Refresh">
+      <controls:IconMenuItem ToolTip="{DynamicResource 刷新}" Margin="0,10" ShowMask="False" Height="24" Width="30" HoverIcon="/SunEyeVision.Style;component/Resources/ic_dialog_sync_click.png" ClickIcon="/SunEyeVision.Style;component/Resources/ic_dialog_sync_click.png" Click="Refresh">
         <FrameworkElement.Style>
           <Style TargetType="{x:Type controls:IconMenuItem}">
             <Setter Property="IsEnabled" Value="True" />
-            <Setter Property="controls:IconMenuItem.NormalIcon" Value="/Apps.Style;component/Resources/ic_dialog_sync_normal.png" />
+            <Setter Property="controls:IconMenuItem.NormalIcon" Value="/SunEyeVision.Style;component/Resources/ic_dialog_sync_normal.png" />
           </Style>
         </FrameworkElement.Style>
       </controls:IconMenuItem>

@@ -1,0 +1,273 @@
+${StandardHeader.C#}
+using SunEyeVision.Core;
+using System;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using SunEyeVision.PcUi.App;using SunEyeVision.PcUi.App.Controls;
+using SunEyeVision.PlatformSDKCS;
+using System.Text;
+using SunEyeVision.Localization;
+using System.Windows.Documents;
+using System.Windows.Media;
+using SunEyeVision.PcUi.App.Controls;
+
+namespace ${StandardNamespace}
+{
+    /// <summary>
+    /// MainWindow.xaml
+    /// </summary>
+    public partial class MainWindow
+    {
+	    public object LoadSolutionDataContext
+        {
+            get 
+            {
+                return PlatformSDKManager.CreateInstance();
+            }
+        }
+        #region Const
+
+		public const string strSolutionFolder = "Solution";
+
+		#endregion
+
+		#region variable
+
+		private string strSolutionName = "release.sev";
+
+		#endregion
+	
+        public MainWindow()
+        {
+			CheckPlatformSDKCS();
+			
+            InitializeComponent();
+			
+			ProgressMask progressMask = new ProgressMask(){ Name= "windowShadow"};
+
+            progressMask.SetBinding(DataContextProperty, new Binding("LoadSolutionDataContext") { ElementName = "PlatformSDKForm" });
+            progressMask.SetBinding(VisibilityProperty, new Binding("IsShow") { Converter = new BooleanToVisibilityConverter() });
+            progressMask.SetBinding(ProgressMask.ValueProperty, new Binding("ProgressValue"));
+            progressMask.SetBinding(ProgressMask.MessageProperty, new Binding("ProgressMessage"));
+            progressMask.SetBinding(ProgressMask.IsShowProgressBarProperty, new Binding("IsShowProgressBar"));
+
+            rootElement.Children.Add(progressMask);
+			InitLang();
+            //方案加载开始
+            ServerSDKManager.serverSDKManager.mSolutionManager.OnSolutionLoadBeginCallBack += MSolutionManager_OnSolutionLoadBeginCallBack;
+            //方案加载结束
+            ServerSDKManager.serverSDKManager.mSolutionManager.OnSolutionLoadEndCallBack += MSolutionManager_OnSolutionLoadEndCallBack;
+            //代理崩溃
+            ServerSDKManager.serverSDKManager.mSolutionManager.OnProxyCrashNotice += MSolutionManager_OnProxyCrashNotice;
+            //方案保存
+            SevSolution.OnSolutionSaveBeginCallBack += SevSolution_OnSolutionSaveBeginCallBack;
+            SevSolution.OnSolutionSaveEndCallBack += SevSolution_OnSolutionSaveEndCallBack;
+            SevSolution.OnSolutionSaveProgressCallBack += SevSolution_OnSolutionSaveProgressCallBack;
+            //加载运行界面动态库及反射控件、方法集
+            SunEyeVision.FrontendUI.Design.FrontendWindowData.UpdateAssemblyInfo();
+        }
+
+        private void SevSolution_OnSolutionSaveBeginCallBack(object sender, SunEyeVision.UIHelper.Extern.ObjectEventArgs args)
+        {
+            PlatformSDKManager.CreateInstance().IsShow = true;
+            PlatformSDKManager.CreateInstance().ProgressMessage = AppLocalizationService.GetLang("方案保存中");
+        }
+        private void SevSolution_OnSolutionSaveProgressCallBack(object sender, SunEyeVision.UIHelper.Extern.ObjectEventArgs args)
+        {
+            var progress = (uint)args.Param;
+            PlatformSDKManager.CreateInstance().ProgressValue = progress;
+        }
+        private void SevSolution_OnSolutionSaveEndCallBack(object sender, SunEyeVision.UIHelper.Extern.EndEventArgs args)
+        {
+            PlatformSDKManager.CreateInstance().IsShow = false;
+        }
+
+        private void MSolutionManager_OnProxyCrashNotice(ImvsSdkDefine.IMVS_PROXY_CRASH_SP_INFO proxyCrashInfo)
+        {         
+            var status = (int)proxyCrashInfo.nHasSolStatu; 
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                SunEyeVision.Controls.SevMessageBox.Show(AppLocalizationService.GetLang("ProxyCrash"), SunEyeVision.Controls.MessageIcons.Error);
+                if (status == 0)//不存在，直接清空方案
+                {}
+                else if (status == 1)//存在方案
+                {}
+            }));
+        }
+
+        private void MSolutionManager_OnSolutionLoadBeginCallBack(ImvsSdkDefine.IMVS_SOLUTION_LOAD_BEGEIN_INFO solutionLoadBeginInfo)
+        {
+            PlatformSDKManager.CreateInstance().IsShow = true;
+            PlatformSDKManager.CreateInstance().ProgressMessage = AppLocalizationService.GetLang("方案加载中");
+        }
+		
+        private void MSolutionManager_OnSolutionLoadEndCallBack(ImvsSdkDefine.IMVS_SOLUTION_LOAD_END_INFO solutionLoadEndInfo)
+        {
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+				try
+				{
+	${MainWindow_CS_Part1}
+
+					SunEyeVision.FrontendUI.Design.FrontendWindowData.Instance.OnInitDesignerSurfaceEndChanged();
+                    SunEyeVision.Controls.SevMessageBox.Show("Lang_LogTips", "Lang_SolLoadSuc", SunEyeVision.Controls.MessageIcons.Ok, true);
+                }
+                catch(Exception ex)
+                {
+
+                    SunEyeVision.Controls.SevMessageBox.Show(AppLocalizationService.GetLang("Lang_SolLoadErr") + ex.ToString());
+                }
+            }));
+            PlatformSDKManager.CreateInstance().IsShow = false;
+        }
+
+        private void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            //若标题为空，则赋值默认标题
+            if (string.IsNullOrEmpty(Title))
+            {
+                Title = AppLocalizationService.GetLang("Lang_RunSet");
+            }
+			
+			LoadSolution();
+        }
+        private async void LoadSolution()
+        {
+            string strSolutionPath = Path.Combine(Path.GetDirectoryName(typeof(MainWindow).Assembly.Location) + "\\" + strSolutionFolder + "\\", strSolutionName);
+            await PlatformSDKManager.CreateInstance().LoadSolution(strSolutionPath);
+        }
+
+
+        bool isShutDown = false;
+        private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if (!isShutDown)
+            {
+                try
+			    {
+					e.Cancel = true;
+                    //if (MessageBox.Show("Confirm to close the window?", "Close", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+                    //{
+                    //	return;
+                    //}
+                    var restul = SunEyeVision.Controls.SevMessageBox.Show(AppLocalizationService.GetLang("Lang_Notice"),
+                        AppLocalizationService.GetLang("Lang_Sure") + AppLocalizationService.GetLang("Off") + "?", SunEyeVision.Controls.MessageButtons.OkOrCancel, SunEyeVision.Controls.MessageIcons.Question, true);
+                    if (restul != SunEyeVision.Controls.DialogResult.Ok)
+                    {
+                        return;
+                    }
+                    if (NeedShowSaveNotice())
+					{
+						string strSolutionPath = Path.Combine(Path.GetDirectoryName(typeof(MainWindow).Assembly.Location) + "\\" + strSolutionFolder + "\\", strSolutionName);
+
+						PlatformSDKManager.CreateInstance().SaveSolution(strSolutionPath);
+						ShutDown();
+					}
+					else
+					{
+						ShutDown();
+					}
+				}
+				catch
+				{ }
+            }
+        }
+        private bool NeedShowSaveNotice()
+        {
+            bool isSaveNotice = false;
+            try
+            {
+                isSaveNotice = ServerSDKManager.serverSDKManager.mSolutionManager.IsSolModifyInfo();
+            }
+            catch
+            {}
+            return isSaveNotice;
+        }
+		internal void ShutDown()
+        {
+            PlatformSDKManager.CreateInstance().DestoryHandle(new Action(() =>
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    isShutDown = true;
+                    Close();
+                });
+            }));
+        }
+		private static SevCoreException GetSevCoreException(Exception ex)
+        {
+            SevCoreException sevException = null;
+            while (ex != null)
+            {
+                if (ex is SevCoreException)
+                {
+                    sevException = (SevCoreException)ex;
+                    break;
+                }
+                else
+                {
+                    ex = ex.InnerException;
+                }
+            }
+            return sevException;
+        }
+		
+		/// <summary>
+        /// 模拟触发PlatformSDKCS-Init
+        /// 校验所需环境是否正常
+        /// </summary>
+        private void CheckPlatformSDKCS()
+        {
+            try
+            {
+                var initPSDK = SunEyeVision.PlatformSDKCS.ServerSDKManager.serverSDKManager;
+            }
+            catch (Exception ex)
+            {
+                string strMsg;
+                SevCoreException sevEx = GetSevCoreException(ex);
+                if (null != sevEx)
+                {
+                    if (sevEx.errorCode == unchecked((int)0xE0000700))
+                    {
+		    			strMsg = AppLocalizationService.GetLang("IMVS_EC_ENCRYPT_DONGLE_OUTDATE:Dongle not detected!");
+                    }
+                    else
+                    {
+                        strMsg = AppLocalizationService.GetLang("服务sdk初始化操作") + AppLocalizationService.GetLang("失败") + ":" + Convert.ToString(sevEx.errorCode, 16);
+                    }
+                }
+                else
+                {
+					strMsg = AppLocalizationService.GetLang("服务sdk初始化操作") + AppLocalizationService.GetLang("失败") + ":" + ex.Message;
+                }
+				SunEyeVision.Controls.SevMessageBox.Show(strMsg, SunEyeVision.Controls.MessageIcons.Error);
+                isShutDown = true;
+                App.Current.MainWindow.Close();
+                Environment.Exit(0);
+            }
+        }
+		
+		/// <summary>
+        /// 初始化语言
+        /// </summary>
+        private static void InitLang()
+        {
+            try
+            {
+                string langSet = SunEyeVision.Localization.AppLocalizationService.GetLangParm();
+                 LocalizationResourceDictionary.Instance.Source = new Uri("pack://SiteOfOrigin:,,,/Lang/" + langSet + ".xaml", UriKind.Absolute);               
+            }
+            catch
+            {
+                SunEyeVision.Controls.SevMessageBox.Show("Init Lang Failed", SunEyeVision.Controls.MessageIcons.Warning);
+            }
+        }
+
+${MainWindow_CS_Part0}
+    }
+}

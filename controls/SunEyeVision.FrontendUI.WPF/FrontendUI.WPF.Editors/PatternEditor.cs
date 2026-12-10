@@ -6,6 +6,7 @@ using System.Windows.Forms.Design;
 using SunEyeVision.Frontend.Base.Interface;
 using SunEyeVision.Frontend.Base.Utility;
 using SunEyeVision.FrontendUI.WPF.Helper;
+using static SunEyeVision.Frontend.Base.Utility.Resource;
 
 namespace SunEyeVision.FrontendUI.WPF.Editors;
 

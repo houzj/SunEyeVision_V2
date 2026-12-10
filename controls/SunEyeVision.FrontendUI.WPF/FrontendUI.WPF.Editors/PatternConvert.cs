@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Globalization;
 using SunEyeVision.Frontend.Base.Utility;
 using SunEyeVision.FrontendUI.WPF.Helper;
+using static SunEyeVision.Frontend.Base.Utility.Resource;
 
 namespace SunEyeVision.FrontendUI.WPF.Editors;
 

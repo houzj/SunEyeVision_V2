@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Markup;
-using SunEyeVision.Controls.Interface;
+using SunEyeVision.AppInterface;
 using SunEyeVision.Log;
 using SunEyeVision.XmlParser.ParamTab;
 using SunEyeVision.Frontend.Base.Utility;
@@ -13,6 +13,7 @@ using SunEyeVision.Controls;
 using SunEyeVision.Core;
 using SunEyeVision.Controls.BaseInterface;
 using SunEyeVision.Controls.Interface;
+using static SunEyeVision.Frontend.Base.Utility.Resource;
 
 namespace SunEyeVision.FrontendUI.WPF.Controls;
 
@@ -312,7 +313,7 @@ public partial class CalculatorParamControl : BaseControl, IComponentConnector
 				{
 					return;
 				}
-				NumbericTextBox.CurrentPattern = (Pattern)(!(vmIO.TypeName == "int"));
+				NumbericTextBox.CurrentPattern = ((vmIO.TypeName == "int") ? Pattern.intType : Pattern.floatType);
 				if (string.IsNullOrWhiteSpace(BindingPath))
 				{
 					return;

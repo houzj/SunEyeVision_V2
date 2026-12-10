@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<controls:BaseControl x:Class="SunEyeVision.FrontendUI.WPF.Controls.WorkStatusControl" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:controls="clr-namespace:SunEyeVision.FrontendUI.WPF.Controls" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:VMInterface="clr-namespace:VMControls.Interface;assembly=VMControls.Interface">
+<controls:BaseControl x:Class="SunEyeVision.FrontendUI.WPF.Controls.WorkStatusControl" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:controls="clr-namespace:SunEyeVision.FrontendUI.WPF.Controls" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:SevInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
@@ -33,10 +33,10 @@
                 </Viewbox>
               </Border>
               <ControlTemplate.Triggers>
-                <DataTrigger Value="False" Binding="{Binding Path=DataSource.(VMInterface:IVMRun.IsRunning), RelativeSource={RelativeSource Mode=Self}}">
+                <DataTrigger Value="False" Binding="{Binding Path=DataSource.(SevInterface:ISevRun.IsRunning), RelativeSource={RelativeSource Mode=Self}}">
                   <Setter Property="Foreground" Value="{Binding FreeForeColor, RelativeSource={RelativeSource Self}}" />
                 </DataTrigger>
-                <DataTrigger Value="True" Binding="{Binding Path=DataSource.(VMInterface:IVMRun.IsRunning), RelativeSource={RelativeSource Mode=Self}}">
+                <DataTrigger Value="True" Binding="{Binding Path=DataSource.(SevInterface:ISevRun.IsRunning), RelativeSource={RelativeSource Mode=Self}}">
                   <Setter TargetName="Border" Property="Border.Background" Value="{Binding BusyBackColor, RelativeSource={RelativeSource TemplatedParent}}" />
                   <Setter TargetName="Border" Property="Border.BorderThickness" Value="2" />
                   <Setter Property="Foreground" Value="{Binding BusyForeColor, RelativeSource={RelativeSource Self}}" />

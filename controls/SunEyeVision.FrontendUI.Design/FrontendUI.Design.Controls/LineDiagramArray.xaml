@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<local:BaseControl x:Class="SunEyeVision.FrontendUI.Design.Controls.LineDiagramArray" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.FrontendUI.Design.Controls" xmlns:plot="clr-namespace:SunEyeVision.WpfCustomPlot;assembly=SunEyeVision.WpfCustomPlot" x:Name="lineDiagramArray" Width="350" Height="200" IsEnabled="{Binding Path=IsOperatorEnabled, UpdateSourceTrigger=PropertyChanged, RelativeSource={RelativeSource Self}}">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/NormalButtonStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/TextBoxStyle/TextBoxStyle.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid Background="{Binding GraphBackground, ElementName=lineDiagramArray}">
+    <FrameworkElement.Resources>
+      <ResourceDictionary>
+        <Style x:Key="{x:Type ItemsControl}" TargetType="{x:Type ItemsControl}">
+          <Setter Property="FrameworkElement.UseLayoutRounding" Value="True" />
+          <Setter Property="Background" Value="{Binding GraphBackground, ElementName=lineDiagramArray}" />
+          <Setter Property="ItemsPanel">
+            <Setter.Value>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Vertical" />
+              </ItemsPanelTemplate>
+            </Setter.Value>
+          </Setter>
+          <Setter Property="ItemTemplate">
+            <Setter.Value>
+              <DataTemplate>
+                <StackPanel Orientation="Vertical" Margin="10,5,15,15">
+                  <StackPanel Orientation="Horizontal" Margin="5,5,15,5" HorizontalAlignment="Right">
+                    <Border Height="6" Width="6" Margin="10,0,10,0" Background="{Binding ColorValue}" />
+                    <TextBlock FontSize="10" TextAlignment="Left" Width="Auto" Foreground="#D9D9D9" VerticalAlignment="Center" FontFamily="Microsoft YaHei" Text="{Binding VarName}" />
+                  </StackPanel>
+                  <plot:WCustomPlotControl Name="WPlot" Height="180" AxisColor="{Binding Path=CoordinateAxisColor, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:LineDiagramArray}}}" LineColor="{Binding BrushLineColor}" PointColor="{Binding BrushLineColor}" UpperLimitsColor="{Binding UpperAndLowerLimitsItem.UpperColor}" LowerLimitsColor="{Binding UpperAndLowerLimitsItem.LowerColor}" PlotPointData="{Binding WPlotPoints}" UpperPlotPointData="{Binding UpperWPlotPoints}" LowerPlotPointData="{Binding LowerWPlotPoints}" PlotBackground="{Binding GraphBackground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:BaseControl}}}" />
+                </StackPanel>
+              </DataTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+      </ResourceDictionary>
+    </FrameworkElement.Resources>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Grid Height="24" Background="{Binding TitleColor, ElementName=lineDiagramArray}">
+      <FrameworkElement.Style>
+        <Style TargetType="{x:Type Grid}">
+          <Setter Property="Visibility" Value="Visible" />
+          <Style.Triggers>
+            <DataTrigger Value="False" Binding="{Binding ShowTitleBar, ElementName=lineDiagramArray}">
+              <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </FrameworkElement.Style>
+      <TextBlock HorizontalAlignment="Left" Margin="10,4,0,4" Width="Auto" TextTrimming="CharacterEllipsis" FontSize="12" TextAlignment="Left" VerticalAlignment="Center" FontFamily="Microsoft YaHei" Text="{Binding Path=Title, ElementName=lineDiagramArray}" ToolTip="{Binding Path=Title, ElementName=lineDiagramArray}" Foreground="{Binding Path=TitleTextColor, ElementName=lineDiagramArray}" />
+    </Grid>
+    <Grid Row="1">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="auto" />
+        <RowDefinition Height="auto" />
+      </Grid.RowDefinitions>
+      <plot:WCustomPlotControl Grid.Row="0" Height="180" AxisColor="{Binding Path=CoordinateAxisColor, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:LineDiagramArray}}}" LineColor="{Binding BrushLineColor}" PointColor="{Binding BrushLineColor}" PlotBackground="{Binding GraphBackground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:BaseControl}}}" />
+      <plot:WCustomPlotControl Grid.Row="1" Height="180" AxisColor="{Binding Path=CoordinateAxisColor, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:LineDiagramArray}}}" LineColor="{Binding BrushLineColor}" PointColor="{Binding BrushLineColor}" PlotBackground="{Binding GraphBackground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:BaseControl}}}" />
+      <FrameworkElement.Style>
+        <Style TargetType="{x:Type Grid}">
+          <Setter Property="Visibility" Value="Visible" />
+          <Style.Triggers>
+            <DataTrigger Value="true" Binding="{Binding IsDataBinding, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:LineDiagramArray}}">
+              <Setter Property="Visibility" Value="Hidden" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </FrameworkElement.Style>
+    </Grid>
+    <ScrollViewer Grid.Row="1" Style="{DynamicResource RecScrollViewer}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+      <Grid>
+        <ItemsControl ItemsSource="{Binding Path=LineGraphList, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:LineDiagramArray}}}" />
+        <FrameworkElement.Style>
+          <Style TargetType="{x:Type Grid}">
+            <Setter Property="Visibility" Value="Hidden" />
+            <Style.Triggers>
+              <DataTrigger Value="true" Binding="{Binding IsDataBinding, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:LineDiagramArray}}">
+                <Setter Property="Visibility" Value="Visible" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </FrameworkElement.Style>
+      </Grid>
+    </ScrollViewer>
+  </Grid>
+</local:BaseControl>

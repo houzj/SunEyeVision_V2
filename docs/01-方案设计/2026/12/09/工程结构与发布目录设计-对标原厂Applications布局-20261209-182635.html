@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>工程结构与发布目录设计（对标原厂 Applications 布局）</title>
+<style>
+  body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.65;max-width:1100px;margin:32px auto;padding:0 24px;color:#222}
+  h1{font-size:26px;border-bottom:3px solid #2c6fb5;padding-bottom:10px}
+  h2{font-size:20px;margin-top:32px;border-left:5px solid #2c6fb5;padding-left:10px}
+  h3{font-size:16px;margin-top:22px;color:#333}
+  table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:13.5px}
+  th,td{border:1px solid #ccc;padding:6px 9px;vertical-align:top}
+  th{background:#f2f2f2;text-align:left}
+  code{background:#f5f5f5;padding:1px 4px;border-radius:3px;font-family:Consolas,monospace;font-size:12.5px}
+  pre{background:#f7f7f7;border:1px solid #e3e3e3;padding:10px;overflow:auto;font-size:12.5px}
+  .note{background:#fff8e1;border-left:4px solid #f0ad4e;padding:8px 12px;margin:12px 0}
+  .bad{color:#c9302c;font-weight:600}
+  .ok{color:#2e7d32;font-weight:600}
+  .ev{font-size:12.5px;color:#555}
+</style>
+</head>
+<body>
+
+<h1>工程结构与发布目录设计（对标原厂 Applications 布局）</h1>
+<p class="ev">编制：2026-12-09 18:26:35 ｜ 状态：方案待评审，未改任何构建规则 ｜ 关联：二次开发工程生成（<a href="二次开发工程生成改造方案-NET10模板驱动-20261209-164144.html">同目录方案</a>）需要依赖「运行环境目录」，其形态与本方案直接相关</p>
+
+<h2>1 一句话结论</h2>
+<p>原厂 <code>Applications\</code> 的组织法只有一条：<b>一个安装目录就是一个自包含运行环境，按「谁提供 / 谁使用」分层落地，模块是一个目录一个包</b>。我们现在迁了里面的库与模块，但<b>没有迁它的落地规则</b>——发布根靠各工程 <code>Link=</code>/<code>PackageDir</code> 手工往同一个目录里写，中间物与发布物同根，运行期产物又回写发布根，于是 480 MB / 1672 个文件里混进了 83 个 pdb、119 个时间戳脚本 dll、13 个语言目录。要做的是<b>补一条落地规则</b>（发布清单 + 一次组装 + 白名单校验），不是再搬一次文件。</p>
+
+<h2>2 原厂范式（实测，<code>C:\Program Files\VisionMaster4.4.0\Applications</code>）</h2>
+
+<h3>2.1 分层事实</h3>
+<table>
+<tr><th style="width:18%">目录</th><th style="width:12%">规模（实测）</th><th style="width:40%">装什么</th><th style="width:30%">规则</th></tr>
+<tr><td><code>Applications\</code> 根</td><td><b>34 个文件 / 8 个 dll / 0 个 pdb</b></td><td>主 exe、exe 直连的极薄依赖、<code>App.ini</code>/<code>AppData.dat</code>/<code>VisionMaster.cfg</code>/<code>VersionInfo.config</code>/<code>ReStartVM.bat</code></td><td>根只放「启动必需」；库不进门</td></tr>
+<tr><td><code>myLibs\</code></td><td><b>81 项 / 65 个 dll</b></td><td>框架与业务库：<code>Apps.*</code>、<code>Frontend.*</code>、<code>VM.*</code>、<code>VMControls.*</code>、<code>PropertyGrid</code>、<code>UIVersionControlManager</code> 等，含子目录 <code>Apps.Core\</code>、<code>Com.XmlParser\</code>、<code>Config\</code></td><td>框架/业务库统一一层；<code>Librarys.Config</code> 逐行登记装载路径</td></tr>
+<tr><td><code>3rdLib\</code></td><td><b>11 个库目录</b></td><td><code>ICSharpCode／MVD／MVVM／MvCameraControl／NPOI／Office／OpenCv／OxyPlot／SharpDX／System／WriteableBitmapEx.Wpf</code></td><td>一个第三方库一个子目录</td></tr>
+<tr><td><code>PublicFile\x64\</code></td><td>—</td><td>平台 SDK：<code>VM.PlatformSDKCS.dll</code>、<code>UIVersionControlManager.dll</code>、<code>iMVS-6000PlatformSDK.dll</code> 等</td><td>对外 SDK 单列一层</td></tr>
+<tr><td><code>Module(sp)\x64\&lt;分类&gt;\&lt;模块&gt;\</code></td><td><b>18 个分类 / 194 个模块包</b></td><td>每个模块一个目录：<code>&lt;模块&gt;.dll</code>（原生）+ <code>&lt;模块&gt;Control.dll</code>（参数界面）+ <code>&lt;模块&gt;Cs.dll</code>（托管壳）+ <code>.xml</code>/<code>Algorithm.xml</code>/<code>AlgorithmTab.xml</code>/<code>Display.xml</code>/<code>ToolItemInfo.xml</code> + 3 个图标</td><td><b>模块是部署单位，目录自包含</b></td></tr>
+<tr><td><code>Server\</code> / <code>ModuleProxy\</code> / <code>GateWay\</code></td><td>—</td><td>运行时服务、模块代理进程、通讯组件</td><td>进程边界与库分开</td></tr>
+<tr><td><code>Lang\</code>、<code>LangCFG\</code>、<code>ColorCFG\</code>、<code>ColorStyle\</code></td><td>—</td><td>语言字典、语言配置、颜色配置、主题样式</td><td>资源与程序分开</td></tr>
+<tr><td><code>GlobalScript\</code>、<code>GlobalUserScript\</code>、<code>data\</code>、<code>log\</code>、<code>ImageTemp\</code></td><td>—</td><td>脚本工程、脚本编译产物、数据、日志、临时图</td><td><b>运行期产物有专门目录</b>，不落根</td></tr>
+</table>
+<p class="note">关键对照：原厂根目录 <b>0 个 pdb、0 个语言子目录、0 个 <code>runtimes\</code>、0 个时间戳 dll</b>。运行期产物（脚本编译 dll、临时图、日志）全部有归属目录。</p>
+
+<h3>2.2 原厂为什么这么摆（可迁移的原则）</h3>
+<table>
+<tr><th style="width:26%">原则</th><th style="width:74%">含义与可直接套用的做法</th></tr>
+<tr><td>P1 根目录只放启动必需</td><td>主 exe 能起来所需的最小集合；其余按层下放。判据不是「谁引用了它」，而是「启动时是否必须与 exe 同目录」</td></tr>
+<tr><td>P2 按提供者分层</td><td>框架库→<code>myLibs</code>、第三方→<code>3rdLib</code>、SDK→<code>PublicFile</code>、模块→<code>Module(sp)</code>。同一层内平铺，不同层不混</td></tr>
+<tr><td>P3 模块目录自包含</td><td>一个模块的所有文件（二进制 + 声明 + 图标）在一个目录，删目录即删模块；根目录不出现模块文件</td></tr>
+<tr><td>P4 运行期产物与安装内容分离</td><td>脚本 dll、日志、临时图、方案缓存各有目录；安装内容不因运行而增长</td></tr>
+<tr><td>P5 发布物不含开发件</td><td>无 pdb、无 NuGet 语言目录、无 <code>runtimes\</code>、无 obj 中间物</td></tr>
+<tr><td>P6 模块包名沿用数据契约原名</td><td><code>IMVS*Modu</code> 目录名是原厂数据契约（<code>ToolItemInfo.xml</code> 与方案文件按名查找），不能按品牌改名（rule-026 例外条款）</td></tr>
+</table>
+
+<h2>3 我方现状与差距（实测 <code>artifacts/Release/SunEyeVision</code>）</h2>
+
+<h3>3.1 量化对照</h3>
+<table>
+<tr><th style="width:30%">指标</th><th style="width:20%">原厂</th><th style="width:20%">我方</th><th style="width:30%">判定</th></tr>
+<tr><td>根目录文件数</td><td>34</td><td><b>1672</b>（含子目录）+ 根 288 dll</td><td class="bad">根层混装</td></tr>
+<tr><td>根目录 pdb</td><td>0</td><td><b>83</b></td><td class="bad">开发件进发布</td></tr>
+<tr><td>根目录时间戳脚本 dll</td><td>0（归 <code>GlobalUserScript\</code>）</td><td><b>119</b> 个 <code>GlobalUserScript_&lt;时间戳&gt;_&lt;n&gt;.dll</code></td><td class="bad">运行期产物回写安装根，从未清理</td></tr>
+<tr><td>NuGet 语言目录</td><td>0</td><td><b>13</b>（cs/de/es/fr/it/ja/ko/pl/pt-BR/ru/tr/zh-Hans/zh-Hant）</td><td class="bad">构建副产物</td></tr>
+<tr><td><code>runtimes\</code></td><td>0</td><td>22 个文件</td><td class="bad">构建副产物</td></tr>
+<tr><td><code>3rdLib\</code></td><td>11 个库目录</td><td><b>无</b>（第三方直接平铺根，如 <code>SunEyeVision.WpfDesign*.dll</code>）</td><td class="bad">层缺失</td></tr>
+<tr><td><code>myLibs\</code></td><td>81 项 / 65 dll</td><td><b>4 项</b>（<code>Config\</code>、<code>Librarys.Config</code>、<code>FrontendUI.WPF\</code>、<code>UnRedo.dll</code>）</td><td class="bad">框架库全在根，未收层</td></tr>
+<tr><td><code>Module(sp)\x64</code></td><td>18 分类 / 194 包</td><td>14 分类（<code>Calculation</code>、<code>Collection</code>、<code>ColorProcessing</code>、<code>DefectDetection</code>、<code>GateWay</code>、<code>Global</code>、<code>ImageGeneration</code>、<code>ImageProcessing</code>、<code>Location</code>、<code>Logic</code>、<code>Measurement</code>、<code>Skeleton</code>、<code>SplitCombination</code>…）</td><td class="ok">形态已对齐（声明 + dll + 图标同目录）</td></tr>
+<tr><td>模块目录自包含</td><td>原生 dll + Control.dll + Cs.dll + 5 XML + 3 图标</td><td><code>Cs.dll</code> + 4 XML + 3 图标（算法走 HALCON，故无原生 dll/Control.dll）</td><td class="ok">差异有据（算法实现方式不同），目录规则一致</td></tr>
+<tr><td>总体积</td><td>—</td><td>480 MB</td><td>含 119 个垃圾 dll 与 480 MB 级重复</td></tr>
+</table>
+
+<h3>3.2 三个根因（都不是「文件放错」这么简单）</h3>
+<table>
+<tr><th style="width:24%">根因</th><th style="width:44%">机制</th><th style="width:32%">证据</th></tr>
+<tr>
+<td>R1 无发布清单，各工程直接写目标目录</td>
+<td>主程序 csproj 用 30 余条 <code>&lt;None Include="…" Link="Module(sp)\x64\…"&gt;</code> 手工把 <code>modules\</code>、<code>GlobalScript\</code>、<code>GateWay\Module\</code>、<code>Resources\</code> 搬到发布根；每个工具 csproj 又用 <code>&lt;PackageDir&gt;</code> 直接写 <code>Module(sp)\x64\&lt;分类&gt;\&lt;模块&gt;\</code>。新增一个模块要在两处各改一次，漏改不报错（只是文件缺失，运行期才暴露）。</td>
+<td><code>host/SunEyeVision/SunEyeVision.csproj:18,271</code>（OutDir 直指发布根 + Link 清单）；<code>tools/SunEyeVision.Tool.AffineTransform/SunEyeVision.Tool.AffineTransform.csproj:14</code>（PackageDir 直指发布根）</td>
+</tr>
+<tr>
+<td>R2 中间物与发布物同根，且多套 Debug/Release 并存</td>
+<td><code>artifacts/obj/&lt;Config&gt;\&lt;项目&gt;\</code>（中间物）与 <code>artifacts/&lt;Config&gt;\SunEyeVision\</code>（发布物）平级；另有 <code>artifacts/Debug/SunEyeVision.FeatureMatch.Halcon\</code> 等独立输出、<code>artifacts/arcprobe|arraytest|boxtest|calitest|colortest|decomp\</code> 等一次性试验目录。发布目录因此不是「一次组装的产物」，而是「随时间累积的结果」。</td>
+<td><code>Directory.Build.props:23-24</code>（V2ArtifactsRoot / V2IntermediateRoot 同根）；<code>find artifacts -maxdepth 2 -type d</code> 实测</td>
+</tr>
+<tr>
+<td>R3 运行期产物回写安装根且无清理</td>
+<td>全局脚本编译产物 <code>GlobalUserScript_&lt;时间戳&gt;_&lt;n&gt;.dll</code> 直接生成在 exe 同目录，每次运行新增若干，从不删除；发布根同时被 pdb / 语言目录 / <code>runtimes\</code> 持续污染。</td>
+<td>发布根实测 <b>119</b> 个时间戳 dll、83 个 pdb、13 个语言目录、22 个 <code>runtimes\</code> 文件（原厂对应位置是 <code>Applications\GlobalUserScript\</code>）</td>
+</tr>
+</table>
+
+<h3>3.3 还有两处「两套规则并存」</h3>
+<table>
+<tr><th style="width:30%">位置</th><th style="width:70%">现状</th></tr>
+<tr><td>插件部署</td><td>rule-016 描述的 <code>dev/&lt;Config&gt;/plugins/&lt;ToolName&gt;/</code> 与现在的 <code>artifacts/Release/SunEyeVision/Module(sp)/x64/…</code> 是两套口径；<code>dev\</code> 目录本机已不存在（实测为空），但 <code>Directory.Build.targets</code> 仍保留工具插件污染拦截逻辑</td></tr>
+<tr><td>安装器路径</td><td><code>installer/Product.Components.ps1:46</code> 仍指向旧布局 <code>Release/SunEyeVision_v1.0.0/SunEyeVision</code>，与现在 <code>artifacts/Release/SunEyeVision</code> 不一致</td></tr>
+</table>
+
+<h2>4 设计</h2>
+
+<h3>4.1 目标形态：发布根 = 一次组装的白名单快照</h3>
+<pre>
+artifacts\
+├─ obj\&lt;Config&gt;\&lt;项目&gt;\          ← 中间物（不发布，可随时删）
+├─ stage\&lt;Config&gt;\SunEyeVision\  ← 一次组装的干净快照（唯一出包来源）
+└─ Release\SunEyeVision\         ← 运行/调试用工作目录（不作出包凭据，允许被运行污染）
+</pre>
+<p class="ev">原则：<b>出包只从 <code>stage</code> 出</b>；<code>Release</code> 是给人跑的工作目录，跑脏了随时可从 stage 重铺。这样「运行污染」不再影响交付物。</p>
+
+<h3>4.2 发布分层规则（对标原厂，映射到我们的仓库）</h3>
+<table>
+<tr><th style="width:16%">发布层</th><th style="width:34%">来源（仓库）</th><th style="width:28%">目标路径</th><th style="width:22%">原厂对应</th></tr>
+<tr><td>Root</td><td><code>host/SunEyeVision</code></td><td><code>\</code>（exe + ini/cfg + 极薄依赖）</td><td>Applications 根（34 文件 / 8 dll）</td></tr>
+<tr><td>Framework</td><td><code>framework/**</code>、<code>controls/**</code>、<code>contracts/**</code>、<code>algorithms/**</code></td><td><code>myLibs\</code></td><td>myLibs（81 项）</td></tr>
+<tr><td>ThirdParty</td><td>NuGet / 外部包产出（<code>SunEyeVision.WpfDesign*</code>、OpenCv、HALCON 运行时等）</td><td><code>3rdLib\&lt;库&gt;\</code> 或 <code>myLibs\</code>（按是否自有改名区分）</td><td>3rdLib（11 库）</td></tr>
+<tr><td>PlatformSdk</td><td><code>framework/SunEyeVision.PlatformSDKCS</code>、<code>UIVersionControlManager</code></td><td><code>myLibs\</code>（或按原厂 <code>PublicFile\x64\</code>，二选一需定）</td><td>PublicFile\x64</td></tr>
+<tr><td>Module</td><td><code>modules/&lt;分类&gt;\&lt;模块&gt;</code>（声明）+ <code>tools/SunEyeVision.Tool.*</code>（dll）</td><td><code>Module(sp)\x64\&lt;分类&gt;\&lt;模块&gt;\</code></td><td>Module(sp)（194 包 / 18 分类）</td></tr>
+<tr><td>Gateway</td><td><code>gateway/**</code></td><td><code>GateWay\</code></td><td>GateWay</td></tr>
+<tr><td>Resource</td><td><code>host/**/Lang</code>、<code>ColorCFG</code>、<code>ColorStyle</code>、<code>LangCFG</code></td><td>同名目录</td><td>同名目录</td></tr>
+<tr><td>RuntimeData</td><td>运行期产出</td><td><code>GlobalUserScript\</code>、<code>data\</code>、<code>log\</code></td><td>同名目录</td></tr>
+<tr><td class="bad">禁入</td><td>pdb、<code>&lt;lang&gt;\</code> NuGet 语言目录、<code>runtimes\</code>、obj、时间戳脚本 dll</td><td>—</td><td>原厂 0 项</td></tr>
+</table>
+
+<h3>4.3 单一真源：<code>build/deploy-manifest.json</code></h3>
+<pre>
+{
+  "configurations": ["Debug", "Release"],
+  "layers": [
+    { "name": "Root",       "from": ["host/SunEyeVision"], "target": "" },
+    { "name": "Framework",  "from": ["framework/*", "controls/*", "contracts/*"], "target": "myLibs" },
+    { "name": "ThirdParty", "from": ["3rdLib/*"], "target": "3rdLib" },
+    { "name": "Module",     "from": ["modules/*"], "target": "Module(sp)/x64" },
+    { "name": "Module",     "from": ["tools/SunEyeVision.Tool.*"], "target": "Module(sp)/x64/${Category}/${ModuleDir}" },
+    { "name": "Gateway",    "from": ["gateway/*"], "target": "GateWay" },
+    { "name": "Resource",   "from": ["host/SunEyeVision/Lang/*"], "target": "Lang" }
+  ],
+  "exclude": ["**/*.pdb", "**/obj/**", "runtimes/**",
+              "cs/**","de/**","es/**","fr/**","it/**","ja/**","ko/**",
+              "pl/**","pt-BR/**","ru/**","tr/**","zh-Hans/**","zh-Hant/**",
+              "GlobalUserScript_*.dll"]
+}
+</pre>
+<p class="note">清单只描述「哪一层、谁、去哪」，<b>不写文件名</b>。文件名由各工程的构建产物决定，因此新增一个库/模块时不需要改清单（与现状「每加一条要在 csproj 里加一条 Link」相反）。</p>
+
+<h3>4.4 两个执行点</h3>
+<table>
+<tr><th style="width:24%">入口</th><th style="width:36%">做什么</th><th style="width:40%">失败行为</th></tr>
+<tr><td><code>build/Stage-Release.ps1</code></td><td>读清单 → 清空 <code>artifacts/stage/&lt;Config&gt;/SunEyeVision</code> → 按层复制 → 生成 <code>stage-report.json</code>（每层文件数/体积/来源）</td><td>清单里某层来源目录不存在、或构建未产出 → <b>直接失败</b>，不跳过（rule-015）</td></tr>
+<tr><td><code>build/Verify-Release.ps1</code></td><td>按白名单校验：多余文件（pdb/语言目录/runtimes/时间戳 dll）、缺失文件（清单层为空）、模块目录是否自包含（dll + ToolItemInfo.xml + 图标）</td><td>任一项超出 → <b>失败并列出具体文件</b>；通过则输出「1672 → N 文件 / 480 MB → M MB」对比</td></tr>
+</table>
+
+<h3>4.5 构建期落层：用属性替代手写 <code>Link=</code></h3>
+<pre>
+&lt;!-- 各工程只声明"我是哪一层"，路径由统一 targets 推导 --&gt;
+&lt;PropertyGroup&gt;
+  &lt;SevDeployLayer&gt;MyLibs&lt;/SevDeployLayer&gt;      &lt;!-- Root | MyLibs | ThirdParty | Module | Gateway | Resource --&gt;
+  &lt;SevModuleCategory&gt;ColorProcessing&lt;/SevModuleCategory&gt;   &lt;!-- 仅 Module 层 --&gt;
+  &lt;SevModuleDir&gt;IMVSColorExtractModu&lt;/SevModuleDir&gt;       &lt;!-- 仅 Module 层，沿用数据契约原名 --&gt;
+&lt;/PropertyGroup&gt;
+</pre>
+<p class="ev">统一 targets（<code>build/Sev.Deploy.targets</code>）按层推导 <code>OutDir</code> 与 <code>Link</code>，取代当前 <code>host/SunEyeVision/SunEyeVision.csproj</code> 里 30 余条手工 <code>Link=</code> 与每个工具 csproj 里的 <code>PackageDir</code>。注意：<code>Directory.Build.props/targets</code> 属禁区（rule-021），需按交接单转 Codex 落地。</p>
+
+<h2>5 实施批次（风险从低到高，可独立验收）</h2>
+<table>
+<tr><th style="width:8%">批次</th><th style="width:50%">内容</th><th style="width:42%">验收</th></tr>
+<tr><td>S1</td><td><b>清理 + 校验</b>（不动 dll 位置）：删除发布根 119 个时间戳 dll、83 个 pdb、13 个语言目录、<code>runtimes\</code>；新增 <code>Verify-Release.ps1</code> 白名单校验；运行期脚本产物改落 <code>GlobalUserScript\</code></td><td>校验脚本报 0 违规；文件数 1672 → 约 1400、体积显著下降；再跑一次生成脚本后根目录不再新增时间戳 dll</td></tr>
+<tr><td>S2</td><td><b>清单 + 组装</b>：新增 <code>deploy-manifest.json</code> 与 <code>Stage-Release.ps1</code>，产出 <code>artifacts/stage/&lt;Config&gt;\SunEyeVision</code>；<code>artifacts/Release</code> 改为「从 stage 铺开的工作目录」</td><td>stage 与 Release 同内容；出包只认 stage；新增一个模块只需建 <code>modules\</code> 目录，不再改主 csproj</td></tr>
+<tr><td>S3</td><td><b>落层</b>：<code>SevDeployLayer</code> 属性 + <code>build/Sev.Deploy.targets</code> 替换手写 <code>Link=</code>/<code>PackageDir</code>（禁区文件，转 Codex）</td><td>主 csproj 的 Link 条目从 30+ 降到 0；工具 csproj 只声明层与分类</td></tr>
+<tr><td>S4</td><td><b>物理归档</b>：框架库进 <code>myLibs\</code>、第三方进 <code>3rdLib\</code>，同步 <code>Librarys.Config</code> 与程序集解析</td><td>启动成功、方案打开/执行回归；<code>myLibs</code> 项数接近原厂量级</td></tr>
+</table>
+<div class="note">
+<b>S4 是高风险项，不放前面</b>：原厂靠 <code>App.config</code> 的 <code>&lt;probing privatePath="myLibs;3rdLib\…"/&gt;</code> 让运行期在子目录找程序集，而 <b>.NET 10 不支持 probing privatePath</b>；同时 <code>myLibs\Librarys.Config</code> 逐行按 <code>myLibs//&lt;程序集&gt;.dll</code> 路径装载（原厂 <code>Applications\myLibs\Librarys.Config</code> 与我方同源）。所以 S4 必须连同「.NET 10 下的自定义程序集解析（或 <code>&lt;Private&gt;</code> 复制策略）」一起设计，不能只搬文件。
+</div>
+
+<h2>6 风险</h2>
+<table>
+<tr><th style="width:30%">风险</th><th style="width:70%">说明与缓解</th></tr>
+<tr><td>清理误删运行必需文件</td><td>S1 只删「可再生成」的四类（pdb、NuGet 语言目录、runtimes、时间戳脚本 dll），删前先打 <code>stage-report</code> 备份清单；时间戳 dll 由脚本编译重建，删除不影响已保存方案</td></tr>
+<tr><td>清单与构建产物漂移</td><td>清单不写文件名，只写层与来源；层为空即失败。避免"新增工程但忘了改清单"</td></tr>
+<tr><td>改 <code>Directory.Build.props/targets</code> 触界</td><td>rule-021 列为禁区，S2/S3/S4 涉及部分按 <code>HANDOFF_TEMPLATE.md</code> 出交接单转 Codex</td></tr>
+<tr><td>S4 归档后启动找不到程序集</td><td>已知框架能力差异（无 probing privatePath），必须同步实现解析策略；先做 S1–S3，S4 单独立项并实机回归</td></tr>
+<tr><td>安装器仍在旧路径</td><td><code>installer/Product.Components.ps1:46</code> 需随 stage 目录调整；属 CodeBuddy 授权范围</td></tr>
+<tr><td>工作区并行写入</td><td>构建规则改动会整体影响所有工程，按 rule-021 单写者执行；改前记录基线提交</td></tr>
+</table>
+
+<h2>7 结论与建议顺序</h2>
+<ol>
+<li><b>先做 S1</b>：零架构改动，立刻把 119 个垃圾 dll、83 个 pdb、13 个语言目录、<code>runtimes\</code> 清掉，并用校验脚本锁死"以后不许再进"。</li>
+<li><b>再做 S2</b>：发布清单 + 一次组装，从此"发布目录是组装出来的，不是攒出来的"；这同时给二次开发工程生成的「运行环境目录」提供唯一来源。</li>
+<li><b>S3 交接 Codex</b>：属禁区文件，按交接单推进。</li>
+<li><b>S4 单独立项</b>：物理归档 <code>myLibs</code>/<code>3rdLib</code> 与 .NET 10 程序集解析一起做，需实机启动回归。</li>
+</ol>
+
+</body>
+</html>

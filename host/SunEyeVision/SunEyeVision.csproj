@@ -282,6 +282,11 @@
     <!--
     工具/流程包目录：Modules 是部署单位（对应原厂 Module(sp)\x64），
     当前先迁入内置的 Global/ProcedureModule（声明与图标），后续工具包按分类放入。
+    modules\Logic\ShellModule\Script.Methods.dll / Script.Algorithm.dll / Script.Render.dll
+    是从原厂 Applications\Module(sp)\x64\Logic\ShellModule\ 照搬的脚本补全程序集：
+    Frontend.Controls\ShellCodeEditor.GetAssemblies() 从该路径 LoadFrom Script.Methods.dll，
+    其元数据依赖 Script.Algorithm / Script.Render。必须随 modules 通配符一起 CopyToPublishDirectory，
+    否则 publish 后 ShellModule / PyShellModule 两个脚本工具构造函数都抛 FileNotFoundException。
     -->
     <None Include="..\..\modules\**\*" Link="Module(sp)\x64\%(RecursiveDir)%(Filename)%(Extension)">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -372,6 +377,19 @@
   -->
   <Target Name="EnsureModuleSpDirectory" AfterTargets="Build">
     <MakeDir Directories="$(OutDir)Module(sp)\x64" />
+  </Target>
+  <!--
+  脚本补全程序集部署源校验：上面的 modules 通配符在目录/文件缺失时静默匹配 0 个文件，
+  产物不会出现 Script.Methods.dll，直到打开 ShellModule / PyShellModule 参数页才抛
+  FileNotFoundException。这里照 HALCON / CPython 运行时校验的口径，缺源即构建失败。
+  -->
+  <Target Name="EnsureShellScriptCompletionAssemblies" BeforeTargets="Build">
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)\..\..\modules\Logic\ShellModule\Script.Methods.dll')"
+           Text="脚本补全程序集缺失：modules\Logic\ShellModule\Script.Methods.dll（原厂 Applications\Module(sp)\x64\Logic\ShellModule\ 照搬）。" />
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)\..\..\modules\Logic\ShellModule\Script.Algorithm.dll')"
+           Text="脚本补全依赖缺失：modules\Logic\ShellModule\Script.Algorithm.dll（Script.Methods.dll 元数据引用）。" />
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)\..\..\modules\Logic\ShellModule\Script.Render.dll')"
+           Text="脚本补全依赖缺失：modules\Logic\ShellModule\Script.Render.dll（Script.Methods.dll 元数据引用）。" />
   </Target>
   <!--
   HALCON 原生库部署源校验：上方 None 通配符在目录缺失时匹配 0 个文件且不报错，

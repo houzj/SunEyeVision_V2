@@ -25,345 +25,12 @@ using SunEyeVision.Xml;
 namespace SunEyeVision.XmlParser.ParamTab;
 
 /// <summary>
-/// 脚本变量一行（原厂 ShellDynamicIO 的行模型）。
-///
-/// 取证：反编译 ShellModuleControl/Apps.XmlParser.ParamTab/ShellDynamicIO.cs:21-25（类型白名单）、
-/// ShellModuleDynamicIO.cs:94-107（新增输出）、ShellDynamicIO.cs:124-145（名称校验与改名）；
-/// 变量行最终按 <c>名称:类型:叶子\r…\n</c> 落到参数 AddInputParam / AddOutputParam。
+/// 兼容别名：原自研行类型 ShellScriptVarItem 的职责已整体迁移到 <see cref="ShellDynamicIO"/>
+/// （继承 DynamicIO 体系）。ShellCodeEditor.AddShellVariable 的旧签名仍引用本类型，故保留为一个
+/// 不含任何自研逻辑的空派生类；新代码一律使用 ShellDynamicIO。
 /// </summary>
-public class ShellScriptVarItem : BaseNode, INotifyPropertyChanged
+public class ShellScriptVarItem : ShellDynamicIO
 {
-	private string _displayIndex;
-
-	private string _name = string.Empty;
-
-	private string _valueType = "int";
-
-	private DelegateCommand _deleteCommand;
-
-	private DelegateCommand _commitCommand;
-
-	private DelegateCommand<string> _textChangedCommand;
-
-	private ButtonSelecter _filterSelecter;
-
-	private ObservableCollection<string> _shellInputVarA;
-
-	private ObservableCollection<string> _shellOutputVarA;
-
-	private bool _customVisibleA = true;
-
-	/// <summary>true = 输入变量（只读订阅），false = 输出变量。</summary>
-	public bool IsInput;
-
-	public string DisplayIndexA
-	{
-		get
-		{
-			return _displayIndex;
-		}
-		set
-		{
-			if (_displayIndex != value)
-			{
-				_displayIndex = value;
-				OnPropertyChanged("DisplayIndexA");
-			}
-		}
-	}
-
-	public string NameA
-	{
-		get
-		{
-			return _name;
-		}
-		set
-		{
-			if (_name == value)
-			{
-				return;
-			}
-			// 原厂 ShellDynamicIO.NameA：非法标识符直接忽略并回显旧值（Script.Support 生成的是同名属性，
-			// 名字必须能当 C# 标识符）。空名同样拒绝，删行走删除按钮。
-			if (!SevScriptIdentifier.IsValid(value))
-			{
-				OnPropertyChanged("NameA");
-				return;
-			}
-			_name = value;
-			OnPropertyChanged("NameA");
-			OnPropertyChanged("PortTypeName");
-		}
-	}
-
-	/// <summary>
-	/// 从已落库的参数文本恢复变量名：跳过界面校验，避免历史方案里不合法的名字在打开时被丢弃
-	/// （原厂加载走 IO 工厂构造，不经过 NameA 的编辑校验）。
-	/// </summary>
-	internal void AssignNameFromStorage(string name)
-	{
-		_name = name ?? string.Empty;
-		OnPropertyChanged("NameA");
-		OnPropertyChanged("PortTypeName");
-	}
-
-	public string ValueTypeA
-	{
-		get
-		{
-			return _valueType;
-		}
-		set
-		{
-			if (_valueType != value)
-			{
-				_valueType = value;
-				OnPropertyChanged("ValueTypeA");
-				OnPropertyChanged("PortTypeName");
-				OnPropertyChanged("DisplayValueTypeA");
-				OnPropertyChanged("IsShowDisplayCheckBox");
-				OnPropertyChanged("FilterSelecter");
-			}
-		}
-	}
-
-	/// <summary>端口类型名：显示类型去掉 [] 后映射到本产品端口类型（IMAGE→image、RECT→Rect 等）。</summary>
-	public string PortTypeName => ToPortTypeName(ValueTypeA);
-
-	/// <summary>下拉可选类型，取自所属控件的白名单（Shell 与 Python 两套不同）。</summary>
-	public IList<string> SelectValueTypes
-	{
-		get
-		{
-			ShellScriptParamItemBase owner = GetParentNode() as ShellScriptParamItemBase;
-			return owner == null ? new List<string>() : owner.ValueTypes;
-		}
-	}
-
-	/// <summary>
-	/// 新控件 InputParam / OutParam 的类型 ComboBox 绑定入口（原厂 ShellDynamicIO.DisplayValueTypeA）。
-	/// 落库文本沿用本侧既有口径：显示类型原样写入 ValueTypeA，端口映射仍走 PortTypeName。
-	/// </summary>
-	public string DisplayValueTypeA
-	{
-		get => ToDisplayType(_valueType);
-		set => ValueTypeA = value;
-	}
-
-	/// <summary>原厂 DynamicIO.IoSelectValueTypes：与 SelectValueTypes 同一份白名单。</summary>
-	public IList<string> IoSelectValueTypes => SelectValueTypes;
-
-	/// <summary>原厂 DynamicIO.LengthA：变量行名称框 MaxLength。</summary>
-	public int LengthA => 32;
-
-	/// <summary>行是否可见（原厂 DynamicIO.CustomVisibleA；框架级输出行不显示，本侧在建行时已过滤）。</summary>
-	public bool CustomVisibleA
-	{
-		get => _customVisibleA;
-		set
-		{
-			if (_customVisibleA != value)
-			{
-				_customVisibleA = value;
-				OnPropertyChanged("CustomVisibleA");
-			}
-		}
-	}
-
-	/// <summary>
-	/// 行是否可删除（原厂 DynamicIO.CanDeleteA，反编译 DynamicIO.cs:37 默认 false、:272-286
-	/// getter/setter + PropertyChanged）。由所属容器按可见行数更新：仅剩一行时不可删。
-	/// 普通 CLR 属性，XAML 直接 {Binding CanDeleteA}，不依赖 DependencyObject / 附加 DP。
-	/// </summary>
-	public bool CanDeleteA
-	{
-		get => _canDeleteA;
-		set
-		{
-			if (_canDeleteA != value)
-			{
-				_canDeleteA = value;
-				OnPropertyChanged("CanDeleteA");
-			}
-		}
-	}
-	private bool _canDeleteA;
-
-	/// <summary>
-	/// 初始值编辑入口（原厂 DynamicIO.FilterSelecter）。原厂组合类型可展开选择组合字段，
-	/// 本侧参数没有该字段数据，因此只提供 CurValueA 文本编辑，下拉树为空（见集成报告差距）。
-	/// </summary>
-	public ButtonSelecter FilterSelecter
-	{
-		get
-		{
-			if (_filterSelecter == null)
-			{
-				_filterSelecter = new ButtonSelecter();
-				_filterSelecter.SetParentNode(this);
-				_filterSelecter.IsTextPopupVisible = false;
-			}
-			return _filterSelecter;
-		}
-	}
-
-	/// <summary>
-	/// 输出行是否显示「显示到图像」勾选框（原厂 ShellDynamicIO.IsShowDisplayCheckBox）。
-	/// 白名单取 DynamicObjectManager.OutputDisplayDic 的键；XmlParser 不反向引用控件程序集。
-	/// </summary>
-	public bool IsShowDisplayCheckBox => DisplayTypeWhitelist.Contains(PortTypeName);
-
-	/// <summary>
-	/// 是否已挂到模块 [Display] 根（原厂 ShellDynamicIO.IsDisplayForImage）。
-	/// 本侧只接 IMAGE 类型的增/删（与原厂 DynamicIO.AddImageObject / RemoveImageObject 同口径）；
-	/// 其余几何类型的形状属性编辑属未迁移交互。
-	/// </summary>
-	public bool IsDisplayForImage
-	{
-		get
-		{
-			SevIO port = FindOwnPort();
-			if (port == null)
-			{
-				return false;
-			}
-			ParamRoot root = (GetParentNode() as ShellScriptParamItemBase)?.GetSevModule()?["[Display]"] as ParamRoot;
-			return root?.GetDisplayList()?.OfType<DynamicObject>().Any(item => item.RelateIO == port) ?? false;
-		}
-		set
-		{
-			SevIO port = FindOwnPort();
-			if (port == null)
-			{
-				return;
-			}
-			DynamicIO helper = new DynamicIO { IoDataSource = port };
-			if (value)
-			{
-				if (!string.Equals(port.TypeName, "IMAGE", StringComparison.Ordinal))
-				{
-					return;
-				}
-				helper.AddImageObject();
-			}
-			else
-			{
-				helper.RemoveImageObject(port);
-			}
-			(GetParentNode() as ShellScriptParamItemBase)?.RefreshDisplayItems();
-			OnPropertyChanged("IsDisplayForImage");
-		}
-	}
-
-	/// <summary>展开态显示值（原厂 ShellDynamicIO.ShellInputVarA，运行期由执行链回填）。</summary>
-	public ObservableCollection<string> ShellInputVarA => _shellInputVarA
-		?? (_shellInputVarA = new ObservableCollection<string> { AppLocalizationService.GetLang("Lang_RstEpt") });
-
-	/// <summary>展开态显示值（原厂 ShellDynamicIO.ShellOutputVarA，运行期由执行链回填）。</summary>
-	public ObservableCollection<string> ShellOutputVarA => _shellOutputVarA
-		?? (_shellOutputVarA = new ObservableCollection<string> { AppLocalizationService.GetLang("Lang_RstEpt") });
-
-	private static readonly HashSet<string> DisplayTypeWhitelist = new HashSet<string>(StringComparer.Ordinal)
-	{
-		"IMAGE", "PIXELIMAGE", "CIRCLE", "POINT", "ROIBOX", "Rect", "LINE",
-		"CONTOURPOINTS", "ROIPOLYGON", "ROIANNULUS", "ELLIPSE", "pointset", "string"
-	};
-
-	/// <summary>端口类型 → 显示类型（原厂 ShellDynamicIO.DisplayValueTypeA 的反向映射）。</summary>
-	private static string ToDisplayType(string portType)
-	{
-		switch (portType)
-		{
-			case "ROIANNULUS":
-				return "ANNULUS";
-			case "ROIPOLYGON":
-				return "POLYGON";
-			case "Rect":
-				return "RECT";
-			default:
-				return portType ?? string.Empty;
-		}
-	}
-
-	private SevIO FindOwnPort()
-	{
-		SevModule module = (GetParentNode() as ShellScriptParamItemBase)?.GetSevModule();
-		if (module == null || string.IsNullOrWhiteSpace(NameA))
-		{
-			return null;
-		}
-		return IsInput ? module.Inputs?[NameA] : module.Outputs?[NameA];
-	}
-
-	public ICommand DeleteCommand => _deleteCommand ?? (_deleteCommand = new DelegateCommand(Delete));
-
-	/// <summary>编辑框失焦后整表回写（脚本变量行变更即重建端口与参数）。</summary>
-	public ICommand CommitCommand => _commitCommand ?? (_commitCommand = new DelegateCommand(Commit));
-
-	/// <summary>新控件名称框 LostFocus 绑定入口（原厂 DynamicIO.TextChangedCommand）。</summary>
-	public ICommand TextChangedCommand => _textChangedCommand
-		?? (_textChangedCommand = new DelegateCommand<string>(RenameFromText));
-
-	public event PropertyChangedEventHandler PropertyChanged;
-
-	protected virtual void OnPropertyChanged(string proName)
-	{
-		PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(proName));
-	}
-
-	/// <summary>
-	/// 显示类型 → 端口类型名。
-	/// 原厂 ShellDynamicIO.ValueTypeA 对带 [] 的显示类型截掉后缀后写入端口 TypeName；
-	/// ANNULUS/POLYGON/RECT 分别落到端口类型 ROIANNULUS/ROIPOLYGON/Rect（同文件 60-71 行）。
-	/// </summary>
-	public static string ToPortTypeName(string displayType)
-	{
-		if (string.IsNullOrEmpty(displayType))
-		{
-			return "int";
-		}
-		string bare = displayType.EndsWith("[]", StringComparison.Ordinal)
-			? displayType.Substring(0, displayType.Length - 2)
-			: displayType;
-		switch (bare)
-		{
-			case "IMAGE":
-				return "image";
-			case "ANNULUS":
-				return "ROIANNULUS";
-			case "POLYGON":
-				return "ROIPOLYGON";
-			case "RECT":
-				return "Rect";
-			default:
-				return bare;
-		}
-	}
-
-	private void Delete()
-	{
-		(GetParentNode() as ShellScriptParamItemBase)?.RemoveItem(this);
-	}
-
-	private void Commit()
-	{
-		ShellScriptParamItemBase owner = GetParentNode() as ShellScriptParamItemBase;
-		if (owner != null)
-		{
-			owner.SetParamUnit();
-		}
-	}
-
-	private void RenameFromText(string text)
-	{
-		if (text == null)
-		{
-			return;
-		}
-		NameA = text;
-		Commit();
-	}
 }
 
 /// <summary>
@@ -376,6 +43,25 @@ public class ShellScriptVarItem : BaseNode, INotifyPropertyChanged
 /// </summary>
 public abstract class ShellScriptParamItemBase : NameValueItem
 {
+	/// <summary>
+	/// 端口类型 → 显示类型可勾选白名单（原厂 DynamicObjectManager.OutputDisplayDic.Keys，
+	/// 该类型位于上层控件程序集，XmlParser 不可反向引用，按本仓既有口径内联）。
+	/// </summary>
+	internal static readonly HashSet<string> DisplayTypeWhitelist = new HashSet<string>(StringComparer.Ordinal)
+	{
+		"IMAGE", "PIXELIMAGE", "CIRCLE", "POINT", "ROIBOX", "Rect", "LINE",
+		"CONTOURPOINTS", "ROIPOLYGON", "ROIANNULUS", "ELLIPSE", "pointset", "string"
+	};
+
+	/// <summary>
+	/// 脚本变量名合法性（原厂 ShellHepler.IsValidIdentifier）。C# 侧复用 Core 的标识符校验；
+	/// PyShell 侧还需拒绝 Python 关键字（本仓生成器同样按标识符输出属性名，沿用同一口径）。
+	/// </summary>
+	internal static bool IsValidVariableName(string value)
+	{
+		return SevScriptIdentifier.IsValid(value);
+	}
+
 	/// <summary>输入变量表参数键。</summary>
 	public const string InputParamKey = "AddInputParam";
 
@@ -402,10 +88,6 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	private string _shellContent = string.Empty;
 
 	private string _compileResult = string.Empty;
-
-	private ObservableCollection<ShellScriptVarItem> _inputVars;
-
-	private ObservableCollection<ShellScriptVarItem> _outputVars;
 
 	private DelegateCommand _addInputCommand;
 
@@ -464,10 +146,6 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 
 	private ObservableCollection<ScriptReferenceRow> _refrenceItems;
 
-	private readonly HashSet<string> _createdInputPorts = new HashSet<string>(StringComparer.Ordinal);
-
-	private readonly HashSet<string> _createdOutputPorts = new HashSet<string>(StringComparer.Ordinal);
-
 	// 页签可见性：原厂 ButtonSelecter_Shell.cs:51-55 三个字段默认全部 true。
 	private bool _isInputParamTabVisible = true;
 
@@ -481,10 +159,10 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	private IList _displayItems;
 
 	// 面板级容器（原厂 ButtonSelecter_Shell.cs:37-41、136-191）：ShellRun.xaml:74/82/90
-	// 把三个子控件的 DataContext 分别指向这三个容器；行集合由容器暴露 ItemsA/DisplayItemsA。
-	private ShellScriptVarContainer _shellInVarContainer;
+	// 把三个子控件的 DataContext 分别指向这三个容器；行集合由 DynamicIOContainer.ItemsA 提供。
+	private ShellModuleDynamicIO _shellInVarContainer;
 
-	private ShellScriptVarContainer _shellOutVarContainer;
+	private ShellModuleDynamicIO _shellOutVarContainer;
 
 	private ShellScriptDisplayContainer _shellDisplayContainer;
 
@@ -786,45 +464,14 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		}
 	}
 
-	public ObservableCollection<ShellScriptVarItem> InputVars
-	{
-		get
-		{
-			if (_inputVars == null)
-			{
-				_inputVars = new ObservableCollection<ShellScriptVarItem>();
-			}
-			return _inputVars;
-		}
-		set
-		{
-			if (_inputVars != value)
-			{
-				_inputVars = value;
-				OnPropertyChanged("InputVars");
-			}
-		}
-	}
+	/// <summary>
+	/// 输入变量行（体系视图）：直接取 <see cref="ShellInVarContainerA"/> 的 ItemsA，
+	/// 行由 DynamicIOContainer 从模块 Inputs 构造，增删改均在体系内完成。
+	/// </summary>
+	public IList<ShellDynamicIO> InputVars => ShellInVarContainerA.ItemsA.OfType<ShellDynamicIO>().ToList();
 
-	public ObservableCollection<ShellScriptVarItem> OutputVars
-	{
-		get
-		{
-			if (_outputVars == null)
-			{
-				_outputVars = new ObservableCollection<ShellScriptVarItem>();
-			}
-			return _outputVars;
-		}
-		set
-		{
-			if (_outputVars != value)
-			{
-				_outputVars = value;
-				OnPropertyChanged("OutputVars");
-			}
-		}
-	}
+	/// <summary>输出变量行（体系视图）：取 <see cref="ShellOutVarContainerA"/> 的 ItemsA。</summary>
+	public IList<ShellDynamicIO> OutputVars => ShellOutVarContainerA.ItemsA.OfType<ShellDynamicIO>().ToList();
 
 	/// <summary>
 	/// 「显示参数」页签的行集合（原厂 GroupDisplayParam.DisplayItemsA，DisplayConfig.xaml:96 绑定）。
@@ -849,20 +496,20 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	}
 
 	/// <summary>
-	/// 输入变量容器（原厂 ButtonSelecter_Shell.cs:136-155 的 ShellInVarContainerA，
-	/// 类型为 ShellModuleDynamicIO；本侧行模型为 ShellScriptVarItem，容器按原厂属性形态
-	/// 只做转发，不重建 DynamicIOContainer 的 IO 增删改通道）。
+	/// 输入变量容器（原厂 ButtonSelecter_Shell.cs:136-155）：直接创建 ShellModuleDynamicIO，
+	/// ItemsA 由 DynamicIOContainer 从模块 Inputs 构造，in0 由 IsInitAdd 自然生成。
 	/// </summary>
-	public ShellScriptVarContainer ShellInVarContainerA
+	public ShellModuleDynamicIO ShellInVarContainerA
 	{
 		get
 		{
 			if (_shellInVarContainer == null)
 			{
-				_shellInVarContainer = new ShellScriptVarContainer
+				_shellInVarContainer = new ShellModuleDynamicIO
 				{
 					IsOutput = false,
-					DataSource = GetSevModule()
+					DataSource = GetSevModule(),
+					ValueTypes = ValueTypes
 				};
 				_shellInVarContainer.SetParentNode(this);
 			}
@@ -872,16 +519,17 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	}
 
 	/// <summary>输出变量容器（原厂 ButtonSelecter_Shell.cs:157-176）。</summary>
-	public ShellScriptVarContainer ShellOutVarContainerA
+	public ShellModuleDynamicIO ShellOutVarContainerA
 	{
 		get
 		{
 			if (_shellOutVarContainer == null)
 			{
-				_shellOutVarContainer = new ShellScriptVarContainer
+				_shellOutVarContainer = new ShellModuleDynamicIO
 				{
 					IsOutput = true,
-					DataSource = GetSevModule()
+					DataSource = GetSevModule(),
+					ValueTypes = ValueTypes
 				};
 				_shellOutVarContainer.SetParentNode(this);
 			}
@@ -976,23 +624,24 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	/// <summary>新控件行内「下移」入口。</summary>
 	public ICommand MoveDownCommand => _moveDownCommand ?? (_moveDownCommand = new DelegateCommand<object>(item => MoveItem(item, 1)));
 
+	/// <summary>行内上下移：走容器 ChangeItemsAOrder（原厂 Up/Down 按钮直接调容器同名方法）。</summary>
 	private void MoveItem(object parameter, int delta)
 	{
-		ShellScriptVarItem item = parameter as ShellScriptVarItem;
+		ShellDynamicIO item = parameter as ShellDynamicIO;
 		if (item == null)
 		{
 			return;
 		}
-		ObservableCollection<ShellScriptVarItem> target = item.IsInput ? InputVars : OutputVars;
-		int index = target.IndexOf(item);
-		int destination = index + delta;
-		if (index < 0 || destination < 0 || destination >= target.Count)
+		ShellModuleDynamicIO container = item.GetParentNode() as ShellModuleDynamicIO
+			?? (item.IsInput ? ShellInVarContainerA : ShellOutVarContainerA);
+		int index = container.ItemsA.IndexOf(item);
+		if (index < 0)
 		{
 			return;
 		}
-		target.Move(index, destination);
-		UpdateDisplayIndex();
-		SetParamUnit();
+		container.ChangeItemsAOrder(
+			container.IsOutput ? "ItemsAIndexA-Out" : "ItemsAIndexA-In",
+			index, delta < 0 ? "Up" : "Down");
 	}
 
 	/// <summary>显示项缓存失效（勾选「显示到图像」后刷新显示参数页签）。</summary>
@@ -1181,7 +830,10 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		GetParam();
 	}
 
-	/// <summary>按变量行重建端口并回写三条参数（原厂 SetIOParams + ParamSetCommandExecute）。</summary>
+	/// <summary>
+	/// 整表回写变量参数（原厂 SetIOParams）：行/端口的增删改由容器体系触发行 SetParamUnit →
+	/// <see cref="WriteIoParams(ShellModuleDynamicIO)"/>；这里负责兜底回写与脚本正文/引用参数。
+	/// </summary>
 	public override int SetParamUnit()
 	{
 		SevModule module = GetSevModule();
@@ -1189,17 +841,49 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		{
 			return 0;
 		}
-		SyncPorts(module, InputVars, module.Inputs, _createdInputPorts, isInput: true);
-		SyncPorts(module, OutputVars, module.Outputs, _createdOutputPorts, isInput: false);
-		WriteBinaryParam(module, InputParamKey, Serialize(module.Inputs, InputVars));
-		WriteBinaryParam(module, OutputParamKey, Serialize(module.Outputs, OutputVars));
+		WriteIoParams(ShellInVarContainerA);
+		WriteIoParams(ShellOutVarContainerA);
 		// 原厂 C# 控件写 SetShellContent（模块据此落 ShellContent 并编译，ButtonSelecter_Shell.cs:429）；
 		// Python 控件写 ShellContent（正文参数自身触发编译，ButtonSelecter_PyShell.cs:261）。
 		string contentKey = CompileTriggerKey ?? ScriptContentKey;
 		((IUserBytesData)module.Params)[contentKey] = Encoding.UTF8.GetBytes(ShellContentA ?? string.Empty);
 		module.Params[ScriptRefrenceKey] = BuildRefrenceParam();
-		UpdateDisplayIndex();
+		ShellInVarContainerA.SaveDisplayValueType("InputValueTypes");
+		ShellOutVarContainerA.SaveDisplayValueType("OutputValueTypes");
 		return 0;
+	}
+
+	/// <summary>
+	/// 把一个体系容器的 ItemsA 序列化到模块参数（原厂 ButtonSelecter_Shell.SetIOParams:439-524）：
+	/// 每行 <c>名称:显示类型:叶子1\r叶子2\n</c>。端口由体系行 IoDataSource 提供；显示类型含 [] 后缀。
+	/// </summary>
+	internal void WriteIoParams(ShellModuleDynamicIO container)
+	{
+		SevModule module = GetSevModule();
+		if (module == null || container == null)
+		{
+			return;
+		}
+		SevIOCollection ports = container.IsOutput ? module.Outputs : module.Inputs;
+		StringBuilder builder = new StringBuilder();
+		foreach (ShellDynamicIO row in container.ItemsA.OfType<ShellDynamicIO>())
+		{
+			if (!row.CustomVisibleA || string.IsNullOrWhiteSpace(row.NameA))
+			{
+				continue;
+			}
+			builder.Append(row.NameA);
+			builder.Append(':');
+			builder.Append(row.DisplayValueTypeA);
+			builder.Append(':');
+			SevIO port = ports[row.NameA];
+			if (port != null)
+			{
+				builder.Append(string.Join("\r", port.GetAllLeafIO().Select(leaf => leaf.Name)));
+			}
+			builder.Append('\n');
+		}
+		WriteBinaryParam(module, container.IsOutput ? OutputParamKey : InputParamKey, builder.ToString());
 	}
 
 	/// <summary>
@@ -1282,19 +966,16 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		}
 	}
 
-	public void RemoveItem(ShellScriptVarItem item)
+	/// <summary>删除一行：转交体系的 DynamicIOContainer.RemoveIO（行的 DeleteCommand 已走该路径）。</summary>
+	public void RemoveItem(ShellDynamicIO item)
 	{
 		if (item == null)
 		{
 			return;
 		}
-		ObservableCollection<ShellScriptVarItem> target = item.IsInput ? InputVars : OutputVars;
-		if (!target.Remove(item))
-		{
-			return;
-		}
-		UpdateCanDelete();
-		SetParamUnit();
+		ShellModuleDynamicIO container = item.GetParentNode() as ShellModuleDynamicIO
+			?? (item.IsInput ? ShellInVarContainerA : ShellOutVarContainerA);
+		container.RemoveIO(item);
 	}
 
 	/// <summary>脚本文件扩展名：Shell 为 .cs，PyShell 为 .py（原厂两侧对话框过滤器）。</summary>
@@ -1567,19 +1248,19 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	private string BuildPropertyFile()
 	{
 		List<(string Name, string ValueType)> inputs = new List<(string, string)>();
-		foreach (ShellScriptVarItem row in InputVars)
+		foreach (ShellDynamicIO row in InputVars)
 		{
 			if (!string.IsNullOrWhiteSpace(row?.NameA))
 			{
-				inputs.Add((row.NameA, row.ValueTypeA));
+				inputs.Add((row.NameA, row.DisplayValueTypeA));
 			}
 		}
 		List<(string Name, string ValueType)> outputs = new List<(string, string)>();
-		foreach (ShellScriptVarItem row in OutputVars)
+		foreach (ShellDynamicIO row in OutputVars)
 		{
 			if (!string.IsNullOrWhiteSpace(row?.NameA))
 			{
-				outputs.Add((row.NameA, row.ValueTypeA));
+				outputs.Add((row.NameA, row.DisplayValueTypeA));
 			}
 		}
 		return SevScriptPropertyCode.FullFile(inputs, outputs);
@@ -1911,7 +1592,11 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		SetParamUnit();
 	}
 
-	/// <summary>读取参数 → 变量行 + 脚本正文（原厂 GetParamUnit）。</summary>
+	/// <summary>
+	/// 读取参数 → 变量行 + 脚本正文（原厂 ButtonSelecter_Shell.GetParamUnit:365-414）。
+	/// 变量行由体系容器 ItemsA 提供：先按落库文本把行/端口补进容器（AddIO），之后
+	/// in0/out0 自动生成、增删改、类型选择、上下移全部走 DynamicIOContainer。
+	/// </summary>
 	public void GetParam()
 	{
 		SevModule module = GetSevModule();
@@ -1919,17 +1604,18 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		{
 			return;
 		}
-		InputVars.Clear();
-		OutputVars.Clear();
-		foreach (ShellScriptVarItem row in ParseRows(ReadBinaryParam(module, InputParamKey), isInput: true))
-		{
-			InputVars.Add(row);
-		}
-		foreach (ShellScriptVarItem row in ParseRows(ReadBinaryParam(module, OutputParamKey), isInput: false))
-		{
-			OutputVars.Add(row);
-		}
-		UpdateCanDelete();
+		ShellModuleDynamicIO inContainer = ShellInVarContainerA;
+		ShellModuleDynamicIO outContainer = ShellOutVarContainerA;
+		// 首次访问 ItemsA：无可见 IO 时基类 IsInitAdd 自然生成 in0/out0。
+		_ = inContainer.ItemsA;
+		_ = outContainer.ItemsA;
+		ReconcileContainer(inContainer, ReadBinaryParam(module, InputParamKey));
+		ReconcileContainer(outContainer, ReadBinaryParam(module, OutputParamKey));
+		inContainer.LoadChangedItemsOrder("ItemsAIndexA-In");
+		outContainer.LoadChangedItemsOrder("ItemsAIndexA-Out");
+		inContainer.LoadDisplayValueType("InputValueTypes");
+		outContainer.LoadDisplayValueType("OutputValueTypes");
+
 		string script = Encoding.UTF8.GetString(ReadBinaryParam(module, ScriptContentKey) ?? new byte[0]);
 		int zero = script.IndexOf('\0');
 		if (zero >= 0)
@@ -1941,18 +1627,55 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		LoadRefrenceParam(module);
 		LoadPassword(module);
 		MyItemState = ItemState.Normal;
-		UpdateDisplayIndex();
 		// 参数重新读取后显示根可能已重建（原厂 GroupDisplayParam.UpdateDisplayItems 同样清缓存，:136-140）。
 		_displayItems = null;
 		OnPropertyChanged("DisplayItemsA");
 	}
 
-	private IEnumerable<ShellScriptVarItem> ParseRows(byte[] raw, bool isInput)
+	/// <summary>
+	/// 把落库文本的变量行逐条补进体系容器：ADD/REMOVE 都由 DynamicIOContainer 完成，
+	/// 组合类型端口（含子端口）由 AddIoByType 按 Combination 模板生成，不再自造端口。
+	/// </summary>
+	private void ReconcileContainer(ShellModuleDynamicIO container, byte[] raw)
 	{
+		List<KeyValuePair<string, string>> specs = ParseRowSpecs(raw, container.IsOutput);
+		HashSet<string> wanted = new HashSet<string>(specs.Select(spec => spec.Key), StringComparer.Ordinal);
+		foreach (ShellDynamicIO row in container.ItemsA.OfType<ShellDynamicIO>().Where(row => row.CustomVisibleA).ToList())
+		{
+			if (!wanted.Contains(row.NameA))
+			{
+				container.RemoveIO(row);
+			}
+		}
+		foreach (KeyValuePair<string, string> spec in specs)
+		{
+			ShellDynamicIO row = container.ItemsA.OfType<ShellDynamicIO>()
+				.FirstOrDefault(item => item.CustomVisibleA && item.NameA == spec.Key);
+			if (row == null)
+			{
+				row = container.AddIO(spec.Key, ToPortTypeName(spec.Value)) as ShellDynamicIO;
+				if (row == null)
+				{
+					continue;
+				}
+				if (container.IsOutput && row.IoDataSource is DynamicSevIO dynamicPort)
+				{
+					dynamicPort.IsResultShow = true;
+				}
+			}
+			row.AssignDisplayTypeFromStorage(spec.Value);
+		}
+		container.SaveDisplayValueType(container.IsOutput ? "OutputValueTypes" : "InputValueTypes");
+	}
+
+	/// <summary>解析落库文本（名称:显示类型:叶子…）为行规格。</summary>
+	private static List<KeyValuePair<string, string>> ParseRowSpecs(byte[] raw, bool isOutput)
+	{
+		List<KeyValuePair<string, string>> specs = new List<KeyValuePair<string, string>>();
 		string text = DecodeText(raw);
 		if (text.Length == 0)
 		{
-			yield break;
+			return specs;
 		}
 		foreach (string rawLine in text.Split('\n'))
 		{
@@ -1966,49 +1689,39 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 			{
 				continue;
 			}
-			if (!isInput && (parts[0] == "ModuRunTime" || parts[0] == "ModuStatus" || parts[0] == "ResultShow"))
+			if (isOutput && (parts[0] == "ModuRunTime" || parts[0] == "ModuStatus" || parts[0] == "ResultShow"))
 			{
-				// 框架级输出不是用户变量（原厂 CustomVisible=false），不显示成可编辑行。
+				// 框架级输出不是用户变量（原厂 CustomVisible=false）。
 				continue;
 			}
-			ShellScriptVarItem row = new ShellScriptVarItem
-			{
-				IsInput = isInput,
-				ValueTypeA = parts[1]
-			};
-			row.AssignNameFromStorage(parts[0]);
-			row.SetParentNode(this);
-			yield return row;
+			specs.Add(new KeyValuePair<string, string>(parts[0], parts[1]));
 		}
+		return specs;
 	}
 
-	/// <summary>
-	/// 变量行 → 参数文本（行格式与执行侧一致）。
-	/// 叶子列取端口 <c>GetAllLeafIO()</c> 的名字，与原厂 ButtonSelecter_PyShell.SetIOParams
-	/// （<c>string.Join("\r", inoutIo.GetAllLeafIO().Select(p =&gt; p.Name))</c>）逐字对应：
-	/// 组合类型（IMAGE / ROIPOLYGON / ROIBOX 等）靠这一列把字段顺序传给脚本侧。
-	/// </summary>
-	private static string Serialize(SevIOCollection ports, IEnumerable<ShellScriptVarItem> rows)
+	/// <summary>显示类型 → 端口类型名（原厂 ShellDynamicIO.DisplayValueTypeA 的反向映射）。</summary>
+	internal static string ToPortTypeName(string displayType)
 	{
-		StringBuilder builder = new StringBuilder();
-		foreach (ShellScriptVarItem row in rows)
+		if (string.IsNullOrEmpty(displayType))
 		{
-			if (string.IsNullOrWhiteSpace(row.NameA))
-			{
-				continue;
-			}
-			builder.Append(row.NameA);
-			builder.Append(':');
-			builder.Append(row.ValueTypeA);
-			builder.Append(':');
-			SevIO port = ports[row.NameA];
-			if (port != null)
-			{
-				builder.Append(string.Join("\r", port.GetAllLeafIO().Select(leaf => leaf.Name)));
-			}
-			builder.Append('\n');
+			return "int";
 		}
-		return builder.ToString();
+		string bare = displayType.EndsWith("[]", StringComparison.Ordinal)
+			? displayType.Substring(0, displayType.Length - 2)
+			: displayType;
+		switch (bare)
+		{
+			case "IMAGE":
+				return "image";
+			case "ANNULUS":
+				return "ROIANNULUS";
+			case "POLYGON":
+				return "ROIPOLYGON";
+			case "RECT":
+				return "Rect";
+			default:
+				return bare;
+		}
 	}
 
 	private void WriteBinaryParam(SevModule module, string key, string value)
@@ -2048,256 +1761,14 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		return zero >= 0 ? text.Substring(0, zero) : text;
 	}
 
-	/// <summary>
-	/// 按变量行同步动态端口：新增建端口、改类型改端口类型、删行移除端口。
-	///
-	/// 组合类型（IMAGE / ROIPOLYGON / ROIBOX / POINT 等）必须按 <c>Module(sp)/x64/Combination.xml</c>
-	/// 的样式递归建子端口，否则 <c>GetAllLeafIO()</c> 只返回端口自身，参数行叶子列和执行侧字段桥都取不到字段。
-	/// 原厂走 <c>DynamicIOContainer.AddIoByType</c>→<c>AddIOFromCombination</c> 同一套组合定义，
-	/// 叶子端口（int/float/string/byte/double/pointset）不建子端口。
-	/// </summary>
-	private void SyncPorts(SevModule module, ObservableCollection<ShellScriptVarItem> rows, SevIOCollection ports, HashSet<string> created, bool isInput)
-	{
-		HashSet<string> wanted = new HashSet<string>(
-			rows.Where(row => !string.IsNullOrWhiteSpace(row.NameA)).Select(row => row.NameA),
-			StringComparer.Ordinal);
-		foreach (ShellScriptVarItem row in rows)
-		{
-			if (string.IsNullOrWhiteSpace(row.NameA))
-			{
-				continue;
-			}
-			SevIO existing = ports[row.NameA];
-			if (existing != null)
-			{
-				if (existing.TypeName != row.PortTypeName)
-				{
-					RebuildPort(module, existing, row.PortTypeName);
-				}
-				created.Add(row.NameA);
-				continue;
-			}
-			DynamicSevIO io = CreatePort(module, null, row.NameA, row.PortTypeName);
-			io.IsResultShow = !isInput;
-			ports.Add(io);
-			created.Add(row.NameA);
-		}
-		foreach (string name in created.Where(name => !wanted.Contains(name)).ToList())
-		{
-			ports[name]?.RemoveSelf();
-			created.Remove(name);
-		}
-	}
-
-	/// <summary>建一个动态端口；组合类型按其样式定义递归建子端口。</summary>
-	private static DynamicSevIO CreatePort(SevModule module, DynamicSevIO parent, string name, string typeName)
-	{
-		DynamicSevIO io = new DynamicSevIO
-		{
-			Root = module,
-			Parent = parent ?? (object)module,
-			Name = name,
-			TypeName = typeName
-		};
-		Combination combination = FindCombination(typeName);
-		if (combination != null)
-		{
-			AppendChildren(module, io, combination);
-		}
-		return io;
-	}
-
-	/// <summary>改类型：先移除旧子端口再重建，避免旧组合叶子残留。</summary>
-	private static void RebuildPort(SevModule module, SevIO port, string typeName)
-	{
-		foreach (SevIO child in port.Childs.ToList())
-		{
-			child.RemoveSelf();
-		}
-		port.TypeName = typeName;
-		Combination combination = FindCombination(typeName);
-		if (combination != null && port is DynamicSevIO dynamicPort)
-		{
-			AppendChildren(module, dynamicPort, combination);
-		}
-	}
-
-	private static void AppendChildren(SevModule module, DynamicSevIO parent, Combination combination)
-	{
-		if (combination.Filters == null)
-		{
-			return;
-		}
-		foreach (object node in combination.Filters)
-		{
-			if (node is Combination nested)
-			{
-				DynamicSevIO child = CreatePort(module, parent, nested.Name, nested.Style);
-				parent.Childs.Add(child);
-				continue;
-			}
-			if (node is Filter filter)
-			{
-				DynamicSevIO leaf = CreatePort(module, parent, filter.Name, filter.ValueTypeA);
-				parent.Childs.Add(leaf);
-			}
-		}
-	}
-
-	/// <summary>按样式取组合定义；叶子类型（int/float/string/byte/double/pointset）不查组合。</summary>
-	private static Combination FindCombination(string typeName)
-	{
-		if (string.IsNullOrEmpty(typeName) || IsLeafValueType(typeName))
-		{
-			return null;
-		}
-		if (!Enum.TryParse<CombinationIOTypeEnum>(typeName, out _)
-			&& !Enum.TryParse<CombinationIOTypeEnumEx>(typeName, out _))
-		{
-			return null;
-		}
-		CombinRoot root = CombinRoot.GetInstance();
-		return root.Items?.OfType<Combination>().FirstOrDefault(item => item.Style == typeName);
-	}
-
-	private static bool IsLeafValueType(string typeName)
-	{
-		string token = string.Equals(typeName, "pointset", StringComparison.OrdinalIgnoreCase)
-			? "pointset"
-			: typeName.ToUpperInvariant();
-		return Enum.TryParse<LeafIOTypeEnum>(token, out _);
-	}
-
-	private void UpdateDisplayIndex()
-	{
-		for (int i = 0; i < InputVars.Count; i++)
-		{
-			InputVars[i].DisplayIndexA = (i + 1).ToString(CultureInfo.InvariantCulture);
-		}
-		for (int i = 0; i < OutputVars.Count; i++)
-		{
-			OutputVars[i].DisplayIndexA = (i + 1).ToString(CultureInfo.InvariantCulture);
-		}
-	}
-
-	/// <summary>
-	/// 按可见行数刷新行级 CanDeleteA（原厂 DynamicIOContainer.UpdateCanDelete，
-	/// 反编译 DynamicIOContainer.cs:239-246：可见行 &lt;= 1 时全部不可删）。
-	/// </summary>
-	private void UpdateCanDelete()
-	{
-		foreach (ObservableCollection<ShellScriptVarItem> rows in new[] { InputVars, OutputVars })
-		{
-			bool onlyOne = rows.Count(row => row.CustomVisibleA) <= 1;
-			foreach (ShellScriptVarItem row in rows)
-			{
-				row.CanDeleteA = !onlyOne;
-			}
-		}
-	}
-
 	private void AddInputExecute()
 	{
-		AddVar(InputVars, isInput: true, "in");
+		ShellInVarContainerA.AddIO();
 	}
 
 	private void AddOutputExecute()
 	{
-		AddVar(OutputVars, isInput: false, "out");
-	}
-
-	private void AddVar(ObservableCollection<ShellScriptVarItem> rows, bool isInput, string prefix)
-	{
-		if (rows.Count >= MaxVarCount)
-		{
-			throw new InvalidOperationException($"{ScriptLanguageName}脚本最多配置 {MaxVarCount} 个变量");
-		}
-		int seq = 0;
-		string name;
-		do
-		{
-			name = prefix + seq.ToString(CultureInfo.InvariantCulture);
-			seq++;
-		}
-		while (rows.Any(row => row.NameA == name));
-		ShellScriptVarItem item = new ShellScriptVarItem
-		{
-			IsInput = isInput,
-			NameA = name,
-			ValueTypeA = "int"
-		};
-		item.SetParentNode(this);
-		rows.Add(item);
-		UpdateCanDelete();
-		SetParamUnit();
-	}
-}
-
-/// <summary>
-/// 脚本变量面板容器（原厂 ShellModuleControl/Apps.XmlParser.ParamTab/ShellModuleDynamicIO.cs:17-46
-/// 的 ShellModuleDynamicIO）。原厂继承 DynamicIOContainer&lt;ShellDynamicIO&gt;，其 ItemsA /
-/// MaxItemCount / HiddenCount / AddCommand 由基类提供。
-///
-/// 【本方设计，非原厂迁移】原厂行类型 ShellDynamicIO 依赖上层 DynamicObjectManager/ShellHelper，
-/// 本类所在的 XmlParser 是底层程序集、无法反向引用上层；照搬原厂容器会引入循环依赖。
-/// 故本类不继承 DynamicIOContainer&lt;ShellDynamicIO&gt;，仅按同一属性形状转发本侧既有行集合与命令。
-/// 此差异已取证（原厂 DynamicIOContainer.cs / ShellDynamicIO.cs），非"无法获得证据"，是分层约束下的本方适配。
-/// </summary>
-public sealed class ShellScriptVarContainer : BaseNode
-{
-	/// <summary>原厂 DynamicIOContainer.DataSource / IsOutput。</summary>
-	public SevModule DataSource { get; set; }
-
-	/// <summary>true = 输出变量（原厂 ShellOutVarContainer 设 IsOutput=true）。</summary>
-	public bool IsOutput { get; set; }
-
-	/// <summary>原厂 DynamicIOContainer.ItemsA：容器行集合。</summary>
-	public IList ItemsA
-	{
-		get
-		{
-			ShellScriptParamItemBase owner = GetParentNode() as ShellScriptParamItemBase;
-			if (owner == null)
-			{
-				return new List<object>();
-			}
-			IList rows = IsOutput ? (IList)owner.OutputVars : owner.InputVars;
-			// 原厂 DynamicIOContainer.ItemsA:82-104：IsInitAdd && num==0 时 AddIO()，
-			// 且只在容器首次构造时发生（_ItemsA==null）。本侧 AddVar 已按原厂
-			// AddIOMethod:180-204 以 in/out + 序号命名、默认 int 并回写参数。
-			if (IsInitAdd && DataSource != null && !_initAddDone && rows.Count == 0)
-			{
-				_initAddDone = true;
-				AddCommand?.Execute(null);
-			}
-			return rows;
-		}
-	}
-
-	/// <summary>
-	/// 原厂 ShellModuleDynamicIO.cs:35 的 IsInitAdd => true。
-	/// DynamicIOContainer.ItemsA:82-104 首次构造且可见 IO 数为 0 时调 AddIO()：
-	/// DefaultName 为 "in"/"out"（:52-61）、DefaultTypeName 为 "int"（:63-72），
-	/// GetUniqueName 拼出 in0/out0；PyShellModuleControl 的同名类亦为 true。
-	/// </summary>
-	public bool IsInitAdd => true;
-
-	private bool _initAddDone;
-
-	/// <summary>原厂 ShellModuleDynamicIO.cs:37 的 HiddenCount。</summary>
-	public int HiddenCount => (GetParentNode() as ShellScriptParamItemBase)?.HiddenCount ?? 0;
-
-	/// <summary>原厂 DynamicIOContainer.MaxItemCount（本侧 MaxVarCount=64）。</summary>
-	public int MaxItemCount => (GetParentNode() as ShellScriptParamItemBase)?.MaxItemCount ?? 0;
-
-	/// <summary>原厂 DynamicIOContainer.AddCommand：新增一行。</summary>
-	public ICommand AddCommand
-	{
-		get
-		{
-			ShellScriptParamItemBase owner = GetParentNode() as ShellScriptParamItemBase;
-			return IsOutput ? owner?.AddOutputCommand : owner?.AddInputCommand;
-		}
+		ShellOutVarContainerA.AddIO();
 	}
 }
 

@@ -438,6 +438,14 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	private DelegateCommand _unlockScriptCommand;
 
 	/// <summary>
+	/// 脚本正文编辑器 Loaded 灌初值命令（原厂 ShellRun.xaml.cs:413-423 / PyShellRun.xaml.cs:259-263
+	/// OnLoad 里 ((TextEditor)...).Text = TargetValue 直接赋值）。DataTemplate 无 code-behind，
+	/// 沿用本仓 i:EventTrigger + InvokeCommandAction + CommandParameter=编辑器控件，
+	/// 由命令反射 textProp.SetValue 赋值，等价于原厂 handler 里的直接赋值。
+	/// </summary>
+	private DelegateCommand<object> _initializeScriptTextCommand;
+
+	/// <summary>
 	/// 脚本正文编辑器 TextChanged 回写命令（原厂 ShellRun.xaml.cs:738-741
 	/// textEditorControl_TextChanged：TargetValue = ((TextEditor)(sender as ShellCodeEditor)).Text）。
 	/// DataTemplate 无 code-behind，沿用本仓 i:EventTrigger + InvokeCommandAction +
@@ -1033,6 +1041,36 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 
 	/// <summary>解锁编辑（原厂 btnEditCode_Click）。</summary>
 	public ICommand UnlockScriptCommand => _unlockScriptCommand ?? (_unlockScriptCommand = new DelegateCommand(UnlockScript));
+
+	/// <summary>
+	/// 脚本正文编辑器 Loaded 灌初值入口。参数 editor 为 DataTemplate 内的编辑器控件
+	/// （C# 为 Frontend.Controls.ShellCodeEditor，Python 为 AvalonEdit TextEditor），由 XAML 的
+	/// i:EventTrigger + InvokeCommandAction 以 CommandParameter="{Binding ElementName=...}" 传入，
+	/// 等价于原厂 OnLoad 的 handler。原厂直接写 ((TextEditor)...).Text = TargetValue；
+	/// XmlParser 层未引用 AvalonEdit，沿用现有 TextChanged 反射读 Text 的同一方式写回。
+	/// </summary>
+	public ICommand InitializeScriptTextCommand => _initializeScriptTextCommand
+		?? (_initializeScriptTextCommand = new DelegateCommand<object>(OnInitializeScriptText));
+
+	private void OnInitializeScriptText(object editor)
+	{
+		if (editor == null)
+		{
+			return;
+		}
+		PropertyInfo textProp = editor.GetType().GetProperty("Text", BindingFlags.Public | BindingFlags.Instance);
+		if (textProp == null || !textProp.CanWrite)
+		{
+			return;
+		}
+		// 对齐原厂 OnLoad 的 ((TextEditor)...).Text = TargetValue：同值不重复赋值，避免 TextChanged 回环。
+		string text = ShellContentA ?? string.Empty;
+		if (string.Equals(textProp.GetValue(editor) as string, text, StringComparison.Ordinal))
+		{
+			return;
+		}
+		textProp.SetValue(editor, text);
+	}
 
 	/// <summary>
 	/// 脚本正文编辑器 TextChanged 回写入口。参数 editor 为 DataTemplate 内的编辑器控件

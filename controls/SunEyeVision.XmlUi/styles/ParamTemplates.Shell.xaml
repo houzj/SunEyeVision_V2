@@ -177,16 +177,21 @@
               <!-- 原厂形态：C# 脚本用 Frontend.Controls.ShellCodeEditor（ShellRun.xaml:132），
                    Python 脚本用裸 AvalonEdit TextEditor（PyShellRun.xaml:96）。 -->
               <Grid>
-                <!-- 原厂 ShellRun.xaml:132 / PyShellRun.xaml:96：编辑器无 Text 绑定，回写靠
-                     TextChanged → code-behind → TargetValue DP。DataTemplate 无 code-behind，沿用本仓
-                     i:EventTrigger + InvokeCommandAction（paramusercontroldatatemplate.xaml:1824 先例）：
-                     Text 仅 OneWay 灌初值，用户打字回写走 TextChanged→命令→ShellContentA。 -->
+                <!-- 原厂 ShellRun.xaml:132 / PyShellRun.xaml:96：编辑器无 Text 绑定。初值靠
+                     OnLoad 里 ((TextEditor)...).Text = TargetValue 直接赋值（ShellRun.xaml.cs:423 /
+                     PyShellRun.xaml.cs:263），回写靠 TextChanged → code-behind → TargetValue。
+                     DataTemplate 无 code-behind，沿用本仓 i:EventTrigger + InvokeCommandAction
+                     （paramusercontroldatatemplate.xaml:1824 先例）：Loaded 传编辑器给命令反射灌初值，
+                     TextChanged 命令回写 ShellContentA；Text 非 DependencyProperty，不能绑定。 -->
                 <shell:ShellCodeEditor x:Name="shellCodeEditor"
                                        MinHeight="80" VerticalAlignment="Stretch"
                                        IsReadOnly="{Binding IsScriptReadOnly}"
-                                       SyntaxHighlighting="C#"
-                                       Text="{Binding ShellContentA, Mode=OneWay}">
+                                       SyntaxHighlighting="C#">
                   <i:Interaction.Triggers>
+                    <i:EventTrigger EventName="Loaded">
+                      <i:InvokeCommandAction Command="{Binding InitializeScriptTextCommand}"
+                                             CommandParameter="{Binding ElementName=shellCodeEditor}" />
+                    </i:EventTrigger>
                     <i:EventTrigger EventName="TextChanged">
                       <i:InvokeCommandAction Command="{Binding ShellContentTextChangedCommand}"
                                              CommandParameter="{Binding ElementName=shellCodeEditor}" />
@@ -206,9 +211,12 @@
                 <avalonedit:TextEditor x:Name="pythonTextEditor"
                                        MinHeight="80" VerticalAlignment="Stretch"
                                        IsReadOnly="{Binding IsScriptReadOnly}"
-                                       ShowLineNumbers="True"
-                                       Text="{Binding ShellContentA, Mode=OneWay}">
+                                       ShowLineNumbers="True">
                   <i:Interaction.Triggers>
+                    <i:EventTrigger EventName="Loaded">
+                      <i:InvokeCommandAction Command="{Binding InitializeScriptTextCommand}"
+                                             CommandParameter="{Binding ElementName=pythonTextEditor}" />
+                    </i:EventTrigger>
                     <i:EventTrigger EventName="TextChanged">
                       <i:InvokeCommandAction Command="{Binding ShellContentTextChangedCommand}"
                                              CommandParameter="{Binding ElementName=pythonTextEditor}" />

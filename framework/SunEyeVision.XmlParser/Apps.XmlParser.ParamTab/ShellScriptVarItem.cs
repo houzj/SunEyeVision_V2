@@ -2261,9 +2261,28 @@ public sealed class ShellScriptVarContainer : BaseNode
 			{
 				return new List<object>();
 			}
-			return IsOutput ? (IList)owner.OutputVars : owner.InputVars;
+			IList rows = IsOutput ? (IList)owner.OutputVars : owner.InputVars;
+			// 原厂 DynamicIOContainer.ItemsA:82-104：IsInitAdd && num==0 时 AddIO()，
+			// 且只在容器首次构造时发生（_ItemsA==null）。本侧 AddVar 已按原厂
+			// AddIOMethod:180-204 以 in/out + 序号命名、默认 int 并回写参数。
+			if (IsInitAdd && DataSource != null && !_initAddDone && rows.Count == 0)
+			{
+				_initAddDone = true;
+				AddCommand?.Execute(null);
+			}
+			return rows;
 		}
 	}
+
+	/// <summary>
+	/// 原厂 ShellModuleDynamicIO.cs:35 的 IsInitAdd => true。
+	/// DynamicIOContainer.ItemsA:82-104 首次构造且可见 IO 数为 0 时调 AddIO()：
+	/// DefaultName 为 "in"/"out"（:52-61）、DefaultTypeName 为 "int"（:63-72），
+	/// GetUniqueName 拼出 in0/out0；PyShellModuleControl 的同名类亦为 true。
+	/// </summary>
+	public bool IsInitAdd => true;
+
+	private bool _initAddDone;
 
 	/// <summary>原厂 ShellModuleDynamicIO.cs:37 的 HiddenCount。</summary>
 	public int HiddenCount => (GetParentNode() as ShellScriptParamItemBase)?.HiddenCount ?? 0;

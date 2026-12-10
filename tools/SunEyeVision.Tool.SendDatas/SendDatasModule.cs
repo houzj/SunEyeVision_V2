@@ -44,7 +44,7 @@ public class SendDatasModule : SevModule
 	protected override void OnModuleCreated()
 	{
 		// 原厂 SendDatasParam 构造时建立 16 个图像输入项与 IgnoreErroneousDataEnable
-		// （artifacts/decompile/Communication-SendDatas/SendDatasModuleCs.decompiled.cs:281-301）。
+		// （ToolPackages/Communication-SendDatas/SendDatasModuleCs.decompiled.cs:281-301）。
 		_ = new SendDatasParam(ID);
 	}
 

@@ -5,7 +5,7 @@ namespace SunEyeVision.Tool.ReadDatas;
 /// <summary>
 /// 读通信数据参数对象（原厂 ReadDatasModuleCs 的 <c>ReadDatasParam : CModuleParamBase</c>）。
 /// 原件构造只建立 <c>new ParamItem(this, "RowNum", 256.0, 1.0)</c>
-/// （artifacts/decompile/Communication-ReadDatas/ReadDatasModuleCs.decompiled.cs:139-143）。
+/// （ToolPackages/Communication-ReadDatas/ReadDatasModuleCs.decompiled.cs:139-143）。
 /// 其余参数（OutputType/DataCenter/CommunicationModuleID/HexReceive/GlobalVarId/LocalVarId）
 /// 由包内 ReadDatasModuleAlgorithm.xml:3-30 提供默认值，运行期统一从 Params 读取。
 /// </summary>

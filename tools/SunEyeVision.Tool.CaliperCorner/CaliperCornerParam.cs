@@ -8,7 +8,7 @@ namespace SunEyeVision.Tool.CaliperCorner;
 /// 边缘交点参数对象（原厂 IMVSCaliperCornerModuCs 的 <c>CaliperCornerParam : CModuleParamBase</c>）。
 ///
 /// 原件构造时建立 <c>new CaliperCornerRoiManager(this, "RoiType", "Full Box")</c>
-/// （artifacts/decompile/Location-CaliperCorner/IMVSCaliperCornerModuCs.decompiled.cs:587）。
+/// （ToolPackages/Location-CaliperCorner/IMVSCaliperCornerModuCs.decompiled.cs:587）。
 /// 检测区域在参数页由 <c>ROISelecter</c> 写回两条 Box 条目（DoubleBox 形态，见 <see cref="CaliperCornerModule"/>），
 /// 其余 21 项参数由包内 IMVSCaliperCornerModuAlgorithm.xml 提供默认值，代码统一从 <c>Params</c> 读取。
 /// </summary>

@@ -659,7 +659,7 @@ internal static class EdgePairFlawInspTrainer
 
 	/// <summary>
 	/// 自动生成轨迹（原厂 IAutoGetTrajTool / 训练页 CreateAutoTraj；探针 evidence:
-	/// artifacts/vm-evidence/defect-probe tj_*.txt）。
+	/// vm-evidence/defect-probe tj_*.txt）。
 	///
 	/// 实测口径（defect-probe，MVDEdgePairFlawInspCpp.dll + CreateAutoGetTrajToolInstance）：
 	/// <list type="bullet">

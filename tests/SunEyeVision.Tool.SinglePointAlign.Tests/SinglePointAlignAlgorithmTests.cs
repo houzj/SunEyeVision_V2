@@ -8,7 +8,7 @@ namespace SunEyeVision.Tool.SinglePointAlign.Tests;
 /// 单点对位自测。契约来源：
 /// 原厂帮助《单点对位 · 模块原理》（Δθ=θ1−θ2 归一化；Δx=x1−(cosΔθ·x2−sinΔθ·y2)；
 /// Δy=y1−(sinΔθ·x2+cosΔθ·y2)），
-/// 原厂核心 MVDSinglePointAlignCpp.dll 直调探针（artifacts/vm-evidence/singlepoint-probe/）：
+/// 原厂核心 MVDSinglePointAlignCpp.dll 直调探针（vm-evidence/singlepoint-probe/）：
 /// 角度单位为度，归一化区间 (-180, 180]（180 与 -180 均输出 180，190 → -170），
 /// 用例 ia=90、对象点 (10,0)、ta=0 → Δθ=-90、Δ=(0,10)。
 /// 断言写成「输入 → 期望输出」，容差 1e-9。

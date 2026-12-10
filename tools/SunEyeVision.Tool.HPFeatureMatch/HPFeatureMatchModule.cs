@@ -35,7 +35,7 @@ public class HPFeatureMatchModule : FeatureMatchModuleBase
 
 	/// <summary>
 	/// 原厂 ROI 管理器类型串 "Full Box Polygon"
-	/// （artifacts/decompile/Location-HPFeatureMatch/IMVSHPFeatureMatchModuCs.decompiled.cs:1101）。
+	/// （ToolPackages/Location-HPFeatureMatch/IMVSHPFeatureMatchModuCs.decompiled.cs:1101）。
 	/// 参数页的可选类型是 "Box Polygon" + 允许全屏（AlgorithmTab.xml:22-30），两者不冲突。
 	/// </summary>
 	protected override string RoiTypeDefault => "Full Box Polygon";

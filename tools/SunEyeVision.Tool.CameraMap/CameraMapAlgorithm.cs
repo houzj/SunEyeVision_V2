@@ -7,7 +7,7 @@ namespace SunEyeVision.Tool.CameraMap;
 /// 相机映射算法（原厂 Calibration/IMVSCameraMapModu，算法实现为 MVDCameraMapCpp.dll + MVD_Algorithm.dll）。
 ///
 /// 原厂链路证据（IMVSCameraMapModu.dll，SHA256 9455BC13…，反编译产物在
-/// artifacts/decompile/Calibration-CameraMap/）：
+/// ToolPackages/Calibration-CameraMap/）：
 ///   1. CIMVSCameraMapModu::GetProcessInput @0x18000a710 读 8 组
 ///      TargetPointX/Y{n}（示教点）与 ObjectPointX/Y{n}（运行点），要求同组 4 个端口值个数一致且各为 1；
 ///      TargetPoint 存入 this+0x60、ObjectPoint 存入 this+0x68。

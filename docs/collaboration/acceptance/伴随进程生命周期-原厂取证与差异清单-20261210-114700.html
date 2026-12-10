@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>伴随进程生命周期 — 原厂取证与差异清单（2026-12-10）</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1100px;margin:32px auto;padding:0 24px;line-height:1.7;color:#222}
+h1{font-size:24px;border-bottom:2px solid #333;padding-bottom:8px}
+h2{font-size:19px;margin-top:28px;border-left:4px solid #2a6;border-left-color:#2563eb;padding-left:10px}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #ccc;padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#f2f4f8}
+code{background:#f5f5f5;padding:1px 5px;border-radius:3px;font-family:Consolas,monospace}
+.concl{background:#fff7e6;border:1px solid #f0c36d;padding:12px 16px;border-radius:6px}
+.ok{color:#0a7}
+.bad{color:#c00}
+.note{color:#555;font-size:14px}
+pre{background:#1e1e1e;color:#ddd;padding:12px;border-radius:6px;overflow:auto}
+</style>
+</head>
+<body>
+<h1>伴随进程生命周期 — 原厂取证与差异清单</h1>
+<p class="note">创建：2026-12-10 11:47 ｜ 主题：主程序启动/关闭/闪退时，日志伴随进程如何避免泄露与版本互扰 ｜ 状态：待实施（本文先证据后结论，rule-023）</p>
+
+<div class="concl">
+<b>一句话结论：</b>原厂用「宿主 PID 保活契约」管理伴随进程——宿主把 PID 注册给伴随进程，伴随进程每 500ms 检查宿主是否存活，宿主全死则自退。我方用「按进程名判重 + detached 永不退出」，导致闪退后进程泄露、新旧版本互相误判。对标改法是引入 PID 保活 + 具名实例判重。
+</div>
+
+<h2>1 原厂证据（vServerApp 反编译，统一库）</h2>
+<p>位置：<code>E:\逆向证据库\analysis\decompiled\vServerApp.Audit\ServerBackgroundApp\VisionMasterServerForm.cs</code></p>
+<table>
+<tr><th>机制</th><th>证据行</th><th>原文要点</th></tr>
+<tr><td>宿主 PID 注册入口</td><td><code>WndProc:393-408</code></td><td>收到消息 <code>m.Msg == 2048</code> 时，<code>LParam</code> 即宿主 PID，<code>KeepAliveTargetPid.Add(pid)</code></td></tr>
+<tr><td>保活名单</td><td><code>:37</code></td><td><code>public List&lt;int&gt; KeepAliveTargetPid = new List&lt;int&gt;()</code></td></tr>
+<tr><td>周期性检查</td><td><code>:96-102</code></td><td>500ms 定时轮询中调用 <code>CheckTargetPid()</code></td></tr>
+<tr><td><b>自退判据</b></td><td><code>:202-222</code></td><td>遍历保活名单：任一 PID 还活着 → return；全部失效 → <code>Environment.Exit(0)</code></td></tr>
+<tr><td>单实例</td><td><code>Program.cs:34</code></td><td><code>Process.GetProcessesByName(currentProcess.ProcessName)</code> 单实例检查</td></tr>
+</table>
+<p class="note">交叉印证：统一库 <code>analysis\full-audit\server-and-migration-contract.json</code> 的 <code>server.lifecycle</code> 记载 "KeepAliveTargetPid retains supervisor while any registered PID is alive; exits when nonempty target list has no live PID"。注意：vServerApp 是托盘保活工具，不是算法引擎（证据明确警告勿混淆）。</p>
+
+<h2>2 我方现状与三缺陷</h2>
+<p>位置：<code>framework\SunEyeVision.Utility\Sev.Utility\CompanionProcessLauncher.cs</code></p>
+<table>
+<tr><th>#</th><th>缺陷</th><th>证据行</th><th>后果</th></tr>
+<tr><td>1</td><td>按进程名判重</td><td><code>:24,56</code> <code>GetProcessesByName(processName).Length &gt; 0</code></td><td>任何同名进程都算"已就绪"。实测本机 <code>D:\软件安装\SunEyeVision.LogService.exe</code>（我方旧版 2.0.0.11）占名时，新版不拉起自己的服务，误连旧版</td></tr>
+<tr><td>2</td><td>detached 启动，显式不随主程序退出</td><td><code>:64-82</code> <code>cmd /c start</code>，注释"主程序退出不影响它"</td><td>主程序正常关闭或闪退后，日志服务残留为孤儿进程</td></tr>
+<tr><td>3</td><td>无退出钩子/无 PID 传递</td><td>主程序退出路径搜 <code>ProcessExit/ApplicationExit</code> 命中 0</td><td>伴随进程无法感知宿主已死，无任何自退通道</td></tr>
+</table>
+<p class="note">冲突性质：旧版本是我方安装产物（公司名 SunEyeVision.LogService，版本 2.0.0.11），不是原厂（原厂无独立 LogService exe）。属我方新旧版本互扰。</p>
+
+<h2>3 差异对照</h2>
+<table>
+<tr><th>维度</th><th>原厂</th><th>我方现状</th><th>目标</th></tr>
+<tr><td>实例身份</td><td>宿主注册 PID；vServerApp 单实例</td><td>按进程名，跨版本混淆</td><td>具名 Mutex（认自己实例）+ 路径校验（认自己版本）</td></tr>
+<tr><td>存活契约</td><td>伴随进程主动检查宿主 PID，全死自退</td><td>无契约，detached 常驻</td><td>run 模式接收宿主 PID，500ms 轮询，宿主死则自退</td></tr>
+<tr><td>启动方式</td><td>宿主拉起 + 消息注册 PID</td><td><code>cmd /c start</code></td><td>保留 detached（进程隔离价值），但传 PID 建立契约</td></tr>
+<tr><td>服务模式</td><td>MVDLogServer 可装服务</td><td>install/uninstall/console/run 四形态</td><td>仅 run 形态启用 PID 保活；服务/console 形态不受影响</td></tr>
+</table>
+
+<h2>4 改法（范围与边界）</h2>
+<ol>
+<li><b>CompanionProcessLauncher</b>：拉起参数改为 <code>run &lt;宿主PID&gt;</code>；判重改为"路径匹配"——检查同名进程的 <code>MainModule.FileName</code> 是否等于目标 exe 路径，路径不符视为外部实例，不冒充就绪。</li>
+<li><b>LogService Program</b>：<code>run</code> 形态解析 PID 参数，构造 <code>HostWatchdog(hostPid)</code>。</li>
+<li><b>HostWatchdog（新增）</b>：500ms 轮询 <code>Process.GetProcessById(pid)</code>，进程消失或 PID 被回收（进程存在但启动时间不符）→ <code>Environment.Exit(0)</code>。对齐原厂 <code>CheckTargetPid</code>。</li>
+<li><b>具名 Mutex</b>：run 形态加 <code>Local\SunEyeVision.LogService.SingleInstance</code>，抢不到则退出（单实例，对齐原厂 <code>Program.cs:34</code>）。</li>
+<li><b>边界</b>：install/uninstall（Windows 服务）、console（调试）形态不启用 PID 保活——服务本应常驻，不因某宿主退出而死。</li>
+</ol>
+
+<h2>5 验证清单（2026-12-10 实测回填）</h2>
+<ul>
+<li><span class="ok">✓</span> 全量构建 0 错误</li>
+<li><span class="ok">✓</span> 启动主程序 → LogService 从新路径 <code>SunEyeVision\LogService\SunEyeVision.LogService.exe</code> 被拉起（实测路径匹配）</li>
+<li><span class="ok">✓</span> 宿主正常退出（notepad CloseMainWindow 模拟）→ LogService 3 秒内自退</li>
+<li><span class="ok">✓</span> 宿主强杀（Stop-Process 模拟闪退）→ LogService 3 秒内自退</li>
+<li><span class="ok">✓</span> 端到端：真实主程序启动拉起新路径 LogService，主程序退出后残留数 0</li>
+<li><span class="ok">✓</span> 具名 Mutex 单实例：重复 <code>run</code> 的第 2 实例自动退出</li>
+<li><span class="ok">✓</span> 判重改为路径匹配：同名但路径不同的进程不再冒充"本实例已就绪"</li>
+<li><span class="note">—</span> 服务/console 形态：代码上未启用 PID 保活（仅 <code>run</code> 启用），未做安装服务的实机验证</li>
+<li><span class="ok">✓</span> Server 保活（第7节）：主程序强杀（闪退）后 LogService 与 Server 均在 4 秒内自退，两者残留数 0，<code>SunEyeVision.Server.exe</code> 不再被锁</li>
+</ul>
+
+<h2>6 实施落点</h2>
+<table>
+<tr><th>文件</th><th>改动</th></tr>
+<tr><td><code>framework/SunEyeVision.Utility/Sev.Utility/CompanionProcessLauncher.cs</code></td><td>判重加路径校验（<code>IsProcessRunning(name, exePath, out foreign)</code>），识别同名非本目录实例；保留无路径的兼容重载</td></tr>
+<tr><td><code>host/SunEyeVision/Startup/Program.cs</code></td><td>拉起参数改为 <code>run &lt;Environment.ProcessId&gt;</code>，建立 PID 保活契约</td></tr>
+<tr><td><code>host/SunEyeVision.LogService/HostWatchdog.cs</code>（新增）</td><td>500ms 轮询宿主 PID + 启动时间（防 PID 复用），宿主失效 → <code>Environment.Exit(0)</code></td></tr>
+<tr><td><code>host/SunEyeVision.LogService/Program.cs</code></td><td><code>run</code> 解析宿主 PID 启 watchdog；具名 Mutex <code>Local\SunEyeVision.LogService.SingleInstance</code> 单实例；无 PID 时退化为旧行为</td></tr>
+</table>
+
+<h2>7 Server 进程保活（2026-12-10 续，已实施）</h2>
+<p>端到端验证时发现：主程序退出后 <code>SunEyeVision.Server.exe</code> 残留，锁住构建输出导致全量构建一度失败（MSB3027/MSB3021）。根因同源——Server 由 <code>CompanionProcessLauncher</code> 以无 PID 参数拉起，<code>Program.cs</code> 的 <code>WaitForShutdown</code> 为 <code>Thread.Sleep(Timeout.Infinite)</code> 永久驻留。</p>
+
+<h3>原厂服务端形态差异（取证）</h3>
+<p>原厂 <code>VisionMasterServer</code> 是 <b>Windows 服务</b>（<code>vServerApp VisionMasterServerForm.cs:183-200</code> 用 <code>ServerManager.ServiceIsRunning(ServerName)</code> 检测），由 SCM 管理，不随某个主程序退出；客户端销毁走显式 API <code>IMVS_PF_DestroyHandle</code>（统一库 <code>原生逆向\iMVS-6000PlatformSDK\05234_180641260_IMVS_PF_DestroyHandle.c</code>）。我方是本机单用户双进程形态，产品诉求是"宿主退出则服务退出"——<b>借用原厂的 PID 保活机制，服务于我方场景，与原厂服务常驻形态不冲突</b>。</p>
+
+<h3>不与原厂冲突核对（用户硬约束，逐项实测）</h3>
+<table>
+<tr><th>标识</th><th>原厂</th><th>我方</th><th>结论</th></tr>
+<tr><td>日志 UDP 端口</td><td>514（系统 syslog）</td><td>5514</td><td class="ok">无冲突</td></tr>
+<tr><td>Server 监听端口</td><td>tcp://127.0.0.1:5556</td><td>tcp://127.0.0.1:15556</td><td class="ok">无冲突</td></tr>
+<tr><td>Server 端口池</td><td>10000–10040</td><td>15000 起</td><td class="ok">无冲突</td></tr>
+<tr><td>日志服务名</td><td>MVDLogServer</td><td>SunEyeLogServer</td><td class="ok">无冲突</td></tr>
+<tr><td>Server 服务名</td><td>VisionMasterServer</td><td>SunEyeVisionServer</td><td class="ok">无冲突</td></tr>
+<tr><td>进程名</td><td>VisionMaster / vServerApp / VmModuleProxy</td><td>SunEyeVision.* 前缀</td><td class="ok">无冲突</td></tr>
+<tr><td>单实例 Mutex</td><td>原厂无同名</td><td>Local\SunEyeVision.LogService.SingleInstance</td><td class="ok">无冲突</td></tr>
+</table>
+<p class="note">我方 ini 配置注释已明确"与原厂区分，同机共存"；新增的 PID 传参（<code>run &lt;pid&gt;</code> / <code>--host-pid &lt;pid&gt;</code>）与 Mutex 名均为本产品独有，不引入新冲突。</p>
+
+<h3>改法</h3>
+<ol>
+<li>主程序拉起 Server 传 <code>--host-pid &lt;宿主PID&gt;</code>（LogService 已传 <code>run &lt;PID&gt;</code>）。</li>
+<li>新增 <code>host/SunEyeVision.Server/HostPidWatcher.cs</code>：500ms 轮询宿主 PID + 启动时间（防 PID 复用），失联则 Set 信号。</li>
+<li><code>Server/Program.cs</code>：<code>WaitForShutdown(watcher)</code> 等失联信号后返回，复用已有的 <code>IMVS_DestroyHandleWithServer</code> + <code>SevGatewayEngine.Shutdown()</code> 优雅关停（不照搬 LogService 的 <code>Environment.Exit(0)</code>）；无参数时退化旧行为。</li>
+</ol>
+
+<p class="note">本文遵循 rule-023：证据先于结论、行号可追溯、不把推断写成已验证结论。验证项均为 2026-12-10 实机实测；服务形态（Windows 服务安装）实机验证列为未完成项。</p>
+</body>
+</html>

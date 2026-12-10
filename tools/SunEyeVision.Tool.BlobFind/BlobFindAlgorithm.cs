@@ -355,7 +355,7 @@ public static class BlobFindAlgorithm
 	/// 阈值二值化（帮助 GUID-F5B9D37D...:130-189）：
 	/// 1 已二值化（非 0 为前景）；2 单阈值（亮于背景 ≥Low，暗于背景 &lt;Low）；
 	/// 3 双阈值；4 自动阈值（HALCON max_separability）。
-	/// 5/6 软阈值（探针实测，artifacts/vm-evidence/blob-probe）：
+	/// 5/6 软阈值（探针实测，vm-evidence/blob-probe）：
 	///   5 固定软阈值：过渡带 [LowSoftThreshold, HightSoftThreshold]，权重按像素灰度线性升到 255；
 	///   6 相对软阈值：先按直方图百分位求过渡带，左尾 SoftLeftRatio%、右尾 SoftRightRatio% 被排除，
 	///     低/高百分位 = 左尾 + SoftLowRatio/SoftHighRatio × 剩余区间；
@@ -806,7 +806,7 @@ public static class BlobFindAlgorithm
 	}
 
 	/// <summary>
-	/// Score 判据（原生探针取证，artifacts/vm-evidence/blob-probe）：
+	/// Score 判据（原生探针取证，vm-evidence/blob-probe）：
 	/// 对每个「SelectByX=true 且 WeightX&gt;0」的特征，sim = 1 - |x-mid|/mid，mid=(Min+Max)/2，截断 0..1；
 	/// Score = Σ(WeightX·sim) / Σ(WeightX)；无入选特征时 1。
 	/// 权重是 0..100 的相对权值（探针：Area=100/Circularity=100 → 0.2866，50 → 0.2051，1 → 0.0468）。

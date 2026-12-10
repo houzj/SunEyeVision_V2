@@ -8,7 +8,7 @@ namespace SunEyeVision.Tool.MultiLineFind;
 /// 多直线查找参数对象（原厂 IMVSMultiLineFindModuCs 的 <c>MultiLineFindParam : CModuleParamBase</c>）。
 ///
 /// 原件构造时建立 <c>new MultiLineFindRoiManager(this, "RoiType", "Full Box")</c>
-/// （artifacts/decompile/Location-MultiLineFind/IMVSMultiLineFindModuCs.decompiled.cs:539），
+/// （ToolPackages/Location-MultiLineFind/IMVSMultiLineFindModuCs.decompiled.cs:539），
 /// 允许整幅图与矩形两种 ROI；参数页 FullScreenEnable=True
 /// （modules/Location/IMVSMultiLineFindModu/IMVSMultiLineFindModuAlgorithmTab.xml:14-22）。
 /// 其余 18 项算法参数由包内 IMVSMultiLineFindModuAlgorithm.xml 提供默认值，运行期统一从 <c>Params</c> 读取。

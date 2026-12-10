@@ -10,8 +10,8 @@ namespace SunEyeVision.Tool.FeatureMatch;
 ///
 /// 原件构造时建立 <c>new HPFeatureMatchRoiManager(this, "RoiType", "Box Polygon")</c>
 /// （HP）与 <c>"Full Box Polygon"</c>（Fast）——证据：
-/// artifacts/decompile/Location-HPFeatureMatch/IMVSHPFeatureMatchModuCs.decompiled.cs:1197-1204（构造）
-/// 与 artifacts/decompile/Location-FastFeatureMatch/IMVSFastFeatureMatchModuCs.decompiled.cs:899。
+/// ToolPackages/Location-HPFeatureMatch/IMVSHPFeatureMatchModuCs.decompiled.cs:1197-1204（构造）
+/// 与 ToolPackages/Location-FastFeatureMatch/IMVSFastFeatureMatchModuCs.decompiled.cs:899。
 /// 其余运行页参数由包内 <c>*Algorithm.xml</c> 提供默认值。
 /// </summary>
 public class FeatureMatchParam : CModuleParamBase

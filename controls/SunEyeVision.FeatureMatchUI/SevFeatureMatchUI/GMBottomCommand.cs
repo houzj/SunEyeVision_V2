@@ -2,7 +2,7 @@ namespace SunEyeVision.XmlParser.ParamTab;
 
 /// <summary>
 /// 灰度匹配（非 VA）参数页底部「确认」按钮（原厂 <c>GMBottomCommand : HPBottomCommand</c>，
-/// 证据：artifacts/decompile/Location-GrayMatchControl/Apps.XmlParser.ParamTab/GMBottomCommand.cs:1-6，
+/// 证据：ToolPackages/Location-GrayMatchControl/Apps.XmlParser.ParamTab/GMBottomCommand.cs:1-6，
 /// 只覆写面板项名 ItemName = "GrayMatchPat"；参数页声明见
 /// modules/Location/IMVSGrayMatchModu/IMVSGrayMatchModuAlgorithmTab.xml:854-862 的 BottomExcuteButtons）。
 ///

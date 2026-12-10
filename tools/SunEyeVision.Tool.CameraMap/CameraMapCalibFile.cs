@@ -7,7 +7,7 @@ namespace SunEyeVision.Tool.CameraMap;
 /// .iwcal 标定文件读写（原厂 36 字节 = 9 个 float32 小端，无头无尾无校验）。
 ///
 /// 证据：
-///   实机样本 artifacts/vm-evidence/samples/case1_translate100.iwcal / case2_rot45_s2.828.iwcal
+///   实机样本 vm-evidence/samples/case1_translate100.iwcal / case2_rot45_s2.828.iwcal
 ///   均为 36 B；case2 为 FFFFFF3F FFFFFFBF …（float32 1.9999999，说明原厂按 float 路径生成矩阵）。
 ///   IMVSCameraMapModu.dll WriteCalibFile @0x18000d450：GetResult→GetTargetMatrix(9 float) 后 fwrite(buf,1,0x24)。
 ///   读取端 MatrixToParamCpp 的 ImportHomoMatrixWithPath 支持 .iwcal（MVDMatrixToParam.Net.xml：

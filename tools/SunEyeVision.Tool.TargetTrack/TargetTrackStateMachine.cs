@@ -84,7 +84,7 @@ internal sealed class TargetTrackStepResult
 /// <summary>
 /// 目标跟踪跨帧状态机（纯逻辑，无 HALCON / 无 UI）。
 ///
-/// 原生证据（artifacts/decompile/Location-TargetTrack/native）：
+/// 原生证据（ToolPackages/Location-TargetTrack/native）：
 ///   · 初始化（MVD_Algorithm_exec/decomp_at.txt:141-181，FUN_18147e620 的 param_2==1 分支）：
 ///     只接受 0/1 两种计数轴，计数线必须落在检测区矩形内（Y 轴：rect.Y ≤ line ≤ rect.Y+rect.H）；
 ///     200 个目标上限；初帧按检测目标建轨迹。

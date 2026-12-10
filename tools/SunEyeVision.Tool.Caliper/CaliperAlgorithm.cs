@@ -341,7 +341,7 @@ public sealed class CaliperOutcome
 /// <summary>
 /// 卡尺测边（原厂 Location/IMVSCaliperModu，多边缘 / 边缘对）。
 ///
-/// 托管反编译证据根：artifacts/decompile/Location-Caliper/IMVSCaliperModuCs/（ilspycmd 生成）。
+/// 托管反编译证据根：ToolPackages/Location-Caliper/IMVSCaliperModuCs/（ilspycmd 生成）。
 ///   · 参数类与枚举：CaliperParam.cs:13-253（EdgeMode 1/2、EdgePolarity 1/2/3、Edge1Polarity 1/2/3、
 ///     SortType 0..3、ContrastDrop/GrayscaleDrop/PositionDrop/... 0=Rise/1=Drop、ProjectionType 0/1）。
 ///   · 参数构造与范围：CaliperParam.cs:1930-2039（HalfKernelSize [1,50]、ContrastTH [0,255]、

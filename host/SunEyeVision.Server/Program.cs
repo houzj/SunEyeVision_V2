@@ -79,7 +79,11 @@ internal static class Program
 			}
 			LogHelper.Info($"[Server] 监听已启动：{config.ClientRepAddress}（句柄 {serverHandle}）");
 
-			WaitForShutdown();
+			// 宿主 PID 保活：主程序拉起时传 --host-pid，宿主消失则优雅关停（不直接 Exit）。
+			// 无该参数时退化为旧行为（永久驻留），兼容手工启动 / 服务壳接入。
+			using HostPidWatcher watcher = CreateHostWatcher(args);
+			watcher?.Start();
+			WaitForShutdown(watcher);
 
 			int destroyCode = ServerSDKAPI.IMVS_DestroyHandleWithServer(serverHandle);
 			SevGatewayEngine.Shutdown();
@@ -93,12 +97,36 @@ internal static class Program
 		}
 	}
 
-	/// <summary>长驻：后台进程无控制台（WinExe），等待进程被外部结束（任务管理器/服务壳 Stop）。
-	/// 服务壳接入后改由 ServiceBase.Stop / 事件句柄触发优雅关停（登记）。</summary>
-	private static void WaitForShutdown()
+	/// <summary>解析 --host-pid &lt;pid&gt;：有则建宿主看门狗，无则返回 null（旧行为）。</summary>
+	private static HostPidWatcher CreateHostWatcher(string[] args)
 	{
-		LogHelper.Info("[Server] 服务运行中：结束进程即退出（服务壳接入后支持优雅关停）");
-		Thread.Sleep(Timeout.Infinite);
+		for (int i = 0; i + 1 < args.Length; i++)
+		{
+			if (args[i].Equals("--host-pid", StringComparison.OrdinalIgnoreCase)
+				&& int.TryParse(args[i + 1], out int pid) && pid > 0)
+			{
+				LogHelper.Info($"[Server] 宿主 PID 保活已启用：{pid}（宿主消失则优雅关停）");
+				return new HostPidWatcher(pid);
+			}
+		}
+		return null;
+	}
+
+	/// <summary>
+	/// 后台进程无控制台（WinExe）：有宿主看门狗时等待失联信号后返回（调用方走优雅关停）；
+	/// 无看门狗时长驻，等待进程被外部结束（任务管理器 / 服务壳 Stop，旧行为）。
+	/// </summary>
+	private static void WaitForShutdown(HostPidWatcher watcher)
+	{
+		if (watcher == null)
+		{
+			LogHelper.Info("[Server] 服务运行中：结束进程即退出（无宿主 PID，兼容手工/服务壳形态）");
+			Thread.Sleep(Timeout.Infinite);
+			return;
+		}
+		LogHelper.Info("[Server] 服务运行中：宿主失联将触发优雅关停（IMVS_DestroyHandleWithServer）");
+		watcher.HostLost.WaitOne();
+		LogHelper.Info("[Server] 宿主已失联，开始优雅关停");
 	}
 
 	/// <summary>

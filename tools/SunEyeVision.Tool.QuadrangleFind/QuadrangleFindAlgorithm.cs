@@ -201,7 +201,7 @@ public sealed class QuadrangleFindOutcome
 /// <summary>
 /// 四边形查找（原厂 Location/IMVSQuadrangleFindModu，4 个矩形检测区 → 4 条边 → 四边形）。
 ///
-/// 托管反编译证据根：artifacts/decompile/Location-QuadrangleFind/IMVSQuadrangleFindModuCs/（ilspycmd 生成）。
+/// 托管反编译证据根：ToolPackages/Location-QuadrangleFind/IMVSQuadrangleFindModuCs/（ilspycmd 生成）。
 ///   · 参数类与枚举：QuadrangleFindParam.cs:13-1366（4 组 10 项链参数、18 项判据、roiName=RoiType）。
 ///   · 结果字段：QuadrangleFindResult.cs:17-386（62 个顶层输出对应的 56 个字段 + 零初始化口径）。
 ///   · 默认值 / 枚举 / 显隐：IMVSQuadrangleFindModuAlgorithm.xml 逐项、IMVSQuadrangleFindModuAlgorithmTab.xml:1006-1248（LineChoose 页签切换）。

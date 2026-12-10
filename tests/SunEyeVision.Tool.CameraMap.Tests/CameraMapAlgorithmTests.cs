@@ -8,7 +8,7 @@ namespace SunEyeVision.Tool.CameraMap.Tests;
 
 /// <summary>
 /// 相机映射自测。证据来源：
-///   artifacts/vm-evidence/calib-matrix-findings.md 第 2/3 节（2026-12-09 实机，原厂 VM 4.4）：
+///   vm-evidence/calib-matrix-findings.md 第 2/3 节（2026-12-09 实机，原厂 VM 4.4）：
 ///     用例1 示教(0,0)→运行(100,100)、(0,100)→(100,200)：
 ///       结果表 1 / 1 / -100 / -100 / 0 / 0.9999999 / 0，文件 1,0,100, 0,1,100, 0,0,1；
 ///     用例2 示教(0,0)→运行(0,0)、(100,0)→(200,200)：

@@ -29,7 +29,8 @@ internal static class Program
 				case "console":
 					return RunConsole();
 				case "run":
-					return RunBackground();
+					// 宿主按 pid 传保活契约：run <宿主PID>（见 CompanionProcessLauncher）。
+					return RunBackground(args.Length > 1 ? args[1] : null);
 				default:
 					ServiceBase.Run(new LogService());
 					return 0;
@@ -56,11 +57,34 @@ internal static class Program
 		return 0;
 	}
 
-	/// <summary>后台进程形态运行（原厂 MvLogServer 由主程序拉起的形态）。</summary>
-	private static int RunBackground()
+	/// <summary>
+	/// 后台进程形态运行（原厂 MvLogServer 由主程序拉起的形态）。
+	/// 带宿主 PID 时启用 PID 保活：宿主消失即自退，避免闪退后进程泄露。
+	/// 无 PID 时退化为旧行为（永久驻留），兼容手工/旧宿主拉起。
+	/// </summary>
+	private static int RunBackground(string hostPidText)
 	{
+		// 单实例互斥：对齐原厂 vServerApp Program.cs:34 的单实例检查。
+		// 用具名 Mutex（Local 作用域），抢不到说明本实例已在跑，直接退出。
+		using Mutex singleton = new Mutex(true, @"Local\SunEyeVision.LogService.SingleInstance", out bool createdNew);
+		if (!createdNew)
+		{
+			Console.Error.WriteLine("日志服务实例已在运行，本次退出。" );
+			return 0;
+		}
+
 		using LogRuntime runtime = LogRuntime.Start(LogRuntime.DefaultConfigPath);
-		new ManualResetEventSlim(false).Wait();
+		if (int.TryParse(hostPidText, out int hostPid) && hostPid > 0)
+		{
+			using HostWatchdog watchdog = new HostWatchdog(hostPid);
+			watchdog.Start();
+			new ManualResetEventSlim(false).Wait();
+		}
+		else
+		{
+			// 无宿主 PID：保持旧形态（手工 run，无保活契约）。
+			new ManualResetEventSlim(false).Wait();
+		}
 		return 0;
 	}
 

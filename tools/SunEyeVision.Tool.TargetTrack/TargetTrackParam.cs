@@ -5,7 +5,7 @@ namespace SunEyeVision.Tool.TargetTrack;
 /// <summary>
 /// 目标跟踪参数对象（原厂 IMVSTargetTrackModuCs 的 <c>TargetTrackParam : CModuleParamBase</c>）。
 ///
-/// 原件构造（artifacts/decompile/Location-TargetTrack/IMVSTargetTrackModuCs/IMVSTargetTrackModuCs/TargetTrackParam.cs:258-276）：
+/// 原件构造（ToolPackages/Location-TargetTrack/IMVSTargetTrackModuCs/IMVSTargetTrackModuCs/TargetTrackParam.cs:258-276）：
 ///   · <c>new InputItem(this, INPUT_TYPE_IMAGE, "InImage"/"InImageWidth"/"InImageHeight"/"InImagePixelFormat")</c>（:261）；
 ///   · <c>new InputItem(this, INPUT_TYPE_BOX, "BoxCenterx"/"BoxCentery"/"BoxWidth"/"BoxHeight"/"BoxAngle")</c>（:262）；
 ///   · 13 项 ParamItem（:263-275），默认值与范围由包内 IMVSTargetTrackModuAlgorithm.xml 逐项给出，

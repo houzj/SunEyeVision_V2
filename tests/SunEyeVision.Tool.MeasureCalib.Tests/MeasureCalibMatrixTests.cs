@@ -13,7 +13,7 @@ namespace SunEyeVision.Tool.MeasureCalib.Tests;
 /// <summary>
 /// 测量标定矩阵（B3d / T156）纯逻辑用例。
 ///
-/// 矩阵语义（2026-12-09 实机取证，文档第 91 节 / artifacts/vm-evidence/calib-matrix-findings.md）：
+/// 矩阵语义（2026-12-09 实机取证，文档第 91 节 / vm-evidence/calib-matrix-findings.md）：
 /// 9 个 float = 行优先 3×3 齐次矩阵，<c>[x' y' 1]ᵀ = M·[x y 1]ᵀ</c>，平移在索引 2/5，方向 = 图像 pixel → 物理 world。
 /// 原厂各模块 ProcessOutput 只对点类输出做 CalibTrans，半径/角度/距离保持像素量（见各工具 MeasureCalib 头部引用行号）。
 /// </summary>

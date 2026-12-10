@@ -6,7 +6,7 @@ namespace SunEyeVision.Tool.Caliper;
 /// 卡尺工具参数对象（原厂 IMVSCaliperModuCs 的 <c>CaliperParam : CModuleParamBase</c>）。
 ///
 /// 原件构造建立 <c>new CaliperRoiManager(this, "RoiType", "Full Box Sector")</c>
-/// （artifacts/decompile/Location-Caliper/IMVSCaliperModuCs/CaliperParam.cs:1940），
+/// （ToolPackages/Location-Caliper/IMVSCaliperModuCs/CaliperParam.cs:1940），
 /// 即整幅图 / 矩形 / 扇环三种检测区域；参数页 ROISelecter 的 ROISelection 同为 "Box Sector"
 /// （IMVSCaliperModuAlgorithmTab.xml:14-23，FullScreenEnable=True）。
 /// 其余 98 项参数由包内 IMVSCaliperModuAlgorithm.xml 提供默认值，运行期统一从 <c>Params</c> 读取，

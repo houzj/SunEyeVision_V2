@@ -5,7 +5,7 @@ namespace SunEyeVision.XmlParser.ParamTab;
 /// <summary>
 /// 灰度匹配（非 VA）的模板数据（原厂 <c>GrayMatchDialogData : HPFeaturepatMatchDialogData</c>）。
 ///
-/// 证据：artifacts/decompile/Location-GrayMatchControl/Apps.XmlParser.ParamTab/GrayMatchDialogData.cs
+/// 证据：ToolPackages/Location-GrayMatchControl/Apps.XmlParser.ParamTab/GrayMatchDialogData.cs
 /// - 字段初值 numLevel=5（:9）；只有 NumLevel 一项建模设置，没有 VA 的金字塔自动标志与建模角度三项；
 /// - Init 把 FeatureMatchName 写成 "IMVSGrayMatchModu"（:27-30，与 VA 版同值，原厂即如此）；
 /// - CreatePatE → <c>CreateGrayPatE</c>（:42-45）；

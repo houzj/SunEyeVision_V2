@@ -28,7 +28,7 @@ public class BlobFindLabelsModule : SevModule
 	/// <summary>
 	/// 创建后写默认值：ROI 全屏头与空屏蔽区。
 	/// 原厂 BlobFindLabelsParam 构造建立 <c>new BlobFindLabelsRoiManager(this, "RoiType", "Full Box SectorRing Polygon")</c>
-	/// （artifacts/decompile/Location-BlobFindLabels/IMVSBlobFindLabelsModuCs.decompiled.cs:1693）。
+	/// （ToolPackages/Location-BlobFindLabels/IMVSBlobFindLabelsModuCs.decompiled.cs:1693）。
 	/// 仅当参数不存在时写，重开方案不覆盖用户设置。
 	/// </summary>
 	protected override void OnModuleCreated()

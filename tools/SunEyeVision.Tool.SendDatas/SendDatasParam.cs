@@ -7,7 +7,7 @@ namespace SunEyeVision.Tool.SendDatas;
 /// 原件构造建立 16 个图像输入项 <c>InputItem(INPUT_TYPE_IMAGE, ["InImage&lt;n&gt;", "InImageWidth&lt;n&gt;",
 /// "InImageHeight&lt;n&gt;", "InImagePixelFormat&lt;n&gt;"])</c> 与
 /// <c>new ParamItem(this, "IgnoreErroneousDataEnable")</c>
-/// （artifacts/decompile/Communication-SendDatas/SendDatasModuleCs.decompiled.cs:281-301）。
+/// （ToolPackages/Communication-SendDatas/SendDatasModuleCs.decompiled.cs:281-301）。
 ///
 /// 其余参数由包内 SendDatasModuleAlgorithm.xml:3-398 提供默认值，运行期统一从 Params 读取：
 ///   OutputType=0、FunctionCode=4、HexSend=False、HexToHexSend=False、SplitInfo=","、

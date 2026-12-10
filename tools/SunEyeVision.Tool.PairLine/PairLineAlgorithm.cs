@@ -99,7 +99,7 @@ public sealed class PairLineCaliper
 public sealed class PairLineOptions
 {
 	/// <summary>边缘对类型：1=最宽、2=最窄、3=最强、4=最弱、5=第一对、6=最后一对、7=最接近、8=最不接近
-	/// （artifacts/decompile/Location-PairLine/IMVSPairLineModuCs.decompiled.cs:143-177）。</summary>
+	/// （ToolPackages/Location-PairLine/IMVSPairLineModuCs.decompiled.cs:143-177）。</summary>
 	public int EdgeType { get; set; }
 
 	/// <summary>边缘0极性：1=黑到白、2=白到黑、3=两者（decompiled.cs:182-199）。</summary>

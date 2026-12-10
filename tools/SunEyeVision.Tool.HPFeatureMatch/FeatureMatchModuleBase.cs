@@ -27,7 +27,7 @@ namespace SunEyeVision.Tool.FeatureMatch;
 /// <c>UpCandidate</c> / <c>DownCandidate</c> / <c>ClearCandidate</c>；
 /// 槽位键为 <c>CandidateName{i}</c> / <c>CandidateData{i}</c> / <c>SelectedModule{i}</c>，
 /// 最大槽位数 36（原厂 <c>IMVSHPFeatureMatchModuTool.Max_Model_Count = 36</c>，
-/// artifacts/decompile/Location-HPFeatureMatch/IMVSHPFeatureMatchModuCs.decompiled.cs:1166）。
+/// ToolPackages/Location-HPFeatureMatch/IMVSHPFeatureMatchModuCs.decompiled.cs:1166）。
 /// </summary>
 public abstract class FeatureMatchModuleBase : SevModule
 {

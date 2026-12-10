@@ -16,7 +16,7 @@ namespace SunEyeVision.XmlParser.ParamTab;
 
 /// <summary>
 /// 发送数据参数页控件（原厂 Communication/SendDatasModule 的 Control 程序集，
-/// artifacts/decompile/Communication-SendDatas/SendDatasModuleControl.decompiled.cs）。
+/// ToolPackages/Communication-SendDatas/SendDatasModuleControl.decompiled.cs）。
 ///
 /// 本文件只做加法：类名、基类与行值格式照原厂，供 BaseNode.LoadNodeListE 解析
 /// modules/Communication/SendDatasModule/SendDatasModuleAlgorithmTab.xml。逐项取证：

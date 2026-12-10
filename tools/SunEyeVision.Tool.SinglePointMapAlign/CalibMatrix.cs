@@ -6,7 +6,7 @@ using System.IO;
 namespace SunEyeVision.Tool.SinglePointMapAlign;
 
 /// <summary>
-/// 标定矩阵口径（实机取证 artifacts/vm-evidence/calib-matrix-findings.md §2）：
+/// 标定矩阵口径（实机取证 vm-evidence/calib-matrix-findings.md §2）：
 /// 9 个 float 行优先 3×3 齐次 [m00 m01 m02 m10 m11 m12 m20 m21 m22]，第三行恒 [0 0 1]；
 /// 图像(pixel)→物理(world)。.iwcal = 36 字节 9×float32 LE。
 /// </summary>

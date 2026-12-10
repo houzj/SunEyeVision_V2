@@ -19,7 +19,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-if (!$OutDir) { $OutDir = Join-Path $Root 'artifacts/audit' }
+if (!$OutDir) { $OutDir = Join-Path $Root '.builds/audit' }
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $csvPath = Join-Path $OutDir 'tool-ports.csv'
 

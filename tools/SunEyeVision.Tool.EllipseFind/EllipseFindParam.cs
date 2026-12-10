@@ -8,7 +8,7 @@ namespace SunEyeVision.Tool.EllipseFind;
 /// 椭圆查找参数对象（原厂 IMVSEllipseFindModuCs 的 <c>EllipseFindParam : CModuleParamBase</c>）。
 ///
 /// 原件构造时建立 <c>new EllipseFindRoiManager(this, "RoiType", "Full Box")</c>（EllipseFindParam.cs:224；
-/// 托管反编译证据根：artifacts/decompile/Location-EllipseFind/IMVSEllipseFindModuCs/），
+/// 托管反编译证据根：ToolPackages/Location-EllipseFind/IMVSEllipseFindModuCs/），
 /// 允许整幅图与矩形两种 ROI；本类同口径。
 /// 其余 9 项运行参数由包内 IMVSEllipseFindModuAlgorithm.xml 提供默认值，运行期统一从 <c>Params</c> 读取。
 /// 屏蔽区参数为 <c>ExternRoiType</c>（AlgorithmTab 的 ExternROITypeGroup，IMVSEllipseFindModuAlgorithmTab.xml:27-29），

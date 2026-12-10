@@ -26,7 +26,7 @@ public class PeakFindModule : SevModule
 	/// <summary>
 	/// 创建后写默认值：ROI 全屏头与空屏蔽区。
 	/// 原厂 <c>PeakFindParam</c> 构造建立 <c>new PeakFindRoiManager(this, "RoiType", "Full Box")</c>
-	/// （artifacts/decompile/Location-PeakFind/IMVSPeakFindModuCs.decompiled.cs:403），
+	/// （ToolPackages/Location-PeakFind/IMVSPeakFindModuCs.decompiled.cs:403），
 	/// 参数页 FullScreenEnable=True（IMVSPeakFindModuAlgorithmTab.xml:20-28）。
 	/// 仅当参数不存在时写，重开方案不覆盖用户设置。
 	/// </summary>

@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- 可执行应用：输出到 artifacts/<配置>/，形成「一个应用一个目录」的发布形态 -->
-    <OutDir>$(V2ArtifactsRoot)$(MSBuildProjectName)\</OutDir>
+    <!-- 伴随工具：输出到主程序产品根的子目录，与主程序构成一个安装单元（单产品根形态）。
+         独立运行、自读同目录 Watchdog.ini，不依赖主程序定位。 -->
+    <OutDir>$(V2ArtifactsRoot)SunEyeVision\Watchdog\</OutDir>
 
 
     <OutputType>WinExe</OutputType>

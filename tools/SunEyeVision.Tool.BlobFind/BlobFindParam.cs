@@ -8,7 +8,7 @@ namespace SunEyeVision.Tool.BlobFind;
 /// 斑点查找参数对象（原厂 IMVSBlobFindModuCs 的 <c>BlobFindParam : CModuleParamBase</c>）。
 ///
 /// 原件构造时建立 <c>new BlobFindRoiManager(this, "RoiType", "Full Box SectorRing Polygon Sector")</c>
-/// （artifacts/decompile/Location-BlobFind/IMVSBlobFindModuCs.decompiled.cs:2125），
+/// （ToolPackages/Location-BlobFind/IMVSBlobFindModuCs.decompiled.cs:2125），
 /// 参数页 <c>ROISelecter RoiType</c> 的 SelectType=Mul、RoiMaxNum=16
 /// （modules/Location/IMVSBlobFindModu/IMVSBlobFindModuAlgorithmTab.xml:99-110）。
 /// 其余算法参数由包内 IMVSBlobFindModuAlgorithm.xml 提供默认值，运行期统一从 <c>Params</c> 读取。

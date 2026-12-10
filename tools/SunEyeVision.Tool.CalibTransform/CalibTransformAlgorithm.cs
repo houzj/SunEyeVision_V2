@@ -7,7 +7,7 @@ namespace SunEyeVision.Tool.CalibTransform;
 /// <summary>
 /// 标定转换算法（原厂 Calculation/IMVSCalibTransformModu）。
 ///
-/// 矩阵口径沿用实机取证（artifacts/vm-evidence/calib-matrix-findings.md §2）：
+/// 矩阵口径沿用实机取证（vm-evidence/calib-matrix-findings.md §2）：
 /// 9 个 float 行优先 3×3 齐次 [m00 m01 m02 m10 m11 m12 m20 m21 m22]，m20=m21=0、m22=1，
 /// [x' y' 1]ᵀ = M·[x y 1]ᵀ，平移在第 3 列；矩阵方向为图像(pixel) → 物理(world)，反向必须求逆。
 ///

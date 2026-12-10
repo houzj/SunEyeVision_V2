@@ -7,7 +7,7 @@ namespace SunEyeVision.Tool.CalibTransform.Tests;
 
 public class CalibTransformLogicTests
 {
-	// 实机样本 case1_translate100.iwcal：纯平移 +100（artifacts/vm-evidence/calib-matrix-findings.md §3）
+	// 实机样本 case1_translate100.iwcal：纯平移 +100（vm-evidence/calib-matrix-findings.md §3）
 	private static readonly float[] Case1 = { 1f, 0f, 100f, 0f, 1f, 100f, 0f, 0f, 1f };
 	// 实机样本 case2_rot45_s2.828.iwcal：旋转 45° + 尺度 sqrt(8)
 	private static readonly float[] Case2 = { 2f, -2f, 0f, 2f, 2f, 0f, 0f, 0f, 1f };

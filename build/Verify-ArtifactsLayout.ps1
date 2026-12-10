@@ -39,35 +39,29 @@ if (-not (Test-Path -LiteralPath $Root)) {
 }
 $artifacts = (Resolve-Path -LiteralPath $Root).Path
 
-# Files allowed at artifacts root: packaging lock + reverse-engineering evidence (not build output,
-# but not one-off garbage either). Adding an entry requires a concrete reason - do not add junk.
-$allowedFiles = @(
-    'pack-release.lock',
-    'e2e-device.sev',
-    'method-diff-core.md',
-    'method-diff-sdk.md',
-    'orig-imglist.cs',
-    'orig-inputitem.cs',
-    'orig-roibase.cs',
-    'orig-roimanager.cs',
-    'roimanager.diff'
-)
+# artifacts root holds ONLY Release\ and Debug\ directories, and NO files.
+# Everything else has a defined home: compile cache -> .builds\, evidence -> docs/07-工具逆向\,
+# one-off verification output -> .tmp\. Adding a whitelist entry requires a concrete reason.
+$allowedFiles = @()
+$allowedDirs = @('Release', 'Debug')
 
 $violations = New-Object System.Collections.Generic.List[string]
 Get-ChildItem -LiteralPath $artifacts -File | ForEach-Object {
-    if ($allowedFiles -notcontains $_.Name) {
-        $violations.Add($_.Name)
+    $violations.Add("file: $($_.Name)")
+}
+Get-ChildItem -LiteralPath $artifacts -Directory | ForEach-Object {
+    if ($allowedDirs -notcontains $_.Name) {
+        $violations.Add("dir:  $($_.Name)")
     }
 }
 
 if ($violations.Count -gt 0) {
     $list = $violations -join "`n  "
-    Write-Error "artifacts root has $($violations.Count) stray file(s) (move to .tmp\ or a subdir):`n  $list"
+    Write-Error "artifacts root must contain only Release\ and Debug\ directories. Found $($violations.Count) violation(s):`n  $list"
     exit 1
 }
 
 if (-not $Quiet) {
-    $count = @($allowedFiles).Count
-    Write-Host "[ArtifactsLayout] OK: no stray files at root ($count whitelisted)."
+    Write-Host "[ArtifactsLayout] OK: artifacts root has only Release\ and Debug\."
 }
 exit 0

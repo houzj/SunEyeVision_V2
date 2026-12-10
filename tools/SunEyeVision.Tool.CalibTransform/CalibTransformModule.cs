@@ -16,7 +16,7 @@ namespace SunEyeVision.Tool.CalibTransform;
 ///        CoordinatePoint(CoordinatePointX/Y，隐藏)；
 ///   参数 LoadCalibPath、CoordType（Algorithm.xml）。
 /// 矩阵来源二选一：CalibMatrix 端口（9 float）优先；端口无值时读 LoadCalibPath。
-///   仅支持 .iwcal（36 字节 = 9×float32 LE，无头无尾，实机取证 artifacts/vm-evidence/calib-matrix-findings.md §3）；
+///   仅支持 .iwcal（36 字节 = 9×float32 LE，无头无尾，实机取证 vm-evidence/calib-matrix-findings.md §3）；
 ///   .xml/.txt/.iccal 的字段布局未取证，显式拒绝，不猜。
 /// 变换方向：CoordType=0 图像→物理（M）；CoordType=1 物理→图像（M⁻¹）。
 /// </summary>

@@ -7,7 +7,7 @@ namespace SunEyeVision.Tool.Calculator;
 /// <summary>
 /// 计算器参数对象（原厂 CalculatorModuleCs 的 <c>CalculatorParam : CModuleParamBase</c>）。
 /// 原件构造只建立 <c>new ParamItem(this, "command#restvalue")</c>
-/// （artifacts/decompile/Calculation-Calculator/CalculatorModuleCs.decompiled.cs:150-154），
+/// （ToolPackages/Calculation-Calculator/CalculatorModuleCs.decompiled.cs:150-154），
 /// 其余变量项不是固定参数，而是由参数页按 <c>command#data</c> 命令逐项下发的动态参数
 /// （同文件 180-235、323-325 的 JSON 结构）。本类只保留命令名常量。
 /// </summary>

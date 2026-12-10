@@ -112,8 +112,8 @@ try {
     # 声明包必须等于原厂模块包：改名或内容漂移直接拦住发布（2026-12-08 审核基线）。
     $verifyScript = Join-Path $root 'utilities/verify-module-packages.ps1'
     if (Test-Path -LiteralPath $verifyScript) {
-        & $verifyScript -Root $root -OutDir (Join-Path $artifacts 'audit') -Strict
-        if ($LASTEXITCODE -ne 0) { throw '声明包与原厂模块包不一致（见 artifacts/audit/module-packages.csv），拒绝发布。' }
+        & $verifyScript -Root $root -OutDir (Join-Path $root '.builds\audit') -Strict
+        if ($LASTEXITCODE -ne 0) { throw '声明包与原厂模块包不一致（见 .builds/audit/module-packages.csv），拒绝发布。' }
     }
 
     if ($CheckOnly) { Write-Host '只读预检通过；未递增版本。'; return }
@@ -121,11 +121,12 @@ try {
     # ---- 2 隔离就绪 ----
     $buildId = (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + $head.Substring(0, 8)
     $stage = Join-Path $artifacts "staging/$buildId"
-    # 载荷根 = 安装目录的父级：主程序在 SunEyeVision\，日志服务在兄弟目录 SunEyeVision.LogService\
-    # （宿主 Program.cs:88 按 BaseDirectory\..\SunEyeVision.LogService 定位伴随进程）。
+    # 单产品根形态（2026-12-10）：载荷根 = 安装目录本身 = 主程序目录。
+    # 伴随进程在主程序目录下级 LogService\（宿主 Program.cs:89 按 BaseDirectory\LogService 定位）。
+    # 安装后就是一个 SunEyeVision\ 根，与原厂 Applications\ 同构；打包只需复制这一个根。
     $payloadRoot = Join-Path $stage 'payload'
-    $app = Join-Path $payloadRoot 'SunEyeVision'
-    $logServiceDir = Join-Path $payloadRoot 'SunEyeVision.LogService'
+    $app = $payloadRoot
+    $logServiceDir = Join-Path $app 'LogService'
     New-Item -ItemType Directory -Force $app, $logServiceDir | Out-Null
     Start-Transcript "$stage/pack.log" | Out-Null
 
@@ -148,7 +149,7 @@ try {
     Invoke-ReleaseNative dotnet (@('publish', $entryProject, '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
         '--no-restore', "-p:PublishDir=$app/", '-p:PublishSingleFile=false') + $buildArgs)
 
-    # 日志服务：与主程序同生共死，宿主按 ..\SunEyeVision.LogService 定位，必须自包含单独发布
+    # 日志服务：与主程序同生共死，宿主按主程序根下 LogService\ 定位，必须自包含单独发布
     $logServiceProject = Join-Path $root 'host/SunEyeVision.LogService/SunEyeVision.LogService.csproj'
     Invoke-ReleaseNative dotnet (@('publish', $logServiceProject, '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
         '--no-restore', "-p:PublishDir=$logServiceDir/", '-p:PublishSingleFile=false') + $buildArgs)

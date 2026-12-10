@@ -8,7 +8,7 @@ namespace SunEyeVision.Tool.PeakFind;
 /// 峰值查找参数对象（原厂 IMVSPeakFindModuCs 的 <c>PeakFindParam : CModuleParamBase</c>）。
 ///
 /// 原件构造时建立 <c>new PeakFindRoiManager(this, "RoiType", "Full Box")</c>
-/// （artifacts/decompile/Location-PeakFind/IMVSPeakFindModuCs.decompiled.cs:403），
+/// （ToolPackages/Location-PeakFind/IMVSPeakFindModuCs.decompiled.cs:403），
 /// 允许整幅图与矩形两种 ROI；参数页 FullScreenEnable=True
 /// （modules/Location/IMVSPeakFindModu/IMVSPeakFindModuAlgorithmTab.xml:20-28）。
 /// 其余 14 项算法参数由包内 IMVSPeakFindModuAlgorithm.xml 提供默认值，运行期统一从 <c>Params</c> 读取。

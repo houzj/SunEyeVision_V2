@@ -9,7 +9,7 @@ namespace SunEyeVision.Tool.BlobFindLabels;
 ///
 /// 原件构造时建立 <c>BlobFindLabelsRoiManager(this, "RoiType", "Full Box SectorRing Polygon")</c>
 /// 并注册 <c>InputItem(STRING, ClassName)</c> / <c>InputItem(INT, GrayValue)</c>
-/// （artifacts/decompile/Location-BlobFindLabels/IMVSBlobFindLabelsModuCs.decompiled.cs:1690-1693），
+/// （ToolPackages/Location-BlobFindLabels/IMVSBlobFindLabelsModuCs.decompiled.cs:1690-1693），
 /// 参数页 <c>ROISelecter RoiType</c> 为 Mul（IMVSBlobFindLabelsModuAlgorithmTab.xml RoiType 节点）。
 /// 每类别动态参数 Gray_&lt;name&gt; / Min_&lt;name&gt; / Max_&lt;name&gt; / Inverse_&lt;name&gt;
 /// （decompiled.cs:1664-1679）。

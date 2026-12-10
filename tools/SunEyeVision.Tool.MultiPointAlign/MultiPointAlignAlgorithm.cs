@@ -11,7 +11,7 @@ namespace SunEyeVision.Tool.MultiPointAlign;
 /// 输入 2~8 对（示教点、运行点），输出运行点对位到示教点所需的 ΔX / ΔY / Δθ。
 ///
 /// 角度单位为「度」，以原厂核心为准：直调 MVDPointSetAlignCpp.dll 的探针
-/// （artifacts/vm-evidence/pointset-probe/probe_pointset.cpp，2026-12-09）证实结果 4 个 float 依次为
+/// （vm-evidence/pointset-probe/probe_pointset.cpp，2026-12-09）证实结果 4 个 float 依次为
 /// Δθ(度) / ΔX / ΔY / 保留，且 Δθ 与 HALCON 的 phi 同号同区间：
 /// obj[(0,0),(10,0)] → tgt[(0,0),(0,10)] 输出 Δθ=90；tgt[(0,0),(0,-10)] 输出 −90；
 /// 200° → −160、270° → −90、180° → 180（−180 与 180 是同一旋转，核心统一输出 180），

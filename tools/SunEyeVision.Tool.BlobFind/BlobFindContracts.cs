@@ -159,7 +159,7 @@ public sealed class BlobFindOptions
 
 	/// <summary>直方图信息输出开关（Algorithm.xml:427-430 默认 False）。
 	/// 原厂语义为「是否输出直方图信息」：true 时逐 Blob 计算 MinGray/MaxGray/GrayContrast，
-	/// false 时三者恒 0（不参与筛选；探针 MaxAreaInnerRectNum 同批验证，见 artifacts/vm-evidence/blob-probe）。</summary>
+	/// false 时三者恒 0（不参与筛选；探针 MaxAreaInnerRectNum 同批验证，见 vm-evidence/blob-probe）。</summary>
 	public bool SelectByHistInfo { get; set; }
 
 	/// <summary>最大内接矩形输出数量（Algorithm.xml:431-434 默认 0，范围 0..10）。

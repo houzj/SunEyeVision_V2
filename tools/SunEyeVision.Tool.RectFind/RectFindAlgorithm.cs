@@ -113,7 +113,7 @@ public sealed class RectFindCaliper
 public sealed class RectFindOptions
 {
 	/// <summary>边缘对类型：1=最宽、2=最窄、3=最强、4=最弱、5=第一对、6=最后一对、7=最接近、8=最不接近
-	/// （artifacts/decompile/Location-RectFind/IMVSRectFindModuCs.decompiled.cs:143-179）。</summary>
+	/// （ToolPackages/Location-RectFind/IMVSRectFindModuCs.decompiled.cs:143-179）。</summary>
 	public int EdgeType { get; set; }
 
 	/// <summary>上边缘极性：1=黑到白、2=白到黑、3=两者（decompiled.cs:182-196）。</summary>

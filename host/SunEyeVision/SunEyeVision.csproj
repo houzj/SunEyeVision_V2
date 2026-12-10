@@ -450,11 +450,11 @@
   <!--
   发布布局裁剪：构建会把 NuGet 的调试符号、语言资源与非 Windows 运行时一并灌进发布根，
   与原厂 Applications 布局不符（原厂根目录 0 个 pdb、无语言子目录、无 runtimes）。
-    pdb 移到 artifacts\symbols\<配置>\<程序>，不丢失；
+    pdb 移到 .builds\symbols\<配置>\<程序>，不丢失（artifacts 根只保留 Release/Debug）；
     语言资源目录与 runtimes 的非 Windows 平台目录直接删除（运行时按需回退到中性资源）。
   -->
   <PropertyGroup>
-    <SevSymbolsDir>$(V2ArtifactsRoot)..\symbols\$(Configuration)\$(MSBuildProjectName)\</SevSymbolsDir>
+    <SevSymbolsDir>$(MSBuildThisFileDirectory)..\..\.builds\symbols\$(Configuration)\$(MSBuildProjectName)\</SevSymbolsDir>
   </PropertyGroup>
   <Target Name="TrimReleaseLayout" AfterTargets="Build">
     <ItemGroup>

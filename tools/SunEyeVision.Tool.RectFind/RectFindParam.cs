@@ -8,7 +8,7 @@ namespace SunEyeVision.Tool.RectFind;
 /// 矩形检测参数对象（原厂 IMVSRectFindModuCs 的 <c>RectFindParam : CModuleParamBase</c>）。
 ///
 /// 原件构造时建立 <c>new RectFindRoiManager(this, "RoiType", "Full Box")</c>
-/// （artifacts/decompile/Location-RectFind/IMVSRectFindModuCs.decompiled.cs:822）。
+/// （ToolPackages/Location-RectFind/IMVSRectFindModuCs.decompiled.cs:822）。
 /// 其余 28 项参数由包内 IMVSRectFindModuAlgorithm.xml 提供默认值，代码统一从 <c>Params</c> 读取。
 /// </summary>
 public class RectFindParam : CModuleParamBase

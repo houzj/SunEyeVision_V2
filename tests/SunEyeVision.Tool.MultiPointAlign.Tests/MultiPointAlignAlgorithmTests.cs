@@ -8,7 +8,7 @@ namespace SunEyeVision.Tool.MultiPointAlign.Tests;
 /// <summary>
 /// 点集对位自测。契约来源：
 /// 原厂帮助《点集对位》：与单点对位原理大同小异，2~8 对点，输出示教点到运行点的 ΔX / ΔY / Δθ；
-/// 原厂核心 MVDPointSetAlignCpp.dll 探针（artifacts/vm-evidence/pointset-probe/probe_pointset.cpp，2026-12-09）：
+/// 原厂核心 MVDPointSetAlignCpp.dll 探针（vm-evidence/pointset-probe/probe_pointset.cpp，2026-12-09）：
 /// 结果 4 个 float 依次为 Δθ(度) / ΔX / ΔY / 保留，Δθ 归一化区间 (−180, 180]；
 /// 点数 &lt;2 时核心返回 0x80100004（psa.asm 0x180002544），模块层 ProcessAlg(0x18000b8d0) 返回 0xE0000001。
 /// 拟合用 HALCON vector_to_rigid（刚体：旋转+平移），断言写成「输入 → 期望输出」。

@@ -24,7 +24,7 @@ public class RectFindModule : SevModule
 
 	/// <summary>
 	/// 创建后写默认检测区：原厂 <c>RectFindRoiManager(this, "RoiType", "Full Box")</c>
-	/// （artifacts/decompile/Location-RectFind/IMVSRectFindModuCs.decompiled.cs:822），
+	/// （ToolPackages/Location-RectFind/IMVSRectFindModuCs.decompiled.cs:822），
 	/// 参数页 FullScreenEnable=True（IMVSRectFindModuAlgorithmTab.xml:20-30），
 	/// 因此写全屏头 [1][0]（framework/.../RoiManager.cs:99-113 SetDefaultRoi）。
 	/// 仅当参数不存在时写，重开方案不覆盖用户设置。

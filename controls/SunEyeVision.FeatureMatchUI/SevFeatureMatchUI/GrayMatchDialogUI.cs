@@ -12,7 +12,7 @@ namespace SunEyeVision.ModuleControl;
 
 /// <summary>
 /// 灰度匹配（非 VA）训练窗（原厂 <c>GrayMatchDialogUI : HPFeaturepatMatchDialogUI</c>）。
-/// 证据：artifacts/decompile/Location-GrayMatchControl/IMVSGrayMatchModuControl/GrayMatchDialogUI.cs
+/// 证据：ToolPackages/Location-GrayMatchControl/IMVSGrayMatchModuControl/GrayMatchDialogUI.cs
 /// —— 导出扩展名 *.gmxml（:22）、数据类 GrayMatchDialogData（:39-42）、
 /// 签名页为空（:44-46）、新增 ROI 时不再自动重训（:29-37）、
 /// 建模前 ROI 必须是单个无角度矩形（:195-212）、训练入口 CreateGrayPatE（:214-217）。

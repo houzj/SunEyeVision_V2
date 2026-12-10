@@ -98,7 +98,7 @@ public sealed class AngleBisectorFindOutcome
 /// <summary>
 /// 角平分线查找（原厂 Location/IMVSAngleBisectorFindModu，PE SHA256 见报告）。
 ///
-/// 托管反编译证据根：artifacts/decompile/Location-AngleBisectorFind/IMVSAngleBisectorFindModuCs/（ilspycmd 生成，下文行号均指该目录）。
+/// 托管反编译证据根：ToolPackages/Location-AngleBisectorFind/IMVSAngleBisectorFindModuCs/（ilspycmd 生成，下文行号均指该目录）。
 /// 证据基线：
 ///   · 端口与参数：modules/Location/IMVSAngleBisectorFindModu/IMVSAngleBisectorFindModu.xml（Input/Output 分类）
 ///     与 …Algorithm.xml（空的 AlgorithmParamList，工具无参数）。

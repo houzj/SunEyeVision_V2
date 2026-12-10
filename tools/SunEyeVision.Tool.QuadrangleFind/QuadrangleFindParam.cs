@@ -5,7 +5,7 @@ namespace SunEyeVision.Tool.QuadrangleFind;
 /// <summary>
 /// 四边形查找参数对象（原厂 IMVSQuadrangleFindModuCs 的 <c>QuadrangleFindParam : CModuleParamBase</c>）。
 ///
-/// 原件构造（artifacts/decompile/Location-QuadrangleFind/IMVSQuadrangleFindModuCs/IMVSQuadrangleFindModuCs/QuadrangleFindParam.cs:1303-1366）：
+/// 原件构造（ToolPackages/Location-QuadrangleFind/IMVSQuadrangleFindModuCs/IMVSQuadrangleFindModuCs/QuadrangleFindParam.cs:1303-1366）：
 ///   · <c>new InputItem(this, INPUT_TYPE_IMAGE, "InImage"/"InImageWidth"/"InImageHeight"/"InImagePixelFormat")</c>（:1306）；
 ///   · <c>new QuadrangleFindRoiManager(this, "RoiType", "Full Box")</c>（:1307）——注意参数页实际选择器是
 ///     <c>ROISelecter_Fix Name="RoiType"</c> + <c>ROISelection=QuadraBox</c>（IMVSQuadrangleFindModuAlgorithmTab.xml:25-34），

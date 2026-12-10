@@ -422,7 +422,7 @@ internal static class EdgePairFlawInspAlgorithm
 	private static void RejectUnsupportedOptions(EdgePairFlawInspOptions options)
 	{
 		// GrayTrackEnable / GrayTrackDistol / BubbleEnable 的判据已由 MVDEdgePairFlawInspCpp.dll
-		// 探针与 VM 手册 13.5.5 取到（artifacts/vm-evidence/defect-probe），不再拒绝。
+		// 探针与 VM 手册 13.5.5 取到（vm-evidence/defect-probe），不再拒绝。
 	}
 
 	/// <summary>

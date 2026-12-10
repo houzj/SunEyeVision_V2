@@ -263,7 +263,7 @@ internal static class EdgeFlawInspAlgorithm
 	private static void RejectUnsupportedOptions(EdgeFlawInspOptions options)
 	{
 		// GrayTrackEnable / GrayTrackDistol 的判据已由 MVDEdgeFlawInspCpp.dll 探针取到
-		// （artifacts/vm-evidence/defect-probe），不再拒绝；保留方法作为后续新增参数的挂点。
+		// （vm-evidence/defect-probe），不再拒绝；保留方法作为后续新增参数的挂点。
 	}
 
 	/// <summary>

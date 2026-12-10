@@ -102,7 +102,7 @@ public sealed class CaliperCornerCaliper
 public sealed class CaliperCornerOptions
 {
 	/// <summary>边缘1类型：1=最强、2=第一条、3=最后一条
-	/// （artifacts/decompile/Location-CaliperCorner/...decompiled.cs:100-137）。</summary>
+	/// （ToolPackages/Location-CaliperCorner/...decompiled.cs:100-137）。</summary>
 	public int Edge0Type { get; set; }
 
 	/// <summary>边缘1极性：1=黑到白、2=白到黑、3=两者（decompiled.cs:119-136）。</summary>

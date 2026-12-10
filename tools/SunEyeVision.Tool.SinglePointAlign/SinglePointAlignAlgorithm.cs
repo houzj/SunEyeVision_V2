@@ -13,7 +13,7 @@ namespace SunEyeVision.Tool.SinglePointAlign;
 /// 即「先按 Δθ 旋转运行点，再求它到示教点的平移量」。
 ///
 /// 角度单位为「度」，以原厂核心为准：直调 MVDSinglePointAlignCpp.dll 的探针
-/// （artifacts/vm-evidence/singlepoint-probe/probe.cpp，2026-12-09）证实端口入参与结果均为度——
+/// （vm-evidence/singlepoint-probe/probe.cpp，2026-12-09）证实端口入参与结果均为度——
 /// 对象点 (10,0)、对象角 90、示教点 (0,0)、示教角 0 → Δθ=-90、Δ=(0,10)；
 /// θ 传 180 与 -180 都输出 180，190 → -170，即归一化区间为 (-180, 180]。
 /// SDK 示例（MVDAlgorithmSDK/Samples/.../SinglePointAlignCsDemo/Program.cs）按弧度书写，

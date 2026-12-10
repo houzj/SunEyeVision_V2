@@ -28,7 +28,7 @@ public class BlobFindModule : SevModule
 	/// <summary>
 	/// 创建后写默认值：ROI 全屏头与空屏蔽区。
 	/// 原厂 BlobFindParam 构造建立 <c>new BlobFindRoiManager(this, "RoiType", "Full Box SectorRing Polygon Sector")</c>
-	/// （artifacts/decompile/Location-BlobFind/IMVSBlobFindModuCs.decompiled.cs:2125），
+	/// （ToolPackages/Location-BlobFind/IMVSBlobFindModuCs.decompiled.cs:2125），
 	/// 参数页 FullScreenEnable=True（IMVSBlobFindModuAlgorithmTab.xml:105）。
 	/// 仅当参数不存在时写，重开方案不覆盖用户设置。
 	/// </summary>

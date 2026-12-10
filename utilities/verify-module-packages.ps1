@@ -7,7 +7,7 @@
 #   pwsh -NoProfile -File utilities/verify-module-packages.ps1
 #   pwsh -NoProfile -File utilities/verify-module-packages.ps1 -Strict   # 有差异时退出码 1
 #
-# 输出：artifacts/audit/module-packages.csv（逐包）与 summary（终端）
+# 输出：.builds/audit/module-packages.csv（逐包）与 summary（终端）
 
 [CmdletBinding()]
 param(
@@ -20,7 +20,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-if (!$OutDir) { $OutDir = Join-Path $Root 'artifacts/audit' }
+if (!$OutDir) { $OutDir = Join-Path $Root '.builds/audit' }
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $csvPath = Join-Path $OutDir 'module-packages.csv'
 

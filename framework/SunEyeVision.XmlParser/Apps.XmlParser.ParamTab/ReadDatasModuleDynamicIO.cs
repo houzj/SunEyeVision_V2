@@ -4,7 +4,7 @@ namespace SunEyeVision.XmlParser.ParamTab;
 
 /// <summary>
 /// 接收数据动态 IO 容器（原厂 ReadDatasModuleDynamicIO，见
-/// artifacts/decompile/Communication-ReadDatasControl/ReadDatasModuleControl.decompiled.cs:1659-1760）。
+/// ToolPackages/Communication-ReadDatasControl/ReadDatasModuleControl.decompiled.cs:1659-1760）。
 ///
 /// 本仓只迁移参数页加载所需的最小接缝：
 ///   · 类型名必须为 <c>ReadDatasModuleDynamicIO</c>，供 AlgorithmTab 的

@@ -152,7 +152,7 @@ public sealed class CaliperEdgeOutcome
 /// <summary>
 /// 卡尺测边（原厂 Location/IMVSCaliperEdgeModu）。
 ///
-/// 托管反编译证据根：artifacts/decompile/Location-CaliperEdge/IMVSCaliperEdgeModuCs/（ilspycmd 生成，下文行号均指该目录）。
+/// 托管反编译证据根：ToolPackages/Location-CaliperEdge/IMVSCaliperEdgeModuCs/（ilspycmd 生成，下文行号均指该目录）。
 /// 参数语义证据：
 ///   · 默认值：IMVSCaliperEdgeModuAlgorithm.xml 的 ParamItem/DefaultValue（见交付报告对照表）。
 ///   · 枚举值：托管参数类 CaliperEdgeParam.cs:13-86（EdgePolarity 1/2/3、FindMode 1..4、SortType 0..3、FindOrient 1/2）。

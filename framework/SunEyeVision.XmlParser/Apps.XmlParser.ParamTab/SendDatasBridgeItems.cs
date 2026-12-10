@@ -5,7 +5,7 @@ namespace SunEyeVision.XmlParser.ParamTab;
 /// 只承载界面绑定，不读写参数，不伪造行数据）。
 ///
 /// 原厂这些类都是 <c>NameValueItem</c>，内部按设备 IO 口 / 发送事件 / 寄存器地址表动态建行
-/// （artifacts/decompile/Communication-SendDatas/SendDatasModuleControl.decompiled.cs）：
+/// （ToolPackages/Communication-SendDatas/SendDatasModuleControl.decompiled.cs）：
 ///   · <c>IOSendData8</c> :5184-5488、<c>IOSendData7</c> :5489-5773、<c>IOSendData4</c> :5774-5997、
 ///     <c>IOSendData16</c> :5998-6462、<c>IOSendData20</c> :6463-7008
 ///     —— 需要视觉控制器 IO 点表（本仓无 IO 设备写通道）；

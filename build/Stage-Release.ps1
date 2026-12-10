@@ -5,7 +5,7 @@
 .DESCRIPTION
   分工：
     artifacts\Release\<程序>\   运行与调试用工作目录（允许被运行污染）
-    artifacts\stage\<配置>\<程序>\  交付/出包唯一来源（每次重建，白名单）
+    .builds\stage\<配置>\<程序>\  交付/出包唯一来源（每次重建，白名单）
   组装后调用 Verify-Release.ps1 校验 stage，违规即失败（rule-015 不静默）。
 
 .PARAMETER Configuration
@@ -15,7 +15,7 @@
   运行目录，默认 artifacts\<Configuration>\SunEyeVision。
 
 .PARAMETER Destination
-  快照目录，默认 artifacts\stage\<Configuration>\SunEyeVision。
+  快照目录，默认 .builds\stage\<Configuration>\SunEyeVision。
 #>
 [CmdletBinding()]
 param(
@@ -37,7 +37,7 @@ $layoutGuard = Join-Path $PSScriptRoot 'Verify-ArtifactsLayout.ps1'
 if ($LASTEXITCODE -ne 0) { throw 'artifacts 根目录整洁守卫未通过，拒绝出包（先清理散落文件）。' }
 
 if (-not $Source) { $Source = Join-Path $repo "artifacts\$Configuration\SunEyeVision" }
-if (-not $Destination) { $Destination = Join-Path $repo "artifacts\stage\$Configuration\SunEyeVision" }
+if (-not $Destination) { $Destination = Join-Path $repo ".builds\stage\$Configuration\SunEyeVision" }
 if (-not (Test-Path $Source)) { throw "运行目录不存在: $Source" }
 
 Write-Output "源目录: $Source"

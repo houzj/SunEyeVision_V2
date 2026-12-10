@@ -6,7 +6,7 @@ namespace SunEyeVision.Tool.Bcr;
 /// 一维条码参数对象（原厂 Recognition/IMVSBcrModuCs 的 <c>BcrParam : CModuleParamBase</c>）。
 ///
 /// 原件构造：ROI 管理器 <c>new RoiManager(this, "RoiType", "Full Box")</c>，随后 23 个 ParamItem
-/// （反编译 artifacts/decompile/Recognition-Bcr/IMVSBcrModuCs.decompiled.cs:475-503）。
+/// （反编译 ToolPackages/Recognition-Bcr/IMVSBcrModuCs.decompiled.cs:475-503）。
 /// 参数默认值由包内 IMVSBcrModuAlgorithm.xml 提供，运行期统一从 <c>Params</c> 读取。
 /// ROI 支持全屏与矩形：AlgorithmTab 的 ROISelecter FullScreenEnable=True、ROISelection=UroBox
 /// （IMVSBcrModuAlgorithmTab.xml:14-22）。

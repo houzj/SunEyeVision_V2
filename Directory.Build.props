@@ -15,13 +15,15 @@
 
     <!--
     构建输出分两处，语义由目录名表达：
-      artifacts/<配置>/       可执行应用目录（发布物；主程序在 artifacts/Release/SunEyeVision/）
-      artifacts/obj/<配置>/   库工程的编译中间产物（不发布，可随时删除重建）
+      artifacts/<配置>/        可执行应用目录（发布物；主程序在 artifacts/Release/SunEyeVision/）
+                               —— artifacts 根只保留 Release/Debug，不混入中间物或证据。
+      .builds/obj/<配置>/      库工程的编译中间产物（不发布，可随时删除重建）
     不用官方 UseArtifactsOutput：它会把所有工程都放进 bin/（本项目 77 个），
     与“发布只要主程序”的形态冲突。
+    .builds 已被 .gitignore 忽略，是构建缓存/中间物的唯一归属。
     -->
     <V2ArtifactsRoot>$(MSBuildThisFileDirectory)artifacts\$(Configuration)\</V2ArtifactsRoot>
-    <V2IntermediateRoot>$(MSBuildThisFileDirectory)artifacts\obj\$(Configuration)\</V2IntermediateRoot>
+    <V2IntermediateRoot>$(MSBuildThisFileDirectory).builds\obj\$(Configuration)\</V2IntermediateRoot>
     <OutDir>$(V2IntermediateRoot)$(MSBuildProjectName)\</OutDir>
     <OutputPath>$(OutDir)</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>

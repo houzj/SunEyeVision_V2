@@ -26,7 +26,7 @@ public class MultiLineFindModule : SevModule
 	/// <summary>
 	/// 创建后写默认值：ROI 全屏头与空屏蔽区。
 	/// 原厂 <c>MultiLineFindParam</c> 构造建立 <c>new MultiLineFindRoiManager(this, "RoiType", "Full Box")</c>
-	/// （artifacts/decompile/Location-MultiLineFind/IMVSMultiLineFindModuCs.decompiled.cs:539），
+	/// （ToolPackages/Location-MultiLineFind/IMVSMultiLineFindModuCs.decompiled.cs:539），
 	/// 参数页 FullScreenEnable=True（IMVSMultiLineFindModuAlgorithmTab.xml:14-22）。
 	/// </summary>
 	protected override void OnModuleCreated()

@@ -39,7 +39,7 @@ public class TargetTrackModule : SevModule
 
 	/// <summary>
 	/// 创建后写默认检测区：原厂 CTrackInitInput.TrackRect 为 null 时按整幅图初始化
-	/// （artifacts/decompile/Location-TargetTrack/MVDTrack.Net/VisionDesigner.Track/CTrackTool.cs:210-215），
+	/// （ToolPackages/Location-TargetTrack/MVDTrack.Net/VisionDesigner.Track/CTrackTool.cs:210-215），
 	/// 参数页 ROISelecter 的 FullScreenEnable=True（IMVSTargetTrackModuAlgorithmTab.xml:45-56）。
 	/// 仅当参数不存在时写，重开方案不覆盖用户设置。
 	/// </summary>

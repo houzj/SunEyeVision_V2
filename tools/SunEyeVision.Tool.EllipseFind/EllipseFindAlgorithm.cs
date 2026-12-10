@@ -147,7 +147,7 @@ public sealed class EllipseFindOutcome
 /// <summary>
 /// 椭圆查找（原厂 Location/IMVSEllipseFindModu）。
 ///
-/// 托管反编译证据根：artifacts/decompile/Location-EllipseFind/IMVSEllipseFindModuCs/（ilspycmd 生成，下文行号均指该目录）。
+/// 托管反编译证据根：ToolPackages/Location-EllipseFind/IMVSEllipseFindModuCs/（ilspycmd 生成，下文行号均指该目录）。
 /// 参数语义证据：
 ///   · 默认值：IMVSEllipseFindModuAlgorithm.xml（EllipseFindMode=1、EdgePolarity=3、EdgeThresh=15、RaysNum=50、
 ///     EdgeWidth=5、ScaleInside=0.9、ScaleOutside=1.0、RegionWidth=5、FitErrorTolerance=3）。

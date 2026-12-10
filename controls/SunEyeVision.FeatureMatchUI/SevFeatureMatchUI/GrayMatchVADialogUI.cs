@@ -7,7 +7,7 @@ namespace SunEyeVision.ModuleControl;
 
 /// <summary>
 /// 灰度匹配（VA）训练窗（原厂 <c>GrayMatchVADialogUI : HPFeaturepatMatchDialogUI</c>）。
-/// 证据：artifacts/decompile/Location-GrayMatchModuVAControl/IMVSGrayMatchModuVAControl.decompiled.cs:256-289
+/// 证据：ToolPackages/Location-GrayMatchModuVAControl/IMVSGrayMatchModuVAControl.decompiled.cs:256-289
 /// —— 只换导出扩展名、数据类与训练入口（CreateGrayPatEVA）。
 ///
 /// 本实现不覆写 <c>DefaultStyleKeyProperty</c>：原厂给 GrayMatchVA 单独准备了一套模板

@@ -6,7 +6,7 @@ namespace SunEyeVision.XmlParser.ParamTab;
 /// <summary>
 /// 灰度匹配（VA）的模板数据（原厂 <c>GrayMatchVADialogData : HPFeaturepatMatchDialogData</c>）。
 ///
-/// 证据：artifacts/decompile/Location-GrayMatchModuVAControl/IMVSGrayMatchModuVAControl.decompiled.cs
+/// 证据：ToolPackages/Location-GrayMatchModuVAControl/IMVSGrayMatchModuVAControl.decompiled.cs
 /// - 字段初值 :80-88（pyramidNumLevelFlag=1、pyramidNumLevel=5、modelAngleStep=2、
 ///   modelAngleStart=-45、modelAngleEnd=45）；
 /// - 四个 UI 属性 setter 在值变化且非匹配中时触发重新训练 :90-173；

@@ -8,7 +8,7 @@ namespace SunEyeVision.XmlParser.ParamTab;
 /// 读通信数据参数页的四个接收桥控件（原厂 ReadDatasModuleControl.dll 中
 /// <c>QueueItemOut</c> / <c>GlobalVarItemOut</c> / <c>CommunicationItemReceive</c> /
 /// <c>ModbusItemReceive</c> 均为 <c>BridgeItemBase</c> 空子类，见
-/// artifacts/decompile/Communication-ReadDatasControl/ReadDatasModuleControl.decompiled.cs:42-53）。
+/// ToolPackages/Communication-ReadDatasControl/ReadDatasModuleControl.decompiled.cs:42-53）。
 ///
 /// 本文件只做加法：类名与绑定方式照原厂，供 BaseNode.LoadNodeListE 解析
 /// modules/Communication/ReadDatasModule/ReadDatasModuleAlgorithmTab.xml:201-244 的节点。

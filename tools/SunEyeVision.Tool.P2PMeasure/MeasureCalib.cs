@@ -9,7 +9,7 @@ namespace SunEyeVision.Tool.P2PMeasure;
 /// <summary>
 /// 测量标定矩阵（输入端口 <c>CalibMatrix</c> / 输出端口 <c>MeasureCalibMatrix</c>）。
 ///
-/// 语义已实机取证（2026-12-09，T154 / 文档第 91 节，<c>artifacts/vm-evidence/calib-matrix-findings.md</c>）：
+/// 语义已实机取证（2026-12-09，T154 / 文档第 91 节，<c>vm-evidence/calib-matrix-findings.md</c>）：
 /// 9 个 float = 行优先 3×3 齐次矩阵 <c>[m00 m01 m02 m10 m11 m12 m20 m21 m22]</c>，<c>m20=m21=0、m22=1</c>；
 /// <c>[x' y' 1]ᵀ = M·[x y 1]ᵀ</c>，平移在第 3 列（索引 2、5）；方向 = 图像 pixel → 物理 world。
 /// 方向补充证据：原厂 SDK <c>MVDAlgorithmSDK/Includes/Algorithms/CalibTransCpp.h:106</c> <c>SetHomoMatrix(9)</c>、

@@ -30,11 +30,27 @@ description: 原厂（VisionMaster / VM / VM4）逆向对标技能。用于任�
 4. **证据与代码同批提交**（commit 里含文档或注释中的行号引用）。
 5. **不靠用户喂图找问题**。要自己用"源码规格 → 逐项比对 → 产出差异"的方式主动找。
 
-## 3 证据来源（本仓库固定路径）
+## 3 证据来源（统一库优先，2026-12-10 修订）
 
-| 级别 | 来源 | 路径 |
+**取证第一步永远是先查已有证据，不是重新取证。** 唯一权威入口 = `E:\逆向证据库\`（用 `index.html` file:// 直开检索）：
+
+| 分区 | 装什么 | 何时查 |
 |---|---|---|
-| ① | 原厂反编译源码（优先） | `docs/07-工具逆向/decompiled/` |
+| `analysis\` | REA 源码级主体（32 万文件/23.9GB，含 27 个反编译程序集） | 找托管结构/语义/原生框架证据，首选 |
+| `工具卡库\` | 162 工具卡 + 对照页 + 契约 | 找某工具的原厂参数/证据 |
+| `运行界面反编译\` | FrontendUI Design/WPF + CodeBuild + Managed | 找运行界面相关 |
+| `原生逆向\` | 原生 SDK/模块反编译、命令映射台账 | 找原生 dll / 命令码 |
+| `文档证据\` | 报告类证据 | 找报告/审计结论 |
+
+主线内补充位置：`.testdata/rea/`（原生函数伪代码，如 `imvs6000-pseudocode/*.c`，证据文档正文引用处）；`docs/07-工具逆向/` **仅是指针/README，不再是证据存放处**。
+
+**外部原始工作区**（如 `D:\MyWork\Rea逆向\analysis`）仅是旧来源，内容已入统一库 `analysis\`；**只在统一库不足时才用，且必须说明理由**。禁止当首选。
+
+**避免重复反编译**：动手前先按分区+文件名+SHA256 查统一库有无对应产物，有则复用；新增产物落统一库并记录源 DLL SHA256/来源，不写回产品仓库。映射细节见 `E:\逆向证据库\路径引用修正清单.md`。
+
+| 级别 | 来源 | 路径（统一库） |
+|---|---|---|
+| ① | 原厂反编译源码（优先） | `E:\逆向证据库\analysis\` / `运行界面反编译\` / `原生逆向\` |
 | ② | 原厂配置文件 | `C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\<模块>\` 下的 `ToolItemInfo.xml`（`displayType`）、`*AlgorithmTab.xml`、`*Cs.xml`；`decompiled/ColorFun/colorstyle*.xaml`（色值）；`decompiled/Lang/zh-cn.xaml`（文案） |
 | ③ | 原厂实机截图 | 运行原厂程序，agent-desktop 截图 |
 
@@ -114,7 +130,7 @@ Select-String -Path docs/07-工具逆向/decompiled/Lang/zh-cn.xaml -Pattern 'Ta
 
 **补证顺序：先复用，再补取**
 
-1. **先查已有资产**：`docs/07-工具逆向/`（证据文档、`decompiled/`、`evidence.json`）、`docs/collaboration/acceptance/`、`.testdata/agent-desktop/` 下的现成方案与截图。已有结论直接引用，**不重复取证**。
+1. **先查已有资产（唯一权威入口 = `E:\逆向证据库\`）**：按 §3 五分区查——`analysis\`（REA 源码级主体）、`工具卡库\`（162 卡+evidence.json）、`运行界面反编译\`、`原生逆向\`、`文档证据\`。用 `index.html` 检索。主线补充：`.testdata\rea\`（原生伪代码）、`docs\07-工具逆向\`（仅指针）、`docs\collaboration\acceptance\`、`.testdata\agent-desktop\`（方案与截图）。已有结论直接引用，**不重复取证、不重复反编译**。**外部工作区（D:\MyWork\Rea逆向 等）仅在上述都不足时使用，并说明理由。**
 2. **缺「托管结构」**（有哪些类型/成员、谁调用谁、加载了哪些字符串）→ 先用 REA 托管视图：`inspect_managed_artifact` 定身份（SHA256 + MVID），`inspect_managed_members` + `type_names` 取签名、`call_edges`、`field_accesses`、`#US` 字面量。**这一层能快速定位"该看哪个方法"，但不能替代源码。**
 3. **缺「托管语义」**（方法体逐行做什么、赋值顺序、默认值）→ 查已反编译树 `docs/07-工具逆向/decompiled/**`；文件缺了用 JEB / ILSpy 补，落盘到同构目录并记录源程序集 SHA256。
 4. **缺「原生语义」** → REA 打开**具体模块 dll**（不要一上来开 52MB 的公共依赖），先 `inspect_native_exports` 找工厂/入口，再顺 vtable 与调用链逐个反编译。
@@ -192,6 +208,7 @@ Select-String -Path docs/07-工具逆向/decompiled/Lang/zh-cn.xaml -Pattern 'Ta
 | **公式对但链路错**（2026-11-30 ROI） | 逐行抄对了 `CircleCaliperROI.cs:248-261` 的归一化公式，落库值实测与鼠标落点完全一致，就判定"绘制已同构"；实际漏了数据源分组、清除规则、显示值域三处，界面位置尺寸全错 | 公式只覆盖七段里的第 5 段。**先做题干链路表（5.6 七段），再抄公式**；落库正确不等于界面正确，必须另取"回读换算"证据 |
 | **把原厂的可变列表操作塞进单对象提案** | 原厂绘制完成是「先 `ROIList.Add`，再 `ClearOldROI` 删旧」，一次手势改多项；我把它塞进 `RoiDocumentStore.TryApply` 的 `Create` 分支，实机立刻抛 `单对象提案必须回传一个受影响对象`（`NativeRoiSession.cs:535`） | 遇到"原厂一次改多项、我方契约只接受单对象"时，**先改契约语义（放宽校验并明确 `Affected` 含义），再实施**；不要在文档库层私自删行绕过校验 |
 | **迁了状态字段却漏了置位点** | `VmIO.isNull` 与 `GetValueCount` 的短路判断逐行迁了过来，但**原厂在结果回调写入端口后置 `isNull=false`**（`VmSolution.cs:4278`）这一步没迁。结果所有端口「值个数」恒 0，表现为「先运行、后选中节点」时结果表与图形空白，而「选中后运行」正常（后者走订阅事件不查计数）。判断耗时三轮加日志才定位 | 迁移**带默认值的状态字段**时，必须同时找出它的**全部置位点**（`grep "<字段> ="` 覆盖全程序集，不止定义处），逐个确认是否落地；只迁定义 + 读取分支 = 状态永远停在默认值。同类高危字段：`isNull`/`needRebuild`/`isDirty` 一类布尔开关 |
+| **刚整理完统一库却去旧路径找证据**（2026-12-10） | 统一库 `E:\逆向证据库\` 建好当天，找 `SM_SP_LoadLib` 证据时第一反应去了外部旧路径 `D:\MyWork\Rea逆向\analysis`；还把新证据 decompile/vm-evidence 误迁进主线 `docs/07-工具逆向/`（该处约定为指针，不是存放处）。用户直接指出矛盾 | **取证第一步强制查 §3 统一库五分区**，再主线 `.testdata\rea\`；外部工作区仅在上述不足时用且说明理由。**新证据只写统一库**，不写回产品仓库。动手反编译前先按分区+文件名+SHA256 查重，避免重复反编译 |
 
 ## 8 交付物格式
 

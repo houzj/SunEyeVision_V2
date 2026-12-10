@@ -84,18 +84,23 @@ internal static class Program
 	{
 		try
 		{
-			// 日志服务是与主程序同生共死的伴随进程（原厂 MvLogServer），走 UDP，按进程名确保。
+			// 日志服务是与主程序同生共死的伴随进程（原厂 MvLogServer），走 UDP。
+			// 单产品根形态：日志服务在主程序目录下级 LogService\，与主程序构成一个安装单元。
+			// PID 保活契约（对齐原厂 vServerApp WndProc:396-406 / CheckTargetPid:202-222）：
+			// 把本进程 PID 传给日志服务，宿主消失后它自退，避免闪退后进程泄露。
 			CompanionProcessLauncher.EnsureProcessRunning("SunEyeVision.LogService",
-				Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "SunEyeVision.LogService", "SunEyeVision.LogService.exe"),
-				"run", 8000, message => LogHelper.Info(message));
+				Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "LogService", "SunEyeVision.LogService.exe"),
+				"run " + Environment.ProcessId, 8000, message => LogHelper.Info(message));
 			// 双进程形态：RemoteBusiness=1 时引擎在 SunEyeVision.Server 进程，客户端只做代理
 			// （CSevObjectBase.CreateHandle 按 ServerSetting + RemoteBusiness 选 nHandleType=2）。
 			// 服务端与控制台同目录部署（csproj OutDir 平铺），按进程名确保常驻；单进程不拉起。
 			if (SunEyeVision.Utility.ConfigurationHelper.GetConfig("RemoteBusiness") == "1")
 			{
-				CompanionProcessLauncher.EnsureProcessRunning("SunEyeVision.Server",
-					Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "SunEyeVision.Server.exe"),
-					string.Empty, 8000, message => LogHelper.Info(message));
+			// PID 保活契约（对齐原厂 vServerApp CheckTargetPid）：宿主消失后服务端走优雅关停
+			// （IMVS_DestroyHandleWithServer + 网关 Shutdown），不留孤儿进程锁住构建输出。
+			CompanionProcessLauncher.EnsureProcessRunning("SunEyeVision.Server",
+				Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "SunEyeVision.Server.exe"),
+				"--host-pid " + Environment.ProcessId, 8000, message => LogHelper.Info(message));
 			}
 			// 访问即装配：装载失败在这里直接抛出，不留到第一次平台调用。
 			_ = SevPlatformHostBackend.Engine;

@@ -8,7 +8,7 @@ namespace SunEyeVision.Tool.PairLine;
 /// 平行线查找参数对象（原厂 IMVSPairLineModuCs 的 <c>PairLineParam : CModuleParamBase</c>）。
 ///
 /// 原件构造时建立 <c>new PairLineRoiManager(this, "RoiType", "Box")</c>
-/// （artifacts/decompile/Location-PairLine/IMVSPairLineModuCs.decompiled.cs:648）。
+/// （ToolPackages/Location-PairLine/IMVSPairLineModuCs.decompiled.cs:648）。
 /// 其余 23 项参数由包内 IMVSPairLineModuAlgorithm.xml 提供默认值，代码统一从 <c>Params</c> 读取。
 /// </summary>
 public class PairLineParam : CModuleParamBase

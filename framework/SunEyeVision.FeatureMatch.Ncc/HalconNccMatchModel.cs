@@ -41,7 +41,7 @@ public static class HalconNccMatchModel
 	/// 训练参数（原厂建模窗的三组设置：金字塔 / 模型角度 / 匹配极性）。
 	/// 默认值证据：GrayMatchVADialogData 字段初值 pyramidNumLevelFlag=1、pyramidNumLevel=5、
 	/// modelAngleStep=2、modelAngleStart=-45、modelAngleEnd=45
-	/// （artifacts/decompile/Location-GrayMatchModuVAControl/IMVSGrayMatchModuVAControl.decompiled.cs:80-88）。
+	/// （ToolPackages/Location-GrayMatchModuVAControl/IMVSGrayMatchModuVAControl.decompiled.cs:80-88）。
 	/// </summary>
 	public sealed class NccTrainOptions
 	{

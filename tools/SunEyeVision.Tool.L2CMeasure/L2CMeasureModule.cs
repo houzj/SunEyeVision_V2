@@ -49,6 +49,23 @@ public class L2CMeasureModule : SevModule
 	{
 	}
 
+	/// <summary>
+	/// 创建后写入参数页「ROI区域→形状」所需的 RoiType 二进制。
+	/// 原厂新建线圆测量节点的 RoiType 为两条圆形卡尺（每条 type=6、version=0）。
+	/// 取证：用户提供的原厂方案 .testdata/vm-full.sol!SolutionFile/MoudleFrame
+	/// （IMVSL2CMeasureModu 块，RoiType 槽偏移 4073773，68 字节）与
+	/// .testdata/vm-comm.sol（偏移 3928093）逐字节一致；两条卡尺中心 (0.5,0.25)/(0.5,0.75)。
+	/// 缺键时客户端 ModuleParam 读 GetBinaryData 返回 E0000001，ROISelecter.GetBinaryData 吞异常后
+	/// 形状栏空白；这里只在首次创建（键不存在）时补原厂默认值，不绘制、不改写用户已保存值。
+	/// </summary>
+	protected override void OnModuleCreated()
+	{
+		// 原厂字节：06 00 [RoiCircleCaliper 32B] × 2（中心 0.5/0.25 与 0.5/0.75，nNum=30）。
+		SetBinaryParamDefault("RoiType", Convert.FromHexString(
+			"06000000003f0000803ecdcccc3d0000000000000000cdcc4c3dabaaaa3b1e000000" +
+			"06000000003f0000403fcdcccc3d0000000000000000cdcc4c3dabaaaa3b1e000000"));
+	}
+
 	public override void ExecuteModule()
 	{
 		ValidateImageInputIntegrity(); // 原厂 GetProcessInput 的 GetInputImage 校验；图像不参与几何计算

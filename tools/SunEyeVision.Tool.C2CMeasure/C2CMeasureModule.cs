@@ -47,6 +47,19 @@ public class C2CMeasureModule : SevModule
 	{
 	}
 
+	/// <summary>
+	/// 创建后写入参数页「ROI区域→形状」所需的 RoiType 二进制。
+	/// 原厂新建圆圆测量节点的 RoiType 是全屏头 [1][0]：用户提供的原厂方案
+	/// .testdata/vm-full.sol!SolutionFile/MoudleFrame（IMVSC2CMeasureModu 块，RoiType 槽偏移 4011837）
+	/// 与 .testdata/vm-comm.sol（偏移 3866157）均为 2 字节 01 00；两方案独立一致。
+	/// 该参数由服务端模块参数表持有，缺键时 ModuleParam 读 GetBinaryData 返回 E0000001，
+	/// ROISelecter.GetBinaryData 吞异常后形状栏整栏空白；这里只在首次创建（键不存在）时补原厂默认值。
+	/// </summary>
+	protected override void OnModuleCreated()
+	{
+		SetBinaryParamDefault("RoiType", new byte[] { 0x01, 0x00 });
+	}
+
 	public override void ExecuteModule()
 	{
 		// 原厂 GetProcessInput 先经 FUN_1800080c0 校验 InputImage 完整性；图像不参与几何计算。

@@ -26,6 +26,7 @@
                     xmlns:shell="clr-namespace:SunEyeVision.Frontend.Controls;assembly=SunEyeVision.Frontend.Controls"
                     xmlns:avalonedit="clr-namespace:ICSharpCode.AvalonEdit;assembly=ICSharpCode.AvalonEdit"
                     xmlns:control="clr-namespace:SunEyeVision.XmlUi.ParamTabControl"
+                    xmlns:shellRun="clr-namespace:SunEyeVision.XmlUi.ModuleControls.Shell"
                     xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization"
                     xmlns:i="http://schemas.microsoft.com/xaml/behaviors">
 
@@ -336,8 +337,12 @@
     </Grid>
   </DataTemplate>
 
+  <!-- 原厂 AlgorithmTab 的 ButtonSelecter_Shell 键直接实例化参数页 UserControl：
+       ModuleControls/Shell/ShellRun.xaml 为原厂 ShellModuleControl/ShellRun.xaml 的整文件迁移
+       （控件类型/层级/属性/code-behind 逐行照搬），这里只做「键 → 真控件」的实例化，
+       数据上下文仍是 ButtonSelecter_Shell（SunEyeVision.XmlParser.ParamTab）。 -->
   <DataTemplate x:Key="ButtonSelecter_Shell">
-    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ShellScriptParamPane}" />
+    <shellRun:ShellRun />
   </DataTemplate>
 
   <DataTemplate x:Key="ButtonSelecter_PyShell">

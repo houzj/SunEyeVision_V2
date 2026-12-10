@@ -83,7 +83,8 @@ internal sealed class SevPlatformResourceMonitor : IDisposable
 	/// <summary>按原厂顺序读配置后起采集线程（<c>LoadCfgParam</c> → <c>StartMonitorThread</c>）。</summary>
 	internal static SevPlatformResourceMonitor Start(Action<int, int, int> publish)
 	{
-		int interval = ReadIntervalSeconds();
+		// 服务端进程用 ServerConfig.ResourceMonitorInterval 的校验值；其它进程维持原厂 ServerConfiguration.ini 读取。
+		int interval = SevServerSettings.ResourceMonitorIntervalOverride ?? ReadIntervalSeconds();
 		LogHelper.Info($"资源占用采集已启动，采样间隔 {interval} 秒（原配置键 {INTERVAL_KEY}）。");
 		SevPlatformResourceMonitor monitor = new SevPlatformResourceMonitor(publish, interval);
 		monitor.worker.Start();

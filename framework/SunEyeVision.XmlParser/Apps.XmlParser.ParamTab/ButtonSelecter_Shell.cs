@@ -48,6 +48,19 @@ public class ButtonSelecter_Shell : ShellScriptParamItemBase, ISpecialModulePara
 	/// <summary>原厂 C# 脚本控件有「导出工程」（ShellRun.xaml:122），Python 控件没有。</summary>
 	public override bool SupportsProjectExport => true;
 
+	/// <summary>
+	/// 原厂 <c>ButtonSelecter_Shell.CompileShellCode(out bool isCompileRetOK)</c>
+	/// （反编译 ButtonSelecter_Shell.cs:554）。迁移后的参数页 ShellRun.btnInportCode_Click
+	/// （ShellRun.xaml.cs:1030-1037）逐行调用本重载；本仓预编译主流程已在本类基类
+	/// <see cref="ShellScriptParamItemBase.CompileShellCode()"/> 内，返回值按同一判据
+	/// <see cref="ShellScriptParamItemBase.IsCompileResultOK"/> 判定，不重复改编译逻辑。
+	/// </summary>
+	public void CompileShellCode(out bool isCompileRetOK)
+	{
+		CompileShellCode();
+		isCompileRetOK = IsCompileResultOK(CompileResultA);
+	}
+
 	protected override string ScriptLanguageName => "C# ";
 
 	protected override bool PadZeroBytes => true;

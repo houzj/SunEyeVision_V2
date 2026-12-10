@@ -1863,7 +1863,22 @@ public static class SevSolutionPackageCodec
 			node.ShieldGlobalCtrl = (int?)element.Attribute("ShieldGlobalCtrl") ?? 0;
 			node.ContinueExecuteTimeGap = (int?)element.Attribute("ContinueExecuteTimGap") ?? 100;
 			node.StopWhenNg = (int?)element.Attribute("StopWhenNG") == 1;
-			node.RunTimeout = (int?)element.Attribute("RunTimeout") ?? 0;
+			int runTimeout = (int?)element.Attribute("RunTimeout") ?? 0;
+			if (runTimeout > 0)
+			{
+				// 原厂服务端用 SolutionTimeoutMin/Max 约束方案处理超时；本仓按流程存 RunTimeout，
+				// 0 表示未设置（不启用超时），非 0 值在装载时按服务级上下限校正。
+				int min = SunEyeVision.PlatformSDKCS.SevServerSettings.SolutionTimeoutMinSeconds;
+				int max = SunEyeVision.PlatformSDKCS.SevServerSettings.SolutionTimeoutMaxSeconds;
+				if (min > max)
+				{
+					int swap = min;
+					min = max;
+					max = swap;
+				}
+				runTimeout = runTimeout < min ? min : runTimeout > max ? max : runTimeout;
+			}
+			node.RunTimeout = runTimeout;
 			file.Procedures.Add(node);
 		}
 

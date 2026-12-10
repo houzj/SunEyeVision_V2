@@ -23,6 +23,16 @@ public partial class SevRenderControl : ISevScriptRenderControl
 		SevScriptRenderManager.Instance.SetRenderControl(null);
 	}
 
+	void ISevScriptRenderControl.SetImage(object image)
+	{
+		IImageSource = image as SunEyeVision.Controls.RenderInterface.IImageData;
+	}
+
+	void ISevScriptRenderControl.ChangeImageComboBoxVisibility(bool flag)
+	{
+		ChangeImageComboBoxVisibility(flag);
+	}
+
 	bool ISevScriptRenderSink.ShowImage(int width, int height, byte[] buffer, string format)
 	{
 		if (width <= 0 || height <= 0 || buffer == null)

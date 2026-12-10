@@ -592,6 +592,39 @@
       "suneyevision.framework.container": {
         "type": "Project"
       },
+      "suneyevision.frontend.controls": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Xaml.Behaviors.Wpf": "[1.1.135, )",
+          "Mvvm": "[1.0.4, )",
+          "SunEyeVision.CodeCompletion": "[1.0.0, )",
+          "SunEyeVision.Controls": "[1.0.0, )",
+          "SunEyeVision.Frontend.Data": "[1.0.0, )",
+          "SunEyeVision.Frontend.Interface": "[1.0.0, )",
+          "SunEyeVision.Frontend.Resources": "[1.0.0, )",
+          "SunEyeVision.GlobalScriptUI": "[1.0.0, )",
+          "SunEyeVision.Localization": "[1.0.0, )",
+          "SunEyeVision.PlatformSDKCS": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )",
+          "SunEyeVision.Xml": "[1.0.0, )",
+          "SunEyeVision.XmlParser": "[1.0.0, )",
+          "System.Management": "[10.0.16, )"
+        }
+      },
+      "suneyevision.frontend.data": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Frontend.Interface": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )",
+          "SunEyeVision.Xml": "[1.0.0, )"
+        }
+      },
+      "suneyevision.frontend.interface": {
+        "type": "Project"
+      },
+      "suneyevision.frontend.resources": {
+        "type": "Project"
+      },
       "suneyevision.gateway.base.xml": {
         "type": "Project",
         "dependencies": {
@@ -653,6 +686,20 @@
           "System.Configuration.ConfigurationManager": "[11.0.0, )"
         }
       },
+      "suneyevision.globalscriptui": {
+        "type": "Project",
+        "dependencies": {
+          "Newtonsoft.Json": "[13.0.4, )",
+          "SunEyeVision.BaseLog": "[1.0.0, )",
+          "SunEyeVision.CodeCompletion": "[1.0.0, )",
+          "SunEyeVision.Controls": "[1.0.0, )",
+          "SunEyeVision.Localization": "[1.0.0, )",
+          "SunEyeVision.PasswordWindowUI": "[1.0.0, )",
+          "SunEyeVision.PlatformSDKCS": "[1.0.0, )",
+          "SunEyeVision.UIHelper": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )"
+        }
+      },
       "suneyevision.identity": {
         "type": "Project"
       },
@@ -674,6 +721,13 @@
         "type": "Project",
         "dependencies": {
           "SunEyeVision.PlatformSDKCS": "[1.0.0, )"
+        }
+      },
+      "suneyevision.passwordwindowui": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Controls": "[1.0.0, )",
+          "SunEyeVision.Localization": "[1.0.0, )"
         }
       },
       "suneyevision.pcui": {

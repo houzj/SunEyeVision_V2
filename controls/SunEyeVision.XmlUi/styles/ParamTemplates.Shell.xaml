@@ -64,7 +64,11 @@
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="350*" MinWidth="300" />
           <ColumnDefinition Width="1" />
-          <!-- 照搬原厂 ShellRun.xaml:64：无图像预览时 CodeImageControlWidth 返回 "586*"，修左栏过宽/按钮截断/编辑器横条。 -->
+          <!-- 照搬原厂 ShellRun.xaml:64：无图像预览时 CodeImageControlWidth 返回 "586*"，修左栏过宽/按钮截断/编辑器横条。
+               【本方设计非原厂迁移/能力裁剪】原厂 shellrun.xaml:101-105,137-138 的 VmRenderControl
+               （IImageSource=CurImage、Visibility=IsShowImage）及其内层 GridSplitter 未迁：
+               本仓双进程架构下无图像通道（O-07 已证实），IsShowImage 恒 false（原厂新版
+               ShellRun.xaml.cs:230-239 亦走无图分支）。此处不强行实现图像预览，右栏仅保留脚本编辑器。 -->
           <ColumnDefinition Width="{Binding CodeImageControlWidth}" MinWidth="400" />
         </Grid.ColumnDefinitions>
 
@@ -276,9 +280,17 @@
                都回写到该参数；右键「清空」只清界面文本（原厂 ClearRichText_OnClick）。 -->
           <Border Grid.Row="2" BorderBrush="#A5D1D5DA" BorderThickness="1" Background="#FFFFFFFF">
             <!-- 照搬原厂 ShellRun.xaml:141-149：外层 ScrollViewer（RecScrollViewer 样式）+ TextBox 内边距/字号。
-                 原厂 PreviewMouseWheel 是 code-behind 事件（ShellRun.xaml.cs:744-757），DataTemplate 无 code-behind，
-                 故沿用 ScrollViewer 内建滚轮滚动，不在此处新增自研行为。 -->
-            <ScrollViewer Style="{StaticResource RecScrollViewer}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                 原厂 PreviewMouseWheel 是 code-behind（ShellRun.xaml:141、ShellRun.xaml.cs:744-757）；
+                 DataTemplate 无 code-behind，沿用本仓 i:EventTrigger + InvokeCommandAction 机制
+                 （同文件 :223-255 的 Loaded/TextChanged），PassEventArgsToCommand 把 MouseWheelEventArgs
+                 传给数据层 ShellScriptParamItemBase.CompileResultPreviewMouseWheelCommand，
+                 由命令按原厂逻辑处理半速滚动并置 e.Handled。 -->
+            <ScrollViewer x:Name="CompileResultScrollViewer" Style="{StaticResource RecScrollViewer}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+              <i:Interaction.Triggers>
+                <i:EventTrigger EventName="PreviewMouseWheel">
+                  <i:InvokeCommandAction Command="{Binding CompileResultPreviewMouseWheelCommand}" PassEventArgsToCommand="True" />
+                </i:EventTrigger>
+              </i:Interaction.Triggers>
               <TextBox Margin="1" IsReadOnly="True" TextWrapping="Wrap" FontWeight="Normal"
                        FontFamily="Microsoft YaHei" FontSize="12" Foreground="#666666" BorderThickness="0"
                        Padding="18,20,18,20" Text="{Binding EngineStateA, Mode=OneWay}">

@@ -108,4 +108,28 @@ public static class ImageProcessManager
 			}
 		}
 	}
+
+	/// <summary>
+	/// 多选图像文件对话框，仅返回所选路径（原厂
+	/// HikExternalCall.ImageProcess.ImageProcessManager.GetMono8ImagePathByFileDialog 原样迁移，
+	/// 仅 HikMessageBox→SevMessageBox 改名）。供 ImgStitchDialog「其它图像」导入使用。
+	/// </summary>
+	public static string[] GetMono8ImagePathByFileDialog(ref string path)
+	{
+		OpenFileDialog openFileDialog = new OpenFileDialog();
+		openFileDialog.Filter = SevMessageBox.MsgFindResoure("图像文件") + "|*.bmp;*.jpg;*.jpeg;*.tif;*.png;*.BMP;*.JPG;*.JPEG;*.TIF;*.PNG";
+		openFileDialog.FilterIndex = 2;
+		openFileDialog.RestoreDirectory = false;
+		openFileDialog.Multiselect = true;
+		if (path != null)
+		{
+			openFileDialog.InitialDirectory = path;
+		}
+		if (openFileDialog.ShowDialog() == true)
+		{
+			path = openFileDialog.FileNames[0];
+			return openFileDialog.FileNames;
+		}
+		return null;
+	}
 }

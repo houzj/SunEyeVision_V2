@@ -113,10 +113,22 @@ public class FeaturepatMatchConfigPanalDataDecorate : NotifyPropertyChangedBase,
 			{
 				_SelectedModel = value;
 				OnPropertyChanged("SelectedModel");
-				_ImageSource = null;
-				OnPropertyChanged("ImageSource");
+				RefreshPreviewPanel();
 			}
 		}
+	}
+
+	/// <summary>
+	/// 原厂新版 FeatureMatchCommonControl/FeaturepatMatchConfigPanalDataDecorate.cs:114-119
+	/// SelectedModel setter 中的预览失效逻辑（_ImageSource = null + OnPropertyChanged("ImageSource")），
+	/// 与旧版 .tmp/decomp/VM.ModuleControl/VM.ModuleControl/FeatureMatchConfigPanal.cs:849-852
+	/// ModelListSelectionChangedCommandExcute → RefreshPreviewPanel() 命令体等价。
+	/// 由 SelectedItem DP 回调（FeatureMatchConfigPanal.cs）在本族四工具共用模板上统一触发。
+	/// </summary>
+	public void RefreshPreviewPanel()
+	{
+		_ImageSource = null;
+		OnPropertyChanged("ImageSource");
 	}
 
 	public ImageSource ImageSource

@@ -12,7 +12,9 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using Mvvm.Commands;
@@ -137,6 +139,14 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	/// </summary>
 	private DelegateCommand<object> _shellContentTextChangedCommand;
 
+	/// <summary>
+	/// 编译结果区 ScrollViewer 的 PreviewMouseWheel 命令（原厂 ShellRun.xaml.cs:744-757
+	/// ScrollViewer_PreviewMouseWheel，由 ShellRun.xaml:141 的 PreviewMouseWheel="..." 挂接）。
+	/// DataTemplate 无 code-behind，沿用本仓 i:EventTrigger + InvokeCommandAction +
+	/// PassEventArgsToCommand 把 MouseWheelEventArgs 传进数据层，见 ParamTemplates.Shell.xaml 编译结果区。
+	/// </summary>
+	private DelegateCommand<object> _compileResultPreviewMouseWheelCommand;
+
 	private bool _isPasswordEnabled;
 
 	private bool _isShowPassword;
@@ -235,7 +245,9 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 
 	/// <summary>
 	/// 右栏宽度权重，照搬原厂 ShellRun.xaml.cs:230-239 的无图分支：IsShowImage 恒 false 时返回 "586*"；
-	/// 本仓未迁图像预览，故不带 IsShowImage 逻辑与相应 PropertyChanged 通知。
+	/// 【本方设计非原厂迁移/能力裁剪】原厂 shellrun.xaml:101-105,137-138 的 VmRenderControl
+	/// 图像预览依赖 CurImage/IsShowImage，本仓双进程架构无图像通道（O-07 已证实），故不迁图像预览，
+	/// 也不带 IsShowImage 逻辑与相应 PropertyChanged 通知。
 	/// </summary>
 	public string CodeImageControlWidth => "586*";
 
@@ -797,6 +809,50 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 			return;
 		}
 		ShellContentA = text;
+	}
+
+	/// <summary>
+	/// 编译结果区滚轮入口。原厂 ShellRun.xaml.cs:744-757 的 handler 从 sender 取 ScrollViewer，
+	/// 这里由 i:EventTrigger 传入 MouseWheelEventArgs，从 OriginalSource 沿可视树找到同一个 ScrollViewer，
+	/// handler 主体按原厂逐字照搬（Delta/2、上下限钳制、ScrollToVerticalOffset、e.Handled）。
+	/// </summary>
+	public ICommand CompileResultPreviewMouseWheelCommand => _compileResultPreviewMouseWheelCommand
+		?? (_compileResultPreviewMouseWheelCommand = new DelegateCommand<object>(OnCompileResultPreviewMouseWheel));
+
+	private static void OnCompileResultPreviewMouseWheel(object parameter)
+	{
+		if (!(parameter is MouseWheelEventArgs e))
+		{
+			return;
+		}
+		ScrollViewer scrollViewer = FindCompileResultScrollViewer(e.OriginalSource as DependencyObject);
+		if (scrollViewer == null)
+		{
+			return;
+		}
+		// 原厂 ShellRun.xaml.cs:746-756，逐字等价（scrollViewer 即原厂 handler 的 sender）。
+		double num = Math.Abs(e.Delta / 2);
+		double num2 = 0.0;
+		num2 = ((e.Delta <= 0) ? Math.Min(scrollViewer.ScrollableHeight, scrollViewer.VerticalOffset + num) : Math.Max(0.0, scrollViewer.VerticalOffset - num));
+		if (num2 != scrollViewer.VerticalOffset)
+		{
+			scrollViewer.ScrollToVerticalOffset(num2);
+			e.Handled = true;
+		}
+	}
+
+	/// <summary>从事件源向上找承载编译结果的 ScrollViewer（等价原厂 handler 的 sender）。</summary>
+	private static ScrollViewer FindCompileResultScrollViewer(DependencyObject source)
+	{
+		while (source != null)
+		{
+			if (source is ScrollViewer scrollViewer)
+			{
+				return scrollViewer;
+			}
+			source = VisualTreeHelper.GetParent(source);
+		}
+		return null;
 	}
 
 	/// <summary>是否启用脚本加密（原厂 IsPasswordEnabled）。</summary>

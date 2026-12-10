@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>服务配置键取舍决策 — 原厂是参考线（2026-12-10）</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1150px;margin:30px auto;padding:0 20px;line-height:1.65;color:#222}
+h1{font-size:24px;border-bottom:2px solid #333;padding-bottom:8px}
+h2{font-size:18px;margin-top:26px;border-left:4px solid #2563eb;padding-left:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0}
+th,td{border:1px solid #ccc;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f2f4f8}
+code{background:#f5f5f5;padding:1px 4px;font-family:Consolas,monospace;font-size:12px}
+.ok{color:#0a7;font-weight:500}.warn{color:#b8860b;font-weight:500}.no{color:#555}
+.concl{background:#e8f4ff;border:1px solid #8ab4e0;padding:13px 17px;border-radius:6px;margin:15px 0}
+.notecon{background:#fff7e6;border:1px solid #f0c36d;padding:12px 16px;border-radius:6px;margin:14px 0}
+.note{color:#555;font-size:13px}
+</style>
+</head>
+<body>
+<h1>服务配置键取舍决策 — 原厂是参考线</h1>
+<p class="note">2026-12-10 ｜ 原则：对标原厂的<b>机制与设计思路</b>，不追求配置键数量一致。原厂键消费点已坐实到函数级（统一库 <code>原生逆向\PlatformManager\server-config-keys-xref-20261210.md</code>）。本文件逐键判断，不笼统说"等价"。未改代码。</p>
+
+<div class="concl">
+<b>先说清一个方法问题：没有直接逆向迁移，不是因为不能反编译。</b>原厂 DLL 已反编译、键的消费函数已坐实到行号——技术上完全可以直接搬。<b>没搬是因为我方走了自研设计或语义对标</b>：有的消费方被自研实现替代（形态不同、目标相同），有的场景我方不存在，有的我方实现更细。"没有消费方"只能指"这个 ini 键在本方代码里没人读"，<b>不能等同于"我方没有对应能力"</b>——本轮已查出两处反例（MQType / ResourceMonitorInterval 我方均有同语义实现），见第二节更正。
+</div>
+
+<div class="concl">
+<b>结论："不直接迁移"分三种原因，不能混为一谈。</b>
+① <b>已自研替代 / 场景不存在</b>（4 键）——原厂消费方被我方自研实现替代，或我方架构无此场景；
+② <b>真等价、我方形态更合适</b>（4 键）——同一目标，我方粒度更细或已完整实现；
+③ <b>我方较弱但够用、可吸收</b>（1 键）——目标一致但覆盖场景更少，是真实改进点，不假称等价。
+</div>
+
+<h2>一 ini 键无消费方 — 但能力多数已自研替代（4 键）</h2>
+<p class="note">下表只说"这个 ini 键在本方代码里没人读"，<b>不代表我方没有对应能力</b>。前两个的消费方被自研实现替代，后两个是我方架构无此场景。</p>
+<table>
+<tr><th>原厂键</th><th>原厂为什么有</th><th>我方替代 / 无场景原因</th></tr>
+<tr><td>TokenSrc</td><td>指定启动子进程用的 Windows 令牌（VisionMasterServerApp.exe / ActiveSession）</td><td><b>自研替代</b>：<code>CompanionProcessLauncher.StartDetached()</code>（:100）用当前用户令牌直接拉起三进程，无独立服务壳提权需求</td></tr>
+<tr><td>ProxyPath</td><td>独立 <code>ModuleProxy.exe</code> 的可执行路径（原厂模块代理是外部进程）</td><td><b>自研替代</b>：我方无独立 ModuleProxy 进程；网关是进程内托管 <code>SevGatewayEngine</code>（:17/:36），由 Server 进程内起监听</td></tr>
+<tr><td>ServerModuleInSamePc</td><td>标记模块与服务是否同机（支持分布式部署）</td><td><b>场景不存在</b>：我方定位本机单用户双进程，天然同机，无分布式部署形态</td></tr>
+<tr><td>AutoLoadSoluDelayWhenPcStart</td><td>开机自启时延迟装载方案（等依赖就绪）</td><td><b>场景不存在</b>：我方无开机自启方案装载流程</td></tr>
+</table>
+<p class="note">UiChunkDataThreshold / IsUiChunkDataMapWhenLoad 已移入第二节——我方有 <code>SevResultSharedMemory.cs</code> / <code>ChunkResultExCallBack.cs</code> 等分块结果回调实现，属"语义对标已实现"，非无能力。</p>
+
+<h2>二 已自研实现 — 没直接逆向迁移，但语义对标（4 键）</h2>
+<p class="note">这一节是本次讨论的核心：这些键对应的能力我方<b>有完整实现</b>，只是没照搬原厂代码/配置形态，而是走了自研设计或语义对标。不是"不能逆向迁移"，是<b>选择了更好的实现方式</b>。</p>
+<table>
+<tr><th>原厂键</th><th>原厂机制</th><th>我方自研/语义对标实现（源码实证）</th></tr>
+<tr><td>MQType</td><td>选 zeromq / hik mq（服务级配置下发）</td><td><code>framework/SunEyeVision.GlobalScript/Host/GlobalManager.cs:164-167</code> 从服务端命令参数读 <code>MQType</code>，<code>bZmqType = (值=="1")</code>；:251 日志明确 <code>bZmqType ? "hkrmq" : "zmq"</code>——与原厂 <code>0-zeromq, 1-hik mq</code> 语义完全一致。消费方是脚本宿主的 <code>BaseZmqCommunicate</code>/<code>HkrMqCommunicate</code>，不是服务 ini 直读</td></tr>
+<tr><td>ResourceMonitorInterval</td><td>PlugMonitorResource.dll 读 ini 间隔（默认 5 秒）</td><td><code>framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/SevPlatformResourceMonitor.cs</code> —— 完整托管实现（CPU/内存/磁盘采集线程），<code>:53 INTERVAL_KEY</code>、<code>:239 ReadIntervalSeconds()</code> 读同名键、<code>:56 DEFAULT=5</code>；<code>SevPlatformHost.cs:1731</code> 启动。文件头带原厂 DLL SHA256 锚点——这是<b>反编译后语义对标重写</b>的典型，不是"无能力"</td></tr>
+<tr><td>UiChunkDataThreshold / IsUiChunkDataMapWhenLoad</td><td>大 UI 数据内存映射阈值与开关</td><td><code>SevResultSharedMemory.cs</code> / <code>ChunkResultExCallBack.cs</code> / <code>ExternalCallHelper.cs</code> 等分块结果与共享内存回调链——语义对标已实现</td></tr>
+<tr><td>EnableHeartWithProxy</td><td>服务-代理心跳</td><td>PID 保活 <code>HostWatchdog.cs</code>/<code>HostPidWatcher.cs</code>（本轮落地）——目标一致（不泄露进程），但只测进程存活不测假死，见第三节较弱项</td></tr>
+</table>
+
+<h2>三 真等价 — 同一目标，我方形态更合适（2 键）</h2>
+<table>
+<tr><th>原厂键</th><th>原厂机制</th><th>我方实现（源码实证）</th><th>为什么更合适</th></tr>
+<tr><td>ProcessContinueExecuteInterval</td><td>服务级全局默认，所有流程共用</td><td><code>SevProcedure.SetContinousRunInterval()</code> + <code>SevSolutionFileStore.cs:202</code>（注释即原厂 <code>ContinueExecuteTimGap</code>）+ <code>SevContinuousRunner.cs</code>；命令码 1009/1033 注释见 <code>SevPlatformHost.cs:885-896</code></td><td>我方按流程设置并存方案文件，粒度更细、可复现</td></tr>
+<tr><td>SolutionTimeoutMin / Max</td><td>方案处理超时上下限（服务级约束 300–600）</td><td><code>SevSolutionFileStore.cs:208-209</code> <code>RunTimeout</code>（注释即原厂 <code>RunTimeout</code>）</td><td>我方按流程单值，与原厂"每个方案独立处理"的语义更贴合</td></tr>
+</table>
+
+<div class="notecon">
+<b>附：我方较弱但够用 — 真实改进点，不假称"等价"（2 项）</b>
+<table>
+<tr><th>原厂键</th><th>原厂覆盖</th><th>我方现状</th><th>差距与建议</th></tr>
+<tr><td>EnableHeartWithProxy</td><td>服务-代理心跳，能测<b>假死</b>（进程活着但不响应）</td><td>本轮 PID 保活 <code>HostWatchdog.cs</code>/<code>HostPidWatcher.cs</code> 只测<b>进程是否存活</b></td><td><span class="warn">可吸收</span>：目标一致（不泄露进程），但假死场景未覆盖。目前无假死引发的事故，暂不做；若出现"进程在但服务不响应"，这是首选方案</td></tr>
+<tr><td>SolutionTimeoutMin / Max 的上限约束</td><td>max=600 是保护性约束，防止配出不合理值</td><td><code>RunTimeout</code> 单值，无上下限校验</td><td><span class="warn">可吸收</span>：属健壮性增强，非对标缺口。可在配置 UI 层做范围校验，不必引入两个服务配置键</td></tr>
+</table>
+</div>
+
+<h2>四 真正在"机制层"迁移了的设计（不是配置层）</h2>
+<ul>
+<li><b>PID 保活</b>：原厂 vServerApp <code>CheckTargetPid</code> → 我方 <code>HostWatchdog</code>/<code>HostPidWatcher</code>（本轮落地，实测闪退自退）</li>
+<li><b>命令码表</b>：原厂 GW-PlatformSDK 导出 + 反编译地址 → 我方 <code>SevGatewayCommandTable.cs</code> 46 条</li>
+<li><b>共享控件</b>：原厂 VM.Controls/FrontendUI 反编译 → 我方控件逐类型 98–100% 同名覆盖</li>
+</ul>
+<p class="note">这一节才是"原厂设计 → 我方实现"的真迁移。配置层是取舍，机制层是照搬思路。</p>
+
+<h2>五 决策固化</h2>
+<ul>
+<li><b>不改 <code>ServerConfig.cs</code></b>：不补这 12 键——4 键 ini 无消费方（其中 2 键已自研替代、2 键场景不存在）、4 键已自研实现/语义对标、2 键真等价、2 项较弱但够用（心跳留待触发、超时校验放 UI 层）。</li>
+<li><b>核心澄清</b>：没有直接逆向迁移 ≠ 不能迁移。原厂 DLL 已反编译、消费点已坐实；不搬是因为走了自研设计或语义对标，部分能力（MQType / 资源监控 / 分块共享内存）我方已有完整实现，只是入口形态不同。</li>
+<li><b>两处较弱项登记为"可吸收改进点"</b>，不是遗漏——假死检测与超时范围校验，触发条件写明。</li>
+<li><b>原厂键证据保留</b>：字符串偏移 + 函数级消费点已落统一库，架构变化时可直接按图索骥。</li>
+<li><b>全景报告据此修订</b>：配置维度从"实现缺口"改为"设计差异，已逐键判定 + 2 项可吸收"。</li>
+</ul>
+
+<p class="note">方法：每个"我方实现"均以源码文件:行为依据；每个"无消费方"以我方架构事实（进程模型、通信栈、部署形态）为依据；"较弱项"如实标注不掩饰。未启动产品/原厂 VM，未改代码。原厂是参考线——学它解决的思路，不抄它的配置项，更不把"较弱"包装成"等价"。</p>
+</body>
+</html>

@@ -1,7 +1,19 @@
 {
   "$comment": "发布组装清单：只描述『哪一层 / 收什么 / 禁什么』，不写具体文件名。新增库或模块不需要改清单，避免主 csproj 手写 Link 的漂移（见 docs/01-方案设计/2026/12/09/工程结构与发布目录设计-对标原厂Applications布局-20261209-182635.html）。",
-  "configurations": [ "Release" ],
-  "rootFiles": [ "*.exe", "*.ini", "*.dat", "*.txt", "*.cfg", "*.config", "*.manifest", "*.ico", "*.xml" ],
+  "configurations": [
+    "Release"
+  ],
+  "rootFiles": [
+    "*.exe",
+    "*.ini",
+    "*.dat",
+    "*.txt",
+    "*.cfg",
+    "*.config",
+    "*.manifest",
+    "*.ico",
+    "*.xml"
+  ],
   "rootDirs": [
     "AddIns",
     "Config",
@@ -38,7 +50,26 @@
     "ru",
     "tr",
     "zh-Hans",
-    "zh-Hant"
+    "zh-Hant",
+    "runtimes"
   ],
-  "excludeRuntimes": [ "android-arm", "android-arm64", "android-x64", "android-x86", "linux-arm", "linux-arm64", "linux-bionic-arm64", "linux-bionic-x64", "linux-musl-arm", "linux-musl-arm64", "linux-musl-x64", "linux-x64", "maccatalyst-arm64", "maccatalyst-x64", "osx-arm64", "osx-x64", "unix" ]
+  "excludeRuntimes": [
+    "android-arm",
+    "android-arm64",
+    "android-x64",
+    "android-x86",
+    "linux-arm",
+    "linux-arm64",
+    "linux-bionic-arm64",
+    "linux-bionic-x64",
+    "linux-musl-arm",
+    "linux-musl-arm64",
+    "linux-musl-x64",
+    "linux-x64",
+    "maccatalyst-arm64",
+    "maccatalyst-x64",
+    "osx-arm64",
+    "osx-x64",
+    "unix"
+  ]
 }

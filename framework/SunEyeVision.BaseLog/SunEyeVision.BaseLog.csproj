@@ -24,7 +24,7 @@
   <ItemGroup>
     <!-- 原厂依赖的 Framework 类型在 .NET 上的等价包。 -->
     <PackageReference Include="System.Configuration.ConfigurationManager" Version="9.0.0" />
-    <PackageReference Include="System.Diagnostics.EventLog" Version="9.0.0" />
+    <PackageReference Include="System.Diagnostics.EventLog" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>全方位逆向对标现状 — 实证对照版（2026-12-10）</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1200px;margin:32px auto;padding:0 24px;line-height:1.7;color:#222}
+h1{font-size:26px;border-bottom:2px solid #333;padding-bottom:8px}
+h2{font-size:20px;margin-top:32px;border-left:4px solid #2563eb;padding-left:10px}
+h3{font-size:16px;margin-top:20px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+th,td{border:1px solid #ccc;padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#f2f4f8}
+code{background:#f5f5f5;padding:1px 5px;border-radius:3px;font-family:Consolas,monospace;font-size:13px}
+.ok{color:#0a7;font-weight:bold}.mid{color:#b8860b;font-weight:bold}.bad{color:#c00;font-weight:bold}
+.concl{background:#e8f4ff;border:1px solid #8ab4e0;padding:14px 18px;border-radius:6px;margin:16px 0}
+.warn{background:#fff7e6;border:1px solid #f0c36d;padding:12px 16px;border-radius:6px}
+.note{color:#555;font-size:13px}
+.evidence{background:#f0f8f0;border-left:3px solid #5a5;padding:6px 12px;margin:8px 0;font-size:13px}
+ul{margin:8px 0}
+</style>
+</head>
+<body>
+<h1>全方位逆向对标现状 — 实证对照版</h1>
+<p class="note">盘点：2026-12-10 13:00 ｜ 基线：<code>94854a2da</code> ｜ <b>方法：每个维度拿原厂证据原件 + 本方源码逐项比对，账本仅作线索、不作依据</b>。所有结论标注实证来源（文件+行号/统计方法）。</p>
+
+<div class="concl">
+<b>实证总判断：</b>本方"<b>看得见的界面与控件</b>"对标做得非常扎实（逐类型覆盖 98–100%）；"<b>协议层</b>"也好于预期（网关 46 条带反编译地址、SM_* 覆盖 56/64=87.5%）；<b>服务配置的 19 vs 7 键差异经逐键判定后不是缺口</b>——4 键 ini 无消费方（其中 2 键已自研替代）、4 键已自研实现/语义对标、2 键真等价、2 项较弱但够用（已登记为可吸收改进点）。详见 <a href="服务配置键-取舍决策-20261210.html">配置键取舍决策</a>。账本"Server 主体完成"的问题不在键数量，而在当时没有这份逐键判定。（2026-12-10 13:40 更新。）
+</div>
+
+<h2>1 共享控件 / 运行界面 — 实证：覆盖优秀</h2>
+<p><b>方法</b>：从统一库反编译源码与本方 controls 目录分别正则提取所有 <code>class/interface/enum/struct</code> 类型名，做集合交集比对。不是看账本，是数真实类型。</p>
+<table>
+<tr><th>原厂程序集（反编译证据）</th><th>原厂类型数</th><th>本方同名类型</th><th>覆盖率</th><th>差异明细</th></tr>
+<tr><td><code>analysis\decompiled\VM.Controls</code></td><td>299</td><td>292</td><td class="ok">98%</td><td>缺 7 个全是 <code>Hik*</code> 前缀（HikColors/HikContextMenu/HikMessageBox…），属命名中立化改名，非功能缺失</td></tr>
+<tr><td><code>运行界面反编译\FrontendUIWpf</code></td><td>139</td><td>138</td><td class="ok">99%</td><td>缺 <code>CameraPreviewControl</code>（相机预览控件，需查是否并入别的工程）</td></tr>
+<tr><td><code>运行界面反编译\FrontendUIDesign</code></td><td>355</td><td>354</td><td class="ok">100%</td><td>缺 <code>GrobalVariableHelper</code>（全局变量帮助类）</td></tr>
+<tr><td><code>运行界面反编译\CodeBuild</code></td><td>207</td><td>207</td><td class="ok">100%</td><td>无缺失</td></tr>
+</table>
+<div class="evidence">实证结论：这一块账本"已迁移"的说法<b>经得起验证</b>。本方 controls 共 36 工程 / 2493 个类型（含中立化改名与扩展），覆盖原厂四个核心程序集的 98–100%。剩余 9 个差异全部可解释为改名或个别控件，不是系统性缺口。</div>
+
+<h2>2 平台服务 — 实证：账本高估了完成度</h2>
+<p><b>方法</b>：逐字段比对原厂 <code>C:\Program Files\VisionMaster4.4.0\Applications\Server\ServerConfiguration.ini</code> 与本方 <code>artifacts\Release\SunEyeVision\SunEyeVisionServer.ini</code> + <code>host/SunEyeVision.Server/ServerConfig.cs</code> 实际读取的键。</p>
+<table>
+<tr><th>对比项</th><th>原厂</th><th>本方</th><th>结论</th></tr>
+<tr><td>配置键总数</td><td><b>19</b></td><td><b>7</b>（ServerConfig.cs 也只读 7 个）</td><td class="bad">覆盖 37%</td></tr>
+<tr><td>已覆盖键</td><td colspan="2">ServiceName / ClientRepAddress / ManageProcedureMaxCount / MemoryUseThreshold / PortPoolMin / PortPoolMax / PublicFilePath</td><td class="ok">7 键对齐</td></tr>
+<tr><td><b>缺失键（12 个）</b></td><td colspan="2">TokenSrc、ServerModuleInSamePc、EnableHeartWithProxy、MQType、ProxyPath、ProcessContinueExecuteInterval、ResourceMonitorInterval、SolutionTimeoutMin、SolutionTimeoutMax、AutoLoadSoluDelayWhenPcStart、IsUiChunkDataMapWhenLoad、UiChunkDataThreshold</td><td class="bad">实质缺口</td></tr>
+</table>
+<p>缺失键里几个是<b>功能性配置</b>，不是可选装饰：</p>
+<ul>
+<li><code>ResourceMonitorInterval=5</code> — 资源监控上报间隔（对应原厂 PlugMonitorResource 插件，本方面板恒为 0 的根因之一）</li>
+<li><code>MQType=1</code> — 消息队列选型（0=zeromq / 1=hik mq），直接决定通信栈</li>
+<li><code>ProxyPath=../ModuleProxy/x64/ModuleProxy</code> — 模块代理可执行路径</li>
+<li><code>TokenSrc=VisionMasterServerApp.exe</code> — 启动子进程的令牌来源（权限语义）</li>
+<li><code>SolutionTimeoutMin/Max=300/600</code> — 方案处理超时</li>
+</ul>
+<div class="evidence">实证结论：账本/文档说"平台服务主体完成"——架构形态对了（nHandleType=1 监听 + PID 保活）；配置面只覆盖 7/19 键，但<b>逐键判定后确认这不是语义缺口</b>（4 键 ini 无消费方 / 4 键已自研实现或语义对标 / 2 键真等价 / 2 项较弱但够用，见取舍决策文档）。2026-12-10 补证：这 12 个键在原厂 PlatformManager.dll（9.26MB）字符串表中<b>命中 11 个</b>（文件偏移已记录，见统一库 <code>原生逆向\PlatformManager\server-config-keys-string-offsets-20261210.md</code>），证明是真实功能键；相邻日志串暴露消费函数 <code>FilterNodeManagerForSP::LoadCfgParam</code>。2026-12-10 13:40 进一步用 PE 节表把文件偏移换算成虚拟地址（ImageBase 0x180000000），在统一库 6222 个反编译 .c 文件中做 `UNK_<VA>` 交叉引用，<b>已坐实函数:行号级消费点</b>：11 键集中在 3 个函数——FUN_1805d3f00（子进程配置 TokenSrc/ProxyPath/EnableHeartWithProxy）、FUN_180624fb0（批量配置 MQType/SamePc/超时/UI分块）、FUN_1805d4da0（执行间隔）。证据见统一库 <code>原生逆向\PlatformManager\server-config-keys-xref-20261210.md</code>。ResourceMonitorInterval 不在 PlatformManager.dll（在原厂 PlugMonitorResource.dll），但我方已有完整托管实现 <code>SevPlatformResourceMonitor.cs</code>（语义对标，带原厂 DLL SHA256 锚点），由 <code>SevPlatformHost.cs:1731</code> 启动——不是缺口。</div>
+
+<h2>3 组装协议 / 通信 — 实证：网关协议扎实，平台 SDK 命令存疑</h2>
+<p><b>方法</b>：读本方 <code>gateway/.../Wire/SevGatewayCommandTable.cs</code> 全文，与原厂 <code>原生逆向\platform-command-map.tsv</code>（57 条 SM_* 命令，带报文格式与证据行号）、原厂 GW-PlatformSDK 导出对照。</p>
+<table>
+<tr><th>协议层</th><th>原厂基准</th><th>本方实现</th><th>结论</th></tr>
+<tr><td>网关 cmd 通道（GW_PF_*）</td><td>GW-PlatformSDK.dll 55 个导出，命令码硬编码在组包函数</td><td><code>SevGatewayCommandTable.cs</code> 46 条 Entry（约 33 个唯一码），<b>每条带原厂函数地址 + mov 立即数地址</b>，文件头有 DLL SHA256 锚点</td><td class="ok">证据级实现，主命令覆盖</td></tr>
+<tr><td>实机报文校验</td><td>GW_PlatformSDK.log：1001/1007/1008/1031/2011/2018/4003</td><td>命令表注释逐条列出这些码与原厂日志一致</td><td class="ok">有实机交叉验证</td></tr>
+<tr><td>平台 SDK 命令（SM_*）</td><td><code>platform-command-map.tsv</code> 67 条记录 / 64 唯一方法（1004–1167），每条带 method + format + 反编译证据行</td><td>本方 <code>ServerSDKAPI.cs</code> 207 个 IMVS_/SM_ 方法；逐条映射 <b>56/64 有对应实现（87.5%）</b>，缺 8 个</td><td class="ok">已补证：覆盖良好</td></tr>
+</table>
+<div class="evidence">实证结论：网关协议做得<b>比账本写的还细</b>（每条命令有反编译地址）。平台 SDK 的 SM_* 命令经 2026-12-10 补证，<b>覆盖率 87.5%（56/64）</b>，抽检 5 个关键方法均为真实 <code>return NativeMethods.IMVS_*(...)</code> 调用、非空壳。缺失 8 个（DeleteCustomOutputSubscribeInfo、AddOneModuleWithProcId、流程-全局变量关联、释放共享内存、3 个压缩/导出结束命令）——详见 <a href="SM命令覆盖矩阵-实证-20261210.html">SM_* 覆盖矩阵实证文档</a>。<b>此前"SM_* 映射不清"的判断已被本次实证推翻</b>：不是没映射，是之前没做这张表。</div>
+
+<h2>4 架构 / 平台服务形态 — 实证：今日已闭环</h2>
+<div class="evidence">原厂证据：<code>vServerApp.Audit\VisionMasterServerForm.cs:202-222</code>（CheckTargetPid 宿主全死则自退）、<code>:393-408</code>（消息 2048 注册 PID）；<code>ServerConfiguration.ini</code>（ServiceName=VisionMasterServer, tcp://127.0.0.1:5556）。本方实现：单产品根 + LogService/Server 双 PID 保活（HostWatchdog.cs / HostPidWatcher.cs），实测主程序闪退后两进程 4 秒内自退、零残留。服务名/端口/进程名/端口池逐项核对与原厂无冲突（对照文档第 7 节）。<b>这一条实证充分，账本无夸张。</b></div>
+
+<h2>5 与账本的出入汇总（诚实标注）</h2>
+<table>
+<tr><th>账本/文档说法</th><th>实证结果</th><th>判定</th></tr>
+<tr><td>"共享控件已迁移"</td><td>逐类型 98–100% 覆盖</td><td class="ok">属实，甚至低估</td></tr>
+<tr><td>"网关同构已落地"</td><td>命令表带反编译地址，主命令覆盖</td><td class="ok">属实</td></tr>
+<tr><td>"平台服务主体完成"</td><td>配置键只覆盖 7/19（37%），5 个功能性键缺失，证据库也无这些键的取证</td><td class="bad">高估，需补</td></tr>
+<tr><td>"162 工具卡完成"</td><td>卡库结构完整（七件套 162 张），但本方工具实现只有 62 交付 / 99 待办</td><td class="mid">证据完成≠实现完成</td></tr>
+<tr><td>"25 项未完成"</td><td>派工单结构清晰，6 项挂起等授权；本报告发现的服务配置缺口<b>不在 25 项内</b>（SM_* 映射经补证覆盖良好，不算缺口）</td><td class="bad">账本不完整</td></tr>
+</table>
+
+<h2>6 结论与优先级建议</h2>
+<ol>
+<li><b>界面层（控件/设计器/工程生成）</b>：实证 98–100% 覆盖，可作为稳定基线，不必再投入。</li>
+<li><b>网关协议 + 平台 SDK 命令</b>：实证均好于预期（网关 46 条带反编译地址；SM_* 覆盖 56/64=87.5%，见覆盖矩阵实证文档）——不再是缺口，按稳定基线对待。</li>
+<li><b>平台服务配置</b>：19 vs 7 键差异已逐键判定——不是缺口。4 键 ini 无消费方（2 键已自研替代）、4 键已自研实现/语义对标（MQType / 资源监控 / 分块共享内存 / 心跳）、2 键真等价、2 项较弱但够用（心跳假死检测 / 超时范围校验，登记为可吸收改进点）。<b>没直接逆向迁移不是不能反编译，是走了自研设计或语义对标。</b>见 <a href="服务配置键-取舍决策-20261210.html">取舍决策文档</a>。</li>
+<li><b>工具实现</b>：卡库证据齐全但实现 62/194，剩余 99 待办 + 脚本/通信设备线，按派工单推进。</li>
+<li><b>6 项挂起</b>：原厂 VM 实机取证与实机验收，需用户授权，不授权无法闭环——这是外部依赖，不是技术缺口。</li>
+</ol>
+
+<p class="note">本报告为实证对照，方法可复现：类型覆盖用源码正则提取+集合比对；配置覆盖用逐键 diff；协议用命令表+证据台账逐条对照。未启动产品/原厂 VM，未改代码。账本数据仅用于定位线索，所有判定以实证为准。</p>
+</body>
+</html>

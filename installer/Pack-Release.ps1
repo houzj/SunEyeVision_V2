@@ -154,7 +154,8 @@ try {
     Invoke-ReleaseNative dotnet (@('publish', $logServiceProject, '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
         '--no-restore', "-p:PublishDir=$logServiceDir/", '-p:PublishSingleFile=false') + $buildArgs)
     # 日志服务配置（LogConfig.ini）是输出目录里的内容文件，publish 不一定带，从构建输出补齐
-    $logServiceBuild = Join-Path $root 'artifacts/Release/SunEyeVision.LogService'
+    # 单产品根形态（2026-12-10）：构建输出在 SunEyeVision\LogService\ 子目录，不再是兄弟目录
+    $logServiceBuild = Join-Path $root 'artifacts/Release/SunEyeVision/LogService'
     if (Test-Path $logServiceBuild) {
         foreach ($cfg in Get-ChildItem $logServiceBuild -File -Include '*.ini') {
             Copy-Item -LiteralPath $cfg.FullName -Destination $logServiceDir -Force
@@ -260,7 +261,7 @@ try {
         associationId        = $branding.AssociationId
         displayName          = $branding.DisplayName
         processes            = @('SunEyeVision/SunEyeVision.exe', 'SunEyeVision/SunEyeVision.Server.exe',
-            'SunEyeVision.LogService/SunEyeVision.LogService.exe')
+            'SunEyeVision/LogService/SunEyeVision.LogService.exe')
         hardcodedVersionHits = $hardcoded
     }
     [IO.File]::WriteAllText("$stage/output/release-manifest-$artifactVersion.json",

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>SM_* 命令覆盖矩阵 — 实证</title>
+<style>body{font-family:Microsoft YaHei,sans-serif;max-width:1100px;margin:30px auto;padding:0 20px;line-height:1.6}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #ccc;padding:5px 8px;text-align:left}th{background:#f2f4f8}.ok{color:#0a7}.no{color:#c00}h1{font-size:22px;border-bottom:2px solid #333}h2{font-size:17px;margin-top:24px}</style></head><body>
+<h1>平台 SDK 命令（SM_*）覆盖矩阵 — 实证</h1>
+<p>2026-12-10 ｜ 原厂基准：<code>原生逆向/platform-command-map.tsv</code>（67 条记录 / 64 唯一方法）｜ 本方：<code>framework/SunEyeVision.PlatformSDKCS</code> 的 IMVS_* API + SM_* 实现</p>
+<p>方法名映射：原厂 <code>SM_&lt;Name&gt;</code> → 本方 <code>IMVS_&lt;Name&gt;</code>（本方 207 个 IMVS_/SM_ 方法）。方法存在性为静态核对；抽检 5 个关键方法均为真实 <code>return NativeMethods.IMVS_*(...)</code> 调用（托管 seam），非空壳。</p>
+<h2>覆盖汇总：59/67 个唯一方法有对应实现（约 87.5%）</h2>
+<table><tr><th>命令码</th><th>原厂方法</th><th>报文格式</th><th>本方对应实现</th><th>状态</th></tr>
+<tr><td>1004</td><td>SM_CloseOneModule</td><td><code>%d-%s-%d</code></td><td><code>IMVS_CloseOneModule</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1005</td><td>SM_ConnectOneModule</td><td><code>%d-%s-%u-%s-%u</code></td><td><code>IMVS_ConnectOneModule</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1006</td><td>SM_DisConnectOneModule</td><td><code>%d-%s-%u-%s-%u</code></td><td><code>IMVS_DisConnectOneModule</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1008</td><td>SM_StopExecute</td><td><code>%d-%u</code></td><td><code>IMVS_StopExecute</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1009</td><td>SM_SetContinousRunInterval</td><td><code>%d-%u</code></td><td><code>IMVS_SetContinousRunInterval</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1010</td><td>SM_SetMaxModuleNum</td><td><code>%d-%u</code></td><td><code>IMVS_SetMaxModuleNum</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1011</td><td>SM_SubscribeResultEx</td><td><code>%d-%u . %s . %u . %s . %u . %u . %s . %u</code></td><td><code>IMVS_SubscribeResultEx</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1012</td><td>SM_UnSubscribeResultEx</td><td><code>%d-%u . %s . %u . %s . %u . %u . %s . %u</code></td><td><code>IMVS_UnSubscribeResultEx</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1016</td><td>SM_SetInputBytes</td><td><code>%d-%u-SetModuleInputData*%s*%u*</code></td><td><code>IMVS_SetInputBytes</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1016</td><td>SM_SetInputImage</td><td><code>%d-%u-SetModuleInputData*%s*%u*</code></td><td><code>IMVS_SetInputImage</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1016</td><td>SM_SetInputPointset</td><td><code>%d-%u-SetModuleInputData*%s*%u*</code></td><td><code>IMVS_SetInputPointset</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1016</td><td>SM_SetParamList</td><td><code>%d-%u-SetParamList*%s</code></td><td><code>IMVS_SetParamList</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1016</td><td>SM_SetParamValue</td><td><code>%d-%u-Set*%s*%s</code></td><td><code>IMVS_SetParamValue</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1018</td><td>SM_SetModuDisplayName</td><td><code>%d-%u-%s</code></td><td><code>IMVS_SetModuDisplayName</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1019</td><td>SM_AddOneModuleWithProcId</td><td><code>%d-%s-%u</code></td><td><code>—</code></td><td><span class="no">缺</span></td></tr>
+<tr><td>1020</td><td>SM_AddOneModule</td><td><code>%d-%u\t%u\t%s\t%s\t%u</code></td><td><code>IMVS_AddOneModule</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1026</td><td>SM_DeleteOneProcess</td><td><code>%d-%u-%d</code></td><td><code>IMVS_DeleteOneProcess</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1027</td><td>SM_SetProcName</td><td><code>%d-%u-%s</code></td><td><code>IMVS_SetProcName</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1031</td><td>SM_ContinousRunStart_V30</td><td><code>%d-%u</code></td><td><code>IMVS_ContinousRunStart_V30</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1032</td><td>SM_StopExecute_V30</td><td><code>%d-%u-%u</code></td><td><code>IMVS_StopExecute_V30</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1033</td><td>SM_SetContinousRunInterval_V30</td><td><code>%d-%u-%u</code></td><td><code>IMVS_SetContinousRunInterval_V30</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1034</td><td>SM_ShieldProcess</td><td><code>%d-%u-%u</code></td><td><code>IMVS_ShieldProcess</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1038</td><td>SM_EnableModule</td><td><code>%d-%u-%u-%u</code></td><td><code>IMVS_EnableModule</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1040</td><td>SM_CopyModuleParam</td><td><code>%d-%u-%u</code></td><td><code>IMVS_CopyModuleParam</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1041</td><td>SM_SetProcedureRunPolicy</td><td><code>%d-%s</code></td><td><code>IMVS_SetProcedureRunPolicy</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1045</td><td>SM_CopyModuleAlgParam</td><td><code>%d-%u*%u</code></td><td><code>IMVS_CopyModuleAlgParam</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1046</td><td>SM_SetGroupIO</td><td><code>%d-%u-%s</code></td><td><code>IMVS_SetGroupIO</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1047</td><td>SM_BindGlobalVarParam</td><td><code>%d-%u-%s</code></td><td><code>IMVS_BindGlobalVarParam</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1048</td><td>SM_UnBindGlobalVarParam</td><td><code>%d-%u-%s</code></td><td><code>IMVS_UnBindGlobalVarParam</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1049</td><td>SM_SetDefaultParamList</td><td><code>%d-%u</code></td><td><code>IMVS_SetDefaultParamList</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1055</td><td>SM_SetProcRunParam</td><td><code>%d-%u-%d-%u</code></td><td><code>IMVS_SetProcRunParam</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1055</td><td>SM_SetProcedureWaitTime</td><td><code>%d-%u-%u-%u</code></td><td><code>IMVS_SetProcedureWaitTime</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1070</td><td>SM_SetInputBytes</td><td><code>%d-%u-%s</code></td><td><code>IMVS_SetInputBytes</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1070</td><td>SM_SetInputFloat</td><td><code>%d-%u-%s</code></td><td><code>IMVS_SetInputFloat</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1070</td><td>SM_SetInputImage</td><td><code>%d-%u-%s</code></td><td><code>IMVS_SetInputImage</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1070</td><td>SM_SetInputInt</td><td><code>%d-%u-%s</code></td><td><code>IMVS_SetInputInt</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1070</td><td>SM_SetInputPointset</td><td><code>%d-%u-%s</code></td><td><code>IMVS_SetInputPointset</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1070</td><td>SM_SetInputString</td><td><code>%d-%u-%s</code></td><td><code>IMVS_SetInputString</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1071</td><td>SM_DeleteUIParamValue</td><td><code>%d-%u\t%s\t%u</code></td><td><code>IMVS_DeleteUIParamValue</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1072</td><td>SM_ReleaseServerShareMemory</td><td><code>%d-%d</code></td><td><code>—</code></td><td><span class="no">缺</span></td></tr>
+<tr><td>1079</td><td>SM_DeleteAllUIParamValue</td><td><code>%d-%u</code></td><td><code>IMVS_DeleteAllUIParamValue</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1084</td><td>SM_CloseSolution</td><td><code>%d-%u</code></td><td><code>IMVS_CloseSolution</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1085</td><td>SM_SaveSolution</td><td><code>%d-%d\t%s\t%s\t%s\t%d</code></td><td><code>IMVS_SaveSolution</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1086</td><td>SM_LoadSolution</td><td><code>%d-%d\t%s\t%s\t%s\t%d</code></td><td><code>IMVS_LoadSolution</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1089</td><td>SendSaveCompressEndCmd</td><td><code>%d-%s*%s*%s*%s</code></td><td><code>—</code></td><td><span class="no">缺</span></td></tr>
+<tr><td>1091</td><td>SM_ExportGroupModule</td><td><code>%d-%u\t%u\t%d\t%s\t%s\t%s\t%d</code></td><td><code>IMVS_ExportGroupModule</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1093</td><td>SendExportGroupCompressEndCmd</td><td><code>%d-%d*%s*%s*%s</code></td><td><code>—</code></td><td><span class="no">缺</span></td></tr>
+<tr><td>1095</td><td>SM_ExportProcess</td><td><code>%d-%u\t%d\t%s\t%s\t%s\t%d</code></td><td><code>IMVS_ExportProcess</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1100</td><td>DeleteCustomOutputSubscribeInfo</td><td><code>%d-%u*%s</code></td><td><code>—</code></td><td><span class="no">缺</span></td></tr>
+<tr><td>1101</td><td>SM_ClearCustomOutputInfo</td><td><code>%d-%u</code></td><td><code>IMVS_ClearCustomOutputInfo</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1107</td><td>SM_SetAutoSaveSolState</td><td><code>%d-%u</code></td><td><code>IMVS_SetAutoSaveSolState</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1110</td><td>SM_SetProcedureIO</td><td><code>%d-%u-%s</code></td><td><code>IMVS_SetProcedureIO</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1111</td><td>SM_SetProcRelatedWithGlobal</td><td><code>%d-%d\t%s</code></td><td><code>—</code></td><td><span class="no">缺</span></td></tr>
+<tr><td>1112</td><td>SM_DeleteProcRelated</td><td><code>%d-%d\t%d</code></td><td><code>—</code></td><td><span class="no">缺</span></td></tr>
+<tr><td>1114</td><td>SendReleaseExportProcessEndCmd</td><td><code>%d-%d</code></td><td><code>—</code></td><td><span class="no">缺</span></td></tr>
+<tr><td>1116</td><td>SM_SetModuleParamBinding</td><td><code>%d-%u-%s</code></td><td><code>IMVS_SetModuleParamBinding</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1117</td><td>SM_DelModuleParamBinding</td><td><code>%d-%u-%s</code></td><td><code>IMVS_DelModuleParamBinding</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1123</td><td>SM_QueryModuleRunningState</td><td><code>%d-%u-%s</code></td><td><code>IMVS_QueryModuleRunningState</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1129</td><td>SM_AddDynamicParam</td><td><code>%d-%u\t%s</code></td><td><code>IMVS_AddDynamicParam</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1130</td><td>SM_ModifyDynamicParam</td><td><code>%d-%u\t%s\t%s</code></td><td><code>IMVS_ModifyDynamicParam</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1131</td><td>SM_DeleteDynamicParam</td><td><code>%d-%u\t%s</code></td><td><code>IMVS_DeleteDynamicParam</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1133</td><td>SM_AddDynamicParamRelation</td><td><code>%d-%u\t%s\t%u\t%s</code></td><td><code>IMVS_AddDynamicParamRelation</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1135</td><td>SM_DeleteDynamicParamRelation</td><td><code>%d-%u\t%s\t%u\t%s</code></td><td><code>IMVS_DeleteDynamicParamRelation</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1136</td><td>SM_SetDynamicRunParamValue</td><td><code>%d-%u\t%s\t%s\t%s</code></td><td><code>IMVS_SetDynamicRunParamValue</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1143</td><td>SM_DeleteDynamicRelateUIParamValue</td><td><code>%d-%u\t%s\t%s\t%c</code></td><td><code>IMVS_DeleteDynamicRelateUIParamValue</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1154</td><td>SM_ModifyModuleSubInputName</td><td><code>%d-%u\t%s\t%s</code></td><td><code>IMVS_ModifyModuleSubInputName</code></td><td><span class="ok">有</span></td></tr>
+<tr><td>1167</td><td>SM_SetGroupIOReportMode</td><td><code>%d-%u-%s</code></td><td><code>IMVS_SetGroupIOReportMode</code></td><td><span class="ok">有</span></td></tr>
+</table>
+<h2>缺失的 8 个命令（需决策是否补）</h2>
+<ul>
+<li>1100 DeleteCustomOutputSubscribeInfo — 删除自定义输出订阅</li>
+<li>1019 SM_AddOneModuleWithProcId — 带进程ID添加模块</li>
+<li>1111/1112 SM_SetProcRelatedWithGlobal / SM_DeleteProcRelated — 流程与全局变量关联</li>
+<li>1072 SM_ReleaseServerShareMemory — 释放服务端共享内存</li>
+<li>1089/1093/1114 SendSaveCompressEndCmd / SendExportGroupCompressEndCmd / SendReleaseExportProcessEndCmd — 压缩/导出结束命令</li>
+</ul>
+<p class="note">注：本矩阵核对的是「方法存在性」。命令码是否在运行时真正按原厂码发出，需要抓包或逐方法体核对 NativeMethods seam 的分派，属下一步deep-dive。证据边界：静态源码核对，未启动原厂/本方程序。</p>
+</body></html>

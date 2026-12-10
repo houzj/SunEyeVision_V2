@@ -4,46 +4,62 @@
     <Project Path="contracts/SunEyeVision.Contracts/SunEyeVision.Contracts.csproj" />
   </Folder>
 
-  <Folder Name="/Framework/">
+  <!-- Framework 按职责分二级组：打开解决方案即可看出框架分层与 SDK 边界；仅改 IDE 视图，不改物理路径与命名空间。 -->
+  <Folder Name="/Framework/基础设施/">
     <Project Path="framework/SunEyeVision.Identity/SunEyeVision.Identity.csproj" />
     <Project Path="framework/SunEyeVision.Framework/SunEyeVision.Framework.csproj" />
+    <Project Path="framework/SunEyeVision.Framework.Container/SunEyeVision.Framework.Container.csproj" />
+    <Project Path="framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
     <Project Path="framework/SunEyeVision.BaseLog/SunEyeVision.BaseLog.csproj" />
     <Project Path="framework/SunEyeVision.Log/SunEyeVision.Log.csproj" />
     <Project Path="framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
     <Project Path="framework/SunEyeVision.ErrorCode/SunEyeVision.ErrorCode.csproj" />
     <Project Path="framework/SunEyeVision.Util/SunEyeVision.Util.csproj" />
-    <Project Path="framework/SunEyeVision.Framework.Container/SunEyeVision.Framework.Container.csproj" />
-    <Project Path="framework/SunEyeVision.Frontend.Base/SunEyeVision.Frontend.Base.csproj" />
-    <Project Path="framework/SunEyeVision.Frontend.Interface/SunEyeVision.Frontend.Interface.csproj" />
-    <Project Path="framework/SunEyeVision.Frontend.Data/SunEyeVision.Frontend.Data.csproj" />
-    <Project Path="framework/SunEyeVision.Frontend.Resources/SunEyeVision.Frontend.Resources.csproj" />
     <Project Path="framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
-    <Project Path="framework/SunEyeVision.ExternalCall/SunEyeVision.ExternalCall.csproj" />
+    <Project Path="framework/SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
+    <Project Path="framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
+    <Project Path="framework/SunEyeVision.VersionControl/SunEyeVision.VersionControl.csproj" />
+    <Project Path="framework/SunEyeVision.UIHelper/SunEyeVision.UIHelper.csproj" />
+  </Folder>
+
+  <Folder Name="/Framework/数据模型/">
     <Project Path="framework/SunEyeVision.BaseData/SunEyeVision.BaseData.csproj" />
     <Project Path="framework/SunEyeVision.CommonData/SunEyeVision.CommonData.csproj" />
-    <Project Path="framework/SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
-    <Project Path="framework/SunEyeVision.AppInterface/SunEyeVision.AppInterface.csproj" />
-    <Project Path="framework/SunEyeVision.UIHelper/SunEyeVision.UIHelper.csproj" />
-    <Project Path="framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
-    <Project Path="framework/SunEyeVision.CvEngine/SunEyeVision.CvEngine.csproj" />
     <Project Path="framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />
-    <Project Path="framework/SunEyeVision.VersionControl/SunEyeVision.VersionControl.csproj" />
-    <Project Path="framework/SunEyeVision.CodeCompletion/SunEyeVision.CodeCompletion.csproj" />
-    <Project Path="framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
+    <Project Path="framework/SunEyeVision.AppData/SunEyeVision.AppData.csproj" />
+    <Project Path="framework/SunEyeVision.User/SunEyeVision.User.csproj" />
+    <Project Path="framework/SunEyeVision.Frontend.Base/SunEyeVision.Frontend.Base.csproj" />
+    <Project Path="framework/SunEyeVision.Frontend.Data/SunEyeVision.Frontend.Data.csproj" />
+    <Project Path="framework/SunEyeVision.Frontend.Resources/SunEyeVision.Frontend.Resources.csproj" />
+  </Folder>
+
+  <Folder Name="/Framework/契约接口/">
+    <Project Path="framework/SunEyeVision.Frontend.Interface/SunEyeVision.Frontend.Interface.csproj" />
+    <Project Path="framework/SunEyeVision.AppInterface/SunEyeVision.AppInterface.csproj" />
+  </Folder>
+
+  <Folder Name="/Framework/SDK与集成/">
+    <Project Path="framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <Project Path="framework/SunEyeVision.VisionSdk/SunEyeVision.VisionSdk.csproj" />
+    <Project Path="framework/SunEyeVision.ExternalCall/SunEyeVision.ExternalCall.csproj" />
+    <Project Path="framework/SunEyeVision.UIVersionControlManager/SunEyeVision.UIVersionControlManager.csproj" />
     <Project Path="framework/SunEyeVision.ModuleFrame/SunEyeVision.ModuleFrame.csproj" />
-    <Project Path="framework/SunEyeVision.GlobalScript/SunEyeVision.GlobalScript.csproj" />
+    <Project Path="framework/SunEyeVision.ControlCompat/SunEyeVision.ControlCompat.csproj" />
+  </Folder>
+
+  <Folder Name="/Framework/算法引擎/">
+    <Project Path="framework/SunEyeVision.CvEngine/SunEyeVision.CvEngine.csproj" />
+    <Project Path="framework/SunEyeVision.FeatureMatch.Core/SunEyeVision.FeatureMatch.Core.csproj" />
     <Project Path="framework/SunEyeVision.FeatureMatch.Halcon/SunEyeVision.FeatureMatch.Halcon.csproj" />
     <Project Path="framework/SunEyeVision.FeatureMatch.Ncc/SunEyeVision.FeatureMatch.Ncc.csproj" />
-    <Project Path="framework/SunEyeVision.ControlCompat/SunEyeVision.ControlCompat.csproj" />
-    <Project Path="framework/SunEyeVision.FeatureMatch.Core/SunEyeVision.FeatureMatch.Core.csproj" />
-    <Project Path="framework/SunEyeVision.UnRedo/SunEyeVision.UnRedo.csproj" />
+  </Folder>
+
+  <Folder Name="/Framework/脚本与前端工具/">
+    <Project Path="framework/SunEyeVision.GlobalScript/SunEyeVision.GlobalScript.csproj" />
+    <Project Path="framework/SunEyeVision.CodeCompletion/SunEyeVision.CodeCompletion.csproj" />
     <Project Path="framework/SunEyeVision.DesignerModifyDataSource/SunEyeVision.DesignerModifyDataSource.csproj" />
-    <Project Path="framework/SunEyeVision.VisionSdk/SunEyeVision.VisionSdk.csproj" />
-    <Project Path="framework/SunEyeVision.AppData/SunEyeVision.AppData.csproj" />
-    <Project Path="framework/SunEyeVision.UIVersionControlManager/SunEyeVision.UIVersionControlManager.csproj" />
-    <Project Path="framework/SunEyeVision.User/SunEyeVision.User.csproj" />
+    <Project Path="framework/SunEyeVision.UnRedo/SunEyeVision.UnRedo.csproj" />
     <Project Path="framework/SunEyeVision.WatchDog/SunEyeVision.WatchDog.csproj" />
-    <Project Path="framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
   </Folder>
 
   <Folder Name="/Controls/">

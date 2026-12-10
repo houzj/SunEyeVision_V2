@@ -31,6 +31,11 @@ $manifestPath = Join-Path $PSScriptRoot 'deploy-manifest.json'
 if (-not (Test-Path $manifestPath)) { throw "清单不存在: $manifestPath" }
 $manifest = Get-Content $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
 
+# 出包前先守卫 artifacts 根目录整洁：散落的一次性验证文件必须归位，不得混进发布链。
+$layoutGuard = Join-Path $PSScriptRoot 'Verify-ArtifactsLayout.ps1'
+& $layoutGuard -Root (Join-Path $repo 'artifacts') -Quiet
+if ($LASTEXITCODE -ne 0) { throw 'artifacts 根目录整洁守卫未通过，拒绝出包（先清理散落文件）。' }
+
 if (-not $Source) { $Source = Join-Path $repo "artifacts\$Configuration\SunEyeVision" }
 if (-not $Destination) { $Destination = Join-Path $repo "artifacts\stage\$Configuration\SunEyeVision" }
 if (-not (Test-Path $Source)) { throw "运行目录不存在: $Source" }

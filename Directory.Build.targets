@@ -15,4 +15,32 @@
     </ItemGroup>
     <RemoveDir Directories="@(_SevWpfTempDir)" ContinueOnError="true" />
   </Target>
+
+  <!--
+  过期运行时宿主隔离：普通构建产出的是框架依赖程序（runtimeconfig 写 frameworks），
+  但目录里若残留自包含时代的 hostfxr/hostpolicy/coreclr/clrjit.dll，启动器会误判为自包含、
+  只在本地找运行时并报「You must install .NET」。构建后把这些宿主文件移入隔离区（不删除，可回滚）。
+  条件精准命中：仅主程序 SunEyeVision 的普通构建，自包含 publish/设计时/其它工程一律不触发。
+  迁移自 legacy/Directory.Build.targets:29-52，路径改指当前 artifacts/Release/SunEyeVision。
+  -->
+  <Target Name="QuarantineStaleRuntimeHost" AfterTargets="Build"
+          Condition="'$(MSBuildProjectName)'=='SunEyeVision'
+                     And '$(SelfContained)'!='true'
+                     And '$(PackagingRoot)'==''
+                     And '$(DesignTimeBuild)'!='true'">
+    <ItemGroup>
+      <_SevStaleRuntimeHost Include="$(OutDir)hostfxr.dll" Condition="Exists('$(OutDir)hostfxr.dll')" />
+      <_SevStaleRuntimeHost Include="$(OutDir)hostpolicy.dll" Condition="Exists('$(OutDir)hostpolicy.dll')" />
+      <_SevStaleRuntimeHost Include="$(OutDir)coreclr.dll" Condition="Exists('$(OutDir)coreclr.dll')" />
+      <_SevStaleRuntimeHost Include="$(OutDir)clrjit.dll" Condition="Exists('$(OutDir)clrjit.dll')" />
+    </ItemGroup>
+    <PropertyGroup Condition="'@(_SevStaleRuntimeHost)'!=''">
+      <_SevRuntimeHostBackupDir>$(MSBuildThisFileDirectory)artifacts\runtime-host-backups\$(Configuration)\$([System.Guid]::NewGuid())\</_SevRuntimeHostBackupDir>
+    </PropertyGroup>
+    <MakeDir Directories="$(_SevRuntimeHostBackupDir)" Condition="'@(_SevStaleRuntimeHost)'!=''" />
+    <Move SourceFiles="@(_SevStaleRuntimeHost)" DestinationFolder="$(_SevRuntimeHostBackupDir)"
+          Condition="'@(_SevStaleRuntimeHost)'!=''" />
+    <Message Text="[RuntimeHost] 已隔离普通构建中冲突的运行时宿主，原文件保留于 $(_SevRuntimeHostBackupDir)"
+             Importance="high" Condition="'@(_SevStaleRuntimeHost)'!=''" />
+  </Target>
 </Project>

@@ -104,6 +104,11 @@ try {
     Write-Host "目标 $artifactVersion | 产品/文件版本 $releaseVersion | 渠道 $channel | 签名=$signed | Commit $($head.Substring(0,8)) | 工作区改动 $($dirty.Count) | 硬编码版本命中 $hardcoded"
     Write-Host "ISCC: $IsccPath"
 
+    # artifacts 根目录整洁守卫：一次性验证文件散落在根即拒绝发布（2026-12-10 建立）。
+    $layoutGuard = Join-Path $root 'build/Verify-ArtifactsLayout.ps1'
+    & $layoutGuard -Root $artifacts -Quiet
+    if ($LASTEXITCODE -ne 0) { throw 'artifacts 根目录整洁守卫未通过，拒绝发布（先清理散落文件）。' }
+
     # 声明包必须等于原厂模块包：改名或内容漂移直接拦住发布（2026-12-08 审核基线）。
     $verifyScript = Join-Path $root 'utilities/verify-module-packages.ps1'
     if (Test-Path -LiteralPath $verifyScript) {

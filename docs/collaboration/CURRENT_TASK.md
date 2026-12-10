@@ -2199,3 +2199,57 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 | 3 | 本账本「顺带修复」 | 方案名 `release.sol→release.sev` 已修 | 生成工程仍写 `release.sol`，无 `.sev` 落地代码 | 若 `.sev` 是预期方案格式则功能未闭环 | 见该条目旁存疑标注，待查方案格式约定 |
 
 > 核对口径：只登记"账本/规则声称"与"真实代码/Git"的差异，不擅自改动规则文件或产品结构；裁决由用户决定后再统一。
+
+## P0 工具卡逆向证据核对（2026-12-10）
+
+对象：E 盘逆向库 `E:\SunEyeVision_V2\docs\07-工具逆向\` 的 23 张 P0 卡（`index.json` 实测，generated 2026-11-07）。判据：以每张 `evidence.json` 的实体数组为准，不采信 `status`/`evidenceState` 标签。
+
+### 实测结论（三分）
+
+| 分类 | 数量 | toolId | 依据 |
+|---|---|---|---|
+| 有源码级证据 | 8 | `dataanalysismodule`/`datasetmodule`/`globalvariablemodule`/`imvscolortransformmodu`/`imvsgeometrictransformmodu`/`imvsscaletransformmodu`/`savetextmodule`/`stringcomparemodule` | `sourceEvidence` 3–5 条（真实文件+成员清单）、`managedMembers` 1、`nativeFunctions` 1；`sourceEvidence[].path` 根为 `analysis/decompiled/...`，**已于 2026-12-10 全盘扫描确认在 `D:\MyWork\Rea逆向\analysis\` 下，证据未断**（详见下方「可达性」更正） |
+| 纯清单（四数组全空） | 15 | `commmanagermodule`/`coordinatetransform`/`dataclassificationmodule`/`datafiltermodule`/`dataqueuemodule`/`datarecordmodule`/`datasortmodule`/`globaltriggermodule`/`graphicssetmodule`/`imvsmultilabelfiltermodu`/`lightcontrol`/`localvariablemodule`/`procedurecomm`/`solutionmodule`/`triggermodule` | `sourceEvidence`/`managedMembers`/`nativeFunctions`/`runtimeObservations` 全空，仅 `sourceReports` 1 条入口，`unknowns` 为"尚未开始该工具的源码级闭环逆向" |
+| 有实机观察 | 0 | — | 23 张卡 `runtimeObservations` 全为 0 |
+
+> 关键更正：`status=source-partial` 的 8 张卡里，`coordinatetransform` 实为四数组全空（标签夸大）；标签不可靠，以实体数组为准。
+
+### 可达性（决定补证路径）
+
+- 原厂安装目录 `C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64` **存在**，17 个分类目录齐全，抽样 4 个 P0 模块目录（CoordinateTransform/TriggerModule/CommManagerModule/IMVSColorTransformModu）均在。
+- `evidence.json` 里 `originalSourcePath` 写的是 `D:\Program Files\...`（盘符错误，实际在 C 盘）——补证时按 C 盘路径。
+- **【2026-12-10 更正】** 8 张有证据卡的 `analysis/decompiled/iMVS-6000PlatformSDKCS.PublicAudit/...` 源码**真实存在**于 `D:\MyWork\Rea逆向\analysis\`（前次只搜 E 盘与 Administrator，漏了 D:\MyWork，误判为"全盘不存在"）。该 `analysis/` 是独立的"VisionMaster 独立兼容重建"工作区（`Rea逆向/VisionReplica.slnx`）的证据主体：**63 子目录 / 68132 个 .cs**，其中 `vm-framework-architecture-20261030` 55700 cs、`full-audit` 5901 cs、`decompiled` 2711 cs（含 iMVS-6000PlatformSDKCS.PublicAudit 751 / VM.Controls 289 / VM.PcUI 162 / VMControls.WPF 215 / VMBaseControls 133 / VM.Core 114 / VM.PlatformSDKCS.Audit 158 / Apps.XmlParser.CapabilityAudit 365 等）。`ColorTransformModuParams.cs` 精确命中。证据路径有效，无需重新反编译。
+- 本工作区 `docs/07-工具逆向/decompiled/` 只有运行界面那 4 子集，**不含**上述 SDK 源码；它们在 `D:\MyWork\Rea逆向\analysis\`。
+- 该库进度文档：`docs/COMPLETE-REVERSE-TASK-LIST.md`（一次列全，授权范围 10/10=100% 但人工验收单列，当前目标 C03 Blob 差分，入口链 E0–E7 八门未闭，162 目录工具 161 未建立+1 partial）、`docs/ALL-TOOLS-IMPLEMENTATION-STATUS.json`、`docs/reverse/`、`docs/acceptance-evidence/`。
+
+### 补证优先级与路径（可执行）
+
+| 优先级 | 对象 | 动作 | 取证路径 |
+|---|---|---|---|
+| 1（最快闭环） | 8 张有证据卡 | **更正**：源码已在 `D:\MyWork\Rea逆向\analysis\`，无需重新反编译；改为修正卡里 `sourceEvidence[].path` 的相对根指向（现按 E 盘库解析会落空），复核成员清单后升级 `source-indexed` | 直接读 `D:\MyWork\Rea逆向\analysis\decompiled\iMVS-6000PlatformSDKCS.PublicAudit\...`；原生 ABI 用 REA MCP（Ghidra 12.1.4） |
+| 2 | 15 张纯清单卡（原厂目录在） | 按技能 §5 五步从零补证：配置 XML（`ToolItemInfo.xml`/`*AlgorithmTab.xml`/`*Cs.xml`）→ 托管结构（REA）→ 托管语义（decompiled）→ 原生（REA）→ 实机（agent-desktop） | 每张卡按 5.6 七段取证，先落 `acceptance/` 再改码 |
+| 3 | 全部 23 张 | 补 `runtimeObservations`：实机跑原厂程序截图（带版本+方案+操作+观察状态） | agent-desktop（PowerShell 调用，见技能 5.5） |
+
+### 状态
+
+本轮只做核对与规划，**未改任何卡、未补任何证据、未动产品代码**。补证执行需用户确认后按上表优先级开工。
+
+## 逆向证据统一库落地（2026-12-10）
+
+按用户决定"全部迁到 E 盘一个专门路径统一管理"，把原先分散在三个独立 git 仓库的逆向资产集中到 `E:\逆向证据库\`。
+
+| 分区 | 原位置 | 规模 | 校验 |
+|---|---|---|---|
+| `analysis\` | `D:\MyWork\Rea逆向\analysis` | 322414 文件 / 23.9GB | robocopy 增量复跑零差异 + SHA256 抽样一致 |
+| `工具卡库\` | `E:\SunEyeVision_V2\docs\07-工具逆向` | 7466 文件 / 80.6MB | 文件数/体积一致 |
+| `运行界面反编译\` | 主线 `docs/07-工具逆向/decompiled` | 1387 文件 / 7.6MB | 一致 |
+| `原生逆向\` | 主线 `docs/07-工具逆向/native`（盘点时漏查，迁移中发现补迁） | 21409 文件 / 61.5MB | 一致 |
+| `文档证据\` | `D:\MyWork\Rea逆向\docs`（工具卡 `docs/` 引用目标） | 14193 文件 / 681MB | 一致 |
+
+**关键决策与事实**
+- 全部**复制**、源目录暂留作回退，确认后再决定是否清理。`analysis` 被 `.gitignore`（`analysis/*`）排除、不进 git，属纯本地资产，故显式物理迁移，git 搬迁带不走。
+- 发现并修正一处历史断链根因：工具卡 `evidence.json` 的 `analysis/decompiled/...` 与 `docs/...` 路径原本跨库指向 D 盘 Rea逆向，统一后分别落到 `analysis/`、`文档证据/`。路径解析规则登记在 `E:\逆向证据库\路径引用修正清单.md`，**未批量改 162 张卡**（最小改动原则）。
+- `evidence.json` 的 `originalSourcePath` 写 `D:\Program Files\...` 为笔误，原厂实际在 C 盘。
+- 统一入口 `E:\逆向证据库\index.html`（自包含静态页，file:// 直开）+ `README.md`；主线 `docs/07-工具逆向/README.md` 已留指针。
+
+**状态**：迁移与校验完成（T19–T24 全闭口）。源目录清理、卡内路径脚本化替换均为可选项，未执行。

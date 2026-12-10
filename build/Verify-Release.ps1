@@ -30,6 +30,10 @@ Get-ChildItem $root -Filter 'GlobalUserScript_*.dll' -File | ForEach-Object {
 Get-ChildItem $root -Filter '*.pdb' -File | ForEach-Object {
     $violations.Add("根目录存在调试符号: $($_.Name)")
 }
+# 根目录只允许产品资源图 WelcomePage.GIF；验证截图（shot-*/vm-* 等）不得混进发布包。
+Get-ChildItem $root -File | Where-Object { $_.Extension -in '.png', '.jpg', '.bmp', '.gif' -and $_.Name -ne 'WelcomePage.GIF' } | ForEach-Object {
+    $violations.Add("根目录存在非产品图片（验证截图应写 .tmp\）: $($_.Name)")
+}
 
 # 2 不得出现 NuGet 语言资源目录
 $langDirs = 'cs', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'pl', 'pt-BR', 'ru', 'tr', 'zh-Hans', 'zh-Hant'

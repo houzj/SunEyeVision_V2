@@ -63,8 +63,16 @@ Write-Host "  服务端   -> $app"
 $runtimeNames = @('coreclr.dll', 'hostfxr.dll', 'hostpolicy.dll', 'clrjit.dll')
 
 function Invoke-Publish([string]$project, [string]$publishDir) {
+    # 本仓 Directory.Build.props 把 OutDir 固定成不含 RID 的路径（artifacts/Release/<项目名>/）。
+    # 后果：MSBuild 的 GenerateDepsFile 在增量判断下复用无 RID 的 deps.json（targets 只有
+    # ".NETCoreApp,Version=v10.0"，没有 "/win-x64"），自包含产物启动即报
+    # "Could not resolve CoreCLR path"（退出码 0x80008087）。
+    # 解法：给每个工程指定独立 OutDir，让 build 在带 win-x64 的上下文重新生成 deps.json。
+    # DebugType=none 同时避免跨工程 pdb 复制（MSB3030）。
+    $ridOutDir = Join-Path $root ".builds/ridpublish/$([IO.Path]::GetFileNameWithoutExtension($project))/"
     $arguments = @('publish', $project, '-c', $Configuration, '-r', 'win-x64', '--self-contained', 'true',
-        '-p:PublishSingleFile=false', "-p:PublishDir=$publishDir/")
+        '-p:DebugType=none', '-p:DebugSymbols=false',
+        "-p:OutDir=$ridOutDir", '-p:PublishSingleFile=false', '-o', $publishDir)
     & dotnet @arguments
     if ($LASTEXITCODE -ne 0) { throw "自包含发布失败（$project，退出码 $LASTEXITCODE）。" }
 }
@@ -73,12 +81,30 @@ Invoke-Publish $entryProject $app
 Invoke-Publish $logServiceProject $logServiceDir
 Invoke-Publish $serverProject $app
 
-# 核验：三处产物都要带齐运行时宿主，缺一即报错。这里失败通常意味着漏了 --self-contained true。
+# 核验：runtimeconfig 必须声明 includedFrameworks（自包含）。只查 coreclr.dll 是否存在是不够的
+# ——上一版产物里 coreclr.dll 是旧残留、runtimeconfig 却是 "frameworks"，启动照样弹「必须安装 .NET」。
 New-Item -ItemType Directory -Force $logServiceDir | Out-Null
 foreach ($dir in @($app, $logServiceDir)) {
     foreach ($name in $runtimeNames) {
         if (!(Test-Path -LiteralPath (Join-Path $dir $name))) {
             throw "自包含核验失败：$dir 缺少运行时宿主 $name。请确认 publish 带 -r win-x64 --self-contained true。"
+        }
+    }
+    $cfg = Get-ChildItem -LiteralPath $dir -Filter '*.runtimeconfig.json' -ErrorAction SilentlyContinue
+    if (!$cfg) { throw "自包含核验失败：$dir 无 runtimeconfig.json" }
+    foreach ($f in $cfg) {
+        $text = Get-Content -LiteralPath $f.FullName -Raw
+        if ($text -notmatch 'includedFrameworks') {
+            throw "自包含核验失败：$($f.Name) 仍是框架依赖（只有 frameworks，无 includedFrameworks）。发布未真正 self-contained。"
+        }
+    }
+    # deps.json 必须带 RID 目标。缺 "/win-x64" 时 hostpolicy 解析不到 CoreCLR，
+    # 启动退出码 0x80008087（Could not resolve CoreCLR path），且 runtimeconfig 看着是自包含的。
+    $deps = Get-ChildItem -LiteralPath $dir -Filter '*.deps.json' -ErrorAction SilentlyContinue
+    foreach ($d in $deps) {
+        $dtext = Get-Content -LiteralPath $d.FullName -Raw
+        if ($dtext -notmatch '/win-x64') {
+            throw "自包含核验失败：$($d.Name) 的 targets 缺 win-x64（RID 丢失）。请确认 Invoke-Publish 用独立 OutDir 让 deps 重新生成。"
         }
     }
 }

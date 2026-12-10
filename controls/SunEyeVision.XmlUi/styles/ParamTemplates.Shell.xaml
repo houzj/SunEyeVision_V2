@@ -32,10 +32,23 @@
   <ResourceDictionary.MergedDictionaries>
     <!-- 原厂 ShellRun.xaml:6,9 同口径：页签样式与权限图标按钮样式来自 Style 程序集。 -->
     <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/BottomButtonStyle.xaml" />
+    <!-- 原厂 ShellRun.xaml:8 同口径：编译结果区 ScrollViewer 需用 RecScrollViewer 样式。 -->
+    <ResourceDictionary Source="/SunEyeVision.Style;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
     <ResourceDictionary Source="/SunEyeVision.Style;component/TabControlStyle/TabControlStyle.xaml" />
   </ResourceDictionary.MergedDictionaries>
 
   <BooleanToVisibilityConverter x:Key="ShellBoolToVisibility" />
+
+  <!-- 照搬原厂 ShellRun.xaml:35-43 的页签文字样式。 -->
+  <Style x:Key="TabItemTextStyle" TargetType="{x:Type TextBlock}">
+    <Setter Property="Background" Value="#00FFFFFF" />
+    <Setter Property="Foreground" Value="#4D4D4D" />
+    <Setter Property="FontSize" Value="12px" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontFamily" Value="Microsoft YaHei" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
 
   <!-- 脚本页正文（Shell 与 Python 共用；两者差异只在变量类型白名单与落库补 0 字节）。 -->
   <DataTemplate x:Key="ShellScriptParamPane">
@@ -51,7 +64,8 @@
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="350*" MinWidth="300" />
           <ColumnDefinition Width="1" />
-          <ColumnDefinition Width="*" MinWidth="400" />
+          <!-- 照搬原厂 ShellRun.xaml:64：无图像预览时 CodeImageControlWidth 返回 "586*"，修左栏过宽/按钮截断/编辑器横条。 -->
+          <ColumnDefinition Width="{Binding CodeImageControlWidth}" MinWidth="400" />
         </Grid.ColumnDefinitions>
 
         <Grid Grid.Column="0">
@@ -62,9 +76,14 @@
                即数据层 ShellScriptVarItemBase（:280/:284 Content="{Binding}"），再取 IsEditCode / 上移 / 下移。 -->
           <TabControl SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}"
                       Visibility="{Binding SupportsVariableTabs, Converter={StaticResource ShellBoolToVisibility}}">
-            <TabItem Height="37" Style="{DynamicResource NorTablItemStyle}"
-                     Header="{DynamicResource Tab_Input Params}"
+            <!-- 照搬原厂 ShellRun.xaml:68-73：Width=TabItemWidth、StaticResource、Header 嵌套 Grid+TextBlock。 -->
+            <TabItem Height="37" Style="{StaticResource NorTablItemStyle}" Width="{Binding TabItemWidth}"
                      Visibility="{Binding IsInputParamTabVisible, Converter={StaticResource ShellBoolToVisibility}}">
+              <HeaderedContentControl.Header>
+                <Grid VerticalAlignment="Center">
+                  <TextBlock Text="{DynamicResource Tab_Input Params}" Style="{StaticResource TabItemTextStyle}" />
+                </Grid>
+              </HeaderedContentControl.Header>
               <!-- 原厂 ShellRun.xaml:74：DataContext=ShellInVarContainerA；容器提供 ItemsA /
                    MaxItemCount / AddCommand，行内 FilterSelecter / ShellInputVarA / CanDeleteA
                    由行模型（ShellScriptVarItem）提供。 -->
@@ -74,9 +93,13 @@
                                   MoveUpCommand="{Binding DataContext.MoveUpCommand, ElementName=ShellScriptPaneRoot}"
                                   MoveDownCommand="{Binding DataContext.MoveDownCommand, ElementName=ShellScriptPaneRoot}" />
             </TabItem>
-            <TabItem Height="37" Style="{DynamicResource NorTablItemStyle}"
-                     Header="{DynamicResource Tab_Output Params}"
+            <TabItem Height="37" Style="{StaticResource NorTablItemStyle}" Width="{Binding TabItemWidth}"
                      Visibility="{Binding IsOutputParamTabVisible, Converter={StaticResource ShellBoolToVisibility}}">
+              <HeaderedContentControl.Header>
+                <Grid VerticalAlignment="Center">
+                  <TextBlock Text="{DynamicResource Tab_Output Params}" Style="{StaticResource TabItemTextStyle}" />
+                </Grid>
+              </HeaderedContentControl.Header>
               <!-- 原厂 ShellRun.xaml:82：DataContext=ShellOutVarContainerA。 -->
               <control:OutParam Background="#00FFFFFF"
                                 DataContext="{Binding ShellOutVarContainerA}"
@@ -84,9 +107,13 @@
                                 MoveUpCommand="{Binding DataContext.MoveUpCommand, ElementName=ShellScriptPaneRoot}"
                                 MoveDownCommand="{Binding DataContext.MoveDownCommand, ElementName=ShellScriptPaneRoot}" />
             </TabItem>
-            <TabItem Height="37" Style="{DynamicResource NorTablItemStyle}"
-                     Header="{DynamicResource Tab_Display Params}"
+            <TabItem Height="37" Style="{StaticResource NorTablItemStyle}" Width="{Binding TabItemWidth}"
                      Visibility="{Binding IsDisplayParamTabVisible, Converter={StaticResource ShellBoolToVisibility}}">
+              <HeaderedContentControl.Header>
+                <Grid VerticalAlignment="Center">
+                  <TextBlock Text="{DynamicResource Tab_Display Params}" Style="{StaticResource TabItemTextStyle}" />
+                </Grid>
+              </HeaderedContentControl.Header>
               <!-- 原厂 ShellRun.xaml:90：DataContext=ShellDisplayContainerA。 -->
               <control:DisplayConfig DataContext="{Binding ShellDisplayContainerA}"
                                      IsEditCode="{Binding DataContext.IsEditCode, ElementName=ShellScriptPaneRoot}" />
@@ -120,9 +147,10 @@
 
         <Grid Grid.Column="2">
           <Grid.RowDefinitions>
-            <RowDefinition Height="376*" MinHeight="120" />
+            <!-- 照搬原厂 ShellRun.xaml:97-99 的 MinHeight=100/100。 -->
+            <RowDefinition Height="376*" MinHeight="100" />
             <RowDefinition Height="1" />
-            <RowDefinition Height="160*" MinHeight="80" />
+            <RowDefinition Height="160*" MinHeight="100" />
           </Grid.RowDefinitions>
           <!-- 加密未解锁时整栏让位给「编辑脚本」覆盖入口（原厂 ShellRun.xaml:151-163）。 -->
           <Grid.Style>
@@ -165,12 +193,12 @@
                   <!-- 原厂 ShellRun.xaml:125-126：icon + ToolTip，按加密状态二选一显示。 -->
                   <Button HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12"
                           ToolTip="{DynamicResource Lang_EnablePermissions}"
-                          Style="{DynamicResource EnablePermissions_ButtonStyle}"
+                          Style="{StaticResource EnablePermissions_ButtonStyle}"
                           Visibility="{Binding IsPasswordUnEnabled, Converter={StaticResource ShellBoolToVisibility}}"
                           Command="{Binding EnablePasswordCommand}" />
                   <Button HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12"
                           ToolTip="{DynamicResource Lang_CancelPermissions}"
-                          Style="{DynamicResource CancelPermissions_ButtonStyle}"
+                          Style="{StaticResource CancelPermissions_ButtonStyle}"
                           Visibility="{Binding IsPasswordEnabledA, Converter={StaticResource ShellBoolToVisibility}}"
                           Command="{Binding DisablePasswordCommand}" />
                 </Grid>
@@ -247,17 +275,21 @@
           <!-- 编译结果区（原厂 ShellRun.xaml:141-149）：预编译结果与执行期编译错误、未解析引用
                都回写到该参数；右键「清空」只清界面文本（原厂 ClearRichText_OnClick）。 -->
           <Border Grid.Row="2" BorderBrush="#A5D1D5DA" BorderThickness="1" Background="#FFFFFFFF">
-            <TextBox IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0"
-                     Padding="8,6,8,6" Foreground="#666666"
-                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                     Text="{Binding EngineStateA, Mode=OneWay}">
-              <TextBox.ContextMenu>
-                <ContextMenu>
-                  <MenuItem Header="清空"
-                            Command="{Binding PlacementTarget.DataContext.ClearCompileResultCommand, RelativeSource={RelativeSource AncestorType={x:Type ContextMenu}}}" />
-                </ContextMenu>
-              </TextBox.ContextMenu>
-            </TextBox>
+            <!-- 照搬原厂 ShellRun.xaml:141-149：外层 ScrollViewer（RecScrollViewer 样式）+ TextBox 内边距/字号。
+                 原厂 PreviewMouseWheel 是 code-behind 事件（ShellRun.xaml.cs:744-757），DataTemplate 无 code-behind，
+                 故沿用 ScrollViewer 内建滚轮滚动，不在此处新增自研行为。 -->
+            <ScrollViewer Style="{StaticResource RecScrollViewer}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+              <TextBox Margin="1" IsReadOnly="True" TextWrapping="Wrap" FontWeight="Normal"
+                       FontFamily="Microsoft YaHei" FontSize="12" Foreground="#666666" BorderThickness="0"
+                       Padding="18,20,18,20" Text="{Binding EngineStateA, Mode=OneWay}">
+                <TextBox.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="清空"
+                              Command="{Binding PlacementTarget.DataContext.ClearCompileResultCommand, RelativeSource={RelativeSource AncestorType={x:Type ContextMenu}}}" />
+                  </ContextMenu>
+                </TextBox.ContextMenu>
+              </TextBox>
+            </ScrollViewer>
           </Border>
         </Grid>
 

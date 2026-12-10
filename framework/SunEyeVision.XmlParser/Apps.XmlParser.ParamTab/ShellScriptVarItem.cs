@@ -233,6 +233,15 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	public bool IsEditCode => !IsScriptReadOnly;
 
 	/// <summary>
+	/// 右栏宽度权重，照搬原厂 ShellRun.xaml.cs:230-239 的无图分支：IsShowImage 恒 false 时返回 "586*"；
+	/// 本仓未迁图像预览，故不带 IsShowImage 逻辑与相应 PropertyChanged 通知。
+	/// </summary>
+	public string CodeImageControlWidth => "586*";
+
+	/// <summary>页签宽度，照搬原厂 ShellRun.xaml.cs:266：英文 105 / 中文 76。</summary>
+	public double TabItemWidth => AppLocalizationService.GetLang("Language") == "English" ? 105 : 76;
+
+	/// <summary>
 	/// 输入页签是否可见（原厂 ButtonSelecter_Shell.cs:280-295，默认 true 见 :51）。
 	/// 宿主经 <c>ISpecialModuleParamTabVisible</c> 调用 <see cref="SetParamTabVisible"/> 改动本值
 	/// （原厂 ParamsConfigControlBase.xaml.cs:326-362：StrModuleName=="ShellModule" 时转发到参数项）。

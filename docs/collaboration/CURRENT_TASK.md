@@ -1,13 +1,26 @@
 # 当前任务与三线分工（2026-12-08）
 
-> 统一基线：`c78d2fb2a`（`feature/parallel-dev`；本表按此基线盘点，未推送）
+> 统一基线：`c8a1d61ba`（`main`，2026-12-10；本表按此基线盘点，已合入主线）
+> 合并记录：`6864cc541 merge(基线): 合入前端运行界面与 CodeBuild 迁移线`（原 `c78d2fb2a`/`feature/parallel-dev` 未推送基线已并入主线）
 > 原则：**原厂是唯一基准**；平台能力已收口，工具线只消费平台，不自造接缝。
+> 交接：剩余未完成的 25 项（进行中 7 / 待办 18）见 [handoff-主线-剩余未完成25项-20261210-084012.md](handoff/2026/12/handoff-主线-剩余未完成25项-20261210-084012.md)；会话任务列表已清理为仅剩未完成项。
+
+## 核对回填（2026-12-10：账本声称 vs 真实实现）
+
+逐条核对当前批次声称与真实代码/Git，三分结论：
+
+- **属实**：二次开发工程生成链路（`SdkProjectWriter.cs`、`Templates` 8 文件、`Config` 5 文件、`CreateVsSolution`→writer、`CompileCode`→`dotnet build`）；运行界面三工程迁移（Design 676 / WPF 311 / CodeBuild 221 / Tests 22 文件，三处 `ThemeInfo.cs`，sl nx 已登记）；顺带修复文件（`ICSharpCode.SharpDevelop.addin`、`host/SunEyeVision/resources/Server.ico`）、宿主 csproj 的 `TrimReleaseLayout`/`CopyFrontendUiAssets` 目标；权限修复（`SetAutoLaunch` 占位已换 `Schedule.Service` COM 实现，`AccessModuleManager.xaml` 存在）。
+- **不符（已更正）**：原顶部基线 `c78d2fb2a`（未推送）与实际 HEAD `c8a1d61ba`、合并提交 `6864cc541` 不一致，已按本节顶部更新。
+- **存疑（待裁决）**：下方「顺带修复」列的 `release.sol→release.sev`——`CodeCreateBuilder.cs:145/146` 仍写 `release.sol`，全库 `.sev` 仅见于测试 harness。见该条目旁标注。
+- **口径不符（待裁决）**：AGENTS.md 声称产品唯一入口 `v2/SunEyeVision.slnx`，实际 `v2/` 下无任何 slnx，真实入口为根 `SunEyeVision.slnx`。见文末「核对发现登记」。
+- **不在仓内（正常）**：`artifacts/stage/Release/SunEyeVision` 暂存产物已清理，属构建产物非源码。
+- **未验（人工实机）**：设计器拖放/OLE、保存重开往返与旧 `DESIGNERBUFFER` 兼容、`FrontendFirst` 启动、操作员登录替换主窗、二次开发导出实跑；登录瞬间栈溢出（`0xc00000fd`）根因未定位。
 
 ## 二次开发工程生成 + 发布布局落地（2026-12-09 晚，本轮现行）
 
 - **生成链路打通（实测）**：运行界面设计器「导出」→ wpf → `exe+工程` → 生成 `SevProjectDemo.sln`/`.csproj`/模板源文件 → `dotnet build` 0 错误 → 复制到仓库外重建 0 错误 → 启动 `SevProjectDemo.exe`，进程存活、主窗口「运行界面」、无未处理异常。
 - **实现**：新增 `controls/SunEyeVision.CodeBuild/SunEyeVision.CodeBuild/SdkProjectWriter.cs`（SDK 风格 sln/csproj + 32 条引用 + 运行环境复制 + README）；模板 `controls/SunEyeVision.FrontendUI.WPF/Templates/*.tmpl`（从 `WPFApplication.xpt` 提取并改名）；配置 `controls/SunEyeVision.FrontendUI.WPF/Config/*`；`CodeCreateManager.CreateVsSolution` 不再走 xpt 工程模型，`CompileCode` 改 `dotnet build`（失败抛输出尾部 30 行）。
-- **顺带修复（均有实测）**：`AddIns/ICSharpCode.SharpDevelop.addin` 缺失（导出抛 `DirectoryNotFoundException(AddIns)`）、`Resources/Server.ico` 缺失（导出窗初始化抛 `FileNotFoundException`）、设计内容缺 `xmlns:controls`（XAML `MC3000`）、方案名 `release.sol→release.sev`、依赖 `<Private>false→true`（.NET 10 无 probing privatePath）、运行环境复制（Config/Lang/ColorCFG/ColorStyle/LangCFG/Resources/myLibs/Module(sp)/GateWay/GlobalScript/ErrorCode + 根级 `ModulePathGenerate.txt`、`Librarys.Config`、`App.ini`、`AppData.dat`、`ServerConfiguration.ini`）。
+- **顺带修复（均有实测）**：`AddIns/ICSharpCode.SharpDevelop.addin` 缺失（导出抛 `DirectoryNotFoundException(AddIns)`）、`Resources/Server.ico` 缺失（导出窗初始化抛 `FileNotFoundException`）、设计内容缺 `xmlns:controls`（XAML `MC3000`）、方案名 `release.sol→release.sev`〔**核对存疑 2026-12-10**：`CodeCreateBuilder.cs:145/146` 仍写 `release.sol`，全库 `.sev` 仅见于 `tests/SunEyeVision.PlatformRoundtripHarness/Program.cs:727`（测试保存路径），生成工程代码未见 `.sev` 落地，本条暂不认作已修，待裁决方案格式约定〕、依赖 `<Private>false→true`（.NET 10 无 probing privatePath）、运行环境复制（Config/Lang/ColorCFG/ColorStyle/LangCFG/Resources/myLibs/Module(sp)/GateWay/GlobalScript/ErrorCode + 根级 `ModulePathGenerate.txt`、`Librarys.Config`、`App.ini`、`AppData.dat`、`ServerConfiguration.ini`）。
 - **发布布局**：主 csproj 新增 `TrimReleaseLayout`（构建期把 pdb 移 `artifacts/symbols`、删 13 个 NuGet 语言目录与非 Windows runtimes）+ `build/Verify-Release.ps1`（白名单校验）。实测 1672→1452 文件、根 pdb 0、校验 **0 违规**。
 - **Winform 已完成（同日追加）**：迁入 `VMControls.Winform.Release` → `controls/SunEyeVision.Controls.Winform.Release`（45 文件 / 48 类型 / 974 方法 / 349 属性；34 个嵌入 `.resources` 反射提取并按类型全名改前缀、`EmbeddedResource LogicalName` 保留；相机控件 `SevRealTimeAcqControl` 按原厂同样排除；补迁 WPF 侧 `SevFrontendControl` 并给 Wpf.Release 加 Design 引用）；Winform 模板 5 个源文件落 `Templates/Winform`。实测：选 winform + exe+工程 → 生成 → 仓库外 `dotnet build` 0 错误 → 启动 `SevWinDemo.exe`，主窗口「运行界面」。
 - **发布快照（T7 完成）**：`build/deploy-manifest.json`（层/白名单/禁入，不写具体文件名）+ `build/Stage-Release.ps1`（清空 → 组装 → `stage-report.json` → 子进程校验）。实测 `artifacts/stage/Release/SunEyeVision` = 1351 文件 / 459.5 MB / 根 dll 170 / 根 pdb 0 / 模块包 84，校验 0 违规；交付与出包只认 stage，`artifacts/Release` 保留为可被运行污染的工作目录。
@@ -2172,3 +2185,17 @@ Release 0 错误（21 条警告均为既有）；产物 `artifacts/Release/SunEy
 `T38`/`T37`（`IMVSSinglePointAlignModu`/`CoordinateTransform`）仍待证据，留在 C 区。
 
 本条只派工，未改任何代码；本线**不再接逻辑工具卡**。
+
+---
+
+## 核对发现登记（2026-12-10）
+
+账本声称 vs 真实实现核对中发现的口径问题，供后续裁决（本轮只登记，不改 AGENTS.md 或产品结构）：
+
+| # | 声称来源 | 声称 | 实测 | 影响 | 建议 |
+|---|---|---|---|---|---|
+| 1 | `AGENTS.md` 仓库入口 | 产品唯一入口 `v2/SunEyeVision.slnx`，新代码一律进 `v2/` | `v2/` 下无任何 `.slnx`/`.sln`；真实解决方案为根 `SunEyeVision.slnx`（已登记 Design/WPF/CodeBuild/Tests/HostShell 全部工程） | 入口口径与产品实际结构脱节，照 `AGENTS.md` 找入口会落空 | 裁决：是 `v2/` 迁移未落地，还是 `AGENTS.md` 描述的是目标态。二选一后统一，不留双口径 |
+| 2 | 本账本顶部（原） | 统一基线 `c78d2fb2a`，`feature/parallel-dev`，未推送 | HEAD `c8a1d61ba`/`main`，已合入 `6864cc541` | 基线过期 | 已于本轮顶部更正 |
+| 3 | 本账本「顺带修复」 | 方案名 `release.sol→release.sev` 已修 | 生成工程仍写 `release.sol`，无 `.sev` 落地代码 | 若 `.sev` 是预期方案格式则功能未闭环 | 见该条目旁存疑标注，待查方案格式约定 |
+
+> 核对口径：只登记"账本/规则声称"与"真实代码/Git"的差异，不擅自改动规则文件或产品结构；裁决由用户决定后再统一。

@@ -33,11 +33,16 @@ internal static class Program
 		try
 		{
 			ServerConfig config = ServerConfig.Load();
+			// 把校验后的 ini 值交给实际使用者（资源采集线程在引擎侧，跨进程时由 SevServerSettings 自读 ini）。
+			SevServerSettings.ResourceMonitorIntervalOverride = config.ResourceMonitorInterval;
 			LogHelper.Info(
 				$"[Server] 配置：ServiceName={config.ServiceName} ClientRepAddress={config.ClientRepAddress}"
 				+ $" 端口池=[{config.PortPoolMin},{config.PortPoolMax}]"
 				+ $" 流程上限={config.ManageProcedureMaxCount} 内存阈值={config.MemoryUseThreshold}%"
-				+ $" 公共库={config.PublicFilePath}");
+				+ $" 公共库={config.PublicFilePath} 资源间隔={config.ResourceMonitorInterval}s"
+				+ $" 心跳开关={config.EnableHeartWithProxy} MQType={config.MQType}"
+				+ $" 连续执行间隔={config.ProcessContinueExecuteInterval}ms"
+				+ $" 方案超时=[{config.SolutionTimeoutMin},{config.SolutionTimeoutMax}]s");
 
 			(int ipInteger, ushort port) = config.ParseListenAddress();
 
@@ -83,7 +88,8 @@ internal static class Program
 
 			// 宿主 PID 保活：主程序拉起时传 --host-pid，宿主消失则优雅关停（不直接 Exit）。
 			// 无该参数时退化为旧行为（永久驻留），兼容手工启动 / 服务壳接入。
-			using HostPidWatcher watcher = CreateHostWatcher(args);
+			// EnableHeartWithProxy=0 时关闭服务与宿主（代理侧）的心跳保活；1 时按 --host-pid 建立。
+			using HostPidWatcher watcher = config.EnableHeartWithProxy == 1 ? CreateHostWatcher(args) : null;
 			watcher?.Start();
 			WaitForShutdown(watcher);
 

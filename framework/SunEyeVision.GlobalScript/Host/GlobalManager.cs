@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Timers;
 using Newtonsoft.Json;
 using SunEyeVision.GlobalScript;
+using SunEyeVision.PlatformSDKCS;
 
 namespace SunEyeVision.GlobalScript.Support;
 
@@ -96,6 +97,7 @@ public class GlobalManager : IDisposable
 			{
 				return false;
 			}
+			bool mqTypeFromCommandLine = false;
 			for (int i = 0; i < array.Length; i++)
 			{
 				string[] array2 = array[i].Split(':');
@@ -165,7 +167,13 @@ public class GlobalManager : IDisposable
 				else if (array2[0] == "MQType")
 				{
 					bZmqType = array2[1] == "1";
+					mqTypeFromCommandLine = true;
 				}
+			}
+			if (!mqTypeFromCommandLine)
+			{
+				// 原厂 0-zeromq、1-hik mq；服务端命令未下发时取服务端 ini 的 MQType（默认 1）。
+				bZmqType = SevServerSettings.MQType == 1;
 			}
 			if (string.IsNullOrEmpty(objServerInfo.ServerPairAddr) || string.IsNullOrEmpty(objServerInfo.ServerName) || objServerInfo.ServerPID <= 0 || string.IsNullOrEmpty(objServerInfo.ClientCommAddr))
 			{

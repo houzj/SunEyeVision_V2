@@ -6032,8 +6032,9 @@ internal static class SevPlatformHost
 		public uint IntervalMs;
 	}
 
-	/// <summary>连续运行默认间隔（毫秒）。原厂实测周期约 100ms，可由 IMVS_SetContinousRunInterval 覆盖。</summary>
-	internal static uint DefaultContinuousIntervalMs { get; private set; } = 100;
+	/// <summary>连续运行默认间隔（毫秒）。原厂实测周期约 100ms，取服务端 ini ProcessContinueExecuteInterval，
+	/// 可由 IMVS_SetContinousRunInterval 覆盖。</summary>
+	internal static uint DefaultContinuousIntervalMs { get; private set; } = (uint)SevServerSettings.ProcessContinueExecuteIntervalMs;
 
 	/// <summary>
 	/// 最近一次主链失败的错误码（原厂 <c>IMVS_GetLastError</c> 的数据来源）。

@@ -506,6 +506,18 @@ public class ProjectManager : NotifyPropertyChangedBase
 	internal bool LoadSolution(string filename = null, bool isGuid = false, string solPassWord = null, string initialDirectory = null, bool isRemoteMode = false, bool isFromAppStart = false, bool isFromAppArgs = false, bool isShowSaveNotice = true)
 	{
 		LogHelper.Info($"[打开方案] 入口 path={filename} fromAppStart={isFromAppStart}");
+		bool autoLoadAtStartup = isFromAppStart
+			&& (Program.MainData?.SoftWareData?.IsAutoLoad == true || Program.MainData?.SoftWareData?.IsAutoLoadLast == true);
+		if (autoLoadAtStartup)
+		{
+			// 原厂 AutoLoadSoluDelayWhenPcStart：开机自动装载方案前的等待（秒，默认 30）。
+			int delaySeconds = SunEyeVision.PlatformSDKCS.SevServerSettings.AutoLoadSoluDelayWhenPcStartSeconds;
+			if (delaySeconds > 0)
+			{
+				LogHelper.Info($"[打开方案] 开机自动装载延迟 {delaySeconds} 秒（AutoLoadSoluDelayWhenPcStart）");
+				Thread.Sleep(TimeSpan.FromSeconds(delaySeconds));
+			}
+		}
 		//IL_0109: Unknown result type (might be due to invalid IL or missing references)
 		//IL_010e: Unknown result type (might be due to invalid IL or missing references)
 		//IL_011a: Unknown result type (might be due to invalid IL or missing references)

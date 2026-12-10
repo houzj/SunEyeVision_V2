@@ -40,6 +40,42 @@ internal sealed class ServerConfig
 	/// <summary>公共库路径（原厂 ../PublicFile/x64）。</summary>
 	public string PublicFilePath { get; private set; }
 
+	/// <summary>资源监控上报间隔（秒，原厂默认 5、最小 1）。</summary>
+	public int ResourceMonitorInterval { get; private set; }
+
+	/// <summary>启动子进程令牌来源（原厂 VisionMasterServerApp.exe / none / ActiveSession）。</summary>
+	public string TokenSrc { get; private set; }
+
+	/// <summary>模块与服务是否同机（原厂 1）。</summary>
+	public int ServerModuleInSamePc { get; private set; }
+
+	/// <summary>开机引导延迟（秒，原厂默认 30）。</summary>
+	public int AutoLoadSoluDelayWhenPcStart { get; private set; }
+
+	/// <summary>服务与代理心跳开关（原厂 1 开、0 关）。</summary>
+	public int EnableHeartWithProxy { get; private set; }
+
+	/// <summary>代理路径（原厂 ../ModuleProxy/x64/ModuleProxy，无 .exe 后缀）。</summary>
+	public string ProxyPath { get; private set; }
+
+	/// <summary>流程连续执行间隔（毫秒，原厂默认 100、范围 [0,100000]）。</summary>
+	public int ProcessContinueExecuteInterval { get; private set; }
+
+	/// <summary>方案处理最小超时（秒，原厂默认 300、上限 3600）。</summary>
+	public int SolutionTimeoutMin { get; private set; }
+
+	/// <summary>方案处理最大超时（秒，原厂默认 600、上限 3600、需大于最小值）。</summary>
+	public int SolutionTimeoutMax { get; private set; }
+
+	/// <summary>UI 分块数据映射阈值 kB（原厂默认 20480、最小 200）。</summary>
+	public int UIChunkDataThreshold { get; private set; }
+
+	/// <summary>装载方案时是否启用 UI 分块数据映射（原厂默认 0）。</summary>
+	public int IsUIChunkDataMapWhenLoad { get; private set; }
+
+	/// <summary>消息中间件选型（原厂 0-zeromq、1-hik mq，默认 1）。</summary>
+	public int MQType { get; private set; }
+
 	/// <summary>从应用目录读 ini。文件缺失或必填键缺失直接抛错（rule-015 报错优先，不兜底默认值）。</summary>
 	public static ServerConfig Load()
 	{
@@ -59,11 +95,28 @@ internal sealed class ServerConfig
 			PortPoolMin = RequireInt(values, path, "PortPoolMin", 1024, 65535),
 			PortPoolMax = RequireInt(values, path, "PortPoolMax", 1024, 65535),
 			PublicFilePath = RequireString(values, path, "PublicFilePath"),
+			ResourceMonitorInterval = RequireInt(values, path, "ResourceMonitorInterval", 1, int.MaxValue),
+			TokenSrc = RequireString(values, path, "TokenSrc"),
+			ServerModuleInSamePc = RequireInt(values, path, "ServerModuleInSamePc", 0, 1),
+			AutoLoadSoluDelayWhenPcStart = RequireInt(values, path, "AutoLoadSoluDelayWhenPcStart", 0, 3600),
+			EnableHeartWithProxy = RequireInt(values, path, "EnableHeartWithProxy", 0, 1),
+			ProxyPath = RequireString(values, path, "ProxyPath"),
+			ProcessContinueExecuteInterval = RequireInt(values, path, "ProcessContinueExecuteInterval", 0, 100000),
+			SolutionTimeoutMin = RequireInt(values, path, "SolutionTimeoutMin", 1, 3600),
+			SolutionTimeoutMax = RequireInt(values, path, "SolutionTimeoutMax", 1, 3600),
+			UIChunkDataThreshold = RequireInt(values, path, "UiChunkDataThreshold", 200, int.MaxValue),
+			IsUIChunkDataMapWhenLoad = RequireInt(values, path, "IsUiChunkDataMapWhenLoad", 0, 1),
+			MQType = RequireInt(values, path, "MQType", 0, 1),
 		};
 		if (config.PortPoolMin > config.PortPoolMax)
 		{
 			throw new InvalidDataException(
 				$"端口池配置无效：PortPoolMin={config.PortPoolMin} > PortPoolMax={config.PortPoolMax}");
+		}
+		if (config.SolutionTimeoutMin > config.SolutionTimeoutMax)
+		{
+			throw new InvalidDataException(
+				$"方案超时配置无效：SolutionTimeoutMin={config.SolutionTimeoutMin} > SolutionTimeoutMax={config.SolutionTimeoutMax}");
 		}
 		return config;
 	}

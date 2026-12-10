@@ -24,6 +24,7 @@ using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.User;
 using SunEyeVision.Utility;
 using SunEyeVision.Controls.Interface;
+using SunEyeVision.Controls.Wpf.Release;
 using SunEyeVision.Host.AppMainWindow;
 using SunEyeVision.Host.Project;
 using SunEyeVision.HostShell.Main;
@@ -55,6 +56,8 @@ public class App : Application
 			CultureInfo.DefaultThreadCurrentCulture = new CultureInfo("en-US");
 			LogHelper.Info("The program's global culture environment is set to: " + Thread.CurrentThread.CurrentCulture.Name);
 		}
+		// 脚本 ShowImage/DrawShape 的客户端渲染视图工厂：XmlUi 只依赖 Core 契约，避免反向引用 Wpf.Release。
+		Ioc.Set<ISevScriptRenderViewFactory>(new SevScriptRenderViewFactory());
 		DispatcherUnhandledException += App_DispatcherUnhandledException;
 		AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
 		TaskScheduler.UnobservedTaskException += TaskScheduler_UnobservedTaskException;

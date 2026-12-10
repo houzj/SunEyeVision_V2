@@ -66,7 +66,7 @@ public sealed class ScriptRenderManager
 			"脚本 ShowImage/DrawShape 的渲染通道未接入：本侧脚本在服务端进程执行，参数页在主程序进程，"
 			+ "没有同进程 IRender 控件（原厂 RenderManager 依赖它，RenderManager.cs:39-60）。"
 			+ "依赖：宿主经 ShellScriptRuntimeServices.RenderSink 注册 ISevScriptRenderSink，"
-			+ "把图像/图形送回客户端参数页右栏；当前参数页右栏渲染宿主编排尚未挂载，因此该出口为空。");
+			+ "把图像/图形经 SevScriptRenderManager 送回客户端参数页右栏；未注入该出口时不伪造显示成功。");
 	}
 
 	/// <summary>

@@ -77,7 +77,10 @@ public class ShellModuleModule : SevModule
 			new SunEyeVision.Tool.ShellModule.Scripting.ShellScriptRuntimeServices
 			{
 				ResolveModule = ResolveScriptModule,
-				ResolveLocalVariableModuleId = ResolveLocalVariableModuleId
+				ResolveLocalVariableModuleId = ResolveLocalVariableModuleId,
+				// 脚本 ShowImage/DrawShape 的渲染出口：进程内直连参数页控件，
+				// 服务端进程经平台推送帧回灌客户端 SevRenderControl（原厂 RenderManager.SetRenderControl）。
+				RenderSink = SevScriptRenderManager.Instance
 			};
 		ShellScriptHost.Execute(scriptType, bridge, services);
 

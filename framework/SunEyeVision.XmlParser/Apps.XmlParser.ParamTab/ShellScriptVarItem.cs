@@ -244,12 +244,16 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	public bool IsEditCode => !IsScriptReadOnly;
 
 	/// <summary>
-	/// 右栏宽度权重，照搬原厂 ShellRun.xaml.cs:230-239 的无图分支：IsShowImage 恒 false 时返回 "586*"；
-	/// 【本方设计非原厂迁移/能力裁剪】原厂 shellrun.xaml:101-105,137-138 的 VmRenderControl
-	/// 图像预览依赖 CurImage/IsShowImage，本仓双进程架构无图像通道（O-07 已证实），故不迁图像预览，
-	/// 也不带 IsShowImage 逻辑与相应 PropertyChanged 通知。
+	/// 右栏宽度权重，照搬原厂 ShellRun.xaml.cs:230-239：编辑器列固定 "586*"，
+	/// 图像列由 <see cref="ScriptImageControlWidth"/> 给出（原厂有图分支 "550*"/200）。
 	/// </summary>
 	public string CodeImageControlWidth => "586*";
+
+	/// <summary>脚本渲染列宽（原厂 ShellRun.xaml.cs:245-251 有图分支）。</summary>
+	public string ScriptImageControlWidth => "550*";
+
+	/// <summary>脚本渲染列最小宽度（原厂 ShellRun.xaml.cs:253-260 有图分支）。</summary>
+	public double ScriptImageControlMinWidth => 200.0;
 
 	/// <summary>页签宽度，照搬原厂 ShellRun.xaml.cs:266：英文 105 / 中文 76。</summary>
 	public double TabItemWidth => AppLocalizationService.GetLang("Language") == "English" ? 105 : 76;

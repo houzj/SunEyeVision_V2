@@ -15,7 +15,8 @@ namespace SunEyeVision.Core;
 ///
 /// 本侧脚本在服务端进程执行，参数页在主程序进程，没有同进程 <c>IRender</c> 可拿。
 /// 该接口就是替代 <c>IRender</c> 的最小跨进程出口：
-/// - 谁注册：宿主在会把脚本渲染命令送回客户端的进程初始化的渲染宿主（当前参数页右栏尚未挂载，因此无实现）；
+/// - 谁注册：客户端参数页的渲染控件（<c>SevRenderControl</c>）在 Loaded 时经
+///   <c>SevScriptRenderManager.SetRenderControl</c> 注册，Unloaded 时注销；
 /// - 传什么：ShowImage 传宽、高、像素缓冲、格式（<c>Gray8</c>/<c>Rgb24</c>）；
 ///   DrawShape 传 <c>SunEyeVision.Data.ShapeDefine</c> 形状对象（与原厂 <c>IRender.DrawShape(object)</c> 同一载荷）；
 /// - 客户端谁消费：主程序进程的参数页右栏渲染控件（原厂 <c>ShellRun</c> 的 <c>VmRenderControl</c>，

@@ -1465,6 +1465,10 @@ internal static class SevPlatformHost
 			case 2065u:
 				ApplyExecutionResultFromPush(payload);
 				break;
+			case 5000u:
+				// 原厂 ParsePubBuf 的 5000 是数据载荷帧；脚本 ShowImage/DrawShape 的双进程回灌走这里。
+				SevScriptRenderTransport.OnPushReceived(payload);
+				break;
 			default:
 				LogUnhandledPushMacro(macro);
 				break;
@@ -5995,6 +5999,23 @@ internal static class SevPlatformHost
 		LogHelper.Info($"[平台服务端] 回传模块结果：流程={processId} 执行号={executeCount} 模块数={payload.Modules.Count}");
 		server.Broadcast(2065u, payload.Serialize());
 	}
+
+	/// <summary>
+	/// 服务端把脚本渲染命令经原厂 5000 数据推送帧回灌客户端（原厂 ParsePubBuf 的
+	/// <c>ParseDataLenInfo</c> 分支，06044_1806be0c0:87-107）。无监听进程返回 false。
+	/// </summary>
+	internal static bool BroadcastScriptRender(string payload)
+	{
+		SevPlatformServer server = _server;
+		if (server == null || string.IsNullOrEmpty(payload))
+		{
+			return false;
+		}
+		server.Broadcast(RenderPushMacroForScript, payload);
+		return true;
+	}
+
+	private const uint RenderPushMacroForScript = 5000u;
 
 	/// <summary>
 	/// 连续运行的一个流程任务。原厂由服务端按固定周期触发，

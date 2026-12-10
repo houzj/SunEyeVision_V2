@@ -64,11 +64,8 @@
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="350*" MinWidth="300" />
           <ColumnDefinition Width="1" />
-          <!-- 照搬原厂 ShellRun.xaml:64：无图像预览时 CodeImageControlWidth 返回 "586*"，修左栏过宽/按钮截断/编辑器横条。
-               【本方设计非原厂迁移/能力裁剪】原厂 shellrun.xaml:101-105,137-138 的 VmRenderControl
-               （IImageSource=CurImage、Visibility=IsShowImage）及其内层 GridSplitter 未迁：
-               本仓双进程架构下无图像通道（O-07 已证实），IsShowImage 恒 false（原厂新版
-               ShellRun.xaml.cs:230-239 亦走无图分支）。此处不强行实现图像预览，右栏仅保留脚本编辑器。 -->
+          <!-- 照搬原厂 ShellRun.xaml:64 的 CodeImageControlWidth="586*"；渲染控件在右栏内层
+               Grid.Column=2（原厂 :101-105/:138），经 Core 渲染契约宿主挂载，双进程命令走平台回灌。 -->
           <ColumnDefinition Width="{Binding CodeImageControlWidth}" MinWidth="400" />
         </Grid.ColumnDefinitions>
 
@@ -169,10 +166,18 @@
           </Grid.Style>
 
           <Grid Grid.Row="0">
-            <Grid.RowDefinitions>
-              <RowDefinition Height="39" />
-              <RowDefinition Height="*" MinHeight="80" />
-            </Grid.RowDefinitions>
+            <!-- 照搬原厂 ShellRun.xaml:101-105/138：右栏编辑器 + GridSplitter + VmRenderControl 三列。
+                 本仓渲染控件经 Core 契约宿主挂载，XmlUi 不反向引用 Wpf.Release。 -->
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="586*" MinWidth="200" />
+              <ColumnDefinition Width="1" />
+              <ColumnDefinition Width="{Binding ScriptImageControlWidth}" MinWidth="{Binding ScriptImageControlMinWidth}" />
+            </Grid.ColumnDefinitions>
+            <Grid Grid.Column="0">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="39" />
+                <RowDefinition Height="*" MinHeight="80" />
+              </Grid.RowDefinitions>
 
             <!-- 原厂 ShellRun.xaml:112-129：工具栏底色 + 橙色按钮 + 右侧两个权限图标按钮。 -->
             <Border Grid.Row="0" Margin="0,4,0,0" BorderBrush="#A5D1D5DA" BorderThickness="1" Background="#F5F7FA">
@@ -270,7 +275,14 @@
                   </FrameworkElement.Style>
                 </avalonedit:TextEditor>
               </Grid>
-            </Border>
+              </Border>
+            </Grid>
+
+            <!-- 原厂 ShellRun.xaml:137：编辑器与渲染控件之间可拖分隔。 -->
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          Background="#FFE0DFDE" ResizeBehavior="PreviousAndNext" />
+            <!-- 原厂 ShellRun.xaml:138 的 VmRenderControl；契约宿主在 Loaded 时创建并注册渲染出口。 -->
+            <control:SevScriptRenderHostControl Grid.Column="2" Background="#FF000000" />
           </Grid>
 
           <!-- 右栏上下可拖分隔（原厂 ShellRun.xaml:96-100 / PyShellRun.xaml:66-70：376* / 1 / 160*）。 -->

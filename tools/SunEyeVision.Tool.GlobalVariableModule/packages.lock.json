@@ -492,6 +492,7 @@
           "SunEyeVision.Data": "[1.0.0, )",
           "SunEyeVision.ErrorCode": "[1.0.0, )",
           "SunEyeVision.ExternalCall": "[1.0.0, )",
+          "SunEyeVision.GateWay.Server": "[1.0.0, )",
           "SunEyeVision.GlobalScript": "[1.0.0, )",
           "SunEyeVision.Identity": "[1.0.0, )",
           "SunEyeVision.Localization": "[1.0.0, )",
@@ -499,6 +500,7 @@
           "SunEyeVision.ModuleFrame": "[1.0.0, )",
           "SunEyeVision.PlatformSDKCS": "[1.0.0, )",
           "SunEyeVision.UIHelper": "[1.0.0, )",
+          "SunEyeVision.UIVersionControlManager": "[1.0.0, )",
           "SunEyeVision.Util": "[1.0.0, )",
           "SunEyeVision.Utility": "[1.0.0, )",
           "SunEyeVision.VersionControl": "[1.0.0, )"
@@ -693,6 +695,12 @@
           "SunEyeVision.ErrorCode": "[1.0.0, )",
           "SunEyeVision.Localization": "[1.0.0, )",
           "SunEyeVision.Log": "[1.0.0, )"
+        }
+      },
+      "suneyevision.uiversioncontrolmanager": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.BaseData": "[1.0.0, )"
         }
       },
       "suneyevision.util": {

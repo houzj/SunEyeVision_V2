@@ -247,6 +247,11 @@
         "resolved": "4.13.0.20260222",
         "contentHash": "mf5PaHlhU/SnO5kWy7QqJnto4EEBVN0g7vQDMeCs4mkparaMUZKYSsnx22s7yLRsif0f7eYYVnViUqUDLA8Ymw=="
       },
+      "pythonnet": {
+        "type": "Transitive",
+        "resolved": "3.2.1",
+        "contentHash": "pipKytLDrYD/PyA+QdfB2Q3ysziIOQAc6QFJbqBZP/CW1mZDHNoo1nIOgA4DFHJtUGUzUVp59ZzwRDWXrfJvyA=="
+      },
       "runtime.android-arm.runtime.native.System.IO.Ports": {
         "type": "Transitive",
         "resolved": "9.0.0",
@@ -476,6 +481,7 @@
           "SunEyeVision.Data": "[1.0.0, )",
           "SunEyeVision.ErrorCode": "[1.0.0, )",
           "SunEyeVision.ExternalCall": "[1.0.0, )",
+          "SunEyeVision.GateWay.Server": "[1.0.0, )",
           "SunEyeVision.GlobalScript": "[1.0.0, )",
           "SunEyeVision.Identity": "[1.0.0, )",
           "SunEyeVision.Localization": "[1.0.0, )",
@@ -483,6 +489,7 @@
           "SunEyeVision.ModuleFrame": "[1.0.0, )",
           "SunEyeVision.PlatformSDKCS": "[1.0.0, )",
           "SunEyeVision.UIHelper": "[1.0.0, )",
+          "SunEyeVision.UIVersionControlManager": "[1.0.0, )",
           "SunEyeVision.Util": "[1.0.0, )",
           "SunEyeVision.Utility": "[1.0.0, )",
           "SunEyeVision.VersionControl": "[1.0.0, )"
@@ -563,7 +570,8 @@
           "OPCFoundation.NetStandard.Opc.Ua.Client": "[1.5.378.176, )",
           "OPCFoundation.NetStandard.Opc.Ua.Configuration": "[1.5.378.176, )",
           "SunEyeVision.GateWay.CommonLib": "[1.0.0, )",
-          "System.IO.Ports": "[9.0.0, )"
+          "System.IO.Ports": "[9.0.0, )",
+          "pythonnet": "[3.2.1, )"
         }
       },
       "suneyevision.gateway.util": {
@@ -676,6 +684,12 @@
           "SunEyeVision.ErrorCode": "[1.0.0, )",
           "SunEyeVision.Localization": "[1.0.0, )",
           "SunEyeVision.Log": "[1.0.0, )"
+        }
+      },
+      "suneyevision.uiversioncontrolmanager": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.BaseData": "[1.0.0, )"
         }
       },
       "suneyevision.util": {

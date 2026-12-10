@@ -47,6 +47,21 @@
         "resolved": "10.0.3",
         "contentHash": "TV62UsrJZPX6gbt3c4WrtXh7bmaDIcMqf9uft1cc4L6gJXOU07hDGEh+bFQh/L2Az0R1WVOkiT66lFqS6G2NmA=="
       },
+      "Microsoft.Build": {
+        "type": "Transitive",
+        "resolved": "17.14.8",
+        "contentHash": "jQhfLh41jpyFZpSTEB0eeivZ3dqRg/SfYcJ9iGPcZ29P5yMbirpccbc/bX+7UzXaXYI/+f+Q47B+1ZQd1VqBTQ==",
+        "dependencies": {
+          "Microsoft.Build.Framework": "17.14.8",
+          "Microsoft.NET.StringTools": "17.14.8",
+          "System.Reflection.MetadataLoadContext": "9.0.0"
+        }
+      },
+      "Microsoft.Build.Framework": {
+        "type": "Transitive",
+        "resolved": "17.14.8",
+        "contentHash": "hwpXdyiD8phuIRtYK4fcPrSKRXn6MHI37IkbvAM2D50OnPRbmKGPwtrXi/vYQ7+VQbMzmw1zaKp+rsroBwNGtg=="
+      },
       "Microsoft.CodeAnalysis.Analyzers": {
         "type": "Transitive",
         "resolved": "3.3.4",
@@ -190,6 +205,11 @@
         "resolved": "8.14.0",
         "contentHash": "iwbCpSjD3ehfTwBhtSNEtKPK0ICun6ov7Ibx6ISNA9bfwIyzI2Siwyi9eJFCJBwxowK9xcA1mj+jBWiigeqgcQ=="
       },
+      "Microsoft.NET.StringTools": {
+        "type": "Transitive",
+        "resolved": "17.14.8",
+        "contentHash": "j85iHjtDLnqVSLCv2Rfee9WI6NzcQX9fqVjnuIgiSeQSTm5MFwBaeNL/rwil4RUaHUF9GXtfxvSEg6jYF6cxCw=="
+      },
       "Microsoft.Security.AntiSSRF": {
         "type": "Transitive",
         "resolved": "1.0.0",
@@ -259,6 +279,28 @@
         "type": "Transitive",
         "resolved": "4.13.0.20260222",
         "contentHash": "mf5PaHlhU/SnO5kWy7QqJnto4EEBVN0g7vQDMeCs4mkparaMUZKYSsnx22s7yLRsif0f7eYYVnViUqUDLA8Ymw=="
+      },
+      "OxyPlot.Core": {
+        "type": "Transitive",
+        "resolved": "2.1.2",
+        "contentHash": "/BuPL1Wa7ZhpKA2DBe72md+S8PgIHF+UP/NsKfO9BiheXnbns1/tqS7s2MWIR1xFy5i+PWVC67KziGPY48mNgA=="
+      },
+      "OxyPlot.Wpf": {
+        "type": "Transitive",
+        "resolved": "2.1.2",
+        "contentHash": "udX9T1YC5BnnTZkVSNgJqvzXLaBcZDYG32YHWlDELk1UDWQeJi0Z2jBLoIiv4hcW16N4ptYO5cGC3e8m5/z0hw==",
+        "dependencies": {
+          "OxyPlot.Core": "2.1.2",
+          "OxyPlot.Wpf.Shared": "2.1.2"
+        }
+      },
+      "OxyPlot.Wpf.Shared": {
+        "type": "Transitive",
+        "resolved": "2.1.2",
+        "contentHash": "6Cj7UET7AS5gVf77+avKG+PzaKQhTdqRYbyBTCPWW9JEbAsojpNdLICjVXO+5o/HP+DjshZJ6oCFw8eyRnHtCA==",
+        "dependencies": {
+          "OxyPlot.Core": "2.1.2"
+        }
       },
       "pythonnet": {
         "type": "Transitive",
@@ -421,6 +463,11 @@
         "resolved": "10.0.3",
         "contentHash": "MaGhRfGunmrj/nHjtsi9XkhlYJ/ERGWrbA+BiSKNtGnAjc9XlG5EhAvak6VRcX5LYzPF6pBO8nJ613dTgzabig=="
       },
+      "System.Reflection.MetadataLoadContext": {
+        "type": "Transitive",
+        "resolved": "9.0.0",
+        "contentHash": "nGdCUVhEQ9/CWYqgaibYEDwIJjokgIinQhCnpmtZfSXdMS6ysLZ8p9xvcJ8VPx6Xpv5OsLIUrho4B9FN+VV/tw=="
+      },
       "System.Security.Cryptography.ProtectedData": {
         "type": "Transitive",
         "resolved": "11.0.0",
@@ -481,6 +528,13 @@
       "suneyevision.baselog": {
         "type": "Project"
       },
+      "suneyevision.codebuild": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Build": "[17.14.8, )",
+          "Microsoft.Build.Framework": "[17.14.8, )"
+        }
+      },
       "suneyevision.codecompletion": {
         "type": "Project",
         "dependencies": {
@@ -495,6 +549,9 @@
           "SunEyeVision.Utility": "[1.0.0, )"
         }
       },
+      "suneyevision.commondata": {
+        "type": "Project"
+      },
       "suneyevision.contracts": {
         "type": "Project"
       },
@@ -502,8 +559,13 @@
         "type": "Project",
         "dependencies": {
           "SunEyeVision.Contracts": "[1.0.0, )",
+          "SunEyeVision.Controls": "[1.0.0, )",
+          "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
+          "SunEyeVision.Controls.Interface": "[1.0.0, )",
           "SunEyeVision.Core": "[1.0.0, )",
-          "SunEyeVision.Data": "[1.0.0, )"
+          "SunEyeVision.Data": "[1.0.0, )",
+          "SunEyeVision.PcUi": "[1.0.0, )",
+          "SunEyeVision.XmlParser": "[1.0.0, )"
         }
       },
       "suneyevision.controls": {
@@ -601,6 +663,7 @@
           "SunEyeVision.Core": "[1.0.0, )",
           "SunEyeVision.Data": "[1.0.0, )",
           "SunEyeVision.ErrorCode": "[1.0.0, )",
+          "SunEyeVision.FrontendUI.Design": "[1.0.0, )",
           "SunEyeVision.Localization": "[1.0.0, )",
           "SunEyeVision.Log": "[1.0.0, )",
           "SunEyeVision.PlatformSDKCS": "[1.0.0, )",
@@ -619,6 +682,7 @@
           "SunEyeVision.Data": "[1.0.0, )",
           "SunEyeVision.ErrorCode": "[1.0.0, )",
           "SunEyeVision.ExternalCall": "[1.0.0, )",
+          "SunEyeVision.GateWay.Server": "[1.0.0, )",
           "SunEyeVision.GlobalScript": "[1.0.0, )",
           "SunEyeVision.Identity": "[1.0.0, )",
           "SunEyeVision.Localization": "[1.0.0, )",
@@ -626,6 +690,7 @@
           "SunEyeVision.ModuleFrame": "[1.0.0, )",
           "SunEyeVision.PlatformSDKCS": "[1.0.0, )",
           "SunEyeVision.UIHelper": "[1.0.0, )",
+          "SunEyeVision.UIVersionControlManager": "[1.0.0, )",
           "SunEyeVision.Util": "[1.0.0, )",
           "SunEyeVision.Utility": "[1.0.0, )",
           "SunEyeVision.VersionControl": "[1.0.0, )"
@@ -645,6 +710,15 @@
           "SunEyeVision.PlatformSDKCS": "[1.0.0, )",
           "SunEyeVision.Utility": "[1.0.0, )",
           "SunEyeVision.VisionSdk": "[1.0.0, )",
+          "SunEyeVision.Xml": "[1.0.0, )"
+        }
+      },
+      "suneyevision.designermodifydatasource": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Frontend.Interface": "[1.0.0, )",
+          "SunEyeVision.Localization": "[1.0.0, )",
+          "SunEyeVision.Util": "[1.0.0, )",
           "SunEyeVision.Xml": "[1.0.0, )"
         }
       },
@@ -671,6 +745,7 @@
       "suneyevision.featurematch.core": {
         "type": "Project",
         "dependencies": {
+          "Mvvm": "[1.0.4, )",
           "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
           "SunEyeVision.Controls.Interface": "[1.0.0, )",
           "SunEyeVision.Controls.RenderInterface": "[1.0.0, )",
@@ -686,6 +761,98 @@
       },
       "suneyevision.framework.container": {
         "type": "Project"
+      },
+      "suneyevision.frontend.base": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.AppInterface": "[1.0.0, )",
+          "SunEyeVision.Controls.Interface": "[1.0.0, )",
+          "SunEyeVision.Core": "[1.0.0, )",
+          "SunEyeVision.Data": "[1.0.0, )",
+          "SunEyeVision.Log": "[1.0.0, )",
+          "SunEyeVision.PlatformSDKCS": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )",
+          "SunEyeVision.Xml": "[1.0.0, )",
+          "SunEyeVision.XmlParser": "[1.0.0, )"
+        }
+      },
+      "suneyevision.frontend.controls": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Xaml.Behaviors.Wpf": "[1.1.135, )",
+          "Mvvm": "[1.0.4, )",
+          "SunEyeVision.CodeCompletion": "[1.0.0, )",
+          "SunEyeVision.Frontend.Data": "[1.0.0, )",
+          "SunEyeVision.Frontend.Interface": "[1.0.0, )",
+          "SunEyeVision.Frontend.Resources": "[1.0.0, )",
+          "SunEyeVision.Localization": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )",
+          "SunEyeVision.Xml": "[1.0.0, )",
+          "System.Management": "[9.0.0, )"
+        }
+      },
+      "suneyevision.frontend.data": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Frontend.Interface": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )",
+          "SunEyeVision.Xml": "[1.0.0, )"
+        }
+      },
+      "suneyevision.frontend.interface": {
+        "type": "Project"
+      },
+      "suneyevision.frontend.resources": {
+        "type": "Project"
+      },
+      "suneyevision.frontendui.design": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft-WindowsAPICodePack-Shell": "[1.1.5, )",
+          "Microsoft.Xaml.Behaviors.Wpf": "[1.1.135, )",
+          "Mvvm": "[1.0.4, )",
+          "OxyPlot.Wpf": "[2.1.2, )",
+          "SunEyeVision.AppData": "[1.0.0, )",
+          "SunEyeVision.AppInterface": "[1.0.0, )",
+          "SunEyeVision.BaseControls": "[1.0.0, )",
+          "SunEyeVision.BaseLog": "[1.0.0, )",
+          "SunEyeVision.CodeBuild": "[1.0.0, )",
+          "SunEyeVision.CommonData": "[1.0.0, )",
+          "SunEyeVision.Controls": "[1.0.0, )",
+          "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
+          "SunEyeVision.Controls.Interface": "[1.0.0, )",
+          "SunEyeVision.Controls.RenderInterface": "[1.0.0, )",
+          "SunEyeVision.Controls.Wpf": "[1.0.0, )",
+          "SunEyeVision.Core": "[1.0.0, )",
+          "SunEyeVision.CostomDialog": "[1.0.0, )",
+          "SunEyeVision.Data": "[1.0.0, )",
+          "SunEyeVision.DesignerModifyDataSource": "[1.0.0, )",
+          "SunEyeVision.ErrorCode": "[1.0.0, )",
+          "SunEyeVision.Frontend.Base": "[1.0.0, )",
+          "SunEyeVision.Frontend.Controls": "[1.0.0, )",
+          "SunEyeVision.Frontend.Data": "[1.0.0, )",
+          "SunEyeVision.Frontend.Interface": "[1.0.0, )",
+          "SunEyeVision.Frontend.Resources": "[1.0.0, )",
+          "SunEyeVision.Localization": "[1.0.0, )",
+          "SunEyeVision.Log": "[1.0.0, )",
+          "SunEyeVision.PasswordWindowUI": "[1.0.0, )",
+          "SunEyeVision.PcUi": "[1.0.0, )",
+          "SunEyeVision.PcUi.App": "[1.0.0, )",
+          "SunEyeVision.PlatformSDKCS": "[1.0.0, )",
+          "SunEyeVision.PropertyGrid": "[1.0.0, )",
+          "SunEyeVision.UIHelper": "[1.0.0, )",
+          "SunEyeVision.UIVersionControlManager": "[1.0.0, )",
+          "SunEyeVision.User": "[1.0.0, )",
+          "SunEyeVision.Util": "[1.0.0, )",
+          "SunEyeVision.Utility": "[1.0.0, )",
+          "SunEyeVision.WpfCustomPlot": "[1.0.0, )",
+          "SunEyeVision.WpfDesign": "[1.0.0, )",
+          "SunEyeVision.WpfDesign.Designer": "[1.0.0, )",
+          "SunEyeVision.WpfDesign.XamlDom": "[1.0.0, )",
+          "SunEyeVision.Xml": "[1.0.0, )",
+          "SunEyeVision.XmlParser": "[1.0.0, )",
+          "SunEyeVision.XmlUi": "[1.0.0, )"
+        }
       },
       "suneyevision.gateway.base.xml": {
         "type": "Project",
@@ -876,6 +1043,17 @@
           "SunEyeVision.Utility": "[1.0.0, )"
         }
       },
+      "suneyevision.propertygrid": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Controls": "[1.0.0, )",
+          "SunEyeVision.Frontend.Controls": "[1.0.0, )",
+          "SunEyeVision.Frontend.Resources": "[1.0.0, )",
+          "SunEyeVision.Localization": "[1.0.0, )",
+          "SunEyeVision.PcUi": "[1.0.0, )",
+          "SunEyeVision.XmlUi": "[1.0.0, )"
+        }
+      },
       "suneyevision.style": {
         "type": "Project",
         "dependencies": {
@@ -947,6 +1125,27 @@
           "SunEyeVision.Log": "[1.0.0, )",
           "SunEyeVision.Utility": "[1.0.0, )"
         }
+      },
+      "suneyevision.wpfcustomplot": {
+        "type": "Project"
+      },
+      "suneyevision.wpfdesign": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.WpfDesign.XamlDom": "[1.0.0, )"
+        }
+      },
+      "suneyevision.wpfdesign.designer": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Controls": "[1.0.0, )",
+          "SunEyeVision.Localization": "[1.0.0, )",
+          "SunEyeVision.WpfDesign": "[1.0.0, )",
+          "SunEyeVision.WpfDesign.XamlDom": "[1.0.0, )"
+        }
+      },
+      "suneyevision.wpfdesign.xamldom": {
+        "type": "Project"
       },
       "suneyevision.xml": {
         "type": "Project",

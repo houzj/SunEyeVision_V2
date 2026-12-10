@@ -475,6 +475,12 @@
           "SunEyeVision.Log": "[1.0.0, )"
         }
       },
+      "suneyevision.uiversioncontrolmanager": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.BaseData": "[1.0.0, )"
+        }
+      },
       "suneyevision.util": {
         "type": "Project",
         "dependencies": {

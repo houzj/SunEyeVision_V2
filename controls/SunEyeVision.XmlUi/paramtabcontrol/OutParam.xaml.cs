@@ -2,12 +2,16 @@ using System;
 using System.Collections;
 using System.ComponentModel;
 using System.Globalization;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
+using SunEyeVision.Core;
 using SunEyeVision.Localization;
+using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.UIHelper.Extern;
+using SunEyeVision.XmlParser.ParamTab;
 
 namespace SunEyeVision.XmlUi.ParamTabControl;
 
@@ -130,6 +134,9 @@ public partial class OutParam : UserControl, INotifyPropertyChanged
     public event AddVariableCompletedHandler AddVariableCompleted;
     public event PropertyChangedEventHandler PropertyChanged;
 
+    // 原厂 ShellRun.OnLoad / OnUnload 注册结果回调时持有当前输出容器（ShellRun.xaml.cs:441/771）。
+    private ShellModuleDynamicIO _boundResultContainer;
+
     public OutParam()
     {
         InitializeComponent();
@@ -141,11 +148,41 @@ public partial class OutParam : UserControl, INotifyPropertyChanged
     {
         LoadItemsOrderCommand?.Execute(ItemsOrderKey);
         LoadDisplayValueTypeCommand?.Execute(DisplayValueTypeKey);
+
+        // 原厂 GetLatestResult 的输出段（ShellRun.xaml.cs:956-970）：打开页时用 IO 当前值回填。
+        _boundResultContainer = DataContext as ShellModuleDynamicIO;
+        if (_boundResultContainer != null)
+        {
+            ShellVariableResultHelper.RefreshOutputVars(_boundResultContainer.ItemsA.OfType<ShellDynamicIO>());
+        }
+        // 原厂 OnLoad 注册 OnModuleResultCallBack（ShellRun.xaml.cs:440-444）。
+        SevSolution.OnModuleResultCallbackEvent += OnModuleResultCallback;
     }
 
     private void OutParam_Unloaded(object sender, RoutedEventArgs e)
     {
         SaveDisplayValueTypeCommand?.Execute(DisplayValueTypeKey);
+
+        // 原厂 ShellControl_Unloaded 注销回调（ShellRun.xaml.cs:759-773）。
+        SevSolution.OnModuleResultCallbackEvent -= OnModuleResultCallback;
+        _boundResultContainer = null;
+    }
+
+    // 原厂 OnModuleResultCallBack（ShellRun.xaml.cs:780-786）：Dispatcher 上调用 GetRealResult 的输出段。
+    private void OnModuleResultCallback(ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data result)
+    {
+        ShellModuleDynamicIO container = _boundResultContainer;
+        if (container == null)
+        {
+            return;
+        }
+        Dispatcher?.BeginInvoke(new Action(() =>
+        {
+            if (_boundResultContainer == container)
+            {
+                ShellVariableResultHelper.RefreshOutputVars(result, container.ItemsA.OfType<ShellDynamicIO>());
+            }
+        }));
     }
 
     private void RaisePropertyChangedEvent(string name)

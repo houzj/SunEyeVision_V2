@@ -20,6 +20,7 @@ using SunEyeVision.Controls;
 using SunEyeVision.Core;
 using SunEyeVision.Data;
 using SunEyeVision.Localization;
+using SunEyeVision.Utility.SingleInstance;
 using SunEyeVision.Xml;
 
 namespace SunEyeVision.XmlParser.ParamTab;
@@ -455,6 +456,31 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		}
 	}
 
+	private string _shellCodeFilePath = string.Empty;
+
+	/// <summary>
+	/// 原厂 ButtonSelecter_Shell.ShellCodeFilePathA（反编译 ButtonSelecter_Shell.cs:59-70、108、120）
+	/// 是 ShellRun 的 CodeFileName 来源，文件名固定 ShellCodeFile.cs。本侧脚本宿主目录沿用
+	/// Frontend.Controls.ShellCodeEditor.GetAssemblies 的 Module(sp)\x64\Logic\ShellModule 口径。
+	/// 智能感知基类 CodeTextEditor.ShowCompletion 要求 Document.FileName 以 .cs 结尾才取补全结果。
+	/// </summary>
+	public string ShellCodeFilePathA
+	{
+		get
+		{
+			if (string.IsNullOrEmpty(_shellCodeFilePath))
+			{
+				_shellCodeFilePath = Path.Combine(CurrentPathHelper.Instance.GetCurrentPath(), "Module(sp)", "x64", "Logic", "ShellModule", "ShellCodeFile.cs");
+			}
+			return _shellCodeFilePath;
+		}
+		set
+		{
+			_shellCodeFilePath = value;
+			OnPropertyChanged("ShellCodeFilePathA");
+		}
+	}
+
 	public string CompileResultA
 	{
 		get
@@ -715,6 +741,23 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		if (editor == null)
 		{
 			return;
+		}
+		// 原厂 ShellRun.xaml.cs:425-426 OnLoad 同时设置 textEditorControl.FileName 和
+		// ((TextEditor)textEditorControl).Document.FileName = CodeFileName（XAML 绑定 ShellCodeFilePathA）。
+		// 本侧 DataTemplate 无 code-behind，沿用本命令的反射口径补齐，否则
+		// CodeTextEditor.ShowCompletion 因 Document.FileName 为空直接 return，脚本工具没有智能感知。
+		string codeFileName = ShellCodeFilePathA;
+		PropertyInfo editorFileNameProp = editor.GetType().GetProperty("FileName", BindingFlags.Public | BindingFlags.Instance);
+		if (editorFileNameProp != null && editorFileNameProp.CanWrite)
+		{
+			editorFileNameProp.SetValue(editor, codeFileName);
+		}
+		PropertyInfo documentProp = editor.GetType().GetProperty("Document", BindingFlags.Public | BindingFlags.Instance);
+		object document = documentProp?.GetValue(editor);
+		PropertyInfo documentFileNameProp = document?.GetType().GetProperty("FileName", BindingFlags.Public | BindingFlags.Instance);
+		if (documentFileNameProp != null && documentFileNameProp.CanWrite)
+		{
+			documentFileNameProp.SetValue(document, codeFileName);
 		}
 		PropertyInfo textProp = editor.GetType().GetProperty("Text", BindingFlags.Public | BindingFlags.Instance);
 		if (textProp == null || !textProp.CanWrite)

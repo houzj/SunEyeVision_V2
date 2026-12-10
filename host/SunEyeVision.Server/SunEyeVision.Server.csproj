@@ -28,6 +28,8 @@
   <ItemGroup>
     <!-- 模块在服务端进程执行；Python 脚本模块需要 Python.Runtime.dll 与随包 CPython 运行时 -->
     <PackageReference Include="pythonnet" Version="3.2.1" />
+    <!-- .NET 10 默认不含 GB2312 等 CodePages 编码；与客户端一致注册 CodePages 提供程序 -->
+    <PackageReference Include="System.Text.Encoding.CodePages" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>

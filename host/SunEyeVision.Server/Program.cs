@@ -27,6 +27,8 @@ internal static class Program
 {
 	private static int Main(string[] args)
 	{
+		// .NET 10 默认不含 GB2312 等 CodePages 编码；脚本工具可能经本进程使用 GB2312，先注册提供程序。
+		System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
 		LogHelper.Info("[Server] 服务端进程启动");
 		try
 		{

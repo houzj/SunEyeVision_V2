@@ -11,6 +11,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -197,6 +198,31 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 
 	/// <summary>AlgorithmTab 里的默认脚本（XML 元素 Textinshell）。</summary>
 	public string Textinshell;
+
+	/// <summary>
+	/// 原厂 ButtonSelecter_PyShell.TextinshellA（反编译 ButtonSelecter_PyShell.cs:59-70、108、120）：
+	/// Python 脚本页外壳 <c>TargetValue="{Binding TextinshellA, Mode=TwoWay}"</c> 的绑定目标。
+	///
+	/// 原厂语义：get 返回 <see cref="Textinshell"/>，set 写回 <see cref="Textinshell"/> 并通知
+	/// "TextinshellA"。本仓不能只读写该字段——本仓的活动正文通道是 <see cref="ShellContentA"/>
+	/// （<see cref="GetParam"/> 用它承载已保存正文并写回参数 <c>ShellContent</c>，见 :1786-1792、
+	/// :1016），只写 Textinshell 会让编辑器改动既不显示也不落库（Textinshell 只是 XML 里的默认脚本）。
+	/// 因此本属性作为**独立 CLR 属性**（不是附加 DP）同时镜像两侧：get 取活动正文，set 同步写入
+	/// Textinshell 与 ShellContentA。两个属性名保持原厂区分，不与 C# 版的 ShellContentA 合并成一个。
+	/// </summary>
+	public string TextinshellA
+	{
+		get
+		{
+			return ShellContentA;
+		}
+		set
+		{
+			Textinshell = value;
+			ShellContentA = value;
+			OnPropertyChanged("TextinshellA");
+		}
+	}
 
 	/// <summary>该语言允许的变量类型（原厂各自 ShellDynamicIO.IoSelectValueTypes）。</summary>
 	public abstract IList<string> ValueTypes { get; }
@@ -656,6 +682,60 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 				_refrenceItems = value;
 				OnPropertyChanged("RefrenceItems");
 			}
+		}
+	}
+
+	/// <summary>
+	/// 引用清单的 JSON 字符串视图——照搬原厂 ShellRun.Refrences（String，JSON 序列化的
+	/// <c>List&lt;ShellRefrences&gt;</c>，ShellRun.xaml.cs:446/539）与数据层 <see cref="RefrenceItems"/>
+	/// 之间的桥接。原厂 DataTemplate 用 <c>Refrences="{Binding ScriptRefrenceA}"</c> 双向绑定。
+	/// getter：把当前 RefrenceItems 序列化成 <c>[{"Name":..,"refrencesType":..}]</c>；
+	/// setter：把 ShellRun 回写的 JSON 解析回 RefrenceItems 并落库（沿用原厂文本格式参数
+	/// <c>ScriptRefrence</c>，经 <see cref="SetParamUnit"/> 的 BuildRefrenceParam 写回，格式不变）。
+	/// </summary>
+	public string ScriptRefrenceA
+	{
+		get
+		{
+			List<object> list = new List<object>(RefrenceItems.Count);
+			foreach (ScriptReferenceRow row in RefrenceItems)
+			{
+				if (string.IsNullOrWhiteSpace(row.NameA))
+				{
+					continue;
+				}
+				list.Add(new { Name = row.NameA, refrencesType = row.TypeValue });
+			}
+			return JsonSerializer.Serialize(list);
+		}
+		set
+		{
+			RefrenceItems.Clear();
+			if (!string.IsNullOrWhiteSpace(value))
+			{
+				try
+				{
+					using JsonDocument doc = JsonDocument.Parse(value);
+					foreach (JsonElement element in doc.RootElement.EnumerateArray())
+					{
+						string name = element.TryGetProperty("Name", out JsonElement nameProp) ? nameProp.GetString() : null;
+						if (string.IsNullOrWhiteSpace(name))
+						{
+							continue;
+						}
+						int typeValue = element.TryGetProperty("refrencesType", out JsonElement typeProp) ? typeProp.GetInt32() : 0;
+						ScriptReferenceRow row = new ScriptReferenceRow();
+						row.NameA = name;
+						row.TypeIndexA = ScriptReferenceRow.IndexOfValue(typeValue);
+						row.RemoveRequested = RemoveRefrence;
+						RefrenceItems.Add(row);
+					}
+				}
+				catch (JsonException)
+				{
+				}
+			}
+			SetParamUnit();
 		}
 	}
 

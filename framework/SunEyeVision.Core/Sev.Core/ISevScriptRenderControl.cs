@@ -20,6 +20,12 @@ public interface ISevScriptRenderControl : ISevScriptRenderSink
 
 	/// <summary>注销渲染出口（原厂 <c>SetRenderControl(null)</c>，ShellRun.xaml.cs:471）。</summary>
 	void Detach();
+
+	/// <summary>原厂 <c>VmRenderControl.IImageSource</c>（ShellRun.xaml:138 绑定 <c>ShellRun.CurImage</c>）。</summary>
+	void SetImage(object image);
+
+	/// <summary>原厂 <c>VmRenderControl.ChangeImageComboBoxVisibility</c>（ShellRun.xaml.cs:391）。</summary>
+	void ChangeImageComboBoxVisibility(bool flag);
 }
 
 /// <summary>

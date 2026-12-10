@@ -525,4 +525,48 @@ public class ShellCodeEditor : CodeTextEditor
 			ReplaceLine(menuItem.Header.ToString());
 		}
 	}
+
+	/// <summary>
+	/// 原厂 <c>ShellCommonControl/ShellCodeEditor.cs:484-529</c> 的
+	/// <c>AddShellVariable(DynamicIOContainer&lt;ShellDynamicIO&gt;, int)</c>，逐行迁移（仅类型改名）。
+	/// 迁移后的参数页 code-behind（ModuleControls/Shell/ShellRun.xaml.cs:404/408）按原厂签名调用本重载，
+	/// 传入的是参数项 <c>ShellInVarContainerA</c> / <c>ShellOutVarContainerA</c>（原厂同一容器类型）。
+	/// </summary>
+	public void AddShellVariable(DynamicIOContainer<ShellDynamicIO> category, int paramType)
+	{
+		if (category == null || category.ItemsA == null)
+		{
+			return;
+		}
+		List<CompletionData> list = new List<CompletionData>();
+		foreach (ShellDynamicIO item in category.ItemsA)
+		{
+			string text = item.NameA;
+			if (text.First() == '%' && text.Last() == '%' && text.Length > 1)
+			{
+				text = text.Substring(1, text.Length - 2);
+			}
+			CompletionData completionData = new CompletionData(text);
+			completionData.Image = CompletionImage.GetImage("Property", (ICSharpCode.NRefactory.TypeSystem.Accessibility)1);
+			switch (paramType)
+			{
+			case 1:
+				completionData.Description = AppLocalizationService.GetLang("输入变量") + "：" + item.DisplayValueTypeA + "  ";
+				break;
+			case 2:
+				completionData.Description = AppLocalizationService.GetLang("输出变量") + "：" + item.DisplayValueTypeA + "  ";
+				break;
+			}
+			list.Add(completionData);
+		}
+		switch (paramType)
+		{
+		case 1:
+			completionDatas_Shell_In = list;
+			break;
+		case 2:
+			completionDatas_Shell_Out = list;
+			break;
+		}
+	}
 }

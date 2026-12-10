@@ -997,4 +997,15 @@
     <Resource Remove="resources\字符格式化_回车-换行_normal.png" />
     <Resource Include="resources\字符格式化_回车-换行_normal.png" LogicalName="resources/字符格式化_回车+换行_normal.png" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      PyShellRun.initTextEdit() 按原厂写法读 Assembly.GetExecutingAssembly().GetName().Name + ".Python-Mode.xshd"，
+      即 SunEyeVision.XmlUi.Python-Mode.xshd。原厂该 xshd 随 PyShellModuleControl 程序集嵌入；
+      本仓同一份 xshd 已随 GlobalScriptUI 迁入（controls/SunEyeVision.GlobalScriptUI/GlobalScriptUI.Python-Mode.xshd，
+      与原厂 PyShellModuleControl.Python-Mode.xshd 逐字节相同），故此处链接复用、不再复制第二份，
+      只把 LogicalName 换成 PyShellRun 期望的名字。
+    -->
+    <EmbeddedResource Include="..\SunEyeVision.GlobalScriptUI\GlobalScriptUI.Python-Mode.xshd" LogicalName="SunEyeVision.XmlUi.Python-Mode.xshd" />
+  </ItemGroup>
 </Project>

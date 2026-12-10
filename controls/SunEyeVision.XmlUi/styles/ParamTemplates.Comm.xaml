@@ -1,0 +1,582 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  通信 / IO / 光源族的参数页数据模板（原厂 GateWay.Xml 的
+  datatemplate/paramusercontroldatatemplate.xaml，取证目录 4b0512c5…771b6d0，992 行 / 48 Key）。
+
+  键 = AlgorithmTab / AddressAlgorithmTab 元素名，也等于参数对象的 DisplayType（本仓默认
+  DisplayType => GetType().Name，见 framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/Category.cs）。
+
+  绑定对象所在程序集（重要）：
+    IOInputList / IOOutputList / LightChannelList / AddressDataSet / AddressDataSetA / EndChar /
+    EnumEntryCOM / EnumEntryLight / EnumEntryAdr / ReadOnlyString 的类**不在** framework/SunEyeVision.XmlParser，
+    而在 gateway/SunEyeVision.GateWay.Xml/GateWay.XmlParser.ParamTab/（原厂 GateWay.Xml 程序集），
+    DisplayType 均返回类名，与下方 Key 一致。
+    BottomButton 在 framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/BottomButton.cs。
+    EnumerationLogic / EnumerationVarType / EnumerationLogic_Sub 两边都没有对应类，模板先备着。
+
+  命名空间机械改名对照：
+    原厂 localcontrol (GateWay.XmlUI.ParamTabControl) → 本仓 SunEyeVision.XmlUi.ParamTabControl
+    原厂 localParamTab (GateWay.XmlUI.ParamTab)       → 本仓 SunEyeVision.XmlUi.ParamTab
+    原厂 PCommon:PopupButton  (GateWay.Xml.Controls)  → 本仓 PControl:PopupButton (SunEyeVision.PcUi.App.Controls)
+    原厂 PCommon:ParamsEventCommand (GateWay.Xml.Controls) → 本仓 PCommon:ParamsEventCommand (SunEyeVision.PcUi.App.Common)
+    原厂 PCommon:HikTextBox   (GateWay.Xml.Controls)  → 本仓 PControl:SevTextBox（本仓 Hik*→Sev* 统一改名）
+    原厂 xmlns:i System.Windows.Interactivity → 本仓 Microsoft.Xaml.Behaviors（http://schemas.microsoft.com/xaml/behaviors）
+    PopupButton.IsDropDownOpen → 本仓 IsPopupOpen
+
+  为什么本文件自带 MergedDictionaries 和 Comm* 前缀资源：
+    WPF 在**解析字典时**就解析 DataTemplate 内的 {StaticResource}（实测：同字典前向引用、
+    以及「被合并子字典 → 合并它的父字典」都抛 XamlParseException「无法找到名为 X 的资源」），
+    因此本文件不能引用 paramusercontroldatatemplate.xaml 里的 TextLeft / Enumeration_Sub / FgConverter。
+    这里按原厂逐行复制其等价资源（不改值），键名加 Comm 前缀以免与被合并的父字典同名键互相遮蔽。
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+                    xmlns:local="clr-namespace:SunEyeVision.XmlUi"
+                    xmlns:localcontrol="clr-namespace:SunEyeVision.XmlUi.ParamTabControl"
+                    xmlns:localParamTab="clr-namespace:SunEyeVision.XmlUi.ParamTab"
+                    xmlns:PControl="clr-namespace:SunEyeVision.PcUi.App.Controls;assembly=SunEyeVision.PcUi.App"
+                    xmlns:PCommon="clr-namespace:SunEyeVision.PcUi.App.Common;assembly=SunEyeVision.PcUi.App"
+                    xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization">
+
+  <ResourceDictionary.MergedDictionaries>
+    <!-- 下列三份在父字典 paramusercontroldatatemplate.xaml 中已合并，这里再合并一次是因为
+         子字典无法反向取父字典/兄弟字典的键（见上方说明）；重复键不会抛异常。 -->
+    <ResourceDictionary Source="/SunEyeVision.Style;component/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/BottomButtonStyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.PcUi.App;component/Styles/PcUIStyle.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+  <!-- ───────── 本文件自带的原厂等价资源 ───────── -->
+
+  <!-- 原厂 FgConverter（本仓同名资源在父字典里） -->
+  <local:FgConverter x:Key="CommFgConverter" />
+
+  <!-- 原厂 TextLeft（17-19 行；本仓同名资源在父字典里） -->
+  <ControlTemplate x:Key="CommTextLeft" TargetType="{x:Type Control}">
+    <TextBlock VerticalAlignment="Center" Text="{Lang:ResourceBinding DisplayNameA}" ToolTip="{Lang:ResourceBinding DescriptionA}" />
+  </ControlTemplate>
+
+  <!-- 原厂 Enumeration_Sub（252-266 行；本仓同名资源在父字典里） -->
+  <DataTemplate x:Key="CommEnumeration_Sub">
+    <ComboBox DisplayMemberPath="DisplayNameALang" SelectedValuePath="ValueA" Style="{StaticResource ListViewComboBoxStyle}" ItemsSource="{Binding EnumEntrysA, Mode=OneWay}" SelectedValue="{Binding CurValueA, Mode=TwoWay}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}">
+      <i:Interaction.Triggers>
+        <i:EventTrigger EventName="SelectionChanged">
+          <i:InvokeCommandAction Command="{Binding SelectedChangedCommand}" />
+        </i:EventTrigger>
+        <i:EventTrigger EventName="PreviewMouseDown">
+          <i:InvokeCommandAction Command="{Binding MouseDownCommand}" />
+        </i:EventTrigger>
+        <i:EventTrigger EventName="DropDownOpened">
+          <i:InvokeCommandAction Command="{Binding DropDownOpenedCommand}" />
+        </i:EventTrigger>
+      </i:Interaction.Triggers>
+    </ComboBox>
+  </DataTemplate>
+
+  <!-- ───────── 按钮选择器 ───────── -->
+
+  <!-- 多选按钮选择器（原厂 45-84 行） -->
+  <DataTemplate x:Key="ButtonSelecter_Multiple_sub">
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="32" />
+      </Grid.ColumnDefinitions>
+      <localParamTab:DeleteTextBox Grid.Column="0" Background="#00FFFFFF" FontSize="14" Foreground="{Binding ReadOnlyA, Converter={StaticResource CommFgConverter}}" IsReadOnly="{Binding ReadOnlyA}" Text="{Binding CurValueA, Mode=TwoWay}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="OnTBFoucsChanged">
+            <PCommon:ParamsEventCommand Command="{Binding FocusedCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </localParamTab:DeleteTextBox>
+      <PControl:PopupButton x:Name="rt" Grid.Column="1" HorizontalOffsetVal="-150" Style="{StaticResource LinkPopButton}" IsPopupOpen="{Binding IsDropDownOpen, Mode=TwoWay}">
+        <PControl:PopupButton.SubContent>
+          <DataTemplate>
+            <Border Margin="0,4,0,0" BorderBrush="#CCCCCD" BorderThickness="1" CornerRadius="4" Padding="0,6,0,6">
+              <Border.Background>
+                <LinearGradientBrush>
+                  <GradientStop Offset="0.0" Color="#FCFCFC" />
+                  <GradientStop Offset="0.15" Color="#FCFCFC" />
+                  <GradientStop Offset="1" Color="#F7F7F7" />
+                </LinearGradientBrush>
+              </Border.Background>
+              <localParamTab:SubTreeView Width="Auto" MinWidth="180" Height="180" IsMultiCheck="True" />
+            </Border>
+          </DataTemplate>
+        </PControl:PopupButton.SubContent>
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="DropDownOpened">
+            <i:InvokeCommandAction Command="{Binding DropDownOpenedCommand}" />
+          </i:EventTrigger>
+          <i:EventTrigger EventName="DropDownClosed">
+            <i:InvokeCommandAction Command="{Binding DropDownClosedCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </PControl:PopupButton>
+      <Border BorderThickness="1" CornerRadius="4" BorderBrush="#CCCCCD" Grid.Column="0" Grid.ColumnSpan="2" />
+    </Grid>
+  </DataTemplate>
+
+  <!-- 纯文本框按钮选择器（原厂 128-173 行）。
+       [依赖缺失] 原厂 DeleteTextBox.IsMutipleEdit="True"（多行编辑开关），本仓
+       controls/SunEyeVision.XmlUi/Apps.XmlUI.ParamTab/DeleteTextBox.xaml.cs 无该属性，
+       XAML 编译器会报未知成员（MC3029），故删除该属性；其余属性全部保留原值。 -->
+  <DataTemplate x:Key="ButtonSelecterTextBoxOnly_sub">
+    <Grid>
+      <PControl:PopupButton x:Name="et" HorizontalOffsetVal="0" Style="{x:Null}" IsPopupOpen="{Binding IsTextDropDownOpen, Mode=TwoWay}">
+        <PControl:PopupButton.ButtonStyle>
+          <Style TargetType="{x:Type ToggleButton}">
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                  <Grid Margin="0,10,0,0">
+                    <localParamTab:DeleteTextBox TextWrapping="Wrap" Background="#00FFFFFF" FontSize="14" Foreground="{Binding ReadOnlyA, Converter={StaticResource CommFgConverter}}" IsReadOnly="{Binding ReadOnlyA}" Text="{Binding CurValueA, Mode=TwoWay}">
+                      <i:Interaction.Triggers>
+                        <i:EventTrigger EventName="OnTBFoucsChanged">
+                          <PCommon:ParamsEventCommand Command="{Binding FocusedCommand}" />
+                        </i:EventTrigger>
+                      </i:Interaction.Triggers>
+                    </localParamTab:DeleteTextBox>
+                  </Grid>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </PControl:PopupButton.ButtonStyle>
+        <PControl:PopupButton.SubContent>
+          <DataTemplate>
+            <Border Margin="0,4,0,0" BorderBrush="#CCCCCD" BorderThickness="1" CornerRadius="4" Padding="0,6,0,6">
+              <Border.Background>
+                <LinearGradientBrush>
+                  <GradientStop Offset="0.0" Color="#FCFCFC" />
+                  <GradientStop Offset="0.15" Color="#FCFCFC" />
+                  <GradientStop Offset="1" Color="#F7F7F7" />
+                </LinearGradientBrush>
+              </Border.Background>
+              <localParamTab:SubTreeView MinWidth="180" Height="180">
+                <i:Interaction.Triggers>
+                  <i:EventTrigger EventName="OnTreeNodeDoubleClick">
+                    <PCommon:ParamsEventCommand Command="{Binding IndexClickCommand}" />
+                  </i:EventTrigger>
+                </i:Interaction.Triggers>
+              </localParamTab:SubTreeView>
+            </Border>
+          </DataTemplate>
+        </PControl:PopupButton.SubContent>
+      </PControl:PopupButton>
+      <Border BorderThickness="1" CornerRadius="4" BorderBrush="#CCCCCD" Grid.Column="0" Grid.ColumnSpan="2" />
+    </Grid>
+  </DataTemplate>
+
+  <!-- ───────── 枚举：COM / 光源 / PLC 地址 ───────── -->
+
+  <!-- COM 口枚举（原厂 277-286 行；类 = gateway …GateWay.XmlParser.ParamTab.EnumEntryCOM） -->
+  <DataTemplate x:Key="EnumEntryCOM">
+    <localParamTab:LeftRightControl Height="32">
+      <localParamTab:LeftRightControl.LeftContent>
+        <Control Template="{StaticResource CommTextLeft}" />
+      </localParamTab:LeftRightControl.LeftContent>
+      <localParamTab:LeftRightControl.RightContent>
+        <ContentControl ContentTemplate="{StaticResource CommEnumeration_Sub}" Content="{Binding}" />
+      </localParamTab:LeftRightControl.RightContent>
+    </localParamTab:LeftRightControl>
+  </DataTemplate>
+
+  <!-- 刷新按钮样式（原厂 287-306 行；EnumEntryLight 依赖）。图片路径改到本仓同名资源。 -->
+  <Style x:Key="RefreshButtonStyle" TargetType="{x:Type Button}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Button}">
+          <Image Name="imgRefresh" Width="30" Height="30" Source="/SunEyeVision.XmlUi;component/Resources/ic_refresh_gray_normal.png" />
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="imgRefresh" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/ic_refresh_gray_click.png" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="imgRefresh" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/ic_refresh_gray_click.png" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="imgRefresh" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/ic_refresh_gray_normal.png" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- 光源设备枚举（原厂 307-323 行） -->
+  <DataTemplate x:Key="EnumEntryLight">
+    <localParamTab:LeftRightControl Height="32">
+      <localParamTab:LeftRightControl.LeftContent>
+        <Control Template="{StaticResource CommTextLeft}" />
+      </localParamTab:LeftRightControl.LeftContent>
+      <localParamTab:LeftRightControl.RightContent>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <ContentControl ContentTemplate="{StaticResource CommEnumeration_Sub}" Content="{Binding}" />
+          <Button Grid.Column="1" Margin="0,0,0,0" VerticalAlignment="Center" Width="30" Height="30" CommandParameter="True" Style="{StaticResource RefreshButtonStyle}" Command="{Binding RefreshCommand}" ToolTip="{Lang:LangResource 刷新}" />
+        </Grid>
+      </localParamTab:LeftRightControl.RightContent>
+    </localParamTab:LeftRightControl>
+  </DataTemplate>
+
+  <!-- PLC 地址枚举（原厂 324-333 行） -->
+  <DataTemplate x:Key="EnumEntryAdr">
+    <localParamTab:LeftRightControl Height="32">
+      <localParamTab:LeftRightControl.LeftContent>
+        <Control Template="{StaticResource CommTextLeft}" />
+      </localParamTab:LeftRightControl.LeftContent>
+      <localParamTab:LeftRightControl.RightContent>
+        <ContentControl ContentTemplate="{StaticResource CommEnumeration_Sub}" Content="{Binding}" />
+      </localParamTab:LeftRightControl.RightContent>
+    </localParamTab:LeftRightControl>
+  </DataTemplate>
+
+  <!-- ───────── 变量类型 / 逻辑模式 ───────── -->
+
+  <!-- 变量类型（原厂 407-409 行） -->
+  <DataTemplate x:Key="EnumerationVarType">
+    <ComboBox Name="cb" Height="32" Style="{StaticResource ListViewComboBoxStyle}" ItemsSource="{Binding SelectValueTypes}" Text="{Binding ValueTypeA, Mode=TwoWay}" />
+  </DataTemplate>
+
+  <!-- 逻辑类型下拉（原厂 410-412 行） -->
+  <DataTemplate x:Key="EnumerationLogic_Sub">
+    <ComboBox Name="cb" Height="32" Style="{StaticResource ListViewComboBoxStyle}" ItemsSource="{Binding SelectLogicTypes}" SelectedIndex="{Binding LogicIndexA, Mode=TwoWay}" />
+  </DataTemplate>
+
+  <!-- 逻辑类型左标题（原厂 413-415 行） -->
+  <ControlTemplate x:Key="LogicText" TargetType="{x:Type Control}">
+    <TextBlock VerticalAlignment="Center" Text="{Binding AnalyzeLogicType}" ToolTip="{Binding AnalyzeLogicTypeToolTip}" />
+  </ControlTemplate>
+
+  <!-- 逻辑类型行（原厂 416-425 行） -->
+  <DataTemplate x:Key="EnumerationLogic">
+    <localParamTab:LeftRightControl Height="32">
+      <localParamTab:LeftRightControl.LeftContent>
+        <Control Template="{StaticResource LogicText}" />
+      </localParamTab:LeftRightControl.LeftContent>
+      <localParamTab:LeftRightControl.RightContent>
+        <ContentControl ContentTemplate="{StaticResource EnumerationLogic_Sub}" Content="{Binding}" />
+      </localParamTab:LeftRightControl.RightContent>
+    </localParamTab:LeftRightControl>
+  </DataTemplate>
+
+  <!-- ───────── 文本 / 按钮 ───────── -->
+
+  <!-- 文本框子控件（原厂 619-629 行）。
+       [依赖缺失] 原厂 PCommon:HikTextBox 已改名为本仓 PControl:SevTextBox；
+       原厂 Style="{DynamicResource TextBox1}" 在本仓无同名键（controls/**/styles 下无 TextBox1），
+       DynamicResource 解析不到时为 null（不抛异常），保留原值，待样式补齐。 -->
+  <DataTemplate x:Key="String_Sub">
+    <Border Margin="0,4,0,1" BorderThickness="1" BorderBrush="#cccccc" CornerRadius="2">
+      <PControl:SevTextBox Foreground="#777777" FontSize="14" Background="#fcfcfc" VerticalContentAlignment="Center" TextWrapping="Wrap" Style="{DynamicResource TextBox1}" BorderBrush="{x:Null}" Text="{Binding CurValueA, Mode=TwoWay}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="TextChanged">
+            <i:InvokeCommandAction Command="{Binding ValueChangedCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </PControl:SevTextBox>
+    </Border>
+  </DataTemplate>
+
+  <!-- 带最大长度的文本框子控件（原厂 630-640 行）。
+       [依赖缺失] 同上：HikTextBox → SevTextBox；DynamicResource TextBox1 本仓无此键。 -->
+  <DataTemplate x:Key="String_Sub_MaxLength">
+    <Border Margin="0,4,0,1" BorderThickness="1" BorderBrush="#cccccc" CornerRadius="2">
+      <PControl:SevTextBox Foreground="#777777" Padding="5,0" FontSize="14" Background="#fcfcfc" VerticalContentAlignment="Center" TextWrapping="Wrap" Style="{DynamicResource TextBox1}" BorderBrush="{x:Null}" Text="{Binding CurValueA, Mode=TwoWay}" MaxLength="{Binding LengthA}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="TextChanged">
+            <i:InvokeCommandAction Command="{Binding ValueChangedCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </PControl:SevTextBox>
+    </Border>
+  </DataTemplate>
+
+  <!-- 底部按钮（原厂 641-643 行；类 = framework …ParamTab.BottomButton） -->
+  <DataTemplate x:Key="BottomButton">
+    <localcontrol:ButtonControl Width="auto" MinWidth="66" Padding="10,0,10,0" Style="{StaticResource BottomButtonStyle}" DataName="{Binding NameA}" Content="{Lang:ResourceBinding DisplayNameA}" />
+  </DataTemplate>
+
+  <!-- 只读字符串（原厂 662-671 行；类 = gateway …GateWay.XmlParser.ParamTab.ReadOnlyString） -->
+  <DataTemplate x:Key="ReadOnlyString">
+    <localParamTab:LeftRightControl Height="32">
+      <localParamTab:LeftRightControl.LeftContent>
+        <Control Template="{StaticResource CommTextLeft}" />
+      </localParamTab:LeftRightControl.LeftContent>
+      <localParamTab:LeftRightControl.RightContent>
+        <TextBlock Margin="0,4,0,1" VerticalAlignment="Center" Foreground="#777777" FontSize="14" TextWrapping="Wrap" Text="{Binding CurValueA}" />
+      </localParamTab:LeftRightControl.RightContent>
+    </localParamTab:LeftRightControl>
+  </DataTemplate>
+
+  <!-- ───────── IO 输入 / 输出 ───────── -->
+
+  <!-- IO 输入灯（原厂 773-810 行；类 = gateway …GateWay.XmlParser.ParamTab.IOInputList）。
+       [依赖缺失] 原厂 DataType="{x:Type data:IOInputList}" 与内层
+       x:Key="{DataTemplateKey {x:Type data:IOInput}}" 指向 GateWay.XmlParser.ParamTab 的类，
+       该类不在 framework/SunEyeVision.XmlParser（本仓主参数程序集），XmlUi 也不引用 GateWay.Xml 程序集，
+       照原样写会编译报错；故去掉这两处 DataType/Key（渲染入口是显式 Key="IOInputList"，不受影响），
+       待 IOInputList/IOInput 类迁入 SunEyeVision.XmlParser.ParamTab 后恢复。 -->
+  <DataTemplate x:Key="IOInputList">
+    <ItemsControl BorderThickness="1" BorderBrush="#E0DFDE" Background="#FCFCFC" Margin="10,10,0,10" ItemsSource="{Binding Inputs}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <StackPanel Margin="10,5,10,5" Orientation="Horizontal" Width="66" VerticalAlignment="Center">
+            <Grid Margin="0,5">
+              <Ellipse Name="outEllipse" Width="18" Height="18" StrokeThickness="1.6" Stroke="{Binding ElementName=inEllipse, Path=Fill}" />
+              <Ellipse Name="inEllipse" Width="10" Height="10" Fill="#C2C3C3" />
+            </Grid>
+            <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" FontSize="14" Foreground="#666666" Text="{Binding CurName}" />
+          </StackPanel>
+          <DataTemplate.Triggers>
+            <DataTrigger Value="True" Binding="{Binding CurValue}">
+              <TriggerBase.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="inEllipse" Storyboard.TargetProperty="(Ellipse.Fill).(SolidColorBrush.Color)" From="#C2C3C3" To="#66CC02" Duration="00:00:1" FillBehavior="HoldEnd" />
+                  </Storyboard>
+                </BeginStoryboard>
+              </TriggerBase.EnterActions>
+              <TriggerBase.ExitActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="inEllipse" Storyboard.TargetProperty="(Ellipse.Fill).(SolidColorBrush.Color)" From="#66CC02" To="#C2C3C3" Duration="00:00:0.5" FillBehavior="HoldEnd" />
+                  </Storyboard>
+                </BeginStoryboard>
+              </TriggerBase.ExitActions>
+            </DataTrigger>
+          </DataTemplate.Triggers>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <WrapPanel Margin="20,6,6,6" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+    </ItemsControl>
+  </DataTemplate>
+
+  <!-- IO 输出表（原厂 811-864 行；类 = gateway …GateWay.XmlParser.ParamTab.IOOutputList）。
+       [依赖缺失] 两处：
+         1) DataType="{x:Type data:IOOutputList}" 的类不在主参数程序集 → 去掉（同 IOInputList）；
+         2) Converter={StaticResource CheckConverter}：本仓主程序集及其引用程序集均无 CheckConverter
+            （只在 controls/SunEyeVision.Frontend.Controls/Frontend.Controls/ 里以 ItemCheckConverter 存在，
+            且未合并进父字典）。StaticResource 解析不到会抛 XamlParseException，故该行原样保留为注释。 -->
+  <DataTemplate x:Key="IOOutputList">
+    <StackPanel>
+      <DataGrid Name="DataGrid" ItemsSource="{Binding OutputsA}">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="IO" Width="50" Binding="{Binding PortA}" />
+          <DataGridTextColumn Width="150" Header="{Lang:LangResource Lang_Duration}">
+            <DataGridColumn.CellStyle>
+              <Style TargetType="{x:Type DataGridCell}">
+                <Setter Property="Template">
+                  <Setter.Value>
+                    <ControlTemplate>
+                      <!-- [依赖缺失] BorderBrush="{Binding MyItemState, Converter={StaticResource CheckConverter}}" -->
+                      <Border BorderThickness="1" DataContext="{Binding DurationA}">
+                        <localcontrol:SliderArrange Margin="5,0" Foreground="#FF808080" SliderTickFrequency="{Binding IncValueA}" StartValue="{Binding CurValueA, Mode=TwoWay}" Minimum="{Binding MinValueA}" Maximum="{Binding MaxValueA}">
+                          <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="OnStartValueChange">
+                              <i:InvokeCommandAction Command="{Binding ValueChangedCommand}" />
+                            </i:EventTrigger>
+                          </i:Interaction.Triggers>
+                        </localcontrol:SliderArrange>
+                      </Border>
+                    </ControlTemplate>
+                  </Setter.Value>
+                </Setter>
+              </Style>
+            </DataGridColumn.CellStyle>
+          </DataGridTextColumn>
+          <DataGridTextColumn Width="*" Header="{Lang:LangResource ActiveLevel}">
+            <DataGridColumn.CellStyle>
+              <Style TargetType="{x:Type DataGridCell}">
+                <Setter Property="Template">
+                  <Setter.Value>
+                    <ControlTemplate>
+                      <!-- [依赖缺失] BorderBrush="{Binding MyItemState, Converter={StaticResource CheckConverter}}" -->
+                      <Border BorderThickness="1" DataContext="{Binding ActiveLevelA}">
+                        <ComboBox Margin="5,0" Foreground="#FF808080" DisplayMemberPath="DisplayNameALang" SelectedValuePath="ValueA" Style="{StaticResource ListViewComboBoxStyle}" ItemsSource="{Binding EnumEntrysA, Mode=OneWay}" SelectedValue="{Binding CurValueA, Mode=TwoWay}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}">
+                          <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="SelectionChanged">
+                              <i:InvokeCommandAction Command="{Binding SelectedChangedCommand}" />
+                            </i:EventTrigger>
+                            <i:EventTrigger EventName="PreviewMouseDown">
+                              <i:InvokeCommandAction Command="{Binding MouseDownCommand}" />
+                            </i:EventTrigger>
+                          </i:Interaction.Triggers>
+                        </ComboBox>
+                      </Border>
+                    </ControlTemplate>
+                  </Setter.Value>
+                </Setter>
+              </Style>
+            </DataGridColumn.CellStyle>
+          </DataGridTextColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- ───────── 光源通道表 ───────── -->
+
+  <!-- 光源通道表（原厂 865-968 行；类 = gateway …GateWay.XmlParser.ParamTab.LightChannelList）。
+       [依赖缺失] DataType 同 IOInputList；四处 Converter={StaticResource CheckConverter} 同 IOOutputList，
+       均以注释保留原行。 -->
+  <DataTemplate x:Key="LightChannelList">
+    <StackPanel>
+      <DataGrid Name="DataGrid" ItemsSource="{Binding LightChannelsA}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="Loaded">
+            <i:InvokeCommandAction Command="{Binding AddColumnsCommand}" CommandParameter="{Binding ElementName=DataGrid}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+        <DataGrid.Columns>
+          <DataGridTextColumn Width="50*" Header="{Lang:LangResource Lang_Channel}" Binding="{Binding ChannelPortA}" />
+          <DataGridTextColumn Width="100*" Header="{Lang:LangResource Lang_Light_Brightness}">
+            <DataGridColumn.CellStyle>
+              <Style TargetType="{x:Type DataGridCell}">
+                <Setter Property="Template">
+                  <Setter.Value>
+                    <ControlTemplate>
+                      <!-- [依赖缺失] BorderBrush="{Binding MyItemState, Converter={StaticResource CheckConverter}}" -->
+                      <Border BorderThickness="1" DataContext="{Binding ChannelBrightnessA}">
+                        <localcontrol:SliderArrange Margin="5,0" Foreground="#FF808080" SliderTickFrequency="{Binding IncValueA}" StartValue="{Binding CurValueA, Mode=TwoWay}" Minimum="{Binding MinValueA}" Maximum="{Binding MaxValueA}">
+                          <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="OnStartValueChange">
+                              <i:InvokeCommandAction Command="{Binding ValueChangedCommand}" />
+                            </i:EventTrigger>
+                          </i:Interaction.Triggers>
+                        </localcontrol:SliderArrange>
+                      </Border>
+                    </ControlTemplate>
+                  </Setter.Value>
+                </Setter>
+              </Style>
+            </DataGridColumn.CellStyle>
+          </DataGridTextColumn>
+          <DataGridTextColumn Width="100*" Header="{Lang:LangResource Lang_Edge_Type}">
+            <DataGridColumn.CellStyle>
+              <Style TargetType="{x:Type DataGridCell}">
+                <Setter Property="Template">
+                  <Setter.Value>
+                    <ControlTemplate>
+                      <!-- [依赖缺失] BorderBrush="{Binding MyItemState, Converter={StaticResource CheckConverter}}" -->
+                      <Border BorderThickness="1" DataContext="{Binding ChannelEdgeTypeA}">
+                        <ComboBox Margin="5,0" Foreground="#FF808080" DisplayMemberPath="DisplayNameALang" SelectedValuePath="ValueA" Style="{StaticResource ListViewComboBoxStyle}" ItemsSource="{Binding EnumEntrysA, Mode=OneWay}" SelectedValue="{Binding CurValueA, Mode=TwoWay}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}">
+                          <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="SelectionChanged">
+                              <i:InvokeCommandAction Command="{Binding SelectedChangedCommand}" />
+                            </i:EventTrigger>
+                            <i:EventTrigger EventName="PreviewMouseDown">
+                              <i:InvokeCommandAction Command="{Binding MouseDownCommand}" />
+                            </i:EventTrigger>
+                          </i:Interaction.Triggers>
+                        </ComboBox>
+                      </Border>
+                    </ControlTemplate>
+                  </Setter.Value>
+                </Setter>
+              </Style>
+            </DataGridColumn.CellStyle>
+          </DataGridTextColumn>
+          <DataGridTextColumn Width="200*" Header="{Lang:LangResource Lang_Light_State}">
+            <DataGridColumn.CellStyle>
+              <Style TargetType="{x:Type DataGridCell}">
+                <Setter Property="Template">
+                  <Setter.Value>
+                    <ControlTemplate>
+                      <!-- [依赖缺失] BorderBrush="{Binding MyItemState, Converter={StaticResource CheckConverter}}" -->
+                      <Border BorderThickness="1" DataContext="{Binding ChannelStatusA}">
+                        <ComboBox Margin="5,0" Foreground="#FF808080" DisplayMemberPath="DisplayNameALang" SelectedValuePath="ValueA" Style="{StaticResource ListViewComboBoxStyle}" ItemsSource="{Binding EnumEntrysA, Mode=OneWay}" SelectedValue="{Binding CurValueA, Mode=TwoWay}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}">
+                          <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="SelectionChanged">
+                              <i:InvokeCommandAction Command="{Binding SelectedChangedCommand}" />
+                            </i:EventTrigger>
+                            <i:EventTrigger EventName="PreviewMouseDown">
+                              <i:InvokeCommandAction Command="{Binding MouseDownCommand}" />
+                            </i:EventTrigger>
+                          </i:Interaction.Triggers>
+                        </ComboBox>
+                      </Border>
+                    </ControlTemplate>
+                  </Setter.Value>
+                </Setter>
+              </Style>
+            </DataGridColumn.CellStyle>
+          </DataGridTextColumn>
+          <DataGridTextColumn Width="100*" Header="{Lang:LangResource Lang_Duration}">
+            <DataGridColumn.CellStyle>
+              <Style TargetType="{x:Type DataGridCell}">
+                <Setter Property="Template">
+                  <Setter.Value>
+                    <ControlTemplate>
+                      <!-- [依赖缺失] BorderBrush="{Binding MyItemState, Converter={StaticResource CheckConverter}}" -->
+                      <Border BorderThickness="1" DataContext="{Binding ChannelDurationA}">
+                        <localcontrol:SliderArrange Margin="5,0" Foreground="#FF808080" SliderTickFrequency="{Binding IncValueA}" StartValue="{Binding CurValueA, Mode=TwoWay}" Minimum="{Binding MinValueA}" Maximum="{Binding MaxValueA}">
+                          <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="OnStartValueChange">
+                              <i:InvokeCommandAction Command="{Binding ValueChangedCommand}" />
+                            </i:EventTrigger>
+                          </i:Interaction.Triggers>
+                        </localcontrol:SliderArrange>
+                      </Border>
+                    </ControlTemplate>
+                  </Setter.Value>
+                </Setter>
+              </Style>
+            </DataGridColumn.CellStyle>
+          </DataGridTextColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- ───────── 通信结束符 ───────── -->
+
+  <!-- 结束符编辑（原厂 969-986 行；类 = gateway …GateWay.XmlParser.ParamTab.EndChar）。
+       [依赖缺失] HikTextBox → SevTextBox；DynamicResource TextBox1 本仓无此键。 -->
+  <DataTemplate x:Key="EndChar">
+    <StackPanel Margin="5,10,5,10" Orientation="Vertical">
+      <Border Margin="0,4,0,1" BorderThickness="1" BorderBrush="#cccccc" CornerRadius="2">
+        <PControl:SevTextBox Foreground="#777777" FontSize="14" Background="#fcfcfc" Height="40" VerticalContentAlignment="Top" TextWrapping="Wrap" Style="{DynamicResource TextBox1}" BorderBrush="{x:Null}" Text="{Binding CurValueA, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+          <i:Interaction.Triggers>
+            <i:EventTrigger EventName="TextChanged">
+              <i:InvokeCommandAction Command="{Binding ValueChangedCommand}" />
+            </i:EventTrigger>
+          </i:Interaction.Triggers>
+        </PControl:SevTextBox>
+      </Border>
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Margin="0,5,0,0">
+        <Button Height="20" Width="40" Content="\r" IsEnabled="True" Style="{StaticResource Orange_ButtonStyle}" Command="{Binding ClickCommand}" CommandParameter="{Binding Path=Content, RelativeSource={RelativeSource Self}}" />
+        <Button Height="20" Width="40" Content="\n" Margin="27,3,27,0" IsEnabled="True" Style="{StaticResource Orange_ButtonStyle}" Command="{Binding ClickCommand}" CommandParameter="{Binding Path=Content, RelativeSource={RelativeSource Self}}" />
+        <Button Height="20" Width="40" Content="\r\n" Margin="0,3,0,0" IsEnabled="True" Style="{StaticResource Orange_ButtonStyle}" Command="{Binding ClickCommand}" CommandParameter="{Binding Path=Content, RelativeSource={RelativeSource Self}}" />
+      </StackPanel>
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- ───────── PLC 地址表 ───────── -->
+
+  <!-- 地址表（原厂 987-989 行；类 = gateway …GateWay.XmlParser.ParamTab.AddressDataSet）。
+       [依赖缺失] 原厂控件 localParamTab:AddressNormalControl（原厂 GateWay.XmlUI.ParamTab 同名类），
+       本仓 controls/SunEyeVision.XmlUi 完全没有任何地址控件（Apps.XmlUI.ParamTab 下无 Address*），
+       只有 gateway/SunEyeVision.GateWay.Xml/GateWay.XmlUI.ParamTab/AddressNormalControl.xaml(.cs)；
+       XmlUi 未引用 GateWay.Xml 程序集，照原样写会编译报错，故保留原行并注释。
+       该类迁入 SunEyeVision.XmlUi.ParamTab 后取消注释即可生效。 -->
+  <DataTemplate x:Key="AddressDataSet">
+    <!--<localParamTab:AddressNormalControl />-->
+  </DataTemplate>
+
+  <!-- 地址表 A（原厂 990-992 行；类 = gateway …GateWay.XmlParser.ParamTab.AddressDataSetA）。
+       [依赖缺失] 同上：localParamTab:AddressNormalControlA 本仓无该类。 -->
+  <DataTemplate x:Key="AddressDataSetA">
+    <!--<localParamTab:AddressNormalControlA />-->
+  </DataTemplate>
+
+</ResourceDictionary>

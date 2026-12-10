@@ -57,6 +57,9 @@ internal static class Program
 	[STAThread]
 	private static void Main(string[] args)
 	{
+		// .NET 10 默认不含 GB2312 等 CodePages 编码；原厂 ShellRun.xaml.cs:518 用
+		// Encoding.GetEncoding("GB2312") 设置脚本编辑器编码，必须先注册 CodePages 提供程序。
+		System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
 		Directory.SetCurrentDirectory(AppDomain.CurrentDomain.BaseDirectory);
 		string foreignMarker = PlatformIdentity.DetectForeignInstallMarker();
 		if (foreignMarker != null)

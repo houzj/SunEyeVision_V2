@@ -50,6 +50,8 @@
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
     <!-- 原厂 ServiceManager 通过 ServiceController 管理 Windows 服务（执行服务、授权服务），.NET 10 需独立包 -->
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.16" />
+    <!-- .NET 10 默认不含 GB2312 等 CodePages 编码，原厂 ShellRun 脚本编辑器用 GB2312，需此包 + 启动注册 -->
+    <PackageReference Include="System.Text.Encoding.CodePages" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>

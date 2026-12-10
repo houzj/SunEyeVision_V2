@@ -24,6 +24,8 @@ VS 的 Release 封装步骤优先使用 `ReleasePowerShellPath`，其次查标�
 普通 UI 构建会把输出目录中遗留的 hostfxr.dll、hostpolicy.dll、coreclr.dll 移到 artifacts/runtime-host-backups 下保留，避免自包含宿主与框架依赖配置混用；不清空输出目录、不移动用户配置，跳过自包含/打包/设计时/自定义输出目录。
 构建边界回归：pwsh -File utilities/Test-RuntimeOutputGuard.ps1。
 
+本地 build 完要直接启动 Release 时，先跑 `pwsh -NoProfile -File build/Publish-SelfContained.ps1`：普通 build 产出框架依赖程序，且 QuarantineStaleRuntimeHost 会把 coreclr.dll/hostfxr.dll 等运行时宿主移入隔离区，直接启动会弹「.NET Desktop Runtime 缺失」。该脚本对主程序/日志服务/服务端自包含发布回工作目录并核验运行时文件，防这个错；每次普通 build 后都要重跑。官方出包不受影响（Pack-Release.ps1 已内置同样的 self-contained publish 到 staging）。
+
 version.json 的三段 version 由维护者决定；fileRevision 是上次成功发布序号，正常发布自动 +1。
 序号跨 alpha/beta/rc/stable 统一递增；失败不增加序号，成功才原子写回版本及发布日期。
 旧 channelRevision 已由 fileRevision 统一取代，成功发布时自动移除。

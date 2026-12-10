@@ -1,5 +1,7 @@
 using System;
+using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace SunEyeVision.PlatformSDKCS;
 
@@ -183,12 +185,100 @@ public static class ImvsPlatformSDK_API
 
 	/// <summary>
 	/// 二进制数据下发（原厂 IMVS_PF_SetBinaryData）。
-	/// 原厂结构的两条分支都是「外部设备通信数据」（通信设备 / 普通设备），
-	/// 依赖真实通信设备与 Modbus 等协议栈；本产品单机无对端，按不支持返回，避免假成功。
-	/// 脚本里对应的 <c>SendCommDeviceData</c> 在本批不具备运行条件，另行取证后接入。
+	/// <para>
+	/// 原厂证据：入口 <c>05293_180644860_IMVS_PF_SetBinaryData.c:12-14</c>（handle 为空 →
+	/// <c>0xE0000006</c>），核心 <c>04994_1806318f0_FUN_1806318f0.c</c>
+	/// <c>CClientManager::PF_SetBinaryData</c>：通信设备分支（<c>nModuleType != 0</c>）按
+	/// <c>nDataType</c> 1/2/3/4 拼 <c>WriteString-/WriteInt-/WriteFloat-/WriteBytes-%d#%d</c>
+	/// 并硬编码模块 11000（<c>:115/117,142/144,169/171,209/211</c>）经
+	/// <c>SM_SetBinaryData</c> 下发；普通分支用 <c>strParamName</c> + 自带模块 ID（<c>:73,92</c>）；
+	/// 数据/长度为 0 或类型非 1..4 抛 <c>0xE0000001</c>（<c>:53-64,93-104,189-200</c>）。
+	/// </para>
+	/// <para>
+	/// 本产品同一条缝：模块 11000 与网关引擎同进程，后端
+	/// <c>SevCorePlatformBackend.SetBinaryParam</c> 见到 <c>WriteXxx-</c> 键即落
+	/// <c>SevGatewayEngine.WriteCommKey</c>；故这里按原厂拼键后复用非 PF 二进制参数入口，
+	/// 不新造网关命令、不伪造成功。
+	/// </para>
 	/// </summary>
 	public static int IMVS_PF_SetBinaryData_CS(IntPtr handle, ImvsSdkPFDefine.IMVS_PF_SET_BINARY_DATA_INFO stBinaryDataInfo)
 	{
-		return SevPlatformHost.NotSupported;
+		const int InvalidParam = unchecked((int)0xE0000001);
+		const int InvalidHandle = unchecked((int)0xE0000006);
+		if (handle == IntPtr.Zero)
+		{
+			return InvalidHandle;
+		}
+
+		uint moduleId;
+		string name;
+		IntPtr data;
+		uint length;
+		if (stBinaryDataInfo.nModuleType != 0)
+		{
+			// 通信设备分支：键 = WriteXxx-{设备}#{地址}，模块恒为 11000（04994:51-227）。
+			ImvsSdkPFDefine.IMVS_PF_COMM_BINARY_DATA_INFO comm = stBinaryDataInfo.stCommBinaryData;
+			data = comm.pData;
+			length = comm.nDataLenth;
+			if (data == IntPtr.Zero || length == 0)
+			{
+				return InvalidParam;
+			}
+			string prefix;
+			switch (comm.nDataType)
+			{
+				case 1:
+					prefix = "WriteString-";
+					break;
+				case 2:
+					prefix = "WriteInt-";
+					break;
+				case 3:
+					prefix = "WriteFloat-";
+					break;
+				case 4:
+					prefix = "WriteBytes-";
+					break;
+				default:
+					return InvalidParam;
+			}
+			name = string.Concat(prefix,
+				comm.nDeviceId.ToString(CultureInfo.InvariantCulture), "#",
+				comm.nAddressId.ToString(CultureInfo.InvariantCulture));
+			moduleId = 11000u;
+		}
+		else
+		{
+			// 普通二进制参数分支：键、模块、缓冲都取 stNormalBinaryData（04994:91-90）。
+			ImvsSdkPFDefine.IMVS_PF_NORMAL_BINARY_DATA_INFO normal = stBinaryDataInfo.stNormalBinaryData;
+			data = normal.pData;
+			length = normal.nDataLenth;
+			if (data == IntPtr.Zero || length == 0)
+			{
+				return InvalidParam;
+			}
+			name = normal.strParamName;
+			moduleId = normal.nModuleID;
+		}
+		if (string.IsNullOrEmpty(name))
+		{
+			return InvalidParam;
+		}
+
+		byte[] nameBuffer = new byte[256];
+		byte[] nameBytes = Encoding.UTF8.GetBytes(name);
+		if (nameBytes.Length >= nameBuffer.Length)
+		{
+			return InvalidParam;
+		}
+		Array.Copy(nameBytes, nameBuffer, nameBytes.Length);
+		ImvsSdkDefine.IMVS_SET_BINARY_DATA_INFO info = new ImvsSdkDefine.IMVS_SET_BINARY_DATA_INFO
+		{
+			strName = nameBuffer,
+			pBinaryData = data,
+			nBinaryLenth = length,
+			nReserved = new uint[4]
+		};
+		return NativeMethods.IMVS_SetBinaryData(handle, moduleId, ref info, stBinaryDataInfo.nRecvWaitTime);
 	}
 }

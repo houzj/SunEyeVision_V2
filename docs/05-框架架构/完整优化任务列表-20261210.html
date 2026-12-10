@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>完整优化任务列表 — 2026-12-10</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1350px;margin:25px auto;padding:0 20px;line-height:1.6;color:#222}
+h1{font-size:25px;border-bottom:2px solid #333;padding-bottom:8px}
+h2{font-size:19px;margin-top:28px;border-left:4px solid #2563eb;padding-left:10px}
+h3{font-size:16px;margin-top:20px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:10px 0}
+th,td{border:1px solid #ccc;padding:5px 8px;text-align:left;vertical-align:top}
+th{background:#f2f4f8}
+code{background:#f5f5f5;padding:1px 4px;font-family:Consolas,monospace;font-size:11px}
+.p0{color:#c00;font-weight:600}.p1{color:#d60;font-weight:600}.p2{color:#b8860b;font-weight:600}.p3{color:#456}
+.done{color:#0a7;font-weight:500}.hold{color:#888}.skip{color:#999}
+.concl{background:#e8f4ff;border:1px solid #8ab4e0;padding:13px 17px;border-radius:6px;margin:14px 0}
+.warn{background:#fff7e6;border:1px solid #f0c36d;padding:12px 16px;border-radius:6px;margin:14px 0}
+.note{color:#555;font-size:13px}
+</style>
+</head>
+<body>
+<h1>完整优化任务列表</h1>
+<p class="note">2026-12-10 ｜ 汇总三层优化方案 + 派工单25项校准 + UI漂移逐控件排查 + 脚本窗实证修复 + ROI参数注册问题。每项带编号/依据/验收/依赖/状态，可逐项销账。</p>
+
+<div class="concl">
+<b>总览：36 项</b> — <span class="p0">P0 阻塞 4</span> / <span class="p1">P1 功能缺口 4</span> / <span class="p2">P2 UI与参数页 8</span> / <span class="p3">P3 健壮性台账 9</span> / <span class="hold">挂起 6</span> / <span class="done">已完成 3</span> / <span class="skip">明确不做 2</span>。<br>
+<b>判定铁律</b>：UI 逐控件对齐原厂，禁止语义迁移；已全链路迁移的模块出现偏差即缺陷；<b>边界</b>——因 Halcon 适配的参数差异不算差异。
+</div>
+
+<h2>一 P0 阻塞级（用户实测、直接影响工具可用性）</h2>
+<table>
+<tr><th>编号</th><th>任务</th><th>依据</th><th>验收标准</th><th>依赖/障碍</th><th>状态</th></tr>
+<tr><td class="p0">O-01</td><td><b>脚本工具窗逐控件重建</b>（C#/Py 拆两套）</td><td>UI漂移报告 §2/§3：C# 68点仅2一致、40漂移23缺失；Py 共用模板即漂移源。原厂两套独立 Control，我方共用 Pane</td><td>逐控件 diff 原厂 ShellRun/PyShellRun + InputParam/OutParam/DisplayConfig，控件类型/文案/显隐/层级一致；共用模板拆分完成</td><td>需补 InputParam/OutParam/DisplayConfig/ShellCodeEditor 控件层；解耦 VmRenderControl；数据容器扩 ItemsA/CanDeleteA/FilterSelecter</td><td class="p0">待开工</td></tr>
+<tr><td class="p0">O-02</td><td><b>脚本编辑器共用 ShellCodeEditor</b>（补补全）</td><td>全局脚本用 ShellCodeEditor : CodeTextEditor（Completion 齐全），脚本工具另写 ScriptTextEditor : TextEditor（补全全无）——同技术两条链分叉</td><td>脚本工具编辑器有 C#/Py 补全；两处共用同一基类</td><td>—</td><td class="done">✅ 已完成（2026-12-10 16:15）：唯一 ShellCodeEditor 下沉 CodeCompletion（:29 : CodeTextEditor、C#补全、Python仅高亮），两份旧实现删除；ScriptTextEditor 变空壳别名（: ShellCodeEditor，零实现、继承补全），非真删但消除分叉且模板零改动；4工程编译0错误</td></tr>
+<tr><td class="p0">O-03</td><td><b>ROI 形状栏空白</b>：服务端参数运行时注册</td><td>实机日志铁证 <code>RoiTypeSeq（服务端参数表无此项）</code>；原厂靠原生模块运行时动态注册，我方纯托管引擎缺此机制。ROI 控件层已逐控件一致（勿动）</td><td>测量类（圆/线/线线测量）参数页"形状"栏正常显示并可点选绘制</td><td>引擎侧补运行时参数注册（非补 XML 能解决）；需原厂 VM 实机对照填充时序授权</td><td class="p0">待授权实机</td></tr>
+<tr><td class="p0">O-04</td><td><b>脚本工具窗功能补齐</b>：预编译可用</td><td>命令链通（CompileScriptCommand→CompileShellCode），但 CheckPasswordEnable 拦截 / 结果写回未证实；用户实测"预编译没有"</td><td>点预编译走真实编译、结果尾部可见；不要求密码时不被拦</td><td>与 O-01/O-02 同窗，一并做</td><td class="p0">待开工</td></tr>
+</table>
+
+<h2>二 P1 真实功能缺口（派工单校准后剩余）</h2>
+<table>
+<tr><th>编号</th><th>任务</th><th>依据</th><th>验收标准</th><th>状态</th></tr>
+<tr><td class="p1">O-05</td><td><b>#87 C# 脚本通信发送通道</b></td><td><code>GatewaySdkAPI.cs:1-5</code> 空类；<code>ImvsPlatformSDK_API.cs:184-193</code> 返回 NotSupported；脚本与 gateway 零互引</td><td>脚本可调发送 API，11000 通信键消费正确</td><td class="p1">真未完成</td></tr>
+<tr><td class="p1">O-06</td><td><b>#76 几何工具 InputImage 完整性校验</b></td><td>10 个几何工具源码 InImage 引用 0；<code>SevIO.cs:114,729</code> IsForce 仅查连接；多图/长度不符静默</td><td>缺图/多图/长度不符场景报错而非静默（对齐原厂按缓冲区长度断言）</td><td class="p1">真未完成</td></tr>
+<tr><td class="p1">O-07</td><td><b>#122 跨进程图像回传（部分）</b></td><td>脚本侧 ShowImage/DrawShape 有（ScriptApi.cs:364-611），但 ScriptRenderManager.cs:63-70 无 sink 抛异常、Wire 层零图像命令</td><td>脚本 ShowImage/DrawShape 结果回传客户端显示（构建级验证，不跑实机）</td><td class="p1">部分完成</td></tr>
+<tr><td class="p1">O-08</td><td><b>#62 端口→值语义基线表</b></td><td><code>plans/tool-result-baseline.json</code> 80工具931端口清单已落地，但 semantics 931/931 全 null（:30）；<code>build_result_baseline.py:4</code> 自述"供后续填写"</td><td>每个已交付工具的端口类型/单位/取值范围有原厂依据</td><td class="p1">部分完成（骨架在、语义空）</td></tr>
+</table>
+
+<h2>三 P2 UI 与参数页</h2>
+<table>
+<tr><th>编号</th><th>任务</th><th>依据</th><th>验收标准</th><th>状态</th></tr>
+<tr><td class="p2">O-09</td><td><b>DisplayConfig 还原</b></td><td>原厂 <code>DisplayConfig.xaml:9-103</code>；我方仅 ParamTemplates.Shell.xaml:101-159 只读重写，缺 42px 编辑列/GridSplitter/形状按钮/RecScrollViewer/SizeChanged；GroupDisplayParam.cs:136 方法缺失</td><td>逐控件对齐原厂显示配置页</td><td class="p2">待修（肉眼可见）</td></tr>
+<tr><td class="p2">O-10</td><td><b>标定族 3 张参数页</b>（标定板/N图像/畸变校正）</td><td>批次1逐卡：无独立参数页，仅 CalibGuide 引导 UI + RelatioData.xaml 映射；派工单 #149 标定10包已迁5包</td><td>逐张做"引导式 UI 可接受性"判定，可接受则文档固化剔除、不可接受则补参数页</td><td class="p2">先决策再动</td></tr>
+<tr><td class="p2">O-11</td><td><b>采集/相机/OCR 5 张参数页</b></td><td>批次3逐卡：imageacquisition/imagecollecthik/imvsmapcalib/imvsocr/readcalibfile 参数页完全缺失，控件类仅 legacy 反编译</td><td>与 #23 相机线/#149 标定包并排；补参数页或显式声明不迁</td><td class="p2">待排期</td></tr>
+<tr><td class="p2">O-12</td><td><b>缺活动控件类 4 处</b></td><td>CalculatorPro / ComboxEditDataAssembly / ProtocolInputParam / LoopControl 模板——控件类仅 legacy 反编译</td><td>迁移活动类或用等价控件，有据</td><td class="p2">待决</td></tr>
+<tr><td class="p2">O-13</td><td><b>顶栏/底栏对齐</b>（脚本窗）</td><td>原厂4 Orange 按钮+2 icon ToolTip vs 我方全文本+多"解锁编辑"；原厂"确定" vs 我方"确认"+脚本未加密</td><td>删解锁编辑、恢复权限互斥、文案改"确定"、样式对齐</td><td class="p2">并入 O-01</td></tr>
+<tr><td class="p2">O-14</td><td><b>全量工具窗口逐控件对齐</b></td><td>UI漂移报告 §1：原厂148类/337文件、81模板中80份互不相同；本仓6套模板覆盖129工具、0工具XAML</td><td>按工具族分批逐控件还原，量级 300+ XAML</td><td class="p2">P2 大工程，分批立项</td></tr>
+<tr><td class="p2">O-15</td><td><b>#156 边缘缺陷原厂模型格式</b></td><td>判据探针+二次卡尺已实现；<code>EdgeFlawInspModel.cs:66</code> 自定义 SEVEDG01 明确不兼容原厂格式</td><td>原厂模型二进制格式复刻或显式声明不兼容</td><td class="p2">部分完成</td></tr>
+<tr><td class="p2">O-16</td><td><b>#6 菜单走查 / #68 台账 / #149 标定总表</b></td><td>走查文档已落盘但 CURRENT_TASK.md:806 仍记"未开始"；tool-audit.json 有分级但未一一对应；标定5包有结论、10包总表未落盘</td><td>逐项回填文档并落盘总表</td><td class="p2">部分完成</td></tr>
+</table>
+
+<h2>四 P3 健壮性与台账</h2>
+<table>
+<tr><th>编号</th><th>任务</th><th>依据</th><th>验收标准</th><th>状态</th></tr>
+<tr><td class="p3">O-17</td><td>心跳假死检测（原厂 EnableHeartWithProxy）</td><td>我方 PID 保活只测进程存活，不测假死</td><td>触发条件：出现"进程在但服务不响应"时做</td><td class="hold">暂缓（无事故）</td></tr>
+<tr><td class="p3">O-18</td><td>超时范围校验（原厂 max=600）</td><td>我方 RunTimeout 单值无上下限</td><td>配置 UI 层做范围校验，不引入两个服务配置键</td><td class="p3">可吸收</td></tr>
+<tr><td class="p3">O-19</td><td>ROISelecterHolder 残留 Hik DP 名</td><td><code>ROISelecterHolder.cs:19</code> Register("ROIListOfHikImageView")；按名 FromName("ROIListOfSevImageView") 会失效</td><td>仓库内未见此用法；如引入按名访问再改</td><td class="hold">低风险观察</td></tr>
+<tr><td class="p3">O-20</td><td>ScriptTextEditor 语义迁移回退</td><td>本次加的 TextProperty 是按铁律不合格的临时修法</td><td>临时 TextProperty 补丁已清除（O-02 把 ScriptTextEditor 改为空壳别名，零实现）</td><td class="done">✅ 已随 O-02 解决</td></tr>
+<tr><td class="p3">O-21</td><td>CSharpCompletion 硬编码 .NET 4.0 引用路径</td><td><code>CSharpCompletion.cs:90</code> 写死 "C:\Program Files (x86)\Reference Assemblies\...\v4.0"</td><td>改为运行时探测或配置，去掉硬编码</td><td class="p3">技术债</td></tr>
+<tr><td class="p3">O-22</td><td>AvalonEdit 绑定异常日志完善</td><td>本次调试发现 XAML 绑定异常曾被多层 catch 包裹难定位</td><td>绑定失败日志带控件名/绑定路径</td><td class="p3">增强</td></tr>
+<tr><td class="p3">O-23</td><td>发布流程固化：build 后必须 publish</td><td>本次两次踩坑：<code>dotnet build</code> 冲掉 coreclr.dll/hostfxr.dll 导致".NET Desktop Runtime 缺失"弹窗</td><td>部署脚本/文档固化"build 后重新 self-contained publish"步骤</td><td class="p3">防复发</td></tr>
+<tr><td class="p3">O-24</td><td>账本治理工具推广</td><td>Phase4 已建 <code>utilities/ledger_governance.py</code>（status/ids/coverage 三功能自测通过，查出5编号冲突）</td><td>派工单状态绑定 commit+证据行，自动刷新待复核</td><td class="p3">工具已就绪，待推广</td></tr>
+<tr><td class="p3">O-25</td><td>三份报告与任务列表提交入库</td><td>今日新增6份报告 + 代码改动均未提交；远程 502 推送失败</td><td>网络恢复后提交并推送 main + 两 worktree 分支</td><td class="p3">待网络</td></tr>
+</table>
+
+<h2>五 挂起 — 外部依赖（不授权/实机无法闭环）</h2>
+<table>
+<tr><th>编号</th><th>任务</th><th>外部依赖</th><th>代码侧状态</th></tr>
+<tr><td class="hold">O-26</td><td>#21 GS-1 脚本双进程验证</td><td>用户人工双进程验收</td><td class="done">已完成，剩1条成功路径未验</td></tr>
+<tr><td class="hold">O-27</td><td>#52 串口与通信配置 UI 验收</td><td>真实串口 + 人工 UI 回归</td><td class="done">已实现</td></tr>
+<tr><td class="hold">O-28</td><td>#79 工具自报结果状态实机验证</td><td>用户人工验收</td><td class="done">63工具已接入</td></tr>
+<tr><td class="hold">O-29</td><td>#23 CA-1 相机双进程验证</td><td>真实相机 + 授权</td><td class="no">CameraPreviewControl 未迁</td></tr>
+<tr><td class="hold">O-30</td><td>#188 evi2 方案坐标系真值取证</td><td>原厂 VM 授权 + 人工连线</td><td class="no">骨架已取证、代码侧未做完</td></tr>
+<tr><td class="hold">O-31</td><td>#155 evi3 标定矩阵取证</td><td>原厂 VM 授权</td><td class="done">实际已完成（账本错标挂起，已剔除）</td></tr>
+</table>
+
+<h2>六 已完成 / 明确不做</h2>
+<table>
+<tr><th>编号</th><th>项</th><th>说明</th></tr>
+<tr><td class="done">O-32</td><td>框架层（包统一/PID保活/网关46条/SM_*56-64/控件库）</td><td>已闭环，作为基线不再投入</td></tr>
+<tr><td class="done">O-33</td><td>Phase4 账本治理工具</td><td>已交付并自测通过</td></tr>
+<tr><td class="done">O-34</td><td>服务配置键 12 项</td><td>逐键判定完毕，非缺口；4键自研实现、4键场景不存在、2键真等价、2项可吸收</td></tr>
+<tr><td class="skip">O-35</td><td>ROI 三件套 + 全局变量对话框</td><td>逐控件已对齐，<b>勿动</b>（形状空白是 O-03 参数注册问题）</td></tr>
+<tr><td class="skip">O-36</td><td>Halcon 适配导致的参数差异</td><td>按用户判定边界，不算缺陷，不列入修复</td></tr>
+</table>
+
+<h2>七 执行顺序建议</h2>
+<ol>
+<li><b>第一批（阻塞）</b>：O-01/O-02/O-04 脚本窗逐控件重建 + 编辑器共用 + 预编译；O-03 ROI 参数注册（待原厂 VM 授权）。</li>
+<li><b>第二批（功能缺口）</b>：O-05 脚本发送通道、O-06 InputImage 校验、O-07 跨进程图像回传、O-08 语义基线表。</li>
+<li><b>第三批（UI/参数页）</b>：O-09 DisplayConfig、O-10/O-11 参数页决策与补齐、O-12 控件类。</li>
+<li><b>第四批（健壮性/台账）</b>：O-18 超时校验、O-21/O-22/O-23 技术债与防复发、O-25 提交推送。</li>
+<li><b>大工程单列</b>：O-14 全量 300+ XAML 按工具族分批立项，不与其他批次混排。</li>
+</ol>
+<p class="note">本报告为规划，未改代码。所有判定以源码/原厂反编译证据为准；UI 铁律与 Halcon 参数边界见项目 MEMORY.md。</p>
+</body>
+</html>

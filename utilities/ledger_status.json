@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "utilities/ledger_governance.py",
+  "description": "派工单判定状态种子台账。status 由人工判定；工具只按 commit/证据判断是否需要复核，绝不自动改成完成。",
+  "items": [
+    {
+      "id": "#112",
+      "task": "T112 协议设备族批量写",
+      "status": "未完成",
+      "evidence": [
+        "docs/collaboration/handoff/2026/12/handoff-主线-剩余未完成25项-20261210-084012.md:57"
+      ],
+      "judgedAtCommit": "c8a1d61ba",
+      "implementationCommit": null,
+      "note": "阻塞：依赖 #31 与模块取证"
+    },
+    {
+      "id": "#31",
+      "task": "设备驱动迁移：35 个设备模块分批托管化",
+      "status": "未完成",
+      "evidence": [
+        "docs/collaboration/handoff/2026/12/handoff-主线-剩余未完成25项-20261210-084012.md:54"
+      ],
+      "judgedAtCommit": "c8a1d61ba",
+      "implementationCommit": null,
+      "note": "编号已在 CURRENT_TASK.md 结清记录中删除，见 ids 子命令"
+    },
+    {
+      "id": "#47",
+      "task": "实现欧姆龙 FINS 族",
+      "status": "未完成",
+      "evidence": [
+        "docs/collaboration/handoff/2026/12/handoff-主线-剩余未完成25项-20261210-084012.md:55"
+      ],
+      "judgedAtCommit": "c8a1d61ba",
+      "implementationCommit": null,
+      "note": ""
+    },
+    {
+      "id": "#49",
+      "task": "实现灯控与 IO 设备族",
+      "status": "未完成",
+      "evidence": [
+        "docs/collaboration/handoff/2026/12/handoff-主线-剩余未完成25项-20261210-084012.md:56"
+      ],
+      "judgedAtCommit": "c8a1d61ba",
+      "implementationCommit": null,
+      "note": ""
+    },
+    {
+      "id": "#79",
+      "task": "T79 工具自报模块结果状态接入",
+      "status": "挂起",
+      "evidence": [
+        "docs/collaboration/handoff/2026/12/handoff-主线-剩余未完成25项-20261210-084012.md:48"
+      ],
+      "judgedAtCommit": "c8a1d61ba",
+      "implementationCommit": null,
+      "note": "实现已完成，剩实机验证"
+    },
+    {
+      "id": "#6",
+      "task": "V 菜单/工具栏逐项走查与文档回填",
+      "status": "未完成",
+      "evidence": [
+        "docs/collaboration/handoff/2026/12/handoff-主线-剩余未完成25项-20261210-084012.md:71"
+      ],
+      "judgedAtCommit": "c8a1d61ba",
+      "implementationCommit": null,
+      "note": "编号已在旧卡结清记录中结清"
+    },
+    {
+      "id": "#52",
+      "task": "补串口与通信配置 UI 验收",
+      "status": "挂起",
+      "evidence": [
+        "docs/collaboration/handoff/2026/12/handoff-主线-剩余未完成25项-20261210-084012.md:77"
+      ],
+      "judgedAtCommit": "c8a1d61ba",
+      "implementationCommit": null,
+      "note": "编号已被覆盖结清"
+    },
+    {
+      "id": "#11",
+      "task": "G5 脚本落盘往返与变量互通",
+      "status": "未完成",
+      "evidence": [
+        "docs/collaboration/handoff/2026/12/handoff-主线-剩余未完成25项-20261210-084012.md:34"
+      ],
+      "judgedAtCommit": "c8a1d61ba",
+      "implementationCommit": null,
+      "note": "族级母卡已删除后按包重编"
+    },
+    {
+      "id": "T7",
+      "task": "发布快照（stage 校验 0 违规）",
+      "status": "已完成",
+      "evidence": [
+        "docs/collaboration/CURRENT_TASK.md:26"
+      ],
+      "judgedAtCommit": "c8a1d61ba",
+      "implementationCommit": null,
+      "note": "已完成示例：越过判定点只标待复核，不改 status"
+    },
+    {
+      "id": "#215",
+      "task": "垫层收敛终态复验",
+      "status": "未完成",
+      "evidence": [
+        "docs/collaboration/handoff/2026/12/handoff-主线-剩余未完成25项-20261210-084012.md:78"
+      ],
+      "judgedAtCommit": "4c2068ab1",
+      "implementationCommit": null,
+      "note": "判定点与当前 HEAD 相同，作为「仍有效」对照项"
+    }
+  ]
+}

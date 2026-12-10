@@ -23,6 +23,7 @@ public class CircleFitModule : SevModule
 
 	public override void ExecuteModule()
 	{
+		ValidateImageInputIntegrity(); // 原厂 GetInputImage 输入完整性校验（图像不参与拟合）
 		double[] xs = ReadInputArray("PointX");
 		double[] ys = ReadInputArray("PointY");
 		if (xs.Length != ys.Length)

@@ -21,6 +21,7 @@ public class MedianLineFindModule : SevModule
 	/// <summary>执行：两条输入直线 → 中线（角平分方向 + 交点锚定）→ 发布结果。</summary>
 	public override void ExecuteModule()
 	{
+		ValidateImageInputIntegrity(); // 原厂 GetInputImage 输入完整性校验（图像不参与几何计算）
 		long started = Stopwatch.GetTimestamp();
 
 		(double x, double y) l1s = ReadPoint("Input Line 1", "Line1StartPoint", "Line1PointStartX", "Line1PointStartY");

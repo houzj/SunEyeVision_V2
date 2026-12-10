@@ -27,6 +27,7 @@ public class P2LMeasureModule : SevModule
 
 	public override void ExecuteModule()
 	{
+		ValidateImageInputIntegrity(); // 原厂 GetProcessInput 的 GetInputImage 校验；图像不参与几何计算
 		MeasureCalib calib = MeasureCalib.ReadInputOrNull(Inputs["CalibMatrix"], ExecuteCount);
 		int coordinate = ParseEnum("ChooseCoordinate");
 		ValidateCoordinate(coordinate, calib);

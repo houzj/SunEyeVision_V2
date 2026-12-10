@@ -774,6 +774,8 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 			text = text + AppLocalizationService.GetLang("errInfo:") + ErrorCodeInfo.GetErrorInfo(ex.errorCode);
 			// 参数页构造期抛的错误码（例如参数不存在）只有码没有位置，必须带堆栈才能定位是哪个参数控件。
 			LogHelper.Error("OpenParamsTabControl error: " + text + "\r\n" + ex);
+			// 此前只写日志后静默返回，用户看到的是「点调试窗无反应」；错误码先让用户可见，再保留堆栈供排查。
+			SevMessageBox.Show(text, MessageIcons.Error);
 		}
 		catch (Exception ex2)
 		{

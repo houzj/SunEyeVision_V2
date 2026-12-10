@@ -49,6 +49,8 @@ public class C2CMeasureModule : SevModule
 
 	public override void ExecuteModule()
 	{
+		// 原厂 GetProcessInput 先经 FUN_1800080c0 校验 InputImage 完整性；图像不参与几何计算。
+		ValidateImageInputIntegrity();
 		MeasureCalib calib = MeasureCalib.ReadInputOrNull(Inputs["CalibMatrix"], ExecuteCount);
 		int coordinate = ParseEnum("ChooseCoordinate");
 		ValidateCoordinate(coordinate, calib);

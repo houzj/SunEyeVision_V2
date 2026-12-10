@@ -61,7 +61,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- XAML 编译器解析 cc:ScriptTextEditor 的基类需要直接引用原厂配套的 AvalonEdit（与 CodeCompletion 同一份）。 -->
+    <!-- XAML 编译器解析原厂脚本编辑器基类需要直接引用原厂配套的 AvalonEdit（与 CodeCompletion 同一份）。 -->
     <Reference Include="ICSharpCode.AvalonEdit">
       <HintPath>..\..\libs\icsharpcode\ICSharpCode.AvalonEdit.dll</HintPath>
       <Private>false</Private>
@@ -74,6 +74,8 @@
     <ProjectReference Include="../SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
     <ProjectReference Include="../SunEyeVision.PcUi.App/SunEyeVision.PcUi.App.csproj" />
     <ProjectReference Include="../SunEyeVision.BaseControls/SunEyeVision.BaseControls.csproj" />
+    <!-- 原厂 ParamTemplates.Shell.xaml 的 C# 脚本编辑器来自 Frontend.Controls。 -->
+    <ProjectReference Include="../SunEyeVision.Frontend.Controls/SunEyeVision.Frontend.Controls.csproj" />
   </ItemGroup>
 
   <ItemGroup>

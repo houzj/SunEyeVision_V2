@@ -484,7 +484,8 @@ public class PlatformSdkFunction
 				stNormalBinaryData = default,
 				nReserved = new uint[4]
 			}, handle: m_operateHandle);
-			Marshal.FreeCoTaskMem(stCommBinaryData.pData);
+			// pData 由 AllocHGlobal 分配，必须用配对的 FreeHGlobal 释放（原 FreeCoTaskMem 属跨分配器释放）。
+			Marshal.FreeHGlobal(stCommBinaryData.pData);
 			return result;
 		}
 		catch (Exception ex)

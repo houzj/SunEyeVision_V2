@@ -9,6 +9,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Windows;
 using System.Windows.Input;
@@ -41,6 +42,16 @@ public class ShellScriptVarItem : BaseNode, INotifyPropertyChanged
 	private DelegateCommand _deleteCommand;
 
 	private DelegateCommand _commitCommand;
+
+	private DelegateCommand<string> _textChangedCommand;
+
+	private ButtonSelecter _filterSelecter;
+
+	private ObservableCollection<string> _shellInputVarA;
+
+	private ObservableCollection<string> _shellOutputVarA;
+
+	private bool _customVisibleA = true;
 
 	/// <summary>true = 输入变量（只读订阅），false = 输出变量。</summary>
 	public bool IsInput;
@@ -110,6 +121,9 @@ public class ShellScriptVarItem : BaseNode, INotifyPropertyChanged
 				_valueType = value;
 				OnPropertyChanged("ValueTypeA");
 				OnPropertyChanged("PortTypeName");
+				OnPropertyChanged("DisplayValueTypeA");
+				OnPropertyChanged("IsShowDisplayCheckBox");
+				OnPropertyChanged("FilterSelecter");
 			}
 		}
 	}
@@ -127,10 +141,169 @@ public class ShellScriptVarItem : BaseNode, INotifyPropertyChanged
 		}
 	}
 
+	/// <summary>
+	/// 新控件 InputParam / OutParam 的类型 ComboBox 绑定入口（原厂 ShellDynamicIO.DisplayValueTypeA）。
+	/// 落库文本沿用本侧既有口径：显示类型原样写入 ValueTypeA，端口映射仍走 PortTypeName。
+	/// </summary>
+	public string DisplayValueTypeA
+	{
+		get => ToDisplayType(_valueType);
+		set => ValueTypeA = value;
+	}
+
+	/// <summary>原厂 DynamicIO.IoSelectValueTypes：与 SelectValueTypes 同一份白名单。</summary>
+	public IList<string> IoSelectValueTypes => SelectValueTypes;
+
+	/// <summary>原厂 DynamicIO.LengthA：变量行名称框 MaxLength。</summary>
+	public int LengthA => 32;
+
+	/// <summary>行是否可见（原厂 DynamicIO.CustomVisibleA；框架级输出行不显示，本侧在建行时已过滤）。</summary>
+	public bool CustomVisibleA
+	{
+		get => _customVisibleA;
+		set
+		{
+			if (_customVisibleA != value)
+			{
+				_customVisibleA = value;
+				OnPropertyChanged("CustomVisibleA");
+			}
+		}
+	}
+
+	/// <summary>
+	/// 行是否可删除（原厂 DynamicIO.CanDeleteA，反编译 DynamicIO.cs:37 默认 false、:272-286
+	/// getter/setter + PropertyChanged）。由所属容器按可见行数更新：仅剩一行时不可删。
+	/// 普通 CLR 属性，XAML 直接 {Binding CanDeleteA}，不依赖 DependencyObject / 附加 DP。
+	/// </summary>
+	public bool CanDeleteA
+	{
+		get => _canDeleteA;
+		set
+		{
+			if (_canDeleteA != value)
+			{
+				_canDeleteA = value;
+				OnPropertyChanged("CanDeleteA");
+			}
+		}
+	}
+	private bool _canDeleteA;
+
+	/// <summary>
+	/// 初始值编辑入口（原厂 DynamicIO.FilterSelecter）。原厂组合类型可展开选择组合字段，
+	/// 本侧参数没有该字段数据，因此只提供 CurValueA 文本编辑，下拉树为空（见集成报告差距）。
+	/// </summary>
+	public ButtonSelecter FilterSelecter
+	{
+		get
+		{
+			if (_filterSelecter == null)
+			{
+				_filterSelecter = new ButtonSelecter();
+				_filterSelecter.SetParentNode(this);
+				_filterSelecter.IsTextPopupVisible = false;
+			}
+			return _filterSelecter;
+		}
+	}
+
+	/// <summary>
+	/// 输出行是否显示「显示到图像」勾选框（原厂 ShellDynamicIO.IsShowDisplayCheckBox）。
+	/// 白名单取 DynamicObjectManager.OutputDisplayDic 的键；XmlParser 不反向引用控件程序集。
+	/// </summary>
+	public bool IsShowDisplayCheckBox => DisplayTypeWhitelist.Contains(PortTypeName);
+
+	/// <summary>
+	/// 是否已挂到模块 [Display] 根（原厂 ShellDynamicIO.IsDisplayForImage）。
+	/// 本侧只接 IMAGE 类型的增/删（与原厂 DynamicIO.AddImageObject / RemoveImageObject 同口径）；
+	/// 其余几何类型的形状属性编辑属未迁移交互。
+	/// </summary>
+	public bool IsDisplayForImage
+	{
+		get
+		{
+			SevIO port = FindOwnPort();
+			if (port == null)
+			{
+				return false;
+			}
+			ParamRoot root = (GetParentNode() as ShellScriptParamItemBase)?.GetSevModule()?["[Display]"] as ParamRoot;
+			return root?.GetDisplayList()?.OfType<DynamicObject>().Any(item => item.RelateIO == port) ?? false;
+		}
+		set
+		{
+			SevIO port = FindOwnPort();
+			if (port == null)
+			{
+				return;
+			}
+			DynamicIO helper = new DynamicIO { IoDataSource = port };
+			if (value)
+			{
+				if (!string.Equals(port.TypeName, "IMAGE", StringComparison.Ordinal))
+				{
+					return;
+				}
+				helper.AddImageObject();
+			}
+			else
+			{
+				helper.RemoveImageObject(port);
+			}
+			(GetParentNode() as ShellScriptParamItemBase)?.RefreshDisplayItems();
+			OnPropertyChanged("IsDisplayForImage");
+		}
+	}
+
+	/// <summary>展开态显示值（原厂 ShellDynamicIO.ShellInputVarA，运行期由执行链回填）。</summary>
+	public ObservableCollection<string> ShellInputVarA => _shellInputVarA
+		?? (_shellInputVarA = new ObservableCollection<string> { AppLocalizationService.GetLang("Lang_RstEpt") });
+
+	/// <summary>展开态显示值（原厂 ShellDynamicIO.ShellOutputVarA，运行期由执行链回填）。</summary>
+	public ObservableCollection<string> ShellOutputVarA => _shellOutputVarA
+		?? (_shellOutputVarA = new ObservableCollection<string> { AppLocalizationService.GetLang("Lang_RstEpt") });
+
+	private static readonly HashSet<string> DisplayTypeWhitelist = new HashSet<string>(StringComparer.Ordinal)
+	{
+		"IMAGE", "PIXELIMAGE", "CIRCLE", "POINT", "ROIBOX", "Rect", "LINE",
+		"CONTOURPOINTS", "ROIPOLYGON", "ROIANNULUS", "ELLIPSE", "pointset", "string"
+	};
+
+	/// <summary>端口类型 → 显示类型（原厂 ShellDynamicIO.DisplayValueTypeA 的反向映射）。</summary>
+	private static string ToDisplayType(string portType)
+	{
+		switch (portType)
+		{
+			case "ROIANNULUS":
+				return "ANNULUS";
+			case "ROIPOLYGON":
+				return "POLYGON";
+			case "Rect":
+				return "RECT";
+			default:
+				return portType ?? string.Empty;
+		}
+	}
+
+	private SevIO FindOwnPort()
+	{
+		SevModule module = (GetParentNode() as ShellScriptParamItemBase)?.GetSevModule();
+		if (module == null || string.IsNullOrWhiteSpace(NameA))
+		{
+			return null;
+		}
+		return IsInput ? module.Inputs?[NameA] : module.Outputs?[NameA];
+	}
+
 	public ICommand DeleteCommand => _deleteCommand ?? (_deleteCommand = new DelegateCommand(Delete));
 
 	/// <summary>编辑框失焦后整表回写（脚本变量行变更即重建端口与参数）。</summary>
 	public ICommand CommitCommand => _commitCommand ?? (_commitCommand = new DelegateCommand(Commit));
+
+	/// <summary>新控件名称框 LostFocus 绑定入口（原厂 DynamicIO.TextChangedCommand）。</summary>
+	public ICommand TextChangedCommand => _textChangedCommand
+		?? (_textChangedCommand = new DelegateCommand<string>(RenameFromText));
 
 	public event PropertyChangedEventHandler PropertyChanged;
 
@@ -181,6 +354,16 @@ public class ShellScriptVarItem : BaseNode, INotifyPropertyChanged
 			owner.SetParamUnit();
 		}
 	}
+
+	private void RenameFromText(string text)
+	{
+		if (text == null)
+		{
+			return;
+		}
+		NameA = text;
+		Commit();
+	}
 }
 
 /// <summary>
@@ -228,6 +411,10 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 
 	private DelegateCommand _addOutputCommand;
 
+	private DelegateCommand<object> _moveUpCommand;
+
+	private DelegateCommand<object> _moveDownCommand;
+
 	private DelegateCommand _compileScriptCommand;
 
 	private DelegateCommand _executeScriptCommand;
@@ -249,6 +436,15 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	private DelegateCommand _disablePasswordCommand;
 
 	private DelegateCommand _unlockScriptCommand;
+
+	/// <summary>
+	/// 脚本正文编辑器 TextChanged 回写命令（原厂 ShellRun.xaml.cs:738-741
+	/// textEditorControl_TextChanged：TargetValue = ((TextEditor)(sender as ShellCodeEditor)).Text）。
+	/// DataTemplate 无 code-behind，沿用本仓 i:EventTrigger + InvokeCommandAction +
+	/// CommandParameter=编辑器控件（本仓 paramusercontroldatatemplate.xaml:1824 先例），
+	/// 由命令读取编辑器 Text 回写到 ShellContentA，等价于把原厂 handler 的 sender 传进来。
+	/// </summary>
+	private DelegateCommand<object> _shellContentTextChangedCommand;
 
 	private bool _isPasswordEnabled;
 
@@ -275,6 +471,14 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 
 	// 「显示参数」页签的显示项缓存（对应原厂 GroupDisplayParam.DisplayItemsA）。
 	private IList _displayItems;
+
+	// 面板级容器（原厂 ButtonSelecter_Shell.cs:37-41、136-191）：ShellRun.xaml:74/82/90
+	// 把三个子控件的 DataContext 分别指向这三个容器；行集合由容器暴露 ItemsA/DisplayItemsA。
+	private ShellScriptVarContainer _shellInVarContainer;
+
+	private ShellScriptVarContainer _shellOutVarContainer;
+
+	private ShellScriptDisplayContainer _shellDisplayContainer;
 
 	// 导出工程外部编辑回同步：原厂由脚本宿主 ShellModuleManager.exe 用 2s 定时器监视
 	// UserScript.cs（ShellModuleManager.decompiled.cs:81-83、177-180、688-706）。
@@ -329,6 +533,18 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 
 	/// <summary>页签形态（与 <see cref="UsesSplitVariablePane"/> 互斥，供模板控制可见性）。</summary>
 	public bool SupportsVariableTabs => !UsesSplitVariablePane;
+
+	/// <summary>新控件 InputParam / OutParam 的 AlternationCount 上限（原厂最多 64 个变量）。</summary>
+	public int MaxItemCount => MaxVarCount;
+
+	/// <summary>
+	/// OutParam 排序按钮的隐藏行数。本侧框架级输出（ModuRunTime/ModuStatus/ResultShow）在建行时已过滤，
+	/// 列表首行即用户首行，故为 0（原厂容器把框架行排在前面时要算进去）。
+	/// </summary>
+	public int HiddenCount => 0;
+
+	/// <summary>新控件 Internal 编辑态入口：脚本未锁定即可编辑变量行（原厂 ShellRun.IsEditCode）。</summary>
+	public bool IsEditCode => !IsScriptReadOnly;
 
 	/// <summary>
 	/// 输入页签是否可见（原厂 ButtonSelecter_Shell.cs:280-295，默认 true 见 :51）。
@@ -609,8 +825,8 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	/// <c>TypeA == "datarecord"</c>（GroupDisplayParam.cs:61-74）。ShellModuleDisplay.xml 只声明
 	/// 一个 datarecord 对象，所以脚本模块该页签固定为空列表，与原厂一致。
 	///
-	/// 未迁移：行内改名与「形状属性」按钮（DisplayObjectDecorate 在 DynamicObjectConfigControl 程序集，
-	/// 该程序集反向引用 XmlParser，不能在此引用）；脚本模块显示项恒为空，这两条交互不可达。
+	/// 行内改名与「形状属性」按钮已按 DisplayObjectDecorate.cs 迁到 ShellDisplayParamRow；
+	/// 按钮窗口经程序集限定名解析（DynamicObjectConfigControl 反向引用 XmlParser，不能静态引用）。
 	/// </summary>
 	public IList DisplayItemsA
 	{
@@ -621,6 +837,62 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 				_displayItems = BuildDisplayItems();
 			}
 			return _displayItems;
+		}
+	}
+
+	/// <summary>
+	/// 输入变量容器（原厂 ButtonSelecter_Shell.cs:136-155 的 ShellInVarContainerA，
+	/// 类型为 ShellModuleDynamicIO；本侧行模型为 ShellScriptVarItem，容器按原厂属性形态
+	/// 只做转发，不重建 DynamicIOContainer 的 IO 增删改通道）。
+	/// </summary>
+	public ShellScriptVarContainer ShellInVarContainerA
+	{
+		get
+		{
+			if (_shellInVarContainer == null)
+			{
+				_shellInVarContainer = new ShellScriptVarContainer
+				{
+					IsOutput = false,
+					DataSource = GetSevModule()
+				};
+				_shellInVarContainer.SetParentNode(this);
+			}
+			return _shellInVarContainer;
+		}
+		set => _shellInVarContainer = value;
+	}
+
+	/// <summary>输出变量容器（原厂 ButtonSelecter_Shell.cs:157-176）。</summary>
+	public ShellScriptVarContainer ShellOutVarContainerA
+	{
+		get
+		{
+			if (_shellOutVarContainer == null)
+			{
+				_shellOutVarContainer = new ShellScriptVarContainer
+				{
+					IsOutput = true,
+					DataSource = GetSevModule()
+				};
+				_shellOutVarContainer.SetParentNode(this);
+			}
+			return _shellOutVarContainer;
+		}
+		set => _shellOutVarContainer = value;
+	}
+
+	/// <summary>显示参数容器（原厂 ButtonSelecter_Shell.cs:178-191 的 GroupDisplayParam）。</summary>
+	public ShellScriptDisplayContainer ShellDisplayContainerA
+	{
+		get
+		{
+			if (_shellDisplayContainer == null)
+			{
+				_shellDisplayContainer = new ShellScriptDisplayContainer();
+				_shellDisplayContainer.SetParentNode(this);
+			}
+			return _shellDisplayContainer;
 		}
 	}
 
@@ -690,6 +962,38 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 
 	public ICommand AddOutputCommand => _addOutputCommand ?? (_addOutputCommand = new DelegateCommand(AddOutputExecute));
 
+	/// <summary>新控件行内「上移」入口（原厂容器按选中的 IO 调 AddIO/RemoveIO 重排）。</summary>
+	public ICommand MoveUpCommand => _moveUpCommand ?? (_moveUpCommand = new DelegateCommand<object>(item => MoveItem(item, -1)));
+
+	/// <summary>新控件行内「下移」入口。</summary>
+	public ICommand MoveDownCommand => _moveDownCommand ?? (_moveDownCommand = new DelegateCommand<object>(item => MoveItem(item, 1)));
+
+	private void MoveItem(object parameter, int delta)
+	{
+		ShellScriptVarItem item = parameter as ShellScriptVarItem;
+		if (item == null)
+		{
+			return;
+		}
+		ObservableCollection<ShellScriptVarItem> target = item.IsInput ? InputVars : OutputVars;
+		int index = target.IndexOf(item);
+		int destination = index + delta;
+		if (index < 0 || destination < 0 || destination >= target.Count)
+		{
+			return;
+		}
+		target.Move(index, destination);
+		UpdateDisplayIndex();
+		SetParamUnit();
+	}
+
+	/// <summary>显示项缓存失效（勾选「显示到图像」后刷新显示参数页签）。</summary>
+	public void RefreshDisplayItems()
+	{
+		_displayItems = null;
+		OnPropertyChanged("DisplayItemsA");
+	}
+
 	/// <summary>底栏「预编译」：原厂 IBottomCommand 的编译入口（ButtonSelecter_Shell.CompileCode）。</summary>
 	public ICommand CompileScriptCommand => _compileScriptCommand ?? (_compileScriptCommand = new DelegateCommand(CompileShellCode));
 
@@ -730,6 +1034,32 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 	/// <summary>解锁编辑（原厂 btnEditCode_Click）。</summary>
 	public ICommand UnlockScriptCommand => _unlockScriptCommand ?? (_unlockScriptCommand = new DelegateCommand(UnlockScript));
 
+	/// <summary>
+	/// 脚本正文编辑器 TextChanged 回写入口。参数 editor 为 DataTemplate 内的编辑器控件
+	/// （C# 为 Frontend.Controls.ShellCodeEditor，Python 为 AvalonEdit TextEditor），由 XAML 的
+	/// i:EventTrigger + InvokeCommandAction 以 CommandParameter="{Binding ElementName=...}" 传入，
+	/// 等价于原厂 handler 的 sender。原厂 C# 版读 ((TextEditor)(sender as ShellCodeEditor)).Text、
+	/// Python 版读 ((TextEditor)sender).Text，两者最终都是 TextEditor.Text。
+	/// </summary>
+	public ICommand ShellContentTextChangedCommand => _shellContentTextChangedCommand
+		?? (_shellContentTextChangedCommand = new DelegateCommand<object>(OnShellContentTextChanged));
+
+	private void OnShellContentTextChanged(object editor)
+	{
+		if (editor == null)
+		{
+			return;
+		}
+		PropertyInfo textProp = editor.GetType().GetProperty("Text", BindingFlags.Public | BindingFlags.Instance);
+		string text = textProp?.GetValue(editor) as string;
+		if (text == null || string.Equals(ShellContentA, text, StringComparison.Ordinal))
+		{
+			// 对齐原厂 TargetValueChanged 的 if (editor.Text != text)：同值不回写，避免灌值回环。
+			return;
+		}
+		ShellContentA = text;
+	}
+
 	/// <summary>是否启用脚本加密（原厂 IsPasswordEnabled）。</summary>
 	public bool IsPasswordEnabledA
 	{
@@ -742,10 +1072,15 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 			}
 			_isPasswordEnabled = value;
 			OnPropertyChanged("IsPasswordEnabledA");
+			OnPropertyChanged("IsPasswordUnEnabled");
 			OnPropertyChanged("PasswordStateA");
 			OnPropertyChanged("IsScriptReadOnly");
+			OnPropertyChanged("IsEditCode");
 		}
 	}
+
+	/// <summary>未加密（顶栏「加密」按钮可见性，对应原厂 IsPasswordUnEnabled）。</summary>
+	public bool IsPasswordUnEnabled => !IsPasswordEnabledA;
 
 	/// <summary>密码框是否明文显示（原厂 IsShowPassword，仅界面开关，不落库）。</summary>
 	public bool IsShowPasswordA
@@ -776,6 +1111,7 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 			OnPropertyChanged("PasswordA");
 			OnPropertyChanged("PasswordStateA");
 			OnPropertyChanged("IsScriptReadOnly");
+			OnPropertyChanged("IsEditCode");
 		}
 	}
 
@@ -919,6 +1255,7 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		{
 			return;
 		}
+		UpdateCanDelete();
 		SetParamUnit();
 	}
 
@@ -1334,6 +1671,7 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		IsPasswordEnabledA = true;
 		_isScriptUnlocked = false;
 		OnPropertyChanged("IsScriptReadOnly");
+		OnPropertyChanged("IsEditCode");
 		SevModule module = GetSevModule();
 		if (module != null)
 		{
@@ -1356,6 +1694,7 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		PasswordA = string.Empty;
 		_isScriptUnlocked = false;
 		OnPropertyChanged("IsScriptReadOnly");
+		OnPropertyChanged("IsEditCode");
 		SevModule module = GetSevModule();
 		if (module != null)
 		{
@@ -1376,6 +1715,7 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		}
 		_isScriptUnlocked = true;
 		OnPropertyChanged("IsScriptReadOnly");
+		OnPropertyChanged("IsEditCode");
 		OnPropertyChanged("PasswordStateA");
 	}
 
@@ -1551,6 +1891,7 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		{
 			OutputVars.Add(row);
 		}
+		UpdateCanDelete();
 		string script = Encoding.UTF8.GetString(ReadBinaryParam(module, ScriptContentKey) ?? new byte[0]);
 		int zero = script.IndexOf('\0');
 		if (zero >= 0)
@@ -1801,6 +2142,22 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		}
 	}
 
+	/// <summary>
+	/// 按可见行数刷新行级 CanDeleteA（原厂 DynamicIOContainer.UpdateCanDelete，
+	/// 反编译 DynamicIOContainer.cs:239-246：可见行 &lt;= 1 时全部不可删）。
+	/// </summary>
+	private void UpdateCanDelete()
+	{
+		foreach (ObservableCollection<ShellScriptVarItem> rows in new[] { InputVars, OutputVars })
+		{
+			bool onlyOne = rows.Count(row => row.CustomVisibleA) <= 1;
+			foreach (ShellScriptVarItem row in rows)
+			{
+				row.CanDeleteA = !onlyOne;
+			}
+		}
+	}
+
 	private void AddInputExecute()
 	{
 		AddVar(InputVars, isInput: true, "in");
@@ -1833,7 +2190,76 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		};
 		item.SetParentNode(this);
 		rows.Add(item);
+		UpdateCanDelete();
 		SetParamUnit();
+	}
+}
+
+/// <summary>
+/// 脚本变量面板容器（原厂 ShellModuleControl/Apps.XmlParser.ParamTab/ShellModuleDynamicIO.cs:17-46
+/// 的 ShellModuleDynamicIO）。原厂继承 DynamicIOContainer&lt;ShellDynamicIO&gt;，其 ItemsA /
+/// MaxItemCount / HiddenCount / AddCommand 由基类提供。
+///
+/// 【本方设计，非原厂迁移】原厂行类型 ShellDynamicIO 依赖上层 DynamicObjectManager/ShellHelper，
+/// 本类所在的 XmlParser 是底层程序集、无法反向引用上层；照搬原厂容器会引入循环依赖。
+/// 故本类不继承 DynamicIOContainer&lt;ShellDynamicIO&gt;，仅按同一属性形状转发本侧既有行集合与命令。
+/// 此差异已取证（原厂 DynamicIOContainer.cs / ShellDynamicIO.cs），非"无法获得证据"，是分层约束下的本方适配。
+/// </summary>
+public sealed class ShellScriptVarContainer : BaseNode
+{
+	/// <summary>原厂 DynamicIOContainer.DataSource / IsOutput。</summary>
+	public SevModule DataSource { get; set; }
+
+	/// <summary>true = 输出变量（原厂 ShellOutVarContainer 设 IsOutput=true）。</summary>
+	public bool IsOutput { get; set; }
+
+	/// <summary>原厂 DynamicIOContainer.ItemsA：容器行集合。</summary>
+	public IList ItemsA
+	{
+		get
+		{
+			ShellScriptParamItemBase owner = GetParentNode() as ShellScriptParamItemBase;
+			if (owner == null)
+			{
+				return new List<object>();
+			}
+			return IsOutput ? (IList)owner.OutputVars : owner.InputVars;
+		}
+	}
+
+	/// <summary>原厂 ShellModuleDynamicIO.cs:37 的 HiddenCount。</summary>
+	public int HiddenCount => (GetParentNode() as ShellScriptParamItemBase)?.HiddenCount ?? 0;
+
+	/// <summary>原厂 DynamicIOContainer.MaxItemCount（本侧 MaxVarCount=64）。</summary>
+	public int MaxItemCount => (GetParentNode() as ShellScriptParamItemBase)?.MaxItemCount ?? 0;
+
+	/// <summary>原厂 DynamicIOContainer.AddCommand：新增一行。</summary>
+	public ICommand AddCommand
+	{
+		get
+		{
+			ShellScriptParamItemBase owner = GetParentNode() as ShellScriptParamItemBase;
+			return IsOutput ? owner?.AddOutputCommand : owner?.AddInputCommand;
+		}
+	}
+}
+
+/// <summary>
+/// 脚本显示参数面板容器（原厂 ButtonSelecter_Shell.ShellDisplayContainerA 的 GroupDisplayParam）。
+/// 原厂容器暴露 DisplayItemsA 与 UpdateDisplayItems；本侧行集合由 ShellScriptParamItemBase 提供。
+///
+/// 【本方设计，非原厂迁移】原厂 GroupDisplayParam 位于上层 DynamicObjectConfigControl，
+/// XmlParser 无法反向引用；本类按同一属性形状转发，未迁移原厂类型。原因同上：分层约束，非证据缺失。
+/// </summary>
+public sealed class ShellScriptDisplayContainer : BaseNode
+{
+	/// <summary>原厂 GroupDisplayParam.DisplayItemsA。</summary>
+	public IList DisplayItemsA => (GetParentNode() as ShellScriptParamItemBase)?.DisplayItemsA ?? new List<object>();
+
+	/// <summary>原厂 GroupDisplayParam.cs:136-140 的 UpdateDisplayItems。</summary>
+	public void UpdateDisplayItems()
+	{
+		(GetParentNode() as ShellScriptParamItemBase)?.RefreshDisplayItems();
 	}
 }
 
@@ -1845,25 +2271,106 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 ///   ValueType   ← DisplayObjectDecorate.cs:90-104（outlinepoint→pointset、annularsector→annulus）；
 ///   RelateIOPre ← DisplayObjectDecorate.cs:86（"输入"/"Output" 前缀）；
 ///   RelateIO    ← DisplayObjectDecorate.cs:88（关联端口，XAML 取它的 Name）。
-/// 改名与形状配置命令属 DisplayObjectDecorate 的编辑能力，未迁移（见 ShellScriptParamItemBase.DisplayItemsA）。
+/// 改名与形状配置命令按 DisplayObjectDecorate.cs 迁到本行模型（TextChangedCommand / ConfigShapeCommand）。
 /// </summary>
 public sealed class ShellDisplayParamRow
 {
+	private readonly DynamicObject _source;
+
+	private string _name;
+
+	private DelegateCommand<string> _textChangedCommand;
+
+	private DelegateCommand _configShapeCommand;
+
 	public ShellDisplayParamRow(DynamicObject source)
 	{
-		Name = source.NameA ?? string.Empty;
+		_source = source;
+		_name = source.NameA ?? string.Empty;
 		ValueType = MapValueType(source.TypeA);
 		RelateIO = source.RelateIO;
 		RelateIOPre = BuildRelateIOPre(RelateIO);
 	}
 
-	public string Name { get; }
+	public string Name => _name;
 
 	public string ValueType { get; }
 
 	public string RelateIOPre { get; }
 
 	public SevIO RelateIO { get; }
+
+	/// <summary>新控件 DisplayConfig 行内改名入口（原厂 DisplayObjectDecorate.NameA 编辑）。</summary>
+	public ICommand TextChangedCommand => _textChangedCommand
+		?? (_textChangedCommand = new DelegateCommand<string>(Rename));
+
+	/// <summary>
+	/// 形状属性配置（原厂 DynamicObjectConfigControl/DisplayObjectDecorate.cs:192-210 的
+	/// ConfigShapeCommand；执行体同文件 :317-350）。
+	/// </summary>
+	public ICommand ConfigShapeCommand => _configShapeCommand
+		?? (_configShapeCommand = new DelegateCommand(ConfigShapeCommandExecute));
+
+	private void ConfigShapeCommandExecute()
+	{
+		ShapePropertyConfigRoot instance = ShapePropertyConfigRoot.GetInstance();
+		Tab tab = instance.Items.OfType<Tab>().FirstOrDefault((Tab p) => p.Name == _source.TypeA) ?? instance.Items.OfType<Tab>().Single((Tab p) => p.Name == "default");
+		Tab tab2 = tab.Clone<Tab>();
+		tab2.SetParentNode(_source);
+		tab2.InitCollection();
+		tab2.OnXmlLoaded();
+		tab2.DoIniter();
+		Window shapePropertyConfigWin = CreateShapePropertyConfigWin();
+		shapePropertyConfigWin.DataContext = tab2;
+		SetShapePropertyConfigTarget(shapePropertyConfigWin, _source);
+		shapePropertyConfigWin.Loaded += ShapePropertyConfigWin_Loaded;
+		shapePropertyConfigWin.ShowDialog();
+	}
+
+	// 【本方设计，非原厂迁移】ShapePropertyConfigWin 位于 SunEyeVision.DynamicObjectConfigControl
+	// （该程序集引用 XmlParser，不能静态反向引用）；原厂 DynamicObjectDecorate.cs:327 在同一程序集内直接 new。
+	// 这里按程序集限定名反射取同一类型，行为等价但形态非原厂。原因是分层约束，非证据缺失。
+	private const string ShapePropertyConfigWindowTypeName =
+		"SunEyeVision.DynamicObjectConfigControl.UI.ShapePropertyConfigWin, SunEyeVision.DynamicObjectConfigControl";
+
+	private static Window CreateShapePropertyConfigWin()
+	{
+		return (Window)Activator.CreateInstance(Type.GetType(ShapePropertyConfigWindowTypeName, throwOnError: true));
+	}
+
+	private static void SetShapePropertyConfigTarget(Window window, object target)
+	{
+		PropertyInfo property = window.GetType().GetProperty("TargetObj", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+		property.SetValue(window, target, null);
+	}
+
+	private void ShapePropertyConfigWin_Loaded(object sender, RoutedEventArgs e)
+	{
+		if (sender is Window shapePropertyConfigWin)
+		{
+			shapePropertyConfigWin.Loaded -= ShapePropertyConfigWin_Loaded;
+			object obj = _source?.GetTopBaseNode();
+			if (obj is ParamRoot)
+			{
+				obj = ((obj as ParamRoot).Owner as SevModule)?.Params?.GetParamRoot();
+			}
+			if (obj is AlgorithmTabRoot { IsSubscribeInWindow: not false } algorithmTabRoot)
+			{
+				algorithmTabRoot.IsSubscribeInWindow = false;
+				algorithmTabRoot.IsSubscribeInWindow = true;
+			}
+		}
+	}
+
+	private void Rename(string text)
+	{
+		if (string.IsNullOrWhiteSpace(text))
+		{
+			return;
+		}
+		_source.NameA = text;
+		_name = text;
+	}
 
 	/// <summary>显示类型映射（DisplayObjectDecorate.cs:90-104）。</summary>
 	private static string MapValueType(string type)

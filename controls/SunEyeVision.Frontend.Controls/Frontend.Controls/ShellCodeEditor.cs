@@ -3,11 +3,16 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
-using System.Text;
+using System.Reflection;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using SunEyeVision.Localization;
+using SunEyeVision.XmlParser.ParamTab;
+using SunEyeVision.GlobalScriptUI;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Document;
@@ -16,13 +21,19 @@ using ICSharpCode.AvalonEdit.Indentation;
 using ICSharpCode.AvalonEdit.Indentation.CSharp;
 using ICSharpCode.NRefactory;
 using ICSharpCode.NRefactory.Editor;
+using ICSharpCode.NRefactory.TypeSystem;
 using SunEyeVision.CodeCompletion;
 using SunEyeVision.CodeCompletion.DataItems;
+using SunEyeVision.PlatformSDKCS;
+using SunEyeVision.Utility;
+using SunEyeVision.Utility.SingleInstance;
 
 namespace SunEyeVision.Frontend.Controls;
 
 public class ShellCodeEditor : CodeTextEditor
 {
+	private delegate void AsyncTask();
+
 	private readonly MenuItem _addModule = new MenuItem
 	{
 		Header = AppLocalizationService.GetLang("添加模块名")
@@ -37,6 +48,12 @@ public class ShellCodeEditor : CodeTextEditor
 	private bool _branchSet;
 
 	private ObservableCollection<string> _modulenames;
+
+	public int nTextLen = 0;
+
+	private List<Assembly> objListAssembly = null;
+
+	private List<string> objListAssmblyName = null;
 
 	private int ReplaceLeft { get; set; }
 
@@ -134,84 +151,214 @@ public class ShellCodeEditor : CodeTextEditor
 
 	public ShellCodeEditor()
 	{
-		//IL_021e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0228: Expected Obj, but got Unknown
+		//IL_0178: Unknown result type (might be due to invalid IL or missing references)
+		//IL_0182: Expected Obj, but got Unknown
 		BeginAddVariable += ShellCodeEditor_BeginAddVariable;
 		((TextEditor)this).TextArea.Caret.PositionChanged += Caret_PositionChanged;
-		Completion = new CSharpCompletion();
-		FwContextMenu fwContextMenu = new FwContextMenu
+		Completion = new CSharpCompletion(GetAssemblies());
+		SunEyeVision.Controls.SevContextMenu contextMenu = new SunEyeVision.Controls.SevContextMenu
 		{
 			StaysOpen = true,
 			Items = 
 			{
 				(object)new MenuItem
 				{
-					Header = "复制"
+					Command = ApplicationCommands.Copy
 				},
 				(object)new MenuItem
 				{
-					Header = "剪切"
+					Command = ApplicationCommands.Cut
 				},
 				(object)new MenuItem
 				{
-					Header = "粘贴"
+					Command = ApplicationCommands.Paste
 				},
 				(object)new MenuItem
 				{
-					Header = "撤销"
+					Command = ApplicationCommands.Undo
 				},
 				(object)new MenuItem
 				{
-					Header = "重做"
+					Command = ApplicationCommands.Redo
 				},
 				(object)new MenuItem
 				{
-					Header = "智能感知"
+					Command = cmdCtrlSpace,
+					Header = AppLocalizationService.GetLang("智能感知")
 				}
 			}
 		};
-		(fwContextMenu.Items[0] as MenuItem).Click += SevMenuItem_Click;
-		(fwContextMenu.Items[1] as MenuItem).Click += SevMenuItem_Click;
-		(fwContextMenu.Items[2] as MenuItem).Click += SevMenuItem_Click;
-		(fwContextMenu.Items[3] as MenuItem).Click += SevMenuItem_Click;
-		(fwContextMenu.Items[4] as MenuItem).Click += SevMenuItem_Click;
-		(fwContextMenu.Items[5] as MenuItem).Click += SevMenuItem_Click;
-		((FrameworkElement)(object)((TextEditor)this).TextArea).ContextMenu = fwContextMenu;
+		((FrameworkElement)(object)((TextEditor)this).TextArea).ContextMenu = contextMenu;
 		((TextEditor)this).TextArea.IndentationStrategy = (IIndentationStrategy)new CSharpIndentationStrategy(((TextEditor)this).Options);
-		((TextEditor)this).Encoding = Encoding.GetEncoding("GB2312");
+		((UIElement)(object)((TextEditor)this).TextArea).PreviewKeyUp += TextArea_PreviewKeyUp;
 	}
 
-	private void SevMenuItem_Click(object sender, RoutedEventArgs e)
+	private void TextArea_PreviewKeyUp(object sender, KeyEventArgs e)
 	{
-		if (!(sender is MenuItem { Header: var header }))
+		if (e.Key == Key.Return && CSevObjectBase.GetIsSDKMode())
 		{
-			return;
-		}
-		object obj = header;
-		if (obj != null)
-		{
-			switch (obj as string)
+			string value = "\n";
+			int num = 1;
+			int selectionStart = ((TextEditor)this).SelectionStart;
+			if (completionWindow != null && completionWindow.CompletionList.SelectedItem != null)
 			{
-			case "复制":
-				((TextEditor)this).Copy();
-				break;
-			case "剪切":
-				((TextEditor)this).Cut();
-				break;
-			case "粘贴":
-				((TextEditor)this).Paste();
-				break;
-			case "撤销":
-				((TextEditor)this).Undo();
-				break;
-			case "重做":
-				((TextEditor)this).Redo();
-				break;
-			case "智能感知":
-				cmdCtrlSpace.Execute(new object(), (IInputElement)this);
-				break;
+				value = completionWindow.CompletionList.SelectedItem.Text;
+				int count = ((CompletionWindowBase)completionWindow).EndOffset - ((CompletionWindowBase)completionWindow).StartOffset;
+				string text = ((TextEditor)this).Text.Remove(((CompletionWindowBase)completionWindow).StartOffset, count);
+				selectionStart = ((CompletionWindowBase)completionWindow).StartOffset;
+				((TextEditor)this).Text = text.Insert(selectionStart, value);
+				((TextEditor)this).SelectionStart = selectionStart + value.Length;
+				((Window)(object)completionWindow).Close();
+			}
+			else if (nTextLen == ((TextEditor)this).Text.Length)
+			{
+				string text2 = ((TextEditor)this).Text.Insert(selectionStart, value);
+				((TextEditor)this).Text = text2;
+				((TextEditor)this).SelectionStart = selectionStart + num;
 			}
 		}
+		nTextLen = ((TextEditor)this).Text.Length;
+	}
+
+	public bool UpdateAssembile(ShellRefrences[] assembilesName)
+	{
+		//IL_0055: Unknown result type (might be due to invalid IL or missing references)
+		//IL_005b: Invalid comparison between Unknown and I4
+		try
+		{
+			if (assembilesName == null || assembilesName.Length < 1)
+			{
+				return false;
+			}
+			List<Assembly> list = new List<Assembly>();
+			List<string> list2 = new List<string>();
+			for (int i = 0; i < assembilesName.Length; i++)
+			{
+				if (string.IsNullOrEmpty(assembilesName[i].Name))
+				{
+					continue;
+				}
+				bool flag = false;
+				string text = assembilesName[i].FullName();
+				if ((int)assembilesName[i].refrencesType == 4)
+				{
+					if (File.Exists(text))
+					{
+						list2.Add(text);
+					}
+				}
+				else
+				{
+					flag = true;
+				}
+				if (flag)
+				{
+					Assembly item = Assembly.LoadFrom(text);
+					list.Add(item);
+				}
+			}
+			Completion = new CSharpCompletion(list);
+			AddAssemblyTask(list2);
+		}
+		catch (Exception)
+		{
+		}
+		return true;
+	}
+
+	public string SetListAssembly(List<ShellRefrences> assembilesName)
+	{
+		//IL_009d: Unknown result type (might be due to invalid IL or missing references)
+		//IL_00a3: Invalid comparison between Unknown and I4
+		string text = string.Empty;
+		if (assembilesName == null || assembilesName.Count < 1)
+		{
+			return text;
+		}
+		if (objListAssembly == null)
+		{
+			objListAssembly = new List<Assembly>();
+		}
+		objListAssembly.Clear();
+		objListAssmblyName.Clear();
+		List<string> list = new List<string>();
+		for (int i = 0; i < assembilesName.Count; i++)
+		{
+			if (string.IsNullOrEmpty(assembilesName[i].Name))
+			{
+				continue;
+			}
+			bool flag = false;
+			string text2 = assembilesName[i].FullName();
+			if ((int)assembilesName[i].refrencesType == 4)
+			{
+				if (File.Exists(text2))
+				{
+					list.Add(text2);
+				}
+				else
+				{
+					text = text + assembilesName[i].Name + "\r\n";
+				}
+			}
+			else
+			{
+				flag = true;
+			}
+			if (flag)
+			{
+				Assembly item = Assembly.LoadFrom(text2);
+				objListAssembly.Add(item);
+			}
+			objListAssmblyName.Add(assembilesName[i].Name);
+		}
+		Completion = new CSharpCompletion(objListAssembly);
+		AddAssemblyTask(list);
+		return text;
+	}
+
+	private void AddAssemblyTask(List<string> assemblyName)
+	{
+		AsyncTask asyncTask = () =>
+		{
+			Parallel.For(0, assemblyName.Count, (int i) =>
+			{
+				Completion.AddAssembly(assemblyName[i]);
+			});
+		};
+		asyncTask.BeginInvoke(null, null);
+	}
+
+	public List<Assembly> GetAssemblies()
+	{
+		if (objListAssembly != null && objListAssembly.Count > 0)
+		{
+			return objListAssembly;
+		}
+		if (objListAssembly == null)
+		{
+			objListAssembly = new List<Assembly>();
+		}
+		objListAssembly.Clear();
+		objListAssembly = new List<Assembly>
+		{
+			typeof(object).Assembly,
+			typeof(Uri).Assembly,
+			typeof(Enumerable).Assembly,
+			typeof(MessageBox).Assembly
+		};
+		Assembly item = Assembly.LoadFrom(CurrentPathHelper.Instance.GetCurrentPath() + "\\Module(sp)\\x64\\Logic\\ShellModule\\Script.Methods.dll");
+		objListAssembly.Add(item);
+		if (objListAssmblyName == null)
+		{
+			objListAssmblyName = new List<string>();
+		}
+		objListAssmblyName.Clear();
+		objListAssembly.ForEach((Assembly x) =>
+		{
+			objListAssmblyName.Add(x.FullName.Substring(0, x.FullName.IndexOf(",")) + ".dll");
+		});
+		return objListAssembly;
 	}
 
 	private void Caret_PositionChanged(object sender, EventArgs e)
@@ -230,7 +377,7 @@ public class ShellCodeEditor : CodeTextEditor
 			return;
 		}
 		position = caret.Position;
-		ICSharpCode.NRefactory.TextLocation location = position.Location;
+		TextLocation location = position.Location;
 		if (location.IsEmpty)
 		{
 			return;
@@ -241,7 +388,7 @@ public class ShellCodeEditor : CodeTextEditor
 			return;
 		}
 		DocumentLine lineByNumber = ((TextEditor)this).TextArea.TextView.Document.GetLineByNumber(caret.Line);
-		string text = ((TextEditor)this).TextArea.TextView.Document.GetText((ICSharpCode.NRefactory.Editor.ISegment)(object)lineByNumber);
+		string text = ((TextEditor)this).TextArea.TextView.Document.GetText((ISegment)(object)lineByNumber);
 		if (string.IsNullOrEmpty(text))
 		{
 			return;
@@ -254,7 +401,7 @@ public class ShellCodeEditor : CodeTextEditor
 		}
 		catch (Exception ex)
 		{
-			FwMessageBox.Show(ex.Message, MessageIcons.Error);
+			SunEyeVision.Controls.SevMessageBox.Show(ex.Message, SunEyeVision.Controls.MessageButtons.Normal, SunEyeVision.Controls.MessageIcons.Error);
 		}
 	}
 
@@ -282,11 +429,11 @@ public class ShellCodeEditor : CodeTextEditor
 		if (IsBranchSet)
 		{
 			DocumentLine lineByNumber = ((TextEditor)this).TextArea.TextView.Document.GetLineByNumber(((TextEditor)this).TextArea.Caret.Line);
-			string text = ((TextEditor)this).TextArea.TextView.Document.GetText((ICSharpCode.NRefactory.Editor.ISegment)(object)lineByNumber);
+			string text = ((TextEditor)this).TextArea.TextView.Document.GetText((ISegment)(object)lineByNumber);
 			string arg = text.Substring(0, ReplaceLeft);
 			string text2 = text.Substring(ReplaceRight - 1, text.Length - ReplaceRight + 1);
 			string text3 = $"{arg}\"{param}\"{text2}";
-			((TextEditor)this).TextArea.Document.Replace((ICSharpCode.NRefactory.Editor.ISegment)(object)lineByNumber, text3);
+			((TextEditor)this).TextArea.Document.Replace((ISegment)(object)lineByNumber, text3);
 			Caret caret = ((TextEditor)this).TextArea.Caret;
 			caret.Offset -= text2.Length;
 		}
@@ -330,6 +477,44 @@ public class ShellCodeEditor : CodeTextEditor
 			ReplaceRight = column + num3;
 			ReplaceLeft = num;
 			IsBranchSet = true;
+		}
+	}
+
+	public void AddShellVariable(ObservableCollection<ShellScriptVarItem> category, int paramType)
+	{
+		if (category == null)
+		{
+			return;
+		}
+		List<CompletionData> list = new List<CompletionData>();
+		foreach (ShellScriptVarItem item in category)
+		{
+			string text = item.NameA;
+			if (text.First() == '%' && text.Last() == '%' && text.Length > 1)
+			{
+				text = text.Substring(1, text.Length - 2);
+			}
+			CompletionData completionData = new CompletionData(text);
+			completionData.Image = CompletionImage.GetImage("Property", (ICSharpCode.NRefactory.TypeSystem.Accessibility)1);
+			switch (paramType)
+			{
+			case 1:
+				completionData.Description = AppLocalizationService.GetLang("输入变量") + "：" + item.DisplayValueTypeA + "  ";
+				break;
+			case 2:
+				completionData.Description = AppLocalizationService.GetLang("输出变量") + "：" + item.DisplayValueTypeA + "  ";
+				break;
+			}
+			list.Add(completionData);
+		}
+		switch (paramType)
+		{
+		case 1:
+			completionDatas_Shell_In = list;
+			break;
+		case 2:
+			completionDatas_Shell_Out = list;
+			break;
 		}
 	}
 

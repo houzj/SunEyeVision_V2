@@ -5087,6 +5087,110 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	}
 
 	/// <summary>
+	/// 校验 IMAGE 输入端口的完整性（原厂 GetInputImage 口径，统一入口）。
+	/// <para>
+	/// 原厂证据（统一证据库 <c>工具反编译/ToolPackages</c>）：
+	/// <c>Measurement-C2CMeasure/native/1800080c0_FUN_1800080c0.c:34-154</c>、
+	/// <c>Measurement-L2CMeasure/native/180011d30_FUN_180011d30.c</c>、
+	/// <c>Measurement-P2CMeasure/native/180007d00_FUN_180007d00.c:尾部</c>：
+	/// 先取 <c>InImage</c>，再读 <c>InImageWidth/Height/PixelFormat</c>，按像元格式算期望缓冲
+	/// （0x1000000/0x1080001=1B/px、0x2180014/0x2180021=3B/px），严格断言实际长度==期望；
+	/// 不等返回 <c>-0x1ffffcec</c>=0xE0000314，宽或高 &lt;1 记无效，端口未连/无值分别记
+	/// <c>-0x1ffffce4</c>=0xE000031C / <c>-0x1ffffce5</c>=0xE000031B。未知格式原厂直接放行。
+	/// </para>
+	/// <para>
+	/// 只校验输入完整性，不读像素参与几何计算（测量输入是上游点/线/圆）。IsPrefer 端口未连接
+	/// 或本次无值时按可选语义跳过；IsForce 端口缺图报错，与原厂 IsForce 声明一致。
+	/// </para>
+	/// </summary>
+	protected void ValidateImageInputIntegrity(string portName = "InputImage")
+	{
+		SevIO port = Inputs[portName];
+		if (port == null)
+		{
+			return;
+		}
+		bool required = port.IsForce;
+		SevIO imageLeaf = port.Children["InImage"];
+		SevIO widthLeaf = port.Children["InImageWidth"];
+		SevIO heightLeaf = port.Children["InImageHeight"];
+		SevIO formatLeaf = port.Children["InImagePixelFormat"];
+		if (imageLeaf == null || widthLeaf == null || heightLeaf == null || formatLeaf == null)
+		{
+			if (required)
+			{
+				throw new SevCoreException(unchecked((int)0xE000031C),
+					$"{Name}.{portName} 输入图像端口缺少 InImage/宽/高/格式子端口（原厂 GetInputImage 返回 0xE000031C）");
+			}
+			return;
+		}
+
+		byte[] buffer = null;
+		int width = 0;
+		int height = 0;
+		uint pixelFormat = 0;
+		object raw = imageLeaf.GetValue(ExecuteCount, 0);
+		if (raw is ImageData direct)
+		{
+			buffer = direct.ImageBuffer;
+			width = direct.Width;
+			height = direct.Height;
+			pixelFormat = direct.DetailedPixelFormat != 0u
+				? direct.DetailedPixelFormat
+				: ImageData.GetPixelFormatProtocolCode(direct.PixelFormat);
+		}
+		else if (raw is ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data chunk)
+		{
+			buffer = chunk.GetData();
+			width = ReadImageInputInt(widthLeaf);
+			height = ReadImageInputInt(heightLeaf);
+			pixelFormat = (uint)ReadImageInputInt(formatLeaf);
+		}
+		if (buffer == null || buffer.Length == 0)
+		{
+			if (required)
+			{
+				throw new SevCoreException(unchecked((int)0xE000031B),
+					$"{Name}.{portName}.InImage 本次执行无图像数据（原厂 GetInputImage 返回 0xE000031B）");
+			}
+			return;
+		}
+		if (width < 1 || height < 1)
+		{
+			throw new SevCoreException(unchecked((int)0xE0000314),
+				$"{Name}.{portName} 图像尺寸 {width}x{height} 无效（宽或高 < 1，原厂记 0xE0000314）");
+		}
+
+		int bytesPerPixel;
+		if (pixelFormat == 0x1000000u || pixelFormat == 0x1080001u)
+		{
+			bytesPerPixel = 1;
+		}
+		else if (pixelFormat == 0x2180014u || pixelFormat == 0x2180021u)
+		{
+			bytesPerPixel = 3;
+		}
+		else
+		{
+			// 原厂对未知像元格式直接返回 0，不做长度断言，这里同口径放行。
+			return;
+		}
+		long expected = (long)width * height * bytesPerPixel;
+		if (buffer.Length != expected)
+		{
+			throw new SevCoreException(unchecked((int)0xE0000314),
+				$"{Name}.{portName} 图像缓冲区长度 {buffer.Length} 与期望 {expected} 不符"
+				+ $"（{width}x{height}，像元格式 0x{pixelFormat:X}，原厂 GetInputImage 返回 0xE0000314）");
+		}
+	}
+
+	private int ReadImageInputInt(SevIO leaf)
+	{
+		object value = leaf?.GetValue(ExecuteCount, 0);
+		return value == null ? 0 : Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture);
+	}
+
+	/// <summary>
 	/// 获取IO图像值
 	/// </summary>
 	/// <param name="vmIOName">输出名称</param>

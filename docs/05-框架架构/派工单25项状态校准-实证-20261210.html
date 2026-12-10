@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>派工单 25 项状态校准 — 实证（2026-12-10）</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1200px;margin:30px auto;padding:0 20px;line-height:1.65;color:#222}
+h1{font-size:24px;border-bottom:2px solid #333;padding-bottom:8px}
+h2{font-size:18px;margin-top:26px;border-left:4px solid #2563eb;padding-left:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0}
+th,td{border:1px solid #ccc;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f2f4f8}
+code{background:#f5f5f5;padding:1px 4px;font-family:Consolas,monospace;font-size:12px}
+.done{color:#0a7;font-weight:500}.part{color:#b8860b;font-weight:500}.todo{color:#c00;font-weight:500}.hold{color:#666}
+.concl{background:#e8f4ff;border:1px solid #8ab4e0;padding:13px 17px;border-radius:6px;margin:15px 0}
+.note{color:#555;font-size:13px}
+</style>
+</head>
+<body>
+<h1>派工单 25 项状态校准 — 实证</h1>
+<p class="note">2026-12-10 ｜ 方法：逐项拿源码/已落盘文档实证，账本只作线索。起因：配置键与通信设备两块实证后发现账本把已完成标为未完成。队员模式并行校准，4 队员分头取证。本文为汇总，各队员判定附证据。</p>
+
+<div class="concl">
+<b>校准目的：</b>把"账本声称的未完成"与"源码实证的真实状态"对齐，产出一份可信的待办清单。判定分四档：<span class="done">已完成</span>（代码/文档已落地）、<span class="part">部分完成</span>、<span class="todo">真未完成</span>、<span class="hold">挂起</span>（外部依赖，代码侧可能已做完）。
+</div>
+
+<h2>已坐实的两块（队长亲自取证）</h2>
+
+<h3>A. 通信设备 4 项 — 账本全错，实际已全部完成</h3>
+<table>
+<tr><th>编号</th><th>账本状态</th><th>实证状态</th><th>铁证（文件:行号）</th></tr>
+<tr><td>#31 设备族迁移</td><td>进行中</td><td class="done">已完成（7 类驱动）</td><td><code>SevGatewayDeviceDriver.cs:78-108</code> 工厂分发；7 类驱动齐全；全 gateway 零 TODO/NotImplementedException</td></tr>
+<tr><td>#47 欧姆龙 FINS</td><td>未完成</td><td class="done">已完成</td><td><code>SevFinsFrame.cs</code> 375 行（BuildRead/TryBuildWrite/WrapTcp/TryParseBody）；<code>SevOmronDeviceDriver.cs:205</code> 读 / <code>:605</code> 写实际调用</td></tr>
+<tr><td>#49 灯控与 IO</td><td>未完成</td><td class="done">已完成</td><td><code>SevLightIoDeviceDriver.cs</code> 248 行（Read:69 / SendValues:205 override）；工厂 <code>:37</code> 注册单例；17 个灯控型号</td></tr>
+<tr><td>#112 设备族批量写</td><td>阻塞</td><td class="done">已完成</td><td>各驱动 SendValues 已实现；SevFinsFrame.TryBuildWrite / SevMitsuWriteFrame / SevS7WriteFrame / SevKeyenceWriteFrame 四个写帧类齐备</td></tr>
+</table>
+
+<h3>B. 服务配置键 12 项 — 逐键判定，非缺口</h3>
+<p>详见 <a href="服务配置键-取舍决策-20261210.html">配置键取舍决策</a>：4 键 ini 无消费方（2 自研替代 + 2 场景不存在）、4 键已自研实现/语义对标、2 键真等价、2 项较弱可吸收。账本"Server 主体完成"的问题不在键数量，在当时没有逐键判定。</p>
+
+<h2>队员校准结果（汇总中）</h2>
+<p class="note">4 名队员并行取证：① 脚本线 6 项 ② 结果语义 4 项 ③ 取证 3 项 + 杂项 8 项 ④ 通信设备复核 + 账本模式分析。结果到达后逐项填入下表。</p>
+<table>
+<tr><th>区</th><th>编号</th><th>名称</th><th>账本状态</th><th>实证状态</th><th>证据</th></tr>
+<tr><td>B 结果语义</td><td>#62</td><td>端口→值语义基线</td><td>未完成</td><td class="part">部分完成</td><td><code>plans/tool-result-baseline.json</code> 80工具931端口清单已落地，但 <code>semantics</code> 字段 931/931 全 null（:30）；<code>utilities/build_result_baseline.py:4</code> 自述"供后续填写"——端口清单有，类型/单位/取值范围语义列一处未填</td></tr>
+<tr><td>B 结果语义</td><td>#71</td><td>位置修正链（32工具）</td><td>未完成</td><td class="done">已完成</td><td><code>CircleFindModule.cs:293-346</code> PublishFixture 读10个 Fixture* 输入→角度归一/缩放兜底→透传 OutputFixture*；当前56个工具含 PublishFixture；提交 <code>e0bb1589a</code>；取证文档 :155-164。26处拦截已删</td></tr>
+<tr><td>B 结果语义</td><td>#76</td><td>几何工具 InputImage 校验</td><td>未完成</td><td class="todo">真未完成</td><td>取证文档 :154 明言"本轮不改代码…是否平台强制校验尚未确认"；10个几何工具源码 InImage 引用均为0；<code>SevIO.cs:114,729</code> 的 IsForce 仅查连接、不校验尺寸/格式/缓冲区长度；提交 <code>5f18d32e3</code> 仅取证。多图/长度不符静默</td></tr>
+<tr><td>B 结果语义</td><td>#79</td><td>工具自报结果状态</td><td>挂起</td><td class="hold">挂起（代码侧已完成）</td><td><code>SevExecutionEngine.cs:367-384</code> <code>ok &amp;&amp; (ReportedResultOk ?? true)</code> 写 ModuStatus；63个工具设 ReportedResultOk；提交 <code>bc2334600</code>。仅剩人工验收</td></tr>
+<tr><td>A 脚本线</td><td>#11</td><td>G5 脚本落盘往返与变量互通</td><td>未完成</td><td class="done">已完成</td><td><code>UserGlobalScriptManger.cs:416</code> 序列化、<code>:1493/:1516</code> 读回还原；Shell/PyShell 的 IoTable 往返（ShellScriptIoTable.cs:89-137）</td></tr>
+<tr><td>A 脚本线</td><td>#64</td><td>两脚本模块参数页 UI 重做</td><td>未完成</td><td class="done">已完成</td><td><code>ParamTemplates.Shell.xaml:279/:283</code> 两模块底栏命令 + :50-60 原厂对照注释</td></tr>
+<tr><td>A 脚本线</td><td>#67</td><td>全局脚本编译改原厂形态</td><td>未完成</td><td class="done">已完成</td><td><code>RemoteLoader.cs:282-292</code> Roslyn 后端；<code>UserGlobalScriptSupport.cs:197-214</code> 编译、:268-300 错误回显、:302-344 引用清单</td></tr>
+<tr><td>A 脚本线</td><td>#87</td><td>C# 脚本通信发送通道</td><td>未完成</td><td class="todo">真未完成</td><td><code>GatewaySdkAPI.cs:1-5</code> 仅空类；<code>ImvsPlatformSDK_API.cs:184-193</code> 末端返回 NotSupported，注释明写 SendCommDeviceData 未接入；GlobalScript 与 gateway 零互相引用</td></tr>
+<tr><td>A 脚本线</td><td>#94</td><td>预编译与参数页执行接通</td><td>未完成</td><td class="done">已完成</td><td><code>ShellScriptVarItem.cs:1423-1441</code> 真实写 SetShellContent + 轮询 CompileResult；:1466-1490 超时提示；模板 :235-245 失败输出区</td></tr>
+<tr><td>A 脚本线</td><td>#122</td><td>脚本渲染宿主与跨进程图像回传</td><td>未完成</td><td class="part">部分完成</td><td><code>ScriptApi.cs:364-371</code> ShowImage / :383-611 DrawShape 已落地；但 <code>ScriptRenderManager.cs:63-70</code> 无 sink 即抛异常，全仓 <code>ISevScriptRenderSink</code> 仅测试实现，Wire 层零命中图像命令——宿主 sink 与跨进程回传缺失</td></tr>
+<tr><td>C 通信设备</td><td>#31/#47/#49/#112</td><td>设备族/FINS/灯控/批量写</td><td>进行中/未完成/阻塞</td><td class="done">已全部完成</td><td>见上节队长取证：7类驱动齐全、FINS帧375行、灯控248行、四个写帧类齐备，零 TODO</td></tr>
+<tr><td>D 取证</td><td>#155</td><td>标定矩阵语义与格式取证</td><td>挂起</td><td class="done">已完成</td><td><code>圆查找-迁移取证与差异清单-20261206-153000.html:1363-1384</code> §91 已证实 9 float 行优先矩阵、pixel→world、.iwcal 36B 无头；evi3 的 shots3/samples3 空且无新结论——取证已落盘，不必再挂起</td></tr>
+<tr><td>D 取证</td><td>#156</td><td>边缘缺陷原生反编译</td><td>进行中</td><td class="part">部分完成</td><td>同文档 :1648-1660 判据探针；<code>EdgeFlawInspTrainer.cs:203</code> 二次卡尺两遍已实现；<code>EdgeFlawInspModel.cs:66</code> 自定义 SEVEDG01 明确不兼容原厂格式——模型二进制格式仍未复刻</td></tr>
+<tr><td>D 取证</td><td>#188</td><td>evi2 方案与坐标系真值</td><td>挂起</td><td class="hold">挂起（代码侧未做完）</td><td><code>vm-evidence/calib-matrix-round2.md:57-59,98-104</code>；shots3 42张但 samples3 空；无 CoordinateModule——骨架已取证，真值需用户授权原厂 VM 人工连线</td></tr>
+<tr><td>E 杂项</td><td>#6</td><td>V 菜单/工具栏走查回填</td><td>未完成</td><td class="part">部分完成</td><td><code>菜单栏工具栏逆向迁移计划-20261206.html:23,55-79</code> 定义/方法集对照已落盘；<code>CURRENT_TASK.md:806</code> 仍记"未开始"；逐项回填缺失</td></tr>
+<tr><td>E 杂项</td><td>#68</td><td>工具分级台账与落档</td><td>未完成</td><td class="part">部分完成</td><td><code>plans/tool-audit.json:7-14</code> 80工具分级（aligned20/partial59/placeholder1）；129 工程已登记，但未一一对应、docs 无方案落档</td></tr>
+<tr><td>E 杂项</td><td>#149</td><td>标定类 10 包可迁性调研</td><td>未完成</td><td class="part">部分完成</td><td>同文档 :1489-1503 §99 已迁 5 包；5 包有逐包结论，10 包"可迁/不可迁"总表未落盘</td></tr>
+<tr><td>E 杂项</td><td>#158</td><td>权限/密码原厂只读对照</td><td>未完成</td><td class="done">已完成</td><td><code>运行界面设计与运行模式-原厂取证与差异清单-20261209.html:601-618</code> AccessPage 111/546 vs 原件 111/551、AccessModuleManager 迁移、缺口登记已落盘</td></tr>
+<tr><td>E 杂项</td><td>#21</td><td>GS-1 脚本双进程验证</td><td>挂起</td><td class="hold">挂起（代码侧完成）</td><td><code>CURRENT_TASK.md:482-500</code> 脚本执行/编译/幻影值均有实机结果，仅一条成功路径未验——剩人工验收</td></tr>
+<tr><td>E 杂项</td><td>#23</td><td>CA-1 相机双进程验证</td><td>挂起</td><td class="hold">挂起（代码侧未做完）</td><td><code>CURRENT_TASK.md:149,156-161</code>；运行界面文档 :241 CameraPreviewControl 未迁——需真实相机+授权</td></tr>
+<tr><td>E 杂项</td><td>#52</td><td>串口与通信配置 UI 验收</td><td>挂起</td><td class="hold">挂起（代码侧完成）</td><td><code>CURRENT_TASK.md:689-720</code> SevSerialTransport、GW_PF_Save/LoadSolution 已实现；剩人工串口/UI 验收</td></tr>
+<tr><td>E 杂项</td><td>#215</td><td>垫层收敛终态复验</td><td>未完成</td><td class="done">已完成（静态）</td><td><code>utilities/migrate/README.md:32,97</code>；全仓 class ModuleCommonMethodMgr 仅 ControlCompat 一份、无本地副本——唯一性成立；README §7.1 描述陈旧、SerializationUnit 告警已登记</td></tr>
+</table>
+
+<h2>最终统计与真实待办清单</h2>
+<div class="concl">
+<b>25 项实证结果：已完成 12 / 部分完成 6 / 真未完成 2 / 挂起 5（其中 2 项代码侧未做完）。</b><br>
+账本把其中 <b>12 项已完成</b>错标为未完成/进行中/挂起——接近半数状态过期。真正的"完全没做"只有 2 项（#87、#76），另 1 项部分缺口（#122）、6 项部分完成、5 项外部依赖（授权/实机）。
+</div>
+
+<h3>真未完成 2 项 + 部分缺口 1 项 — 这才是该开工的</h3>
+<table>
+<tr><th>编号</th><th>任务</th><th>缺口</th><th>证据</th></tr>
+<tr><td class="todo">#87</td><td>C# 脚本通信发送通道</td><td>末端 API 空壳，11000 消费链未与脚本接通</td><td><code>GatewaySdkAPI.cs:1-5</code> 空类；<code>ImvsPlatformSDK_API.cs:184-193</code> 返回 NotSupported</td></tr>
+<tr><td class="todo">#76</td><td>几何工具 InputImage 完整性校验</td><td>10 个几何工具零校验，多图/长度不符静默</td><td>取证文档 :154 明言未改代码；<code>SevIO.cs:114,729</code> IsForce 仅查连接</td></tr>
+<tr><td class="part">#122</td><td>脚本渲染宿主与跨进程图像回传（部分）</td><td>脚本侧 ShowImage/DrawShape 有了，宿主 sink 与 Wire 回传缺失</td><td><code>ScriptRenderManager.cs:63-70</code> 无 sink 抛异常；Wire 层零命中图像命令</td></tr>
+</table>
+
+<h3>部分完成 — 补齐即可收口（6 项）</h3>
+<p>#62 端口语义列全空（931/931 null）、#156 原厂模型二进制格式、#6 菜单逐项回填、#68 台账与工程对应、#149 标定 10 包总表、#122（已列入上表）。这些是"骨架在、肉没填"，体量比真未完成小。</p>
+
+<h3>挂起 — 外部依赖，不授权无法闭环（6 项）</h3>
+<p>#21/#52/#79 代码侧已完成只差人工验收；#23/#188 需真实相机 + 原厂 VM 授权且代码侧未做完；#155 实际已完成（账本错标挂起，已从挂起剔除，见上表）。</p>
+
+<h2>账本模式分析：为什么状态会过期</h2>
+<p>本次校准中，通信设备 4 项、脚本线 4 项、配置键、位置修正链等均被账本标为"未完成"，源码实证却已落地。过期模式有三类：</p>
+<ul>
+<li><b>状态与代码脱钩</b>：账本状态手写，不绑定 commit 与证据行号。实现落地后没人回头改状态（如 #31 的 12-08/09 实现提交均为基线 <code>c8a1d61b</code> 祖先，账本仍写"进行中"）。</li>
+<li><b>编号复用导致歧义</b>：<code>CURRENT_TASK.md:410</code> 记录旧 #112 已删，但派工单仍用 #112 指代新任务——同一编号两义，自动核对失效。</li>
+<li><b>"未完成"混装三种情况</b>：真没写、写了一半、写完待验收（如 #79 代码侧早已完成只差人工验收），笼统一档无法排期。</li>
+</ul>
+<p><b>三条可操作改进</b>：</p>
+<ol>
+<li><b>状态绑 commit + 证据行</b>：每项记"完成判定基于哪个 commit / 哪行源码"，按 <code>git merge-base</code> 自动刷新——实现 commit 越过判定点时状态自动置为"待复核"。</li>
+<li><b>禁止编号复用</b>：删除的编号永久作废，新任务用新号；账本与派工单共用同一 ID 空间。</li>
+<li><b>覆盖表自动生成</b>：由工厂 <code>case</code> 分支自动生成设备/功能覆盖表，把"显式拒绝"（如灯控 CIP 返回 <code>0xE0000007</code>，有据）与"真 TODO"分类统计，避免把显式拒绝误报为未完成。</li>
+</ol>
+<p class="note">队员4复核补充铁证：#31 工厂 <code>SevGatewayDeviceDriver.cs:71-110</code> 覆盖 35/35 设备；#47 FINS 四字节序 + 多值断言 <code>SevPlcWriteFrameTests.cs:183-327</code>；#49 灯控 17 族清单 <code>:141-170</code>，无 .py 帧脚本故 <code>:188-236</code> 显式返回 <code>0xE0000007</code>（非伪实现）；#112 五类驱动均覆写 SendValues。35 覆盖依据：原厂 33 目录 + MV-LECML-PROTO + OPC UA。</p>
+
+<p class="note">本报告只读取证，未改代码、未启动产品/原厂 VM。所有判定以源码/文档为准。</p>
+</body>
+</html>

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<control:BaseWindow x:Class="SunEyeVision.GlobalScriptUI.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:control="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:controls="clr-namespace:SunEyeVision.GlobalScriptUI" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:hikCompletion="clr-namesapce:SunEyeVision.CodeCompletion;assemblye=SunEyeVision.CodeCompletion" xmlns:al="http://icsharpcode.net/sharpdevelop/avalonedit" x:Name="globalScriptUI" MinWidth="600" MinHeight="480" AllowsTransparency="False" WindowStartupLocation="CenterScreen" Width="836" Height="584" MaxButtonVisibility="Visible">
+<control:BaseWindow x:Class="SunEyeVision.GlobalScriptUI.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:control="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:controls="clr-namespace:SunEyeVision.GlobalScriptUI" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:hikCompletion="clr-namesapce:SunEyeVision.CodeCompletion;assemblye=SunEyeVision.CodeCompletion" xmlns:avalonedit="clr-namespace:ICSharpCode.AvalonEdit;assembly=ICSharpCode.AvalonEdit" xmlns:al="http://icsharpcode.net/sharpdevelop/avalonedit" x:Name="globalScriptUI" MinWidth="600" MinHeight="480" AllowsTransparency="False" WindowStartupLocation="CenterScreen" Width="836" Height="584" MaxButtonVisibility="Visible">
   <control:BaseWindow.TitleBar>
     <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center" Orientation="Horizontal">
       <TextBlock Foreground="{DynamicResource Col_SubForm_HeaderBrush_Foreground}" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="13" FontWeight="Bold" Text="{Lang:LangResource Lang_GlobalScript}" />
@@ -84,12 +84,12 @@
       <Grid Row="1" Margin="0,0,0,0" ColumnSpan="2">
         <Border Style="{StaticResource borderStyleInText}" Visibility="{Binding IsCsharp, Converter={StaticResource bool2VisibilityConverter}}">
           <ScrollViewer Name="scrollViewer" Grid.Row="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="0,0,15,15" Style="{StaticResource RecScrollViewer}" Tag="1" PreviewMouseWheel="ScrollViewer_PreviewMouseWheel">
-            <controls:ShellCodeEditor x:Name="tbContent" TextChanged="tbContent_TextChanged" FontFamily="Consolas" FontSize="10pt" ShowLineNumbers="True" IsReadOnly="False" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Hidden" SyntaxHighlighting="C#" xmlns:avalonedit="clr-namespace:ICSharpCode.AvalonEdit;assembly=ICSharpCode.AvalonEdit" />
+            <controls:ShellCodeEditor x:Name="tbContent" TextChanged="tbContent_TextChanged" FontFamily="Consolas" FontSize="10pt" ShowLineNumbers="True" IsReadOnly="False" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Hidden" SyntaxHighlighting="C#" />
           </ScrollViewer>
         </Border>
         <Border Style="{StaticResource borderStyleInText}" Visibility="{Binding IsPython, Converter={StaticResource bool2VisibilityConverter}}">
           <ScrollViewer Name="pscrollViewer" Grid.Row="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="0,0,15,15" Style="{StaticResource RecScrollViewer}" Tag="1" PreviewMouseWheel="pscrollViewer_PreviewMouseWheel">
-            <controls:ShellCodeEditor x:Name="tbPyContent" FontFamily="Consolas" FontSize="10pt" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Hidden" ShowLineNumbers="True" TextChanged="tbPyContent_TextChanged" />
+            <avalonedit:TextEditor x:Name="tbPyContent" FontFamily="Consolas" FontSize="10pt" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Hidden" ShowLineNumbers="True" TextChanged="tbPyContent_TextChanged" />
           </ScrollViewer>
         </Border>
       </Grid>

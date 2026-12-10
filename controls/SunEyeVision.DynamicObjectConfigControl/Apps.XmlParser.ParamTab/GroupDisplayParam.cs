@@ -136,6 +136,13 @@ public class GroupDisplayParam : CommonParam, IUpdateGroupItems
 
 	public override IList CommonItems => DisplayItemsA;
 
+	// 原厂 GroupDisplayParam.cs:136-140（集成报告缺失的方法）。
+	public void UpdateDisplayItems()
+	{
+		_DisplayItemsA = null;
+		OnPropertyChanged("DisplayItemsA");
+	}
+
 	protected static string GetDefaultObjectName(ObjectTypeEnum type)
 	{
 		Type type2 = type.GetType();

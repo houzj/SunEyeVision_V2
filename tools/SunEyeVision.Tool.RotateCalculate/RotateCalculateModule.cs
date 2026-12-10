@@ -32,6 +32,7 @@ public class RotateCalculateModule : SevModule
 
 	public override void ExecuteModule()
 	{
+		ValidateImageInputIntegrity(); // InputImage 声明为 IsForce，按原厂 GetInputImage 口径校验完整性
 		int inputType = ParseEnum("InputType");
 		RotateCalculateInput input = new RotateCalculateInput
 		{

@@ -1,3 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <AlgorithmParamList>
+	<!-- 脚本引用清单：ShellScriptVarItem.LoadRefrenceParam 开窗期读此键。
+	     引擎参数表在模块创建时由 GetDefaultParams 从本文件灌入声明默认值；
+	     缺此项时读参抛 E0000001「服务端参数表无此项」，调试窗无法打开。 -->
+	<ParamItem>
+		<Name>ScriptRefrence</Name>
+		<DefaultValue></DefaultValue>
+	</ParamItem>
 </AlgorithmParamList>

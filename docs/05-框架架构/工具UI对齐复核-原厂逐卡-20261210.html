@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>162 工具 UI 对齐复核 — 逐卡实证（2026-12-10）</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1250px;margin:30px auto;padding:0 20px;line-height:1.65;color:#222}
+h1{font-size:24px;border-bottom:2px solid #333;padding-bottom:8px}
+h2{font-size:18px;margin-top:26px;border-left:4px solid #2563eb;padding-left:10px}
+h3{font-size:15px;margin-top:18px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:10px 0}
+th,td{border:1px solid #ccc;padding:5px 8px;text-align:left;vertical-align:top}
+th{background:#f2f4f8}
+code{background:#f5f5f5;padding:1px 4px;font-family:Consolas,monospace;font-size:11px}
+.ok{color:#0a7;font-weight:500}.part{color:#b8860b;font-weight:500}.no{color:#c00;font-weight:500}
+.concl{background:#e8f4ff;border:1px solid #8ab4e0;padding:13px 17px;border-radius:6px;margin:15px 0}
+.note{color:#555;font-size:13px}
+</style>
+</head>
+<body>
+<h1>162 工具 UI 对齐复核 — 逐卡实证</h1>
+<p class="note">2026-12-10 ｜ 用户口径：先不管算法，聚焦①UI 与原厂对齐 ②调试窗口可打开状态 ③ROI selector / ROIManager 实现差异。基准：控件库已对照迁移（98–100% 类型覆盖），组装协议有命令码表——用这两层现成对应关系做对照，不重复反编译。</p>
+
+<div class="concl">
+<b>方法：</b>162 张工具卡（统一库 <code>工具卡库\tools\</code> 真目录 162 个，另有 12 个散落 JSON 导出文件不计）逐卡取 <code>ui-preview.json</code> 的 controls[].type（原厂控件名），经命名中立化映射（Hik*→Sev*）后回本仓 <code>controls\SunEyeVision.XmlUi\</code> 参数页实现查命中。卡库 missing 字段是统一模板保守声明（156 张都标同样 4 项），不作未对齐证据。7 名队员并行：全量逐卡 3 批×54 + 薄弱卡核实 + 抽样 + 控件名集合差 + ROI 逐方法对照。
+</div>
+
+<h2>1 UI 对齐逐卡结果</h2>
+<p class="note">三批全量逐卡复核进行中。判定三档：对齐 / 部分对齐 / 未对齐，每档附本仓文件:行号。</p>
+<table>
+<tr><th>批次</th><th>卡数</th><th>对齐</th><th>部分对齐</th><th>未对齐</th><th>状态</th></tr>
+<tr><td>批次1</td><td>54</td><td class="ok">51</td><td>0</td><td class="no">3</td><td>3 张全为标定类：imvscalibboardcalibmodu / imvsnimagecalibmodu / imvsimagecorrectcalibmodu</td></tr>
+<tr><td>批次2</td><td>54</td><td class="ok">52</td><td class="part">1</td><td class="no">0</td><td>部分对齐：dataassemblemodule（缺 ComboxEditDataAssembly/ProtocolInputParam 活动类）；lightcontrol 原厂 controls=[] 按空集对齐。完整逐卡表见 <code>D:\tmp\ui_batch2_report.md</code></td></tr>
+<tr><td>批次3</td><td>54</td><td class="ok">47</td><td>0</td><td class="no">5</td><td>未对齐全为参数页完全缺失：imageacquisition / imagecollecthik / imvsmapcalib / imvsocr / readcalibfile；另 2 空声明（imvscolorimagegeneration / procedurecomm）。完整表见 <code>%TEMP%\batch3_ui_report.md</code></td></tr>
+<tr><td colspan="2"><b>三批合计 162</b></td><td class="ok"><b>150</b></td><td class="part"><b>1</b></td><td class="no"><b>8</b></td><td>另 3 张空声明按对齐计（原厂本无控件）+ 批次1的 3 标定类；静态未对齐共 8 张</td></tr>
+</table>
+<p class="note"><b>静态复核 8 张未对齐全景</b>：标定 3（imvscalibboardcalib / imvsnimagecalib / imvsimagecorrectcalib，仅有 CalibGuide 引导 UI）+ 采集/相机 2（imageacquisition / imagecollecthik）+ 标定文件 1（readcalibfile）+ 标定映射 1（imvsmapcalib）+ OCR 1（imvsocr）。<b>规律：8 张里 6 张是标定/采集/相机类</b>——与派工单 #23「相机双进程验证挂起、CameraPreviewControl 未迁」、#149「标定类 10 包部分完成」完全吻合。这不是零散遗漏，是<b>标定+采集族系统性未落地</b>。</p>
+
+<h3>抽样交叉验证（16 张，队员2）</h3>
+<p class="note">抽样结论：对齐 11 / 部分 2 / 未对齐 3，粗推约 75% 对齐、10% 部分、15% 未对齐。卡库 155 张 resource-control-evidence 中 globalvariablemodule 控件数为 0，实际 154 张有控件。</p>
+<table>
+<tr><th>卡</th><th>类</th><th>控件</th><th>本仓证据</th><th>判定</th><th>理由</th></tr>
+<tr><td>branchmodule-std</td><td>Logic</td><td>5</td><td><code>BranchModule_STDAlgorithmTab.xml:8</code>；<code>ParamTemplates.Branch.xaml:65</code></td><td class="ok">对齐</td><td>5/5 同名同序，模板已合并</td></tr>
+<tr><td>datasortmodule</td><td>Logic</td><td>2</td><td><code>DataSortModuleAlgorithmTab.xml:12</code>；<code>ParamTemplates.DataSortClassify.xaml:35</code></td><td class="ok">对齐</td><td>2/2，专用模板已合并</td></tr>
+<tr><td>savetextmodule</td><td>Logic</td><td>118</td><td><code>SaveTextModuleAlgorithmTab.xml:8</code>；<code>ParamTemplates.FormatSaveText.xaml:87</code></td><td class="ok">对齐</td><td>118/118，108 处显隐操作</td></tr>
+<tr><td>shellmodule</td><td>Logic</td><td>1</td><td><code>ShellModuleAlgorithmTab.xml:17</code>；<code>ParamTemplates.Shell.xaml:279</code></td><td class="ok">对齐</td><td>同模板覆盖 PyShell</td></tr>
+<tr><td>geometrycreate</td><td>ImageGeneration</td><td>48</td><td><code>GeometryCreateAlgorithmTab.xml:13</code>；<code>paramusercontroldatatemplate.xaml:845,1340</code></td><td class="ok">对齐</td><td>48/48 走通用模板，41 处触发</td></tr>
+<tr><td>imvsc2cmeasuremodu</td><td>Measurement</td><td>69</td><td><code>IMVSC2CMeasureModuAlgorithmTab.xml:11</code>；同名模板 :1549</td><td class="ok">对齐</td><td>69/69，同序</td></tr>
+<tr><td>imvscalipermodu</td><td>Location</td><td>94</td><td><code>IMVSCaliperModuAlgorithmTab.xml:11</code>；模板 :845,371</td><td class="ok">对齐</td><td>94/94，GroupLinkItem 为结构组</td></tr>
+<tr><td>imvsbinarymodu</td><td>ImageProcessing</td><td>27</td><td><code>IMVSBinaryModuAlgorithmTab.xml:11</code>；模板 :845,371</td><td class="ok">对齐</td><td>27/27</td></tr>
+<tr><td>commmanagermodule</td><td>Global</td><td>25</td><td><code>CommManagerModuleAlgorithmTab.xml:8</code>；模板 :2405,1669</td><td class="ok">对齐</td><td>25/25</td></tr>
+<tr><td>imvsedgepairflawinspmodu</td><td>DefectDetection</td><td>52</td><td><code>IMVSEdgePairFlawInspModuAlgorithmTab.xml:11</code>；模板 :4815,4823</td><td class="ok">对齐</td><td>52/52，含专用边缘面板</td></tr>
+<tr><td>datafiltermodule</td><td>Logic</td><td>2</td><td><code>DataFilterModuleAlgorithmTab.xml:12</code>；模板 :4242,4297</td><td class="ok">对齐</td><td>2/2</td></tr>
+<tr><td>imvsgroup</td><td>Logic</td><td>20</td><td><code>IMVSGroupAlgorithmTab.xml:13</code>；模板 :206</td><td class="part">部分</td><td>3 个 ButtonSelecter_LoopControl 无模板</td></tr>
+<tr><td>imagesourcemodule</td><td>Collection</td><td>25</td><td><code>ImageSourceModuleAlgorithmTab.xml:10</code>；模板 :118,371</td><td class="part">部分</td><td>BooleanTips / EnumerationCameraForImage 无模板</td></tr>
+<tr><td>dataanalysismodule</td><td>Communication</td><td>8</td><td><code>DataAnalysisModuleAlgorithmTab.xml:11</code>；<code>UserTempConverter.cs:36-40</code></td><td class="no">未对齐</td><td>8/8 控件类仅存 legacy 反编译，运行时回落 Default</td></tr>
+<tr><td>imvsocrmodu</td><td>Recognition</td><td>40</td><td>仅 <code>Release/.../IMVSOcrModuAlgorithmTab.xml:1</code>；<code>host/SunEyeVision.csproj:286</code></td><td class="no">未对齐</td><td>源 modules/ 无该模块</td></tr>
+<tr><td>imvsnpointcalibmodu</td><td>Calibration</td><td>36</td><td>仅 <code>Release/.../IMVSNPointCalibModuAlgorithmTab.xml:1</code>；同上 csproj</td><td class="no">未对齐</td><td>源 modules/ 无该模块</td></tr>
+</table>
+<p class="note">整体判断：声明驱动可覆盖常见控件（RadioSelecter/ButtonSelecter/Enumeration/Integer/ImageViewConfig 等）及 Trigger 显隐；5 个专用模板已在 <code>paramusercontroldatatemplate.xaml:14-18</code> 合并。缺口集中在①专用控件类缺 DataTemplate ②源模块声明缺失（只有 Release 产物）。卡侧 visibilityConditions 全为 unknown，显隐只能核到本仓触发器存在，不能逐条证明等价。</p>
+
+<h3>批次1 未对齐的 3 张标定工具（队员5，54 张逐卡）</h3>
+<p class="note">批次1 的 54 张里 51 张参数页控件完整对齐，3 张未对齐全是标定类——本仓没有独立参数页 XML，只有 CalibGuide 引导式 UI + RelatioData.xaml 参数映射。这与派工单 #149「标定类 10 包可迁性调研（部分完成，已迁 5 包）」是同一问题。</p>
+<table>
+<tr><th>卡</th><th>缺控件</th><th>本仓现状</th><th>证据</th></tr>
+<tr><td>imvscalibboardcalibmodu（标定板标定）</td><td>10 类：Boolean/Enumeration/ImageViewConfig/ROISelecter/OpenFileForCalibDialog 等</td><td>modules 下无该参数页目录；Calibration 仅有 IMVSCameraMapModu</td><td>仅 <code>RelatioData.xaml:646-657</code> 参数映射、<code>CalibrationMethod.xaml.cs:721</code> 引导调用</td></tr>
+<tr><td>imvsnimagecalibmodu（N图像标定）</td><td>10 类：Boolean/ButtonSelecter/Float/Integer/RadioSelecter 等</td><td>无独立参数页</td><td>仅 <code>RelatioData.xaml:642-645</code>、<code>CalibrationMethod.xaml.cs:711/768</code></td></tr>
+<tr><td>imvsimagecorrectcalibmodu（畸变校正）</td><td>3 类：ButtonSelecter/Enumeration/OpenFileForCalibDialog</td><td>无独立参数页；IMVSImageCorrectManualModu 是不同工具、控件不匹配</td><td>仅语言项 + CalibGuide</td></tr>
+</table>
+
+<h3>控件名集合差交叉核对（队员3，全量）</h3>
+<div class="concl">
+<b>结论：UI 控件层面基本对齐，0 张工具因"缺控件类"而未对齐。</b>原厂 162 卡共 <b>3821 个控件 / 174 种类型</b>，全仓源码命中 <b>172/174</b>，仅 <code>Button+Popup</code>/<code>TextBox+Button</code> 两个是 ui-preview 描述性伪名（中文说明，非真实控件，仅见 globalvariablemodule）。
+</div>
+<p class="note">高频 TOP10：Integer 583、ButtonSelecter 529、ImageViewConfig 502、Boolean 442、Enumeration 371、GroupLinkItem 268、FloatBettween 199、IntegerBettween 101、SaveTextItem 100、Float 93；ROISelecter 70。改名映射成立：EnumerationHikLx→EnumerationLx（<code>paramusercontroldatatemplate.xaml:492</code>）、GroupOutputParam→SevGroupOutputParam（:1153）、FloatBx→FloatBxDynamic（:3968）。原厂名直接保留的例：GroupLinkItem（<code>framework/.../GroupLinkItem.cs:7</code>）、FloatBx.cs:13 / IntegerBx.cs:18 / RadioSelecterEx2.cs:10。</p>
+<p class="note"><b>与抽样的互补解读：</b>队员3证明"控件类都有"（172/174），队员2发现"具体工具参数页没引用到"（OCR/NPointCalib 源码模块缺失、8 控件回落 Default）。所以问题本质不是缺控件，而是<b>控件在库里但某些工具的参数页没引用</b>——即"类型迁移了但没对齐"，正是用户点出的差异。</p>
+
+<h3>薄弱卡核实（7 张，队员1）— controls=0 多半是口径不适用</h3>
+<p class="note">卡库里 controls=0 / evidence-layout 的 7 张卡，实测 <b>5 张对齐（A）、2 张部分（B）、0 张真未对齐（C）</b>。4 张"controls=0"卡因原厂 XML 本无控件、本仓改用专用 UI——卡库标记是口径不适用而非缺失。</p>
+<table>
+<tr><th>卡</th><th>原厂UI</th><th>档</th><th>本仓证据</th></tr>
+<tr><td>globaltriggermodule</td><td>Tabs 空、无控件</td><td class="ok">A</td><td><code>ToolControl.xaml.cs:681-699</code> 打开专用窗；<code>GlobalTriggerConfigContent.xaml</code>(289行)、<code>GloablTriggleConfigUI.xaml:25</code> 承载</td></tr>
+<tr><td>imvscolorimagegenerationmodu</td><td>4 控件</td><td class="ok">A</td><td><code>IMVSColorImageGenerationModuAlgorithmTab.xml:8,37,66,99</code> 全声明；EnumerationG 等类在 framework XmlParser ParamTab</td></tr>
+<tr><td>lightcontrol</td><td>仅底部按钮</td><td class="ok">A</td><td><code>ToolControl.xaml.cs:530-548</code> 加载光源窗 <code>LightSourceDlg.xaml</code>(575行)</td></tr>
+<tr><td>localvariablemodule</td><td>Tabs 空、无控件</td><td class="ok">A</td><td><code>SevGlobalVariableModule.cs:20</code> 兼管局部变量；<code>ProcedureConfigControl.xaml.cs:1525-1539</code> 用 <code>GlobalVariableDialog.xaml</code>(751行)</td></tr>
+<tr><td>procedurecomm</td><td>XML 无参数</td><td class="ok">A</td><td><code>SevProcedureCommModule.cs:7-25</code> 重实现协议；<code>ParamUserControlDataTemplate.xaml:141,196</code> 有模板</td></tr>
+<tr><td>calculatormodule</td><td>2 控件 CalculatorPro/reset</td><td class="part">B</td><td><code>CalculatorModuleAlgorithmTab.xml:13</code> 声明 ButtonSelecter_CalculatorPro；<b>本仓无该类</b>（仅 legacy），BottomCommand.cs:326 有底部命令——缺主控件</td></tr>
+<tr><td>dataassemblemodule</td><td>5 控件</td><td class="part">B</td><td><code>DataAssembleModuleAlgorithmTab.xml:48,125</code> 用 ComboxEditDataAssembly/ProtocolInputParam，<b>本仓缺类</b>；RadioSelecterEx2 等 3 类已实现</td></tr>
+</table>
+
+<h2>2 调试窗口可打开状态 — 用户实测现象（权威）</h2>
+<div class="concl">
+<b>用户 2026-12-10 实测截图（3 张）：</b>① 圆测量 / 线测量 / 线线测量的参数页里「ROI区域 → 形状」<b>整栏空白</b>，ROI 形状按钮完全没渲染；② C# 脚本 / Python 脚本工具的<b>调试窗口打不开</b>。这是运行时现象，比静态控件名命中更能说明问题——<b>"控件类在库里 ≠ 运行时能组装出来"</b>。
+</div>
+<p class="note"><b>ROI 空白的静态线索（已查）：</b>测量类用 <code>&lt;ROISelecter_Com&gt;</code>（<code>IMVSL2LMeasureModuAlgorithmTab.xml:763</code>，<code>&lt;ROISelection&gt;LineCaliper&lt;/&gt;</code> :772），卡尺类用 <code>&lt;ROISelecter&gt;</code>（<code>IMVSCaliperModu:14</code>）；DataTemplate key 两者都有（<code>paramusercontroldatatemplate.xaml:845/:848</code>）；<code>RoiSelectControl.xaml</code> 有 LineCaliperTemplate 等逐 RoiType 模板。静态声明齐全却运行时空白——两名专项队员正在查"静态声明→运行时渲染"的断链点（ROISelecter_Com 与 Mul 的 new 遮蔽、ItemsSource 来源、DataTemplate 绑定）。</p>
+<div class="concl">
+<b>ROI 空白根因已定位（队员8，确定性代码缺陷）：</b>测量类与卡尺类是<u>两套完全不同的控件和数据流</u>。测量类用 <code>ROISelecter_Com</code> → <code>RoiSelecterCombine.xaml</code>，形状栏是动态 ListBox（<code>ItemsSource={Binding RoiList_ComList}</code>，<code>RoiSelecterCombine.xaml:140</code>）；卡尺类用 <code>ROISelecter</code> → <code>RoiSelectControl.xaml</code>，形状栏是静态按钮（:105-124，由 ROISelectionA 过滤）。<br><br>
+<b>断链点</b>：<code>ROISelecter_Com.cs:50-71</code> 的 <code>RoiList_ComList</code> getter 只在 <code>Count==0</code> 时从 ROIList 构建一次，且全仓无 <code>OnPropertyChanged("RoiList_ComList")</code>。若 UI 首次绑定早于 ROI 数据加载 → 返回空集合 → 后续加载无通知、UI 永久不刷新 → <b>形状栏永久空白</b>。这精确解释了用户截图（圆/线/线线测量全崩，卡尺类正常）。<br><br>
+<b>次要问题</b>：C2C/L2C 测量类 XML 缺 <code>&lt;ROISelection&gt;</code>（<code>IMVSC2CMeasureModuAlgorithmTab.xml:651-659</code>、L2C:710-719），仅 L2L 有 LineCaliper（:772）；卡尺类有 Box Sector（Caliper:21）——削弱下游类型映射。
+</div>
+<p class="note"><b>静态证据边界：</b>"首次绑定时 ROIList 是否为空"属运行时序，静态无法确证。需实机在 <code>ROISelecter_Com.cs:54</code> 打断点看 ROIList.Count 及 AddROI（<code>ROISelecter.cs:1529-1666</code>）触发时机；若非空仍空白，查 <code>ROIComDefaultValueToVisibilityConvert.cs:12</code> 是否折叠全部项。<b>已排除</b>：ROISelecter_Mul 的 new 遮蔽（Com 继承 Selecter 非 Mul，无关）、InitMap 重复调用（Single 模式提前 return，无害）。</p>
+<div class="concl">
+<b>脚本窗打不开根因已定位（队员9，确定性）：窗口根本不弹，非空白/卡死；入口正常，Show 前初始化异常被吞。</b><br>
+调用链：入口 <code>diagramitemtemplate.xaml:1798-1800</code> → <code>ProcedureConfigControl.xaml.cs:617-646</code>；`:743` 赋 <code>ParamsConfig</code> 即触发 <code>DoIniter</code>，<code>:759</code> 才 <code>Show</code>，<code>:771-776</code> 吞异常。<br>
+<b>断链点</b>：<code>ParamsConfigControlBase.xaml.cs:251</code> → <code>AlgorithmTabRoot.cs:825</code> → <code>Tab.cs:264</code> → <code>ShellScriptVarItem.cs:807/1562/890</code> 直读参数 <code>ScriptRefrence</code>，但 <code>ShellModule.xml:5-24</code> / <code>PyShellModule.xml:5-24</code> <b>未声明该参数</b>；<code>Gateway.log:9099/9549</code> "服务端参数表无此项"、<code>Ui.log:23281-23299</code> E0000001 佐证。同键写入 <code>:826</code> 亦会失败（当前未走到）。
+</div>
+<p class="note"><b>本仓调试窗载体：</b><code>SevParamsConfigControl</code> / <code>SevParamsConfigWithRenderControl</code> / <code>SevSingleModuleSetConfigControl</code>（Winform）与 WPF 对应控件；<code>ToolControl.xaml.cs:530-548/:681-699</code> 有光源/全局触发等专用窗分发。<code>ToolControl:291-325</code> 仅全局菜单、无 Shell case 属正常。</p>
+<p class="note"><b>两个根因的共同模式：</b>ROI 空白（RoiList_ComList 缓存无通知）+ 脚本窗打不开（ScriptRefrence 未声明 + 异常被吞）都是"<b>静态代码在，但运行时初始化/数据时序缺陷被静默吞掉</b>"。这解释了为什么静态对齐率 93% 却有大量"打不开/空白"——<b>参数页存在 ≠ 参数页能用</b>，静态复核抓不到这类问题，必须靠实机现象反推。</p>
+
+<h2>3 ROI selector / ROIManager 与原厂差异</h2>
+<div class="concl">
+<b>实证结论：ROI Selector 层<u>无行为级真差异</u></b>——用户担心的"ROI selector 实现和原厂有差异"经逐方法对照不成立：方法签名全对齐、XAML 控件树完全一致（113/113、206/206 标签）。这与前面"98-100% 类型覆盖"一致，且进一步证明行为也对齐。
+</div>
+<table>
+<tr><th>文件对（原厂/本仓同名）</th><th>厂/仓方法数</th><th>共有</th><th>厂独有/仓独有</th><th>判定</th></tr>
+<tr><td>ROISelecter.cs</td><td>123/123</td><td>123</td><td>0/0</td><td class="ok">全对齐</td></tr>
+<tr><td>ROISelecter_Com.cs</td><td>16/16</td><td>16</td><td>0/0</td><td class="ok">全对齐</td></tr>
+<tr><td>ROISelecter_Extern / _Fix / _Mul</td><td>2/2 · 3/3 · 10/10</td><td>全</td><td>0/0</td><td class="ok">全对齐</td></tr>
+<tr><td>ROISelecterHolder.cs</td><td>12/12</td><td>9</td><td>3/3（改名）</td><td class="ok">改名对齐</td></tr>
+<tr><td>RoiSelectControl / RoiSelecterCombine.xaml.cs</td><td>4/4 · 4/4</td><td>全</td><td>0/0</td><td class="ok">全对齐</td></tr>
+<tr><td>两份 XAML 控件树</td><td>标签 113/113 · 206/206</td><td>全</td><td>0/0</td><td class="ok">完全一致</td></tr>
+</table>
+<p class="note"><b>仅有的差异（均非行为级）：</b>① 低风险残留：<code>ROISelecterHolder.cs:19</code> 的 <code>Register("ROIListOfHikImageView",…)</code> 仍是 Hik 名，CLR 绑定正常，按名 <code>FromName("ROIListOfSevImageView")</code> 会失效但仓内未见此用法；② 可接受改名：VmException→SevCoreException、IVmModule→ISevModule、HikMessageBox→SevMessageBox（<code>ROISelecter.cs:1097,1135,1831,2477,2531</code> 与原厂同号），文案/错误码/分支不变；③ Linq Count 写法差异（<code>ROISelecter_Com.cs:54,67,111,132</code>）语义相同；④ <code>RoiType.cs</code> 归一化后 0 差异，枚举/序列化/显隐/默认值均未变。</p>
+<p class="note"><b>边界：</b>本队员查的是参数页下拉选择器 <code>ROISelecter</code> 系列；平台SDK层的 <code>RoiManager.cs</code>（<code>framework/SunEyeVision.PlatformSDKCS/</code> vs 原厂 VM.PlatformSDKCS.Audit）未纳入本轮，若用户所指是那一层需另查。UI 覆盖：卡库含 70 个 ROISelecter、3 个 _Com、1 个 _Fix；厂仓模板均仅 ROISelecter/_Com 两个 key，_Fix 同厂行为。</p>
+
+<h2>4 结论与优先级</h2>
+<div class="concl">
+<b>三层结论（分开看，不能混为一谈）：</b><br>
+① <b>控件库层</b>：172/174 种原厂控件命中，齐全；改名映射成立（Hik→Sev）。ROI Selector 逐方法全对齐、XAML 控件树一致——<b>"控件库对照迁移"是真的，用户说的"实现有差异"在 Selector 层不成立</b>。<br>
+② <b>参数页静态层</b>：150/162（93%）有完整参数页；8 张未对齐全是"没有参数页"，且 6 张集中在标定/采集/相机族（与派工单 #23/#149 吻合）。<br>
+③ <b>运行时可用层</b>：静态对齐 ≠ 能用。用户实机发现的两类问题都是确定性代码缺陷——测量类 ROI 形状空白（<code>ROISelecter_Com.cs:50-71</code> 缓存无通知）、脚本窗打不开（<code>ScriptRefrence</code> 未声明 + 异常被吞）。这类问题静态复核抓不到。
+</div>
+<h3>优先级建议</h3>
+<ol>
+<li><b>P0 · 运行时缺陷（用户已实测、可定位到行）</b>：① <code>ROISelecter_Com.cs:50-71</code> 加 <code>OnPropertyChanged("RoiList_ComList")</code> 或在 ROI 加载后重建列表；② <code>ShellModule.xml</code>/<code>PyShellModule.xml</code> 补声明 <code>ScriptRefrence</code>，并让 <code>ProcedureConfigControl:771-776</code> 不吞异常（至少记 ERROR）。这两个是"工具能不能用"的问题。</li>
+<li><b>P1 · 标定/采集族参数页缺失（6 张）</b>：标定板标定/N图像标定/畸变校正/图像采集/Hik相机/读标定文件——与 #149「标定10包已迁5包」、#23「相机线」对齐，需按原厂参数页补声明或确认由 CalibGuide 引导式 UI 替代是否可接受。</li>
+<li><b>P2 · 缺活动控件类（4 处）</b>：CalculatorPro / ComboxEditDataAssembly / ProtocolInputParam / LoopControl 模板——控件类仅在 legacy 反编译，需决定迁移还是用等价控件。</li>
+</ol>
+<p class="note"><b>静态证据边界：</b>ROI 空白的"首次绑定时 ROIList 是否为空"、脚本窗"补声明后是否还有后续问题"属运行时序，静态无法确证，需实机打断点/看异常验证。本报告只读取证，未改代码、未启动产品/原厂 VM。</p>
+
+<p class="note">本报告只读取证，未改代码、未启动产品/原厂 VM。所有判定以源码/卡库证据为准，卡库标记仅作线索。</p>
+</body>
+</html>

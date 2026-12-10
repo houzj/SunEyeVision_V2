@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using Microsoft.Win32;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using ICSharpCode.AvalonEdit.CodeCompletion;
@@ -71,6 +72,119 @@ public class CSharpCompletion
 		ScriptProvider = scriptProvider;
 	}
 
+	// 参考程序集目录只影响 XML 文档提示，不影响补全类型解析；构造期多线程调用，故缓存一次探测结果。
+	private static readonly Lazy<IReadOnlyList<string>> ReferenceAssemblyDirs =
+		new Lazy<IReadOnlyList<string>>(FindReferenceAssemblyPath);
+
+	private static void LogReferenceAssemblyProbe(string message)
+	{
+		try
+		{
+			SunEyeVision.Log.LogHelper.Debug("[智能感知] " + message);
+		}
+		catch
+		{
+			// 日志配置缺失等情况下不能让文档探测中断补全。
+		}
+	}
+
+	/// <summary>
+	/// 运行时探测 .NET Framework 参考程序集目录，按命中顺序返回实际存在的目录。
+	/// 依次查显式环境变量、注册表（MSBuild ToolsVersions / AssemblyFoldersEx，32 与 64 位视图）、
+	/// 以及由 ProgramFiles 系列环境变量拼出的已知相对布局；全部落空返回空列表并留日志。
+	/// 不再写死 C: 盘绝对路径，换机器 / 换 VS 版本后由探测结果决定，找不到即降级为无 XML 文档。
+	/// </summary>
+	private static IReadOnlyList<string> FindReferenceAssemblyPath()
+	{
+		List<string> found = new List<string>();
+		HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+		void add(string dir)
+		{
+			if (!string.IsNullOrWhiteSpace(dir) && Directory.Exists(dir) && seen.Add(dir))
+			{
+				found.Add(dir);
+			}
+		}
+
+		// 已知相对布局：VS/.NET Framework SDK 的参考程序集目录结构（相对 ProgramFiles 根，不写死盘符）。
+		string[] versions = { "v4.8.1", "v4.8", "v4.7.2", "v4.6.2", "v4.5.2", "v4.0" };
+		void addKnownLayout(string root)
+		{
+			if (string.IsNullOrWhiteSpace(root))
+			{
+				return;
+			}
+			foreach (string version in versions)
+			{
+				add(Path.Combine(root, "Reference Assemblies", "Microsoft", "Framework", ".NETFramework", version));
+			}
+		}
+
+		// 1) 显式覆盖：现场/二次开发自定义参考程序集根目录时设置。
+		add(Environment.GetEnvironmentVariable("SunEyeVision_ReferenceAssemblies"));
+		addEnvironmentPath(Environment.GetEnvironmentVariable("ReferenceAssembliesPath"), add, addKnownLayout);
+
+		// 2) 注册表：MSBuild 安装器写入的 ReferenceAssemblyRoot（指向 Framework 根）与
+		//    FrameworkPathOverride（直接指向具体版本目录），以及 AssemblyFoldersEx 子键默认值。
+		foreach (RegistryView view in new[] { RegistryView.Registry32, RegistryView.Registry64 })
+		{
+			try
+			{
+				using (RegistryKey hive = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view))
+				{
+					using (RegistryKey msbuild = hive.OpenSubKey(@"SOFTWARE\Microsoft\MSBuild\ToolsVersions\4.0"))
+					{
+						if (msbuild != null)
+						{
+							addEnvironmentPath(msbuild.GetValue("ReferenceAssemblyRoot") as string, add, addKnownLayout);
+							add(msbuild.GetValue("FrameworkPathOverride") as string);
+						}
+					}
+					using (RegistryKey folders = hive.OpenSubKey(@"SOFTWARE\Microsoft\.NETFramework\v4.0.30319\AssemblyFoldersEx"))
+					{
+						if (folders != null)
+						{
+							foreach (string name in folders.GetSubKeyNames())
+							{
+								using (RegistryKey sub = folders.OpenSubKey(name))
+								{
+									add(sub?.GetValue(null) as string);
+								}
+							}
+						}
+					}
+				}
+			}
+			catch (Exception ex)
+			{
+				LogReferenceAssemblyProbe($"读取参考程序集注册表（{view}）失败：{ex.Message}");
+			}
+		}
+
+		// 3) 已知布局兜底：从 ProgramFiles 系列环境变量推导，兼容非 C: 安装。
+		addKnownLayout(Environment.GetEnvironmentVariable("ProgramFiles(x86)"));
+		addKnownLayout(Environment.GetEnvironmentVariable("ProgramFiles"));
+		addKnownLayout(Environment.GetEnvironmentVariable("ProgramW6432"));
+
+		if (found.Count == 0)
+		{
+			LogReferenceAssemblyProbe("未探测到 .NET Framework 参考程序集目录；XML 文档提示跳过，补全类型解析不受影响。");
+		}
+		return found;
+	}
+
+	// 注册表/环境变量给出的路径可能是具体版本目录，也可能是 Framework 根，两种都纳入候选。
+	private static void addEnvironmentPath(string path, Action<string> add, Action<string> addKnownLayout)
+	{
+		if (string.IsNullOrWhiteSpace(path))
+		{
+			return;
+		}
+		add(path);
+		addKnownLayout(path);
+	}
+
 	private XmlDocumentationProvider GetXmlDocumentation(string dllPath)
 	{
 		//IL_003b: Unknown result type (might be due to invalid IL or missing references)
@@ -87,10 +201,13 @@ public class CSharpCompletion
 		{
 			return new XmlDocumentationProvider(text);
 		}
-		string text2 = Path.Combine("C:\\Program Files (x86)\\Reference Assemblies\\Microsoft\\Framework\\.NETFramework\\v4.0", path);
-		if (File.Exists(text2))
+		foreach (string dir in ReferenceAssemblyDirs.Value)
 		{
-			return new XmlDocumentationProvider(text2);
+			string candidate = Path.Combine(dir, path);
+			if (File.Exists(candidate))
+			{
+				return new XmlDocumentationProvider(candidate);
+			}
 		}
 		return null;
 	}

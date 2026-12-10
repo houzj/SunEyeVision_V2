@@ -143,5 +143,10 @@
     <ProjectReference Include="../../framework/SunEyeVision.CodeCompletion/SunEyeVision.CodeCompletion.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <!-- ShellCodeEditor（原厂 ShellModuleControl 版）依赖：ShellRefrences/RefrencesType、脚本变量行、平台 SDK 与公共控件。 -->
+    <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../SunEyeVision.GlobalScriptUI/SunEyeVision.GlobalScriptUI.csproj" />
   </ItemGroup>
 </Project>

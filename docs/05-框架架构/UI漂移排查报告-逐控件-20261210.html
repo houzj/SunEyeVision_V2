@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>UI 漂移排查报告 — 逐控件（2026-12-10）</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1300px;margin:28px auto;padding:0 20px;line-height:1.65;color:#222}
+h1{font-size:25px;border-bottom:2px solid #333;padding-bottom:8px}
+h2{font-size:19px;margin-top:28px;border-left:4px solid #2563eb;padding-left:10px}
+h3{font-size:16px;margin-top:20px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:10px 0}
+th,td{border:1px solid #ccc;padding:5px 8px;text-align:left;vertical-align:top}
+th{background:#f2f4f8}
+code{background:#f5f5f5;padding:1px 4px;font-family:Consolas,monospace;font-size:11px}
+.ok{color:#0a7;font-weight:500}.part{color:#b8860b;font-weight:500}.no{color:#c00;font-weight:500}
+.concl{background:#e8f4ff;border:1px solid #8ab4e0;padding:13px 17px;border-radius:6px;margin:14px 0}
+.warn{background:#fff7e6;border:1px solid #f0c36d;padding:12px 16px;border-radius:6px;margin:14px 0}
+.note{color:#555;font-size:13px}
+</style>
+</head>
+<body>
+<h1>UI 漂移排查报告 — 逐控件</h1>
+<p class="note">2026-12-10 ｜ 4 队员并行逐控件 diff（原厂 BAML 反编译 XAML vs 本仓模板）。基准：原厂 `E:\逆向证据库\analysis\control-appearance-baml-fullinstall-20261027\decoded\`（1757 xaml）+ uncovered 按工程组织版。</p>
+
+<div class="concl">
+<b>铁律（用户确立）：</b>① 工具调试窗口禁止语义迁移，逐控件对齐原厂；② 已全链路迁移的模块出现偏差即是缺陷；③ 判定边界——<b>因算法适配 Halcon 导致的参数差异不算差异</b>，铁律只约束界面层（控件类型/顺序/显隐/文案/层级/交互）。
+</div>
+
+<div class="warn">
+<b>总判断：漂移是系统性的，不是个别。</b>原厂每个工具是独立 Control（148 类 / 337 窗口文件，81 份 <code>paramusercontroldatatemplate.xaml</code> 中 80 份内容互不相同——同名但逐工具定制）；本仓把 UI 收敛成 6 套模板覆盖 129 工具。<b>粒度差异本身就是漂移源。</b>
+</div>
+
+<h2>1 面统计（队员4）</h2>
+<table>
+<tr><th>维度</th><th>原厂</th><th>本仓</th></tr>
+<tr><td>工具窗口粒度</td><td>148 唯一类 / 337 文件（参数基础41、定位标定匹配32、通用对话框30、其他显示21、流程通信10、数据逻辑9、脚本运行5）</td><td>129 工具工程 <b>0 个 XAML</b>；UI 全收敛到 <code>controls/SunEyeVision.XmlUi/styles/</code> 5 套 ParamTemplates.* + 1 份 4881 行通用模板</td></tr>
+<tr><td>模板定制度</td><td>81 份 paramusercontroldatatemplate.xaml 中 <b>80 份内容互不相同</b></td><td>1 份通用模板覆盖全部</td></tr>
+<tr><td>高风险窗口</td><td colspan="2">Shell/PyShell、ImgStitchCalib、MarkInsp/VA、FeatureMatch 四族、CalibGuide、DynamicObjectConfigControl、数据三件套</td></tr>
+<tr><td>依赖障碍</td><td colspan="2"><code>utilities/migrate/control-rename-map.json:29,55-84</code> 已给机械改名映射，多数可绕过；真障碍仅 VmRenderControl 反向引用 + BinaryFormatter 禁用，只解释少数窗口</td></tr>
+</table>
+<p class="note">工作量：按铁律逐控件重做约 148 类 / 337 文件，细化到 129 工具 × 独立 Control，量级 <b>300+ XAML</b>，非局部修补。</p>
+
+<h2>2 C# 脚本工具窗逐控件 diff（队员1）</h2>
+<p class="note">68 个核对点：<span class="ok">完全一致 2</span> / <span class="no">漂移 40</span> / <span class="no">缺失 23</span> / <span class="part">多出 3</span>。基准 O=<code>ShellModuleControl\ShellRun.xaml</code>，M=<code>ParamTemplates.Shell.xaml</code>。</p>
+<table>
+<tr><th>区域</th><th>一致</th><th>漂移</th><th>缺失</th><th>多出</th><th>代表差异</th></tr>
+<tr><td>输入区</td><td>0</td><td>6</td><td>10</td><td>0</td><td>原厂 <code>control:InputParam</code>（Expander 树 <code>&gt; in0(int)</code> + 编辑态"完成"按钮 + 三列标题）→ 我方裸 ItemsControl + "添加"；O <code>InputParam.xaml:108/153/247-252</code> vs M:91</td></tr>
+<tr><td>输出区</td><td>0</td><td>5</td><td>7</td><td>0</td><td>O <code>OutParam</code>（显示 CheckBox + Up/Down）→ M 裸 ItemsControl；O <code>OutParam.xaml:102-131,179-215</code> vs M:98</td></tr>
+<tr><td>显示区</td><td>1</td><td>7</td><td>1</td><td>0</td><td>O <code>DisplayConfig</code> → M 内联只读 Grid；缺 42px 编辑列 / GridSplitter / 形状属性按钮 / RecScrollViewer；O <code>DisplayConfig.xaml:9-103</code> vs M:101-159</td></tr>
+<tr><td>编辑器区</td><td>1</td><td>12</td><td>5</td><td>0</td><td>O <code>ShellCodeEditor</code>+C# 高亮+图片列+ProgressMask → M <code>ScriptTextEditor</code>；O <code>ShellRun.xaml:132-164</code> vs M:225-264</td></tr>
+<tr><td>工具栏</td><td>0</td><td>7</td><td>0</td><td>1</td><td>O 4 个 Orange 按钮 + 2 icon ToolTip → M 全文本普通按钮 + 多出"解锁编辑"；O <code>ShellRun.xaml:119-126</code> vs M:210-220</td></tr>
+<tr><td>底栏</td><td>0</td><td>3</td><td>0</td><td>2</td><td>O 底栏在 XML（<code>ShellModuleAlgorithmTab.xml:65-93</code>），M 模板内硬编码重复一排；"确定" vs "确认"；多出"脚本未加密"</td></tr>
+</table>
+<p class="note"><b>100% 对齐判定：仅改模板做不到。</b>必须新增 InputParam / OutParam / DisplayConfig / ShellCodeEditor 控件层，并解耦 VmRenderControl 反向引用、移植 ShellCodeEditor 依赖（VM.CodeCompletion/NRefactory/Script.Methods.dll）与数据容器（ItemsA/CanDeleteA/FilterSelecter 等）。</p>
+
+<h2>3 Python 脚本工具窗逐控件 diff（队员2）</h2>
+<p class="note">统计：缺失 5 / 多出 3 / 漂移 8 / 一致约 6。<b>核心结论：共用模板即漂移源</b>——原厂 C#/PyShell 是两套独立控件与独立 DataTemplate（<code>PyShellRun.xaml:6-8</code> / <code>ShellRun.xaml:6-8</code>），我方两键共用同一 Pane（<code>ParamTemplates.Shell.xaml:279-285</code>）。</p>
+<ul>
+<li><b>共性漂移</b>（C#/Py 都有）：顶栏文案/样式/可见性、编辑器类型、编译区样式/绑定、模板内多出底栏、变量编辑态（Expander 树 + 完成切换）全缺。</li>
+<li><b>C# 额外缺</b>：排序/显示勾选、引用与补全、RenderControl。</li>
+<li><b>Py 额外缺</b>：变量区标题与完成态、分隔条 Margin。</li>
+<li><b>无缺失项</b>：Python 特有的解释器选择/包管理——原厂本身也没有（仅 xshd 语法 .cs:277、.py 过滤 :605、关键词 ShellDefine.cs:49），我方也无，<span class="ok">一致</span>。</li>
+</ul>
+<p class="note">修复建议：拆为 C#/PyShell 两个 DataTemplate + UserControl，共享仅变量行；删模板内底栏与解锁按钮，恢复权限互斥可见性、Expander+完成切换；按语言分别挂 ShellCodeEditor 与原生 AvalonEdit（Python 高亮）。</p>
+
+<h2>4 共享控件 diff（队员3）— 勿动 ROI</h2>
+<table>
+<tr><th>控件</th><th>判定</th><th>证据</th></tr>
+<tr><td>RoiSelectControl / RoiSelecterCombine / RoiSelectDataTemplate</td><td class="ok">逐控件一致（缺0多0）</td><td>21 个 RoiType 模板同序含 CircleMes；<code>RoiSelectControl.xaml:22-86</code>、<code>RoiSelecterCombine.xaml:61-126/140/169</code>、<code>RoiSelectDataTemplate.xaml:31-73/76-131</code></td></tr>
+<tr><td>GlobalVariableDialog</td><td class="ok">对安装版逐控件一致</td><td><code>:1-751</code> Name52/模板14/Binding135，仅命名空间迁移；485 行 DataTrigger 换类需实机验证</td></tr>
+<tr><td>DisplayConfig</td><td class="no">被语义重写</td><td>我方仅 <code>ParamTemplates.Shell.xaml:101-159</code> 只读重写，缺 42px 编辑列/GridSplitter/形状按钮/RecScrollViewer/SizeChanged；<code>GroupDisplayParam.cs:136</code> 方法缺失</td></tr>
+</table>
+<div class="warn">
+<b>重要分野：</b>ROI 控件层是对的——圆测量"形状"栏空白<b>不是 UI 问题</b>，是 <code>RoiTypeSeq</code> 服务端参数注册问题（实机日志铁证 <code>RoiTypeSeq（参数表无此项）</code>，原厂靠原生模块运行时动态注册，我方纯托管引擎缺此机制）。<b>ROI 控件勿动</b>，参数注册另案处理。
+</div>
+<p class="note">基准 SHA：f566e2/810505/be1160/d2dd63（MVDSDK 版勿用）。</p>
+
+<h2>5 修复路径（按铁律分三档）</h2>
+<ol>
+<li><b>P0 · 脚本工具窗逐控件重建</b>：新增 InputParam/OutParam/DisplayConfig 控件层 1:1 搬原厂 XAML；拆 C#/Py 两套 DataTemplate；编辑器改共用 ShellCodeEditor；删模板内底栏/解锁键、恢复权限互斥；"确认"→"确定"。依赖：解耦 VmRenderControl、移植 ShellCodeEditor 依赖、扩数据容器。</li>
+<li><b>P1 · DisplayConfig 还原</b>：按 <code>DisplayConfig.xaml:9-103</code> 恢复编辑列/GridSplitter/形状按钮/滚动，补 GroupDisplayParam.cs:136 方法。</li>
+<li><b>P2 · 全量窗口逐控件对齐</b>：148 类/337 文件、300+ XAML 量级，需按工具族分批立项。</li>
+</ol>
+<p class="note"><b>明确不做</b>：ROI 三件套、全局变量对话框（已对齐，勿动）；因 Halcon 适配的参数差异（不算缺陷）。本报告只读取证，未改代码、未启动产品/原厂 VM。</p>
+
+<h2>6 实施后的来源标识（按用户最高铁律：禁止自行设计）</h2>
+<div class="warn">
+<b>铁律</b>：一切照搬原厂实现；只有无法获得原厂证据才允许自研，且必须①事先讨论②显式标识"本方设计，非原厂迁移"。以下是本次实施中<b>确认无法照搬、已显式标识</b>的部分——不是原厂迁移，用户知晓来源：
+</div>
+<table>
+<tr><th>项</th><th>原厂形态</th><th>本侧形态</th><th>为什么无法照搬</th><th>标识位置</th></tr>
+<tr><td>ShellScriptVarContainer / ShellScriptDisplayContainer</td><td><code>ShellModuleDynamicIO : DynamicIOContainer&lt;ShellDynamicIO&gt;</code> / <code>GroupDisplayParam</code></td><td>同名形状转发的 <code>: BaseNode</code> 容器</td><td>原厂行 ShellDynamicIO 依赖上层 DynamicObjectManager/ShellHelper，XmlParser 是底层程序集无法反向引用（<b>分层约束，非证据缺失</b>）</td><td><code>ShellScriptVarItem.cs:2204/2247</code> 类注释【本方设计，非原厂迁移】</td></tr>
+<tr><td>ShapePropertyConfigWin 反射打开</td><td><code>DisplayObjectDecorate.cs:327</code> 同程序集内直接 <code>new</code></td><td>按程序集限定名 <code>Activator.CreateInstance</code></td><td>该窗口在 DynamicObjectConfigControl（引用 XmlParser），无法静态反向引用</td><td><code>ShellScriptVarItem.cs:2326</code> 注释【本方设计，非原厂迁移】</td></tr>
+<tr><td>TextChanged 回写用事件命令 + 反射读 Text</td><td><code>ShellRun.xaml.cs:738</code> code-behind 直接 <code>((TextEditor)sender).Text</code></td><td><code>InvokeCommandAction</code> + <code>DelegateCommand&lt;object&gt;</code> 反射读 Text</td><td>DataTemplate 无 code-behind；XmlParser 分层未引用 AvalonEdit。取值口径与落库目标一致</td><td><code>ShellScriptVarItem.cs</code> ShellContentTextChangedCommand 注释</td></tr>
+</table>
+<p class="note"><b>已纠正的自研（不再保留）</b>：① ShellCodeEditor 公共下沉版 + ScriptTextEditor 空壳别名 → 已删，恢复原厂两份独立 Control 实现（Frontend.Controls 528行 / GlobalScriptUI 396行）；② ShellVarPaneAdapter（包 CLR 行成 DependencyObject）→ 已删，改回原厂普通 CLR 属性绑定。两者都是我曾以"消分叉/架构差异"为由自作主张、未经讨论的设计，按铁律撤销。</p>
+</body>
+</html>

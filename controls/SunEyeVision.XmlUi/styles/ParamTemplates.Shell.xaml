@@ -55,7 +55,11 @@
         </Grid.ColumnDefinitions>
 
         <Grid Grid.Column="0">
-          <!-- C# 脚本：输入/输出/显示参数三页签（原厂 ShellRun.xaml:67-92）。 -->
+          <!-- C# 脚本：输入/输出/显示参数三页签（原厂 ShellRun.xaml:67-92）。
+               原厂 InputParam.xaml:68 / OutParam.xaml:122 / DisplayConfig.xaml:19 用
+               RelativeSource FindAncestor,AncestorType=local:ShellRun 跳过被改的 DataContext 取宿主状态；
+               本模板无 ShellRun 宿主，改由下面三个控件显式指向根 Grid（名字 ShellScriptPaneRoot）的 DataContext，
+               即数据层 ShellScriptVarItemBase（:280/:284 Content="{Binding}"），再取 IsEditCode / 上移 / 下移。 -->
           <TabControl SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}"
                       Visibility="{Binding SupportsVariableTabs, Converter={StaticResource ShellBoolToVisibility}}">
             <TabItem Height="37" Style="{DynamicResource NorTablItemStyle}"
@@ -66,9 +70,9 @@
                    由行模型（ShellScriptVarItem）提供。 -->
               <control:InputParam Background="#00FFFFFF"
                                   DataContext="{Binding ShellInVarContainerA}"
-                                  IsEditCode="{Binding IsEditCode, ElementName=ShellScriptPaneRoot}"
-                                  MoveUpCommand="{Binding MoveUpCommand, ElementName=ShellScriptPaneRoot}"
-                                  MoveDownCommand="{Binding MoveDownCommand, ElementName=ShellScriptPaneRoot}" />
+                                  IsEditCode="{Binding DataContext.IsEditCode, ElementName=ShellScriptPaneRoot}"
+                                  MoveUpCommand="{Binding DataContext.MoveUpCommand, ElementName=ShellScriptPaneRoot}"
+                                  MoveDownCommand="{Binding DataContext.MoveDownCommand, ElementName=ShellScriptPaneRoot}" />
             </TabItem>
             <TabItem Height="37" Style="{DynamicResource NorTablItemStyle}"
                      Header="{DynamicResource Tab_Output Params}"
@@ -76,16 +80,16 @@
               <!-- 原厂 ShellRun.xaml:82：DataContext=ShellOutVarContainerA。 -->
               <control:OutParam Background="#00FFFFFF"
                                 DataContext="{Binding ShellOutVarContainerA}"
-                                IsEditCode="{Binding IsEditCode, ElementName=ShellScriptPaneRoot}"
-                                MoveUpCommand="{Binding MoveUpCommand, ElementName=ShellScriptPaneRoot}"
-                                MoveDownCommand="{Binding MoveDownCommand, ElementName=ShellScriptPaneRoot}" />
+                                IsEditCode="{Binding DataContext.IsEditCode, ElementName=ShellScriptPaneRoot}"
+                                MoveUpCommand="{Binding DataContext.MoveUpCommand, ElementName=ShellScriptPaneRoot}"
+                                MoveDownCommand="{Binding DataContext.MoveDownCommand, ElementName=ShellScriptPaneRoot}" />
             </TabItem>
             <TabItem Height="37" Style="{DynamicResource NorTablItemStyle}"
                      Header="{DynamicResource Tab_Display Params}"
                      Visibility="{Binding IsDisplayParamTabVisible, Converter={StaticResource ShellBoolToVisibility}}">
               <!-- 原厂 ShellRun.xaml:90：DataContext=ShellDisplayContainerA。 -->
               <control:DisplayConfig DataContext="{Binding ShellDisplayContainerA}"
-                                     IsEditCode="{Binding IsEditCode, ElementName=ShellScriptPaneRoot}" />
+                                     IsEditCode="{Binding DataContext.IsEditCode, ElementName=ShellScriptPaneRoot}" />
             </TabItem>
           </TabControl>
 
@@ -99,16 +103,16 @@
             <!-- 原厂 PyShellRun.xaml:62：DataContext=ShellInVarContainerA。 -->
             <control:InputParam Grid.Row="0" Background="#00FFFFFF"
                                 DataContext="{Binding ShellInVarContainerA}"
-                                IsEditCode="{Binding IsEditCode, ElementName=ShellScriptPaneRoot}"
-                                MoveUpCommand="{Binding MoveUpCommand, ElementName=ShellScriptPaneRoot}"
-                                MoveDownCommand="{Binding MoveDownCommand, ElementName=ShellScriptPaneRoot}" />
+                                IsEditCode="{Binding DataContext.IsEditCode, ElementName=ShellScriptPaneRoot}"
+                                MoveUpCommand="{Binding DataContext.MoveUpCommand, ElementName=ShellScriptPaneRoot}"
+                                MoveDownCommand="{Binding DataContext.MoveDownCommand, ElementName=ShellScriptPaneRoot}" />
             <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="#FFE0DFDE" />
             <!-- 原厂 PyShellRun.xaml:64：DataContext=ShellOutVarContainerA。 -->
             <control:OutParam Grid.Row="2" Background="#00FFFFFF"
                               DataContext="{Binding ShellOutVarContainerA}"
-                              IsEditCode="{Binding IsEditCode, ElementName=ShellScriptPaneRoot}"
-                              MoveUpCommand="{Binding MoveUpCommand, ElementName=ShellScriptPaneRoot}"
-                              MoveDownCommand="{Binding MoveDownCommand, ElementName=ShellScriptPaneRoot}" />
+                              IsEditCode="{Binding DataContext.IsEditCode, ElementName=ShellScriptPaneRoot}"
+                              MoveUpCommand="{Binding DataContext.MoveUpCommand, ElementName=ShellScriptPaneRoot}"
+                              MoveDownCommand="{Binding DataContext.MoveDownCommand, ElementName=ShellScriptPaneRoot}" />
           </Grid>
         </Grid>
 

@@ -245,6 +245,32 @@ public class RemoteLoader : MarshalByRefObject
 			}
 			string scriptOutputDir = Path.Combine(ApplicationPath, "GlobalUserScript");
 			Directory.CreateDirectory(scriptOutputDir);
+			// .NET 10 不能卸载已加载程序集，故每次编译输出独立时间戳文件（见 _outputAssemblyPath 注释）。
+			// 但历史文件必须回收，否则每次编译都留一个、长期堆积（实测曾累积 272 个在 exe 根目录）。
+			// 只清本类自己产生的 "GlobalUserScript_<时间戳>_<线程>.dll"，不碰 GlobalUserScript.dll 或其它文件。
+			// 被占用的文件跳过（随进程退出回收），不阻塞本次编译；跳过数写入日志保持可见。
+			int recycled = 0;
+			int locked = 0;
+			foreach (string stale in Directory.GetFiles(scriptOutputDir, "GlobalUserScript_*.dll"))
+			{
+				try
+				{
+					File.Delete(stale);
+					recycled++;
+				}
+				catch (IOException)
+				{
+					locked++;
+				}
+				catch (UnauthorizedAccessException)
+				{
+					locked++;
+				}
+			}
+			if (recycled > 0 || locked > 0)
+			{
+				LogHelper.Info($"[脚本编译] 回收历史输出 {recycled} 个，占用跳过 {locked} 个（随进程退出回收）");
+			}
 			string outputAssembly = Path.Combine(
 				scriptOutputDir,
 				"GlobalUserScript_" + DateTime.Now.ToString("yyyyMMddHHmmssfff") + "_" +

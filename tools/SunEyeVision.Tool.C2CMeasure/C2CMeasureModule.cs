@@ -49,15 +49,31 @@ public class C2CMeasureModule : SevModule
 
 	/// <summary>
 	/// 创建后写入参数页「ROI区域→形状」所需的 RoiType 二进制。
-	/// 原厂新建圆圆测量节点的 RoiType 是全屏头 [1][0]：用户提供的原厂方案
-	/// .testdata/vm-full.sol!SolutionFile/MoudleFrame（IMVSC2CMeasureModu 块，RoiType 槽偏移 4011837）
-	/// 与 .testdata/vm-comm.sol（偏移 3866157）均为 2 字节 01 00；两方案独立一致。
-	/// 该参数由服务端模块参数表持有，缺键时 ModuleParam 读 GetBinaryData 返回 E0000001，
-	/// ROISelecter.GetBinaryData 吞异常后形状栏整栏空白；这里只在首次创建（键不存在）时补原厂默认值。
+	///
+	/// 偏移纠偏：上次报告的 4011837（vm-full）/ 3866157（vm-comm）是 MoudleFrame 里
+	/// 「RoiType」参数名字符串的位置，不是值。按「参数名 + 263 = 长度字节、+264 = 值」的
+	/// 原厂条目结构重新取证，C2C 节点 RoiType 的值实际在
+	/// vm-full.sol!SolutionFile/MoudleFrame 偏移 4012101（长度字节 4012100 = 02）与
+	/// vm-comm.sol 偏移 3866421（长度字节 3866420 = 02），两方案均为 2 字节 01 00（FullScreen 头）。
+	///
+	/// 但该值不能照搬：C2C 参数页 IMVSC2CMeasureModuAlgorithmTab.xml:656 声明
+	/// FullScreenEnable=False，ROISelecter.NormalizeParseRoiProtocol 遇 FullScreen/Avoid
+	/// 直接 return、不生成任何 ROI 条目（framework/.../ROISelecter.cs:2373-2375），形状栏必然空白。
+	/// 改用原厂同族证据：线圆测量（IMVSL2CMeasureModu，参数页同为 ROISelecter_Com +
+	/// FullScreenEnable=False）的原厂 RoiType 是两条圆卡尺：vm-full 偏移 4074037（长度字节
+	/// 4074036 = 0x44 = 68，68 字节）与 vm-comm 偏移 3928357 逐字节一致，
+	/// 即 L2CMeasureModule.cs:63-66 已落地的字节。C2C 的「绘制」来源同样是圆卡尺 1/2
+	/// （见本类 EnsureSubscribeSource / 原厂 RunParam_Draw），故照搬该同族默认结构。
+	///
+	/// 缺键时 ModuleParam 读 GetBinaryData 返回 E0000001，ROISelecter.GetBinaryData 吞异常后
+	/// 形状栏同样空白；这里只在首次创建（键不存在）时补默认值，不改写用户已保存值。
 	/// </summary>
 	protected override void OnModuleCreated()
 	{
-		SetBinaryParamDefault("RoiType", new byte[] { 0x01, 0x00 });
+		// 原厂同族字节（IMVSL2CMeasureModu）：06 00 [RoiCircleCaliper 32B] × 2，中心 0.5/0.25 与 0.5/0.75，nNum=30。
+		SetBinaryParamDefault("RoiType", Convert.FromHexString(
+			"06000000003f0000803ecdcccc3d0000000000000000cdcc4c3dabaaaa3b1e000000" +
+			"06000000003f0000403fcdcccc3d0000000000000000cdcc4c3dabaaaa3b1e000000"));
 	}
 
 	public override void ExecuteModule()

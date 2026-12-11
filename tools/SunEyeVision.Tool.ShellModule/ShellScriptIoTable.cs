@@ -119,6 +119,13 @@ internal static class ShellScriptIoTable
 				throw new InvalidOperationException($"脚本变量行格式非法：\"{line}\"（应为 名称:类型:叶子…）");
 			}
 			string name = parts[0];
+			// 原厂 ScriptComponent.GetIOInfos（反编译 ScriptComponent.cs:920-925）：参数里的变量名是
+			// 端口名原文，形如 %in0%（SevIO.Name 是本地化键，VmIOExtern.RealName 剥 %），
+			// 生成脚本属性前先剥掉首尾 %；不剥会让预编译报「变量名不是合法标识符：%in0%」。
+			if (name.Length > 1 && name[0] == '%' && name[name.Length - 1] == '%')
+			{
+				name = name.Substring(1, name.Length - 2);
+			}
 			string valueType = parts[1];
 			if (!IsSupportedType(valueType))
 			{

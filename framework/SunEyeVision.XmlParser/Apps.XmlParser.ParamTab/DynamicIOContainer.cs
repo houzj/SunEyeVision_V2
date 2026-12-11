@@ -79,6 +79,16 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 	{
 		get
 		{
+			// DIAG-IN0（临时诊断）：确认首建 ItemsA 时 DataSource 是否为空、目标端口数、IsInitAdd。
+			if (_ItemsA == null)
+			{
+				LogHelper.Info("[DIAG-IN0] ItemsA(get) this=" + GetType().Name
+					+ ", IsOutput=" + IsOutput
+					+ ", DataSource=" + ((DataSource == null) ? "NULL" : DataSource.GetType().Name)
+					+ ", IsInitAdd=" + IsInitAdd
+					+ ", targetCount=" + ((DataSource == null) ? -1 : ((TargetSevIOs == null) ? -1 : TargetSevIOs.Count)));
+			}
+			bool built = false;
 			if (_ItemsA == null && DataSource != null)
 			{
 				_ItemsA = new ObservableCollection<object>();
@@ -102,6 +112,15 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 				{
 					AddIO();
 				}
+				built = true;
+			}
+			// DIAG-IN0（临时诊断）：首建完成后集合的最终行数与行名。
+			if (built)
+			{
+				LogHelper.Info("[DIAG-IN0] ItemsA built this=" + GetType().Name
+					+ ", IsOutput=" + IsOutput
+					+ ", count=" + _ItemsA.Count
+					+ ", rows=[" + string.Join(",", _ItemsA.Select(x => (x as DynamicIO)?.NameA)) + "]");
 			}
 			return _ItemsA;
 		}
@@ -350,6 +369,9 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 
 	void IUpdateGroupItems.SetItemsNull()
 	{
+		// DIAG-IN0（临时诊断）：谁在何时把容器行集合清空。
+		LogHelper.Info("[DIAG-IN0] SetItemsNull this=" + GetType().Name + ", IsOutput=" + IsOutput
+			+ ", oldCount=" + ((_ItemsA == null) ? -1 : _ItemsA.Count));
 		_ItemsA = null;
 	}
 }

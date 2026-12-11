@@ -5,6 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:SunEyeVision.XmlUi.ParamTabControl"
+             xmlns:shell="clr-namespace:SunEyeVision.XmlUi.ModuleControls.Shell"
              xmlns:localcontrol="clr-namespace:SunEyeVision.PcUi.ListView;assembly=SunEyeVision.PcUi"
              xmlns:PCommom="clr-namespace:SunEyeVision.PcUi.Commom;assembly=SunEyeVision.PcUi"
              xmlns:PControl="clr-namespace:SunEyeVision.PcUi.Controls;assembly=SunEyeVision.PcUi"
@@ -133,7 +134,7 @@
                           <Setter Property="ContentTemplate">
                             <Setter.Value>
                               <DataTemplate>
-                                <CheckBox Margin="5,0,0,0" ToolTip="{DynamicResource RunParam_Display}" Style="{StaticResource CheckBoxStyle1}" IsChecked="{Binding IsDisplayForImage}" IsEnabled="{Binding IsEditCode, RelativeSource={RelativeSource AncestorType={x:Type local:OutParam}}}" />
+                                <CheckBox Margin="5,0,0,0" ToolTip="{DynamicResource RunParam_Display}" Style="{StaticResource CheckBoxStyle1}" IsChecked="{Binding IsDisplayForImage}" IsEnabled="{Binding IsEditCode, RelativeSource={RelativeSource AncestorType={x:Type shell:ShellRun}}}" />
                               </DataTemplate>
                             </Setter.Value>
                           </Setter>
@@ -298,7 +299,7 @@
     <Grid Row="0">
       <Label Content="{DynamicResource 输出变量}" Margin="18,14,0,4" HorizontalAlignment="Left" VerticalContentAlignment="Center" Padding="0" FontWeight="Bold" FontFamily="Microsoft YaHei" FontSize="14" Foreground="#4D4D4D" />
       <!-- 原厂 AncestorType=local:ShellRun.IsEditCode → 本控件 IsEditCode 依赖属性入口 -->
-      <ToggleButton Name="ButEdit" Content="{DynamicResource Lang_OK}" HorizontalAlignment="Right" Style="{StaticResource ShellEditButtonStyle1}" IsChecked="False" Visibility="{Binding IsEditCode, RelativeSource={RelativeSource AncestorType={x:Type local:OutParam}}, Converter={StaticResource bool2VisibilityConverter}}" Click="ParamSwitch_Click" />
+      <ToggleButton Name="ButEdit" Content="{DynamicResource Lang_OK}" HorizontalAlignment="Right" Style="{StaticResource ShellEditButtonStyle1}" IsChecked="False" Visibility="{Binding IsEditCode, RelativeSource={RelativeSource AncestorType={x:Type shell:ShellRun}}, Converter={StaticResource bool2VisibilityConverter}}" Click="ParamSwitch_Click" />
     </Grid>
     <Grid Row="1">
       <ContentControl Name="editConCtrl" Visibility="Collapsed" ContentTemplate="{StaticResource EditOutputVarContainer}" Content="{Binding}" />

@@ -53,6 +53,35 @@ public class ShellModuleDynamicIO : DynamicIOContainer<ShellDynamicIO>
 	/// <summary>原厂 IsInitAdd => true：无可见 IO 时由基类 ItemsA 自动 AddIO 生成 in0/out0。</summary>
 	public override bool IsInitAdd => true;
 
+	/// <summary>
+	/// 原厂脚本参数页的变量列表只含用户变量：图像通道（ShellModule.xml 里 Style=IMAGE 的
+	/// Combination 端口，如 InputImage）是固定数据端口，不作为可编辑变量 —— 原厂 ShellRun
+	/// 参数页的输入变量只有 in0（没有 InputImage）。
+	/// 基类 DynamicIOContainer.TargetSevIOs 会把 DataSource.Inputs/Outputs 全量变成行，
+	/// 图像通道一旦计入，ItemsA 的「可见行数==0 才补 in0/out0」条件就不成立（in0 不生成）。
+	/// 故仅在脚本模块过滤图像通道端口；其他工具不受影响。
+	/// </summary>
+	public override SevIOCollection TargetSevIOs
+	{
+		get
+		{
+			SevIOCollection all = base.TargetSevIOs;
+			if (all == null)
+			{
+				return null;
+			}
+			SevIOCollection filtered = new SevIOCollection();
+			foreach (SevIO io in all)
+			{
+				if (!string.Equals(io.TypeName, "IMAGE", StringComparison.OrdinalIgnoreCase))
+				{
+					filtered.Add(io);
+				}
+			}
+			return filtered;
+		}
+	}
+
 	/// <summary>原厂 MaxItemCount => 65535。</summary>
 	public override int MaxItemCount => 65535;
 

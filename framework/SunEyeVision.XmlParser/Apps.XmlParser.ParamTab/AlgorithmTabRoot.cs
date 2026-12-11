@@ -662,6 +662,11 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 				loadXml(path, ignoreUnknown: true);
 				DynamicSetProperty();
 			}
+			// DIAG-BOTTOM（临时诊断）：解析完成后底栏按钮集合的真实项数与类型。
+			LogHelper.Info("[DIAG-BOTTOM] AlgorithmTabRoot loaded: BottomExcuteButtons="
+				+ ((BottomExcuteButtons == null) ? "NULL" : BottomExcuteButtons.Count.ToString())
+				+ " [" + ((BottomExcuteButtons == null) ? "" : string.Join(",", BottomExcuteButtons.Select(x => (x == null) ? "null" : x.GetType().Name)))
+				+ "], path=" + path);
 		}
 		catch (Exception ex)
 		{

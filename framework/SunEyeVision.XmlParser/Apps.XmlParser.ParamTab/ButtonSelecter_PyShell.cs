@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SunEyeVision.Controls;
 
 namespace SunEyeVision.XmlParser.ParamTab;
 
@@ -13,7 +14,7 @@ namespace SunEyeVision.XmlParser.ParamTab;
 /// 2) 变量表参数不补 0 字节（原厂 Encoding.UTF8.GetBytes，Shell 侧用 UTF8GetBytesPadZero）；
 /// 3) 变量名拒绝 Python 关键字（原厂 ShellDefine.PYTHON_KEY_WORDS）。
 /// </summary>
-public class ButtonSelecter_PyShell : ShellScriptParamItemBase
+public class ButtonSelecter_PyShell : ShellScriptParamItemBase, IBottomCommand
 {
 	/// <summary>原厂 PyShell ShellDynamicIO.IoSelectValueTypes。</summary>
 	private static readonly string[] PythonValueTypes = new string[14]
@@ -47,4 +48,34 @@ public class ButtonSelecter_PyShell : ShellScriptParamItemBase
 	protected override int CompilePollIntervalMilliseconds => 100;
 
 	protected override bool CompileRequiresWarningsSuffix => false;
+
+	/// <summary>
+	/// 原厂 <c>ButtonSelecter_PyShell.ExecuteFunction</c>（反编译 ButtonSelecter_PyShell.cs:445-464）逐行迁移。
+	/// 底栏「预编译」<see cref="BottomCommand.CompileShellCode"/> 与「确定」<see cref="BottomCommand.SaveShellCode"/>
+	/// 都经 <c>FindBaseNodeByName("ShellContent") as IBottomCommand</c> 调用本方法；缺此实现时
+	/// 该强制转换结果为 null，<see cref="BottomCommand"/> 里随即抛 NullReferenceException 并被
+	/// <see cref="Setter.Operate"/> 吞掉，表现为点按钮毫无反应。
+	/// </summary>
+	public object ExecuteFunction(object obj = null)
+	{
+		bool isCompileRetOK = false;
+		if (obj == null)
+		{
+			CompileShellCode();
+			isCompileRetOK = IsCompileResultOK(CompileResultA);
+			return isCompileRetOK;
+		}
+		if ((bool)obj)
+		{
+			if (!CheckPasswordEnable())
+			{
+				SevMessageBox.Show("请输入密码！", MessageIcons.Error);
+				return false;
+			}
+			CompileShellCode();
+			isCompileRetOK = IsCompileResultOK(CompileResultA);
+			return isCompileRetOK;
+		}
+		return false;
+	}
 }

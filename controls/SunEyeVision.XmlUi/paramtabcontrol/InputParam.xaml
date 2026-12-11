@@ -5,6 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:SunEyeVision.XmlUi.ParamTabControl"
+             xmlns:shell="clr-namespace:SunEyeVision.XmlUi.ModuleControls.Shell"
              xmlns:localcontrol="clr-namespace:SunEyeVision.PcUi.ListView;assembly=SunEyeVision.PcUi"
              xmlns:PCommom="clr-namespace:SunEyeVision.PcUi.Commom;assembly=SunEyeVision.PcUi"
              xmlns:PControl="clr-namespace:SunEyeVision.PcUi.Controls;assembly=SunEyeVision.PcUi"
@@ -81,8 +82,9 @@
         </Setter>
       </Style>
       <Style x:Key="DeleteButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource BaseImage_ButtonStyle}">
-        <!-- 原厂 AncestorType=local:ShellRun.IsEditCode → 本控件 IsEditCode 依赖属性入口 -->
-        <Setter Property="Visibility" Value="{Binding IsEditCode, RelativeSource={RelativeSource AncestorType={x:Type local:InputParam}}, Converter={StaticResource bool2VisibilityConverter}}" />
+        <!-- 原厂 InputParam.xaml:68：IsEditCode 由外层 ShellRun 提供（FindAncestor），
+             本控件自身不持有该状态 —— 照搬原厂查找路径。 -->
+        <Setter Property="Visibility" Value="{Binding IsEditCode, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type shell:ShellRun}}, Converter={StaticResource bool2VisibilityConverter}}" />
         <Style.Triggers>
           <DataTrigger Value="1" Binding="{Binding ElementName=listInputVars, Path=ItemsSource.Count}">
             <Setter Property="Visibility" Value="{Binding CanDeleteA, Converter={StaticResource bool2VisibilityConverter}}" />
@@ -167,7 +169,7 @@
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
           <Border Grid.Column="0" BorderBrush="#CCCCCC" BorderThickness="1" Margin="0,0,0,0" CornerRadius="2">
-            <TextBox Name="tb" BorderThickness="0" Padding="12,0,0,0" VerticalContentAlignment="Center" TextWrapping="NoWrap" FontWeight="Normal" FontFamily="Microsoft YaHei" FontSize="14" Foreground="#808080" Background="#00FFFFFF" Text="{Lang:ResourceBinding NameA, Mode=OneWay}" IsEnabled="{Binding IsEditCode, RelativeSource={RelativeSource AncestorType={x:Type local:InputParam}}}" MaxLength="{Binding LengthA}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}">
+            <TextBox Name="tb" BorderThickness="0" Padding="12,0,0,0" VerticalContentAlignment="Center" TextWrapping="NoWrap" FontWeight="Normal" FontFamily="Microsoft YaHei" FontSize="14" Foreground="#808080" Background="#00FFFFFF" Text="{Lang:ResourceBinding NameA, Mode=OneWay}" IsEnabled="{Binding IsEditCode, RelativeSource={RelativeSource AncestorType={x:Type shell:ShellRun}}}" MaxLength="{Binding LengthA}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}">
               <i:Interaction.Triggers>
                 <i:EventTrigger EventName="LostFocus">
                   <UIHelper:ParamsEventCommand Command="{Binding TextChangedCommand}" CommandParameter="{Binding Text, ElementName=tb}" />
@@ -176,16 +178,16 @@
             </TextBox>
           </Border>
           <GridSplitter Grid.Column="1" Margin="0,0,6,0" HorizontalAlignment="Stretch" Background="#00FFFFFF" />
-          <ContentControl Name="contCtrlVarTypes" Margin="0,0,6,0" Grid.Column="2" ContentTemplate="{StaticResource EnumerationVarType}" Content="{Binding}" IsEnabled="{Binding IsEditCode, RelativeSource={RelativeSource AncestorType={x:Type local:InputParam}}}" />
+          <ContentControl Name="contCtrlVarTypes" Margin="0,0,6,0" Grid.Column="2" ContentTemplate="{StaticResource EnumerationVarType}" Content="{Binding}" IsEnabled="{Binding IsEditCode, RelativeSource={RelativeSource AncestorType={x:Type shell:ShellRun}}}" />
           <ContentControl Margin="0,0,6,0" Grid.Column="3" ContentTemplate="{StaticResource ButtonSelecter_sub}" Content="{Binding FilterSelecter}" PreviewMouseRightButtonDown="mouseRightBtnDown" PreviewKeyDown="ContentControl_PreviewKeyDown" />
-          <Button Margin="0,0,5,0" Grid.Column="4" Width="20" Height="20" Template="{StaticResource UpTemplate}" Visibility="{Binding IsEditCode, RelativeSource={RelativeSource AncestorType={x:Type local:InputParam}}, Converter={StaticResource bool2VisibilityConverter}}" Tag="{Binding}" Click="ButtonUp_Click">
+          <Button Margin="0,0,5,0" Grid.Column="4" Width="20" Height="20" Template="{StaticResource UpTemplate}" Visibility="{Binding IsEditCode, RelativeSource={RelativeSource AncestorType={x:Type shell:ShellRun}}, Converter={StaticResource bool2VisibilityConverter}}" Tag="{Binding}" Click="ButtonUp_Click">
             <UIElement.IsEnabled>
               <MultiBinding Converter="{x:Static local:ButtonEnableConverter.Cvt}" ConverterParameter="Up">
                 <Binding Path="(ItemsControl.AlternationIndex)" RelativeSource="{RelativeSource Mode=TemplatedParent}" />
               </MultiBinding>
             </UIElement.IsEnabled>
           </Button>
-          <Button Margin="0,0,5,0" Grid.Column="5" Width="20" Height="20" Template="{StaticResource DownTemplate}" Visibility="{Binding IsEditCode, RelativeSource={RelativeSource AncestorType={x:Type local:InputParam}}, Converter={StaticResource bool2VisibilityConverter}}" Tag="{Binding}" Click="ButtonDown_Click">
+          <Button Margin="0,0,5,0" Grid.Column="5" Width="20" Height="20" Template="{StaticResource DownTemplate}" Visibility="{Binding IsEditCode, RelativeSource={RelativeSource AncestorType={x:Type shell:ShellRun}}, Converter={StaticResource bool2VisibilityConverter}}" Tag="{Binding}" Click="ButtonDown_Click">
             <UIElement.IsEnabled>
               <MultiBinding Converter="{x:Static local:ButtonEnableConverter.Cvt}" ConverterParameter="Down">
                 <Binding Path="(ItemsControl.AlternationIndex)" RelativeSource="{RelativeSource Mode=TemplatedParent}" />
@@ -243,7 +245,7 @@
                     </ItemsPanelTemplate>
                   </ItemsControl.ItemsPanel>
                 </ItemsControl>
-                <Button Margin="0,10,0,13" HorizontalAlignment="Left" Style="{StaticResource BaseImage_ButtonStyle}" Command="{Binding AddCommand}" Visibility="{Binding IsEditCode, RelativeSource={RelativeSource AncestorType={x:Type local:InputParam}}, Converter={StaticResource bool2VisibilityConverter}}">
+                <Button Margin="0,10,0,13" HorizontalAlignment="Left" Style="{StaticResource BaseImage_ButtonStyle}" Command="{Binding AddCommand}" Visibility="{Binding IsEditCode, RelativeSource={RelativeSource AncestorType={x:Type shell:ShellRun}}, Converter={StaticResource bool2VisibilityConverter}}">
                   <!-- 原厂 /Apps.Style;component/Resources/add_normal.png → 本仓已有同名资源 -->
                   <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/add_normal.png" />
                   <FrameworkElement.Tag>

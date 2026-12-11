@@ -66,7 +66,9 @@ public sealed class SevScriptRenderHostControl : ContentControl
 		_renderControl = factory.Create();
 		_renderControl.SetImage(IImageSource);
 		Content = _renderControl?.View;
-		Visibility = Content == null ? Visibility.Collapsed : Visibility.Visible;
+		// 可见性归 ShellRun.xaml 的原厂绑定控制：
+		// Visibility="{Binding ElementName=ShellControl, Path=IsShowImage, Converter=bool2Visibility}"（原厂 ShellRun.xaml:138）。
+		// 此处不得覆盖，否则图像区在脚本未 ShowImage 时也会显示（IsShowImage 默认 false）。
 		if (AttachToRenderManager)
 		{
 			_renderControl?.Attach();

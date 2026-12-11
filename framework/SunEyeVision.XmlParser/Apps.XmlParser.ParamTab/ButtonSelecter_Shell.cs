@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SunEyeVision.Controls;
 using SunEyeVision.Controls.Interface;
 
 namespace SunEyeVision.XmlParser.ParamTab;
@@ -16,7 +17,7 @@ namespace SunEyeVision.XmlParser.ParamTab;
 /// SetParamTabVisible/GetParamTabNames（原厂 ParamsConfigControlBase.xaml.cs:290-362）。
 /// 本侧宿主同名转发实现已存在，故这里补上同一接口声明（实现体在基类）。
 /// </summary>
-public class ButtonSelecter_Shell : ShellScriptParamItemBase, ISpecialModuleParamTabVisible
+public class ButtonSelecter_Shell : ShellScriptParamItemBase, IBottomCommand, ISpecialModuleParamTabVisible
 {
 	/// <summary>原厂 ShellDynamicIO.IoSelectValueTypes：含 [] 数组形态（与 Python 脚本不同）。</summary>
 	private static readonly string[] ShellValueTypes = new string[18]
@@ -59,6 +60,33 @@ public class ButtonSelecter_Shell : ShellScriptParamItemBase, ISpecialModulePara
 	{
 		CompileShellCode();
 		isCompileRetOK = IsCompileResultOK(CompileResultA);
+	}
+
+	/// <summary>
+	/// 原厂 <c>ButtonSelecter_Shell.ExecuteFunction</c>（反编译 ButtonSelecter_Shell.cs:623-645）逐行迁移。
+	/// 底栏「预编译」<see cref="BottomCommand.CompileShellCode"/> 与「确定」<see cref="BottomCommand.SaveShellCode"/>
+	/// 都是通过 <c>FindBaseNodeByName("ShellContent") as IBottomCommand</c> 调用本方法：
+	/// obj == null → 预编译；obj == true → 先校验密码再预编译并落库；其余返回 false。
+	/// </summary>
+	public object ExecuteFunction(object obj = null)
+	{
+		bool isCompileRetOK = false;
+		if (obj == null)
+		{
+			CompileShellCode(out isCompileRetOK);
+			return isCompileRetOK;
+		}
+		if ((bool)obj)
+		{
+			if (!CheckPasswordEnable())
+			{
+				SevMessageBox.Show("请输入密码！", MessageIcons.Error);
+				return false;
+			}
+			CompileShellCode(out isCompileRetOK);
+			return isCompileRetOK;
+		}
+		return false;
 	}
 
 	protected override string ScriptLanguageName => "C# ";

@@ -582,10 +582,16 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		{
 			if (_shellInVarContainer == null)
 			{
+				// DIAG-IN0（临时诊断）：容器首次创建时，顶部节点与 GetSevModule() 的真实值。
+				object diagTop = GetTopBaseNode();
+				SevModule diagModule = GetSevModule();
+				SunEyeVision.Log.LogHelper.Info("[DIAG-IN0] ShellInVarContainerA create: this=" + GetType().Name
+					+ ", topNode=" + ((diagTop == null) ? "NULL" : diagTop.GetType().Name)
+					+ ", GetSevModule=" + ((diagModule == null) ? "NULL" : diagModule.GetType().Name));
 				_shellInVarContainer = new ShellModuleDynamicIO
 				{
 					IsOutput = false,
-					DataSource = GetSevModule(),
+					DataSource = diagModule,
 					ValueTypes = ValueTypes
 				};
 				_shellInVarContainer.SetParentNode(this);
@@ -705,6 +711,14 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 					continue;
 				}
 				list.Add(new { Name = row.NameA, refrencesType = row.TypeValue });
+			}
+			// 无引用项时返回空字符串而不是 "[]"：原厂 ShellRun.EditRefrences_OnClick 用
+			// string.IsNullOrEmpty(Refrences) 判定「首次打开」，为空才补默认 5 个程序集
+			// （mscorlib/System/System.Core/System.Windows.Forms/Script.Methods，ShellRun.xaml.cs:540-575）。
+			// 若返回 "[]"，会走反序列化分支得到空列表，对话框就是空的。
+			if (list.Count == 0)
+			{
+				return string.Empty;
 			}
 			return JsonSerializer.Serialize(list);
 		}
@@ -1801,8 +1815,9 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		// 首次访问 ItemsA：无可见 IO 时基类 IsInitAdd 自然生成 in0/out0。
 		_ = inContainer.ItemsA;
 		_ = outContainer.ItemsA;
-		ReconcileContainer(inContainer, ReadBinaryParam(module, InputParamKey));
-		ReconcileContainer(outContainer, ReadBinaryParam(module, OutputParamKey));
+		// 不按落库 AddInputParam/AddOutputParam 删除行：那是本方旧实现（ReconcileContainer），
+		// 原厂 ButtonSelecter_Shell.GetParamUnit 不碰容器，AddInputParam 只写不读；行集合由
+		// 基类按 TargetSevIOs + IsInitAdd 生成，用户添加的变量随模块端口持久化后自动恢复。
 		inContainer.LoadChangedItemsOrder("ItemsAIndexA-In");
 		outContainer.LoadChangedItemsOrder("ItemsAIndexA-Out");
 		inContainer.LoadDisplayValueType("InputValueTypes");
@@ -1822,42 +1837,6 @@ public abstract class ShellScriptParamItemBase : NameValueItem
 		// 参数重新读取后显示根可能已重建（原厂 GroupDisplayParam.UpdateDisplayItems 同样清缓存，:136-140）。
 		_displayItems = null;
 		OnPropertyChanged("DisplayItemsA");
-	}
-
-	/// <summary>
-	/// 把落库文本的变量行逐条补进体系容器：ADD/REMOVE 都由 DynamicIOContainer 完成，
-	/// 组合类型端口（含子端口）由 AddIoByType 按 Combination 模板生成，不再自造端口。
-	/// </summary>
-	private void ReconcileContainer(ShellModuleDynamicIO container, byte[] raw)
-	{
-		List<KeyValuePair<string, string>> specs = ParseRowSpecs(raw, container.IsOutput);
-		HashSet<string> wanted = new HashSet<string>(specs.Select(spec => spec.Key), StringComparer.Ordinal);
-		foreach (ShellDynamicIO row in container.ItemsA.OfType<ShellDynamicIO>().Where(row => row.CustomVisibleA).ToList())
-		{
-			if (!wanted.Contains(row.NameA))
-			{
-				container.RemoveIO(row);
-			}
-		}
-		foreach (KeyValuePair<string, string> spec in specs)
-		{
-			ShellDynamicIO row = container.ItemsA.OfType<ShellDynamicIO>()
-				.FirstOrDefault(item => item.CustomVisibleA && item.NameA == spec.Key);
-			if (row == null)
-			{
-				row = container.AddIO(spec.Key, ToPortTypeName(spec.Value)) as ShellDynamicIO;
-				if (row == null)
-				{
-					continue;
-				}
-				if (container.IsOutput && row.IoDataSource is DynamicSevIO dynamicPort)
-				{
-					dynamicPort.IsResultShow = true;
-				}
-			}
-			row.AssignDisplayTypeFromStorage(spec.Value);
-		}
-		container.SaveDisplayValueType(container.IsOutput ? "OutputValueTypes" : "InputValueTypes");
 	}
 
 	/// <summary>解析落库文本（名称:显示类型:叶子…）为行规格。</summary>

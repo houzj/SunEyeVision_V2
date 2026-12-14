@@ -36,7 +36,7 @@ public class OpenFileForCNNDialog : OpenFileDialog
 		}
 	}
 
-	public ICommand MsgCopyCommand => _MsgCopyCommand ?? (_MsgCopyCommand = (ICommand)new DelegateCommand<object>((Action<object>)MsgCopyExecute));
+	public ICommand MsgCopyCommand => _MsgCopyCommand ?? (_MsgCopyCommand = (ICommand)new Mvvm.Commands.DelegateCommand<object>((Action<object>)MsgCopyExecute));
 
 	public OpenFileForCNNDialog()
 	{

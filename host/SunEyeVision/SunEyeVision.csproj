@@ -160,6 +160,27 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <!--
+    全局公共声明 XML（原厂 Applications/Module(sp)/ 顶层）：GroupsRoot/CombinRoot/DisplayRoot 都按
+    <程序目录>\Module(sp)\<名字>.xml 读取（见原厂 decompiled 各 Root.cs）。缺 Group.xml 时参数页
+    所有 GroupLinkItem 解析为 null，只剩裸控件（实测轮廓匹配87项只剩1项）。
+    -->
+    <None Include="..\..\modules\Group.xml">
+      <Link>Module(sp)\Group.xml</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\..\modules\Combination.xml">
+      <Link>Module(sp)\Combination.xml</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\..\modules\Display.xml">
+      <Link>Module(sp)\Display.xml</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\..\modules\ShapePropertyConfig.xml">
+      <Link>Module(sp)\ShapePropertyConfig.xml</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!--
     语言字典只以 Page 形式编入主程序集（BAML），不再同时声明为 None 复制到输出目录。
     原因（原件事实）：原厂 VisionMaster.exe 的 VisionMaster.g.resources 内含 zh-cn.baml，
     而安装目录 Applications/Resources/ 里没有这几份 xaml（语言只另有 Applications/Lang 一套）。
@@ -290,7 +311,8 @@
     其元数据依赖 Script.Algorithm / Script.Render。必须随 modules 通配符一起 CopyToPublishDirectory，
     否则 publish 后 ShellModule / PyShellModule 两个脚本工具构造函数都抛 FileNotFoundException。
     -->
-    <None Include="..\..\modules\**\*" Link="Module(sp)\x64\%(RecursiveDir)%(Filename)%(Extension)">
+    <!-- 4 个公共声明 XML 原厂在 Module(sp) 顶层，不在 x64；从工具包通配符中排除，避免构建把它们再复制回 x64。 -->
+    <None Include="..\..\modules\**\*" Exclude="..\..\modules\Group.xml;..\..\modules\Combination.xml;..\..\modules\Display.xml;..\..\modules\ShapePropertyConfig.xml" Link="Module(sp)\x64\%(RecursiveDir)%(Filename)%(Extension)">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <!-- 发布包（安装目录）必须带模块声明与图标：原厂 Applications\Module(sp)d 随安装包整体发布，
            工具箱与加载器都从发布根找，不能只留在构建输出目录。 -->

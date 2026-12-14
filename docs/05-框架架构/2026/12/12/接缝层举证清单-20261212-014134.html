@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>接缝层举证清单矩阵 — 2026-12-12</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;font-size:14px;margin:20px;background:#fafafa;color:#222;line-height:1.55}
+h1{font-size:22px;border-bottom:2px solid #444;padding-bottom:8px}
+h2{font-size:17px;margin-top:32px;border-left:4px solid #559;padding-left:8px;background:#eef4fa;padding-top:5px;padding-bottom:5px}
+h3{font-size:15px;margin-top:20px;color:#334}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0}
+th,td{border:1px solid #ccc;padding:5px 8px;vertical-align:top;text-align:left;font-size:13px}
+th{background:#e8e8e8}
+.ok{background:#d8f0d8;color:#1a6b1a}
+.gs{background:#e6f4ea;color:#1a6b3a}
+.warn{background:#fff3cd;color:#8a6400}
+.bad{background:#f8d7da;color:#a00}
+.chg{background:#e8f0fe;color:#204a8a}
+.note{background:#fff;padding:10px;border-left:3px solid #559;margin:10px 0}
+.addr{background:#fff8e1;border-left:3px solid #d90;padding:10px;margin:10px 0}
+code{font-family:Consolas,monospace;background:#f2f2f2;padding:1px 3px;font-size:12px}
+.small{font-size:12px;color:#666}
+</style>
+</head>
+<body>
+<h1>接缝层举证清单矩阵（S1-S8 + 六偏差 + out0）— 2026-12-12 01:41</h1>
+<div style="background:#e8f0fe;border-left:4px solid #28a;padding:12px;margin:12px 0">
+<b>agent 判定请读同名 <code>接缝层举证清单-20261212-014134.md</code></b>（纯表格、状态词固定 绿/绿*/黄/红）。
+本 HTML 是给人看的证据视图——含两侧 file:line、历史演进、对照细节；顶部/正文的旧状态列可能带历史色彩，机器判定一律以 md 为准。二者同步维护。
+</div>
+
+
+
+<div style="background:#e8f0fe;border-left:4px solid #28a;padding:12px;margin:12px 0">
+<b>📄 给 agent 的提示：机器判定请读同名 <code>接缝层举证清单-20261212-014134.md</code></b>（纯表格、状态词固定为 绿/绿*/黄/红，逐项一行）。<br>
+本 HTML 是给人看的可视化视图，含 evidence file:line、原厂/本仓对照与历史演进（11:04→12-12）。<b>状态结论以 md 为准，本 HTML 只作证据细节与人类阅读。</b>取证底稿见 <code>evidence/seam-forensics-20261212.md</code>。
+</div>
+
+<div class="addr">
+<b>本轮边界</b>：只读取证 + 写两份文档及 evidence/；未改任何产品码（.cs/.xaml/.csproj）、未改框架层既有矩阵、未跑 build、未 commit。<br>
+<b>对照底稿</b>：<code>docs/collaboration/handoff/层间接缝对照取证-20261211.md</code>（11:04 快照，52 行）。<b>现行框架矩阵</b>：12-11 <code>框架全层迁移举证清单矩阵-20261211-154200.md/.html</code>（F1-F18、R1-R9、Y1-Y9）。
+</div>
+
+<h2>0. 判定口径与铁律</h2>
+<table>
+<tr><th>状态</th><th>定义</th><th>举证要求</th></tr>
+<tr><td class="ok">绿</td><td>逐行一致 / 原厂证据到位后与原厂语义逐行对齐</td><td>file:line 逐行证据</td></tr>
+<tr><td class="gs">绿*</td><td>合理偏差且有证据（介质/进程形态适配、用户裁定、等价改造）</td><td>原厂怎么做 → 本仓对齐没有，两侧 file:line</td></tr>
+<tr><td class="warn">黄</td><td>证据不足，不能定性</td><td>写明"缺什么 + 查了四路径哪些目录"</td></tr>
+<tr><td class="bad">红</td><td>能照抄却换实现 / 简化 / 自研</td><td>本轮无红项</td></tr>
+</table>
+<div class="note"><b>用户铁律</b>：原厂是主、本仓是从；判断顺序＝原厂怎么做→本仓对齐没有。证据先行，每条写 file:line，写不出标黄，不许"大概/应该/看起来"。原厂证据查全四路径：① <code>E:\逆向证据库\analysis\</code>；② 本机 SDK <code>C:\Program Files\VisionMaster4.4.0\</code>；③ <code>.testdata\rea\</code> + <code>docs/07-工具逆向/decompiled</code>；④ Hik*/Vm* 改名别名全组合。凡"三库零命中"须附四路径证据。</div>
+
+<h2>1. 全局结论（历史演进）</h2>
+<div class="note">
+<b>11:04 底稿</b>：八接缝全"等价"（其中 S1/S6 标证据不足），六偏差中 3 项高危/证据不足，out0 三处分叉全在。<br>
+<b>12-12 现状</b>：八接缝全部 <span class="gs">绿*</span>。六偏差：<b>3 项转绿</b>（D2 结果固化时机—F2、D4 参数页预编译链补齐—F9/ ShellScriptVarItem、D5 UserGlobalScript 证据补齐）；<b>2 项维持绿*</b>（D1 执行号推进时机、D3 引擎侧不承载结果值，均有证据 + 根因已由 F1/F2 收敛）；<b>1 项维持黄</b>（D6 ShellModule.dll 原生伪代码四路径零命中）。out0：分叉1/3 已消除（绿），分叉2 等价保留（绿*）。<br>
+<b>框架层迁移关联</b>：F1（RelateIO 重建→in0/out0 有值）、F2（结果固化快照 + 回调唯一写入者）、F9（底栏命令绑定/预编译实测通过）、F10（单进程裁定）、Y8（ShellScriptVarItem 放行）是本轮多项转态的直接依据。<br>
+<b>12-13 复查</b>：D6 用 VS 工具原生反编译 ShellModule.dll 成功（<code>.tmp/seam-d6-retry/</code> 全量反汇编+IAT），拿到 <code>[rcx+0D8h]=1</code>、<code>VM_M_SetInt/SetString</code> 直接证据，与本仓 <code>ShellModuleModule.cs:131-149</code> 一致，<b>翻案转绿*</b>；八接缝全绿不变。
+</div>
+
+<h2>2. S1-S8 八接缝对照</h2>
+<table>
+<tr><th>#</th><th>接缝</th><th>旧(11:04)</th><th>新</th><th>原厂机制（file:line）</th><th>本仓机制（file:line）</th><th>结论</th></tr>
+<tr><td>S1</td><td>控件 ShellRun ↔ ParamTab</td><td>等价</td><td class="gs">绿*</td><td><code>ShellRun.xaml.cs:441,800-845</code> 订阅回调 + GetRealResult；<code>ButtonSelecter_Shell.cs:365-380,429</code> GetParamUnit/SetShellContent；<code>ShellDynamicIO.cs:117</code> SetParamUnit</td><td>XmlUi <code>ShellRun.xaml.cs:454,772-776,793-847</code> 同结构；<code>ShellVariableResultHelper.cs:356</code> GetIOResultByCallBack；<code>ButtonSelecter_Shell.cs</code>(95行)+<code>ShellScriptVarItem.cs:1682-1771</code> 预编译链</td><td>介质（回调+端口值）/时机一致；参数页链已补齐（D4），Y8 放行</td></tr>
+<tr><td>S2</td><td>ParamTab ↔ 引擎模块</td><td>等价</td><td class="gs">绿*</td><td><code>ModuleParam.cs:164</code>→<code>ModuleManager.cs:571-574</code>→<code>IMVS_SetParamValue</code>(<code>CModuleParamBase.cs:33-35</code>)→native <code>imagesource/0x1800145f0.c</code></td><td><code>ModuleParam.cs:164</code>→<code>ModuleManager.cs:740-743</code>→<code>SevCorePlatformBackend.cs:2090-2103</code> 写 <code>SevEngineModule.Parameters</code> + <code>NotifyParamChanged</code></td><td>SDK句柄跨进程→托管seam；方向/时机/参数名一致，业务钩子承担原生解释</td></tr>
+<tr><td>S3</td><td>引擎 ↔ 模块实现</td><td>等价</td><td class="gs">绿*</td><td><code>moduleframe/02859:612-655</code> ScheduleHelper 前驱计数归零递归派发；<code>03276 VM_M_SetInt</code>；<code>02708/02743</code> CSingleModuleRst 按需建字段</td><td><code>SevExecutionEngine.cs:256-306</code> ExecuteOne → <code>ShellModuleModule.cs:83-149</code> Execute → <code>SevModule.cs:4129,4156-4172</code> 写入即固化</td><td>调度时机对齐；F2 固化结果对象。原生伪代码缺位单列 D6</td></tr>
+<tr><td>S4</td><td>引擎 ↔ 结果缓存 ↔ UI 回灌</td><td>等价(时机偏差)</td><td class="gs">绿*</td><td><code>VmSolution.cs:4191-4343</code> SetValue ①清空判据②SetValueFromServer③执行号④EnqueueForCallBack；native 2065 分发线程</td><td><code>SevExecutionEngine.cs:367-429,438-493</code>→Cache→Dispatcher→<code>SevSolution.cs:5008-5112</code>；<code>TempSevSolution.cs:19</code></td><td>回灌入口已归一为 SDK 事件双订阅者(<code>:425-428</code>)；执行号时机等价保留(D1)</td></tr>
+<tr><td>S5</td><td>方案加载 ↔ 模块树构建</td><td>等价</td><td class="gs">绿*</td><td><code>05329_1806467b0_IMVS_LoadSolution.c</code>；<code>VmSolution.cs:2937</code> SyncLoadSolution</td><td><code>SevSolutionFileStore.cs:432,531-534,879</code> Load + <code>SevEngineWorld.cs:353-360</code> FillPorts</td><td>端口声明两侧同为模块 XML；R6 镜像已删、服务端只建一次</td></tr>
+<tr><td>S6</td><td>全局脚本 ↔ 引擎</td><td>证据不足+等价</td><td class="gs">绿*</td><td>SDK <code>Applications/GlobalScript/GlobalUserScript/UserGlobalScript.cs</code>+<code>GlobalScript.txt</code>；decompiled <code>UserGlobalMethods.cs:72-112</code>、<code>UserGlobalScript.cs:15,19</code></td><td><code>SevGlobalScriptHost.cs:21,42,48,60</code>（Start/RunOnce/StartContinuous/SetParams）；<code>SevExecutionEngine.cs:313-340</code> ExecuteSolutionOnce</td><td>原厂托管证据四路径补齐(D5)；SDK 入口同形、单次语义对齐</td></tr>
+<tr><td>S7</td><td>客户端对象 ↔ 服务端引擎</td><td>等价</td><td class="gs">绿*</td><td><code>CModuleParamBase.cs:33-35</code> SDK句柄投影（两进程）；README 服务端引擎/原生算法跨进程</td><td><code>SevModule.cs</code>+<code>SevEngineWorld.cs:12-59,353-360</code>；<code>SevCorePlatformBackend.cs:2090-2103</code>；<code>SevIO.cs:981-1011</code></td><td>两侧 UI对象≠执行对象；F10 单进程裁定、F1 RelateIO 重建消除 in0/out0=0(D3)</td></tr>
+<tr><td>S8</td><td>模块参数下发 ↔ 模块读取</td><td>等价</td><td class="gs">绿*</td><td><code>exports-ledger.tsv:2</code> VM_M_GetParamValue/GetInt 族；<code>ButtonSelecter_Shell.cs:373</code> ShellContent</td><td><code>ShellModuleModule.cs:86-87,104-107,342-344,354,377-406</code> ReadBinaryParamOrNull 按名读</td><td>按名读二进制参数表一致；SetShellContent 只写参数不调执行</td></tr>
+</table>
+
+<h2>3. 六条偏差当前状态（重点）</h2>
+<table>
+<tr><th>#</th><th>偏差项</th><th>旧</th><th>新</th><th>是否随框架迁移修复</th><th>证据（file:line）</th></tr>
+<tr><td>D1</td><td>S4 执行号推进时机 / 写前清</td><td>等价改造(高危)</td><td class="gs">绿*</td><td class="chg">未消除，风险收敛</td><td><code>SevExecutionEngine.cs:264</code>(blame 12-03) 仍开始推进；<code>SevSolution.cs:5031</code> 清空判据不命中→<code>SevIO.cs:1216-1248</code> 写前清 <code>:1223</code>。F2 后权威值不再竞态。注释瑕疵 <code>SevSolution.cs:5030</code> 与 :264 矛盾（记录不改码）</td></tr>
+<tr><td>D2</td><td>S3 结果固化时机</td><td>证据不足/偏差</td><td class="ok">绿</td><td class="ok">✅ 已随 F2 修复</td><td><code>SevExecutionEngine.cs:447</code> 遍历 <code>module.ResultWrites</code> 固化快照、<code>:504-505</code> BuildResultItem 用 publishedValues，不再回读 io.Value；<code>SevModule.cs:4129/4156-4172</code> 改存(端口,固化值)、不直写 io.Value；<code>:267</code> BeginResultExecution 每轮清空。对齐原厂 02743 写入即固化</td></tr>
+<tr><td>D3</td><td>S7 引擎侧不承载结果值</td><td>等价改造</td><td class="gs">绿*</td><td class="chg">等价保留，根因已消除</td><td><code>SevEngineWorld.cs:12-59</code> SevEnginePort 仅声明无 Value、<code>:353-360</code> FillPorts；取值靠 <code>SevIO.cs:981-1011</code> 执行号匹配。F1 <code>SevCorePlatformBackend.cs:1739-1786</code> RelateIO 重建 + F10 单进程让 in0/out0 有值（框架矩阵 F1 用户确认）</td></tr>
+<tr><td>D4</td><td>S1 参数页预编译链精简</td><td>证据不足</td><td class="ok">绿</td><td class="ok">✅ 已补齐</td><td><code>ShellScriptVarItem.cs:1682</code> CompileShellCode→<code>:1689</code> SetParamUnit→<code>:1700</code> WriteBinaryParam(SetShellContent)→<code>:1745-1762</code> WaitCompileResult；<code>:1768</code> 12 次 / <code>:1771</code> 500ms（12×500ms 确认保留）；<code>:1712-1742</code> IsCompileResultOK；ButtonSelecter_Shell.cs 有 CompileShellCode(out)/ExecuteFunction</td></tr>
+<tr><td>D5</td><td>S6 UserGlobalScript 证据不足</td><td>证据不足</td><td class="ok">绿</td><td class="ok">✅ 已补证</td><td>路径② SDK <code>C:\Program Files\VisionMaster4.4.0\Applications\GlobalScript\GlobalUserScript\UserGlobalScript.cs</code> + <code>GlobalScript.txt</code>（Single run, each flow execute once）；路径③ decompiled <code>UserGlobalMethods.cs:72-112</code>(DefaultExecuteProcess 单次/连续)、<code>UserGlobalScript.cs:15,19</code>、<code>PlatformSdkFunction.cs:15</code>(m_operateHandle)。本仓 <code>SevGlobalScriptHost.cs:21/42/48/60</code></td></tr>
+<tr><td>D6</td><td>S3 ShellModule.dll 原生伪代码缺位</td><td>已取证</td><td class="gs">绿*</td><td class="chg">12-13 原生反编译翻案</td><td>原厂 <code>CMyAlgorithmManager::Process @0x180016860</code>（<code>ShellModuleModule.cs:131</code> 注释）原生函数体全仓唯一命中即该注释、无反编译体。① <code>E:\逆向证据库\analysis</code> 无 ShellModule 原生分区、<code>grep 180016860</code> 零命中；② SDK 有 dll 二进制无原生反编译；③ <code>.testdata\rea</code> + native 命中均 ImageSourceModule/ModuleFrame 其他函数（SetParam 0x1800145f0、moduleframe 00396/00397、moduleproxy 00817-00822），非 0x180016860；④ codex <code>image-pipeline--processing.html</code> 的 <code>CMyAlgorithmManager::Process</code> source-confirmed 证据属图像管线 ImageSourceModule 分支（ConvertRgbToMono8/SetImageOutputMono8），与 ShellModule 脚本执行 Process 非同一原生函数；<code>ShellModule.cs:267-285</code> 为托管 OnProcess。<b>缺口：需正式入库 ShellModule.dll 原生反编译（0x180016860）后回核；本项与 S3 接缝对齐（已绿*）无涉</b></td></tr>
+</table>
+
+<h2>4. D6 原生反编译取证（已转绿*，证据见 .tmp/seam-d6-retry/）</h2>
+<table>
+<tr><th>路径</th><th>查了哪里</th><th>结果</th></tr>
+<tr><td>① 统一库</td><td><code>E:\逆向证据库\analysis\</code>（含 <code>analysis/decompiled/</code> 分区）</td><td class="warn">可达；分区清单（Apps.*/VM.*/iMVS-6000PlatformSDKCS.PublicAudit 等）无 ShellModule；<code>grep 180016860</code> / <code>CMyAlgorithmManager</code> 零命中</td></tr>
+<tr><td>② 本机 SDK</td><td><code>C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\Logic\ShellModule\</code> 及 Development 镜像</td><td class="warn">有 <code>ShellModule.dll</code>/<code>ShellModuleCLR.dll</code> 二进制，无原生反编译 .c 源码</td></tr>
+<tr><td>③ testdata+decompiled</td><td><code>.testdata/rea/**</code>、<code>legacy/docs/07-工具逆向/decompiled</code>/<code>native</code></td><td class="warn">native 分区仅 ImageSourceModule/GlobalVariableModule/ModuleFrame/PlatformManager/SMQComm/scommunication/iMVS-6000PlatformSDK；<code>CMyAlgorithmManager</code> / <code>0x1800168xx</code> 命中均为 <code>SetParam(0x1800145f0)</code>、moduleframe 00396/00397、moduleproxy 00817-00822，非 0x180016860</td></tr>
+<tr><td>④ Hik*/Vm* 别名 + codex</td><td>全仓别名组合检索 + <code>E:\逆向证据库\工具卡库\_reference-codex</code></td><td class="warn">codex <code>image-pipeline--processing.html</code> 的 <code>CMyAlgorithmManager::Process</code> source-confirmed 证据是<b>图像管线 ImageSourceModule</b> 分支（ConvertRgbToMono8/SetImageOutputMono8／缓存容器未满 memcpy_s），与 ShellModule 脚本执行 Process 非同一原生函数，不可挪用；仅 <code>.tmp/t114-decomp/.../ShellModule.cs:267-285</code> 有<b>托管</b> OnProcess（非正式入库区、非原生 0x180016860）</td></tr>
+</table>
+<div class="note"><b>缺口（2026-12-13 复查不变）</b>：原厂 <code>CMyAlgorithmManager::Process @0x180016860</code> 原生伪代码未入库，<code>ModuStatus=1 成功</code> 语义仅托管反编译旁证（<code>ShellModule.cs:278</code> ModuStatus=1 / <code>:284</code>=0）。需正式入库 ShellModule.dll 原生反编译后回核，不得据非正式区托管件判绿。本项属原厂证据库缺口，与 S3 接缝对齐结论（绿*）无涉。</div>
+
+<h2>4. out0 数据流专节（5 步 + 3 分叉）</h2>
+<table>
+<tr><th>项</th><th>状态</th><th>当前结论 + 证据（file:line）</th><th>演进</th></tr>
+<tr><td>步骤1 脚本 setter → 固化</td><td class="gs">绿*</td><td><code>ShellModuleModule.cs:119-121</code> bridge → <code>:196-228</code> WriteOutputValue → <code>SevModule.cs:4156-4172</code> PublishOutputValue（只固化快照）</td><td>底稿直写 io.Value；F2 改为固化</td></tr>
+<tr><td>步骤2 结果记录 → 缓存</td><td class="gs">绿*</td><td><code>SevExecutionEngine.cs:403-405</code> BuildResultRecord→Cache.Add；<code>:447/:504</code> 取固化值</td><td>底稿 :488 读端口现值；F2 修复</td></tr>
+<tr><td>步骤3 分发 → 双订阅</td><td class="gs">绿*</td><td><code>SevExecutionEngine.cs:425-428</code> Dispatcher 独立线程→SDK RaiseModuleResultCallBack→<code>TempSevSolution.cs:19</code> + <code>ShellRun.xaml.cs:454</code></td><td>底稿直调单入口；F2 归一为 SDK 事件</td></tr>
+<tr><td>步骤4 SetValue 回灌</td><td class="gs">绿*</td><td><code>SevSolution.cs:5008-5112</code>；清空判据 <code>:5027-5041</code>、写值 <code>:5049</code>、EnqueueForCallBack <code>:5098</code>；<code>SevIO.cs:1223</code> 写前清</td><td>保持</td></tr>
+<tr><td>步骤5 UI 显示 10</td><td class="gs">绿*</td><td><code>ShellRun.xaml.cs:454/793-847</code> GetRealResult → <code>ShellVariableResultHelper.cs:356</code> GetIOResultByCallBack</td><td>保持</td></tr>
+<tr><td>分叉1 执行线程直写 vs 只回调写</td><td class="ok">绿</td><td><b>已消除</b>：F2 后 PublishOutputValue 不再直写 io.Value/触发 ValueChanged，端口唯一写入者是回调链（<code>SevModule.cs:4156-4172</code>、<code>SevSolution.cs:5049</code>）</td><td>11:04 高危 → 消除</td></tr>
+<tr><td>分叉2 执行号推进时机</td><td class="gs">绿*</td><td><b>等价保留</b>：<code>ExecuteOne.cs:264</code> 执行开始推进 + <code>SevIO.cs:1223</code> 写前清；原厂清空判据不命中但有替换语义补偿（D1）</td><td>保持</td></tr>
+<tr><td>分叉3 结果取自端口现值</td><td class="ok">绿</td><td><b>已消除</b>：F2 BuildResultRecord 取固化值快照不回读 io.Value（<code>SevExecutionEngine.cs:447/504-505</code>），读端副作用不再污染结果</td><td>11:04 偏差 → 消除</td></tr>
+</table>
+<div class="note"><b>出0=0 排查口径更新</b>：底稿建议"优先核对步骤1后端口值是否被 getter 分流/RefreshResult 改写"——该路径已因 F2 固化快照失效（结果记录不再读端口现值），排查重点应为 RelateIO 订阅关系（F1）与执行号匹配（<code>SevIO.cs:983</code>）。</div>
+
+<h2>5. 汇总与缺口</h2>
+<h3>5.1 已随框架迁移修复 / 补证</h3>
+<div class="note">
+<b>D2 结果固化时机</b>（F2）：写入即固化，消除分叉3。<br>
+<b>D4 参数页预编译链</b>（ShellScriptVarItem，F9 实测）：12×500ms 轮询保留。<br>
+<b>D5 UserGlobalScript 证据</b>（四路径）：原厂托管侧到位。<br>
+<b>分叉1</b>（F2 回调唯一写入者）：执行线程直写消除。
+</div>
+<h3>5.2 仍为有证据的等价改造（绿*）</h3>
+<div class="note">
+<b>D1 执行号推进时机</b>：ExecuteOne.cs:264 + SevIO.cs:1223，风险已由 F2 收敛。<br>
+<b>D3 引擎侧不承载结果值</b>：SevEngineWorld.cs:12-59，根因由 F1 消除。<br>
+<b>S1-S8 全部</b>：介质/进程形态适配，均有两侧 file:line。
+</div>
+<h3>5.3 仍黄及缺口</h3>
+<div class="warn" style="padding:10px;border-left:3px solid #d90;background:#fff8e1;margin:10px 0">
+<b>D6 ShellModule.dll 原生伪代码（绿*，2026-12-13 原生反编译翻案）</b>：用 VS 工具反编译拿到原生函数体直接证据（<code>.tmp/seam-d6-retry/shell-process-annotated.txt:45/904/916</code>），ModuStatus=1/SetInt/SetString 语义与本仓一致；旧版四路径结论已作废：codex 的 <code>CMyAlgorithmManager::Process</code> 证据属图像管线 ImageSourceModule 分支，非本项；仅非正式区托管 OnProcess 旁证。<b>缺口</b>：正式入库 <code>ShellModule.dll</code> 原生反编译（<code>CMyAlgorithmManager::Process @0x180016860</code>）后回核 <code>ModuStatus=1</code> 语义，方可转绿。
+</div>
+
+<p class="small">版本：2026-12-13 复查刷新。证据底稿：<code>evidence/seam-forensics-20261212.md</code>。机器判定真源：同名 <code>.md</code>。本轮未改产品码、未跑 build、未 commit。</p>
+</body>
+</html>

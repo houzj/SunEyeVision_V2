@@ -2078,9 +2078,7 @@
           <Border Name="iBorder" Padding="{TemplateBinding Control.Padding}" Background="#D6D5D4" BorderBrush="#A9A9A9" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="2,0,0,2">
             <TextBlock Name="tx" FontSize="12" Foreground="#666666" VerticalAlignment="Center" HorizontalAlignment="Center">
               <TextBlock.Text>
-                <Lang:ResourceBinding RelativeSource="{RelativeSource TemplatedParent}">
-                  <Lang:ResourceBinding Path="Content" />
-                </Lang:ResourceBinding>
+                <Lang:ResourceBinding Path="Content" RelativeSource="{RelativeSource TemplatedParent}" />
               </TextBlock.Text>
             </TextBlock>
           </Border>

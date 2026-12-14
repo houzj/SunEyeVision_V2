@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：路径提取（原厂 Location/IMVSGluePathConductModu）。
+    参数/结果/端口照搬原厂 IVmGluePathConduct.h + IMVSGluePathConductModu.xml；
+    模型轨迹结构与边点状态照搬原厂反编译 PathDrawAlgorithmDef.cs / MVD_AlgoParamDefine.h；
+    训练参数名照搬 IMVSGluePathConductModuAlgorithmTab.xml 与 SDKPathModelData.cs。
+    算法按原厂参数语义用 HALCON measure_pos 卡尺后端重建（四类豁免之 Halcon 后端），
+    输入图像走 MVS SDK → HImage（MvCameraControl.h:649 + Raw2Himage_CSharp/Form1.cs:416/468）。
+    构建后把程序集铺到 Module(sp)\x64\Location\IMVSGluePathConductModu\。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>IMVSGluePathConductModuCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.GluePathConduct</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Location\IMVSGluePathConductModu\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

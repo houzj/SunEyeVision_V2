@@ -51,7 +51,7 @@ public class EllipseFindModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		EllipseFindOutcome outcome = EllipseFindAlgorithm.Run(image, box, options, isBlindArea);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, box, runTime);
 		PublishBlindAreas(blindAreas);

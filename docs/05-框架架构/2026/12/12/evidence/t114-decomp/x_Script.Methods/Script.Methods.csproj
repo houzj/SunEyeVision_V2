@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Script.Methods</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net461</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="Script.Algorithm">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\Logic\ShellModule\Script.Algorithm.dll</HintPath>
+    </Reference>
+    <Reference Include="Script.Render">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\Logic\ShellModule\Script.Render.dll</HintPath>
+    </Reference>
+    <Reference Include="PresentationCore" />
+  </ItemGroup>
+</Project>

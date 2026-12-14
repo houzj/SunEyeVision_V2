@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 
 namespace SunEyeVision.Watchdog;
@@ -72,7 +73,11 @@ internal sealed class WatchdogConfig
 		}
 		if (values.TryGetValue("WatchProcesses", out string watch) && watch.Length > 0)
 		{
-			config.WatchProcesses = watch.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+			// net48 无 StringSplitOptions.TrimEntries：先 Split 再逐个 Trim 并去空项
+			config.WatchProcesses = watch.Split(',')
+				.Select(s => s.Trim())
+				.Where(s => s.Length > 0)
+				.ToArray();
 		}
 		if (values.TryGetValue("LogFile", out string log) && log.Length > 0)
 		{

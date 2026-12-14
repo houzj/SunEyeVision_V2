@@ -31,6 +31,26 @@ public class MarkInspVAModule : SevModule
 	{
 	}
 
+	/// <summary>
+	/// 新建节点时写 RoiType 原厂默认二进制。
+	/// 取证：原厂 IMVSMarkInspModuVA.dll 反编译仅编译入基类 CVmAlgModuleBase::ResetDefaultRoi，无本工具的 CxxxModu::ResetDefaultRoi 覆写符号（已证明无覆写）；
+	/// 基类实现 VmAlgModuBase.cpp:3347-3365 / VmAlgModuBase.h:49-66 设 iRoiTypeIndex=IMVS_ROI_TYPE_IMAGE(1)，
+	/// GenerateMultipleROIMsg :3109-3115 对 IMAGE 序列化为 2 字节 [1][0]（字节级印证 moduleframe-pseudocode/01648:19-33）。
+	/// 屏蔽区（ExternRoiType）空默认头 [0][0]（0 = 无 ROI）：本工具参数页
+	/// IMVSMarkInspModuVAAlgorithmTab.xml:32 的 ExternROITypeGroup 引入 ROISelecter_Extern 读该键，
+	/// 键缺失即「屏蔽区」行黄框；照同族 BlobFindModule.cs:41-46 / MarkFindModule.cs:47-51 口径补。
+	/// 仅键不存在时写，重开方案不覆盖用户已保存值。
+	/// </summary>
+	protected override void OnModuleCreated()
+	{
+		SetBinaryParamDefault("RoiType", new byte[] { 1, 0 });
+		const string externRoiKey = "ExternRoiType";
+		if (!HasBinaryParam(externRoiKey))
+		{
+			SetBinaryParamDefault(externRoiKey, new byte[2] { 0, 0 });
+		}
+	}
+
 	public override bool IsContainsModel => true;
 
 	protected override void OnParamChanged(string key, string value)

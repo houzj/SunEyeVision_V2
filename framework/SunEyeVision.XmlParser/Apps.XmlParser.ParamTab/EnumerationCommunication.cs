@@ -91,7 +91,7 @@ public class EnumerationCommunication : NameValueItem
 		}
 	};
 
-	private DelegateCommand _SelectedChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand _SelectedChangedCommand = null;
 
 	public int ModuNodeID { get; set; }
 
@@ -191,7 +191,7 @@ public class EnumerationCommunication : NameValueItem
 			//IL_0025: Expected Obj, but got Unknown
 			if (_SelectedChangedCommand == null)
 			{
-				_SelectedChangedCommand = new DelegateCommand((Action)SelectedChangedCmdExecute);
+				_SelectedChangedCommand = new Mvvm.Commands.DelegateCommand((Action)SelectedChangedCmdExecute);
 			}
 			return (ICommand)_SelectedChangedCommand;
 		}
@@ -199,7 +199,7 @@ public class EnumerationCommunication : NameValueItem
 		{
 			//IL_0003: Unknown result type (might be due to invalid IL or missing references)
 			//IL_000d: Expected Obj, but got Unknown
-			_SelectedChangedCommand = (DelegateCommand)value;
+			_SelectedChangedCommand = (Mvvm.Commands.DelegateCommand)value;
 		}
 	}
 
@@ -343,12 +343,12 @@ public class EnumerationCommunication : NameValueItem
 	{
 		MyItemState = ItemState.Normal;
 		string text = string.Empty;
-		SevModule sevModule = GetSevModule();
+		SevModule vmModule = GetSevModule();
 		try
 		{
-			if (sevModule != null)
+			if (vmModule != null)
 			{
-				text = sevModule.Params[Name];
+				text = vmModule.Params[Name];
 			}
 			string text2 = text;
 			string value = Value;
@@ -412,16 +412,16 @@ public class EnumerationCommunication : NameValueItem
 			}
 			if (CurValueA > 0 && GetTopBaseNode() is AlgorithmTabRoot)
 			{
-				SevModule sevModule = GetSevModule();
-				if (sevModule != null && !(sevModule.StrModuleName != "ReadDatasModule"))
+				SevModule vmModule = GetSevModule();
+				if (vmModule != null && !(vmModule.StrModuleName != "ReadDatasModule"))
 				{
-					SevIOCollection outputs = sevModule.Outputs;
+					SevIOCollection outputs = vmModule.Outputs;
 					if (outputs != null)
 					{
-						SevIO sevIO = outputs.FirstOrDefault((SevIO p) => p?.CustomVisibleA ?? false);
-						if (sevIO != null)
+						SevIO vmIO = outputs.FirstOrDefault((SevIO p) => p?.CustomVisibleA ?? false);
+						if (vmIO != null)
 						{
-							sevIO.TypeName = "string";
+							vmIO.TypeName = "string";
 						}
 					}
 				}

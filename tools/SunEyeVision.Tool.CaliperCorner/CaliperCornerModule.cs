@@ -62,7 +62,7 @@ public class CaliperCornerModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		CaliperCornerOutcome outcome = CaliperCornerAlgorithm.Run(image, box1, box2, options, isBlindArea);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, box1, box2, runTime);
 		PublishBlindAreas(blindAreas);

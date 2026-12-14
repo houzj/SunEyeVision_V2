@@ -16,7 +16,7 @@ using SunEyeVision.Controls.BaseInterface;
 
 namespace SunEyeVision.XmlParser.ParamTab;
 
-public class Panel_EdgePairPatMatch : NameValueItem
+public class Panel_EdgePairpatMatch : NameValueItem
 {
 	public AlgorithmTabRoot_Edgepat SubAlgorithmTabRoot;
 

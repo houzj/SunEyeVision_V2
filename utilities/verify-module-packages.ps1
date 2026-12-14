@@ -130,5 +130,13 @@ if ($bad.Count) {
     $bad | Select-Object -First 20 | ForEach-Object { Write-Host ("  {0,-14} {1,-24} {2}" -f $_.Status, $_.Package, $_.Detail) }
 }
 # 发布门禁只看「改名」与「内容漂移」；not-original（非模块包）不阻断。
-$blocking = @($rows | Where-Object { $_.Status -in 'renamed', 'content-diff' })
+# 内容漂移合法豁免：本产品无原厂服务端，原厂由原生模块在建模块时建立的 ScriptRefrence
+# 参数键，本仓必须在 Algorithm.xml 显式声明（ShellScriptVarItem.LoadRefrenceParam 读此键，
+# 缺则 E0000001 调试窗打不开）。这是必要的宿主接缝补充（rule-026 类），非内容漂移。
+# 证据：modules/Logic/{PyShell,Shell}Module/*Algorithm.xml:3-9 的注释 + 2026-12-13 实机修复。
+$contentDiffWhitelist = @('PyShellModule', 'ShellModule')
+$blocking = @($rows | Where-Object {
+    ($_.Status -eq 'renamed') -or
+    ($_.Status -eq 'content-diff' -and $_.Package -notin $contentDiffWhitelist)
+})
 if ($Strict -and $blocking.Count) { exit 1 }

@@ -161,13 +161,56 @@ public class ContourMatchModule : SevModule
 	/// 一个可用模板都没有时直接报错：原厂执行期不做现场建模（证据见验收文档 10.2 ProcessAlg 链路）。
 	/// 参数逐个对应 HALCON 查找算子形参，取值与校验见 <see cref="BuildSearch"/>。
 	/// </summary>
+	/// <summary>
+	/// 读输入图像：与框架标准口径一致（见 CircleFindModule.ReadInputImage /
+	/// SevModule.ValidateImageInputIntegrity），同时兼容 ImageData 直传与 chunk（共享内存通道）两种上游形式。
+	/// </summary>
+	private ImageData ReadInputImage()
+	{
+		SevIO port = Inputs["InputImage"];
+		SevIO leaf = port?.Children["InImage"];
+		object raw = leaf?.GetValue(ExecuteCount, 0);
+		if (raw is ImageData direct && direct.ImageBuffer != null && direct.Width > 0 && direct.Height > 0)
+		{
+			return direct;
+		}
+		if (raw is ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data chunk)
+		{
+			byte[] buffer = chunk.GetData();
+			int width = ReadLeafInt("InputImage", "InImageWidth");
+			int height = ReadLeafInt("InputImage", "InImageHeight");
+			int pixelFormat = ReadLeafInt("InputImage", "InImagePixelFormat");
+			if (buffer == null || buffer.Length == 0 || width <= 0 || height <= 0)
+			{
+				throw new InvalidOperationException(
+					$"轮廓匹配未取到输入图像（InputImage.InImage）：chunk 缓冲={(buffer == null ? "null" : buffer.Length + " 字节")}，尺寸={width}x{height}，格式={pixelFormat}");
+			}
+			return new ImageData
+			{
+				ImageBuffer = buffer,
+				Size = buffer.Length,
+				Width = width,
+				Height = height,
+				PixelFormat = ImageData.GetPixelFormatByProtocol((uint)pixelFormat),
+				DetailedPixelFormat = (uint)pixelFormat
+			};
+		}
+		throw new InvalidOperationException(
+			$"轮廓匹配未取到输入图像（InputImage.InImage）：值={(raw == null ? "null" : raw.GetType().Name)}，请求轮={ExecuteCount}");
+	}
+
+	private int ReadLeafInt(string portName, string leafName)
+	{
+		// 图像宽/高/格式叶子端口的 ExecuteCount 常比 InImage 端口领先一轮
+		// （实测请求轮=N、端口轮=N+1，GetValue 计数校验会返回 null）。
+		// 与框架渲染层口径一致，用 uint.MaxValue 取该端口最新值，跳过轮次校验。
+		object value = Inputs[portName]?.Children[leafName]?.GetValue(uint.MaxValue, 0);
+		return value == null ? 0 : Convert.ToInt32(value, CultureInfo.InvariantCulture);
+	}
+
 	public override void ExecuteModule()
 	{
-		ImageData image = Inputs["InputImage"]?.Children["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
-		if (image?.ImageBuffer == null)
-		{
-			throw new InvalidOperationException("轮廓匹配未取到输入图像（InputImage.InImage）");
-		}
+		ImageData image = ReadInputImage();
 		// 【错位判据·临时】取证后删除：本轮取用的像素指纹，与图像源 [像素] 发布行对比。
 		if (image.ImageBuffer.Length >= 8)
 		{
@@ -239,8 +282,10 @@ public class ContourMatchModule : SevModule
 			PublishBlindAreas(blindPolygons);
 			PublishMask(image, roiX, roiY, roiW, roiH, roiAngleDeg, roiPolygons, blindPolygons);
 		}
-		catch
+		catch (Exception ex)
 		{
+			// 记录完整异常（含 InnerException / HALCON 错误码），否则上层只看到 "Error in the application"，无法定位。
+			LogHelper.Error($"[匹配异常] {ex}");
 			// 原厂 NG 轮仍把声明的结果字段写全：失败时匹配类结果按空集合写入，
 			// 检测区域已在上面写入，因此结果区仍有 ROI、状态为 NG。
 			PublishMatchResults(new List<ContourMatchResult>());
@@ -1269,6 +1314,27 @@ public class ContourMatchModule : SevModule
 	}
 
 	/// <summary>把运行页参数翻译成 HALCON 查找形参，并做取值校验（不合法就报错，不静默纠正）。</summary>
+	/// <summary>
+	/// 查找金字塔等级 → HALCON find_shape_model 的 numLevels。
+	/// auto（默认）→ 单值 0（用建模时的层数）；
+	/// 手动 → 双值 [起始层, 最低层]，默认 [5,2]，从起始层跟踪到最低层以提升查找速度。
+	/// </summary>
+	private HTuple BuildNumLevels()
+	{
+		int mode = ParseInt("FindPyramidMode", 0); // 0=auto, 1=手动
+		if (mode != 1)
+		{
+			return new HTuple(0);
+		}
+		int high = ParseInt("FindPyramidLevel", 5);
+		int low = ParseInt("FindPyramidLowLevel", 2);
+		if (high < 1 || high > 10 || low < 1 || low > high)
+		{
+			throw new InvalidOperationException($"查找金字塔等级无效：[{high},{low}]（要求 1 ≤ 最低 ≤ 起始 ≤ 10）");
+		}
+		return new HTuple(high, low);
+	}
+
 	private ContourMatchSearch BuildSearch(bool matchAll)
 	{
 		string overlapKey = matchAll ? "MultiModelMaxOverlap" : "MaxOverlap";
@@ -1282,7 +1348,7 @@ public class ContourMatchModule : SevModule
 			MinScore = ParseDouble("MinScore", 0.5),
 			MaxMatches = ParseInt("MaxMatchNum", 1),
 			SubPixel = ToSubPixel(ParseInt("SubPixel", 2)),
-			NumLevels = ParseInt("FindLevels", 0),
+			NumLevels = BuildNumLevels(),
 			Greediness = ParseDouble("Greediness", 0.9),
 			TimeOutMs = ParseInt("TimeOut", 0),
 			MaxOverlap = ToOverlap(ParseInt(overlapKey, 50), overlapKey)
@@ -1307,10 +1373,7 @@ public class ContourMatchModule : SevModule
 		{
 			throw new InvalidOperationException($"最大匹配数必须大于 0（当前 {search.MaxMatches}）");
 		}
-		if (search.NumLevels < 0)
-		{
-			throw new InvalidOperationException($"搜索金字塔层数不能为负（当前 {search.NumLevels}）");
-		}
+		// 金字塔层数（NumLevels）的合法性已在 BuildNumLevels 中校验（auto 单值 / 手动 [高,低] 双值）
 		if (search.Greediness < 0 || search.Greediness > 1)
 		{
 			throw new InvalidOperationException($"贪心度必须在 0–1 之间（当前 {search.Greediness}）");
@@ -1387,26 +1450,45 @@ public class ContourMatchModule : SevModule
 		}
 	}
 
+	/// <summary>
+	/// 读运行页参数：ModuleParam 索引器对不存在的 key 会抛 SevCoreException（bThrowException=true），
+	/// 而非返回空串。因此读不到/解析失败时一律降级为 fallback，与原厂「缺失参数取默认」一致，
+	/// 避免像 SubPixel/Greediness 这类未声明的 key 让整个执行中断。
+	/// </summary>
+	private string ReadParamString(string key)
+	{
+		try
+		{
+			return Params[key];
+		}
+		catch
+		{
+			return null;
+		}
+	}
+
 	private int ParseInt(string key, int fallback)
 	{
-		string text = Params[key];
+		string text = ReadParamString(key);
 		return string.IsNullOrWhiteSpace(text)
-			? fallback
-			: int.Parse(text, NumberStyles.Integer, CultureInfo.InvariantCulture);
+			|| !int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int v)
+			? fallback : v;
 	}
 
 	private bool ParseBool(string key, bool fallback)
 	{
-		string text = Params[key];
-		return string.IsNullOrWhiteSpace(text) ? fallback : bool.Parse(text);
+		string text = ReadParamString(key);
+		return string.IsNullOrWhiteSpace(text)
+			|| !bool.TryParse(text, out bool v)
+			? fallback : v;
 	}
 
 	private double ParseDouble(string key, double fallback)
 	{
-		string text = Params[key];
+		string text = ReadParamString(key);
 		return string.IsNullOrWhiteSpace(text)
-			? fallback
-			: double.Parse(text, CultureInfo.InvariantCulture);
+			|| !double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double v)
+			? fallback : v;
 	}
 
 	private double ParseInputDouble(string portName, string childName, double fallback)

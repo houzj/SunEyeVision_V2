@@ -1,0 +1,87 @@
+using System;
+using System.Diagnostics;
+using System.Globalization;
+using SunEyeVision.Core;
+
+namespace SunEyeVision.Tool.ImageCalib;
+
+/// <summary>
+/// 透视畸变标定模块（原厂 Calibration/IMVSImageCalibModu）。
+/// 端口逐字沿用 modules/Calibration/IMVSImageCalibModu/IMVSImageCalibModu.xml 声明；参数沿用 IMVSImageCalibModuAlgorithm.xml。
+/// 采图层：InputImage 端口的 ImageData 由本仓 IndustrialCameraAdapter（MvCamCtrl.NET，
+/// IndustrialCameraAdapter.cs:16/75/78/131）+ MVS→HImage 范例（Form1.cs:368/416/468）供给，不自研采集。
+/// 执行链读端口→装载原厂参数→调 ImageCalibAlgorithm.Solve；数值解按铁律标「待实机验」不自研。
+/// </summary>
+public class ImageCalibModule : SevModule
+{
+	// 原厂模块契约：构造只接收 proInfo 单参（CreateModuleToolRe 用 new object[1]{proInfo} 反射创建）。
+	public ImageCalibModule(object param)
+		: base(param, "IMVSImageCalibModu")
+	{
+	}
+
+	/// <summary>
+	/// 新建节点时写 RoiType 原厂默认二进制。
+	/// 取证：原厂 IMVSImageCalibModu.dll 反编译仅编译入基类 CVmAlgModuleBase::ResetDefaultRoi，无本工具的 CxxxModu::ResetDefaultRoi 覆写符号（已证明无覆写）；
+	/// 基类实现 VmAlgModuBase.cpp:3347-3365 / VmAlgModuBase.h:49-66 设 iRoiTypeIndex=IMVS_ROI_TYPE_IMAGE(1)，
+	/// GenerateMultipleROIMsg :3109-3115 对 IMAGE 序列化为 2 字节 [1][0]（字节级印证 moduleframe-pseudocode/01648:19-33）。
+	/// 仅键不存在时写，重开方案不覆盖用户已保存值。
+	/// </summary>
+	protected override void OnModuleCreated()
+	{
+		SetBinaryParamDefault("RoiType", new byte[] { 1, 0 });
+	}
+
+	public override void ExecuteModule()
+	{
+		long started = Stopwatch.GetTimestamp();
+		ImageCalibParam p = ImageCalibParam.Load(Params);
+		ValidateInputs();
+		ImageCalibOutcome outcome = ImageCalibAlgorithm.Solve(p);
+		outcome.ModuRunTimeMs = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		Publish(outcome);
+	}
+
+	/// <summary>校验声明端口存在并触发一次取值，缺端口时显式报错（不静默回退）。</summary>
+	private void ValidateInputs()
+	{
+		{
+			SevIO g = Inputs["InputImage"] ?? throw new InvalidOperationException("ImageCalib缺少输入端口 InputImage（检查 IMVSImageCalibModu.xml 声明）");
+			_ = (g.Children["InImage"] ?? throw new InvalidOperationException("ImageCalib缺少输入端口 InputImage/InImage")).GetValue(ExecuteCount, 0);
+		}
+		{
+			SevIO g = Inputs["CorrectCenterPoint"] ?? throw new InvalidOperationException("ImageCalib缺少输入端口 CorrectCenterPoint（检查 IMVSImageCalibModu.xml 声明）");
+			_ = (g.Children["CorrectCenterPointX"] ?? throw new InvalidOperationException("ImageCalib缺少输入端口 CorrectCenterPoint/CorrectCenterPointX")).GetValue(ExecuteCount, 0);
+		}
+		{
+			SevIO g = Inputs["ROI"] ?? throw new InvalidOperationException("ImageCalib缺少输入端口 ROI（检查 IMVSImageCalibModu.xml 声明）");
+			_ = (g.Children["ROI"] ?? throw new InvalidOperationException("ImageCalib缺少输入端口 ROI/ROI")).GetValue(ExecuteCount, 0);
+		}
+	}
+
+	/// <summary>只写声明中存在的输出端口；数值字段为真机标定前的「待实机验」占位，不伪造结果。</summary>
+	private void Publish(ImageCalibOutcome outcome)
+	{
+		PublishInt("ModuStatus", outcome.ModuStatus);
+		PublishDouble("ModuRunTime", outcome.ModuRunTimeMs);
+		PublishDouble("CalibPointNum", 0.0);
+		PublishDouble("CalibPointX", 0.0);
+		PublishDouble("CalibPointY", 0.0);
+		PublishDouble("CalibPointError", 0.0);
+		PublishDouble("EvaluationError", 0.0);
+		PublishDouble("EstimationError", 0.0);
+		PublishDouble("Scale", 0.0);
+		PublishDouble("PostCorrectionImage", 0.0);
+		ReportedResultOk = false; // 数值解未产生，按原厂 ModuStatus=NG 口径上报
+	}
+
+	private void PublishInt(string name, int value)
+	{
+		if (Outputs[name] is SevIO io) PublishOutputValue(io, new object[] { value });
+	}
+
+	private void PublishDouble(string name, double value)
+	{
+		if (Outputs[name] is SevIO io) PublishOutputValue(io, new object[] { (float)value });
+	}
+}

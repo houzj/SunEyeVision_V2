@@ -94,7 +94,8 @@ internal sealed class SyslogReceiver : IDisposable
 		if (text.Length > 2 && text[0] == '<')
 		{
 			int close = text.IndexOf('>');
-			if (close > 0 && int.TryParse(text.AsSpan(1, close - 1), NumberStyles.Integer,
+			// net48 无 Span/AsSpan：改用 Substring + string.TryParse
+			if (close > 0 && int.TryParse(text.Substring(1, close - 1), NumberStyles.Integer,
 				CultureInfo.InvariantCulture, out int pri))
 			{
 				return (pri & 7) switch
@@ -106,21 +107,21 @@ internal sealed class SyslogReceiver : IDisposable
 				};
 			}
 		}
-		if (text.Contains("ERROR", StringComparison.OrdinalIgnoreCase)
-			|| text.Contains("FATAL", StringComparison.OrdinalIgnoreCase)
-			|| text.Contains("错误", StringComparison.Ordinal))
+		if (text.IndexOf("ERROR", StringComparison.OrdinalIgnoreCase) >= 0
+			|| text.IndexOf("FATAL", StringComparison.OrdinalIgnoreCase) >= 0
+			|| text.IndexOf("错误", StringComparison.Ordinal) >= 0)
 		{
 			return 4;
 		}
-		if (text.Contains("WARN", StringComparison.OrdinalIgnoreCase))
+		if (text.IndexOf("WARN", StringComparison.OrdinalIgnoreCase) >= 0)
 		{
 			return 3;
 		}
-		if (text.Contains("DEBUG", StringComparison.OrdinalIgnoreCase))
+		if (text.IndexOf("DEBUG", StringComparison.OrdinalIgnoreCase) >= 0)
 		{
 			return 1;
 		}
-		if (text.Contains("TRACE", StringComparison.OrdinalIgnoreCase))
+		if (text.IndexOf("TRACE", StringComparison.OrdinalIgnoreCase) >= 0)
 		{
 			return 0;
 		}

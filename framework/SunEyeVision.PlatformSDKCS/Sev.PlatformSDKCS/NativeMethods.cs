@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Collections.Generic;
@@ -620,6 +621,88 @@ internal static class NativeMethods
 	public static int IMVS_SetParamValue(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strValue)
 	{
 		return SevPlatformHost.SetParamValue(nModuleID, strName, strValue);
+	}
+
+	// 原厂声明：C:\Program Files\VisionMaster4.4.0\Development\V4.x\Includes\iMVS-6000PlatformSDKC.h:338
+	// IMVS_PF_SetParamValue_L(handle, nModuleID, strName, strValue, nDataType)：
+	// nDataType 1=整型、2=浮点型；原厂先按类型判断参数值合法性，再走写参路径。
+	// 本产品不链接原厂原生库，这里按头文件语义收敛为托管 seam。
+	public static int IMVS_PF_SetParamValue_L(IntPtr handle, uint nModuleID, string strName, string strValue, uint nDataType)
+	{
+		if (handle == IntPtr.Zero)
+		{
+			return unchecked((int)0xE0000006);
+		}
+		if (string.IsNullOrEmpty(strName) || strValue == null || (nDataType != 1u && nDataType != 2u))
+		{
+			return unchecked((int)0xE0000001);
+		}
+		bool valid = nDataType == 1u
+			? int.TryParse(strValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)
+			: float.TryParse(strValue, NumberStyles.Float, CultureInfo.InvariantCulture, out _);
+		return valid ? SevPlatformHost.SetParamValue(nModuleID, strName, strValue) : unchecked((int)0xE0000001);
+	}
+
+	// 原厂声明：C:\Program Files\VisionMaster4.4.0\Development\V4.x\Includes\iMVS-6000PlatformSDKC.h:465
+	// IMVS_PF_SetParamList_L(handle, nModuleID, pstModuleParamList)：
+	// 批量写参并判断上下限；原厂实现（04906_180617da0）跳过路径/开关类参数，
+	// 本产品不链接原厂原生库，这里按同样名单与既有批次写参 seam 实现。
+	private static readonly HashSet<string> ParamListLimitSkippedNames = new HashSet<string>(StringComparer.Ordinal)
+	{
+		"LoadModelPath", "FixtureInit", "StringInput", "LoadCalibPath",
+		"SaveCalibPath", "CalibPath0", "CalibPath1", "DebugFlag"
+	};
+
+	public static int IMVS_PF_SetParamList_L(IntPtr handle, uint nModuleID, IntPtr pstModuleParamList)
+	{
+		if (handle == IntPtr.Zero || pstModuleParamList == IntPtr.Zero)
+		{
+			return handle == IntPtr.Zero ? unchecked((int)0xE0000006) : unchecked((int)0xE0000001);
+		}
+		ImvsSdkPFDefine.IMVS_PF_MODULE_PARAM_LIST source =
+			(ImvsSdkPFDefine.IMVS_PF_MODULE_PARAM_LIST)Marshal.PtrToStructure(
+				pstModuleParamList, typeof(ImvsSdkPFDefine.IMVS_PF_MODULE_PARAM_LIST));
+		if (source.nParamNum == 0u || source.nParamNum > 128u || source.stModuleParamList == null)
+		{
+			return unchecked((int)0xE0000001);
+		}
+		ImvsSdkDefine.IMVS_MODULE_PARAM[] items = new ImvsSdkDefine.IMVS_MODULE_PARAM[128];
+		uint written = 0u;
+		for (uint i = 0u; i < source.nParamNum; i++)
+		{
+			ImvsSdkPFDefine.IMVS_PF_MODULE_PARAM item = source.stModuleParamList[i];
+			string name = item.strParamName ?? string.Empty;
+			if (ParamListLimitSkippedNames.Contains(name))
+			{
+				continue;
+			}
+			items[written] = new ImvsSdkDefine.IMVS_MODULE_PARAM
+			{
+				strParamName = StringUtil.UTF8GetFixLenBytes(name, 128),
+				strParamValue = StringUtil.UTF8GetFixLenBytes(item.strParamValue ?? string.Empty, 512),
+				nReserved = new uint[4]
+			};
+			written++;
+		}
+		if (written == 0u)
+		{
+			return SevPlatformHost.Ok;
+		}
+		IntPtr buffer = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_PARAM_LIST)));
+		try
+		{
+			Marshal.StructureToPtr(new ImvsSdkDefine.IMVS_MODULE_PARAM_LIST
+			{
+				nParamNum = written,
+				stModuleParamList = items,
+				nReserved = new uint[4]
+			}, buffer, false);
+			return IMVS_SetParamList(handle, nModuleID, buffer);
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(buffer);
+		}
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

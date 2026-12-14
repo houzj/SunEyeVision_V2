@@ -11955,4 +11955,22 @@
   <sys:String x:Key="字符串">字符串</sys:String>
   <sys:String x:Key="寄存器个数">寄存器个数</sys:String>
   <sys:String x:Key="寄存器地址">寄存器地址</sys:String>
+  <sys:String x:Key="RunParam_FindPyramidMode">查找金字塔模式</sys:String>
+  <sys:String x:Key="RunParam_FindPyramidLevel">查找金字塔层数</sys:String>
+  <sys:String x:Key="RunParam_FindPyramidLowLevel">查找最低层数</sys:String>
+  <sys:String x:Key="FindPyramidMode">查找金字塔模式</sys:String>
+  <sys:String x:Key="FindPyramidLevel">查找金字塔层数</sys:String>
+  <sys:String x:Key="FindPyramidLowLevel">查找最低层数</sys:String>
+  <sys:String x:Key="FindPyramidModeDesc">使用模型金字塔层数(自动)或手动指定</sys:String>
+  <sys:String x:Key="FindPyramidLevelDesc">匹配起始金字塔层数</sys:String>
+  <sys:String x:Key="FindPyramidLowLevelDesc">匹配跟踪到的最低金字塔层数</sys:String>
+  <sys:String x:Key="UseModelPyramidDesc">自动:使用建模时的金字塔层数</sys:String>
+  <sys:String x:Key="ManualPyramidDesc">手动:指定金字塔层数范围</sys:String>
+  <sys:String x:Key="ModelAngleStartDeg">建模起始角度</sys:String>
+  <sys:String x:Key="ModelAngleEndDeg">建模终止角度</sys:String>
+  <sys:String x:Key="MatchingPolarity">匹配极性</sys:String>
+  <sys:String x:Key="DontCare">不考虑</sys:String>
+  <sys:String x:Key="RunParam_PolarityUse">考虑</sys:String>
+  <sys:String x:Key="ThresholdValue">阈值</sys:String>
+  <sys:String x:Key="RunParam_Model">模板阈值</sys:String>
 </ResourceDictionary>

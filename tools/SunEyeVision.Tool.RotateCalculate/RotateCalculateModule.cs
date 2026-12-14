@@ -53,7 +53,7 @@ public class RotateCalculateModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		RotateCalculateOutcome outcome = RotateCalculateAlgorithm.Run(input);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(input, outcome, runTime);
 	}

@@ -173,7 +173,7 @@ internal sealed class SevPlatformServer : IDisposable
 		await session.WriteGate.WaitAsync(shutdown.Token).ConfigureAwait(false);
 		try
 		{
-			await session.Stream.WriteAsync(frame, shutdown.Token).ConfigureAwait(false);
+			await session.Stream.WriteAsync(frame, 0, frame.Length, shutdown.Token).ConfigureAwait(false);
 		}
 		finally
 		{

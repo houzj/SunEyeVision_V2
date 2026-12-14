@@ -11,7 +11,7 @@ public class GlobalVarItemBase : ButtonSelecter
 
 	public bool CanDelete = true;
 
-	private DelegateCommand _DeleteCommand = null;
+	private Mvvm.Commands.DelegateCommand _DeleteCommand = null;
 
 	public virtual bool IsAddedA
 	{
@@ -47,7 +47,7 @@ public class GlobalVarItemBase : ButtonSelecter
 			//IL_0026: Expected Obj, but got Unknown
 			if (_DeleteCommand == null)
 			{
-				_DeleteCommand = new DelegateCommand((Action)DeleteCommandCmdExecute);
+				_DeleteCommand = new Mvvm.Commands.DelegateCommand((Action)DeleteCommandCmdExecute);
 			}
 			return (ICommand)_DeleteCommand;
 		}

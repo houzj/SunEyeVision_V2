@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  R1 第一批 9 项工具 WPF 控件 DataTemplate 回迁（逐控件照搬原厂 BAML 解码模板块）。
+  原厂证据见 docs/05-框架架构/2026/12/11/R1-剩余控件迁移卡片-20261211-230000.md。
+  形态遵循原厂：XML 元素名做 x:Key + 程序集合并；控件在同程序集内实例化。
+  每项模板前的注释给出原厂 payload hash 与 paramusercontroldatatemplate.xaml 行号。
+  本文件由 controls/SunEyeVision.XmlUi/styles/paramusercontroldatatemplate.xaml 合并。
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:r1_calc="clr-namespace:CalculatorModuleControl"
+                    xmlns:r1_dcam="clr-namespace:GlobalCameraModuleControl"
+                    xmlns:r1_enum="clr-namespace:ImageCollectHikModuControl"
+                    xmlns:r1_ml="clr-namespace:IMVSMachineLearningClassifierModuControl"
+                    xmlns:r1_markfind="clr-namespace:IMVSMarkFindModuControl"
+                    xmlns:r1_glue="clr-namespace:IMVSGluePathConductModuControl"
+                    xmlns:r1_blob="clr-namespace:IMVSBlobFindLabelsModuControl"
+                    xmlns:r1_parser="clr-namespace:SunEyeVision.XmlParser.ParamTab;assembly=SunEyeVision.XmlParser">
+  <!-- 原厂 6e7e86863c07b9ed7f14cba285c1898e9278efc682426bb6a281daff56099149:47 (StringCompareModuleControl.dll) -->
+  <r1_parser:IntegerValueConvert x:Key="IntegerValueConvert" />
+
+  <!-- 原厂 937734738df76232b07d5bc01e8e84a22b26fe91161fb6266947af0431625a15:3-5 (CalculatorModuleControl.dll) -->
+  <DataTemplate x:Key="ButtonSelecter_CalculatorPro">
+    <r1_calc:CalculatorProPanel />
+  </DataTemplate>
+
+  <!-- 原厂 05b8113fc881fb86f5d269a384d66ae89bd6c843fb23d64cc310c0974c358db6:298-300 (GlobalCameraModuleControl.dll) -->
+  <DataTemplate x:Key="DynamicCameraParamList">
+    <r1_dcam:DynamicCameraParamConfig />
+  </DataTemplate>
+
+  <!-- 原厂 00ab8e36c10a679366b1bce50e6f955539cfce384d77d07aa77eef9411631cb0:12-14 (ImageCollectHikModuControl.dll) -->
+  <DataTemplate x:Key="EnumerationLxN">
+    <r1_enum:EnumerationLxControl />
+  </DataTemplate>
+
+  <!-- 原厂 f35426c9b2a024305d5326d0d64f251d5709af2c6c88d0bea308e2b16e879bdc:3-5 (IMVSMachineLearningClassifierModuControl.dll) -->
+  <DataTemplate x:Key="MLClassifyData">
+    <r1_ml:MLClassifyPanel ParentNode="{Binding Data}" />
+  </DataTemplate>
+
+  <!-- 原厂 5f7224d03cd52b1fb38b1ad57b0e4eafa80a215e2ca92ccbc44336766a77f09d:3-5 (IMVSMarkFindModuControl.dll) -->
+  <DataTemplate x:Key="MarkFindConfigPanalData">
+    <r1_markfind:MarkFindConfigPanal ParentNode="{Binding Data}" />
+  </DataTemplate>
+
+  <!-- 原厂 2a0b133a47c6bcfe172c59f32fdfbefdb2de840a8b59765dd711dbb3d5e1c546:3-5 (IMVSGluePathConductModuControl.dll) -->
+  <DataTemplate x:Key="PathDrawingGuide">
+    <r1_glue:PathDrawPannel ParentNode="{Binding}" TabSource="{Binding SubAlgorithmTabRootA.TabsA[0]}" />
+  </DataTemplate>
+
+  <!-- 原厂 77bb33f8042cecb18d0fc72d0ca84ff6efd6f2347c46dc73192c7ca149ec4033:3-5 (IMVSBlobFindLabelsModuControl.dll) -->
+  <DataTemplate x:Key="ThresholdAreaList">
+    <r1_blob:ThresholdAreaPanel ParentNode="{Binding Data}" />
+  </DataTemplate>
+</ResourceDictionary>

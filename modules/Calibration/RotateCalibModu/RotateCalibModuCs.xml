@@ -1,0 +1,108 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>RotateCalibModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:RotateCalibModuCs.RotateCalibModuTool">
+            \addtogroup 旋转标定
+            @{
+            <summary>
+            @~chinese 旋转标定工具 @~english Rotate Calib Tool
+            </summary>
+        </member>
+        <member name="M:RotateCalibModuCs.RotateCalibModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:RotateCalibModuCs.RotateCalibModuTool._result">
+            @endcond
+        </member>
+        <member name="P:RotateCalibModuCs.RotateCalibModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:RotateCalibModuCs.RotateCalibModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:RotateCalibModuCs.RotateCalibModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:RotateCalibModuCs.RotateCalibParam">
+            \addtogroup 旋转标定
+            @{
+            <summary>
+            @~chinese 旋转标定参数 @~english Rotate Calib Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:RotateCalibModuCs.RotateCalibParam.ImagePoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:RotateCalibModuCs.RotateCalibParam.WorldRotateAngle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:RotateCalibModuCs.RotateCalibParam.RotNum”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:RotateCalibModuCs.RotateCalibParam.RefreshSignal”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:RotateCalibModuCs.RotateCalibParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <member name="P:RotateCalibModuCs.RotateCalibParam.RevOutputFlag">
+            <summary>
+            @~chinese 反向纠正 @~english RevOutputFlag
+            </summary>
+        </member>
+        <member name="P:RotateCalibModuCs.RotateCalibParam.FilePath">
+            <summary>
+            @~chinese 加载标定文件 @~english Load Calibration File
+            </summary>
+        </member>
+        <member name="M:RotateCalibModuCs.RotateCalibParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:RotateCalibModuCs.RotateCalibResult">
+            \addtogroup 旋转标定
+            @{
+            <summary>
+            @~chinese 旋转标定结果 @~english Rotate Calib Result
+            </summary>
+        </member>
+        <member name="M:RotateCalibModuCs.RotateCalibResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:RotateCalibModuCs.RotateCalibResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:RotateCalibModuCs.RotateCalibResult.remainCount">
+            <summary>
+            @~chinese 剩余标定次数 @~english remainCount
+            </summary>
+        </member>
+        <member name="P:RotateCalibModuCs.RotateCalibResult.RotAxisPoint">
+            <summary>
+            @~chinese 旋转轴图像点 @~english RotAxisPoint
+            </summary>
+        </member>
+        <member name="P:RotateCalibModuCs.RotateCalibResult.RotPhysicalPoint">
+            <summary>
+            @~chinese 旋转中心物理点 @~english Physical Points of Rotation Center
+            </summary>
+        </member>
+        <member name="P:RotateCalibModuCs.RotateCalibResult.RotError">
+            <summary>
+            @~chinese 旋转像素平均误差 @~english Pixel Error of Rotation Estimation
+            </summary>
+        </member>
+        <member name="P:RotateCalibModuCs.RotateCalibResult.RotWorldError">
+            <summary>
+            @~chinese 旋转真实平均误差 @~english Real Error of Rotation Estimation
+            </summary>
+        </member>
+    </members>
+</doc>

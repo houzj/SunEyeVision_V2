@@ -266,3 +266,6 @@ libs/visionmaster/runtime/
 # 会把源码工程目录 framework/SunEyeVision.Log/ 整体当作日志文件屏蔽（导致该工程全部源码不入库）。
 # 这里把目录本身重新纳入跟踪，其余日志文件仍按根规则屏蔽。
 !framework/SunEyeVision.Log/
+
+# 本地构建的安装包产物（375MB，不随源码入库）
+/SunEyeVision-Setup-*.exe

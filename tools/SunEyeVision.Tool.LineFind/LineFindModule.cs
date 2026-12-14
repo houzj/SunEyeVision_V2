@@ -62,7 +62,7 @@ public class LineFindModule : SevModule
 			: (x, y) => IsInAnyPolygon(x, y, blindAreas);
 		long started = Stopwatch.GetTimestamp();
 		LineFindOutcome outcome = LineFindAlgorithm.Run(image, roi, options, isBlindArea);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, runTime);
 		PublishBlindAreas(blindAreas);

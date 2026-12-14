@@ -96,7 +96,7 @@ public class ServiceManager
 	/// <summary>服务端可执行文件全路径（相对当前目录解析，Main 已把当前目录切到安装根目录）。</summary>
 	private static string GetServerExecutablePath()
 	{
-		return Path.GetFullPath(PlatformIdentity.ServerExecutableRelativePath, Directory.GetCurrentDirectory());
+		return Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), PlatformIdentity.ServerExecutableRelativePath));
 	}
 
 	/// <summary>服务端所在目录，用于判断已注册服务的实际路径是否属于本产品。</summary>

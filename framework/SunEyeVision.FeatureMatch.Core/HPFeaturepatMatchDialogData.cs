@@ -412,7 +412,9 @@ public class HPFeaturepatMatchDialogData : FeaturepatMatchDialogDataBase
 		}
 		catch (Exception ex)
 		{
-			LogHelper.objLog.Error($"Creat Model Err:{ex.Message}");
+			// 记录完整堆栈而非仅 Message：Halcon 异常常被包装成「Error in the application」，
+			// 只有 InnerException / 堆栈 / [HalconOp] 算子日志才能定位到具体算子与参数。
+			LogHelper.objLog.Error($"Creat Model Err:{ex.Message} 完整异常={ex}");
 		}
 		return result;
 	}

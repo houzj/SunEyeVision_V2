@@ -1,0 +1,129 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>ImageAcquisitionModule</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleAccess">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>ImageAcquisitionModule</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="DisplayType">
+          <CurValue>ImageAcquisitionModule</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input"></Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Combination Name="OutImage" Style="ACQUIMAGE" IsArray="false">
+          <Filters>
+            <Filter Name="ImageCount" ValueType="int" IsForce="true" IsArray="false"></Filter>
+            <Combination Name="OutImage0" Style="IMAGE" IsArray="false">
+              <Filters>
+                <Filter Name="OutImage0Image" ValueType="image" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage0Width" ValueType="int" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage0Height" ValueType="int" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage0PixelFormat" ValueType="int" IsForce="true" IsArray="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutImage0Distribution" ValueType="float" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage0Irradiation" ValueType="float" IsForce="true" IsArray="false"></Filter>
+            <Combination Name="OutImage1" Style="IMAGE" IsArray="false">
+              <Filters>
+                <Filter Name="OutImage1Image" ValueType="image" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage1Width" ValueType="int" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage1Height" ValueType="int" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage1PixelFormat" ValueType="int" IsForce="true" IsArray="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutImage1Distribution" ValueType="float" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage1Irradiation" ValueType="float" IsForce="true" IsArray="false"></Filter>
+            <Combination Name="OutImage2" Style="IMAGE" IsArray="false">
+              <Filters>
+                <Filter Name="OutImage2Image" ValueType="image" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage2Width" ValueType="int" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage2Height" ValueType="int" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage2PixelFormat" ValueType="int" IsForce="true" IsArray="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutImage2Distribution" ValueType="float" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage2Irradiation" ValueType="float" IsForce="true" IsArray="false"></Filter>
+            <Combination Name="OutImage3" Style="IMAGE" IsArray="false">
+              <Filters>
+                <Filter Name="OutImage3Image" ValueType="image" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage3Width" ValueType="int" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage3Height" ValueType="int" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage3PixelFormat" ValueType="int" IsForce="true" IsArray="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutImage3Distribution" ValueType="float" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage3Irradiation" ValueType="float" IsForce="true" IsArray="false"></Filter>
+            <Combination Name="OutImage4" Style="IMAGE" IsArray="false">
+              <Filters>
+                <Filter Name="OutImage4Image" ValueType="image" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage4Width" ValueType="int" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage4Height" ValueType="int" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage4PixelFormat" ValueType="int" IsForce="true" IsArray="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutImage4Distribution" ValueType="float" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage4Irradiation" ValueType="float" IsForce="true" IsArray="false"></Filter>
+            <Combination Name="OutImage5" Style="IMAGE" IsArray="false">
+              <Filters>
+                <Filter Name="OutImage5Image" ValueType="image" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage5Width" ValueType="int" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage5Height" ValueType="int" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage5PixelFormat" ValueType="int" IsForce="true" IsArray="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutImage5Distribution" ValueType="float" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage5Irradiation" ValueType="float" IsForce="true" IsArray="false"></Filter>
+            <Combination Name="OutImage6" Style="IMAGE" IsArray="false">
+              <Filters>
+                <Filter Name="OutImage6Image" ValueType="image" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage6Width" ValueType="int" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage6Height" ValueType="int" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage6PixelFormat" ValueType="int" IsForce="true" IsArray="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutImage6Distribution" ValueType="float" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage6Irradiation" ValueType="float" IsForce="true" IsArray="false"></Filter>
+            <Combination Name="OutImage7" Style="IMAGE" IsArray="false">
+              <Filters>
+                <Filter Name="OutImage7Image" ValueType="image" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage7Width" ValueType="int" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage7Height" ValueType="int" IsForce="true" IsArray="false"></Filter>
+                <Filter Name="OutImage7PixelFormat" ValueType="int" IsForce="true" IsArray="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutImage7Distribution" ValueType="float" IsForce="true" IsArray="false"></Filter>
+            <Filter Name="OutImage7Irradiation" ValueType="float" IsForce="true" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="FrameNum" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="LostFrameCount" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="LostPacketCount" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="GetCameraFailCount" ValueType="int" IsForce="true" IsArray="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

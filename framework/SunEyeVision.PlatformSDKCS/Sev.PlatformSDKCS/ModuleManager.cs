@@ -430,6 +430,19 @@ public class ModuleManager
 		OnModuleRegisterCallBack?.Invoke(moduleInfo);
 	}
 
+	/// <summary>
+	/// 本进程触发一次模块结果回调（原厂由服务端推送 infoType 23 → CSevObjectBase.OnModuleResultExCallBack
+	/// → <see cref="GetModuleResultCallBack"/>：native 结构经 PreProData 转成 _Data 后触发本事件）。
+	/// 本产品没有原生层，回灌点持已有 _Data，等价于 PreProData 之后的同一次事件触发；
+	/// 订阅者：参数页 ShellRun.OnModuleResultCallBack（GetRealResult 刷变量行，
+	/// ShellRun.xaml.cs:441/779-863）与 TempSevSolution → SevSolution.MModuleManager_OnModuleResultCallBack
+	/// （SetValue 回灌端口，VmSolution.cs:4188-4360）。
+	/// </summary>
+	public void RaiseModuleResultCallBack(ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data moduleResultExInfo)
+	{
+		OnModuleResultCallBack?.Invoke(moduleResultExInfo);
+	}
+
 	public void GetModuleResultCallBack(ref ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX moduleResInfo)
 	{
 		OnModuleResultCallBack?.Invoke(PreProData(moduleResInfo));

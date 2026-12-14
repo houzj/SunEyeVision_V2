@@ -213,7 +213,7 @@ public partial class EdgePairPatMatchDialogWindow : BaseWindow, IComponentConnec
 	{
 		try
 		{
-			Panel_EdgePairPatMatch.CreateAutoTraj(OwnerModuleParam, ref edgepatMatchData);
+			Panel_EdgePairpatMatch.CreateAutoTraj(OwnerModuleParam, ref edgepatMatchData);
 		}
 		catch (Exception ex)
 		{
@@ -366,7 +366,7 @@ public partial class EdgePairPatMatchDialogWindow : BaseWindow, IComponentConnec
 
 	private void OK_Click(object sender, RoutedEventArgs e)
 	{
-		if (Panel_EdgePairPatMatch.CreateModel(OwnerModuleParam, ref edgepatMatchData, popError: true))
+		if (Panel_EdgePairpatMatch.CreateModel(OwnerModuleParam, ref edgepatMatchData, popError: true))
 		{
 			DialogResult = true;
 			Close();
@@ -461,14 +461,14 @@ public partial class EdgePairPatMatchDialogWindow : BaseWindow, IComponentConnec
 	private void Match_Click(object sender, RoutedEventArgs e)
 	{
 		hikPath.IsChecked = false;
-		if (Panel_EdgePairPatMatch.CreateModel(OwnerModuleParam, ref edgepatMatchData, popError: true))
+		if (Panel_EdgePairpatMatch.CreateModel(OwnerModuleParam, ref edgepatMatchData, popError: true))
 		{
 		}
 	}
 
 	private void Save_Click(object sender, RoutedEventArgs e)
 	{
-		if ((edgepatMatchData.ModelData == null || edgepatMatchData.PointsData == null || edgepatMatchData.PointsData.Count == 0) && !Panel_EdgePairPatMatch.CreateModel(OwnerModuleParam, ref edgepatMatchData, popError: true))
+		if ((edgepatMatchData.ModelData == null || edgepatMatchData.PointsData == null || edgepatMatchData.PointsData.Count == 0) && !Panel_EdgePairpatMatch.CreateModel(OwnerModuleParam, ref edgepatMatchData, popError: true))
 		{
 			return;
 		}

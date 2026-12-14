@@ -25,7 +25,7 @@ public class RoiList_Com : INotifyPropertyChanged
 
 	private bool CircleCaliper_ModuleEnable;
 
-	private DelegateCommand<object> _ValueChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand<object> _ValueChangedCommand = null;
 
 	public int Label
 	{
@@ -149,7 +149,7 @@ public class RoiList_Com : INotifyPropertyChanged
 		{
 			if (_ValueChangedCommand == null)
 			{
-				_ValueChangedCommand = new DelegateCommand<object>((Action<object>)ValueChangedCmdExecute);
+				_ValueChangedCommand = new Mvvm.Commands.DelegateCommand<object>((Action<object>)ValueChangedCmdExecute);
 			}
 			return (ICommand)_ValueChangedCommand;
 		}

@@ -1,0 +1,446 @@
+{
+ "module": [
+  {
+   "name": "KeepLastResult",
+   "kind": "prop",
+   "sig": "",
+   "vis": "public",
+   "type": "bool",
+   "line": 158,
+   "raw": "public bool KeepLastResult { get; set; }",
+   "orig_norm_match": []
+  },
+  {
+   "name": "ReportedResultOk",
+   "kind": "prop",
+   "sig": "",
+   "vis": "public",
+   "type": "bool?",
+   "line": 167,
+   "raw": "public bool? ReportedResultOk { get; protected set; }",
+   "orig_norm_match": []
+  },
+  {
+   "name": "OnModuleCreated",
+   "kind": "method",
+   "sig": "()",
+   "vis": "protected",
+   "type": "void",
+   "line": 1818,
+   "raw": "protected virtual void OnModuleCreated()",
+   "orig_norm_match": []
+  },
+  {
+   "name": "ExportCustomData",
+   "kind": "method",
+   "sig": "()",
+   "vis": "public",
+   "type": "string",
+   "line": 2185,
+   "raw": "public virtual string ExportCustomData()",
+   "orig_norm_match": []
+  },
+  {
+   "name": "ImportCustomData",
+   "kind": "method",
+   "sig": "(string)",
+   "vis": "public",
+   "type": "void",
+   "line": 2191,
+   "raw": "public virtual void ImportCustomData(string data)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "GetCustomData",
+   "kind": "method",
+   "sig": "(string)",
+   "vis": "public",
+   "type": "byte[]",
+   "line": 2202,
+   "raw": "public byte[] GetCustomData(string name)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "ExecuteModule",
+   "kind": "method",
+   "sig": "()",
+   "vis": "public",
+   "type": "void",
+   "line": 3951,
+   "raw": "public virtual void ExecuteModule()",
+   "orig_norm_match": []
+  },
+  {
+   "name": "OnParamChanged",
+   "kind": "method",
+   "sig": "(string,string)",
+   "vis": "protected",
+   "type": "void",
+   "line": 3980,
+   "raw": "protected virtual void OnParamChanged(string key, string value)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "OnBinaryParamChanged",
+   "kind": "method",
+   "sig": "(string)",
+   "vis": "protected",
+   "type": "void",
+   "line": 4001,
+   "raw": "protected virtual void OnBinaryParamChanged(string key)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "OnParamsRestored",
+   "kind": "method",
+   "sig": "()",
+   "vis": "protected",
+   "type": "void",
+   "line": 4019,
+   "raw": "protected virtual void OnParamsRestored()",
+   "orig_norm_match": []
+  },
+  {
+   "name": "IsTransientParam",
+   "kind": "method",
+   "sig": "(string)",
+   "vis": "protected",
+   "type": "bool",
+   "line": 4038,
+   "raw": "protected virtual bool IsTransientParam(string key)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "HasBinaryParam",
+   "kind": "method",
+   "sig": "(string)",
+   "vis": "protected",
+   "type": "bool",
+   "line": 4052,
+   "raw": "protected bool HasBinaryParam(string key)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "SetBinaryParamDefault",
+   "kind": "method",
+   "sig": "(string,byte[])",
+   "vis": "protected",
+   "type": "void",
+   "line": 4061,
+   "raw": "protected void SetBinaryParamDefault(string key, byte[] value)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "TryGetParam",
+   "kind": "method",
+   "sig": "(string,out string)",
+   "vis": "protected",
+   "type": "bool",
+   "line": 4070,
+   "raw": "protected bool TryGetParam(string key, out string value)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "TryGetBinaryParam",
+   "kind": "method",
+   "sig": "(string,out byte[])",
+   "vis": "protected",
+   "type": "bool",
+   "line": 4076,
+   "raw": "protected bool TryGetBinaryParam(string key, out byte[] value)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "SetParamValue",
+   "kind": "method",
+   "sig": "(string,string)",
+   "vis": "protected",
+   "type": "void",
+   "line": 4085,
+   "raw": "protected void SetParamValue(string key, string value)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "SetBinaryParamValue",
+   "kind": "method",
+   "sig": "(string,byte[])",
+   "vis": "protected",
+   "type": "void",
+   "line": 4092,
+   "raw": "protected void SetBinaryParamValue(string key, byte[] value)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "SetRuntimeParamValue",
+   "kind": "method",
+   "sig": "(string,string)",
+   "vis": "protected",
+   "type": "void",
+   "line": 4103,
+   "raw": "protected void SetRuntimeParamValue(string key, string value)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "SetRuntimeBinaryParamValue",
+   "kind": "method",
+   "sig": "(string,byte[])",
+   "vis": "protected",
+   "type": "void",
+   "line": 4109,
+   "raw": "protected void SetRuntimeBinaryParamValue(string key, byte[] value)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "RemoveParam",
+   "kind": "method",
+   "sig": "(string)",
+   "vis": "protected",
+   "type": "void",
+   "line": 4115,
+   "raw": "protected void RemoveParam(string key)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "PublishOutputValue",
+   "kind": "method",
+   "sig": "(SevIO,object[])",
+   "vis": "protected",
+   "type": "void",
+   "line": 4149,
+   "raw": "protected void PublishOutputValue(SevIO io, object[] values)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "PublishStringOutputValue",
+   "kind": "method",
+   "sig": "(SevIO,params string[])",
+   "vis": "protected",
+   "type": "void",
+   "line": 4178,
+   "raw": "protected void PublishStringOutputValue(SevIO io, params string[] values)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "ImportModelData",
+   "kind": "method",
+   "sig": "(uint,byte[])",
+   "vis": "public",
+   "type": "bool",
+   "line": 4353,
+   "raw": "public virtual bool ImportModelData(uint dataType, byte[] data)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "ValidateImageInputIntegrity",
+   "kind": "method",
+   "sig": "(string)",
+   "vis": "protected",
+   "type": "void",
+   "line": 5106,
+   "raw": "protected void ValidateImageInputIntegrity(string portName = \"InputImage\")",
+   "orig_norm_match": []
+  }
+ ],
+ "solution": [
+  {
+   "name": "NextProcedureId",
+   "kind": "method",
+   "sig": "()",
+   "vis": "public",
+   "type": "uint",
+   "line": 169,
+   "raw": "public static uint NextProcedureId()",
+   "orig_norm_match": []
+  },
+  {
+   "name": "NextGroupId",
+   "kind": "method",
+   "sig": "()",
+   "vis": "public",
+   "type": "uint",
+   "line": 178,
+   "raw": "public static uint NextGroupId()",
+   "orig_norm_match": []
+  },
+  {
+   "name": "NextNameIn",
+   "kind": "method",
+   "sig": "(SevModuleSet,string)",
+   "vis": "public",
+   "type": "string",
+   "line": 211,
+   "raw": "public static string NextNameIn(SevModuleSet parent, string baseName)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "IsModified",
+   "kind": "prop",
+   "sig": "",
+   "vis": "public",
+   "type": "bool",
+   "line": 388,
+   "raw": "public bool IsModified { get; private set; }",
+   "orig_norm_match": []
+  },
+  {
+   "name": "MarkModified",
+   "kind": "method",
+   "sig": "()",
+   "vis": "public",
+   "type": "void",
+   "line": 391,
+   "raw": "public static void MarkModified()",
+   "orig_norm_match": []
+  },
+  {
+   "name": "ClearModified",
+   "kind": "method",
+   "sig": "()",
+   "vis": "public",
+   "type": "void",
+   "line": 400,
+   "raw": "public static void ClearModified()",
+   "orig_norm_match": []
+  },
+  {
+   "name": "AutoSaveSolState",
+   "kind": "prop",
+   "sig": "",
+   "vis": "public",
+   "type": "uint",
+   "line": 974,
+   "raw": "public uint AutoSaveSolState { get; set; }",
+   "orig_norm_match": []
+  },
+  {
+   "name": "ProcedureReentrantEnable",
+   "kind": "prop",
+   "sig": "",
+   "vis": "public",
+   "type": "bool",
+   "line": 977,
+   "raw": "public bool ProcedureReentrantEnable { get; set; }",
+   "orig_norm_match": []
+  },
+  {
+   "name": "ProcedureReentrantNum",
+   "kind": "prop",
+   "sig": "",
+   "vis": "public",
+   "type": "uint",
+   "line": 980,
+   "raw": "public uint ProcedureReentrantNum { get; set; } = 5u;",
+   "orig_norm_match": []
+  },
+  {
+   "name": "ProcedureRunPolicy",
+   "kind": "prop",
+   "sig": "",
+   "vis": "public",
+   "type": "ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY",
+   "line": 983,
+   "raw": "public ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY ProcedureRunPolicy { get; set; }",
+   "orig_norm_match": []
+  },
+  {
+   "name": "ModuleResultBufferEnable",
+   "kind": "prop",
+   "sig": "",
+   "vis": "public",
+   "type": "bool",
+   "line": 986,
+   "raw": "public bool ModuleResultBufferEnable { get; set; }",
+   "orig_norm_match": []
+  },
+  {
+   "name": "ModuleResultBufferNum",
+   "kind": "prop",
+   "sig": "",
+   "vis": "public",
+   "type": "uint",
+   "line": 989,
+   "raw": "public uint ModuleResultBufferNum { get; set; } = 5u;",
+   "orig_norm_match": []
+  },
+  {
+   "name": "EnsureGlobalVariableModule",
+   "kind": "method",
+   "sig": "()",
+   "vis": "public",
+   "type": "SevModule",
+   "line": 1641,
+   "raw": "public SevModule EnsureGlobalVariableModule()",
+   "orig_norm_match": []
+  },
+  {
+   "name": "EnsureGlobalModule",
+   "kind": "method",
+   "sig": "(string,uint)",
+   "vis": "public",
+   "type": "SevModule",
+   "line": 1657,
+   "raw": "public SevModule EnsureGlobalModule(string moduleName, uint preferredId)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "CreateModuleByType",
+   "kind": "method",
+   "sig": "(uint,string,ImvsSdkDefine.IMVS_MODULE_INFO)",
+   "vis": "public",
+   "type": "SevModule",
+   "line": 3728,
+   "raw": "public SevModule CreateModuleByType(uint parentId, string typeFullName, ImvsSdkDefine.IMVS_MODULE_INFO info)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "ImportModules",
+   "kind": "method",
+   "sig": "(uint,byte[],out uint,out string)",
+   "vis": "public",
+   "type": "bool",
+   "line": 3835,
+   "raw": "public bool ImportModules(uint parentId, byte[] payload, out uint importedId, out string importedName)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "DeleteModule",
+   "kind": "method",
+   "sig": "(uint)",
+   "vis": "public",
+   "type": "bool",
+   "line": 3854,
+   "raw": "public bool DeleteModule(uint id)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "IsProcedureRunning",
+   "kind": "method",
+   "sig": "(uint)",
+   "vis": "public",
+   "type": "bool",
+   "line": 3899,
+   "raw": "public static bool IsProcedureRunning(uint processId)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "GetModule",
+   "kind": "method",
+   "sig": "(uint)",
+   "vis": "public",
+   "type": "SevModule",
+   "line": 3905,
+   "raw": "public SevModule GetModule(uint id)",
+   "orig_norm_match": []
+  },
+  {
+   "name": "CreateModule",
+   "kind": "method",
+   "sig": "(uint,ImvsSdkDefine.IMVS_MODULE_INFO)",
+   "vis": "public",
+   "type": "SevModule",
+   "line": 3922,
+   "raw": "public SevModule CreateModule(uint parentId, ImvsSdkDefine.IMVS_MODULE_INFO info)",
+   "orig_norm_match": []
+  }
+ ]
+}

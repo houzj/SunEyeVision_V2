@@ -73,7 +73,7 @@ public class SinglePointRectifyModule : SevModule
 			imageX, imageY, imageAngle,
 			_referenceX, _referenceY, _referenceAngle,
 			teachX, teachY, teachAngle));
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishOutputValue(RequireOutput("ModuRunTime"), new object[] { (float)runTime });
 		ReportedResultOk = true;

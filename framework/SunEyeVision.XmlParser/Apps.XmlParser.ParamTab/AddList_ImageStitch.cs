@@ -25,12 +25,6 @@ public class AddList_ImageStitch : AddList_MultiSubModel
 
 	private bool isInit = false;
 
-	/// <summary>列表项形如「序号_Hash」（ParseValue 按首段序号、次段 Hash 回读），命令载荷是「Hash_ImageRoi序号」。</summary>
-	protected override AddListEntryOrder ListEntryOrder => AddListEntryOrder.ValueFirst;
-
-	/// <summary>Add 命令载荷里序号前的固定段（DoAdd 写作 hash + "_" + 模板名 + 序号）。</summary>
-	protected override string ListAddPayloadValuePrefix => MODULE_NAME;
-
 	protected override void CloseTab(SubData_EdgeInspGroup item)
 	{
 		if (item != null && item.IsOpenDetail)
@@ -137,14 +131,14 @@ public class AddList_ImageStitch : AddList_MultiSubModel
 			return;
 		}
 		SunEyeVision.XmlParser.Category paramCategoryByName = moduleParamRoot.GetParamCategoryByName("Input");
-		if (paramCategoryByName == null || !(moduleParamRoot.Owner is SevModule sevModule))
+		if (paramCategoryByName == null || !(moduleParamRoot.Owner is SevModule vmModule))
 		{
 			return;
 		}
 		foreach (object item in paramCategoryByName.ItemsA)
 		{
 			ChangeParamName(item, newNode.HashCode);
-			DynamicSevIO dynamicSevIO = sevModule.AddIO(item, sevModule, sevModule.Inputs);
+			DynamicSevIO dynamicVmIO = vmModule.AddIO(item, vmModule, vmModule.Inputs);
 		}
 	}
 
@@ -169,15 +163,12 @@ public class AddList_ImageStitch : AddList_MultiSubModel
 
 	internal void DeleteIo(string hashCode)
 	{
-		// 参数页未挂到具体模块时（如声明包加载自测）没有动态输入可清，直接返回。
-		if (!(GetTopBaseNode() is AlgorithmTabRoot algorithmTabRoot) || !(algorithmTabRoot.Owner is SevModule sevModule))
-		{
-			return;
-		}
-		List<SevIO> list = sevModule.Inputs.Where((SevIO p) => p.Name.EndsWith(hashCode + "%")).ToList();
+		AlgorithmTabRoot algorithmTabRoot = GetTopBaseNode() as AlgorithmTabRoot;
+		SevModule vmModule = algorithmTabRoot.Owner as SevModule;
+		List<SevIO> list = vmModule.Inputs.Where((SevIO p) => p.Name.EndsWith(hashCode + "%")).ToList();
 		foreach (SevIO item in list)
 		{
-			sevModule.RemoveIo("Input", item);
+			vmModule.RemoveIo("Input", item);
 		}
 	}
 
@@ -297,8 +288,8 @@ public class AddList_ImageStitch : AddList_MultiSubModel
 		}
 		if (GetTopBaseNode() is AlgorithmTabRoot algorithmTabRoot)
 		{
-			SevModule sevModule = algorithmTabRoot.Owner as SevModule;
-			sevModule.LoadModuleRelateIO();
+			SevModule vmModule = algorithmTabRoot.Owner as SevModule;
+			vmModule.LoadModuleRelateIO();
 		}
 	}
 
@@ -309,9 +300,6 @@ public class AddList_ImageStitch : AddList_MultiSubModel
 			LogHelper.objLog.Info("ComName：" + ComName + " value--" + val);
 			IUserBytesData moduleTagInfo = GetModuleTagInfo();
 			moduleTagInfo[ComName] = Encoding.UTF8.GetBytes(val);
-			// v2 两表分离（Parameters / BinaryParameters）：命令写二进制表后同步归一到字符串表，
-			// 否则 GetParamUnit 读字符串表只能看到最后一条命令（或空值），重开参数页丢 ROI 行。
-			TrackListCommand(val);
 			return 0;
 		}
 		catch (SevCoreException ex)
@@ -338,18 +326,6 @@ public class AddList_ImageStitch : AddList_MultiSubModel
 			LogHelper.Error("设置参数：" + ComName + "失败：" + ex2.Message + errorInfo2);
 			return -1;
 		}
-	}
-
-	/// <summary>列表命令：写二进制表（原厂通道）并归一到字符串表；删除行时同口径。</summary>
-	protected internal override int ApplyListCommand(string command)
-	{
-		return SetParamUnit(command);
-	}
-
-	/// <summary>删除行后清掉该 Hash 追加的动态输入（SubData_EdgeInspGroup.DeleteCommandCmdExecute 调用）。</summary>
-	protected internal override void RemoveListItemIo(string hashCode)
-	{
-		DeleteIo(hashCode);
 	}
 
 	public static string GenerateUniqueText(int num = 8)

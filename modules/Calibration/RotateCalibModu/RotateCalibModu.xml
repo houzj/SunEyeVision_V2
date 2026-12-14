@@ -1,0 +1,73 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>RotateCalibModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>RotateCalibModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="Image Point" Style="POINT">
+          <Filters>
+            <Filter Name="ImagePointX" ValueType="float" IsForce="true" isShow="true" />
+            <Filter Name="ImagePointY" ValueType="float" IsForce="true" isShow="true" />
+          </Filters>
+        </Combination>
+        <Filter Name="WorldRotateAngle" ValueType="float" IsForce="true" isShow="true" />
+        <Filter Name="RotNum" ValueType="int" IsForce="true" isShow="true" />
+        <Filter Name="RefreshSignal" ValueType="int" IsForce="false" AutoSubscribe="false" />
+        <Combination Name="InputImage" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage" ValueType="image" IsForce="true" isShow="true" />
+            <Filter Name="InImageWidth" ValueType="int" IsForce="true" isShow="true" />
+            <Filter Name="InImageHeight" ValueType="int" IsForce="true" isShow="true" />
+            <Filter Name="InImagePixelFormat" ValueType="int" IsForce="true" isShow="true" />
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" StructName="ModuStatus" ValueType="int" IsForce="true" isShow="true" />
+        <Filter Name="remainCount" ValueType="int" IsForce="true" isShow="true" />
+        <Combination Name="RotAxisPoint" Style="POINT" IsArray="false">
+          <Filters>
+            <Filter Name="RotCenterImageX" ValueType="float" IsForce="true" isShow="true" IsArray="false" />
+            <Filter Name="RotCenterImageY" ValueType="float" IsForce="true" isShow="true" IsArray="false" />
+          </Filters>
+        </Combination>
+        <Combination Name="RotPhysicalPoint" Style="POINT" IsArray="false">
+          <Filters>
+            <Filter Name="RotCenterWorldX" ValueType="float" IsForce="true" isShow="true" IsArray="false" />
+            <Filter Name="RotCenterWorldY" ValueType="float" IsForce="true" isShow="true" IsArray="false" />
+          </Filters>
+        </Combination>
+        <Filter Name="RotError" ValueType="float" IsForce="true" AddUpInLoop="false" IsArray="false" />
+        <Filter Name="RotWorldError" ValueType="float" IsForce="true" AddUpInLoop="false" IsArray="false" />
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo" />
+  </Categorys>
+</ParamRoot>

@@ -1,0 +1,119 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSNImageCalibModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSNImageCalibModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="InputImage" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="InImageWidth" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImageHeight" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImagePixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Image Point" Style="POINT">
+          <Filters>
+            <Filter Name="PicPointX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="PicPointY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Physical Point" Style="POINT">
+          <Filters>
+            <Filter Name="PhysicalPointX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="PhysicalPointY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="PhyPoint" Style="POINT">
+          <Filters>
+            <Filter Name="MovePhysicalPointX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="MovePhysicalPointY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="RotateAngle" ValueType="float" IsForce="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="CalibStatus" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="CalibErrStatus" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="RotDirectState" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="CornerPairsNum" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Combination Name="CalibImagePoint" Style="POINT" IsArray="true">
+          <Filters>
+            <Filter Name="OutImagePointX" ValueType="float" IsForce="true" AddUpInLoop="false" IsArray="true"></Filter>
+            <Filter Name="OutImagePointY" ValueType="float" IsForce="true" AddUpInLoop="false" IsArray="true"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="TransError" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="TransEstMax" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="TransErrMaxPtsNum" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="TransWorldError" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="TransErrWorldMax" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="RotError" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="RotErrMax" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="RotErrMaxPtsNum" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="RotWorldError" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="RotErrWorldMax" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="TransMotionErrPicIndex" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="TransMotionErrAvgTrans" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="TransMotionErrAvgScale" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="TransMotionErrAvgRotate" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="TransMotionErrMaxTrans" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="TransMotionErrMaxScale" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="TransMotionErrMaxRotate" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="RotMotionErrAvg" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="RotMotionErrMax" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="RotMotionErrPicIndex" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Combination Name="Rotate CenterPoint" Style="POINT" IsArray="false">
+          <Filters>
+            <Filter Name="RotateCenterPointX" ValueType="float" IsForce="false" IsArray="false"></Filter>
+            <Filter Name="RotateCenterPointY" ValueType="float" IsForce="false" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="DirectionXVector Point" Style="POINT" IsArray="false">
+          <Filters>
+            <Filter Name="DirectionXVectorX" ValueType="float" IsForce="false" IsArray="false"></Filter>
+            <Filter Name="DirectionXVectorY" ValueType="float" IsForce="false" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="DirectionYVector Point" Style="POINT" IsArray="false">
+          <Filters>
+            <Filter Name="DirectionYVectorX" ValueType="float" IsForce="false" IsArray="false"></Filter>
+            <Filter Name="DirectionYVectorY" ValueType="float" IsForce="false" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="MoveDirec" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="CurNum" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="TotalNum" ValueType="int" IsForce="true" IsArray="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

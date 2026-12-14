@@ -24,6 +24,9 @@
       "suneyevision.baselog": {
         "type": "Project"
       },
+      "suneyevision.contracts": {
+        "type": "Project"
+      },
       "suneyevision.controls.baseinterface": {
         "type": "Project"
       },

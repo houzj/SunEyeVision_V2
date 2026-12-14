@@ -45,29 +45,29 @@ public class GetSelectedDisplayFilterOperation : IOperation
 			return;
 		}
 		BaseNode baseNode = parentNode.GetTopBaseNode() as BaseNode;
-		if ((baseNode as IOwner)?.Owner is SevModule sevModule)
+		if ((baseNode as IOwner)?.Owner is SevModule vmModule)
 		{
-			SevIO sevIO = null;
-			sevIO = sevModule.Inputs.GetLeafIO(text);
-			if (sevIO == null && baseNode is SubAlgorithmTabRoot subAlgorithmTabRoot)
+			SevIO vmIO = null;
+			vmIO = vmModule.Inputs.GetLeafIO(text);
+			if (vmIO == null && baseNode is SubAlgorithmTabRoot subAlgorithmTabRoot)
 			{
-				sevIO = sevModule.Inputs.GetLeafIO(AppLocalizationService.UnDoTranslate(text + "_" + subAlgorithmTabRoot.HashCode));
+				vmIO = vmModule.Inputs.GetLeafIO(AppLocalizationService.UnDoTranslate(text + "_" + subAlgorithmTabRoot.HashCode));
 			}
-			if (sevIO == null)
+			if (vmIO == null)
 			{
-				sevIO = sevModule.Outputs.GetLeafIO(text);
+				vmIO = vmModule.Outputs.GetLeafIO(text);
 			}
-			if (sevIO == null)
+			if (vmIO == null)
 			{
-				sevIO = sevModule.Outputs.GetLeafIO("%" + text + "%");
+				vmIO = vmModule.Outputs.GetLeafIO("%" + text + "%");
 			}
-			if (sevIO == null)
+			if (vmIO == null)
 			{
-				GetDisplaySelectedFilter(sevModule, parentNode, TargetName);
+				GetDisplaySelectedFilter(vmModule, parentNode, TargetName);
 			}
 			else
 			{
-				GetOutputSelectedFilter(sevIO, parentNode, TargetName);
+				GetOutputSelectedFilter(vmIO, parentNode, TargetName);
 			}
 		}
 	}

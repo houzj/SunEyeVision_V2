@@ -27,9 +27,9 @@ public class GetModuleParamBindOperation : IOperation
 			{
 				paramName = ExtraParams[0];
 			}
-			if (nameValueItem != null && ((nameValueItem.GetTopBaseNode() is IOwner owner) ? owner.Owner : null) is SevModule sevModule)
+			if (nameValueItem != null && ((nameValueItem.GetTopBaseNode() is IOwner owner) ? owner.Owner : null) is SevModule vmModule)
 			{
-				string moduleParamBinding = sevModule.ParamSubManager.GetModuleParamBinding(paramName);
+				string moduleParamBinding = vmModule.ParamSubManager.GetModuleParamBinding(paramName);
 				nameValueItem.SetPropertyValueByNameNotrigger(TargetName + "A", moduleParamBinding);
 			}
 		}

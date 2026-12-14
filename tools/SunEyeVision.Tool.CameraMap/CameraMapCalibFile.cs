@@ -32,7 +32,7 @@ internal static class CameraMapCalibFile
 		byte[] buffer = new byte[FileSize];
 		for (int i = 0; i < 9; i++)
 		{
-			BitConverter.TryWriteBytes(new Span<byte>(buffer, i * sizeof(float), sizeof(float)), matrix[i]);
+			Buffer.BlockCopy(BitConverter.GetBytes(matrix[i]), 0, buffer, i * sizeof(float), sizeof(float));
 		}
 		// .NET 在 Windows x64 上 BitConverter 为小端；x86/x64 是本产品唯一目标平台。
 		if (!BitConverter.IsLittleEndian)

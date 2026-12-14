@@ -39,7 +39,7 @@ public class ScaleTransformModule : SevModule
 			out double rotate, out double scale, out double skew, out double aspect);
 
 		long started = Stopwatch.GetTimestamp();
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishOutputValue(RequireOutput("ModuRunTime"), new object[] { (float)runTime });
 		ReportedResultOk = true;

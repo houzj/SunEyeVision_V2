@@ -1,0 +1,12 @@
+namespace Script.Algorithm;
+
+public enum ENUM_HKR_MQ_MODE
+{
+	HKR_MQ_MODE_PAIR_C,
+	HKR_MQ_MODE_PAIR_S,
+	HKR_MQ_MODE_PUB,
+	HKR_MQ_MODE_SUB,
+	HKR_MQ_MODE_REP,
+	HKR_MQ_MODE_REQ,
+	HKR_MQ_MODE_COUNT
+}

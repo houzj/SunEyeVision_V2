@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Script.Algorithm</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net461</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="Apps.BaseLog" />
+    <Reference Include="Apps.XmlParser" />
+    <Reference Include="System.Core" />
+    <Reference Include="Apps.Json">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\Logic\ShellModule\Apps.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="VM.Utility" />
+  </ItemGroup>
+</Project>

@@ -70,7 +70,7 @@ public class P2LMeasureModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		P2LMeasureOutcome outcome = P2LMeasureAlgorithm.Run(point, line, options, calib);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		// 原厂 0x18000ae50:86-88 先在输入结构体上就地 CalibTrans，再从同一份结构体写线端点与输入点端口。
 		PublishResult(TransformPoint(point, calib), TransformLine(line, calib), outcome, runTime);

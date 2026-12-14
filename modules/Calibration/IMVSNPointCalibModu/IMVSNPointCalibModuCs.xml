@@ -1,0 +1,419 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSNPointCalibModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSNPointCalibModuCs.IMVSNPointCalibModuTool">
+            \addtogroup N点标定
+            @{
+            <summary>
+            @~chinese N点标定工具 @~english N-point Calibration Tool
+            </summary>
+        </member>
+        <member name="M:IMVSNPointCalibModuCs.IMVSNPointCalibModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSNPointCalibModuCs.IMVSNPointCalibModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.IMVSNPointCalibModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.IMVSNPointCalibModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSNPointCalibModuCs.IMVSNPointCalibModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSNPointCalibModuCs.NPointCalibParam">
+            \addtogroup N点标定
+            @{
+            <summary>
+            @~chinese N点标定参数 @~english N-point Calibration Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSNPointCalibModuCs.NPointCalibParam.ImagePoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSNPointCalibModuCs.NPointCalibParam.PhysicalPoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSNPointCalibModuCs.NPointCalibParam.ImageRotateAngle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSNPointCalibModuCs.NPointCalibParam.WorldRotateAngle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSNPointCalibModuCs.NPointCalibParam.Trigger”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSNPointCalibModuCs.NPointCalibParam.TeachFlagInput”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.CalibPointGet">
+            <summary>
+            @~chinese 标定点获取 @~english Calib Points Acquisition
+            </summary>
+        </member>
+        <member name="T:IMVSNPointCalibModuCs.NPointCalibParam.CalibPointGetEnum">
+            <summary>
+            @~chinese 标定点获取 @~english Calib Points Acquisition
+            </summary>
+        </member>
+        <member name="F:IMVSNPointCalibModuCs.NPointCalibParam.CalibPointGetEnum.TriggerAcquisition">
+            <summary>
+            @~chinese 触发获取 @~english Trigger Acquisition
+            </summary>
+        </member>
+        <member name="F:IMVSNPointCalibModuCs.NPointCalibParam.CalibPointGetEnum.ManualInput">
+            <summary>
+            @~chinese 手动输入 @~english Manual Input
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.CalibPointTotalNum">
+            <summary>
+            @~chinese 平移次数，范围：[4,16] @~english Translation Times, Range:[4,16]
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.RotPointTotalNum">
+            <summary>
+            @~chinese 旋转次数，范围：[0,16] @~english Rotation Times, Range:[0,16]
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.TeachEnable">
+            <summary>
+            @~chinese 示教 @~english Demonstration
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.TeachFlag">
+            <summary>
+            @~chinese 外部触发字符 @~english External Triggered Character
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.BasePointX">
+            <summary>
+            @~chinese 基准点X，范围：[-9999999.0,9999999.0] @~english InitPointX, Range:[-9999999.0,9999999.0]
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.BasePointY">
+            <summary>
+            @~chinese 基准点Y，范围：[-9999999.0,9999999.0] @~english InitPointY, Range:[-9999999.0,9999999.0]
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.MoveAlignX">
+            <summary>
+            @~chinese 偏移X，范围：[-99999.0,99999.0] @~english Offset X, Range:[-99999.0,99999.0]
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.MoveAlignY">
+            <summary>
+            @~chinese 偏移Y，范围：[-99999.0,99999.0] @~english Offset Y, Range:[-99999.0,99999.0]
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.MoveFirstType">
+            <summary>
+            @~chinese 移动优先 @~english Movement First
+            </summary>
+        </member>
+        <member name="T:IMVSNPointCalibModuCs.NPointCalibParam.MoveFirstTypeEnum">
+            <summary>
+            @~chinese 移动优先 @~english Movement First
+            </summary>
+        </member>
+        <member name="F:IMVSNPointCalibModuCs.NPointCalibParam.MoveFirstTypeEnum.XFirst">
+            <summary>
+            @~chinese X优先 @~english X First
+            </summary>
+        </member>
+        <member name="F:IMVSNPointCalibModuCs.NPointCalibParam.MoveFirstTypeEnum.YFirst">
+            <summary>
+            @~chinese Y优先 @~english Y First
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.ChangeDirectionMoveTime">
+            <summary>
+            @~chinese 换向移动次数，范围：[1,16] @~english Commutation Number, Range:[1,16]
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.BaseAngle">
+            <summary>
+            @~chinese 基准角度，范围：[-180.0,180.0] @~english InitAngle, Range:[-180.0,180.0]
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.MoveAngle">
+            <summary>
+            @~chinese 角度偏移，范围：[-180.0,180.0] @~english Angle Offset, Range:[-180.0,180.0]
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.UseRelativeCoordinates">
+            <summary>
+            @~chinese 使用相对坐标 @~english Use Relative Coordinates
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.CalibOrigin">
+            <summary>
+            @~chinese 标定原点，范围：[0,15] @~english Calibration Origin, Range:[0,15]
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.RefreshFileEnable">
+            <summary>
+            @~chinese 更新文件 @~english Update File
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.CalibPathName">
+            <summary>
+            @~chinese 标定文件路径 @~english Set Calibration File Path
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.CameraMode">
+            <summary>
+            @~chinese 相机模式 @~english Camera Mode
+            </summary>
+        </member>
+        <member name="T:IMVSNPointCalibModuCs.NPointCalibParam.CameraModeEnum">
+            <summary>
+            @~chinese 相机模式 @~english Camera Mode
+            </summary>
+        </member>
+        <member name="F:IMVSNPointCalibModuCs.NPointCalibParam.CameraModeEnum.CameraStaticUp">
+            <summary>
+            @~chinese 相机静止上相机位 @~english Camera Stationary Up
+            </summary>
+        </member>
+        <member name="F:IMVSNPointCalibModuCs.NPointCalibParam.CameraModeEnum.CameraStaticDown">
+            <summary>
+            @~chinese 相机静止下相机位 @~english Camera Stationary Down
+            </summary>
+        </member>
+        <member name="F:IMVSNPointCalibModuCs.NPointCalibParam.CameraModeEnum.CameraMove">
+            <summary>
+            @~chinese 相机运动 @~english Dynamic Camera
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.HomoFreedom">
+            <summary>
+            @~chinese 自由度 @~english DOF
+            </summary>
+        </member>
+        <member name="T:IMVSNPointCalibModuCs.NPointCalibParam.HomoFreedomEnum">
+            <summary>
+            @~chinese 自由度 @~english DOF
+            </summary>
+        </member>
+        <member name="F:IMVSNPointCalibModuCs.NPointCalibParam.HomoFreedomEnum.Perspective">
+            <summary>
+            @~chinese 缩放、旋转、纵横比、倾斜、平移及透射 @~english Scale、Rotation、Aspect Ratio、Tilt、Translation and Transmission
+            </summary>
+        </member>
+        <member name="F:IMVSNPointCalibModuCs.NPointCalibParam.HomoFreedomEnum.Affine">
+            <summary>
+            @~chinese 缩放、旋转、纵横比、倾斜及平移 @~english Scale、Rotation、Aspect Ratio、Tilt and Translation
+            </summary>
+        </member>
+        <member name="F:IMVSNPointCalibModuCs.NPointCalibParam.HomoFreedomEnum.Similarity">
+            <summary>
+            @~chinese 缩放、旋转及平移 @~english Scale、Rotation and Translation
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.WeightFun">
+            <summary>
+            @~chinese 权重函数 @~english Weighting Function
+            </summary>
+        </member>
+        <member name="T:IMVSNPointCalibModuCs.NPointCalibParam.WeightFunEnum">
+            <summary>
+            @~chinese 权重函数 @~english Weighting Function
+            </summary>
+        </member>
+        <member name="F:IMVSNPointCalibModuCs.NPointCalibParam.WeightFunEnum.LeastSqure">
+            <summary>
+            @~chinese 最小二乘 @~english Least Squares
+            </summary>
+        </member>
+        <member name="F:IMVSNPointCalibModuCs.NPointCalibParam.WeightFunEnum.Huber">
+            <summary>
+            @~chinese Huber @~english Huber
+            </summary>
+        </member>
+        <member name="F:IMVSNPointCalibModuCs.NPointCalibParam.WeightFunEnum.Tukey">
+            <summary>
+            @~chinese Tukey @~english Tukey
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.WeightFactor">
+            <summary>
+            @~chinese 权重系数，范围：[1,200] @~english Weighting Coefficient, Range:[1,200]
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.DistThreshold">
+            <summary>
+            @~chinese 距离阈值，范围：[1,100] @~english Distance Threshold, Range:[1,100]
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibParam.SampleRatio">
+            <summary>
+            @~chinese 采样率，范围：[1,100] @~english Sampling Rate, Range:[1,100]
+            </summary>
+        </member>
+        <member name="M:IMVSNPointCalibModuCs.NPointCalibParam.DoClearPoint">
+            <summary>
+            @~chinese 清空标定点 @~english Clear Point
+            </summary>
+        </member>
+        <member name="M:IMVSNPointCalibModuCs.NPointCalibParam.DoSaveFile(System.String)">
+            <summary>
+            @~chinese 生成标定文件 @~english Create Calibration File
+            </summary>
+        </member>
+        <member name="M:IMVSNPointCalibModuCs.NPointCalibParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSNPointCalibModuCs.NPointCalibResult">
+            \addtogroup N点标定
+            @{
+            <summary>
+            @~chinese N点标定结果 @~english N-point Calibration Result
+            </summary>
+        </member>
+        <member name="M:IMVSNPointCalibModuCs.NPointCalibResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.CalibStatus">
+            <summary>
+            @~chinese 标定状态 @~english CalibStatus
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.CalibErrStatus">
+            <summary>
+            @~chinese 评估标定误差状态 @~english Evaluate calibration error status
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.CalibCurIndex">
+            <summary>
+            @~chinese 当前标定点 @~english CalibCurIndex
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.CalibTotalNum">
+            <summary>
+            @~chinese 标定点总数 @~english CalibTotalNum
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.CalibImagePoint">
+            <summary>
+            @~chinese 标定图像点 @~english CalibImagePoint
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.CalibPhysicalPoint">
+            <summary>
+            @~chinese 标定物理点 @~english CalibPhysicalPoint
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.TransError">
+            <summary>
+            @~chinese 平移像素平均误差 @~english Pixel Error of Translation Estimation
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.RotError">
+            <summary>
+            @~chinese 旋转像素平均误差 @~english Pixel Error of Rotation Estimation
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.RotAxisPoint">
+            <summary>
+            @~chinese 旋转轴图像点 @~english RotAxisPoint
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.RotPhysicalPoint">
+            <summary>
+            @~chinese 旋转中心物理点 @~english Physical Points of Rotation Center
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.RotDirectionState">
+            <summary>
+            @~chinese 角度旋转一致性 @~english Angular rotation consistency
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.TransEstMax">
+            <summary>
+            @~chinese 平移像素最大误差 @~english Max. Error of Translation Pixel
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.TransErrMaxPtsNum">
+            <summary>
+            @~chinese 平移像素最大误差对应点数 @~english Corresponding Points of Max. Error of Translation Pixel
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.TransWorldError">
+            <summary>
+            @~chinese 平移估计真实误差 @~english Real Error of Translation Estimation
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.TransErrWorldMax">
+            <summary>
+            @~chinese 平移像素真实最大误差 @~english Real Max. Error of Translation Pixel
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.RotErrMax">
+            <summary>
+            @~chinese 旋转像素最大误差 @~english Max. Error of Rotation Pixel 
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.RotErrMaxPtsNum">
+            <summary>
+            @~chinese 旋转像素最大误差对应点数 @~english Corresponding Points of Max. Error of Rotation Pixel
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.RotWorldError">
+            <summary>
+            @~chinese 旋转真实平均误差 @~english Real Error of Rotation Estimation
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.RotErrWorldMax">
+            <summary>
+            @~chinese 旋转真实最大误差 @~english Real Max. Error of Rotation Pixel
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.Scale">
+            <summary>
+            @~chinese 尺度 @~english Scale
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.DeltaX">
+            <summary>
+            @~chinese x偏移 @~english DeltaX
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.DeltaY">
+            <summary>
+            @~chinese y偏移 @~english DeltaY
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.Rotate">
+            <summary>
+            @~chinese 旋转 @~english Rotate
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.Tilt">
+            <summary>
+            @~chinese 倾斜量 @~english Tilt Degree
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.DirectionRatio">
+            <summary>
+            @~chinese Y方向和X方向的比例 @~english Ratio of Y-direction and X-direction
+            </summary>
+        </member>
+        <member name="P:IMVSNPointCalibModuCs.NPointCalibResult.PixelPrecision">
+            <summary>
+            @~chinese 像素精度 @~english Pixel Accuracy
+            </summary>
+        </member>
+    </members>
+</doc>

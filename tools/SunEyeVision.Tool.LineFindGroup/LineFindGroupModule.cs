@@ -102,7 +102,7 @@ public class LineFindGroupModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		LineFindGroupOutcome outcome = LineFindGroupAlgorithm.Run(image, items, options);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, runTime);
 	}

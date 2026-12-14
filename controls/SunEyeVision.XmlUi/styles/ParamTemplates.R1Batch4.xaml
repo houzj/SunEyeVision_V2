@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  R1 第四批：原厂 converter 资源 key 照搬。
+  来源：control-appearance-baml-fullinstall-20261027/decoded/cbc17d023221be7fcda5bce832ec36b6e913f13ba48019c11ccb23c5e65a53d2/paramusercontroldatatemplate.xaml:7
+  原厂：<Local:InverseBooleanConverter x:Key="InverseBooleanConverter" />
+  本仓落点：framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/InverseBooleanConverter.cs（原厂 ImageAcquisitionModuleControl 版逐行照搬，
+  ConvertBack 抛 NotSupportedException；与 UIHelper 版同名异语义，两者并存各归命名空间）。
+  命名中立化：Apps.XmlParser.ParamTab → SunEyeVision.XmlParser.ParamTab。
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:localParamTab="clr-namespace:SunEyeVision.XmlParser.ParamTab;assembly=SunEyeVision.XmlParser">
+  <localParamTab:InverseBooleanConverter x:Key="InverseBooleanConverter" />
+</ResourceDictionary>

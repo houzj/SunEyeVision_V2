@@ -34,6 +34,33 @@ public class L2LMeasureModule : SevModule
 	{
 	}
 
+	/// <summary>
+	/// 创建后写入参数页「ROI区域→形状」所需的 RoiType 二进制。
+	/// 原厂新建线线测量节点默认形态 = 两条直线卡尺（type=5 + type=5），与用户实机截图一致。
+	/// 取证（原厂工具层原生 DLL，非方案文件）：
+	/// - DLL：C:/Program Files/VisionMaster4.4.0/Applications/Module(sp)/x64/Measurement/
+	///   IMVSL2LMeasureModu/IMVSL2LMeasureModu.dll（sha256 595045eba22580180949f09f16bd7ecfa68e88904448f9b0645d1efb088c675d）。
+	/// - CIMVSL2LMeasureModu::ResetMember @0x1800254b0 写入默认卡尺成员：
+	///   直线块1 this+0x90 = [0.25,0.25,0.75,0.25,-1.0,0.2,0,nNum=20]；
+	///   直线块2 this+0xb0 = [0.25,0.75,0.75,0.75,-1.0,0.2,0,nNum=20]（0x1800257xx.c:101-116）。
+	/// - CIMVSL2LMeasureModu::SaveModuleData @0x180024ac0:40-46 把成员直接序列化进 RoiType（长度 0x44=68B）：
+	///   this[0x48b8]=5 / this[0x48b9]=0 + memcpy(this+0x48ba, this+0x90, 0x20) → 第一条直线；
+	///   this[0x48da]=5 / this[0x48db]=0 + memcpy(this+0x48dc, this+0xb0, 0x20) → 第二条直线。
+	/// - CIMVSL2LMeasureModu::FixInitRoi @0x180019690 按同族 _MVBI_BOX_F 使用 this+0x90/+0xb0 两块，印证字段口径。
+	/// 字段口径见 framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/RoiLineCaliper.cs:9-29。
+	/// 本 DLL 无自有 ResetDefaultRoi，形态来自 ResetMember + SaveModuleData，不是基类 IMAGE(1) 默认；
+	/// AlgorithmTab.xml:763-773 的 ROISelecter_Com 亦声明 &lt;ROISelection&gt;LineCaliper&lt;/ROISelection&gt;。
+	/// 仅键不存在时写，重开方案不覆盖用户已保存值。
+	/// </summary>
+	protected override void OnModuleCreated()
+	{
+		// 原厂字节（工具层 DLL ResetMember 成员 + SaveModuleData 序列化口径逐字段推导）：
+		// 05 00 [RoiLineCaliper 32B] × 2（起终点 0.25,0.25→0.75,0.25 与 0.25,0.75→0.75,0.75，nNum=20）。
+		SetBinaryParamDefault("RoiType", Convert.FromHexString(
+			"05000000803e0000803e0000403f0000803e000080bfcdcc4c3e0000000014000000" +
+			"05000000803e0000403f0000403f0000403f000080bfcdcc4c3e0000000014000000"));
+	}
+
 	public override void ExecuteModule()
 	{
 		ValidateImageInputIntegrity(); // 原厂 GetProcessInput 的 GetInputImage 校验；图像不参与几何计算
@@ -66,7 +93,7 @@ public class L2LMeasureModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		L2LMeasureOutcome outcome = L2LMeasureAlgorithm.Run(line1, line2, options, physical);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(
 			L2LMeasureAlgorithm.TransformLine(line1, physical),

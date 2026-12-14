@@ -44,7 +44,7 @@ public class NameValueItem : BaseNode, INotifyPropertyChanged, IParamItem, ISave
 
 	private IParamsConfig _moduleTag;
 
-	private SevModule _sevModule = null;
+	private SevModule _vmModule = null;
 
 	[XmlMark(true)]
 	public string Name;
@@ -110,7 +110,7 @@ public class NameValueItem : BaseNode, INotifyPropertyChanged, IParamItem, ISave
 
 	private static int FilterPreRunSub = 0;
 
-	private DelegateCommand paramItemSelectedCommand = null;
+	private Mvvm.Commands.DelegateCommand paramItemSelectedCommand = null;
 
 	public string AlgorithmIndexA
 	{
@@ -517,7 +517,7 @@ public class NameValueItem : BaseNode, INotifyPropertyChanged, IParamItem, ISave
 			//IL_0027: Expected Obj, but got Unknown
 			if (paramItemSelectedCommand == null)
 			{
-				paramItemSelectedCommand = new DelegateCommand((Action)ParamItemSelectedCommandExecute);
+				paramItemSelectedCommand = new Mvvm.Commands.DelegateCommand((Action)ParamItemSelectedCommandExecute);
 			}
 			return (ICommand)paramItemSelectedCommand;
 		}
@@ -845,15 +845,15 @@ public class NameValueItem : BaseNode, INotifyPropertyChanged, IParamItem, ISave
 
 	public SevModule GetSevModule()
 	{
-		if (_sevModule != null)
+		if (_vmModule != null)
 		{
-			return _sevModule;
+			return _vmModule;
 		}
 		if (GetTopBaseNode() is AlgorithmTabRoot algorithmTabRoot)
 		{
-			_sevModule = algorithmTabRoot.Owner as SevModule;
+			_vmModule = algorithmTabRoot.Owner as SevModule;
 		}
-		return _sevModule;
+		return _vmModule;
 	}
 
 	public override string ToString()
@@ -1224,28 +1224,28 @@ public class NameValueItem : BaseNode, INotifyPropertyChanged, IParamItem, ISave
 
 	public byte[] InnerGetByteUserDataValue(string key)
 	{
-		if (ParamsSource is ISevModule sevModule)
+		if (ParamsSource is ISevModule vmModule)
 		{
 			if (!string.IsNullOrEmpty(Name) && Name.StartsWith("%"))
 			{
-				return sevModule.InnerUserData[Name + "&?;?" + key];
+				return vmModule.InnerUserData[Name + "&?;?" + key];
 			}
-			return sevModule.UserData[key];
+			return vmModule.UserData[key];
 		}
 		return null;
 	}
 
 	public void InnerSetByteUserDataValue(string key, byte[] value)
 	{
-		if (ParamsSource is ISevModule sevModule)
+		if (ParamsSource is ISevModule vmModule)
 		{
 			if (!string.IsNullOrEmpty(Name) && Name.StartsWith("%"))
 			{
-				sevModule.InnerUserData[Name + "&?;?" + key] = value;
+				vmModule.InnerUserData[Name + "&?;?" + key] = value;
 			}
 			else
 			{
-				sevModule.UserData[key] = value;
+				vmModule.UserData[key] = value;
 			}
 		}
 	}
@@ -1337,7 +1337,7 @@ public class NameValueItem : BaseNode, INotifyPropertyChanged, IParamItem, ISave
 		FilterPreRunSub = 0;
 		if (SevSolution.IsParamModifyExecute)
 		{
-			if (parentNode is IDynamicItemOfGroup || (_sevModule is SevModuleSet && parentNode is NameValueItem nameValueItem && nameValueItem.parentNode is IDynamicItemOfGroup))
+			if (parentNode is IDynamicItemOfGroup || (_vmModule is SevModuleSet && parentNode is NameValueItem nameValueItem && nameValueItem.parentNode is IDynamicItemOfGroup))
 			{
 				ExecuteRun(isDynamic: true);
 			}
@@ -1352,7 +1352,7 @@ public class NameValueItem : BaseNode, INotifyPropertyChanged, IParamItem, ISave
 	{
 		if (SevSolution.IsParamModifyExecute && SevSolution.IsModelModifyExecute)
 		{
-			if (parentNode is IDynamicItemOfGroup || (_sevModule is SevModuleSet && parentNode is NameValueItem nameValueItem && nameValueItem.parentNode is IDynamicItemOfGroup))
+			if (parentNode is IDynamicItemOfGroup || (_vmModule is SevModuleSet && parentNode is NameValueItem nameValueItem && nameValueItem.parentNode is IDynamicItemOfGroup))
 			{
 				ExecuteRun(isDynamic: true);
 			}
@@ -1369,18 +1369,17 @@ public class NameValueItem : BaseNode, INotifyPropertyChanged, IParamItem, ISave
 		{
 			return;
 		}
-		SevModule sevModule = GetSevModule();
+		SevModule vmModule = GetSevModule();
 		if (isDynamic)
 		{
 			NameValueItem nameValueItem = parentNode as NameValueItem;
-			SevModuleSet obj = nameValueItem.ParamsSource as SevModuleSet;
-			sevModule = ((obj != null) ? obj.GetFirstParamRelationModule(nameValueItem.NameA) : null) as SevModule;
+			vmModule = (nameValueItem.ParamsSource as SevModuleSet)?.GetFirstParamRelationModule(nameValueItem.NameA) as SevModule;
 		}
 		if (((ISevRun)SevSolution.Instance).IsRunning)
 		{
 			return;
 		}
-		IList<object> list = ((sevModule?["[Display]"] is ParamRoot paramRoot) ? paramRoot.GetDisplayList() : null);
+		IList<object> list = ((vmModule?["[Display]"] is ParamRoot paramRoot) ? paramRoot.GetDisplayList() : null);
 		if (list != null)
 		{
 			foreach (object item in list)
@@ -1388,7 +1387,7 @@ public class NameValueItem : BaseNode, INotifyPropertyChanged, IParamItem, ISave
 				(item as Object)?.ClearValueStore();
 			}
 		}
-		sevModule?.Run();
+		vmModule?.Run();
 	}
 
 	protected bool IsSubscribeStr(string str)

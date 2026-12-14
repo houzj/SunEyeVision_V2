@@ -1,0 +1,126 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>CoordinateModuleCs</name>
+    </assembly>
+    <members>
+        <member name="T:CoordinateModuleCs.CoordinateModuleTool">
+            \addtogroup 坐标系
+            @{
+            <summary>
+            @~chinese 坐标系工具 @~english Coordinate Tool
+            </summary>
+        </member>
+        <member name="M:CoordinateModuleCs.CoordinateModuleTool.#ctor">
+            @cond
+        </member>
+        <member name="F:CoordinateModuleCs.CoordinateModuleTool._result">
+            @endcond
+        </member>
+        <member name="P:CoordinateModuleCs.CoordinateModuleTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:CoordinateModuleCs.CoordinateModuleTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:CoordinateModuleCs.CoordinateModuleTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:CoordinateModuleCs.CoordinateParam">
+            \addtogroup 坐标系
+            @{
+            <summary>
+            @~chinese 坐标系参数 @~english Coordinate Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:CoordinateModuleCs.CoordinateParam.CalibMatrix”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:CoordinateModuleCs.CoordinateParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:CoordinateModuleCs.CoordinateParam.SrcInputPoint”忽略有格式错误的 XML 注释 -->
+        <member name="P:CoordinateModuleCs.CoordinateParam.SrcAngle">
+            <summary>
+            SrcAngle
+            </summary>
+        </member>
+        <member name="P:CoordinateModuleCs.CoordinateParam.CordinateCreate">
+            <summary>
+            @~chinese 坐标系创建 @~english Create Coordinate
+            </summary>
+        </member>
+        <member name="T:CoordinateModuleCs.CoordinateParam.CordinateCreateEnum">
+            <summary>
+            @~chinese 坐标系创建 @~english Create Coordinate
+            </summary>
+        </member>
+        <member name="F:CoordinateModuleCs.CoordinateParam.CordinateCreateEnum.Draw">
+            <summary>
+            @~chinese 绘制 @~english Draw
+            </summary>
+        </member>
+        <member name="F:CoordinateModuleCs.CoordinateParam.CordinateCreateEnum.Subscribe">
+            <summary>
+            @~chinese 订阅 @~english Subscribe
+            </summary>
+        </member>
+        <member name="P:CoordinateModuleCs.CoordinateParam.InputWay">
+            <summary>
+            @~chinese 输入方式 @~english Input Mode
+            </summary>
+        </member>
+        <member name="T:CoordinateModuleCs.CoordinateParam.InputWayEnum">
+            <summary>
+            @~chinese 输入方式 @~english Input Mode
+            </summary>
+        </member>
+        <member name="F:CoordinateModuleCs.CoordinateParam.InputWayEnum.ByPoint">
+            <summary>
+            @~chinese 按点 @~english By Point
+            </summary>
+        </member>
+        <member name="F:CoordinateModuleCs.CoordinateParam.InputWayEnum.ByCoordinate">
+            <summary>
+            @~chinese 按坐标 @~english By Coordinate
+            </summary>
+        </member>
+        <member name="F:CoordinateModuleCs.CoordinateParam.InputWayEnum.ByMatrix">
+            <summary>
+            @~chinese 按矩阵 @~english By Matrix
+            </summary>
+        </member>
+        <member name="M:CoordinateModuleCs.CoordinateParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:CoordinateModuleCs.CoordinateResult">
+            \addtogroup 坐标系
+            @{
+            <summary>
+            @~chinese 坐标系结果 @~english Coordinate Result
+            </summary>
+        </member>
+        <member name="M:CoordinateModuleCs.CoordinateResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:CoordinateModuleCs.CoordinateResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:CoordinateModuleCs.CoordinateResult.CorCalibMatrix">
+            <summary>
+            @~chinese 坐标系矩阵 @~english Coordinate Matrix
+            </summary>
+        </member>
+    </members>
+</doc>

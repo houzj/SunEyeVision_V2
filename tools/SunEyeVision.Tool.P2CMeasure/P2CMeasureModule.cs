@@ -64,7 +64,7 @@ public class P2CMeasureModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		P2CMeasureOutcome outcome = P2CMeasureAlgorithm.Run(point, circle, options, calib);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		// 原厂 0x18000b260:80-81 先在输入结构体上就地 CalibTrans，再从同一份结构体写点/圆端口（半径保持像素量）。
 		PublishResult(TransformPoint(point, calib), TransformCircle(circle, calib), outcome, runTime);

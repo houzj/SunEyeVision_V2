@@ -58,12 +58,16 @@ internal sealed class RotatingLogWriter : IDisposable
 			"SunEyeLog_" + DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture) + ".log");
 		try
 		{
-			File.Move(_currentPath, archived, overwrite: true);
+			// net48 的 File.Move 无 overwrite 重载：先删目标再移动
+			if (File.Exists(archived)) { File.Delete(archived); }
+			File.Move(_currentPath, archived);
 		}
 		catch (IOException)
 		{
 			// 归档失败不能丢日志：改用带序号的归档名再试一次，仍失败则让异常抛出。
-			File.Move(_currentPath, archived + ".1", overwrite: true);
+			string fallback = archived + ".1";
+			if (File.Exists(fallback)) { File.Delete(fallback); }
+			File.Move(_currentPath, fallback);
 		}
 		OpenNew();
 	}

@@ -76,7 +76,7 @@ public class MatrixCircleFindModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		MatrixCircleFindResult result = MatrixCircleFindAlgorithm.Run(image, grid, options, ReadCountLimit(), isBlindArea);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(result, grid, options, runTime);
 		PublishBlindAreas(blindAreas);

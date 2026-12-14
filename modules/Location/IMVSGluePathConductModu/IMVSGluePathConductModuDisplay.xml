@@ -1,0 +1,72 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Display" okcolor="#7cfc00" ngcolor="#ff0000">
+      <Items>
+	  <Object Name="InputImage" Type="image" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="Image" Mapping="InImage" Value="{0}">
+            </Feature>
+            <Feature Name="Height" Mapping="InImageHeight" Value="0">
+            </Feature>
+            <Feature Name="Width" Mapping="InImageWidth" Value="0">
+            </Feature>
+            <Feature Name="PixelFormat" Value="0" Mapping="InImagePixelFormat">
+            </Feature>
+          </Features>
+        </Object>
+        <Object Name="GluePoint" Type="point" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="1" IsDisplay="true">
+          <Features>
+            <Feature Name="CenterX" Mapping="GluePointX" Value="0" />
+            <Feature Name="CenterY" Mapping="GluePointY" Value="0" />
+            <Feature Name="Tips" Value="GluePoint:({0},{1})" Mapping="GluePointX,GluePointY" />
+            <Feature Name="Num" Value="0" Mapping="GluePointNum" />
+            <Feature Name="Status" Value="0" Mapping="GluePointStatus" ArrayMatch="true" />
+          </Features>
+        </Object>
+        <!--<Object Name="Edge Caliper Result" Type="simplerect" okcolor="#0000ff" ngcolor="#0000ff" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true" highLightEnable="false">
+          <Features>
+            <Feature Name="CenterX" Mapping="CaliperCenterX" Value="0" ArrayMatch="true">
+            </Feature>
+            <Feature Name="CenterY" Mapping="CaliperCenterY" Value="0" ArrayMatch="true">
+            </Feature>
+            <Feature Name="Width" Mapping="CaliperWidth" Value="0" ArrayMatch="true">
+            </Feature>
+            <Feature Name="Height" Mapping="CaliperHeight" Value="0" ArrayMatch="true">
+            </Feature>
+            <Feature Name="Angle" Mapping="CaliperAngle" Value="0" ArrayMatch="true">
+            </Feature>
+            <Feature Name="Tips" Value="Caliper{ID}: Center: ({1}, {2}); W: {3}; H: {4}; A: {5}" Mapping="CaliperCenterX,CaliperCenterY,CaliperWidth,CaliperHeight,CaliperAngle" ArrayMatch="true">
+            </Feature>
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" ArrayMatch="true">
+            </Feature>
+			<Feature Name="Num" Value="0" Mapping="EdgePointNum">
+            </Feature>
+          </Features>
+        </Object>-->
+        <Object Name="Show Text" Type="text" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" IsDisplay="true">
+          <Features>
+            <Feature Name="PositionX" Mapping="NULL" Value="0" />
+            <Feature Name="PositionY" Mapping="NULL" Value="0" />
+            <Feature Name="FontSize" Mapping="NULL" Value="10" />
+            <Feature Name="Angle" Mapping="NULL" Value="0" />
+            <Feature Name="Content" Value="PathPointNum:{0}" Mapping="GluePointNum" />
+            <Feature Name="Status" Value="0" Mapping="ModuStatus" />
+          </Features>
+        </Object>
+        <Object Name="Data Record" Type="datarecord" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Content" Value="Module Status:{0} Path Point Amount: {1}" Mapping="ModuStatus,GluePointNum" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+        <Object Name="Result List" Type="datalist" okcolor="#66ff00" ngcolor="#ff0000" hotcolor="#66ff00" opacity="1" linetype="1" linewidth="2" IsDisplay="true">
+          <Features>
+            <Feature Name="Colume" Value="ModuStatus,GluePointNum" Mapping="NULL" />
+            <Feature Name="Num" Value="1" Mapping="NULL" />
+          </Features>
+        </Object>
+      </Items>
+    </Category>
+  </Categorys>
+</ParamRoot>

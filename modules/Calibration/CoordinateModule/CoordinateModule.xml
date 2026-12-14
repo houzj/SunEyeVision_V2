@@ -1,0 +1,79 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>CoordinateModule</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>CoordinateModule</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+	  <Filter Name="CalibMatrix" ValueType="float" IsForce="false" IsArray="true"></Filter>
+	  <Combination Name="InputImage" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="InImageWidth" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImageHeight" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImagePixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Src Input Point" Style="POINT">
+          <Filters>
+            <Filter Name="SrcPointX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="SrcPointY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+		<Filter Name="SrcAngle" ValueType="float" IsForce="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+	    <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" StructName="ModuStatus" ValueType="int" IsForce="true" isShow="true" />
+		<Filter Name="CorCalibMatrix" ValueType="float" IsForce="false" IsArray="true" Visible="true"></Filter>
+		<!--坐标系原点-->
+		<Combination Name="Coordinate Origin" Style="POINT" IsArray="false" Visible="false">
+          <Filters>
+            <Filter Name="CoordinateOriPointX" ValueType="float" IsForce="false" IsArray="false"></Filter>
+            <Filter Name="CoordinateOriPointY" ValueType="float" IsForce="false" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+		<!--坐标系x轴向量-->
+        <Combination Name="CoordinateAxisX" Style="POINT" IsArray="false" Visible="false">
+          <Filters>
+            <Filter Name="CoordinateAxisXX" ValueType="float" IsForce="false" IsArray="false"></Filter>
+            <Filter Name="CoordinateAxisXY" ValueType="float" IsForce="false" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+		<!--坐标系y轴向量-->
+        <Combination Name="CoordinateAxisY" Style="POINT" IsArray="false" Visible="false">
+          <Filters>
+            <Filter Name="CoordinateAxisYX" ValueType="float" IsForce="false" IsArray="false"></Filter>
+            <Filter Name="CoordinateAxisYY" ValueType="float" IsForce="false" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo" />
+  </Categorys>
+</ParamRoot>

@@ -16,7 +16,7 @@ public class CombinRoot : BaseNode
 		if (instance == null)
 		{
 			instance = new CombinRoot();
-			instance.loadXml(CurrentPathHelper.Instance.GetCurrentPath() + "\\Module(sp)\\x64\\Combination.xml");
+			instance.loadXml(CurrentPathHelper.Instance.GetCurrentPath() + "\\Module(sp)\\Combination.xml");
 		}
 		return instance;
 	}

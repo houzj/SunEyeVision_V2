@@ -1,3 +1,5 @@
+using System;
+using System.Runtime.InteropServices;
 using SunEyeVision.PlatformSDKCS;
 
 namespace SunEyeVision.Tool.QuadrangleFind;
@@ -26,13 +28,15 @@ namespace SunEyeVision.Tool.QuadrangleFind;
 ///   判据默认全关：CentralPointXLimitEnable/CentralPointYLimitEnable=False(:183-198)、
 ///   AngleLimitFirst..FourthEnable=False(:207-246)，范围低/高 -99999/99999(:187-206) 与 -180/180(:211-254)。
 ///
-/// ROI 默认值：原厂 QuadraBox 的出厂四框几何没有可取证来源（AlgorithmTab 的 Region0..Region3 只是
-/// 订阅项，IMVSQuadrangleFindModuAlgorithmTab.xml:270-340；参数页选择 QuadraBox 时框架只写 [255,0] 默认标记，
-/// framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/ROISelecter.cs:2159-2167），
-/// 因此本实现不代填默认四框（不造假值）：未绘制/未继承时执行期显式报错，要求 4 个检测区。
+/// ROI 默认值：原厂 QuadraBox 出厂四框几何已由本工具原厂原生 DLL 反编译取证
+/// （CIMVSQuadrangleFindModu::ResetDefaultRoi，IMVSQuadrangleFindModu.dll 0x1800252c0），
+/// 写入处见 QuadrangleFindModule.OnModuleCreated（4 个 BOX 条目，88 字节）。
 /// </summary>
 public class QuadrangleFindParam : CModuleParamBase
 {
+	/// <summary>ROI 二进制头长度：[ROIType(:byte)][条目数(:byte)]。</summary>
+	private const int RoiHeaderLength = 2;
+
 	/// <summary>检测区管理器（原厂 QuadrangleFindRoiManager，roiName="RoiType"）。</summary>
 	public RoiManager RoiManager { get; }
 
@@ -41,5 +45,27 @@ public class QuadrangleFindParam : CModuleParamBase
 	{
 		// 原厂 QuadrangleFindParam 构造函数（QuadrangleFindParam.cs:1307）：roiType="Full Box"。
 		RoiManager = new RoiManager(this, "RoiType", "Full Box");
+	}
+
+	/// <summary>
+	/// 写「屏蔽区为空」的默认值：头部 <c>[0][0]</c>（0 = ROIType.Avoid，无 ROI）。
+	/// 原厂参数页经 GroupLinkItem 引入 Group.xml 的 ExternROITypeGroup（其 ROISelecter_Extern
+	/// Name="ExternRoiType"，Group.xml:2524），屏蔽区控件读取二进制参数 ExternRoiType；
+	/// 不写这个 2 字节头，参数页屏蔽区控件会读到「参数不存在」并显示读取失败黄框。
+	/// 口径同 EdgeWidthFindParam.EnsureEmptyExternRoi / BlobFindParam.EnsureEmptyExternRoi。
+	/// </summary>
+	public void EnsureEmptyExternRoi()
+	{
+		IntPtr buffer = Marshal.AllocHGlobal(RoiHeaderLength);
+		try
+		{
+			Marshal.WriteByte(buffer, 0, 0);
+			Marshal.WriteByte(buffer, 1, 0);
+			SetBinaryData("ExternRoiType", buffer, RoiHeaderLength);
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(buffer);
+		}
 	}
 }

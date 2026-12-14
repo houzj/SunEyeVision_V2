@@ -51,7 +51,7 @@ public class ROISelecter_Com : ROISelecter
 	{
 		get
 		{
-			if (Enumerable.Count(roilist_comlist) == 0)
+			if (roilist_comlist.Count() == 0)
 			{
 				foreach (RoiBaseParameter rOI in ROIList)
 				{
@@ -64,7 +64,7 @@ public class ROISelecter_Com : ROISelecter
 					int.TryParse(rOI.Label, out roiList_Com.label);
 					roilist_comlist.Add(roiList_Com);
 				}
-				RoiSelectLabel = Enumerable.Count(roilist_comlist);
+				RoiSelectLabel = roilist_comlist.Count();
 			}
 			return roilist_comlist;
 		}
@@ -108,7 +108,7 @@ public class ROISelecter_Com : ROISelecter
 
 	private void SetectComRoiIcon(int label)
 	{
-		if (Enumerable.Count(roilist_comlist) < label)
+		if (roilist_comlist.Count() < label)
 		{
 			FullScreen_ModuleEnableA = true;
 			return;
@@ -129,7 +129,7 @@ public class ROISelecter_Com : ROISelecter
 	private void SetectComRoiIconbyLabel(int num)
 	{
 		ClearComSelected();
-		if (Enumerable.Count(roilist_comlist) < num)
+		if (roilist_comlist.Count() < num)
 		{
 			FullScreen_ModuleEnableA = true;
 			return;

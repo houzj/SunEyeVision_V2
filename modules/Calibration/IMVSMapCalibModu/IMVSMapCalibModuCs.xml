@@ -1,0 +1,390 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSMapCalibModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSMapCalibModuCs.IMVSMapCalibModuTool">
+            \addtogroup 映射标定
+            @{
+            <summary>
+            @~chinese 映射标定工具 @~english Mapping Calibration Tool
+            </summary>
+        </member>
+        <member name="M:IMVSMapCalibModuCs.IMVSMapCalibModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSMapCalibModuCs.IMVSMapCalibModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSMapCalibModuCs.IMVSMapCalibModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.IMVSMapCalibModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSMapCalibModuCs.IMVSMapCalibModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSMapCalibModuCs.MapCalibParam">
+            \addtogroup 映射标定
+            @{
+            <summary>
+            @~chinese 映射标定参数 @~english Mapping Calibration Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSMapCalibModuCs.MapCalibParam.InputImage1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMapCalibModuCs.MapCalibParam.InputImage2”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMapCalibModuCs.MapCalibParam.RefreshSignal”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMapCalibModuCs.MapCalibParam.PhysicalPoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMapCalibModuCs.MapCalibParam.WorldRotateAngle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMapCalibModuCs.MapCalibParam.Trigger”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSMapCalibModuCs.MapCalibParam.TeachFlagInput”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSMapCalibModuCs.MapCalibParam.InputType">
+            <summary>
+            @~chinese 输入方式 @~english Input Mode
+            </summary>
+        </member>
+        <member name="T:IMVSMapCalibModuCs.MapCalibParam.InputTypeEnum">
+            <summary>
+            @~chinese 输入方式 @~english Input Mode
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.InputTypeEnum.InputImage">
+            <summary>
+            @~chinese 图像输入 @~english Image Input
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.InputTypeEnum.InputFile">
+            <summary>
+            @~chinese 文件输入 @~english File Input
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibParam.TeachEnable">
+            <summary>
+            @~chinese 示教 @~english Demonstration
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibParam.TeachFlag">
+            <summary>
+            @~chinese 外部触发字符 @~english External Triggered Character
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibParam.CalibPath0">
+            <summary>
+            @~chinese 标定文件1 @~english Calibration File1
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibParam.CalibPath1">
+            <summary>
+            @~chinese 标定文件2 @~english Calibration File2
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibParam.CalibPathName">
+            <summary>
+            @~chinese 标定文件路径 @~english Set Calibration File Path
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibParam.RefreshFileEnable">
+            <summary>
+            @~chinese 更新文件 @~english Update File
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibParam.CalibBoardType">
+            <summary>
+            @~chinese 标定板类型 @~english Calibration Board Type
+            </summary>
+        </member>
+        <member name="T:IMVSMapCalibModuCs.MapCalibParam.CalibBoardTypeEnum">
+            <summary>
+            @~chinese 标定板类型 @~english Calibration Board Type
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.CalibBoardTypeEnum.TypeHKI">
+            <summary>
+            @~chinese 海康标定板I型 @~english Hikvision I Calibration Board
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.CalibBoardTypeEnum.TypeHKII">
+            <summary>
+            @~chinese 海康标定板II型 @~english Hikvision II Calibration Board
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.CalibBoardTypeEnum.TypeHKIV2">
+            <summary>
+            @~chinese 海康I型扩展 @~english Hikvision_IV2 Calibration Board
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.CalibBoardTypeEnum.TypeHKIIV2">
+            <summary>
+            @~chinese 海康II型扩展 @~english Hikvision_IIV2 Calibration Board
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibParam.HomoFreedom">
+            <summary>
+            @~chinese 自由度 @~english DOF
+            </summary>
+        </member>
+        <member name="T:IMVSMapCalibModuCs.MapCalibParam.HomoFreedomEnum">
+            <summary>
+            @~chinese 自由度 @~english DOF
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.HomoFreedomEnum.Perspective">
+            <summary>
+            @~chinese 缩放、旋转、纵横比、倾斜、平移及透射 @~english Scale、Rotation、Aspect Ratio、Tilt、Translation and Transmission
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.HomoFreedomEnum.Affine">
+            <summary>
+            @~chinese 缩放、旋转、纵横比、倾斜及平移 @~english Scale、Rotation、Aspect Ratio、Tilt and Translation
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.HomoFreedomEnum.Similarity">
+            <summary>
+            @~chinese 缩放、旋转及平移 @~english Scale、Rotation and Translation
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibParam.WeightFun">
+            <summary>
+            @~chinese 权重函数 @~english Weighting Function
+            </summary>
+        </member>
+        <member name="T:IMVSMapCalibModuCs.MapCalibParam.WeightFunEnum">
+            <summary>
+            @~chinese 权重函数 @~english Weighting Function
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.WeightFunEnum.LeastSqure">
+            <summary>
+            @~chinese 最小二乘 @~english Least Squares
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.WeightFunEnum.Huber">
+            <summary>
+            @~chinese Huber @~english Huber
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.WeightFunEnum.Tukey">
+            <summary>
+            @~chinese Tukey @~english Tukey
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibParam.WeightFactor">
+            <summary>
+            @~chinese 权重系数，范围：[1,200] @~english Weighting Coefficient, Range:[1,200]
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibParam.GrayContrast">
+            <summary>
+            @~chinese 灰度对比度，范围：[1,255]（弃用） @~english Grayscale Contrast, Range:[1,255](Obsolete)
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibParam.FilterStatus">
+            <summary>
+            @~chinese 中值滤波状态 @~english Median Filtering State
+            </summary>
+        </member>
+        <member name="T:IMVSMapCalibModuCs.MapCalibParam.FilterStatusEnum">
+            <summary>
+            @~chinese 中值滤波状态 @~english Median Filtering State
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.FilterStatusEnum.FilterStateTure">
+            <summary>
+            @~chinese 执行滤波 @~english Execution Filtering
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.FilterStatusEnum.FilterStateFalse">
+            <summary>
+            @~chinese 无滤波 @~english No Filter
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibParam.SubpixelWinAuto">
+            <summary>
+            @~chinese 亚像素窗口（弃用） @~english Sub-pixel window(Obsolete)
+            </summary>
+        </member>
+        <member name="T:IMVSMapCalibModuCs.MapCalibParam.SubpixelWinAutoEnum">
+            <summary>
+            @~chinese 亚像素窗口 @~english Sub-pixel window
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.SubpixelWinAutoEnum.SubpixelWinSizeAuto">
+            <summary>
+            @~chinese 自适应 @~english Self-Adaption
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.SubpixelWinAutoEnum.SubpixelWinSizeUser">
+            <summary>
+            @~chinese 设置值 @~english Set
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibParam.SubPixelWindowSize">
+            <summary>
+            @~chinese 设置窗口大小，范围：[3,150]（弃用） @~english Set window size, Range:[3,150](Obsolete)
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibParam.GrayContrast2">
+            <summary>
+            @~chinese 灰度对比度，范围：[1,255]（弃用） @~english Grayscale Contrast, Range:[1,255](Obsolete)
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibParam.FilterStatus2">
+            <summary>
+            @~chinese 中值滤波状态 @~english Median Filtering State
+            </summary>
+        </member>
+        <member name="T:IMVSMapCalibModuCs.MapCalibParam.FilterStatus2Enum">
+            <summary>
+            @~chinese 中值滤波状态 @~english Median Filtering State
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.FilterStatus2Enum.FilterStateTure">
+            <summary>
+            @~chinese 执行滤波 @~english Execution Filtering
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.FilterStatus2Enum.FilterStateFalse">
+            <summary>
+            @~chinese 无滤波 @~english No Filter
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibParam.SubpixelWinAuto2">
+            <summary>
+            @~chinese 亚像素窗口（弃用） @~english Sub-pixel window(Obsolete)
+            </summary>
+        </member>
+        <member name="T:IMVSMapCalibModuCs.MapCalibParam.SubpixelWinAuto2Enum">
+            <summary>
+            @~chinese 亚像素窗口 @~english Sub-pixel window
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.SubpixelWinAuto2Enum.SubpixelWinSizeAuto">
+            <summary>
+            @~chinese 自适应 @~english Self-Adaption
+            </summary>
+        </member>
+        <member name="F:IMVSMapCalibModuCs.MapCalibParam.SubpixelWinAuto2Enum.SubpixelWinSizeUser">
+            <summary>
+            @~chinese 设置值 @~english Set
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibParam.SubPixelWindowSize2">
+            <summary>
+            @~chinese 设置窗口大小，范围：[3,150]（弃用） @~english Set window size, Range:[3,150](Obsolete)
+            </summary>
+        </member>
+        <member name="M:IMVSMapCalibModuCs.MapCalibParam.DoSaveFile(System.String)">
+            <summary>
+            @~chinese 生成标定文件 @~english Create Calibration File
+            </summary>
+        </member>
+        <member name="M:IMVSMapCalibModuCs.MapCalibParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSMapCalibModuCs.MapCalibResult">
+            \addtogroup 映射标定
+            @{
+            <summary>
+            @~chinese 映射标定结果 @~english Mapping Calibration Result
+            </summary>
+        </member>
+        <member name="M:IMVSMapCalibModuCs.MapCalibResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibResult.CalibStatus">
+            <summary>
+            @~chinese 标定状态 @~english CalibStatus
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibResult.XRatio">
+            <summary>
+            @~chinese X方向比例 @~english X-direction Ratio
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibResult.YRatio">
+            <summary>
+            @~chinese Y方向比例 @~english Y-direction Ratio
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibResult.MapError">
+            <summary>
+            @~chinese 映射误差 @~english Mapping Error
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibResult.CurrentCornersPoint">
+            <summary>
+            @~chinese 当前角点 @~english Current Corners Point
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibResult.ObjectCornersPoint">
+            <summary>
+            @~chinese 目标角点 @~english Object Corners Point
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibResult.ProjectionCornersPoint">
+            <summary>
+            @~chinese 映射角点 @~english Projection Corners Point
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibResult.CurCornersPointNum">
+            <summary>
+            @~chinese 当前角点数 @~english Current Corners Point Number
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibResult.ObjCornersPointNum">
+            <summary>
+            @~chinese 目标角点数 @~english Object Corners Point Number
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibResult.ProCornersPointNum">
+            <summary>
+            @~chinese 映射角点数 @~english Projection Corners Point Number
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibResult.CalibStatus1">
+            <summary>
+            @~chinese 图像1标定状态 @~english Image 1 Calibration Status
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibResult.CalibStatus2">
+            <summary>
+            @~chinese 图像2标定状态 @~english Image 2 Calibration Status
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibResult.PixelScale1">
+            <summary>
+            @~chinese 单像素精度1 @~english Pixel Scale 1
+            </summary>
+        </member>
+        <member name="P:IMVSMapCalibModuCs.MapCalibResult.PixelScale2">
+            <summary>
+            @~chinese 单像素精度2 @~english Pixel Scale 2
+            </summary>
+        </member>
+    </members>
+</doc>

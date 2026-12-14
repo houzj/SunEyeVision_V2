@@ -32,7 +32,6 @@ using SunEyeVision.BaseControls.Base.ImageView;
 using SunEyeVision.Controls.BaseInterface;
 using SunEyeVision.Controls.RenderInterface;
 
-using SunEyeVision.MarkInspUI;
 using SunEyeVision.XmlUi;
 using SunEyeVision.Controls.Interface;
 

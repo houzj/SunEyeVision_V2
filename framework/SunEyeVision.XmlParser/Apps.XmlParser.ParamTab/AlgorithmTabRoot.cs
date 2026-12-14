@@ -82,7 +82,7 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 
 	private object _owner;
 
-	private DelegateCommand _openHelpCommand;
+	private Mvvm.Commands.DelegateCommand _openHelpCommand;
 
 	public ObservableCollection<object> Tabs;
 
@@ -102,7 +102,7 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 
 	private bool _IsSubscribeIndex;
 
-	private DelegateCommand<object> changeSelectedSubParamCommand = null;
+	private Mvvm.Commands.DelegateCommand<object> changeSelectedSubParamCommand = null;
 
 	private const int filterStrLen = 64;
 
@@ -217,19 +217,19 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 		}
 	}
 
-	public ICommand ImageSizeChangedCommand => _ImageSizeChangedCommand ?? (_ImageSizeChangedCommand = (ICommand)new DelegateCommand<object>((Action<object>)ImageSizeChangedCommandExecute));
+	public ICommand ImageSizeChangedCommand => _ImageSizeChangedCommand ?? (_ImageSizeChangedCommand = (ICommand)new Mvvm.Commands.DelegateCommand<object>((Action<object>)ImageSizeChangedCommandExecute));
 
-	public ICommand RoiSelectedCommand => _RoiSelectedCommand ?? (_RoiSelectedCommand = (ICommand)new DelegateCommand<RoiWithTagEventArgs>((Action<RoiWithTagEventArgs>)RoiSelectedCommandExecute));
+	public ICommand RoiSelectedCommand => _RoiSelectedCommand ?? (_RoiSelectedCommand = (ICommand)new Mvvm.Commands.DelegateCommand<RoiWithTagEventArgs>((Action<RoiWithTagEventArgs>)RoiSelectedCommandExecute));
 
-	public ICommand RoiDelCommand => _RoiDelCommand ?? (_RoiDelCommand = (ICommand)new DelegateCommand<RoiWithTagEventArgs>((Action<RoiWithTagEventArgs>)RoiDelCommandExecute, (Func<RoiWithTagEventArgs, bool>)CanRoiDelCommandExecute, false));
+	public ICommand RoiDelCommand => _RoiDelCommand ?? (_RoiDelCommand = (ICommand)new Mvvm.Commands.DelegateCommand<RoiWithTagEventArgs>((Action<RoiWithTagEventArgs>)RoiDelCommandExecute, (Func<RoiWithTagEventArgs, bool>)CanRoiDelCommandExecute, false));
 
-	public ICommand RoiCopyCommand => _RoiCopyCommand ?? (_RoiCopyCommand = (ICommand)new DelegateCommand<RoiWithTagEventArgs>((Action<RoiWithTagEventArgs>)RoiCopyCommandExecute, (Func<RoiWithTagEventArgs, bool>)CanRoiCopyCommandExecute, false));
+	public ICommand RoiCopyCommand => _RoiCopyCommand ?? (_RoiCopyCommand = (ICommand)new Mvvm.Commands.DelegateCommand<RoiWithTagEventArgs>((Action<RoiWithTagEventArgs>)RoiCopyCommandExecute, (Func<RoiWithTagEventArgs, bool>)CanRoiCopyCommandExecute, false));
 
-	public ICommand RoiPasteCommand => _RoiPasteCommand ?? (_RoiPasteCommand = (ICommand)new DelegateCommand<RoiWithTagEventArgs>((Action<RoiWithTagEventArgs>)RoiPasteCommandExecute));
+	public ICommand RoiPasteCommand => _RoiPasteCommand ?? (_RoiPasteCommand = (ICommand)new Mvvm.Commands.DelegateCommand<RoiWithTagEventArgs>((Action<RoiWithTagEventArgs>)RoiPasteCommandExecute));
 
-	public ICommand AdditionDataCommand => _AdditionDataCommand ?? (_AdditionDataCommand = (ICommand)new DelegateCommand<object>((Action<object>)AdditionDataCommandExecute));
+	public ICommand AdditionDataCommand => _AdditionDataCommand ?? (_AdditionDataCommand = (ICommand)new Mvvm.Commands.DelegateCommand<object>((Action<object>)AdditionDataCommandExecute));
 
-	public ICommand RoiVisibleChangedCommand => _RoiVisibleChangedCommand ?? (_RoiVisibleChangedCommand = (ICommand)new DelegateCommand<object>((Action<object>)RoiVisibleChangedCommandExecute));
+	public ICommand RoiVisibleChangedCommand => _RoiVisibleChangedCommand ?? (_RoiVisibleChangedCommand = (ICommand)new Mvvm.Commands.DelegateCommand<object>((Action<object>)RoiVisibleChangedCommandExecute));
 
 	public IParamsConfig UserStringData { get; set; }
 
@@ -258,7 +258,7 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 
 	public string OwnerTypeName => (Owner as ISevModule)?.ModuleTypeName;
 
-	public DelegateCommand OpenHelpCommand
+	public Mvvm.Commands.DelegateCommand OpenHelpCommand
 	{
 		get
 		{
@@ -266,7 +266,7 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 			//IL_0026: Expected Obj, but got Unknown
 			if (_openHelpCommand == null)
 			{
-				_openHelpCommand = new DelegateCommand((Action)ExecuteOpenHelp);
+				_openHelpCommand = new Mvvm.Commands.DelegateCommand((Action)ExecuteOpenHelp);
 			}
 			return _openHelpCommand;
 		}
@@ -446,7 +446,7 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 		{
 			if (changeSelectedSubParamCommand == null)
 			{
-				changeSelectedSubParamCommand = new DelegateCommand<object>((Action<object>)ChangeSelectedSubParamCommandExecute);
+				changeSelectedSubParamCommand = new Mvvm.Commands.DelegateCommand<object>((Action<object>)ChangeSelectedSubParamCommandExecute);
 			}
 			return (ICommand)changeSelectedSubParamCommand;
 		}
@@ -662,11 +662,6 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 				loadXml(path, ignoreUnknown: true);
 				DynamicSetProperty();
 			}
-			// DIAG-BOTTOM（临时诊断）：解析完成后底栏按钮集合的真实项数与类型。
-			LogHelper.Info("[DIAG-BOTTOM] AlgorithmTabRoot loaded: BottomExcuteButtons="
-				+ ((BottomExcuteButtons == null) ? "NULL" : BottomExcuteButtons.Count.ToString())
-				+ " [" + ((BottomExcuteButtons == null) ? "" : string.Join(",", BottomExcuteButtons.Select(x => (x == null) ? "null" : x.GetType().Name)))
-				+ "], path=" + path);
 		}
 		catch (Exception ex)
 		{
@@ -690,9 +685,9 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 	private void ExecuteOpenHelp()
 	{
 		string toolItemInfoPath = "";
-		if (Owner is ISevModule { Params: not null } sevModule)
+		if (Owner is ISevModule { Params: not null } vmModule)
 		{
-			toolItemInfoPath = Path.GetDirectoryName(sevModule.Params.XmlPath) + "\\ToolItemInfo.xml";
+			toolItemInfoPath = Path.GetDirectoryName(vmModule.Params.XmlPath) + "\\ToolItemInfo.xml";
 		}
 		HelpDocumentUtil.OpenHelpDocument(toolItemInfoPath);
 	}
@@ -927,11 +922,7 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 
 	public IEnumerable<NameValueItem> GetAllItems()
 	{
-		IEnumerable<NameValueItem> enumerable = Tabs.OfType<Tab>().SelectMany((Tab p) =>
-		{
-			ObservableCollection<object> categorys = p.Categorys;
-			return (categorys != null) ? categorys.OfType<Category>().SelectMany((Category pt) => pt.Items) : null;
-		}).OfType<NameValueItem>();
+		IEnumerable<NameValueItem> enumerable = Tabs.OfType<Tab>().SelectMany((Tab p) => p.Categorys?.OfType<Category>().SelectMany((Category pt) => pt.Items)).OfType<NameValueItem>();
 		if (enumerable == null)
 		{
 			enumerable = new List<NameValueItem>();
@@ -961,18 +952,7 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 	{
 		try
 		{
-			ObservableCollection<object> tabs = Tabs;
-			object result;
-			if (tabs == null)
-			{
-				result = null;
-			}
-			else
-			{
-				IEnumerable<object> enumerable = tabs.SelectMany((object p) => (p as Tab)?.Collection);
-				result = ((enumerable == null) ? null : enumerable.OfType<NameValueItem>()?.Where((NameValueItem p) => p is Enumeration_ModuleSelector));
-			}
-			return (IEnumerable<NameValueItem>)result;
+			return Tabs?.SelectMany((object p) => (p as Tab)?.Collection)?.OfType<NameValueItem>()?.Where((NameValueItem p) => p is Enumeration_ModuleSelector);
 		}
 		catch
 		{
@@ -984,18 +964,7 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 	{
 		try
 		{
-			ObservableCollection<object> tabs = Tabs;
-			object result;
-			if (tabs == null)
-			{
-				result = null;
-			}
-			else
-			{
-				IEnumerable<object> enumerable = tabs.SelectMany((object p) => (p as Tab)?.Collection);
-				result = ((enumerable == null) ? null : enumerable.OfType<NameValueItem>()?.Where(predicate));
-			}
-			return (IEnumerable<NameValueItem>)result;
+			return Tabs?.SelectMany((object p) => (p as Tab)?.Collection)?.OfType<NameValueItem>()?.Where(predicate);
 		}
 		catch
 		{
@@ -1217,8 +1186,8 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 		string operationParamsA = subData.DropOpenSetterA.OperationParamsA;
 		string text = (info.IsSubA ? info.SubData.CurValueA : "");
 		string comName = (info as NameValueItem).ComName;
-		SevModule sevModule;
-		if (comName == null || (sevModule = newModule) == null || comName.Length <= 0)
+		SevModule vmModule;
+		if (comName == null || (vmModule = newModule) == null || comName.Length <= 0)
 		{
 			return;
 		}
@@ -1226,7 +1195,7 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 		bool flag = true;
 		if (string.IsNullOrEmpty(text))
 		{
-			sevModule.ParamSubManager.DelModuleParamBinding(text2, operationParamsA);
+			vmModule.ParamSubManager.DelModuleParamBinding(text2, operationParamsA);
 		}
 		else
 		{
@@ -1243,11 +1212,11 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 			}
 			if ((MathHelper.IsNumber(text) || MathHelper.IsConst(text)) && text != "TRIGGER_STRING" && text != "TRIGGER_STRING[]")
 			{
-				flag = sevModule.ParamSubManager.SetModuleParamBinding(text2, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_CONSTANT, text);
+				flag = vmModule.ParamSubManager.SetModuleParamBinding(text2, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_CONSTANT, text);
 			}
 			else if (text.Equals(SevSolution.ExternIO.Name + "[]") || text == SevSolution.ExternIO.Name)
 			{
-				flag = sevModule.ParamSubManager.SetModuleParamBinding(text2, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_GLOBAL, "", 0u, SevSolution.ExternIO.Name);
+				flag = vmModule.ParamSubManager.SetModuleParamBinding(text2, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_GLOBAL, "", 0u, SevSolution.ExternIO.Name);
 			}
 			else
 			{
@@ -1259,29 +1228,29 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 					text3 = text3.Replace("[", "").Replace("]", "");
 					text = text.Remove(text.IndexOf('[', 0));
 				}
-				SevIO sevIO = SevSolution.Instance.GetIoByPath(text);
-				if (sevIO == null)
+				SevIO vmIO = SevSolution.Instance.GetIoByPath(text);
+				if (vmIO == null)
 				{
-					sevIO = SevSolution.Instance[text] as SevIO;
+					vmIO = SevSolution.Instance[text] as SevIO;
 				}
-				if (sevIO == null)
+				if (vmIO == null)
 				{
 					SevMessageBox.Show(AppLocalizationService.GetLang("Lang_Err"), AppLocalizationService.GetLang("Lang_Subscribe_Nodata"), MessageIcons.Error, isTranslate: true);
 					return;
 				}
 				if (!text3.Contains('.'))
 				{
-					flag = ((!MathHelper.IsNumber(text3)) ? sevModule.ParamSubManager.SetModuleParamBinding(text2, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_VARIABLE, "", sevIO.Root.ID, sevIO.Name, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_INDEX_TYPE.SUBSCRIBE_INDEX_ALL, "All") : sevModule.ParamSubManager.SetModuleParamBinding(text2, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_VARIABLE, "", sevIO.Root.ID, sevIO.Name, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_INDEX_TYPE.SUBSCRIBE_INDEX_CONSTANT, text3));
+					flag = ((!MathHelper.IsNumber(text3)) ? vmModule.ParamSubManager.SetModuleParamBinding(text2, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_VARIABLE, "", vmIO.Root.ID, vmIO.Name, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_INDEX_TYPE.SUBSCRIBE_INDEX_ALL, "All") : vmModule.ParamSubManager.SetModuleParamBinding(text2, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_VARIABLE, "", vmIO.Root.ID, vmIO.Name, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_INDEX_TYPE.SUBSCRIBE_INDEX_CONSTANT, text3));
 				}
 				else
 				{
-					SevIO ioByPathFromAround = sevModule.GetIoByPathFromAround(text3);
+					SevIO ioByPathFromAround = vmModule.GetIoByPathFromAround(text3);
 					if (ioByPathFromAround == null)
 					{
 						SevMessageBox.Show(AppLocalizationService.GetLang("Lang_Err"), AppLocalizationService.GetLang("Lang_Subscribe_Nodata"), MessageIcons.Error, isTranslate: true);
 						return;
 					}
-					flag = sevModule.ParamSubManager.SetModuleParamBinding(text2, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_VARIABLE, "", sevIO.Root.ID, sevIO.Name, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_INDEX_TYPE.SUBSCRIBE_INDEX_VARIABLE, "", ioByPathFromAround.Root.ID, ioByPathFromAround.Name);
+					flag = vmModule.ParamSubManager.SetModuleParamBinding(text2, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_VARIABLE, "", vmIO.Root.ID, vmIO.Name, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_INDEX_TYPE.SUBSCRIBE_INDEX_VARIABLE, "", ioByPathFromAround.Root.ID, ioByPathFromAround.Name);
 				}
 			}
 		}
@@ -1289,7 +1258,7 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 		{
 			SevMessageBox.Show(AppLocalizationService.GetLang("订阅失败"), MessageIcons.Warning);
 		}
-		sevModule.UserData["@" + text2] = StringUtil.UTF8GetBytesPadZero(info.IsSubA.ToString());
+		vmModule.UserData["@" + text2] = StringUtil.UTF8GetBytesPadZero(info.IsSubA.ToString());
 	}
 
 	private void CopyParamsWithOpen(SevModule oldModule, SevModule newModule)
@@ -1446,10 +1415,10 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 
 	private void SetBindingOperate(string typeName, string value, string ExtraParams, string moduleName, Dictionary<object, object> moduleMap)
 	{
-		SevModule sevModule = SevSolution.Instance[moduleName] as SevModule;
+		SevModule vmModule = SevSolution.Instance[moduleName] as SevModule;
 		string text = value;
 		SevModule node;
-		if ((node = sevModule) == null || ExtraParams.Length <= 0)
+		if ((node = vmModule) == null || ExtraParams.Length <= 0)
 		{
 			return;
 		}
@@ -1489,13 +1458,13 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 					text2 = text2.Replace("[", "").Replace("]", "");
 					text = text.Remove(text.IndexOf('[', 0));
 				}
-				SevModule sevModule2 = node;
+				SevModule vmModule2 = node;
 				object key = moduleMap.FirstOrDefault((KeyValuePair<object, object> i) => i.Value == node).Key;
-				if (key is SevModule sevModule3 && sevModule3.Parent != node.Parent)
+				if (key is SevModule vmModule3 && vmModule3.Parent != node.Parent)
 				{
-					sevModule2 = sevModule3;
+					vmModule2 = vmModule3;
 				}
-				SevIO io = sevModule2.GetIoByPathFromAround(text);
+				SevIO io = vmModule2.GetIoByPathFromAround(text);
 				if (io == null)
 				{
 					io = SevSolution.Instance[text] as SevIO;
@@ -1507,9 +1476,9 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 				object obj = moduleMap.Keys.Where((object p) => (p as SevModule).ID == io.Root.ID && (p as SevModule).FullName == io.Root.FullName)?.FirstOrDefault();
 				if (obj != null)
 				{
-					SevModule sevModule4 = moduleMap[obj] as SevModule;
-					text = text.Replace($"{io.Root.ID} ", $"{sevModule4.ID} ");
-					text = text.Replace(io.Root.Name ?? "", sevModule4.Name ?? "");
+					SevModule vmModule4 = moduleMap[obj] as SevModule;
+					text = text.Replace($"{io.Root.ID} ", $"{vmModule4.ID} ");
+					text = text.Replace(io.Root.Name ?? "", vmModule4.Name ?? "");
 					io = node.GetIoByPathFromAround(text);
 					if (io == null)
 					{
@@ -1521,7 +1490,7 @@ public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot,
 						return;
 					}
 				}
-				else if (sevModule2 != node)
+				else if (vmModule2 != node)
 				{
 					return;
 				}

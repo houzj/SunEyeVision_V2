@@ -14,7 +14,7 @@ public class Command : NameValueItem
 
 	public double _MaxWidth = double.MaxValue;
 
-	private DelegateCommand _ClickCommand = null;
+	private Mvvm.Commands.DelegateCommand _ClickCommand = null;
 
 	public Setter CommandSetterA
 	{
@@ -90,7 +90,7 @@ public class Command : NameValueItem
 			//IL_0025: Expected Obj, but got Unknown
 			if (_ClickCommand == null)
 			{
-				_ClickCommand = new DelegateCommand((Action)ClickCommandCmdExecute);
+				_ClickCommand = new Mvvm.Commands.DelegateCommand((Action)ClickCommandCmdExecute);
 			}
 			return (ICommand)_ClickCommand;
 		}

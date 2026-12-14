@@ -2155,7 +2155,7 @@ public class UnityContainer : IUnityContainer, IDisposable
 			List = thisContext.List,
 			Overrides = thisContext.Overrides,
 			DeclaringType = thisContext.Type,
-			Parent = new IntPtr(Unsafe.AsPointer(in thisContext))
+			Parent = new IntPtr(Unsafe.AsPointer(ref thisContext))
 		};
 		return resolver(ref context);
 	}

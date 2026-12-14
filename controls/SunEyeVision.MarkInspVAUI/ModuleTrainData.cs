@@ -6,7 +6,6 @@ using SunEyeVision.Xml;
 using SunEyeVision.PcUi.ImageView;
 using SunEyeVision.ModuleControl;
 
-using SunEyeVision.MarkInspUI;
 using SunEyeVision.XmlUi;
 using SunEyeVision.XmlParser.ParamTab;
 using SunEyeVision.Controls.Interface;

@@ -1,4 +1,5 @@
 using System;
+using SunEyeVision.Contracts;
 using SunEyeVision.Controls.BaseInterface;
 
 namespace SunEyeVision.PlatformSDKCS;
@@ -9,7 +10,7 @@ namespace SunEyeVision.PlatformSDKCS;
 /// Exception information class
 /// </summary>
 [Serializable]
-public class SevCoreException : ApplicationException, ISevException
+public class SevCoreException : ApplicationException, global::SunEyeVision.Contracts.ISevException, global::SunEyeVision.Controls.BaseInterface.ISevException
 {
 	/// <summary>
 	/// CH: 异常错误码 | EN: The error code of exception

@@ -1,0 +1,355 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSImageCalibModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSImageCalibModuCs.IMVSImageCalibModuTool">
+            \addtogroup 畸变标定
+            @{
+            <summary>
+            @~chinese 畸变标定工具 @~english Distortion Calibration Tool
+            </summary>
+        </member>
+        <member name="M:IMVSImageCalibModuCs.IMVSImageCalibModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSImageCalibModuCs.IMVSImageCalibModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSImageCalibModuCs.IMVSImageCalibModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.IMVSImageCalibModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSImageCalibModuCs.IMVSImageCalibModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSImageCalibModuCs.ImageCalibParam">
+            \addtogroup 畸变标定
+            @{
+            <summary>
+            @~chinese 畸变标定参数 @~english Distortion Calibration Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSImageCalibModuCs.ImageCalibParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSImageCalibModuCs.ImageCalibParam.CorrectCenterPoint”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.CalibPathName">
+            <summary>
+            @~chinese 标定文件路径 @~english Set Calibration File Path
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.RefreshFileEnable">
+            <summary>
+            @~chinese 更新文件 @~english Update File
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.CorrectModel">
+            <summary>
+            @~chinese 畸变类型 @~english Distortion Type
+            </summary>
+        </member>
+        <member name="T:IMVSImageCalibModuCs.ImageCalibParam.CorrectModelEnum">
+            <summary>
+            @~chinese 畸变类型 @~english Distortion Type
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.CorrectModelEnum.CorrectModelLinear">
+            <summary>
+            @~chinese 透视畸变 @~english Perspective Distortion
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.CorrectModelEnum.CorrectModelRadial">
+            <summary>
+            @~chinese 径向畸变 @~english Radial Distortion
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.CorrectModelEnum.CorrectModelPersRadial">
+            <summary>
+            @~chinese 径向透视畸变 @~english Radial Perspective Distortion
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.DistortionEvaluationEnable">
+            <summary>
+            @~chinese 矫正评估使能 @~english Enable Distortion Evaluation
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.OutputPostCorrectionEnable">
+            <summary>
+            @~chinese 输出矫正后数据使能 @~english Enable Output Post-Correction Data
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.PointErrorThreshold">
+            <summary>
+            @~chinese 评估误差阈值，范围：[0,10] @~english Evaluation Error Threshold, Range:[0,10]
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.CalibBoardType">
+            <summary>
+            @~chinese 标定板类型 @~english Calibration Board Type
+            </summary>
+        </member>
+        <member name="T:IMVSImageCalibModuCs.ImageCalibParam.CalibBoardTypeEnum">
+            <summary>
+            @~chinese 标定板类型 @~english Calibration Board Type
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.CalibBoardTypeEnum.TypeChecker">
+            <summary>
+            @~chinese 棋盘格标定板 @~english Checkboard Calibration Board
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.CalibBoardTypeEnum.TypeCircle">
+            <summary>
+            @~chinese 圆标定板 @~english Round Calibration Board
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.CalibBoardTypeEnum.TypeHKI">
+            <summary>
+            @~chinese 海康I型标定板 @~english Hikvision I Calibration Board
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.CalibBoardTypeEnum.TypeHKII">
+            <summary>
+            @~chinese 海康II型标定板 @~english Hikvision II Calibration Board
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.CalibBoardTypeEnum.TypeHKIV2">
+            <summary>
+            @~chinese 海康扩展I型标定板 @~english Hikvision_IV2 Calibration Board
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.CalibBoardTypeEnum.TypeHKIIV2">
+            <summary>
+            @~chinese 海康扩展II型标定板 @~english Hikvision_IIV2 Calibration Board
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.HomoFreedom">
+            <summary>
+            @~chinese 自由度 @~english DOF
+            </summary>
+        </member>
+        <member name="T:IMVSImageCalibModuCs.ImageCalibParam.HomoFreedomEnum">
+            <summary>
+            @~chinese 自由度 @~english DOF
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.HomoFreedomEnum.Perspective">
+            <summary>
+            @~chinese 缩放、旋转、纵横比、倾斜、平移及透射 @~english Scale、Rotation、Aspect Ratio、Tilt、Translation and Transmission
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.HomoFreedomEnum.Affine">
+            <summary>
+            @~chinese 缩放、旋转、纵横比、倾斜及平移 @~english Scale、Rotation、Aspect Ratio、Tilt and Translation
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.HomoFreedomEnum.Similarity">
+            <summary>
+            @~chinese 缩放、旋转及平移 @~english Scale、Rotation and Translation
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.GrayContrast">
+            <summary>
+            @~chinese 灰度对比度（弃用），范围：[1,255] @~english Grayscale Contrast(Obsolete), Range:[1,255]
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.FilterStatus">
+            <summary>
+            @~chinese 中值滤波状态 @~english Median Filtering State
+            </summary>
+        </member>
+        <member name="T:IMVSImageCalibModuCs.ImageCalibParam.FilterStatusEnum">
+            <summary>
+            @~chinese 中值滤波状态 @~english Median Filtering State
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.FilterStatusEnum.FilterStateTure">
+            <summary>
+            @~chinese 执行滤波 @~english Execution Filtering
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.FilterStatusEnum.FilterStateFalse">
+            <summary>
+            @~chinese 无滤波 @~english No Filter
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.SubpixelWinAuto">
+            <summary>
+            @~chinese 亚像素窗口（弃用） @~english Sub-pixel window(Obsolete)
+            </summary>
+        </member>
+        <member name="T:IMVSImageCalibModuCs.ImageCalibParam.SubpixelWinAutoEnum">
+            <summary>
+            @~chinese 亚像素窗口 @~english Sub-pixel window
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.SubpixelWinAutoEnum.SubpixelWinSizeAuto">
+            <summary>
+            @~chinese 自适应 @~english Self-Adaption
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.SubpixelWinAutoEnum.SubpixelWinSizeUser">
+            <summary>
+            @~chinese 设置值 @~english Set
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.SubPixelWindowSize">
+            <summary>
+            @~chinese 设置窗口大小（弃用），范围：[3,150] @~english Set window size(Obsolete), Range:[3,150]
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.Circularity">
+            <summary>
+            @~chinese 点圆度，范围：[20,100] @~english Dot Circularity, Range:[20,100]
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.EdgeThreshLow">
+            <summary>
+            @~chinese 边缘提取阈值，范围：[0,255] @~english Edge Threshold, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.EdgeThreshHigh">
+            <summary>
+            @~chinese 边缘提取阈值，范围：[0,255] @~english Edge Threshold, Range:[0,255]
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.CircleBoardCircleMode">
+            <summary>
+            @~chinese 圆点类型 @~english Dot Type
+            </summary>
+        </member>
+        <member name="T:IMVSImageCalibModuCs.ImageCalibParam.CircleBoardCircleModeEnum">
+            <summary>
+            @~chinese 圆点类型 @~english Dot Type
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.CircleBoardCircleModeEnum.CircleModeBlack">
+            <summary>
+            @~chinese 白底黑圆 @~english Black Dot with White Background
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.CircleBoardCircleModeEnum.CircleModeWhite">
+            <summary>
+            @~chinese 黑底白圆 @~english White Dot with Black Background
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.CalibBoardWeightFun">
+            <summary>
+            @~chinese 权重函数 @~english Weighting Function
+            </summary>
+        </member>
+        <member name="T:IMVSImageCalibModuCs.ImageCalibParam.CalibBoardWeightFunEnum">
+            <summary>
+            @~chinese 权重函数 @~english Weighting Function
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.CalibBoardWeightFunEnum.LeastSqure">
+            <summary>
+            @~chinese 最小二乘 @~english Least Squares
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.CalibBoardWeightFunEnum.Huber">
+            <summary>
+            @~chinese Huber @~english Huber
+            </summary>
+        </member>
+        <member name="F:IMVSImageCalibModuCs.ImageCalibParam.CalibBoardWeightFunEnum.Tukey">
+            <summary>
+            @~chinese Tukey @~english Tukey
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.WeightFactor">
+            <summary>
+            @~chinese 权重系数，范围：[1,200] @~english Weighting Coefficient, Range:[1,200]
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.DistThreshold">
+            <summary>
+            @~chinese 距离阈值，范围：[1,100] @~english Distance Threshold, Range:[1,100]
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibParam.SampleRatio">
+            <summary>
+            @~chinese 采样率，范围：[1,100] @~english Sampling Rate, Range:[1,100]
+            </summary>
+        </member>
+        <member name="M:IMVSImageCalibModuCs.ImageCalibParam.DoSaveFile(System.String)">
+            <summary>
+            @~chinese 生成标定文件 @~english Create Calibration File
+            </summary>
+        </member>
+        <member name="M:IMVSImageCalibModuCs.ImageCalibParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSImageCalibModuCs.ImageCalibResult">
+            \addtogroup 畸变标定
+            @{
+            <summary>
+            @~chinese 畸变标定结果 @~english Distortion Calibration Result
+            </summary>
+        </member>
+        <member name="M:IMVSImageCalibModuCs.ImageCalibResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibResult.EstimationError">
+            <summary>
+            @~chinese 标定误差 @~english Calibration Error
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibResult.CalibPointNum">
+            <summary>
+            @~chinese 标定点数 @~english CalibPointNum
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibResult.CalibrationPoint">
+            <summary>
+            @~chinese 标定点 @~english Calibration Point
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibResult.CalibPointStatus">
+            <summary>
+            @~chinese 标定点状态 @~english Calibration Point Status
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibResult.EvaluationError">
+            <summary>
+            @~chinese 评估误差 @~english Evaluation Error
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibResult.CalibPointError">
+            <summary>
+            @~chinese 标定点评估误差 @~english Calibration Point Evaluation Error
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibResult.ROI">
+            <summary>
+            @~chinese 检测区域 @~english ROI
+            </summary>
+        </member>
+        <member name="P:IMVSImageCalibModuCs.ImageCalibResult.PostCorrectionImage">
+            <summary>
+            @~chinese 矫正后的图像 @~english Post-Correction Image
+            </summary>
+        </member>
+    </members>
+</doc>

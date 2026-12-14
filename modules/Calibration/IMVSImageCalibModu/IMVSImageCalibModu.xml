@@ -1,0 +1,87 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSImageCalibModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSImageCalibModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="InputImage" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage" ValueType="image" IsForce="true"></Filter>
+            <Filter Name="InImageWidth" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImageHeight" ValueType="int" IsForce="true"></Filter>
+            <Filter Name="InImagePixelFormat" ValueType="int" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="CorrectCenterPoint" Style="POINT">
+          <Filters>
+            <Filter Name="CorrectCenterPointX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="CorrectCenterPointY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="EstimationError" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="CalibPointNum" ValueType="int" IsForce="false" IsArray="false"></Filter>
+        <Combination Name="Calibration Point" Style="POINT" IsArray="true">
+          <Filters>
+            <Filter Name="CalibPointX" ValueType="float" IsForce="false" IsArray="true"></Filter>
+            <Filter Name="CalibPointY" ValueType="float" IsForce="false" IsArray="true"></Filter>            
+          </Filters>
+        </Combination>
+		<Filter Name="CalibPointStatus" ValueType="float" IsForce="false" IsArray="true"></Filter>
+        <Filter Name="EvaluationError" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="CalibPointError" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Combination Name="ROI" Style="ROIBOX" IsArray="false">
+          <Filters>
+            <Combination Name="DetectRectCenterPoint" Style="POINT" IsArray="false">
+              <Filters>
+                <Filter Name="DetectCenterX" ValueType="float" IsForce="false" IsArray="false"></Filter>
+                <Filter Name="DetectCenterY" ValueType="float" IsForce="false" IsArray="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="DetectWidth" ValueType="float" IsForce="false" IsArray="false"></Filter>
+            <Filter Name="DetectHeight" ValueType="float" IsForce="false" IsArray="false"></Filter>
+            <Filter Name="DetectAngle" ValueType="float" IsForce="false" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="PostCorrectionImage" Style="IMAGE">
+          <Filters>
+            <Filter Name="PostCorrectionImageData" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="PostCorrectionImageWidth" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="PostCorrectionImageHeight" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="PostCorrectionImagePixelFormat" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

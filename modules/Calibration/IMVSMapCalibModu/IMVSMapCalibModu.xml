@@ -1,0 +1,135 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSMapCalibModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSMapCalibModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="InputImage1" Style="IMAGE" IsPrefer="true">
+          <Filters>
+            <Filter Name="InImage1" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InImage1Width" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImage1Height" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImage1PixelFormat" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputImage2" Style="IMAGE" IsPrefer="true">
+          <Filters>
+            <Filter Name="InImage2" ValueType="image" IsForce="false"></Filter>
+            <Filter Name="InImage2Width" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImage2Height" ValueType="int" IsForce="false"></Filter>
+            <Filter Name="InImage2PixelFormat" ValueType="int" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputROI1" Style="ROIBOX">
+          <Filters>
+            <Combination Name="ROI1CenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="Roi1CenterX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="Roi1CenterY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="Roi1Width" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Roi1Height" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Roi1Angle" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="InputROI2" Style="ROIBOX">
+          <Filters>
+            <Combination Name="ROI2Center" Style="POINT">
+              <Filters>
+                <Filter Name="Roi2CenterX" ValueType="float" IsForce="false"></Filter>
+                <Filter Name="Roi2CenterY" ValueType="float" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="Roi2Width" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Roi2Height" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="Roi2Angle" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="RefreshSignal" ValueType="int" IsForce="false"></Filter>
+        <Combination Name="Physical Point" Style="POINT" IsPrefer="true">
+          <Filters>
+            <Filter Name="PhysicalPointX" ValueType="float" IsForce="false"></Filter>
+            <Filter Name="PhysicalPointY" ValueType="float" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="WorldRotateAngle" ValueType="float" IsForce="false"></Filter>
+        <Filter Name="Trigger" ValueType="string" IsForce="false"></Filter>
+        <Filter Name="TeachFlagInput" ValueType="string" IsForce="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="CalibStatus" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="XRatio" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="YRatio" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="MapError" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Combination Name="Current Corners Point" Style="POINT" IsArray="true">
+          <Filters>
+            <Filter Name="CornersCurPointX" ValueType="float" IsForce="false" IsArray="true"></Filter>
+            <Filter Name="CornersCurPointY" ValueType="float" IsForce="false" IsArray="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Object Corners Point" Style="POINT" IsArray="true">
+          <Filters>
+            <Filter Name="CornersObjPointX" ValueType="float" IsForce="false" IsArray="true"></Filter>
+            <Filter Name="CornersObjPointY" ValueType="float" IsForce="false" IsArray="true"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="Projection Corners Point" Style="POINT" IsArray="true">
+          <Filters>
+            <Filter Name="CornersProPointX" ValueType="float" IsForce="false" IsArray="true"></Filter>
+            <Filter Name="CornersProPointY" ValueType="float" IsForce="false" IsArray="true"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="CurCornersPointNum" ValueType="int" IsForce="false" IsArray="false"></Filter>
+        <Filter Name="ObjCornersPointNum" ValueType="int" IsForce="false" IsArray="false"></Filter>
+        <Filter Name="ProCornersPointNum" ValueType="int" IsForce="false" IsArray="false"></Filter>
+        <Combination Name="ROI" Style="ROIBOX" IsArray="true">
+          <Filters>
+            <Combination Name="DetectRectCenterPoint" Style="POINT" IsArray="true">
+              <Filters>
+                <Filter Name="DetectCenterX" ValueType="float" IsForce="false" IsArray="true"></Filter>
+                <Filter Name="DetectCenterY" ValueType="float" IsForce="false" IsArray="true"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="DetectWidth" ValueType="float" IsForce="false" IsArray="true"></Filter>
+            <Filter Name="DetectHeight" ValueType="float" IsForce="false" IsArray="true"></Filter>
+            <Filter Name="DetectAngle" ValueType="float" IsForce="false" IsArray="true"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="CalibStatus1" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="CalibStatus2" ValueType="int" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="PixelScale1" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="PixelScale2" ValueType="float" IsForce="true" IsArray="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

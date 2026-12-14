@@ -42,13 +42,13 @@ public class BooleanBx : Boolean, IDynamicCameraProperty
 	{
 		MyItemState = ItemState.Normal;
 		int num = -1;
-		SevModule sevModule = GetSevModule();
+		SevModule vmModule = GetSevModule();
 		string strValue = string.Empty;
-		if (sevModule != null)
+		if (vmModule != null)
 		{
 			try
 			{
-				ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(sevModule.ID, Name, ref strValue);
+				ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(vmModule.ID, Name, ref strValue);
 			}
 			catch
 			{
@@ -77,12 +77,12 @@ public class BooleanBx : Boolean, IDynamicCameraProperty
 	{
 		if (MyItemState == ItemState.Normal)
 		{
-			SevModule sevModule = GetSevModule();
-			if (sevModule != null)
+			SevModule vmModule = GetSevModule();
+			if (vmModule != null)
 			{
 				try
 				{
-					ServerSDKManager.serverSDKManager.mModuleManager.SetParamValue(sevModule.ID, Name, Value, bThrowException: true);
+					ServerSDKManager.serverSDKManager.mModuleManager.SetParamValue(vmModule.ID, Name, Value, bThrowException: true);
 				}
 				catch (SevCoreException ex)
 				{

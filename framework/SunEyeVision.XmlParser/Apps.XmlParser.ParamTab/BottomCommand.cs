@@ -75,9 +75,9 @@ public class BottomCommand : Command
 			continuousSelfExecuteTask = null;
 		}
 		LogHelper.Debug("ContinuousSelfExecute task is cancel");
-		if ((GetTopBaseNode() as AlgorithmTabRoot)?.Owner is ISevModule sevModule)
+		if ((GetTopBaseNode() as AlgorithmTabRoot)?.Owner is ISevModule vmModule)
 		{
-			sevModule.ModuleResultCallBackArrived -= OnModuleCallBackArrived;
+			vmModule.ModuleResultCallBackArrived -= OnModuleCallBackArrived;
 		}
 		else
 		{
@@ -132,14 +132,14 @@ public class BottomCommand : Command
 
 	public void ContinuousSelfExcute()
 	{
-		SevModule sevModule = (GetTopBaseNode() as AlgorithmTabRoot)?.Owner as SevModule;
-		if (!isModuleCallBackArrived || (sevModule != null && sevModule.Root?.IsRunning == true))
+		SevModule vmModule = (GetTopBaseNode() as AlgorithmTabRoot)?.Owner as SevModule;
+		if (!isModuleCallBackArrived || (vmModule != null && vmModule.Root?.IsRunning == true))
 		{
 			Thread.Sleep(300);
 		}
 		else if (((ISevSolution)SevSolution.Instance).IsContinuousSelfExecute)
 		{
-			if (sevModule != null)
+			if (vmModule != null)
 			{
 				try
 				{
@@ -153,7 +153,7 @@ public class BottomCommand : Command
 					}
 					else
 					{
-						IList<object> list = ((sevModule["[Display]"] is ParamRoot paramRoot) ? paramRoot.GetDisplayList() : null);
+						IList<object> list = ((vmModule["[Display]"] is ParamRoot paramRoot) ? paramRoot.GetDisplayList() : null);
 						if (list != null)
 						{
 							foreach (object item in list)
@@ -161,7 +161,7 @@ public class BottomCommand : Command
 								(item as Object)?.ClearValueStore();
 							}
 						}
-						sevModule.Run();
+						vmModule.Run();
 					}
 					return;
 				}
@@ -193,8 +193,8 @@ public class BottomCommand : Command
 
 	private bool NeedExecuteProcess(SevProcedure procedure)
 	{
-		ISevProcedure sevProcedure;
-		if ((sevProcedure = procedure) != null && (procedure.ExecuteCount == 0 || !sevProcedure.CanModuleSelfExecute))
+		ISevProcedure vmProcedure;
+		if ((vmProcedure = procedure) != null && (procedure.ExecuteCount == 0 || !vmProcedure.CanModuleSelfExecute))
 		{
 			return true;
 		}
@@ -208,7 +208,7 @@ public class BottomCommand : Command
 			((ISevSolution)SevSolution.Instance).IsContinuousSelfExecute = false;
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Error);
 		}
-		else if ((GetTopBaseNode() as AlgorithmTabRoot)?.Owner is ISevModule { IsReady: var isReady } sevModule)
+		else if ((GetTopBaseNode() as AlgorithmTabRoot)?.Owner is ISevModule { IsReady: var isReady } vmModule)
 		{
 			if ((!isReady) ?? false)
 			{
@@ -216,8 +216,8 @@ public class BottomCommand : Command
 				return;
 			}
 			((ISevSolution)SevSolution.Instance).IsContinuousSelfExecute = true;
-			sevModule.ModuleResultCallBackArrived -= OnModuleCallBackArrived;
-			sevModule.ModuleResultCallBackArrived += OnModuleCallBackArrived;
+			vmModule.ModuleResultCallBackArrived -= OnModuleCallBackArrived;
+			vmModule.ModuleResultCallBackArrived += OnModuleCallBackArrived;
 			StartContinuousSelfExecute();
 		}
 		else
@@ -238,7 +238,7 @@ public class BottomCommand : Command
 	{
 		if (GetTopBaseNode() is AlgorithmTabRoot { Owner: not null } algorithmTabRoot)
 		{
-			SevModule sevModule = algorithmTabRoot.Owner as SevModule;
+			SevModule vmModule = algorithmTabRoot.Owner as SevModule;
 			((ISevSolution)SevSolution.Instance).IsContinuousSelfExecute = false;
 		}
 	}
@@ -272,38 +272,38 @@ public class BottomCommand : Command
 			return;
 		}
 		AlgorithmTabRoot algorithmTabRoot = GetTopBaseNode() as AlgorithmTabRoot;
-		SevModule sevModule = null;
+		SevModule vmModule = null;
 		if (algorithmTabRoot != null)
 		{
-			sevModule = algorithmTabRoot.Owner as SevModule;
-			if (sevModule != null)
+			vmModule = algorithmTabRoot.Owner as SevModule;
+			if (vmModule != null)
 			{
-				sevModule.NeedConfirm = false;
+				vmModule.NeedConfirm = false;
 			}
 		}
 		CloseParamsTabControl();
-		if (sevModule != null)
+		if (vmModule != null)
 		{
-			sevModule.NeedConfirm = true;
+			vmModule.NeedConfirm = true;
 		}
 	}
 
 	public void Cancel_FormatModule()
 	{
 		AlgorithmTabRoot algorithmTabRoot = GetTopBaseNode() as AlgorithmTabRoot;
-		SevModule sevModule = null;
+		SevModule vmModule = null;
 		if (algorithmTabRoot != null)
 		{
-			sevModule = algorithmTabRoot.Owner as SevModule;
-			if (sevModule != null)
+			vmModule = algorithmTabRoot.Owner as SevModule;
+			if (vmModule != null)
 			{
-				sevModule.NeedConfirm = false;
+				vmModule.NeedConfirm = false;
 			}
 		}
 		CloseParamsTabControl();
-		if (sevModule != null)
+		if (vmModule != null)
 		{
-			sevModule.NeedConfirm = true;
+			vmModule.NeedConfirm = true;
 		}
 	}
 
@@ -456,7 +456,7 @@ public class BottomCommand : Command
 			if (RemoteOperate.IsRemoteMode)
 			{
 				string text = ConfigurationHelper.INIGetDefaultOpenRemotePath(((ISevModule)owner)?.ModuleDir);
-				SunEyeVision.DirectoryBrowser.SaveFileDialog saveFileDialog = new SunEyeVision.DirectoryBrowser.SaveFileDialog
+				DirectoryBrowser.SaveFileDialog saveFileDialog = new DirectoryBrowser.SaveFileDialog
 				{
 					Filter = ((empty == "0") ? "txt|*.txt" : "csv|*.csv")
 				};
@@ -577,10 +577,10 @@ public class BottomCommand : Command
 		}
 		else if (GetTopBaseNode() is AlgorithmTabRoot { Owner: not null } algorithmTabRoot)
 		{
-			ISevModule sevModule = algorithmTabRoot.Owner as ISevModule;
+			ISevModule vmModule = algorithmTabRoot.Owner as ISevModule;
 			try
 			{
-				((IUserStringData)sevModule.Params)["ClearImageBuffer"] = "";
+				((IUserStringData)vmModule.Params)["ClearImageBuffer"] = "";
 				SevMessageBox.Show("Lang_ImageIsEmpty", MessageIcons.Ok, isTranslate: true);
 			}
 			catch (SevCoreException ex)
@@ -639,10 +639,10 @@ public class BottomCommand : Command
 		}
 		else if (GetTopBaseNode() is AlgorithmTabRoot { Owner: not null } algorithmTabRoot)
 		{
-			ISevModule sevModule = algorithmTabRoot.Owner as ISevModule;
+			ISevModule vmModule = algorithmTabRoot.Owner as ISevModule;
 			try
 			{
-				((IUserStringData)sevModule.Params)["InitFrameTrack"] = "";
+				((IUserStringData)vmModule.Params)["InitFrameTrack"] = "";
 				SevMessageBox.Show("InitSuccess", MessageIcons.Ok, isTranslate: true);
 			}
 			catch (SevCoreException ex)

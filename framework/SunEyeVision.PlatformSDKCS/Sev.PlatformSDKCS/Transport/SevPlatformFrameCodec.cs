@@ -32,7 +32,7 @@ internal static class SevPlatformFrameCodec
 			throw new ArgumentOutOfRangeException(nameof(text), $"报文 {body.Length} 字节超过单帧上限 {MaxFrameSize}。");
 		}
 		byte[] frame = new byte[HeaderSize + body.Length];
-		BitConverter.TryWriteBytes(frame.AsSpan(0, HeaderSize), body.Length);
+		BitConverter.TryWriteBytes(frame, body.Length);
 		Buffer.BlockCopy(body, 0, frame, HeaderSize, body.Length);
 		return frame;
 	}
@@ -44,7 +44,7 @@ internal static class SevPlatformFrameCodec
 		int filled = 0;
 		while (filled < HeaderSize)
 		{
-			int read = await stream.ReadAsync(header.AsMemory(filled, HeaderSize - filled), cancellationToken).ConfigureAwait(false);
+			int read = await stream.ReadAsync(header, filled, HeaderSize - filled, cancellationToken).ConfigureAwait(false);
 			if (read == 0)
 			{
 				return null;
@@ -64,7 +64,7 @@ internal static class SevPlatformFrameCodec
 		filled = 0;
 		while (filled < length)
 		{
-			int read = await stream.ReadAsync(body.AsMemory(filled, length - filled), cancellationToken).ConfigureAwait(false);
+			int read = await stream.ReadAsync(body, filled, length - filled, cancellationToken).ConfigureAwait(false);
 			if (read == 0)
 			{
 				throw new EndOfStreamException($"帧体只读到 {filled}/{length} 字节。");

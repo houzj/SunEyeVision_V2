@@ -139,7 +139,7 @@ namespace SunEyeVision.FrontendUI.Tests
             }
 
             Type dataType = typeof(SunEyeVision.FrontendUI.Design.FrontendWindowData);
-            object stub = RuntimeHelpers.GetUninitializedObject(dataType);
+            object stub = System.Runtime.Serialization.FormatterServices.GetUninitializedObject(dataType);
 
             FieldInfo modeField = dataType.GetField("_displaymode", BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.True(modeField != null, "FrontendWindowData._displaymode 字段不存在，探针隔离逻辑需要同步更新。");

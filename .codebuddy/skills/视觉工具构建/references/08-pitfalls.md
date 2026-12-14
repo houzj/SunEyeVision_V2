@@ -37,6 +37,7 @@
 | B1 | 栈溢出 `0xC00000FD`（dwm/dwrite 崩） | 反编译出的 `OnApplyTemplate`/`BeforSaveBaseNode`/`AfterSaveBaseNode` 被写成自调用 | 搜索这些方法体是否为裸 `方法名(`；一律改 `base.` | 交接 20261203 §3 |
 | B2 | 区域空白、隐式样式不生效 | 新程序集带 `themes/generic.xaml` 但没声明 `ThemeInfo` | 查 `[assembly: ThemeInfo(None, SourceAssembly)]` | 同上 |
 | B3 | 资源找不到（`StaticResource` 异常） | 迁移时资源路径仍指原厂程序集（`/Apps.XmlUI;component/` 等），或按目录名拼 `LogicalName` | 全量搜 `;component/` 前缀；核对 csproj 的 `LogicalName` | 同上 |
+| B3x | `StaticResourceHolder` 弹窗关不掉、内层"无法找到名为K的资源"、关进程泄露（2026-12-13 踩 6 次） | 字典 A 用了 `BasedOn={StaticResource K}`，但 A 自己的 `MergedDictionaries` 没有 K 的来源，指望"被合并进父字典 B 时从 B 拿到 K"——**WPF MergedDictionary 并行解析，兄弟字典的 K 在 A 解析时不在作用域**。原厂凡用 K 的字典都自带合并（FeatureMatchCommon/base:5、datatemplate:4）。本仓 FullCoverage 用了 BottomButtonStyle 却只合并 Normal/ListView | `grep -rn "StaticResource K" 各字典` → 对每个用了 K 的字典，确认 K 定义在**它自己或它自己的 MergedDictionaries 链**里，不看父字典兄弟顺序；脚本 `utilities/verify-xaml-resource-closure.py` | 2026-12-13 六连坑；**L0 门禁 + 脚本** |
 | B4 | 样式 `TargetType` 不匹配/找不到类型 | 同名类型在两个命名空间各有一份（`SevTextBox`） | 查样式引用的命名空间与元素实际类型是否同一个 | 同上 |
 | B5 | "找不到资源"但资源明明在文件里 | 资源定义在引用它的元素之后（.NET 下不宽容） | 把 `StaticResource` 改为构造后绑定或调整顺序 | 同上（`ROIItem.xaml`） |
 | B6 | 普通异常被放大成栈溢出 | 全局异常处理器递归重入 | 查 `App_DispatcherUnhandledException` 是否有重入保护 | 同上 |

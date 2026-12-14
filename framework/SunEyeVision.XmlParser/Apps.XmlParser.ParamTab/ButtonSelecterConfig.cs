@@ -16,9 +16,9 @@ public class ButtonSelecterConfig : BridgeItemBase
 
 	public string ButtonParam;
 
-	private DelegateCommand _DropDownCommand = null;
+	private Mvvm.Commands.DelegateCommand _DropDownCommand = null;
 
-	private DelegateCommand<ObjectEventArgs> _ClickCommand = null;
+	private Mvvm.Commands.DelegateCommand<ObjectEventArgs> _ClickCommand = null;
 
 	private bool _IsTextDropDownOpen;
 
@@ -26,11 +26,11 @@ public class ButtonSelecterConfig : BridgeItemBase
 
 	private Setter _IndexOpenSetter = null;
 
-	private DelegateCommand<TextBoxFocusEventArgs> _FocusedCommand = null;
+	private Mvvm.Commands.DelegateCommand<TextBoxFocusEventArgs> _FocusedCommand = null;
 
 	private int curSelectionStart = 0;
 
-	private DelegateCommand<ObjectEventArgs> _IndexClickCommand = null;
+	private Mvvm.Commands.DelegateCommand<ObjectEventArgs> _IndexClickCommand = null;
 
 	public Setter DropOpenSetterA
 	{
@@ -69,7 +69,7 @@ public class ButtonSelecterConfig : BridgeItemBase
 			//IL_0025: Expected Obj, but got Unknown
 			if (_DropDownCommand == null)
 			{
-				_DropDownCommand = new DelegateCommand((Action)DropDownCommandExecute);
+				_DropDownCommand = new Mvvm.Commands.DelegateCommand((Action)DropDownCommandExecute);
 			}
 			return (ICommand)_DropDownCommand;
 		}
@@ -81,7 +81,7 @@ public class ButtonSelecterConfig : BridgeItemBase
 		{
 			if (_ClickCommand == null)
 			{
-				_ClickCommand = new DelegateCommand<ObjectEventArgs>((Action<ObjectEventArgs>)ClickCommandExecute);
+				_ClickCommand = new Mvvm.Commands.DelegateCommand<ObjectEventArgs>((Action<ObjectEventArgs>)ClickCommandExecute);
 			}
 			return (ICommand)_ClickCommand;
 		}
@@ -138,7 +138,7 @@ public class ButtonSelecterConfig : BridgeItemBase
 		{
 			if (_FocusedCommand == null)
 			{
-				_FocusedCommand = new DelegateCommand<TextBoxFocusEventArgs>((Action<TextBoxFocusEventArgs>)FocusedCommandExecute);
+				_FocusedCommand = new Mvvm.Commands.DelegateCommand<TextBoxFocusEventArgs>((Action<TextBoxFocusEventArgs>)FocusedCommandExecute);
 			}
 			return (ICommand)_FocusedCommand;
 		}
@@ -150,7 +150,7 @@ public class ButtonSelecterConfig : BridgeItemBase
 		{
 			if (_IndexClickCommand == null)
 			{
-				_IndexClickCommand = new DelegateCommand<ObjectEventArgs>((Action<ObjectEventArgs>)IndexClickCommandExecute);
+				_IndexClickCommand = new Mvvm.Commands.DelegateCommand<ObjectEventArgs>((Action<ObjectEventArgs>)IndexClickCommandExecute);
 			}
 			return (ICommand)_IndexClickCommand;
 		}
@@ -249,9 +249,9 @@ public class ButtonSelecterConfig : BridgeItemBase
 				.IndexOf('[');
 			int num2 = curSelectionStart + text.Substring(curSelectionStart).IndexOf(']');
 			curSelectionStart = num;
-			if (e.Param is SevIO sevIO && text != null)
+			if (e.Param is SevIO vmIO && text != null)
 			{
-				string modulePathName = sevIO.ModulePathName;
+				string modulePathName = vmIO.ModulePathName;
 				text = text.Remove(num, num2 - num);
 				ItemsHelper.SetBindingProperty(this, BindingPathA, text.Insert(curSelectionStart, modulePathName));
 				IsTextDropDownOpen = false;

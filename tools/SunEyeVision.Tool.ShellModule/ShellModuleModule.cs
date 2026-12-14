@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using SunEyeVision.Core;
 
 namespace SunEyeVision.Tool.ShellModule;
@@ -25,9 +26,58 @@ public class ShellModuleModule : SevModule
 	/// </summary>
 	private readonly List<IntPtr> _pointSetBuffers = new List<IntPtr>();
 
+	/// <summary>
+	/// 默认脚本正文（原厂 ShellModuleCLR.ShellModule.Init 的 Shell.txt 同位物）：
+	/// 原厂在模块 Init（ShellModuleCLR.dll 反编译 :101-117）从模块目录读 Shell.txt 填入 shellContent，
+	/// 因此「从未下发脚本就点执行」跑的是默认模板（仅 return true、不写任何输出端口），
+	/// 不报错也不更新输出——与原厂实测一致。本仓正文经参数 ShellContent 下发（预编译时写），
+	/// 未下发时按同一语义落到默认模板；模板文本与参数页出厂正文
+	/// （modules/Logic/ShellModule/ShellModuleAlgorithmTab.xml 的 Textinshell，即原厂 Shell.txt
+	/// 的本仓命名空间适配版）保持一致，保证能在本仓脚本宿主里编译通过。
+	/// </summary>
+	private const string DefaultShellContent = @"using System;
+using System.Text;
+using System.Windows.Forms;
+using SunEyeVision.Tool.ShellModule.Scripting;
+public partial class UserScript:ScriptMethods,IProcessMethods
+{
+    //the count of process
+	//执行次数计数
+    int processCount ;
+
+    /// <summary>
+    /// Initialize the field's value when compiling
+	/// 预编译时变量初始化
+    /// </summary>
+    public void Init()
+    {
+        //You can add other global fields here
+		//变量初始化，其余变量可在该函数中添加
+        processCount = 0;
+
+    }
+
+    /// <summary>
+    /// Enter the process function when running code once
+	/// 流程执行一次进入Process函数
+    /// </summary>
+    /// <returns></returns>
+    public bool Process()
+    {
+        //You can add your codes here, for realizing your desired function
+		//每次执行将进入该函数，此处添加所需的逻辑流程处理
+        //MessageBox.Show(""Process Success"");
+
+        return true;
+    }
+}";
+
 	public ShellModuleModule(object param)
 		: base(param, "ShellModule")
 	{
+		// 原厂脚本模块的结果回显依赖结果上报白名单（SevSolution.ResetAllModulesCallBackStatus：
+		// 模块未开启时 SetNone → 全部不上报 → 参数页监视区永不刷新）。对齐原厂"结果可回显"行为。
+		EnableResultCallback();
 	}
 
 	public override void ExecuteModule()
@@ -37,11 +87,7 @@ public class ShellModuleModule : SevModule
 		List<ShellScriptIoRow> outputs = ShellScriptIoTable.Parse(ReadBinaryParamOrNull(ShellScriptIoTable.OutputParamKey));
 		outputs.RemoveAll(row => ShellScriptIoTable.IsReservedOutput(row.Name));
 
-		string script = ShellScriptIoTable.DecodeText(ReadBinaryParamOrNull(ShellScriptIoTable.ScriptContentKey));
-		if (script.Trim().Length == 0)
-		{
-			throw new InvalidOperationException("脚本模块未配置脚本内容（参数 ShellContent），请先在参数页编写脚本");
-		}
+		string script = ReadScriptContent();
 
 		List<string> missing = ShellScriptIoTable.FindMissingPorts(inputs, name => Inputs[name] != null);
 		missing.AddRange(ShellScriptIoTable.FindMissingPorts(outputs, name => Outputs[name] != null));
@@ -82,11 +128,34 @@ public class ShellModuleModule : SevModule
 				// 服务端进程经平台推送帧回灌客户端 SevRenderControl（原厂 RenderManager.SetRenderControl）。
 				RenderSink = SevScriptRenderManager.Instance
 			};
-		ShellScriptHost.Execute(scriptType, bridge, services);
-
 		// 原厂 CMyAlgorithmManager::Process @0x180016860（ShellModule.dll）：初始 this+0xd8 = 1，
 		// 失败/COM 执行出错置 0，随后 VM_M_SetInt(..., "ModuStatus", 0, *(this+0xd8))；与 PyShell 同为 1=成功。
 		// 此前本工具恒发 0 是错值（会被执行引擎覆盖才未暴露），现删除自写，由引擎按执行状态统一发布 1/0。
+		try
+		{
+			ShellScriptHost.Execute(scriptType, bridge, services);
+		}
+		catch
+		{
+			// 原厂 ShellModuleCLR.ShellModule.OnProcess（ShellModuleCLR.dll 反编译 :282-289）：
+			// CodeRun 失败 → ModuStatus=0 + ResultShow="执行异常" + e.Status=-536870888（NG）。
+			// 本仓 NG 态由执行引擎按异常统一上报（ModuStatus 引擎发 0），这里补原厂同款 ResultShow 文本；
+			// 异常照旧上抛，不吞（rule-015）。
+			PublishFrameworkOutput("ResultShow", new object[] { "执行异常" });
+			throw;
+		}
+		// 原厂 OnProcess 成功分支（:276-281）：CodeRun() 通过 → SetStringValue("ResultShow", "执行一次")。
+		PublishFrameworkOutput("ResultShow", new object[] { "执行一次" });
+	}
+
+	/// <summary>
+	/// 写框架端口（原厂 VM_M_SetString/SetInt 语义：ResultShow/ModuStatus 等模块自带端口）。
+	/// 走与用户变量相同的固化链（PublishOutputValue → 结果快照 → 结果上报）。
+	/// </summary>
+	private void PublishFrameworkOutput(string portName, object[] values)
+	{
+		SevIO port = Outputs[portName] ?? throw new InvalidOperationException($"模块 {StrModuleName ?? GetType().Name} 缺少框架端口：{portName}");
+		PublishOutputValue(port, values);
 	}
 
 	/// <summary>
@@ -119,7 +188,8 @@ public class ShellModuleModule : SevModule
 			}
 			return items;
 		}
-		return port.GetValue(ExecuteCount, 0);
+		object v0 = port.GetValue(ExecuteCount, 0);
+		return v0;
 	}
 
 	/// <summary>脚本写输出变量：落到同名输出端口（脚本属性 setter 与 SetXxxValue 调用）。</summary>
@@ -272,6 +342,34 @@ public class ShellModuleModule : SevModule
 	private byte[] ReadBinaryParamOrNull(string key)
 	{
 		return TryGetBinaryParam(key, out byte[] value) ? value : null;
+	}
+
+	/// <summary>
+	/// 取本次执行的脚本正文：ShellContent 参数优先；未下发时按原厂语义落默认模板
+	/// （原厂 ShellModuleCLR.ShellModule.Init 从模块目录读 Shell.txt，:101-117；
+	/// OnProcess 只编译 shellContent 并 CodeRun，不存在「未配置脚本」的报错分支）。
+	/// </summary>
+	private string ReadScriptContent()
+	{
+		string script = ShellScriptIoTable.DecodeText(ReadBinaryParamOrNull(ShellScriptIoTable.ScriptContentKey));
+		if (script.Trim().Length > 0)
+		{
+			return script;
+		}
+		// 原厂每次模块 Init 都从磁盘重读 Shell.txt（可被安装目录替换）——同位保留文件优先。
+		try
+		{
+			string shellTxt = System.IO.Path.Combine(((SunEyeVision.Controls.Interface.ISevModule)this).ModuleDir ?? string.Empty, "Shell.txt");
+			if (File.Exists(shellTxt))
+			{
+				return File.ReadAllText(shellTxt, System.Text.Encoding.UTF8);
+			}
+		}
+		catch (Exception ex)
+		{
+			SunEyeVision.Log.LogHelper.Error($"读取默认脚本 Shell.txt 失败，改用内置默认模板:{ex.Message}");
+		}
+		return DefaultShellContent;
 	}
 
 	/// <summary>

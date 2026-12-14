@@ -399,6 +399,23 @@ public static class ServerSDKAPI
 		return NativeMethods.IMVS_SetParamValue(handle, nModuleID, strName, strValue);
 	}
 
+	/// <summary>
+	/// 设置模块参数值并校验数据类型（原厂 iMVS-6000PlatformSDKC.h:338）。
+	/// nDataType：1=整型，2=浮点型。
+	/// </summary>
+	public static int IMVS_PF_SetParamValue_L(IntPtr handle, uint nModuleID, string strName, string strValue, uint nDataType)
+	{
+		return NativeMethods.IMVS_PF_SetParamValue_L(handle, nModuleID, strName, strValue, nDataType);
+	}
+
+	/// <summary>
+	/// 批量设置模块参数并判断上下限（原厂 iMVS-6000PlatformSDKC.h:465）。
+	/// </summary>
+	public static int IMVS_PF_SetParamList_L(IntPtr handle, uint nModuleID, IntPtr pstModuleParamList)
+	{
+		return NativeMethods.IMVS_PF_SetParamList_L(handle, nModuleID, pstModuleParamList);
+	}
+
 	public static int IMVS_SetGlobalConfig(IntPtr handle, uint nModuleID, string strName, string strValue)
 	{
 		return NativeMethods.IMVS_SetGlobalConfig(handle, nModuleID, strName, strValue);

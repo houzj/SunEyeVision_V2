@@ -99,7 +99,7 @@ public partial class EdgePairPatMatchConfigPanel : Control, IComponentConnector,
 		Loaded += (object s, RoutedEventArgs e) =>
 		{
 			EdgePairPatMatchData edgepatMatchData = new EdgePairPatMatchData();
-			Panel_EdgePairPatMatch.GetModel(OwnerModuleParam, edgepatMatchData);
+			Panel_EdgePairpatMatch.GetModel(OwnerModuleParam, edgepatMatchData);
 			if (edgepatMatchData.PointsData.Count != 0 && edgepatMatchData.ModelData != null)
 			{
 				editButton.IsEnabled = true;
@@ -132,7 +132,7 @@ public partial class EdgePairPatMatchConfigPanel : Control, IComponentConnector,
 			ImageData modelImageData = model.ModelImageData;
 			if (modelImageData == null)
 			{
-				Panel_EdgePairPatMatch.CreateModelImageData(model);
+				Panel_EdgePairpatMatch.CreateModelImageData(model);
 				modelImageData = model.ModelImageData;
 			}
 			if (modelImageData != null)
@@ -165,7 +165,7 @@ public partial class EdgePairPatMatchConfigPanel : Control, IComponentConnector,
 			return;
 		}
 		EdgePairPatMatchData model = new EdgePairPatMatchData();
-		Panel_EdgePairPatMatch.GetModel(OwnerModuleParam, model);
+		Panel_EdgePairpatMatch.GetModel(OwnerModuleParam, model);
 		TabSource.GetItemsValueUnit();
 		model.ParamTab = TabSource.Clone() as Tab;
 		EdgePairPatMatchDialogWindow edgepatMatchDialogWindow = new EdgePairPatMatchDialogWindow(TabSource);
@@ -173,7 +173,7 @@ public partial class EdgePairPatMatchConfigPanel : Control, IComponentConnector,
 		edgepatMatchDialogWindow.OwnerModuleParam = OwnerModuleParam;
 		if (isEdit)
 		{
-			Panel_EdgePairPatMatch.GetModel(OwnerModuleParam, edgepatMatchDialogWindow.edgepatMatchData);
+			Panel_EdgePairpatMatch.GetModel(OwnerModuleParam, edgepatMatchDialogWindow.edgepatMatchData);
 			edgepatMatchDialogWindow.CurImage = edgepatMatchDialogWindow.edgepatMatchData.CurImageData;
 		}
 		else
@@ -198,7 +198,7 @@ public partial class EdgePairPatMatchConfigPanel : Control, IComponentConnector,
 		{
 			SetModelParams(model);
 			CreatModel.Instance.IsCreatingModel = false;
-			if (!Panel_EdgePairPatMatch.CreateModel(OwnerModuleParam, ref model))
+			if (!Panel_EdgePairpatMatch.CreateModel(OwnerModuleParam, ref model))
 			{
 				try
 				{
@@ -254,7 +254,7 @@ public partial class EdgePairPatMatchConfigPanel : Control, IComponentConnector,
 				{
 					throw new Exception("ImageData is null.");
 				}
-				if (Panel_EdgePairPatMatch.CreateModel(OwnerModuleParam, ref model, needPopTip, isLoad: true))
+				if (Panel_EdgePairpatMatch.CreateModel(OwnerModuleParam, ref model, needPopTip, isLoad: true))
 				{
 					RefreshPreviewPanel(model);
 				}
@@ -305,7 +305,7 @@ public partial class EdgePairPatMatchConfigPanel : Control, IComponentConnector,
 	{
 		if ((bool)e.NewValue && IsLoaded)
 		{
-			LoadModelByPath(Panel_EdgePairPatMatch.GetSdkImportModelPath(OwnerModuleParam), needPopTip: false);
+			LoadModelByPath(Panel_EdgePairpatMatch.GetSdkImportModelPath(OwnerModuleParam), needPopTip: false);
 		}
 	}
 }

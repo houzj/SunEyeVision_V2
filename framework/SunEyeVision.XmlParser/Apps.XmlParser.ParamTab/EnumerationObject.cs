@@ -28,7 +28,7 @@ public class EnumerationObject : NameValueItem
 
 	public string EditCommandName;
 
-	private DelegateCommand _SelectedChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand _SelectedChangedCommand = null;
 
 	public virtual IList EnumEntrysA
 	{
@@ -154,7 +154,7 @@ public class EnumerationObject : NameValueItem
 			//IL_0025: Expected Obj, but got Unknown
 			if (_SelectedChangedCommand == null)
 			{
-				_SelectedChangedCommand = new DelegateCommand((Action)SelectedChangedCmdExecute);
+				_SelectedChangedCommand = new Mvvm.Commands.DelegateCommand((Action)SelectedChangedCmdExecute);
 			}
 			return (ICommand)_SelectedChangedCommand;
 		}
@@ -162,7 +162,7 @@ public class EnumerationObject : NameValueItem
 		{
 			//IL_0003: Unknown result type (might be due to invalid IL or missing references)
 			//IL_000d: Expected Obj, but got Unknown
-			_SelectedChangedCommand = (DelegateCommand)value;
+			_SelectedChangedCommand = (Mvvm.Commands.DelegateCommand)value;
 		}
 	}
 

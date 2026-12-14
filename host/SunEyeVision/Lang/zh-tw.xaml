@@ -11738,4 +11738,22 @@
   <sys:String x:Key="ImageCombineProcess_Tip">按順序組合二值化、形態學、濾波、增強、陰影校正對圖像進行預處理</sys:String>
   <sys:String x:Key="PixelCountVA">像素統計</sys:String>
   <sys:String x:Key="PixelCountVA_Tip">統計圖像中像素總數</sys:String>
+  <sys:String x:Key="RunParam_FindPyramidMode">查找金字塔模式</sys:String>
+  <sys:String x:Key="RunParam_FindPyramidLevel">查找金字塔層數</sys:String>
+  <sys:String x:Key="RunParam_FindPyramidLowLevel">查找最低層數</sys:String>
+  <sys:String x:Key="FindPyramidMode">查找金字塔模式</sys:String>
+  <sys:String x:Key="FindPyramidLevel">查找金字塔層數</sys:String>
+  <sys:String x:Key="FindPyramidLowLevel">查找最低層數</sys:String>
+  <sys:String x:Key="FindPyramidModeDesc">使用模型金字塔層數(自動)或手動指定</sys:String>
+  <sys:String x:Key="FindPyramidLevelDesc">匹配起始金字塔層數</sys:String>
+  <sys:String x:Key="FindPyramidLowLevelDesc">匹配跟蹤到的最低金字塔層數</sys:String>
+  <sys:String x:Key="UseModelPyramidDesc">自動:使用建模時的金字塔層數</sys:String>
+  <sys:String x:Key="ManualPyramidDesc">手動:指定金字塔層數範圍</sys:String>
+  <sys:String x:Key="ModelAngleStartDeg">建模起始角度</sys:String>
+  <sys:String x:Key="ModelAngleEndDeg">建模終止角度</sys:String>
+  <sys:String x:Key="MatchingPolarity">匹配極性</sys:String>
+  <sys:String x:Key="DontCare">不考慮</sys:String>
+  <sys:String x:Key="RunParam_PolarityUse">考慮</sys:String>
+  <sys:String x:Key="ThresholdValue">閾值</sys:String>
+  <sys:String x:Key="RunParam_Model">模板閾值</sys:String>
 </ResourceDictionary>

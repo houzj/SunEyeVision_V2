@@ -44,8 +44,8 @@ public class GetFrontParamItemsOperation : IOperation
 		}
 		if (owner != null && owner.Owner != null)
 		{
-			SevModule sevModule = owner.Owner as SevModule;
-			IList frontIOWithLeafItemsByName = sevModule.GetFrontIOWithLeafItemsByName(text);
+			SevModule vmModule = owner.Owner as SevModule;
+			IList frontIOWithLeafItemsByName = vmModule.GetFrontIOWithLeafItemsByName(text);
 			try
 			{
 				parentNode.SetPropertyValueByNameNotrigger(TargetName + "A", frontIOWithLeafItemsByName);

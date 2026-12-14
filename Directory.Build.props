@@ -9,6 +9,15 @@
     <Configuration Condition="'$(Configuration)'==''">Debug</Configuration>
 
     <TargetFramework>net10.0</TargetFramework>
+    <!--
+      【对齐原厂·兼容性】关闭 CET / Shadow Stack（IMAGE_DLLCHARACTERISTICS_GUARD_CET）。
+      原厂 VisionMaster.exe 的 PE 头 DllCharacteristics=0x8560，CET 位(0x4000)未置；
+      本产品用 .NET 10 SDK(11.0.x) 编 apphost 时默认置 CET 位(0xC160)，在
+      Windows 10 22H2 build < 19045.5011 的电脑上启动即触发 CLR 致命错误
+      0x80131506(COR_E_EXECUTIONENGINE)，且系统与其它 .NET 程序同样崩（环境问题）。
+      全局关闭 CET 使三个进程 exe 与原厂 PE 头一致，旧系统也能直接打开。
+    -->
+    <CETCompat>false</CETCompat>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

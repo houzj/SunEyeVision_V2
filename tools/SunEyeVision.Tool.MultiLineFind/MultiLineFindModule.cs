@@ -51,7 +51,7 @@ public class MultiLineFindModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		MultiLineFindOutcome outcome = MultiLineFindAlgorithm.Run(image, box, options, blindAreas);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, box, runTime);
 		PublishBlindAreas(blindAreas);

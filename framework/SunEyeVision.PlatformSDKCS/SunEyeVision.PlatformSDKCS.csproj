@@ -46,7 +46,10 @@
     该入口在托管侧直接复用 ErrorCode 程序集的查询（ErrorCode 不依赖本程序集，无循环）。
     -->
     <ProjectReference Include="../SunEyeVision.ErrorCode/SunEyeVision.ErrorCode.csproj" />
+    <!-- SDK 对外 public 面优先依赖契约层：IImageData/ISevException 同形声明已迁到 Contracts。 -->
+    <ProjectReference Include="../../contracts/SunEyeVision.Contracts/SunEyeVision.Contracts.csproj" />
+    <!-- 兼容保留：Core/GlobalScriptUI 仍以 Controls.BaseInterface.ISevException 接收 SevCoreException，
+         本次边界禁止改 Core/controls，故该引用暂时不能移除。 -->
     <ProjectReference Include="../../controls/SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
-    <ProjectReference Include="../../controls/SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />
   </ItemGroup>
 </Project>

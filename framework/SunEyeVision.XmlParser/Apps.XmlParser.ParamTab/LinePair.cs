@@ -8,7 +8,7 @@ namespace SunEyeVision.XmlParser.ParamTab;
 
 public class LinePair : NameValueItem
 {
-	private DelegateCommand _deleteCommand;
+	private Mvvm.Commands.DelegateCommand _deleteCommand;
 
 	public bool CanDelete = false;
 
@@ -337,7 +337,7 @@ public class LinePair : NameValueItem
 		}
 		set
 		{
-			_deleteCommand = (DelegateCommand)((value is DelegateCommand) ? value : null);
+			_deleteCommand = (Mvvm.Commands.DelegateCommand)((value is Mvvm.Commands.DelegateCommand) ? value : null);
 			OnPropertyChanged("DeleteCommand");
 		}
 	}
@@ -391,7 +391,7 @@ public class LinePair : NameValueItem
 	{
 		//IL_0046: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0050: Expected Obj, but got Unknown
-		DeleteCommand = (ICommand)new DelegateCommand((Action)DeleteCommandCmdExecute);
+		DeleteCommand = (ICommand)new Mvvm.Commands.DelegateCommand((Action)DeleteCommandCmdExecute);
 	}
 
 	private void ModifyDisplayIndex()

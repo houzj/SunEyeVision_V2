@@ -18,11 +18,11 @@ public class ValueBase : NameValueItem, ISubInfo, IGroupRunParam
 
 	private bool IsSub;
 
-	private DelegateCommand _TypeChangeCommand = null;
+	private Mvvm.Commands.DelegateCommand _TypeChangeCommand = null;
 
 	private ButtonSelecter _SubData;
 
-	private DelegateCommand _ValueChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand _ValueChangedCommand = null;
 
 	public bool IsSubA
 	{
@@ -48,8 +48,8 @@ public class ValueBase : NameValueItem, ISubInfo, IGroupRunParam
 			}
 			try
 			{
-				SevModule sevModule = GetSevModule();
-				if (sevModule != null)
+				SevModule vmModule = GetSevModule();
+				if (vmModule != null)
 				{
 					if (IsSub)
 					{
@@ -62,7 +62,7 @@ public class ValueBase : NameValueItem, ISubInfo, IGroupRunParam
 						GetParamUnit();
 						IsGetFromModule = false;
 					}
-					sevModule.UserData["@" + ComName] = StringUtil.UTF8GetBytesPadZero(IsSub.ToString());
+					vmModule.UserData["@" + ComName] = StringUtil.UTF8GetBytesPadZero(IsSub.ToString());
 				}
 			}
 			catch (Exception ex)
@@ -81,7 +81,7 @@ public class ValueBase : NameValueItem, ISubInfo, IGroupRunParam
 			//IL_0025: Expected Obj, but got Unknown
 			if (_TypeChangeCommand == null)
 			{
-				_TypeChangeCommand = new DelegateCommand((Action)TypeChangeExecute);
+				_TypeChangeCommand = new Mvvm.Commands.DelegateCommand((Action)TypeChangeExecute);
 			}
 			return (ICommand)_TypeChangeCommand;
 		}
@@ -130,15 +130,11 @@ public class ValueBase : NameValueItem, ISubInfo, IGroupRunParam
 				setter2.CreatOperateInstance();
 				_SubData.Initers.Add(setter2);
 				_SubData.SetParentNode(this);
-				SevModule sevModule = GetSevModule();
-				if (sevModule != null)
+				SevModule vmModule = GetSevModule();
+				if (vmModule != null)
 				{
-					string moduleParamBinding = sevModule.ParamSubManager.GetModuleParamBinding(ComName);
+					string moduleParamBinding = vmModule.ParamSubManager.GetModuleParamBinding(ComName);
 					_SubData.SetPropertyValueByNameNotrigger("CurValueA", moduleParamBinding);
-					if (IsSub && string.IsNullOrEmpty(moduleParamBinding))
-					{
-						sevModule.ParamSubManager.DelModuleParamBinding(ComName, ComType);
-					}
 				}
 			}
 			else
@@ -151,10 +147,10 @@ public class ValueBase : NameValueItem, ISubInfo, IGroupRunParam
 					{
 						text = text.Remove(num);
 					}
-					SevModule sevModule2 = GetSevModule();
-					if (sevModule2 != null)
+					SevModule vmModule2 = GetSevModule();
+					if (vmModule2 != null)
 					{
-						SevIO ioByPathFromAround = sevModule2.GetIoByPathFromAround(text);
+						SevIO ioByPathFromAround = vmModule2.GetIoByPathFromAround(text);
 						if (ioByPathFromAround == null)
 						{
 							_SubData.CurValueA = null;
@@ -207,7 +203,7 @@ public class ValueBase : NameValueItem, ISubInfo, IGroupRunParam
 			//IL_0026: Expected Obj, but got Unknown
 			if (_ValueChangedCommand == null)
 			{
-				_ValueChangedCommand = new DelegateCommand((Action)ValueChangedCmdExecute);
+				_ValueChangedCommand = new Mvvm.Commands.DelegateCommand((Action)ValueChangedCmdExecute);
 			}
 			return (ICommand)_ValueChangedCommand;
 		}
@@ -215,7 +211,7 @@ public class ValueBase : NameValueItem, ISubInfo, IGroupRunParam
 		{
 			//IL_0003: Unknown result type (might be due to invalid IL or missing references)
 			//IL_000d: Expected Obj, but got Unknown
-			_ValueChangedCommand = (DelegateCommand)value;
+			_ValueChangedCommand = (Mvvm.Commands.DelegateCommand)value;
 		}
 	}
 
@@ -231,10 +227,10 @@ public class ValueBase : NameValueItem, ISubInfo, IGroupRunParam
 		}
 		try
 		{
-			SevModule sevModule = GetSevModule();
-			if (sevModule != null)
+			SevModule vmModule = GetSevModule();
+			if (vmModule != null)
 			{
-				byte[] array = sevModule.UserData["@" + ComName];
+				byte[] array = vmModule.UserData["@" + ComName];
 				if (array != null)
 				{
 					string value = StringUtil.UTF8GetString(array);

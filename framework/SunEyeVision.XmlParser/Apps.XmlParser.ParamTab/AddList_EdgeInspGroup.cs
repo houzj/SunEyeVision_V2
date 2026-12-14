@@ -120,7 +120,7 @@ public class AddList_EdgeInspGroup : AddList_MultiSubModel, ISubChild, ISubInfoC
 		if (owner.ModuleTypeName.Equals("IMVSLineFindGroupModu"))
 		{
 			int num = 3;
-			if (Enumerable.Count(EnumEntrysA) >= num)
+			if (EnumEntrysA.Count() >= num)
 			{
 				SevMessageBox.Show(AppLocalizationService.GetLang("添加") + AppLocalizationService.GetLang("超限") + ":" + num, MessageButtons.Normal, MessageIcons.Warning);
 				return;
@@ -182,9 +182,9 @@ public class AddList_EdgeInspGroup : AddList_MultiSubModel, ISubChild, ISubInfoC
 		{
 			return;
 		}
-		SevModule sevModule = Operation as SevModule;
+		SevModule vmModule = Operation as SevModule;
 		Dictionary<SevIO, Combination> dictionary = new Dictionary<SevIO, Combination>();
-		foreach (SevIO input in sevModule.Inputs)
+		foreach (SevIO input in vmModule.Inputs)
 		{
 			string name = input.Name;
 			string[] array = name.Split('_');
@@ -213,8 +213,8 @@ public class AddList_EdgeInspGroup : AddList_MultiSubModel, ISubChild, ISubInfoC
 		}
 		foreach (SevIO key in dictionary.Keys)
 		{
-			sevModule.RemoveIo("Input", key);
-			sevModule.AddIO(dictionary[key], sevModule, sevModule.Inputs);
+			vmModule.RemoveIo("Input", key);
+			vmModule.AddIO(dictionary[key], vmModule, vmModule.Inputs);
 		}
 	}
 
@@ -230,11 +230,11 @@ public class AddList_EdgeInspGroup : AddList_MultiSubModel, ISubChild, ISubInfoC
 		{
 			return;
 		}
-		SevModule sevModule = moduleParamRoot.Owner as SevModule;
+		SevModule vmModule = moduleParamRoot.Owner as SevModule;
 		foreach (object item in paramCategoryByName.ItemsA)
 		{
 			ChangeParamName(item, newNode.HashCode);
-			DynamicSevIO dynamicSevIO = sevModule.AddIO(item, sevModule, sevModule.Inputs);
+			DynamicSevIO dynamicVmIO = vmModule.AddIO(item, vmModule, vmModule.Inputs);
 		}
 	}
 
@@ -259,15 +259,12 @@ public class AddList_EdgeInspGroup : AddList_MultiSubModel, ISubChild, ISubInfoC
 
 	internal void DeleteIo(string hashCode)
 	{
-		// 参数页未挂到具体模块时（如声明包加载自测）没有动态输入可清，直接返回。
-		if (!(GetTopBaseNode() is AlgorithmTabRoot algorithmTabRoot) || !(algorithmTabRoot.Owner is SevModule sevModule))
-		{
-			return;
-		}
-		List<SevIO> list = sevModule.Inputs.Where((SevIO p) => p.Name.EndsWith(hashCode + "%")).ToList();
+		AlgorithmTabRoot algorithmTabRoot = GetTopBaseNode() as AlgorithmTabRoot;
+		SevModule vmModule = algorithmTabRoot.Owner as SevModule;
+		List<SevIO> list = vmModule.Inputs.Where((SevIO p) => p.Name.EndsWith(hashCode + "%")).ToList();
 		foreach (SevIO item in list)
 		{
-			sevModule.RemoveIo("Input", item);
+			vmModule.RemoveIo("Input", item);
 		}
 	}
 
@@ -334,8 +331,8 @@ public class AddList_EdgeInspGroup : AddList_MultiSubModel, ISubChild, ISubInfoC
 		}
 		if (GetTopBaseNode() is AlgorithmTabRoot algorithmTabRoot)
 		{
-			SevModule sevModule = algorithmTabRoot.Owner as SevModule;
-			sevModule.LoadModuleRelateIO();
+			SevModule vmModule = algorithmTabRoot.Owner as SevModule;
+			vmModule.LoadModuleRelateIO();
 		}
 	}
 
@@ -346,9 +343,6 @@ public class AddList_EdgeInspGroup : AddList_MultiSubModel, ISubChild, ISubInfoC
 			LogHelper.objLog.Info("ComName：" + ComName + " value--" + val);
 			IUserBytesData moduleTagInfo = GetModuleTagInfo();
 			moduleTagInfo[ComName] = StringUtil.UTF8GetBytesPadZero(val);
-			// v2 两表分离（Parameters / BinaryParameters）：命令写二进制表后同步归一到字符串表，
-			// 否则 GetParamUnit 读字符串表只能看到最后一条命令（或空值），重开参数页丢子项。
-			TrackListCommand(val);
 			return 0;
 		}
 		catch (SevCoreException ex)
@@ -377,18 +371,6 @@ public class AddList_EdgeInspGroup : AddList_MultiSubModel, ISubChild, ISubInfoC
 			LogHelper.Error("设置参数：" + ComName + "失败：" + ex2.Message + lang2);
 			return -1;
 		}
-	}
-
-	/// <summary>列表命令：写二进制表（原厂通道）并归一到字符串表；删除行时同口径。</summary>
-	protected internal override int ApplyListCommand(string command)
-	{
-		return SetParamUnit(command);
-	}
-
-	/// <summary>删除行后清掉该 Hash 追加的动态输入（SubData_EdgeInspGroup.DeleteCommandCmdExecute 调用）。</summary>
-	protected internal override void RemoveListItemIo(string hashCode)
-	{
-		DeleteIo(hashCode);
 	}
 
 	public static string GenerateUniqueText(int num = 8)

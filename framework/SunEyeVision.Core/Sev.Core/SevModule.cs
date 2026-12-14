@@ -4119,12 +4119,14 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	}
 
 	/// <summary>
-	/// 本轮执行实际写入过的输出端口，按写入顺序。
+	/// 本轮执行实际写入过的输出端口及固化值，按写入顺序。
 	/// 对应原厂每次执行新建一份 <c>CSingleModuleRst</c>、字段在 <c>VM_M_SetString/SetInt/…</c> 写入时才创建
 	/// （ModuleFrame/02708_1800f4900 构造只建空容器；02743_1800f9c80 NewFieldResult 按需建字段）。
 	/// 平台不按声明补字段：模块没写就没有，NG/异常轮同样只上报已写内容。
+	/// 固化时机＝写入时（原厂 02743 写入即固化语义）：执行线程在此刻把 (端口, 值) 快照存下，
+	/// 上报构造从快照取，不再回读端口现值（端口在回调写入前保持上一轮回调值）。
 	/// </summary>
-	private readonly List<SevIO> executionResultWrites = new List<SevIO>();
+	private readonly List<(SevIO Io, object[] Values)> executionResultWrites = new List<(SevIO, object[])>();
 
 	/// <summary>执行开始：清空本轮结果写入记录（等价原厂为该次执行新建结果对象）。</summary>
 	internal void BeginResultExecution()
@@ -4135,15 +4137,20 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		ReportedResultOk = null;
 	}
 
-	/// <summary>本轮实际写入过的输出端口（结果上报只取这些字段）。</summary>
-	internal IReadOnlyList<SevIO> ResultWrites => executionResultWrites;
+	/// <summary>本轮实际写入的输出端口与固化值（结果上报只取这些字段）。</summary>
+	internal IReadOnlyList<(SevIO Io, object[] Values)> ResultWrites => executionResultWrites;
 
 	/// <summary>
-	/// 给输出端口写值并驱动显示刷新。
+	/// 模块执行线程发布输出结果。
 	///
-	/// 显示侧是订阅 <see cref="SevIO.ValueChanged"/> 的（FeatureBase.SetOutputFilter），
-	/// 原厂由服务端回传结果结构触发；本产品改由模块执行完直接写端口并触发同一事件，
-	/// 界面链路（Object → RenderDataCenter）无需改动。
+	/// 原厂时序（队员#5 接缝实证，VmSolution.cs:4239-4343）：客户端端口的<b>唯一写入者是结果
+	/// 回调</b>（MModuleManager_OnModuleResultCallBack → SetValue → SevIO.SetValueFromServer 带
+	/// needRaiseEvent 触发 ValueChanged 驱动 UI），模块执行线程从不直写客户端端口；结果数据在
+	/// 写入时即固化（原生 02743 NewFieldResult 写入即建字段）。
+	/// 此前本仓在此直写 <c>io.Value</c> 并即时触发 ValueChanged，与回调形成双写，回调清空判据
+	/// （module.ExecuteCount vs result.nExecuteCount，VmSolution.cs:4256-4270）因执行线程先行
+	/// 推进 io.ExecuteCount 而时序错乱——实测表现为"预编译+执行后 out0=0、in0 显示无结果"。
+	/// 现改为：只做类型规整并把 (端口, 固化值) 快照存入结果记录，端口写入与 UI 刷新全部交还回调链。
 	/// 端口为空直接报错，避免拼错端口名后静默丢结果。
 	/// </summary>
 	protected void PublishOutputValue(SevIO io, object[] values)
@@ -4158,15 +4165,10 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		// 例如 ImageListPanelBase.GetModuleSel 用 `array.GetValue(0) is IMVS_MODULE_STRING_VALUE_EX`
 		// 读 CurImagePath，判定失败会直接 return，执行期缩略图选中项不跟随。
 		values = NormalizePortValues(io, values);
-		LogHelper.Debug($"发布输出端口:{io.Name},值元素={values?.Length ?? 0},订阅者={io.ValueChangedSubscriberCount},ExecuteCount={ExecuteCount}");
-		io.ExecuteCount = ExecuteCount;
-		io.Value = values;
-		io.InvokeValueChangedEvent();
-		// 记录本轮写过的字段：结果上报只取模块写入的字段（原厂 CSingleModuleRst 按需建字段）。
-		if (!executionResultWrites.Contains(io))
-		{
-			executionResultWrites.Add(io);
-		}
+		LogHelper.Debug($"固化输出结果:{io.Name},值元素={values?.Length ?? 0},ExecuteCount={ExecuteCount}");
+		// 同名端口重复写入＝更新固化值（原厂 02743 NewFieldResult 按名建/更新字段，不产生重复字段）。
+		executionResultWrites.RemoveAll(x => x.Io == io);
+		executionResultWrites.Add((io, values));
 	}
 
 	/// <summary>

@@ -20,7 +20,7 @@ public class RadioSelecter : NameValueItem, IGroupRunParam
 
 	public ObservableCollection<object> EnumEntrys;
 
-	private DelegateCommand<object> _ValueChangedCommand;
+	private Mvvm.Commands.DelegateCommand<object> _ValueChangedCommand;
 
 	public int LangRadioSelecterWidth
 	{
@@ -104,7 +104,7 @@ public class RadioSelecter : NameValueItem, IGroupRunParam
 		{
 			if (_ValueChangedCommand == null)
 			{
-				_ValueChangedCommand = new DelegateCommand<object>((Action<object>)ValueChangedCmdExecute);
+				_ValueChangedCommand = new Mvvm.Commands.DelegateCommand<object>((Action<object>)ValueChangedCmdExecute);
 			}
 			return (ICommand)_ValueChangedCommand;
 		}

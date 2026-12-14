@@ -14,7 +14,7 @@ public class EnumerationTrigger : Enumeration
 
 	private IList _EnumEntrys = null;
 
-	private DelegateCommand _SelectedChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand _SelectedChangedCommand = null;
 
 	public override string DisplayType => "EnumerationTrigger";
 
@@ -51,7 +51,7 @@ public class EnumerationTrigger : Enumeration
 			//IL_0025: Expected Obj, but got Unknown
 			if (_SelectedChangedCommand == null)
 			{
-				_SelectedChangedCommand = new DelegateCommand((Action)SelectedChangedCmdExecute);
+				_SelectedChangedCommand = new Mvvm.Commands.DelegateCommand((Action)SelectedChangedCmdExecute);
 			}
 			return (ICommand)_SelectedChangedCommand;
 		}

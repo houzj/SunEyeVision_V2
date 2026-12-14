@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_Model Position Correction" CanTriggerRun = "TRUE">
+          <Items>
+            <GroupLinkItem Name="AssistGroup">
+              <LinkName>AssistGroup</LinkName>
+            </GroupLinkItem>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Model configuration" IsGenerate="False">
+      <TabType>1</TabType>
+      <Categorys>
+        <Category Name="Tab_Model configuration">
+          <Items>		  
+            <PathDrawingGuide Name="Path">
+              <AccessMode>O</AccessMode>
+              <SubAlgorithmTabRoot>
+                <Tabs>
+                  <Tab Name="PathGuidTab">
+                    <Categorys>
+                      <Category Name="Tab_Train Params">
+                        <Items>
+                          <Enumeration Name="ModEdgePointFindMode">
+                            <Description>Edge Type</Description>
+                            <DisplayName>Edge Type</DisplayName>
+                            <AccessMode>RW</AccessMode>
+                            <AlgorithmIndex>0x0101</AlgorithmIndex>
+                            <CurValue>0x1</CurValue>
+                            <DefaultValue>0x1</DefaultValue>
+                            <EnumEntrys>
+                              <EnumEntry Name="Best">
+                                <Description>RunParam_Max</Description>
+                                <DisplayName>RunParam_Max</DisplayName>
+                                <IsImplemented>0x1</IsImplemented>
+                                <Value>0x1</Value>
+                              </EnumEntry>
+                              <EnumEntry Name="First">
+                                <Description>First Edge</Description>
+                                <DisplayName>First Edge</DisplayName>
+                                <IsImplemented>0x1</IsImplemented>
+                                <Value>0x2</Value>
+                              </EnumEntry>
+                              <EnumEntry Name="Last">
+                                <Description>RunParam_Last</Description>
+                                <DisplayName>RunParam_Last</DisplayName>
+                                <IsImplemented>0x1</IsImplemented>
+                                <Value>0x3</Value>
+                              </EnumEntry>
+                            </EnumEntrys>
+                          </Enumeration>
+                          <Enumeration Name="ModEdgePointPolarity">
+                            <Description>EdgePolarity</Description>
+                            <DisplayName>EdgePolarity</DisplayName>
+                            <AccessMode>RW</AccessMode>
+                            <AlgorithmIndex>0x0102</AlgorithmIndex>
+                            <CurValue>0x3</CurValue>
+                            <DefaultValue>0x3</DefaultValue>
+                            <EnumEntrys>
+                              <EnumEntry Name="B2W">
+                                <Description>Dark to Light.</Description>
+                                <DisplayName>Dark to Light</DisplayName>
+                                <IsImplemented>0x1</IsImplemented>
+                                <Value>0x1</Value>
+                              </EnumEntry>
+                              <EnumEntry Name="W2B">
+                                <Description>Light to Dark.</Description>
+                                <DisplayName>Light to Dark</DisplayName>
+                                <IsImplemented>0x1</IsImplemented>
+                                <Value>0x2</Value>
+                              </EnumEntry>
+                              <EnumEntry Name="All">
+                                <Description>RunParam_Both</Description>
+                                <DisplayName>RunParam_Both</DisplayName>
+                                <IsImplemented>0x1</IsImplemented>
+                                <Value>0x3</Value>
+                              </EnumEntry>
+                            </EnumEntrys>
+                          </Enumeration>
+                          <Integer Name="ModEdgeStrength">
+                            <Description>Edge Intensity</Description>
+                            <DisplayName>EdgeThreshold</DisplayName>
+                            <AccessMode>RW</AccessMode>
+                            <AlgorithmIndex>0x0104</AlgorithmIndex>
+                            <CurValue>25</CurValue>
+                            <DefaultValue>25</DefaultValue>
+                            <MinValue>1</MinValue>
+                            <MaxValue>255</MaxValue>
+                            <IncValue>1</IncValue>
+                            <SubscribeVisible>False</SubscribeVisible>
+                          </Integer>
+                          <Integer Name="ModCaliperHeight">
+                            <Description>CaliperHeight</Description>
+                            <DisplayName>CaliperHeight</DisplayName>
+                            <AccessMode>RW</AccessMode>
+                            <AlgorithmIndex>0x0106</AlgorithmIndex>
+                            <CurValue>50</CurValue>
+                            <DefaultValue>50</DefaultValue>
+                            <MinValue>1</MinValue>
+                            <MaxValue>1500</MaxValue>
+                            <IncValue>0x1</IncValue>
+                            <SubscribeVisible>False</SubscribeVisible>
+                          </Integer>
+                          <Integer Name="ModCaliperWidth">
+                            <Description>CaliperWidth</Description>
+                            <DisplayName>CaliperWidth</DisplayName>
+                            <AccessMode>RW</AccessMode>
+                            <AlgorithmIndex>0x0107</AlgorithmIndex>
+                            <CurValue>5</CurValue>
+                            <DefaultValue>5</DefaultValue>
+                            <MinValue>1</MinValue>
+                            <MaxValue>500</MaxValue>
+                            <IncValue>0x1</IncValue>
+                            <SubscribeVisible>False</SubscribeVisible>
+                          </Integer>
+                          <Integer Name="ModHalfKernelSize">
+                            <Description>KernelSize</Description>
+                            <DisplayName>KernelSize</DisplayName>
+                            <AccessMode>RW</AccessMode>
+                            <AlgorithmIndex>0x0103</AlgorithmIndex>
+                            <CurValue>0x1</CurValue>
+                            <DefaultValue>0x1</DefaultValue>
+                            <MinValue>0x1</MinValue>
+                            <MaxValue>50</MaxValue>
+                            <IncValue>0x1</IncValue>
+                            <SubscribeVisible>False</SubscribeVisible>
+                          </Integer>
+                          <Integer Name="ModMaxPointNum">
+                            <Description>RunParam_Path Point Number</Description>
+                            <DisplayName>RunParam_Path Point Number</DisplayName>
+                            <AccessMode>RW</AccessMode>
+                            <AlgorithmIndex>0x0101</AlgorithmIndex>
+                            <CurValue>25</CurValue>
+                            <DefaultValue>25</DefaultValue>
+                            <MinValue>2</MinValue>
+                            <MaxValue>300</MaxValue>
+                            <IncValue>1</IncValue>
+                            <SubscribeVisible>False</SubscribeVisible>
+                          </Integer>
+                          <Integer Name="ModPointOffsetLen">
+                            <Description>RunParam_Position Offset</Description>
+                            <DisplayName>RunParam_Position Offset</DisplayName>
+                            <AccessMode>RW</AccessMode>
+                            <AlgorithmIndex>0x0102</AlgorithmIndex>
+                            <CurValue>0x0</CurValue>
+                            <DefaultValue>0x0</DefaultValue>
+                            <MinValue>-1000</MinValue>
+                            <MaxValue>1000</MaxValue>
+                            <IncValue>0x1</IncValue>
+                            <SubscribeVisible>False</SubscribeVisible>
+                          </Integer>
+                          <!-- <Expand>
+                            <CurValue>False</CurValue>
+                            <Triggers>
+                              <Trigger>
+                                <Property>CurValue</Property>
+                                <Value>False</Value>
+                                <Setters>
+                                  <Setter>
+                                    <TargetName>ModHalfKernelSize</TargetName>
+                                    <OperationName>HiddenOperation</OperationName>
+                                  </Setter>
+                                </Setters>
+                              </Trigger>
+                            </Triggers>
+                          </Expand>
+                          <Integer Name="ModHalfKernelSize">
+                            <Description>KernelSize</Description>
+                            <DisplayName>KernelSize</DisplayName>
+                            <Visibility>Expert</Visibility>
+                            <AccessMode>RW</AccessMode>
+                            <AlgorithmIndex>0x0103</AlgorithmIndex>
+                            <CurValue>0x1</CurValue>
+                            <DefaultValue>0x1</DefaultValue>
+                            <MinValue>0x1</MinValue>
+                            <MaxValue>50</MaxValue>
+                            <IncValue>0x1</IncValue>
+                            <CustomVisible>False</CustomVisible>
+                          </Integer> -->
+                        </Items>
+                      </Category>
+                    </Categorys>
+                  </Tab>
+                </Tabs>
+              </SubAlgorithmTabRoot>
+            </PathDrawingGuide>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Detection Parameters" CanTriggerRun = "TRUE">
+          <Items>
+            <Enumeration Name="ModPointMode">
+              <Description>RunParam_Extraction Method</Description>
+              <DisplayName>RunParam_Extraction Method</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0101</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="Best">
+                  <Description>RunParam_Equal Intervals Points</Description>
+                  <DisplayName>RunParam_Equal Intervals Points</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="First">
+                  <Description>RunParam_Find Edge Points</Description>
+                  <DisplayName>RunParam_Find Edge Points</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ArcParamEnable</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <!-- 			    <Triggers>
+					<Trigger>
+						<Property>CurValue</Property>
+						<Value>1</Value>
+						<Setters>
+							<Setter>
+								<TargetName>EdgePointFindMode</TargetName>
+								<OperationName>VisibleOperation</OperationName>
+							</Setter>	
+							<Setter>
+								<TargetName>EdgePointPolarity</TargetName>
+								<OperationName>VisibleOperation</OperationName>
+							</Setter>		
+                            <Setter>
+								<TargetName>EdgeStrength</TargetName>
+								<OperationName>VisibleOperation</OperationName>
+							</Setter>	
+							<Setter>
+								<TargetName>CaliperHeight</TargetName>
+								<OperationName>VisibleOperation</OperationName>
+							</Setter>	
+                            <Setter>
+								<TargetName>CaliperWidth</TargetName>
+								<OperationName>VisibleOperation</OperationName>
+							</Setter>	
+							<Setter>
+								<TargetName>HalfKernelSize</TargetName>
+								<OperationName>VisibleOperation</OperationName>
+							</Setter>	
+                            <Setter>
+								<TargetName>PointOffsetLen</TargetName>
+								<OperationName>VisibleOperation</OperationName>
+							</Setter>							
+						</Setters>
+					</Trigger>
+				</Triggers> -->
+            </Enumeration>
+            <Boolean Name="ArcParamEnable">
+              <CustomVisible>True</CustomVisible>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>RunParam_OutputArcParam</Description>
+              <DisplayName>RunParam_ArcParamEnable</DisplayName>
+              <AccessMode>RW</AccessMode>
+            </Boolean>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="EdgeLocation">
+              <Description>GluePoint</Description>
+              <DisplayName>GluePoint</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>GluePoint</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="ResutlText">
+              <Description>Text</Description>
+              <DisplayName>RunParam_Text</DisplayName>
+              <AccessMode>O</AccessMode>
+              <PanVisible>False</PanVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Show Text</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

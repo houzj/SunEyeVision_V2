@@ -27,15 +27,14 @@ using Microsoft.Win32;
 using Mvvm.Commands;
 using SunEyeVision.Controls;
 using SunEyeVision.ModuleControl;
-// 训练页批量图片条目沿用 MarkInspUI 的显示面（原厂 VMControls.WPF.ImageEntity 的显示字段：
-// ImagePath/ImageWidth/ImageHeight/IsCalibrated/IsChecked），与垫层的 VM.ModuleControl.ImageEntity
-// （模型侧 Buffer/Boxes/MatchBox 字段）同名不同面，故用别名定死到 MarkInspUI 那份。
-using ImageEntity = SunEyeVision.MarkInspUI.ImageEntity;
+// 训练页批量图片条目沿用原厂 VMControls.WPF.ImageEntity 的显示字段
+// （ImagePath/ImageWidth/ImageHeight/IsCalibrated/IsChecked），与垫层的 VM.ModuleControl.ImageEntity
+// （模型侧 Buffer/Boxes/MatchBox 字段）同名不同面，故用别名定死到 VA 控件自包含的本地那份。
+using ImageEntity = SunEyeVision.MarkInspVAUI.ImageEntity;
 using SunEyeVision.Utility;
 using SunEyeVision.Controls.BaseInterface;
 using SunEyeVision.Controls.RenderInterface;
 
-using SunEyeVision.MarkInspUI;
 using SunEyeVision.XmlUi;
 using SunEyeVision.XmlParser.ParamTab;
 using SunEyeVision.Controls.Interface;

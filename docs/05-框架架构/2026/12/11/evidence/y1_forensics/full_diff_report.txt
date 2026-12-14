@@ -1,0 +1,1271 @@
+====================================================================================================
+FILE DynamicInput.cs  orig_filtered=2582 mine_filtered=2582
+====================================================================================================
+
+--- DIFF #1 [replace] orig[5:5] mine[5:5] ---
+  O L5 [NOISE]: using HikExternalCall.Common;
+  M L5 [NOISE]: using SunEyeVision.ExternalCall.Common;
+
+--- DIFF #2 [replace] orig[19:19] mine[19:19] ---
+  O L30 [NOISE]: VmException ex = new VmException(-536870911);
+  M L30 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #3 [replace] orig[26:26] mine[26:26] ---
+  O L37 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+  M L37 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+
+--- DIFF #4 [replace] orig[29:29] mine[29:29] ---
+  O L40 [NOISE]: VmException ex2 = new VmException(num);
+  M L40 [NOISE]: SevCoreException ex2 = new SevCoreException(num);
+
+--- DIFF #5 [replace] orig[34:34] mine[34:34] ---
+  O L45 [NOISE]: VmException ex3 = new VmException(-536870910);
+  M L45 [NOISE]: SevCoreException ex3 = new SevCoreException(-536870910);
+
+--- DIFF #6 [replace] orig[54:54] mine[54:54] ---
+  O L65 [NOISE]: VmException ex4 = new VmException(-536870129);
+  M L65 [NOISE]: SevCoreException ex4 = new SevCoreException(-536870129);
+
+--- DIFF #7 [replace] orig[73:73] mine[73:73] ---
+  O L84 [NOISE]: VmException ex5 = new VmException(-536870129);
+  M L84 [NOISE]: SevCoreException ex5 = new SevCoreException(-536870129);
+
+--- DIFF #8 [replace] orig[76:76] mine[76:76] ---
+  O L87 [NOISE]: VmException ex6 = new VmException(-536870129);
+  M L87 [NOISE]: SevCoreException ex6 = new SevCoreException(-536870129);
+
+--- DIFF #9 [replace] orig[84:84] mine[84:84] ---
+  O L95 [NOISE]: VmException ex7 = new VmException(-536870881);
+  M L95 [NOISE]: SevCoreException ex7 = new SevCoreException(-536870881);
+
+--- DIFF #10 [replace] orig[122:122] mine[122:122] ---
+  O L133 [NOISE]: VmException ex8 = new VmException(-536870911);
+  M L133 [NOISE]: SevCoreException ex8 = new SevCoreException(-536870911);
+
+--- DIFF #11 [replace] orig[139:139] mine[139:139] ---
+  O L150 [REAL ]: num = ServerSDKAPI.IMVS_SetInputInt(CVmObjectBase.mhandle, ModuleID, ref pstIntListInfo);
+  M L150 [REAL ]: num = ServerSDKAPI.IMVS_SetInputInt(CSevObjectBase.mhandle, ModuleID, ref pstIntListInfo);
+
+--- DIFF #12 [replace] orig[155:155] mine[155:155] ---
+  O L166 [NOISE]: VmException ex9 = new VmException(num);
+  M L166 [NOISE]: SevCoreException ex9 = new SevCoreException(num);
+
+--- DIFF #13 [replace] orig[163:163] mine[163:163] ---
+  O L174 [REAL ]: num = ServerSDKAPI.IMVS_SetInputImage(CVmObjectBase.mhandle, ModuleID, ref pstImageInfo);
+  M L174 [REAL ]: num = ServerSDKAPI.IMVS_SetInputImage(CSevObjectBase.mhandle, ModuleID, ref pstImageInfo);
+
+--- DIFF #14 [replace] orig[166:166] mine[166:166] ---
+  O L177 [NOISE]: VmException ex10 = new VmException(num);
+  M L177 [NOISE]: SevCoreException ex10 = new SevCoreException(num);
+
+--- DIFF #15 [replace] orig[174:174] mine[174:174] ---
+  O L186 [NOISE]: VmException ex = new VmException(-536870911);
+  M L186 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #16 [replace] orig[181:181] mine[181:181] ---
+  O L193 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+  M L193 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+
+--- DIFF #17 [replace] orig[184:184] mine[184:184] ---
+  O L196 [NOISE]: VmException ex2 = new VmException(num);
+  M L196 [NOISE]: SevCoreException ex2 = new SevCoreException(num);
+
+--- DIFF #18 [replace] orig[189:189] mine[189:189] ---
+  O L201 [NOISE]: VmException ex3 = new VmException(-536870910);
+  M L201 [NOISE]: SevCoreException ex3 = new SevCoreException(-536870910);
+
+--- DIFF #19 [replace] orig[208:208] mine[208:208] ---
+  O L220 [NOISE]: VmException ex4 = new VmException(-536870129);
+  M L220 [NOISE]: SevCoreException ex4 = new SevCoreException(-536870129);
+
+--- DIFF #20 [replace] orig[219:219] mine[219:219] ---
+  O L231 [NOISE]: VmException ex5 = new VmException(-536870129);
+  M L231 [NOISE]: SevCoreException ex5 = new SevCoreException(-536870129);
+
+--- DIFF #21 [replace] orig[232:232] mine[232:232] ---
+  O L244 [NOISE]: VmException ex6 = new VmException(-536870129);
+  M L244 [NOISE]: SevCoreException ex6 = new SevCoreException(-536870129);
+
+--- DIFF #22 [replace] orig[240:240] mine[240:240] ---
+  O L252 [NOISE]: VmException ex7 = new VmException(-536870129);
+  M L252 [NOISE]: SevCoreException ex7 = new SevCoreException(-536870129);
+
+--- DIFF #23 [replace] orig[298:298] mine[298:298] ---
+  O L310 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+  M L310 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+
+--- DIFF #24 [replace] orig[314:314] mine[314:314] ---
+  O L326 [NOISE]: VmException ex8 = new VmException(num);
+  M L326 [NOISE]: SevCoreException ex8 = new SevCoreException(num);
+
+--- DIFF #25 [replace] orig[319:319] mine[319:319] ---
+  O L331 [NOISE]: VmException ex9 = new VmException(-536870881);
+  M L331 [NOISE]: SevCoreException ex9 = new SevCoreException(-536870881);
+
+--- DIFF #26 [replace] orig[326:326] mine[326:326] ---
+  O L339 [NOISE]: VmException ex = new VmException(-536870911);
+  M L339 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #27 [replace] orig[333:333] mine[333:333] ---
+  O L346 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+  M L346 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+
+--- DIFF #28 [replace] orig[336:336] mine[336:336] ---
+  O L349 [NOISE]: VmException ex2 = new VmException(num);
+  M L349 [NOISE]: SevCoreException ex2 = new SevCoreException(num);
+
+--- DIFF #29 [replace] orig[341:341] mine[341:341] ---
+  O L354 [NOISE]: VmException ex3 = new VmException(-536870910);
+  M L354 [NOISE]: SevCoreException ex3 = new SevCoreException(-536870910);
+
+--- DIFF #30 [replace] orig[360:360] mine[360:360] ---
+  O L373 [NOISE]: VmException ex4 = new VmException(-536870129);
+  M L373 [NOISE]: SevCoreException ex4 = new SevCoreException(-536870129);
+
+--- DIFF #31 [replace] orig[371:371] mine[371:371] ---
+  O L384 [NOISE]: VmException ex5 = new VmException(-536870129);
+  M L384 [NOISE]: SevCoreException ex5 = new SevCoreException(-536870129);
+
+--- DIFF #32 [replace] orig[384:384] mine[384:384] ---
+  O L397 [NOISE]: VmException ex6 = new VmException(-536870129);
+  M L397 [NOISE]: SevCoreException ex6 = new SevCoreException(-536870129);
+
+--- DIFF #33 [replace] orig[392:392] mine[392:392] ---
+  O L405 [NOISE]: VmException ex7 = new VmException(-536870129);
+  M L405 [NOISE]: SevCoreException ex7 = new SevCoreException(-536870129);
+
+--- DIFF #34 [replace] orig[454:454] mine[454:454] ---
+  O L467 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+  M L467 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+
+--- DIFF #35 [replace] orig[470:470] mine[470:470] ---
+  O L483 [NOISE]: VmException ex8 = new VmException(num);
+  M L483 [NOISE]: SevCoreException ex8 = new SevCoreException(num);
+
+--- DIFF #36 [replace] orig[475:475] mine[475:475] ---
+  O L488 [NOISE]: VmException ex9 = new VmException(-536870881);
+  M L488 [NOISE]: SevCoreException ex9 = new SevCoreException(-536870881);
+
+--- DIFF #37 [replace] orig[482:482] mine[482:482] ---
+  O L496 [NOISE]: VmException ex = new VmException(-536870911);
+  M L496 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #38 [replace] orig[489:489] mine[489:489] ---
+  O L503 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+  M L503 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+
+--- DIFF #39 [replace] orig[492:492] mine[492:492] ---
+  O L506 [NOISE]: VmException ex2 = new VmException(num);
+  M L506 [NOISE]: SevCoreException ex2 = new SevCoreException(num);
+
+--- DIFF #40 [replace] orig[497:497] mine[497:497] ---
+  O L511 [NOISE]: VmException ex3 = new VmException(-536870910);
+  M L511 [NOISE]: SevCoreException ex3 = new SevCoreException(-536870910);
+
+--- DIFF #41 [replace] orig[516:516] mine[516:516] ---
+  O L530 [NOISE]: VmException ex4 = new VmException(-536870129);
+  M L530 [NOISE]: SevCoreException ex4 = new SevCoreException(-536870129);
+
+--- DIFF #42 [replace] orig[527:527] mine[527:527] ---
+  O L541 [NOISE]: VmException ex5 = new VmException(-536870129);
+  M L541 [NOISE]: SevCoreException ex5 = new SevCoreException(-536870129);
+
+--- DIFF #43 [replace] orig[535:535] mine[535:535] ---
+  O L549 [NOISE]: VmException ex6 = new VmException(-536870129);
+  M L549 [NOISE]: SevCoreException ex6 = new SevCoreException(-536870129);
+
+--- DIFF #44 [replace] orig[545:545] mine[545:545] ---
+  O L559 [NOISE]: VmException ex7 = new VmException(-536870129);
+  M L559 [NOISE]: SevCoreException ex7 = new SevCoreException(-536870129);
+
+--- DIFF #45 [replace] orig[597:597] mine[597:597] ---
+  O L611 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+  M L611 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+
+--- DIFF #46 [replace] orig[613:613] mine[613:613] ---
+  O L627 [NOISE]: VmException ex8 = new VmException(num);
+  M L627 [NOISE]: SevCoreException ex8 = new SevCoreException(num);
+
+--- DIFF #47 [replace] orig[618:618] mine[618:618] ---
+  O L632 [NOISE]: VmException ex9 = new VmException(-536870881);
+  M L632 [NOISE]: SevCoreException ex9 = new SevCoreException(-536870881);
+
+--- DIFF #48 [replace] orig[625:625] mine[625:625] ---
+  O L640 [NOISE]: VmException ex = new VmException(-536870911);
+  M L640 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #49 [replace] orig[632:632] mine[632:632] ---
+  O L647 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+  M L647 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+
+--- DIFF #50 [replace] orig[635:635] mine[635:635] ---
+  O L650 [NOISE]: VmException ex2 = new VmException(num);
+  M L650 [NOISE]: SevCoreException ex2 = new SevCoreException(num);
+
+--- DIFF #51 [replace] orig[640:640] mine[640:640] ---
+  O L655 [NOISE]: VmException ex3 = new VmException(-536870910);
+  M L655 [NOISE]: SevCoreException ex3 = new SevCoreException(-536870910);
+
+--- DIFF #52 [replace] orig[659:659] mine[659:659] ---
+  O L674 [NOISE]: VmException ex4 = new VmException(-536870129);
+  M L674 [NOISE]: SevCoreException ex4 = new SevCoreException(-536870129);
+
+--- DIFF #53 [replace] orig[670:670] mine[670:670] ---
+  O L685 [NOISE]: VmException ex5 = new VmException(-536870129);
+  M L685 [NOISE]: SevCoreException ex5 = new SevCoreException(-536870129);
+
+--- DIFF #54 [replace] orig[678:678] mine[678:678] ---
+  O L693 [NOISE]: VmException ex6 = new VmException(-536870129);
+  M L693 [NOISE]: SevCoreException ex6 = new SevCoreException(-536870129);
+
+--- DIFF #55 [replace] orig[688:688] mine[688:688] ---
+  O L703 [NOISE]: VmException ex7 = new VmException(-536870129);
+  M L703 [NOISE]: SevCoreException ex7 = new SevCoreException(-536870129);
+
+--- DIFF #56 [replace] orig[746:746] mine[746:746] ---
+  O L761 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+  M L761 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+
+--- DIFF #57 [replace] orig[762:762] mine[762:762] ---
+  O L777 [NOISE]: VmException ex8 = new VmException(num);
+  M L777 [NOISE]: SevCoreException ex8 = new SevCoreException(num);
+
+--- DIFF #58 [replace] orig[767:767] mine[767:767] ---
+  O L782 [NOISE]: VmException ex9 = new VmException(-536870881);
+  M L782 [NOISE]: SevCoreException ex9 = new SevCoreException(-536870881);
+
+--- DIFF #59 [replace] orig[774:774] mine[774:774] ---
+  O L790 [NOISE]: VmException ex = new VmException(-536870911);
+  M L790 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #60 [replace] orig[781:781] mine[781:781] ---
+  O L797 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+  M L797 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+
+--- DIFF #61 [replace] orig[784:784] mine[784:784] ---
+  O L800 [NOISE]: VmException ex2 = new VmException(num);
+  M L800 [NOISE]: SevCoreException ex2 = new SevCoreException(num);
+
+--- DIFF #62 [replace] orig[789:789] mine[789:789] ---
+  O L805 [NOISE]: VmException ex3 = new VmException(-536870910);
+  M L805 [NOISE]: SevCoreException ex3 = new SevCoreException(-536870910);
+
+--- DIFF #63 [replace] orig[808:808] mine[808:808] ---
+  O L824 [NOISE]: VmException ex4 = new VmException(-536870129);
+  M L824 [NOISE]: SevCoreException ex4 = new SevCoreException(-536870129);
+
+--- DIFF #64 [replace] orig[821:821] mine[821:821] ---
+  O L837 [NOISE]: VmException ex5 = new VmException(-536870129);
+  M L837 [NOISE]: SevCoreException ex5 = new SevCoreException(-536870129);
+
+--- DIFF #65 [replace] orig[829:829] mine[829:829] ---
+  O L845 [NOISE]: VmException ex6 = new VmException(-536870129);
+  M L845 [NOISE]: SevCoreException ex6 = new SevCoreException(-536870129);
+
+--- DIFF #66 [replace] orig[884:884] mine[884:884] ---
+  O L900 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+  M L900 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+
+--- DIFF #67 [replace] orig[900:900] mine[900:900] ---
+  O L916 [NOISE]: VmException ex7 = new VmException(num);
+  M L916 [NOISE]: SevCoreException ex7 = new SevCoreException(num);
+
+--- DIFF #68 [replace] orig[905:905] mine[905:905] ---
+  O L921 [NOISE]: VmException ex8 = new VmException(-536870881);
+  M L921 [NOISE]: SevCoreException ex8 = new SevCoreException(-536870881);
+
+--- DIFF #69 [replace] orig[912:912] mine[912:912] ---
+  O L929 [NOISE]: VmException ex = new VmException(-536870911);
+  M L929 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #70 [replace] orig[919:919] mine[919:919] ---
+  O L936 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+  M L936 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+
+--- DIFF #71 [replace] orig[922:922] mine[922:922] ---
+  O L939 [NOISE]: VmException ex2 = new VmException(num);
+  M L939 [NOISE]: SevCoreException ex2 = new SevCoreException(num);
+
+--- DIFF #72 [replace] orig[927:927] mine[927:927] ---
+  O L944 [NOISE]: VmException ex3 = new VmException(-536870910);
+  M L944 [NOISE]: SevCoreException ex3 = new SevCoreException(-536870910);
+
+--- DIFF #73 [replace] orig[946:946] mine[946:946] ---
+  O L963 [NOISE]: VmException ex4 = new VmException(-536870129);
+  M L963 [NOISE]: SevCoreException ex4 = new SevCoreException(-536870129);
+
+--- DIFF #74 [replace] orig[957:957] mine[957:957] ---
+  O L974 [NOISE]: VmException ex5 = new VmException(-536870129);
+  M L974 [NOISE]: SevCoreException ex5 = new SevCoreException(-536870129);
+
+--- DIFF #75 [replace] orig[1006:1006] mine[1006:1006] ---
+  O L1023 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+  M L1023 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+
+--- DIFF #76 [replace] orig[1022:1022] mine[1022:1022] ---
+  O L1039 [NOISE]: VmException ex6 = new VmException(num);
+  M L1039 [NOISE]: SevCoreException ex6 = new SevCoreException(num);
+
+--- DIFF #77 [replace] orig[1027:1027] mine[1027:1027] ---
+  O L1044 [NOISE]: VmException ex7 = new VmException(-536870881);
+  M L1044 [NOISE]: SevCoreException ex7 = new SevCoreException(-536870881);
+
+--- DIFF #78 [replace] orig[1034:1034] mine[1034:1034] ---
+  O L1052 [NOISE]: VmException ex = new VmException(-536870911);
+  M L1052 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #79 [replace] orig[1041:1041] mine[1041:1041] ---
+  O L1059 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+  M L1059 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+
+--- DIFF #80 [replace] orig[1044:1044] mine[1044:1044] ---
+  O L1062 [NOISE]: VmException ex2 = new VmException(num);
+  M L1062 [NOISE]: SevCoreException ex2 = new SevCoreException(num);
+
+--- DIFF #81 [replace] orig[1049:1049] mine[1049:1049] ---
+  O L1067 [NOISE]: VmException ex3 = new VmException(-536870910);
+  M L1067 [NOISE]: SevCoreException ex3 = new SevCoreException(-536870910);
+
+--- DIFF #82 [replace] orig[1068:1068] mine[1068:1068] ---
+  O L1086 [NOISE]: VmException ex4 = new VmException(-536870129);
+  M L1086 [NOISE]: SevCoreException ex4 = new SevCoreException(-536870129);
+
+--- DIFF #83 [replace] orig[1079:1079] mine[1079:1079] ---
+  O L1097 [NOISE]: VmException ex5 = new VmException(-536870129);
+  M L1097 [NOISE]: SevCoreException ex5 = new SevCoreException(-536870129);
+
+--- DIFF #84 [replace] orig[1092:1092] mine[1092:1092] ---
+  O L1110 [NOISE]: VmException ex6 = new VmException(-536870129);
+  M L1110 [NOISE]: SevCoreException ex6 = new SevCoreException(-536870129);
+
+--- DIFF #85 [replace] orig[1100:1100] mine[1100:1100] ---
+  O L1118 [NOISE]: VmException ex7 = new VmException(-536870129);
+  M L1118 [NOISE]: SevCoreException ex7 = new SevCoreException(-536870129);
+
+--- DIFF #86 [replace] orig[1147:1147] mine[1147:1147] ---
+  O L1165 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+  M L1165 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+
+--- DIFF #87 [replace] orig[1163:1163] mine[1163:1163] ---
+  O L1181 [NOISE]: VmException ex8 = new VmException(num);
+  M L1181 [NOISE]: SevCoreException ex8 = new SevCoreException(num);
+
+--- DIFF #88 [replace] orig[1168:1168] mine[1168:1168] ---
+  O L1186 [NOISE]: VmException ex9 = new VmException(-536870881);
+  M L1186 [NOISE]: SevCoreException ex9 = new SevCoreException(-536870881);
+
+--- DIFF #89 [replace] orig[1175:1175] mine[1175:1175] ---
+  O L1194 [NOISE]: VmException ex = new VmException(-536870911);
+  M L1194 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #90 [replace] orig[1182:1182] mine[1182:1182] ---
+  O L1201 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+  M L1201 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+
+--- DIFF #91 [replace] orig[1185:1185] mine[1185:1185] ---
+  O L1204 [NOISE]: VmException ex2 = new VmException(num);
+  M L1204 [NOISE]: SevCoreException ex2 = new SevCoreException(num);
+
+--- DIFF #92 [replace] orig[1190:1190] mine[1190:1190] ---
+  O L1209 [NOISE]: VmException ex3 = new VmException(-536870910);
+  M L1209 [NOISE]: SevCoreException ex3 = new SevCoreException(-536870910);
+
+--- DIFF #93 [replace] orig[1209:1209] mine[1209:1209] ---
+  O L1228 [NOISE]: VmException ex4 = new VmException(-536870129);
+  M L1228 [NOISE]: SevCoreException ex4 = new SevCoreException(-536870129);
+
+--- DIFF #94 [replace] orig[1226:1226] mine[1226:1226] ---
+  O L1245 [NOISE]: VmException ex5 = new VmException(-536870881);
+  M L1245 [NOISE]: SevCoreException ex5 = new SevCoreException(-536870881);
+
+--- DIFF #95 [replace] orig[1243:1243] mine[1243:1243] ---
+  O L1262 [REAL ]: num = ServerSDKAPI.IMVS_SetInputPointset(CVmObjectBase.mhandle, ModuleID, ref pstPointsetInfo);
+  M L1262 [REAL ]: num = ServerSDKAPI.IMVS_SetInputPointset(CSevObjectBase.mhandle, ModuleID, ref pstPointsetInfo);
+
+--- DIFF #96 [replace] orig[1247:1247] mine[1247:1247] ---
+  O L1266 [NOISE]: VmException ex6 = new VmException(num);
+  M L1266 [NOISE]: SevCoreException ex6 = new SevCoreException(num);
+
+--- DIFF #97 [replace] orig[1255:1255] mine[1255:1255] ---
+  O L1275 [NOISE]: VmException ex = new VmException(-536870911);
+  M L1275 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #98 [replace] orig[1262:1262] mine[1262:1262] ---
+  O L1282 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+  M L1282 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+
+--- DIFF #99 [replace] orig[1265:1265] mine[1265:1265] ---
+  O L1285 [NOISE]: VmException ex2 = new VmException(num);
+  M L1285 [NOISE]: SevCoreException ex2 = new SevCoreException(num);
+
+--- DIFF #100 [replace] orig[1270:1270] mine[1270:1270] ---
+  O L1290 [NOISE]: VmException ex3 = new VmException(-536870910);
+  M L1290 [NOISE]: SevCoreException ex3 = new SevCoreException(-536870910);
+
+--- DIFF #101 [replace] orig[1289:1289] mine[1289:1289] ---
+  O L1309 [NOISE]: VmException ex4 = new VmException(-536870129);
+  M L1309 [NOISE]: SevCoreException ex4 = new SevCoreException(-536870129);
+
+--- DIFF #102 [replace] orig[1300:1300] mine[1300:1300] ---
+  O L1320 [NOISE]: VmException ex5 = new VmException(-536870129);
+  M L1320 [NOISE]: SevCoreException ex5 = new SevCoreException(-536870129);
+
+--- DIFF #103 [replace] orig[1313:1313] mine[1313:1313] ---
+  O L1333 [NOISE]: VmException ex6 = new VmException(-536870129);
+  M L1333 [NOISE]: SevCoreException ex6 = new SevCoreException(-536870129);
+
+--- DIFF #104 [replace] orig[1321:1321] mine[1321:1321] ---
+  O L1341 [NOISE]: VmException ex7 = new VmException(-536870129);
+  M L1341 [NOISE]: SevCoreException ex7 = new SevCoreException(-536870129);
+
+--- DIFF #105 [replace] orig[1377:1377] mine[1377:1377] ---
+  O L1397 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+  M L1397 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+
+--- DIFF #106 [replace] orig[1393:1393] mine[1393:1393] ---
+  O L1413 [NOISE]: VmException ex8 = new VmException(num);
+  M L1413 [NOISE]: SevCoreException ex8 = new SevCoreException(num);
+
+--- DIFF #107 [replace] orig[1398:1398] mine[1398:1398] ---
+  O L1418 [NOISE]: VmException ex9 = new VmException(-536870881);
+  M L1418 [NOISE]: SevCoreException ex9 = new SevCoreException(-536870881);
+
+--- DIFF #108 [replace] orig[1405:1405] mine[1405:1405] ---
+  O L1426 [NOISE]: VmException ex = new VmException(-536870911);
+  M L1426 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #109 [replace] orig[1412:1412] mine[1412:1412] ---
+  O L1433 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+  M L1433 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+
+--- DIFF #110 [replace] orig[1415:1415] mine[1415:1415] ---
+  O L1436 [NOISE]: VmException ex2 = new VmException(num);
+  M L1436 [NOISE]: SevCoreException ex2 = new SevCoreException(num);
+
+--- DIFF #111 [replace] orig[1420:1420] mine[1420:1420] ---
+  O L1441 [NOISE]: VmException ex3 = new VmException(-536870910);
+  M L1441 [NOISE]: SevCoreException ex3 = new SevCoreException(-536870910);
+
+--- DIFF #112 [replace] orig[1439:1439] mine[1439:1439] ---
+  O L1460 [NOISE]: VmException ex4 = new VmException(-536870129);
+  M L1460 [NOISE]: SevCoreException ex4 = new SevCoreException(-536870129);
+
+--- DIFF #113 [replace] orig[1459:1459] mine[1459:1459] ---
+  O L1480 [NOISE]: VmException ex5 = new VmException(-536870129);
+  M L1480 [NOISE]: SevCoreException ex5 = new SevCoreException(-536870129);
+
+--- DIFF #114 [replace] orig[1467:1467] mine[1467:1467] ---
+  O L1488 [NOISE]: VmException ex6 = new VmException(-536870881);
+  M L1488 [NOISE]: SevCoreException ex6 = new SevCoreException(-536870881);
+
+--- DIFF #115 [replace] orig[1504:1504] mine[1504:1504] ---
+  O L1525 [REAL ]: num = ServerSDKAPI.IMVS_SetInputInt(CVmObjectBase.mhandle, ModuleID, ref pstIntListInfo);
+  M L1525 [REAL ]: num = ServerSDKAPI.IMVS_SetInputInt(CSevObjectBase.mhandle, ModuleID, ref pstIntListInfo);
+
+--- DIFF #116 [replace] orig[1520:1520] mine[1520:1520] ---
+  O L1541 [NOISE]: VmException ex7 = new VmException(num);
+  M L1541 [NOISE]: SevCoreException ex7 = new SevCoreException(num);
+
+--- DIFF #117 [replace] orig[1561:1561] mine[1561:1561] ---
+  O L1582 [REAL ]: num = ServerSDKAPI.IMVS_SetInputString(CVmObjectBase.mhandle, ModuleID, ref pstStringListInfo);
+  M L1582 [REAL ]: num = ServerSDKAPI.IMVS_SetInputString(CSevObjectBase.mhandle, ModuleID, ref pstStringListInfo);
+
+--- DIFF #118 [replace] orig[1577:1577] mine[1577:1577] ---
+  O L1598 [NOISE]: VmException ex8 = new VmException(num);
+  M L1598 [NOISE]: SevCoreException ex8 = new SevCoreException(num);
+
+--- DIFF #119 [replace] orig[1585:1585] mine[1585:1585] ---
+  O L1607 [NOISE]: VmException ex = new VmException(-536870911);
+  M L1607 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #120 [replace] orig[1592:1592] mine[1592:1592] ---
+  O L1614 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+  M L1614 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+
+--- DIFF #121 [replace] orig[1595:1595] mine[1595:1595] ---
+  O L1617 [NOISE]: VmException ex2 = new VmException(num);
+  M L1617 [NOISE]: SevCoreException ex2 = new SevCoreException(num);
+
+--- DIFF #122 [replace] orig[1600:1600] mine[1600:1600] ---
+  O L1622 [NOISE]: VmException ex3 = new VmException(-536870910);
+  M L1622 [NOISE]: SevCoreException ex3 = new SevCoreException(-536870910);
+
+--- DIFF #123 [replace] orig[1621:1621] mine[1621:1621] ---
+  O L1643 [NOISE]: VmException ex4 = new VmException(-536870129);
+  M L1643 [NOISE]: SevCoreException ex4 = new SevCoreException(-536870129);
+
+--- DIFF #124 [replace] orig[1650:1650] mine[1650:1650] ---
+  O L1672 [NOISE]: VmException ex5 = new VmException(-536870129);
+  M L1672 [NOISE]: SevCoreException ex5 = new SevCoreException(-536870129);
+
+--- DIFF #125 [replace] orig[1655:1655] mine[1655:1655] ---
+  O L1677 [NOISE]: VmException ex6 = new VmException(-536870129);
+  M L1677 [NOISE]: SevCoreException ex6 = new SevCoreException(-536870129);
+
+--- DIFF #126 [replace] orig[1658:1658] mine[1658:1658] ---
+  O L1680 [NOISE]: VmException ex7 = new VmException(-536870129);
+  M L1680 [NOISE]: SevCoreException ex7 = new SevCoreException(-536870129);
+
+--- DIFF #127 [replace] orig[1666:1666] mine[1666:1666] ---
+  O L1688 [NOISE]: VmException ex8 = new VmException(-536870881);
+  M L1688 [NOISE]: SevCoreException ex8 = new SevCoreException(-536870881);
+
+--- DIFF #128 [replace] orig[1704:1704] mine[1704:1704] ---
+  O L1726 [NOISE]: VmException ex9 = new VmException(-536870911);
+  M L1726 [NOISE]: SevCoreException ex9 = new SevCoreException(-536870911);
+
+--- DIFF #129 [replace] orig[1737:1737] mine[1737:1737] ---
+  O L1759 [REAL ]: num = ServerSDKAPI.IMVS_SetInputInt(CVmObjectBase.mhandle, ModuleID, ref pstIntListInfo);
+  M L1759 [REAL ]: num = ServerSDKAPI.IMVS_SetInputInt(CSevObjectBase.mhandle, ModuleID, ref pstIntListInfo);
+
+--- DIFF #130 [replace] orig[1753:1753] mine[1753:1753] ---
+  O L1775 [NOISE]: VmException ex10 = new VmException(num);
+  M L1775 [NOISE]: SevCoreException ex10 = new SevCoreException(num);
+
+--- DIFF #131 [replace] orig[1781:1781] mine[1781:1781] ---
+  O L1803 [REAL ]: num = ServerSDKAPI.IMVS_SetInputString(CVmObjectBase.mhandle, ModuleID, ref pstStringListInfo);
+  M L1803 [REAL ]: num = ServerSDKAPI.IMVS_SetInputString(CSevObjectBase.mhandle, ModuleID, ref pstStringListInfo);
+
+--- DIFF #132 [replace] orig[1794:1794] mine[1794:1794] ---
+  O L1816 [NOISE]: VmException ex11 = new VmException(num);
+  M L1816 [NOISE]: SevCoreException ex11 = new SevCoreException(num);
+
+--- DIFF #133 [replace] orig[1802:1802] mine[1802:1802] ---
+  O L1824 [REAL ]: num = ServerSDKAPI.IMVS_SetInputImage(CVmObjectBase.mhandle, ModuleID, ref pstImageInfo);
+  M L1824 [REAL ]: num = ServerSDKAPI.IMVS_SetInputImage(CSevObjectBase.mhandle, ModuleID, ref pstImageInfo);
+
+--- DIFF #134 [replace] orig[1805:1805] mine[1805:1805] ---
+  O L1827 [NOISE]: VmException ex12 = new VmException(num);
+  M L1827 [NOISE]: SevCoreException ex12 = new SevCoreException(num);
+
+--- DIFF #135 [replace] orig[1813:1813] mine[1813:1813] ---
+  O L1841 [NOISE]: VmException ex = new VmException(-536870911);
+  M L1841 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #136 [replace] orig[1820:1820] mine[1820:1820] ---
+  O L1848 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+  M L1848 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+
+--- DIFF #137 [replace] orig[1823:1823] mine[1823:1823] ---
+  O L1851 [NOISE]: VmException ex2 = new VmException(num);
+  M L1851 [NOISE]: SevCoreException ex2 = new SevCoreException(num);
+
+--- DIFF #138 [replace] orig[1828:1828] mine[1828:1828] ---
+  O L1856 [NOISE]: VmException ex3 = new VmException(-536870910);
+  M L1856 [NOISE]: SevCoreException ex3 = new SevCoreException(-536870910);
+
+--- DIFF #139 [replace] orig[1847:1847] mine[1847:1847] ---
+  O L1875 [NOISE]: VmException ex4 = new VmException(-536870129);
+  M L1875 [NOISE]: SevCoreException ex4 = new SevCoreException(-536870129);
+
+--- DIFF #140 [replace] orig[1858:1858] mine[1858:1858] ---
+  O L1886 [NOISE]: VmException ex5 = new VmException(-536870129);
+  M L1886 [NOISE]: SevCoreException ex5 = new SevCoreException(-536870129);
+
+--- DIFF #141 [replace] orig[1866:1866] mine[1866:1866] ---
+  O L1894 [NOISE]: VmException ex6 = new VmException(-536870129);
+  M L1894 [NOISE]: SevCoreException ex6 = new SevCoreException(-536870129);
+
+--- DIFF #142 [replace] orig[1876:1876] mine[1876:1876] ---
+  O L1904 [NOISE]: VmException ex7 = new VmException(-536870129);
+  M L1904 [NOISE]: SevCoreException ex7 = new SevCoreException(-536870129);
+
+--- DIFF #143 [replace] orig[1924:1924] mine[1924:1924] ---
+  O L1952 [REAL ]: num = ServerSDKAPI.IMVS_SetInputInt(CVmObjectBase.mhandle, ModuleID, ref pstIntListInfo);
+  M L1952 [REAL ]: num = ServerSDKAPI.IMVS_SetInputInt(CSevObjectBase.mhandle, ModuleID, ref pstIntListInfo);
+
+--- DIFF #144 [replace] orig[1940:1940] mine[1940:1940] ---
+  O L1968 [NOISE]: VmException ex8 = new VmException(num);
+  M L1968 [NOISE]: SevCoreException ex8 = new SevCoreException(num);
+
+--- DIFF #145 [replace] orig[1985:1985] mine[1985:1985] ---
+  O L2013 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+  M L2013 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+
+--- DIFF #146 [replace] orig[2001:2001] mine[2001:2001] ---
+  O L2029 [NOISE]: VmException ex9 = new VmException(num);
+  M L2029 [NOISE]: SevCoreException ex9 = new SevCoreException(num);
+
+--- DIFF #147 [replace] orig[2006:2006] mine[2006:2006] ---
+  O L2034 [NOISE]: VmException ex10 = new VmException(-536870881);
+  M L2034 [NOISE]: SevCoreException ex10 = new SevCoreException(-536870881);
+
+--- DIFF #148 [replace] orig[2013:2013] mine[2013:2013] ---
+  O L2047 [NOISE]: VmException ex = new VmException(-536870911);
+  M L2047 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #149 [replace] orig[2020:2020] mine[2020:2020] ---
+  O L2054 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+  M L2054 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+
+--- DIFF #150 [replace] orig[2023:2023] mine[2023:2023] ---
+  O L2057 [NOISE]: VmException ex2 = new VmException(num);
+  M L2057 [NOISE]: SevCoreException ex2 = new SevCoreException(num);
+
+--- DIFF #151 [replace] orig[2028:2028] mine[2028:2028] ---
+  O L2062 [NOISE]: VmException ex3 = new VmException(-536870910);
+  M L2062 [NOISE]: SevCoreException ex3 = new SevCoreException(-536870910);
+
+--- DIFF #152 [replace] orig[2047:2047] mine[2047:2047] ---
+  O L2081 [NOISE]: VmException ex4 = new VmException(-536870129);
+  M L2081 [NOISE]: SevCoreException ex4 = new SevCoreException(-536870129);
+
+--- DIFF #153 [replace] orig[2058:2058] mine[2058:2058] ---
+  O L2092 [NOISE]: VmException ex5 = new VmException(-536870129);
+  M L2092 [NOISE]: SevCoreException ex5 = new SevCoreException(-536870129);
+
+--- DIFF #154 [replace] orig[2066:2066] mine[2066:2066] ---
+  O L2100 [NOISE]: VmException ex6 = new VmException(-536870129);
+  M L2100 [NOISE]: SevCoreException ex6 = new SevCoreException(-536870129);
+
+--- DIFF #155 [replace] orig[2076:2076] mine[2076:2076] ---
+  O L2110 [NOISE]: VmException ex7 = new VmException(-536870129);
+  M L2110 [NOISE]: SevCoreException ex7 = new SevCoreException(-536870129);
+
+--- DIFF #156 [replace] orig[2128:2128] mine[2128:2128] ---
+  O L2162 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+  M L2162 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+
+--- DIFF #157 [replace] orig[2144:2144] mine[2144:2144] ---
+  O L2178 [NOISE]: VmException ex8 = new VmException(num);
+  M L2178 [NOISE]: SevCoreException ex8 = new SevCoreException(num);
+
+--- DIFF #158 [replace] orig[2149:2149] mine[2149:2149] ---
+  O L2183 [NOISE]: VmException ex9 = new VmException(-536870881);
+  M L2183 [NOISE]: SevCoreException ex9 = new SevCoreException(-536870881);
+
+--- DIFF #159 [replace] orig[2158:2158] mine[2158:2158] ---
+  O L2196 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+  M L2196 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+
+--- DIFF #160 [replace] orig[2161:2161] mine[2161:2161] ---
+  O L2199 [NOISE]: VmException ex = new VmException(num);
+  M L2199 [NOISE]: SevCoreException ex = new SevCoreException(num);
+
+--- DIFF #161 [replace] orig[2166:2166] mine[2166:2166] ---
+  O L2204 [NOISE]: VmException ex2 = new VmException(-536870910);
+  M L2204 [NOISE]: SevCoreException ex2 = new SevCoreException(-536870910);
+
+--- DIFF #162 [replace] orig[2186:2186] mine[2186:2186] ---
+  O L2224 [NOISE]: VmException ex3 = new VmException(-536870657);
+  M L2224 [NOISE]: SevCoreException ex3 = new SevCoreException(-536870657);
+
+--- DIFF #163 [replace] orig[2291:2291] mine[2291:2291] ---
+  O L2334 [NOISE]: if (string.IsNullOrEmpty(strParamName) || stImageData == null || (VMPixelFormat.VM_PIXEL_MONO_08 == stImageData.Pixelformat && stImageData.DataLen < stImageData.Width * stImageData.Height) || (VMPixelFormat.VM_PIXEL_RGB24_C3 == stImageData.Pixelformat && stImageData.DataLen < stImageData.Width * stImageData.Height * 3) || (VMPixelFormat.PixelType_Gvsp_Coord3D_ABC16 == stImageData.IntensityImageData.Pixelformat && stImageData.IntensityImageData.DataLen < stImageData.IntensityImageData.Height * stImageData.IntensityImageData.Width * 2 * 3) || (VMPixelFormat.PixelType_Gvsp_Coord3D_ABC16 == stImageData.IntensityImageData.Pixelformat && stImageData.IntensityImageData.DataLen < stImageData.IntensityImageData.Height * stImageData.IntensityImageData.Width * 2))
+  M L2334 [NOISE]: if (string.IsNullOrEmpty(strParamName) || stImageData == null || (SevPixelFormat.Sev_PIXEL_MONO_08 == stImageData.Pixelformat && stImageData.DataLen < stImageData.Width * stImageData.Height) || (SevPixelFormat.Sev_PIXEL_RGB24_C3 == stImageData.Pixelformat && stImageData.DataLen < stImageData.Width * stImageData.Height * 3) || (SevPixelFormat.PixelType_Gvsp_Coord3D_ABC16 == stImageData.IntensityImageData.Pixelformat && stImageData.IntensityImageData.DataLen < stImageData.IntensityImageData.Height * stImageData.IntensityImageData.Width * 2 * 3) || (SevPixelFormat.PixelType_Gvsp_Coord3D_ABC16 == stImageData.IntensityImageData.Pixelformat && stImageData.IntensityImageData.DataLen < stImageData.IntensityImageData.Height * stImageData.IntensityImageData.Width * 2))
+
+--- DIFF #164 [replace] orig[2293:2293] mine[2293:2293] ---
+  O L2336 [NOISE]: VmException ex = new VmException(-536870911);
+  M L2336 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #165 [replace] orig[2300:2300] mine[2300:2300] ---
+  O L2343 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+  M L2343 [REAL ]: num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+
+--- DIFF #166 [replace] orig[2303:2303] mine[2303:2303] ---
+  O L2346 [NOISE]: VmException ex2 = new VmException(num);
+  M L2346 [NOISE]: SevCoreException ex2 = new SevCoreException(num);
+
+--- DIFF #167 [replace] orig[2308:2308] mine[2308:2308] ---
+  O L2351 [NOISE]: VmException ex3 = new VmException(-536870910);
+  M L2351 [NOISE]: SevCoreException ex3 = new SevCoreException(-536870910);
+
+--- DIFF #168 [replace] orig[2326:2326] mine[2326:2326] ---
+  O L2369 [NOISE]: VmException ex4 = new VmException(-536870129);
+  M L2369 [NOISE]: SevCoreException ex4 = new SevCoreException(-536870129);
+
+--- DIFF #169 [replace] orig[2352:2352] mine[2352:2352] ---
+  O L2395 [NOISE]: VmException ex5 = new VmException(-536870129);
+  M L2395 [NOISE]: SevCoreException ex5 = new SevCoreException(-536870129);
+
+--- DIFF #170 [replace] orig[2359:2359] mine[2359:2359] ---
+  O L2402 [NOISE]: VmException ex6 = new VmException(-536870129);
+  M L2402 [NOISE]: SevCoreException ex6 = new SevCoreException(-536870129);
+
+--- DIFF #171 [replace] orig[2375:2375] mine[2375:2375] ---
+  O L2418 [NOISE]: VmException ex7 = new VmException(-536870129);
+  M L2418 [NOISE]: SevCoreException ex7 = new SevCoreException(-536870129);
+
+--- DIFF #172 [replace] orig[2380:2380] mine[2380:2380] ---
+  O L2423 [NOISE]: VmException ex8 = new VmException(-536870129);
+  M L2423 [NOISE]: SevCoreException ex8 = new SevCoreException(-536870129);
+
+--- DIFF #173 [replace] orig[2388:2388] mine[2388:2388] ---
+  O L2431 [NOISE]: VmException ex9 = new VmException(-536870130);
+  M L2431 [NOISE]: SevCoreException ex9 = new SevCoreException(-536870130);
+
+--- DIFF #174 [replace] orig[2423:2423] mine[2423:2423] ---
+  O L2466 [NOISE]: VMPixelFormat vMPixelFormat = VMPixelFormat.VM_PIXEL_NULL;
+  M L2466 [NOISE]: SevPixelFormat sevPixelFormat = SevPixelFormat.Sev_PIXEL_NULL;
+
+--- DIFF #175 [replace] orig[2426:2426] mine[2426:2426] ---
+  O L2469 [NOISE]: vMPixelFormat = stImageData.IntensityImageData.Pixelformat;
+  M L2469 [NOISE]: sevPixelFormat = stImageData.IntensityImageData.Pixelformat;
+
+--- DIFF #176 [replace] orig[2430:2430] mine[2430:2430] ---
+  O L2473 [NOISE]: vMPixelFormat = stImageData.Pixelformat;
+  M L2473 [NOISE]: sevPixelFormat = stImageData.Pixelformat;
+
+--- DIFF #177 [replace] orig[2434:2434] mine[2434:2434] ---
+  O L2477 [NOISE]: if (VMPixelFormat.VM_PIXEL_MONO_08 != stImageData.Pixelformat)
+  M L2477 [NOISE]: if (SevPixelFormat.Sev_PIXEL_MONO_08 != stImageData.Pixelformat)
+
+--- DIFF #178 [replace] orig[2438:2438] mine[2438:2438] ---
+  O L2481 [NOISE]: if (VMPixelFormat.VM_PIXEL_MONO_08 == vMPixelFormat)
+  M L2481 [NOISE]: if (SevPixelFormat.Sev_PIXEL_MONO_08 == sevPixelFormat)
+
+--- DIFF #179 [replace] orig[2447:2447] mine[2447:2447] ---
+  O L2490 [NOISE]: if (VMPixelFormat.VM_PIXEL_RGB24_C3 == vMPixelFormat)
+  M L2490 [NOISE]: if (SevPixelFormat.Sev_PIXEL_RGB24_C3 == sevPixelFormat)
+
+--- DIFF #180 [replace] orig[2456:2456] mine[2456:2456] ---
+  O L2499 [NOISE]: if (VMPixelFormat.PixelType_Gvsp_Coord3D_ABC16 == vMPixelFormat)
+  M L2499 [NOISE]: if (SevPixelFormat.PixelType_Gvsp_Coord3D_ABC16 == sevPixelFormat)
+
+--- DIFF #181 [replace] orig[2465:2465] mine[2465:2465] ---
+  O L2508 [NOISE]: if (VMPixelFormat.PixelType_Gvsp_Coord3D_C16 != vMPixelFormat)
+  M L2508 [NOISE]: if (SevPixelFormat.PixelType_Gvsp_Coord3D_C16 != sevPixelFormat)
+
+--- DIFF #182 [replace] orig[2467:2467] mine[2467:2467] ---
+  O L2510 [NOISE]: VmException ex10 = new VmException(-536870911);
+  M L2510 [NOISE]: SevCoreException ex10 = new SevCoreException(-536870911);
+
+--- DIFF #183 [replace] orig[2492:2492] mine[2492:2492] ---
+  O L2535 [REAL ]: num = ServerSDKAPI.IMVS_SetInputInt(CVmObjectBase.mhandle, ModuleID, ref pstIntListInfo);
+  M L2535 [REAL ]: num = ServerSDKAPI.IMVS_SetInputInt(CSevObjectBase.mhandle, ModuleID, ref pstIntListInfo);
+
+--- DIFF #184 [replace] orig[2508:2508] mine[2508:2508] ---
+  O L2551 [NOISE]: VmException ex11 = new VmException(num);
+  M L2551 [NOISE]: SevCoreException ex11 = new SevCoreException(num);
+
+--- DIFF #185 [replace] orig[2530:2530] mine[2530:2530] ---
+  O L2573 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+  M L2573 [REAL ]: num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+
+--- DIFF #186 [replace] orig[2546:2546] mine[2546:2546] ---
+  O L2589 [NOISE]: VmException ex12 = new VmException(num);
+  M L2589 [NOISE]: SevCoreException ex12 = new SevCoreException(num);
+
+--- DIFF #187 [replace] orig[2554:2554] mine[2554:2554] ---
+  O L2597 [REAL ]: num = ServerSDKAPI.IMVS_SetInputImage(CVmObjectBase.mhandle, ModuleID, ref pstImageInfo);
+  M L2597 [REAL ]: num = ServerSDKAPI.IMVS_SetInputImage(CSevObjectBase.mhandle, ModuleID, ref pstImageInfo);
+
+--- DIFF #188 [replace] orig[2557:2557] mine[2557:2557] ---
+  O L2600 [NOISE]: VmException ex13 = new VmException(num);
+  M L2600 [NOISE]: SevCoreException ex13 = new SevCoreException(num);
+
+--- DIFF #189 [replace] orig[2565:2565] mine[2565:2565] ---
+  O L2608 [REAL ]: num = ServerSDKAPI.IMVS_SetInputImage(CVmObjectBase.mhandle, ModuleID, ref pstImageInfo2);
+  M L2608 [REAL ]: num = ServerSDKAPI.IMVS_SetInputImage(CSevObjectBase.mhandle, ModuleID, ref pstImageInfo2);
+
+--- DIFF #190 [replace] orig[2568:2568] mine[2568:2568] ---
+  O L2611 [NOISE]: VmException ex14 = new VmException(num);
+  M L2611 [NOISE]: SevCoreException ex14 = new SevCoreException(num);
+
+--- DIFF #191 [replace] orig[2579:2579] mine[2579:2579] ---
+  O L2623 [NOISE]: VmException ex = new VmException(-536870130);
+  M L2623 [NOISE]: SevCoreException ex = new SevCoreException(-536870130);
+====================================================================================================
+FILE DynamicOutput.cs  orig_filtered=774 mine_filtered=774
+====================================================================================================
+
+--- DIFF #1 [replace] orig[17:17] mine[17:17] ---
+  O L24 [NOISE]: throw new VmException(-536870911);
+  M L24 [NOISE]: throw new SevCoreException(-536870911);
+
+--- DIFF #2 [replace] orig[26:26] mine[26:26] ---
+  O L39 [NOISE]: VmException ex = new VmException(-536870911);
+  M L39 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #3 [replace] orig[32:32] mine[32:32] ---
+  O L45 [NOISE]: throw new VmException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+  M L45 [NOISE]: throw new SevCoreException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+
+--- DIFF #4 [replace] orig[65:65] mine[65:65] ---
+  O L84 [NOISE]: VmException ex = new VmException(-536870911);
+  M L84 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #5 [replace] orig[71:71] mine[71:71] ---
+  O L90 [NOISE]: throw new VmException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+  M L90 [NOISE]: throw new SevCoreException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+
+--- DIFF #6 [replace] orig[104:104] mine[104:104] ---
+  O L129 [NOISE]: VmException ex = new VmException(-536870911);
+  M L129 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #7 [replace] orig[110:110] mine[110:110] ---
+  O L135 [NOISE]: throw new VmException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+  M L135 [NOISE]: throw new SevCoreException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+
+--- DIFF #8 [replace] orig[143:143] mine[143:143] ---
+  O L174 [NOISE]: VmException ex = new VmException(-536870911);
+  M L174 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #9 [replace] orig[149:149] mine[149:149] ---
+  O L180 [NOISE]: throw new VmException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+  M L180 [NOISE]: throw new SevCoreException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+
+--- DIFF #10 [replace] orig[179:179] mine[179:179] ---
+  O L216 [NOISE]: VmException ex = new VmException(-536870911);
+  M L216 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #11 [replace] orig[185:185] mine[185:185] ---
+  O L222 [NOISE]: throw new VmException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+  M L222 [NOISE]: throw new SevCoreException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+
+--- DIFF #12 [replace] orig[218:218] mine[218:218] ---
+  O L261 [NOISE]: VmException ex = new VmException(-536870911);
+  M L261 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #13 [replace] orig[224:224] mine[224:224] ---
+  O L267 [NOISE]: throw new VmException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+  M L267 [NOISE]: throw new SevCoreException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+
+--- DIFF #14 [replace] orig[270:270] mine[270:270] ---
+  O L314 [NOISE]: VmException ex = new VmException(-536870911);
+  M L314 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #15 [replace] orig[303:303] mine[303:303] ---
+  O L348 [NOISE]: VmException ex = new VmException(-536870911);
+  M L348 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #16 [replace] orig[306:307] mine[306:307] ---
+  O L351 [NOISE]: IVmPoint[] vmIOPointValue = moduTool.GetVmIOPointValue("%" + strParam + "%");
+  O L352 [NOISE]: if (vmIOPointValue == null)
+  M L351 [NOISE]: ISevPointData[] sevIOPointValue = moduTool.GetSevIOPointValue("%" + strParam + "%");
+  M L352 [NOISE]: if (sevIOPointValue == null)
+
+--- DIFF #17 [replace] orig[312:314] mine[312:314] ---
+  O L357 [NOISE]: List<PointF> list = new List<PointF>(vmIOPointValue.Length);
+  O L358 [NOISE]: IVmPoint[] array = vmIOPointValue;
+  O L359 [NOISE]: foreach (IVmPoint vmPoint in array)
+  M L357 [NOISE]: List<PointF> list = new List<PointF>(sevIOPointValue.Length);
+  M L358 [NOISE]: ISevPointData[] array = sevIOPointValue;
+  M L359 [NOISE]: foreach (ISevPointData sevPoint in array)
+
+--- DIFF #18 [replace] orig[316:316] mine[316:316] ---
+  O L361 [NOISE]: if (vmPoint != null)
+  M L361 [NOISE]: if (sevPoint != null)
+
+--- DIFF #19 [replace] orig[318:318] mine[318:318] ---
+  O L363 [NOISE]: pointF = new PointF(vmPoint.X, vmPoint.Y);
+  M L363 [NOISE]: pointF = new PointF(sevPoint.X, sevPoint.Y);
+
+--- DIFF #20 [replace] orig[328:328] mine[328:328] ---
+  O L379 [NOISE]: VmException ex = new VmException(-536870911);
+  M L379 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #21 [replace] orig[331:332] mine[331:332] ---
+  O L382 [NOISE]: IVmROIPolygon[] vmIOROIPolygonValue = moduTool.GetVmIOROIPolygonValue("%" + strParam + "%");
+  O L383 [NOISE]: if (vmIOROIPolygonValue == null)
+  M L382 [NOISE]: ISevROIPolygon[] sevIOROIPolygonValue = moduTool.GetSevIOROIPolygonValue("%" + strParam + "%");
+  M L383 [NOISE]: if (sevIOROIPolygonValue == null)
+
+--- DIFF #22 [replace] orig[338:340] mine[338:340] ---
+  O L389 [NOISE]: List<Polygon> list = new List<Polygon>(vmIOROIPolygonValue.Length);
+  O L390 [NOISE]: IVmROIPolygon[] array = vmIOROIPolygonValue;
+  O L391 [NOISE]: foreach (IVmROIPolygon vmROIPolygon in array)
+  M L389 [NOISE]: List<Polygon> list = new List<Polygon>(sevIOROIPolygonValue.Length);
+  M L390 [NOISE]: ISevROIPolygon[] array = sevIOROIPolygonValue;
+  M L391 [NOISE]: foreach (ISevROIPolygon sevROIPolygon in array)
+
+--- DIFF #23 [replace] orig[342:342] mine[342:342] ---
+  O L393 [NOISE]: if (vmROIPolygon != null)
+  M L393 [NOISE]: if (sevROIPolygon != null)
+
+--- DIFF #24 [replace] orig[344:344] mine[344:344] ---
+  O L395 [NOISE]: PointF[] array2 = new PointF[vmROIPolygon.Num];
+  M L395 [NOISE]: PointF[] array2 = new PointF[sevROIPolygon.Num];
+
+--- DIFF #25 [replace] orig[346:347] mine[346:347] ---
+  O L397 [NOISE]: IVmPoint[] points = vmROIPolygon.Points;
+  O L398 [NOISE]: foreach (IVmPoint vmPoint in points)
+  M L397 [NOISE]: ISevPointData[] points = sevROIPolygon.Points;
+  M L398 [NOISE]: foreach (ISevPointData sevPoint in points)
+
+--- DIFF #26 [replace] orig[349:349] mine[349:349] ---
+  O L400 [NOISE]: pointF = new PointF(vmPoint.X, vmPoint.Y);
+  M L400 [NOISE]: pointF = new PointF(sevPoint.X, sevPoint.Y);
+
+--- DIFF #27 [replace] orig[363:363] mine[363:363] ---
+  O L420 [NOISE]: VmException ex = new VmException(-536870911);
+  M L420 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #28 [replace] orig[366:367] mine[366:367] ---
+  O L423 [NOISE]: IVmLine[] vmIOLineValue = moduTool.GetVmIOLineValue("%" + strParam + "%");
+  O L424 [NOISE]: if (vmIOLineValue == null)
+  M L423 [NOISE]: ISevLineData[] sevIOLineValue = moduTool.GetSevIOLineValue("%" + strParam + "%");
+  M L424 [NOISE]: if (sevIOLineValue == null)
+
+--- DIFF #29 [replace] orig[374:376] mine[374:376] ---
+  O L431 [NOISE]: List<Line> list = new List<Line>(vmIOLineValue.Length);
+  O L432 [NOISE]: IVmLine[] array = vmIOLineValue;
+  O L433 [NOISE]: foreach (IVmLine vmLine in array)
+  M L431 [NOISE]: List<Line> list = new List<Line>(sevIOLineValue.Length);
+  M L432 [NOISE]: ISevLineData[] array = sevIOLineValue;
+  M L433 [NOISE]: foreach (ISevLineData sevLine in array)
+
+--- DIFF #30 [replace] orig[378:378] mine[378:378] ---
+  O L435 [NOISE]: if (vmLine != null)
+  M L435 [NOISE]: if (sevLine != null)
+
+--- DIFF #31 [replace] orig[380:382] mine[380:382] ---
+  O L437 [NOISE]: pointF = new PointF(vmLine.StartPoint.X, vmLine.StartPoint.Y);
+  O L438 [NOISE]: pointF2 = new PointF(vmLine.EndPoint.X, vmLine.EndPoint.Y);
+  O L439 [NOISE]: double num = Math.Atan2(vmLine.EndPoint.Y - vmLine.StartPoint.Y, vmLine.EndPoint.X - vmLine.StartPoint.X) * 180.0 / Math.PI;
+  M L437 [NOISE]: pointF = new PointF(sevLine.StartPoint.X, sevLine.StartPoint.Y);
+  M L438 [NOISE]: pointF2 = new PointF(sevLine.EndPoint.X, sevLine.EndPoint.Y);
+  M L439 [NOISE]: double num = Math.Atan2(sevLine.EndPoint.Y - sevLine.StartPoint.Y, sevLine.EndPoint.X - sevLine.StartPoint.X) * 180.0 / Math.PI;
+
+--- DIFF #32 [replace] orig[393:393] mine[393:393] ---
+  O L451 [NOISE]: VmException ex = new VmException(-536870911);
+  M L451 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #33 [replace] orig[396:397] mine[396:397] ---
+  O L454 [NOISE]: IVmCircle[] vmIOCircleValue = moduTool.GetVmIOCircleValue("%" + strParam + "%");
+  O L455 [NOISE]: if (vmIOCircleValue == null)
+  M L454 [NOISE]: ISevCircle[] sevIOCircleValue = moduTool.GetSevIOCircleValue("%" + strParam + "%");
+  M L455 [NOISE]: if (sevIOCircleValue == null)
+
+--- DIFF #34 [replace] orig[403:405] mine[403:405] ---
+  O L461 [NOISE]: List<Circle> list = new List<Circle>(vmIOCircleValue.Length);
+  O L462 [NOISE]: IVmCircle[] array = vmIOCircleValue;
+  O L463 [NOISE]: foreach (IVmCircle vmCircle in array)
+  M L461 [NOISE]: List<Circle> list = new List<Circle>(sevIOCircleValue.Length);
+  M L462 [NOISE]: ISevCircle[] array = sevIOCircleValue;
+  M L463 [NOISE]: foreach (ISevCircle sevCircle in array)
+
+--- DIFF #35 [replace] orig[407:407] mine[407:407] ---
+  O L465 [NOISE]: if (vmCircle != null)
+  M L465 [NOISE]: if (sevCircle != null)
+
+--- DIFF #36 [replace] orig[409:410] mine[409:410] ---
+  O L467 [NOISE]: pointF = new PointF(vmCircle.CenterPoint.X, vmCircle.CenterPoint.Y);
+  O L468 [NOISE]: circle = new Circle(pointF, vmCircle.Radius);
+  M L467 [NOISE]: pointF = new PointF(sevCircle.CenterPoint.X, sevCircle.CenterPoint.Y);
+  M L468 [NOISE]: circle = new Circle(pointF, sevCircle.Radius);
+
+--- DIFF #37 [replace] orig[420:420] mine[420:420] ---
+  O L479 [NOISE]: VmException ex = new VmException(-536870911);
+  M L479 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #38 [replace] orig[423:424] mine[423:424] ---
+  O L482 [NOISE]: IVmEllipse[] vmIOEllipseValue = moduTool.GetVmIOEllipseValue("%" + strParam + "%");
+  O L483 [NOISE]: if (vmIOEllipseValue == null)
+  M L482 [NOISE]: ISevEllipse[] sevIOEllipseValue = moduTool.GetSevIOEllipseValue("%" + strParam + "%");
+  M L483 [NOISE]: if (sevIOEllipseValue == null)
+
+--- DIFF #39 [replace] orig[430:432] mine[430:432] ---
+  O L489 [NOISE]: List<Ellipse> list = new List<Ellipse>(vmIOEllipseValue.Length);
+  O L490 [NOISE]: IVmEllipse[] array = vmIOEllipseValue;
+  O L491 [NOISE]: foreach (IVmEllipse vmEllipse in array)
+  M L489 [NOISE]: List<Ellipse> list = new List<Ellipse>(sevIOEllipseValue.Length);
+  M L490 [NOISE]: ISevEllipse[] array = sevIOEllipseValue;
+  M L491 [NOISE]: foreach (ISevEllipse sevEllipse in array)
+
+--- DIFF #40 [replace] orig[434:434] mine[434:434] ---
+  O L493 [NOISE]: if (vmEllipse != null)
+  M L493 [NOISE]: if (sevEllipse != null)
+
+--- DIFF #41 [replace] orig[436:437] mine[436:437] ---
+  O L495 [NOISE]: pointF = new PointF(vmEllipse.CenterPoint.X, vmEllipse.CenterPoint.Y);
+  O L496 [NOISE]: ellipse = new Ellipse(pointF, vmEllipse.MajorRadius, vmEllipse.MinorRadius, vmEllipse.Angle);
+  M L495 [NOISE]: pointF = new PointF(sevEllipse.CenterPoint.X, sevEllipse.CenterPoint.Y);
+  M L496 [NOISE]: ellipse = new Ellipse(pointF, sevEllipse.MajorRadius, sevEllipse.MinorRadius, sevEllipse.Angle);
+
+--- DIFF #42 [replace] orig[447:447] mine[447:447] ---
+  O L507 [NOISE]: VmException ex = new VmException(-536870911);
+  M L507 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #43 [replace] orig[450:451] mine[450:451] ---
+  O L510 [NOISE]: IVmROIBox[] vmIORoiBoxValue = moduTool.GetVmIORoiBoxValue("%" + strParam + "%");
+  O L511 [NOISE]: if (vmIORoiBoxValue == null)
+  M L510 [NOISE]: ISevROIBox[] sevIORoiBoxValue = moduTool.GetSevIORoiBoxValue("%" + strParam + "%");
+  M L511 [NOISE]: if (sevIORoiBoxValue == null)
+
+--- DIFF #44 [replace] orig[457:459] mine[457:459] ---
+  O L517 [NOISE]: List<RectBox> list = new List<RectBox>(vmIORoiBoxValue.Length);
+  O L518 [NOISE]: IVmROIBox[] array = vmIORoiBoxValue;
+  O L519 [NOISE]: foreach (IVmROIBox vmROIBox in array)
+  M L517 [NOISE]: List<RectBox> list = new List<RectBox>(sevIORoiBoxValue.Length);
+  M L518 [NOISE]: ISevROIBox[] array = sevIORoiBoxValue;
+  M L519 [NOISE]: foreach (ISevROIBox sevROIBox in array)
+
+--- DIFF #45 [replace] orig[461:461] mine[461:461] ---
+  O L521 [NOISE]: if (vmROIBox != null)
+  M L521 [NOISE]: if (sevROIBox != null)
+
+--- DIFF #46 [replace] orig[463:464] mine[463:464] ---
+  O L523 [NOISE]: pointF = new PointF(vmROIBox.CenterPoint.X, vmROIBox.CenterPoint.Y);
+  O L524 [NOISE]: rectBox = new RectBox(pointF, vmROIBox.Width, vmROIBox.Height, vmROIBox.Angle);
+  M L523 [NOISE]: pointF = new PointF(sevROIBox.CenterPoint.X, sevROIBox.CenterPoint.Y);
+  M L524 [NOISE]: rectBox = new RectBox(pointF, sevROIBox.Width, sevROIBox.Height, sevROIBox.Angle);
+
+--- DIFF #47 [replace] orig[474:474] mine[474:474] ---
+  O L535 [NOISE]: VmException ex = new VmException(-536870911);
+  M L535 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #48 [replace] orig[477:478] mine[477:478] ---
+  O L538 [NOISE]: IVmRect[] vmIORectValue = moduTool.GetVmIORectValue("%" + strParam + "%");
+  O L539 [NOISE]: if (vmIORectValue == null)
+  M L538 [NOISE]: ISevRect[] sevIORectValue = moduTool.GetSevIORectValue("%" + strParam + "%");
+  M L539 [NOISE]: if (sevIORectValue == null)
+
+--- DIFF #49 [replace] orig[484:486] mine[484:486] ---
+  O L545 [NOISE]: List<RectF> list = new List<RectF>(vmIORectValue.Length);
+  O L546 [NOISE]: IVmRect[] array = vmIORectValue;
+  O L547 [NOISE]: foreach (IVmRect vmRect in array)
+  M L545 [NOISE]: List<RectF> list = new List<RectF>(sevIORectValue.Length);
+  M L546 [NOISE]: ISevRect[] array = sevIORectValue;
+  M L547 [NOISE]: foreach (ISevRect sevRect in array)
+
+--- DIFF #50 [replace] orig[488:488] mine[488:488] ---
+  O L549 [NOISE]: if (vmRect != null)
+  M L549 [NOISE]: if (sevRect != null)
+
+--- DIFF #51 [replace] orig[490:491] mine[490:491] ---
+  O L551 [NOISE]: pointF = new PointF(vmRect.CenterPoint.X, vmRect.CenterPoint.Y);
+  O L552 [NOISE]: rectF = new RectF(pointF, vmRect.Width, vmRect.Height);
+  M L551 [NOISE]: pointF = new PointF(sevRect.CenterPoint.X, sevRect.CenterPoint.Y);
+  M L552 [NOISE]: rectF = new RectF(pointF, sevRect.Width, sevRect.Height);
+
+--- DIFF #52 [replace] orig[501:501] mine[501:501] ---
+  O L563 [NOISE]: VmException ex = new VmException(-536870911);
+  M L563 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #53 [replace] orig[504:505] mine[504:505] ---
+  O L566 [NOISE]: IVmFixture[] vmIOFixtureValue = moduTool.GetVmIOFixtureValue("%" + strParam + "%");
+  O L567 [NOISE]: if (vmIOFixtureValue == null)
+  M L566 [NOISE]: ISevFixture[] sevIOFixtureValue = moduTool.GetSevIOFixtureValue("%" + strParam + "%");
+  M L567 [NOISE]: if (sevIOFixtureValue == null)
+
+--- DIFF #54 [replace] orig[512:514] mine[512:514] ---
+  O L574 [NOISE]: List<Fixture> list = new List<Fixture>(vmIOFixtureValue.Length);
+  O L575 [NOISE]: IVmFixture[] array = vmIOFixtureValue;
+  O L576 [NOISE]: foreach (IVmFixture vmFixture in array)
+  M L574 [NOISE]: List<Fixture> list = new List<Fixture>(sevIOFixtureValue.Length);
+  M L575 [NOISE]: ISevFixture[] array = sevIOFixtureValue;
+  M L576 [NOISE]: foreach (ISevFixture sevFixture in array)
+
+--- DIFF #55 [replace] orig[516:516] mine[516:516] ---
+  O L578 [NOISE]: if (vmFixture != null)
+  M L578 [NOISE]: if (sevFixture != null)
+
+--- DIFF #56 [replace] orig[518:520] mine[518:520] ---
+  O L580 [NOISE]: pointF = new PointF(vmFixture.FixtureInfo.Point.X, vmFixture.FixtureInfo.Point.Y);
+  O L581 [NOISE]: pointF2 = new PointF(vmFixture.UnFixtureInfo.Point.X, vmFixture.UnFixtureInfo.Point.Y);
+  O L582 [NOISE]: fixture = new Fixture(pointF, vmFixture.FixtureInfo.Angle, vmFixture.FixtureInfo.ScaleX, vmFixture.FixtureInfo.ScaleY, pointF2, vmFixture.UnFixtureInfo.Angle, vmFixture.UnFixtureInfo.ScaleX, vmFixture.UnFixtureInfo.ScaleY);
+  M L580 [NOISE]: pointF = new PointF(sevFixture.FixtureInfo.Point.X, sevFixture.FixtureInfo.Point.Y);
+  M L581 [NOISE]: pointF2 = new PointF(sevFixture.UnFixtureInfo.Point.X, sevFixture.UnFixtureInfo.Point.Y);
+  M L582 [NOISE]: fixture = new Fixture(pointF, sevFixture.FixtureInfo.Angle, sevFixture.FixtureInfo.ScaleX, sevFixture.FixtureInfo.ScaleY, pointF2, sevFixture.UnFixtureInfo.Angle, sevFixture.UnFixtureInfo.ScaleX, sevFixture.UnFixtureInfo.ScaleY);
+
+--- DIFF #57 [replace] orig[530:530] mine[530:530] ---
+  O L593 [NOISE]: VmException ex = new VmException(-536870911);
+  M L593 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #58 [replace] orig[533:534] mine[533:534] ---
+  O L596 [NOISE]: IVmROIAnnulus[] vmIOROIAnnulusValue = moduTool.GetVmIOROIAnnulusValue("%" + strParam + "%");
+  O L597 [NOISE]: if (vmIOROIAnnulusValue == null)
+  M L596 [NOISE]: ISevROIAnnulus[] sevIOROIAnnulusValue = moduTool.GetSevIOROIAnnulusValue("%" + strParam + "%");
+  M L597 [NOISE]: if (sevIOROIAnnulusValue == null)
+
+--- DIFF #59 [replace] orig[540:542] mine[540:542] ---
+  O L603 [NOISE]: List<Annulus> list = new List<Annulus>(vmIOROIAnnulusValue.Length);
+  O L604 [NOISE]: IVmROIAnnulus[] array = vmIOROIAnnulusValue;
+  O L605 [NOISE]: foreach (IVmROIAnnulus vmROIAnnulus in array)
+  M L603 [NOISE]: List<Annulus> list = new List<Annulus>(sevIOROIAnnulusValue.Length);
+  M L604 [NOISE]: ISevROIAnnulus[] array = sevIOROIAnnulusValue;
+  M L605 [NOISE]: foreach (ISevROIAnnulus sevROIAnnulus in array)
+
+--- DIFF #60 [replace] orig[544:544] mine[544:544] ---
+  O L607 [NOISE]: if (vmROIAnnulus != null)
+  M L607 [NOISE]: if (sevROIAnnulus != null)
+
+--- DIFF #61 [replace] orig[546:547] mine[546:547] ---
+  O L609 [NOISE]: pointF = new PointF(vmROIAnnulus.CenterPoint.X, vmROIAnnulus.CenterPoint.Y);
+  O L610 [NOISE]: annulus = new Annulus(pointF, vmROIAnnulus.InnerRadius, vmROIAnnulus.OuterRadius, vmROIAnnulus.StartAngle, vmROIAnnulus.AngleExtend);
+  M L609 [NOISE]: pointF = new PointF(sevROIAnnulus.CenterPoint.X, sevROIAnnulus.CenterPoint.Y);
+  M L610 [NOISE]: annulus = new Annulus(pointF, sevROIAnnulus.InnerRadius, sevROIAnnulus.OuterRadius, sevROIAnnulus.StartAngle, sevROIAnnulus.AngleExtend);
+
+--- DIFF #62 [replace] orig[557:557] mine[557:557] ---
+  O L621 [NOISE]: VmException ex = new VmException(-536870911);
+  M L621 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #63 [replace] orig[560:561] mine[560:561] ---
+  O L624 [NOISE]: IVmClassInfo[] vmIOClassInfoValue = moduTool.GetVmIOClassInfoValue("%" + strParam + "%");
+  O L625 [NOISE]: if (vmIOClassInfoValue == null)
+  M L624 [NOISE]: ISevClassInfo[] sevIOClassInfoValue = moduTool.GetSevIOClassInfoValue("%" + strParam + "%");
+  M L625 [NOISE]: if (sevIOClassInfoValue == null)
+
+--- DIFF #64 [replace] orig[566:568] mine[566:568] ---
+  O L630 [NOISE]: List<ClassInfo> list = new List<ClassInfo>(vmIOClassInfoValue.Length);
+  O L631 [NOISE]: IVmClassInfo[] array = vmIOClassInfoValue;
+  O L632 [NOISE]: foreach (IVmClassInfo vmClassInfo in array)
+  M L630 [NOISE]: List<ClassInfo> list = new List<ClassInfo>(sevIOClassInfoValue.Length);
+  M L631 [NOISE]: ISevClassInfo[] array = sevIOClassInfoValue;
+  M L632 [NOISE]: foreach (ISevClassInfo sevClassInfo in array)
+
+--- DIFF #65 [replace] orig[570:570] mine[570:570] ---
+  O L634 [NOISE]: if (vmClassInfo != null)
+  M L634 [NOISE]: if (sevClassInfo != null)
+
+--- DIFF #66 [replace] orig[574:575] mine[574:575] ---
+  O L638 [NOISE]: Name = vmClassInfo.ClassName,
+  O L639 [NOISE]: GrayValue = vmClassInfo.GrayValue
+  M L638 [NOISE]: Name = sevClassInfo.ClassName,
+  M L639 [NOISE]: GrayValue = sevClassInfo.GrayValue
+
+--- DIFF #67 [replace] orig[586:586] mine[586:586] ---
+  O L651 [NOISE]: VmException ex = new VmException(-536870911);
+  M L651 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #68 [replace] orig[615:615] mine[615:615] ---
+  O L680 [NOISE]: foreach (IVmClassInfo vmClassInfo in classInfo)
+  M L680 [NOISE]: foreach (ISevClassInfo sevClassInfo in classInfo)
+
+--- DIFF #69 [replace] orig[617:617] mine[617:617] ---
+  O L682 [NOISE]: if (vmClassInfo != null)
+  M L682 [NOISE]: if (sevClassInfo != null)
+
+--- DIFF #70 [replace] orig[621:622] mine[621:622] ---
+  O L686 [NOISE]: Name = vmClassInfo.ClassName,
+  O L687 [NOISE]: GrayValue = vmClassInfo.GrayValue
+  M L686 [NOISE]: Name = sevClassInfo.ClassName,
+  M L687 [NOISE]: GrayValue = sevClassInfo.GrayValue
+
+--- DIFF #71 [replace] orig[637:637] mine[637:637] ---
+  O L703 [NOISE]: VmException ex = new VmException(-536870911);
+  M L703 [NOISE]: SevCoreException ex = new SevCoreException(-536870911);
+
+--- DIFF #72 [replace] orig[640:641] mine[640:641] ---
+  O L706 [NOISE]: IVmPosture[] vmIOPostureValue = moduTool.GetVmIOPostureValue("%" + strParam + "%");
+  O L707 [NOISE]: if (vmIOPostureValue == null)
+  M L706 [NOISE]: ISevPosture[] sevIOPostureValue = moduTool.GetSevIOPostureValue("%" + strParam + "%");
+  M L707 [NOISE]: if (sevIOPostureValue == null)
+
+--- DIFF #73 [replace] orig[647:649] mine[647:649] ---
+  O L713 [NOISE]: List<Posture> list = new List<Posture>(vmIOPostureValue.Length);
+  O L714 [NOISE]: IVmPosture[] array = vmIOPostureValue;
+  O L715 [NOISE]: foreach (IVmPosture vmPosture in array)
+  M L713 [NOISE]: List<Posture> list = new List<Posture>(sevIOPostureValue.Length);
+  M L714 [NOISE]: ISevPosture[] array = sevIOPostureValue;
+  M L715 [NOISE]: foreach (ISevPosture sevPosture in array)
+
+--- DIFF #74 [replace] orig[651:651] mine[651:651] ---
+  O L717 [NOISE]: if (vmPosture != null)
+  M L717 [NOISE]: if (sevPosture != null)
+
+--- DIFF #75 [replace] orig[653:654] mine[653:654] ---
+  O L719 [NOISE]: pointF = new PointF(vmPosture.Point.X, vmPosture.Point.Y);
+  O L720 [NOISE]: posture = new Posture(pointF, vmPosture.R);
+  M L719 [NOISE]: pointF = new PointF(sevPosture.Point.X, sevPosture.Point.Y);
+  M L720 [NOISE]: posture = new Posture(pointF, sevPosture.R);
+
+--- DIFF #76 [replace] orig[663:663] mine[663:663] ---
+  O L733 [REAL ]: foreach (DynamicVmIO item in moduTool.Outputs.OfType<DynamicVmIO>())
+  M L733 [REAL ]: foreach (DynamicSevIO item in moduTool.Outputs.OfType<DynamicSevIO>())
+
+--- DIFF #77 [replace] orig[751:752] mine[751:752] ---
+  O L827 [NOISE]: IVmRangeImageData vmIORangeImageValue = moduTool.GetVmIORangeImageValue("%" + strParam + "%");
+  O L828 [NOISE]: if (vmIORangeImageValue == null)
+  M L827 [NOISE]: ISevRangeImageData sevIORangeImageValue = moduTool.GetSevIORangeImageValue("%" + strParam + "%");
+  M L828 [NOISE]: if (sevIORangeImageValue == null)
+
+--- DIFF #78 [replace] orig[756:759] mine[756:759] ---
+  O L832 [NOISE]: VMPixelFormat value = (VMPixelFormat)(vmIORangeImageValue.IntensityImageData?.ImageFormat).Value;
+  O L833 [NOISE]: ImageBaseData_V2 intensityImageData = new ImageBaseData_V2(vmIORangeImageValue.IntensityImageData.Data, (uint)vmIORangeImageValue.IntensityImageData.DataLenth, vmIORangeImageValue.IntensityImageData.Width, vmIORangeImageValue.IntensityImageData.Height, value);
+  O L834 [NOISE]: VMPixelFormat rangeImageFormat = (VMPixelFormat)vmIORangeImageValue.RangeImageFormat;
+  O L835 [NOISE]: return new RangeImageBaseData_V2(vmIORangeImageValue.RangeData, (uint)vmIORangeImageValue.RangeDataLenth, intensityImageData, vmIORangeImageValue.RangeWidth, vmIORangeImageValue.RangeHeight, rangeImageFormat, vmIORangeImageValue.Xoffset, vmIORangeImageValue.Yoffset, vmIORangeImageValue.Zoffset, vmIORangeImageValue.Xscale, vmIORangeImageValue.Yscale, vmIORangeImageValue.Zscale);
+  M L832 [NOISE]: SevPixelFormat value = (SevPixelFormat)(sevIORangeImageValue.IntensityImageData?.ImageFormat).Value;
+  M L833 [NOISE]: ImageBaseData_V2 intensityImageData = new ImageBaseData_V2(sevIORangeImageValue.IntensityImageData.Data, (uint)sevIORangeImageValue.IntensityImageData.DataLenth, sevIORangeImageValue.IntensityImageData.Width, sevIORangeImageValue.IntensityImageData.Height, value);
+  M L834 [NOISE]: SevPixelFormat rangeImageFormat = (SevPixelFormat)sevIORangeImageValue.RangeImageFormat;
+  M L835 [NOISE]: return new RangeImageBaseData_V2(sevIORangeImageValue.RangeData, (uint)sevIORangeImageValue.RangeDataLenth, intensityImageData, sevIORangeImageValue.RangeWidth, sevIORangeImageValue.RangeHeight, rangeImageFormat, sevIORangeImageValue.Xoffset, sevIORangeImageValue.Yoffset, sevIORangeImageValue.Zoffset, sevIORangeImageValue.Xscale, sevIORangeImageValue.Yscale, sevIORangeImageValue.Zscale);
+
+--- DIFF #79 [replace] orig[763:764] mine[763:764] ---
+  O L840 [NOISE]: IVm3DImageData vmIO3DImageValue = moduTool.GetVmIO3DImageValue("%" + strParam + "%");
+  O L841 [NOISE]: if (vmIO3DImageValue == null)
+  M L840 [NOISE]: ISev3DImageData sevIO3DImageValue = moduTool.GetSevIO3DImageValue("%" + strParam + "%");
+  M L841 [NOISE]: if (sevIO3DImageValue == null)
+
+--- DIFF #80 [replace] orig[768:772] mine[768:772] ---
+  O L845 [NOISE]: VMPixelFormat value = (VMPixelFormat)(vmIO3DImageValue.RangeImageData.IntensityImageData?.ImageFormat).Value;
+  O L846 [NOISE]: ImageBaseData_V2 intensityImageData = new ImageBaseData_V2(vmIO3DImageValue.RangeImageData.IntensityImageData.Data, (uint)vmIO3DImageValue.RangeImageData.IntensityImageData.DataLenth, vmIO3DImageValue.RangeImageData.IntensityImageData.Width, vmIO3DImageValue.RangeImageData.IntensityImageData.Height, value);
+  O L847 [NOISE]: VMPixelFormat rangeImageFormat = (VMPixelFormat)vmIO3DImageValue.RangeImageData.RangeImageFormat;
+  O L848 [NOISE]: RangeImageBaseData_V2 rangeImageData = new RangeImageBaseData_V2(vmIO3DImageValue.RangeImageData.RangeData, (uint)vmIO3DImageValue.RangeImageData.RangeDataLenth, intensityImageData, vmIO3DImageValue.RangeImageData.RangeWidth, vmIO3DImageValue.RangeImageData.RangeHeight, rangeImageFormat, vmIO3DImageValue.RangeImageData.Xoffset, vmIO3DImageValue.RangeImageData.Yoffset, vmIO3DImageValue.RangeImageData.Zoffset, vmIO3DImageValue.RangeImageData.Xscale, vmIO3DImageValue.RangeImageData.Yscale, vmIO3DImageValue.RangeImageData.Zscale);
+  O L849 [NOISE]: return new ImageBaseData3D_V2(vmIO3DImageValue.ImageMode, rangeImageData);
+  M L845 [NOISE]: SevPixelFormat value = (SevPixelFormat)(sevIO3DImageValue.RangeImageData.IntensityImageData?.ImageFormat).Value;
+  M L846 [NOISE]: ImageBaseData_V2 intensityImageData = new ImageBaseData_V2(sevIO3DImageValue.RangeImageData.IntensityImageData.Data, (uint)sevIO3DImageValue.RangeImageData.IntensityImageData.DataLenth, sevIO3DImageValue.RangeImageData.IntensityImageData.Width, sevIO3DImageValue.RangeImageData.IntensityImageData.Height, value);
+  M L847 [NOISE]: SevPixelFormat rangeImageFormat = (SevPixelFormat)sevIO3DImageValue.RangeImageData.RangeImageFormat;
+  M L848 [NOISE]: RangeImageBaseData_V2 rangeImageData = new RangeImageBaseData_V2(sevIO3DImageValue.RangeImageData.RangeData, (uint)sevIO3DImageValue.RangeImageData.RangeDataLenth, intensityImageData, sevIO3DImageValue.RangeImageData.RangeWidth, sevIO3DImageValue.RangeImageData.RangeHeight, rangeImageFormat, sevIO3DImageValue.RangeImageData.Xoffset, sevIO3DImageValue.RangeImageData.Yoffset, sevIO3DImageValue.RangeImageData.Zoffset, sevIO3DImageValue.RangeImageData.Xscale, sevIO3DImageValue.RangeImageData.Yscale, sevIO3DImageValue.RangeImageData.Zscale);
+  M L849 [NOISE]: return new ImageBaseData3D_V2(sevIO3DImageValue.ImageMode, rangeImageData);
+====================================================================================================
+FILE IMVSGroup.cs  orig_filtered=348 mine_filtered=348
+====================================================================================================
+
+--- DIFF #1 [replace] orig[18:18] mine[18:18] ---
+  O L20 [NOISE]: public class IMVSGroup : VmModuleSet, IVMGroup, IVmModuleSet, IVmFrameBase, IParent, IChildren, IDisposable, IVmModule
+  M L20 [NOISE]: public class IMVSGroup : SevModuleSet, ISevGroup, ISevModuleSet, ISevFrameBase, IParent, IChildren, IDisposable, ISevModule
+
+--- DIFF #2 [replace] orig[106:106] mine[106:106] ---
+  O L142 [NOISE]: VmModuleDataInfo vmModuleDataInfo = new VmModuleDataInfo();
+  M L142 [NOISE]: SevModuleDataInfo sevModuleDataInfo = new SevModuleDataInfo();
+
+--- DIFF #3 [replace] orig[109:110] mine[109:110] ---
+  O L145 [NOISE]: vmModuleDataInfo.nParentNodeID = 10999u;
+  O L146 [NOISE]: vmModuleDataInfo.strParentName = "VmSolution";
+  M L145 [NOISE]: sevModuleDataInfo.nParentNodeID = 10999u;
+  M L147 [NOISE]: sevModuleDataInfo.strParentName = "VmSolution";
+
+--- DIFF #4 [replace] orig[114:115] mine[114:115] ---
+  O L150 [NOISE]: vmModuleDataInfo.nParentNodeID = (Parent as VmModule).ID;
+  O L151 [NOISE]: vmModuleDataInfo.strParentName = (Parent as VmModule).Name;
+  M L151 [NOISE]: sevModuleDataInfo.nParentNodeID = (Parent as SevModule).ID;
+  M L152 [NOISE]: sevModuleDataInfo.strParentName = (Parent as SevModule).Name;
+
+--- DIFF #5 [replace] orig[117:123] mine[117:123] ---
+  O L153 [NOISE]: vmModuleDataInfo.nModuleID = ID;
+  O L154 [NOISE]: vmModuleDataInfo.strModuleFullName = FullName;
+  O L155 [NOISE]: vmModuleDataInfo.strModuDisplayName = Name;
+  O L156 [NOISE]: vmModuleDataInfo.strModuTypeName = StrModuleName;
+  O L157 [NOISE]: vmModuleDataInfo.nWaitTime = 5000u;
+  O L158 [NOISE]: vmModuleDataInfo.strPath = strPath;
+  O L159 [NOISE]: return vmModuleDataInfo;
+  M L154 [NOISE]: sevModuleDataInfo.nModuleID = ID;
+  M L155 [NOISE]: sevModuleDataInfo.strModuleFullName = FullName;
+  M L156 [NOISE]: sevModuleDataInfo.strModuDisplayName = Name;
+  M L157 [NOISE]: sevModuleDataInfo.strModuTypeName = StrModuleName;
+  M L158 [NOISE]: sevModuleDataInfo.nWaitTime = 5000u;
+  M L159 [NOISE]: sevModuleDataInfo.strPath = strPath;
+  M L160 [NOISE]: return sevModuleDataInfo;
+
+--- DIFF #6 [replace] orig[155:155] mine[155:155] ---
+  O L199 [NOISE]: void IVMGroup.SetIoParams()
+  M L200 [NOISE]: void ISevGroup.SetIoParams()
+
+--- DIFF #7 [replace] orig[173:174] mine[173:174] ---
+  O L221 [REAL ]: IEnumerable<DynamicVmIO> enumerable = inputs.GetAllLeafIO().OfType<DynamicVmIO>();
+  O L222 [REAL ]: foreach (DynamicVmIO item in enumerable)
+  M L222 [REAL ]: IEnumerable<DynamicSevIO> enumerable = inputs.GetAllLeafIO().OfType<DynamicSevIO>();
+  M L223 [REAL ]: foreach (DynamicSevIO item in enumerable)
+
+--- DIFF #8 [replace] orig[178:178] mine[178:178] ---
+  O L226 [NOISE]: throw new VmException(0, "输入输出数量超出最大限制！");
+  M L227 [NOISE]: throw new SevCoreException(0, "输入输出数量超出最大限制！");
+
+--- DIFF #9 [replace] orig[316:316] mine[316:316] ---
+  O L405 [NOISE]: catch (VmException ex)
+  M L406 [NOISE]: catch (SevCoreException ex)
+====================================================================================================
+FILE ModuleParam.cs  orig_filtered=242 mine_filtered=242
+====================================================================================================
+====================================================================================================
+FILE UserData.cs  orig_filtered=192 mine_filtered=192
+====================================================================================================
+
+--- DIFF #1 [replace] orig[30:30] mine[30:30] ---
+  O L39 [NOISE]: catch (VmException ex)
+  M L39 [NOISE]: catch (SevCoreException ex)
+
+--- DIFF #2 [replace] orig[38:38] mine[38:38] ---
+  O L47 [NOISE]: throw VmSolution.GetVmException(ex2);
+  M L47 [NOISE]: throw SevSolution.GetSevException(ex2);

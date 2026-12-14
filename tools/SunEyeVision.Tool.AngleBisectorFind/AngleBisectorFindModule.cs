@@ -41,7 +41,7 @@ public class AngleBisectorFindModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		AngleBisectorFindOutcome outcome = AngleBisectorFindAlgorithm.Run(input);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, runTime);
 	}

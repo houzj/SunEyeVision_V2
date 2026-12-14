@@ -6,7 +6,7 @@ namespace SunEyeVision.XmlParser.ParamTab;
 
 public class ColorConfigEx : BridgeItemBase
 {
-	private DelegateCommand<object> _ValueChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand<object> _ValueChangedCommand = null;
 
 	public ICommand ValueChangedCommand
 	{
@@ -14,7 +14,7 @@ public class ColorConfigEx : BridgeItemBase
 		{
 			if (_ValueChangedCommand == null)
 			{
-				_ValueChangedCommand = new DelegateCommand<object>((Action<object>)ValueChangedCmdExecute);
+				_ValueChangedCommand = new Mvvm.Commands.DelegateCommand<object>((Action<object>)ValueChangedCmdExecute);
 			}
 			return (ICommand)_ValueChangedCommand;
 		}

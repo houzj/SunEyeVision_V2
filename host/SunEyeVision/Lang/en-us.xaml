@@ -11574,4 +11574,22 @@ Operation:
   <sys:String x:Key="ImageCombineProcess_Tip">Preprocess images by chaining binarization, morphology, filter, enhance and shade correction</sys:String>
   <sys:String x:Key="PixelCountVA">Pixel Statistics</sys:String>
   <sys:String x:Key="PixelCountVA_Tip">Count the total number of pixels in the image</sys:String>
+  <sys:String x:Key="RunParam_FindPyramidMode">Find Pyramid Mode</sys:String>
+  <sys:String x:Key="RunParam_FindPyramidLevel">Find Pyramid Level</sys:String>
+  <sys:String x:Key="RunParam_FindPyramidLowLevel">Find Lowest Level</sys:String>
+  <sys:String x:Key="FindPyramidMode">Find Pyramid Mode</sys:String>
+  <sys:String x:Key="FindPyramidLevel">Find Pyramid Level</sys:String>
+  <sys:String x:Key="FindPyramidLowLevel">Find Lowest Level</sys:String>
+  <sys:String x:Key="FindPyramidModeDesc">Auto (use model levels) or manual pyramid levels</sys:String>
+  <sys:String x:Key="FindPyramidLevelDesc">Highest pyramid level in matching</sys:String>
+  <sys:String x:Key="FindPyramidLowLevelDesc">Lowest pyramid level to track</sys:String>
+  <sys:String x:Key="UseModelPyramidDesc">Auto: use model pyramid levels</sys:String>
+  <sys:String x:Key="ManualPyramidDesc">Manual: specify pyramid level range</sys:String>
+  <sys:String x:Key="ModelAngleStartDeg">Model Angle Start</sys:String>
+  <sys:String x:Key="ModelAngleEndDeg">Model Angle End</sys:String>
+  <sys:String x:Key="MatchingPolarity">Match Polarity</sys:String>
+  <sys:String x:Key="DontCare">Ignore</sys:String>
+  <sys:String x:Key="RunParam_PolarityUse">Use</sys:String>
+  <sys:String x:Key="ThresholdValue">Threshold</sys:String>
+  <sys:String x:Key="RunParam_Model">Model Threshold</sys:String>
 </ResourceDictionary>

@@ -9,7 +9,11 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
-    <AssemblyName>SunEyeVision.MarkInspVAUI</AssemblyName>
+    <!-- 原厂 IMVSMarkInspModuVAControl.csproj AssemblyName=IMVSMarkInspModuVAControl。
+         VMControls.WPF/ProcedureConfigControl.xaml.cs GetExternTabWin 以
+         p.GetName().Name == ModuleTypeName + "Control" 定位控件程序集，身份必须与原厂一致；
+         中立名为 RootNamespace/命名空间，程序集身份保留原厂加载契约。 -->
+    <AssemblyName>IMVSMarkInspModuVAControl</AssemblyName>
     <RootNamespace>SunEyeVision.MarkInspVAUI</RootNamespace>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>

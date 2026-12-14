@@ -1,0 +1,1856 @@
+[
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.CostomDialog",
+  "dir": "gateway/SunEyeVision.CostomDialog",
+  "cs": 173,
+  "pairs": [
+   {
+    "file": "ErrorMessages.cs",
+    "orig": "VM.Controls/ErrorMessages.cs:5 internal static class ErrorMessages",
+    "repo": "SevCostomDialog/ErrorMessages.cs:13 internal class ErrorMessages"
+   }
+  ],
+  "orig": "VM.Controls",
+  "overlap": "1/173=1%",
+  "coverage": "NONE",
+  "sdkBest": "VM.CostomDialog.dll(158/175∩159,99%)"
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay",
+  "dir": "gateway/SunEyeVision.GateWay",
+  "cs": 0,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "框架矩阵html",
+  "sdkBest": "-"
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.Base.Xml",
+  "dir": "gateway/SunEyeVision.GateWay.Base.Xml",
+  "cs": 16,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "NONE",
+  "sdkBest": "GateWay.Base.Xml.dll(16/17∩16,100%)"
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.CommonLib",
+  "dir": "gateway/SunEyeVision.GateWay.CommonLib",
+  "cs": 8,
+  "pairs": [
+   {
+    "file": "CurrentUIHelper.cs",
+    "orig": "VM.PcUI/CurrentUIHelper.cs:5 public class CurrentUIHelper : DependencyObject",
+    "repo": "GateWayCommonLib/CurrentUIHelper.cs:6 public class CurrentUIHelper : DependencyObject"
+   }
+  ],
+  "orig": "VM.PcUI",
+  "overlap": "1/8=12%",
+  "coverage": "NONE",
+  "sdkBest": "Apps.Log.dll(1/8∩1,100%)"
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.Control",
+  "dir": "gateway/SunEyeVision.GateWay.Control",
+  "cs": 287,
+  "pairs": [
+   {
+    "file": "AdditionConverter.cs",
+    "orig": "VM.Controls/AdditionConverter.cs:7 public class AdditionConverter : IValueConverter",
+    "repo": "Sev.Controls.Core.Converters/AdditionConverter.cs:7 public class AdditionConverter : IValueConverter"
+   },
+   {
+    "file": "AllowedSpecialValues.cs",
+    "orig": "VM.Controls/AllowedSpecialValues.cs:6 public enum AllowedSpecialValues",
+    "repo": "Sev.Controls/AllowedSpecialValues.cs:6 public enum AllowedSpecialValues"
+   },
+   {
+    "file": "AnimationRate.cs",
+    "orig": "VM.Controls/AnimationRate.cs:12 private enum RateType",
+    "repo": "Sev.Controls.Core.Media.Animation/AnimationRate.cs:12 private enum RateType"
+   },
+   {
+    "file": "AnimationRateConverter.cs",
+    "orig": "VM.Controls/AnimationRateConverter.cs:8 public class AnimationRateConverter : TypeConverter",
+    "repo": "Sev.Controls.Core.Media.Animation/AnimationRateConverter.cs:8 public class AnimationRateConverter : TypeConverter"
+   }
+  ],
+  "orig": "VM.Controls",
+  "overlap": "278/287=97%",
+  "coverage": "NONE",
+  "sdkBest": "VM.UnRedo.dll(1/297∩1,100%)"
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.Data",
+  "dir": "gateway/SunEyeVision.GateWay.Data",
+  "cs": 54,
+  "pairs": [
+   {
+    "file": "AttachBinding.cs",
+    "orig": "VM.PcUI/AttachBinding.cs:9 public class AttachBinding : DependencyObject",
+    "repo": "GateWay.Data.Common/AttachBinding.cs:9 public class AttachBinding : DependencyObject"
+   },
+   {
+    "file": "Brush2ColorConverter.cs",
+    "orig": "VM.PcUI/Brush2ColorConverter.cs:8 public class Brush2ColorConverter : IValueConverter",
+    "repo": "GateWay.Data.Common/Brush2ColorConverter.cs:8 public class Brush2ColorConverter : IValueConverter"
+   },
+   {
+    "file": "DependencyPropertyExtensions.cs",
+    "orig": "VM.PcUI/DependencyPropertyExtensions.cs:7 public static class DependencyPropertyExtensions",
+    "repo": "GateWay.Data.Common/DependencyPropertyExtensions.cs:7 public static class DependencyPropertyExtensions"
+   },
+   {
+    "file": "IndexConverter.cs",
+    "orig": "VM.PcUI/IndexConverter.cs:8 public class IndexConverter : IValueConverter",
+    "repo": "GateWay.Data.Common/IndexConverter.cs:8 public class IndexConverter : IValueConverter"
+   }
+  ],
+  "orig": "VM.PcUI",
+  "overlap": "8/54=15%",
+  "coverage": "NONE",
+  "sdkBest": "GateWay.Data.dll(19/56∩19,100%)"
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.FrameworkData",
+  "dir": "gateway/SunEyeVision.GateWay.FrameworkData",
+  "cs": 56,
+  "pairs": [
+   {
+    "file": "MainWindowData.cs",
+    "orig": "VisionMaster.Exe.Audit/MainWindowData.cs:41 public class MainWindowData : NotifyPropertyChangedBase",
+    "repo": "GateWayFramework/MainWindowData.cs:9 public class MainWindowData : NotifyPropertyChangedBase"
+   },
+   {
+    "file": "TitleMenueItemData.cs",
+    "orig": "VisionMaster.Exe.Audit/TitleMenueItemData.cs:51 public class TitleMenueItemData : ItemData",
+    "repo": "GateWayFramework/TitleMenueItemData.cs:18 public class TitleMenueItemData : MenueItemData"
+   }
+  ],
+  "orig": "VisionMaster.Exe.Audit",
+  "overlap": "2/56=4%",
+  "coverage": "框架矩阵html",
+  "sdkBest": "GateWayFrameworkData.dll(15/59∩27,56%)"
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.FrameworkMain",
+  "dir": "gateway/SunEyeVision.GateWay.FrameworkMain",
+  "cs": 22,
+  "pairs": [
+   {
+    "file": "BoolToBackVisiableConverter.cs",
+    "orig": "VMControls.WPF/BoolToBackVisiableConverter.cs:7 public class BoolToBackVisiableConverter : IValueConverter",
+    "repo": "GateWayFramework/BoolToBackVisiableConverter.cs:7 public class BoolToBackVisiableConverter : IValueConverter"
+   },
+   {
+    "file": "ItemBackgroundConverter.cs",
+    "orig": "VMControls.WPF/ItemBackgroundConverter.cs:8 public class ItemBackgroundConverter : IValueConverter",
+    "repo": "GateWayFramework/ItemBackgroundConverter.cs:8 public class ItemBackgroundConverter : IValueConverter"
+   },
+   {
+    "file": "StringToMultiLenConverter.cs",
+    "orig": "VMControls.WPF/StringToMultiLenConverter.cs:7 public class StringToMultiLenConverter : IValueConverter",
+    "repo": "GateWayFramework/StringToMultiLenConverter.cs:7 public class StringToMultiLenConverter : IValueConverter"
+   }
+  ],
+  "orig": "VMControls.WPF",
+  "overlap": "3/22=14%",
+  "coverage": "框架矩阵html",
+  "sdkBest": "GateWayFrameworkMain.dll(1/22∩1,100%)"
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.Interface",
+  "dir": "gateway/SunEyeVision.GateWay.Interface",
+  "cs": 31,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "NONE",
+  "sdkBest": "GatwWay.Interface.dll(25/27∩29,93%)"
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.Localization",
+  "dir": "gateway/SunEyeVision.GateWay.Localization",
+  "cs": 8,
+  "pairs": [
+   {
+    "file": "ResourceBinding.cs",
+    "orig": "FrontendUIDesign/ResourceBinding.cs:11 public class ResourceBinding : MarkupExtension",
+    "repo": "GateWay.Localization/ResourceBinding.cs:10 public class ResourceBinding : MarkupExtension"
+   }
+  ],
+  "orig": "FrontendUIDesign",
+  "overlap": "1/8=12%",
+  "coverage": "NONE",
+  "sdkBest": "GateWay.Localization.dll(4/9∩4,100%)"
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.Server",
+  "dir": "gateway/SunEyeVision.GateWay.Server",
+  "cs": 37,
+  "pairs": [
+   {
+    "file": "NativeMethods.cs",
+    "orig": "VM.PlatformSDKCS.Audit/NativeMethods.cs:6 internal static class NativeMethods",
+    "repo": "GateWayServer/NativeMethods.cs:24 public class NativeMethods"
+   },
+   {
+    "file": "UTF8Marshaler.cs",
+    "orig": "VM.PlatformSDKCS.Audit/UTF8Marshaler.cs:8 public class UTF8Marshaler : ICustomMarshaler",
+    "repo": "GateWayServer/UTF8Marshaler.cs:8 public class UTF8Marshaler : ICustomMarshaler"
+   }
+  ],
+  "orig": "VM.PlatformSDKCS.Audit",
+  "overlap": "2/37=5%",
+  "coverage": "NONE",
+  "sdkBest": "GateWayServer.dll(5/110∩8,62%)"
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.Util",
+  "dir": "gateway/SunEyeVision.GateWay.Util",
+  "cs": 122,
+  "pairs": [
+   {
+    "file": "MemoryHelper.cs",
+    "orig": "VM.PlatformSDKCS.Audit/MemoryHelper.cs:10 public static class MemoryHelper",
+    "repo": "GateWay.Util/MemoryHelper.cs:8 public static class MemoryHelper"
+   },
+   {
+    "file": "NativeMethods.cs",
+    "orig": "VM.PlatformSDKCS.Audit/NativeMethods.cs:6 internal static class NativeMethods",
+    "repo": "GateWay.Util/NativeMethods.cs:6 internal static class NativeMethods"
+   },
+   {
+    "file": "StringUtil.cs",
+    "orig": "VM.PlatformSDKCS.Audit/StringUtil.cs:8 public class StringUtil",
+    "repo": "GateWay.Util/StringUtil.cs:10 public class StringUtil"
+   }
+  ],
+  "orig": "VM.PlatformSDKCS.Audit",
+  "overlap": "3/122=2%",
+  "coverage": "NONE",
+  "sdkBest": "GateWay.Util.dll(109/130∩120,91%)"
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.Xml",
+  "dir": "gateway/SunEyeVision.GateWay.Xml",
+  "cs": 114,
+  "pairs": [
+   {
+    "file": "AlgorithmTabRoot.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/AlgorithmTabRoot.cs:27 public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot, IUpdateItemRoot, IGetNode, IDisposable",
+    "repo": "GateWay.XmlParser.ParamTab/AlgorithmTabRoot.cs:15 public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot, IItemsRoot"
+   },
+   {
+    "file": "Boolean.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/Boolean.cs:9 public class Boolean : ValueBase, IGroupRunParam",
+    "repo": "GateWay.XmlParser.ParamTab/Boolean.cs:12 public class Boolean : NameValueItem"
+   },
+   {
+    "file": "Category.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/Category.cs:10 public class Category : BaseNode, INotifyPropertyChanged, IName, IDynamicParamSetting, ICanTriggerExecute",
+    "repo": "GateWay.XmlParser.ParamTab/Category.cs:9 public class Category : BaseNode, INotifyPropertyChanged, IName"
+   },
+   {
+    "file": "CategoryNoHead.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/CategoryNoHead.cs:3 public class CategoryNoHead : Category",
+    "repo": "GateWay.XmlParser.ParamTab/CategoryNoHead.cs:3 public class CategoryNoHead : Category"
+   }
+  ],
+  "orig": "Apps.XmlParser.CapabilityAudit",
+  "overlap": "35/114=31%",
+  "coverage": "NONE",
+  "sdkBest": "VM.UnRedo.dll(1/117∩1,100%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.BaseControls",
+  "dir": "controls/SunEyeVision.BaseControls",
+  "cs": 132,
+  "pairs": [
+   {
+    "file": "AdditionTemplateSelector.cs",
+    "orig": "VMBaseControls/AdditionTemplateSelector.cs:8 public class AdditionTemplateSelector : DataTemplateSelector",
+    "repo": "SevBaseControls/AdditionTemplateSelector.cs:8 public class AdditionTemplateSelector : DataTemplateSelector"
+   },
+   {
+    "file": "AdditionWTemplateSelector.cs",
+    "orig": "VMBaseControls/AdditionWTemplateSelector.cs:8 public class AdditionWTemplateSelector : DataTemplateSelector",
+    "repo": "SevBaseControls/AdditionWTemplateSelector.cs:8 public class AdditionWTemplateSelector : DataTemplateSelector"
+   },
+   {
+    "file": "AnnularSectorShape.cs",
+    "orig": "VMBaseControls/AnnularSectorShape.cs:9 public class AnnularSectorShape : ShapeControlBase",
+    "repo": "SevBaseControls.Base.ImageView.Shape/AnnularSectorShape.cs:9 public class AnnularSectorShape : ShapeControlBase"
+   },
+   {
+    "file": "Area.cs",
+    "orig": "VMBaseControls/Area.cs:12 public class Area : UserControl, INotifyPropertyChanged",
+    "repo": "SevBaseControls.Base.ImageView.ROI/Area.cs:12 public class Area : UserControl, INotifyPropertyChanged"
+   }
+  ],
+  "orig": "VMBaseControls",
+  "overlap": "131/132=99%",
+  "coverage": "NONE",
+  "sdkBest": "VMBaseControls.dll(10/133∩18,56%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.CalibGuide",
+  "dir": "controls/SunEyeVision.CalibGuide",
+  "cs": 15,
+  "pairs": [
+   {
+    "file": "GuideButton.cs",
+    "orig": "VisionMasterMain/GuideButton.cs:7 public class GuideButton : Button",
+    "repo": "GuideButton.cs:6 public class GuideButton : Button"
+   }
+  ],
+  "orig": "VisionMasterMain",
+  "overlap": "1/15=7%",
+  "coverage": "NONE",
+  "sdkBest": "VM.CalibGuide.dll(3/15∩5,60%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.CodeBuild",
+  "dir": "controls/SunEyeVision.CodeBuild",
+  "cs": 198,
+  "pairs": [
+   {
+    "file": "AbstractProject.cs",
+    "orig": "CodeBuild/AbstractProject.cs:9 public class AbstractProject : IProject, ISolutionItem",
+    "repo": "SunEyeVision.CodeBuild/AbstractProject.cs:9 public class AbstractProject : IProject, ISolutionItem"
+   },
+   {
+    "file": "AddIn.cs",
+    "orig": "CodeBuild/AddIn.cs:9 public sealed class AddIn",
+    "repo": "SunEyeVision.CodeBuild/AddIn.cs:9 public sealed class AddIn"
+   },
+   {
+    "file": "AddInAction.cs",
+    "orig": "CodeBuild/AddInAction.cs:3 public enum AddInAction",
+    "repo": "SunEyeVision.CodeBuild/AddInAction.cs:3 public enum AddInAction"
+   },
+   {
+    "file": "AddInLoadException.cs",
+    "orig": "CodeBuild/AddInLoadException.cs:7 public class AddInLoadException : CoreException",
+    "repo": "SunEyeVision.CodeBuild/AddInLoadException.cs:7 public class AddInLoadException : CoreException"
+   }
+  ],
+  "orig": "CodeBuild",
+  "overlap": "197/198=99%",
+  "coverage": "NONE",
+  "sdkBest": "WriteableBitmapEx.Wpf.dll(1/208∩6,17%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.ColorTheme",
+  "dir": "controls/SunEyeVision.ColorTheme",
+  "cs": 2,
+  "pairs": [
+   {
+    "file": "ColorResourceBinding.cs",
+    "orig": "Apps.ColorFun/ColorResourceBinding.cs:7 public class ColorResourceBinding : Binding",
+    "repo": "ColorResourceBinding.cs:7 public class ColorResourceBinding : Binding"
+   },
+   {
+    "file": "ColorThemesResourceDictionary.cs",
+    "orig": "Apps.ColorFun/ColorThemesResourceDictionary.cs:12 public class ColorThemesResourceDictionary : DynamicResourceDictionary",
+    "repo": "ColorThemesResourceDictionary.cs:12 public class ColorThemesResourceDictionary : DynamicResourceDictionary"
+   }
+  ],
+  "orig": "Apps.ColorFun",
+  "overlap": "2/2=100%",
+  "coverage": "NONE",
+  "sdkBest": "-"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Controls",
+  "dir": "controls/SunEyeVision.Controls",
+  "cs": 288,
+  "pairs": [
+   {
+    "file": "AdditionConverter.cs",
+    "orig": "VM.Controls/AdditionConverter.cs:7 public class AdditionConverter : IValueConverter",
+    "repo": "SevControls.Core.Converters/AdditionConverter.cs:7 public class AdditionConverter : IValueConverter"
+   },
+   {
+    "file": "AllowedSpecialValues.cs",
+    "orig": "VM.Controls/AllowedSpecialValues.cs:6 public enum AllowedSpecialValues",
+    "repo": "SevControls/AllowedSpecialValues.cs:6 public enum AllowedSpecialValues"
+   },
+   {
+    "file": "AnimationRate.cs",
+    "orig": "VM.Controls/AnimationRate.cs:12 private enum RateType",
+    "repo": "SevControls.Core.Media.Animation/AnimationRate.cs:12 private enum RateType"
+   },
+   {
+    "file": "AnimationRateConverter.cs",
+    "orig": "VM.Controls/AnimationRateConverter.cs:8 public class AnimationRateConverter : TypeConverter",
+    "repo": "SevControls.Core.Media.Animation/AnimationRateConverter.cs:8 public class AnimationRateConverter : TypeConverter"
+   }
+  ],
+  "orig": "VM.Controls",
+  "overlap": "280/288=97%",
+  "coverage": "框架矩阵html",
+  "sdkBest": "VM.UnRedo.dll(1/299∩1,100%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Controls.BaseInterface",
+  "dir": "controls/SunEyeVision.Controls.BaseInterface",
+  "cs": 5,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "框架矩阵html",
+  "sdkBest": "VMControls.BaseInterface.dll(4/5∩5,80%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Controls.Data",
+  "dir": "controls/SunEyeVision.Controls.Data",
+  "cs": 7,
+  "pairs": [
+   {
+    "file": "GlobalToolDataItem.cs",
+    "orig": "VMControls.Data/GlobalToolDataItem.cs:14 public class GlobalToolDataItem : ItemData",
+    "repo": "SevControls.Data/GlobalToolDataItem.cs:14 public class GlobalToolDataItem : ItemData"
+   },
+   {
+    "file": "MainViewData.cs",
+    "orig": "VMControls.Data/MainViewData.cs:9 public class MainViewData : NotifyPropertyChangedBase",
+    "repo": "SevControls.Data/MainViewData.cs:9 public class MainViewData : NotifyPropertyChangedBase"
+   },
+   {
+    "file": "ModuleResultViewData.cs",
+    "orig": "VMControls.Data/ModuleResultViewData.cs:9 public class ModuleResultViewData : INotifyPropertyChanged",
+    "repo": "SevControls.Data/ModuleResultViewData.cs:9 public class ModuleResultViewData : INotifyPropertyChanged"
+   },
+   {
+    "file": "ToolBoxData.cs",
+    "orig": "VMControls.Data/ToolBoxData.cs:17 public class ToolBoxData : NotifyPropertyChangedBase",
+    "repo": "SevControls.Data/ToolBoxData.cs:17 public class ToolBoxData : NotifyPropertyChangedBase"
+   }
+  ],
+  "orig": "VMControls.Data",
+  "overlap": "6/7=86%",
+  "coverage": "NONE",
+  "sdkBest": "VMControls.Data.dll(2/7∩2,100%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Controls.Interface",
+  "dir": "controls/SunEyeVision.Controls.Interface",
+  "cs": 89,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "NONE",
+  "sdkBest": "VMControls.Interface.dll(68/84∩86,81%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Controls.RenderInterface",
+  "dir": "controls/SunEyeVision.Controls.RenderInterface",
+  "cs": 101,
+  "pairs": [
+   {
+    "file": "IIndex.cs",
+    "orig": "VM.PcUI/IIndex.cs:3 public interface IIndex",
+    "repo": "IIndex.cs:3 public interface IIndex"
+   },
+   {
+    "file": "RoiEventArgs.cs",
+    "orig": "VM.PcUI/RoiEventArgs.cs:5 public class RoiEventArgs : EventArgs",
+    "repo": "RoiEventArgs.cs:5 public class RoiEventArgs : EventArgs"
+   }
+  ],
+  "orig": "VM.PcUI",
+  "overlap": "2/101=2%",
+  "coverage": "NONE",
+  "sdkBest": "VMControls.RenderInterface.dll(45/101∩46,98%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Controls.Winform.Release",
+  "dir": "controls/SunEyeVision.Controls.Winform.Release",
+  "cs": 45,
+  "pairs": [
+   {
+    "file": "BooleanParamControl.cs",
+    "orig": "FrontendUIDesign/BooleanParamControl.cs:20 public class BooleanParamControl : BaseControl",
+    "repo": "SunEyeVision.Controls.Winform.Release.ExportControl/BooleanParamControl.cs:11 public class BooleanParamControl : UserControl, IBaseControl"
+   },
+   {
+    "file": "CommandButton.cs",
+    "orig": "FrontendUIDesign/CommandButton.cs:32 public class CommandButton : BaseControl",
+    "repo": "SunEyeVision.Controls.Winform.Release.ExportControl/CommandButton.cs:12 public class CommandButton : UserControl, IBaseControl"
+   },
+   {
+    "file": "ConditionalLightControl.cs",
+    "orig": "FrontendUIDesign/ConditionalLightControl.cs:38 public class ConditionalLightControl : BaseControl",
+    "repo": "SunEyeVision.Controls.Winform.Release.ExportControl/ConditionalLightControl.cs:12 public class ConditionalLightControl : UserControl, IBaseControl"
+   },
+   {
+    "file": "GroupBox.cs",
+    "orig": "FrontendUIDesign/GroupBox.cs:35 public class GroupBox : System.Windows.Controls.GroupBox, IXamlObjectOwner, IControlContainer, IDesignerBaseControl, IShowPropertyFilter, IF",
+    "repo": "SunEyeVision.Controls.Winform.Release.ExportControl/GroupBox.cs:9 public class GroupBox : System.Windows.Forms.GroupBox, IBaseControl"
+   }
+  ],
+  "orig": "FrontendUIDesign",
+  "overlap": "17/45=38%",
+  "coverage": "NONE",
+  "sdkBest": "VMControls.Winform.Release.dll(3/45∩3,100%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Controls.Wpf",
+  "dir": "controls/SunEyeVision.Controls.Wpf",
+  "cs": 213,
+  "pairs": [
+   {
+    "file": "ABCdddd.cs",
+    "orig": "VMControls.WPF/ABCdddd.cs:11 public class ABCdddd : AdornerProvider",
+    "repo": "SevControls.WPF.Base.ExternAdorner/ABCdddd.cs:11 public class ABCdddd : AdornerProvider"
+   },
+   {
+    "file": "APoint.cs",
+    "orig": "VMControls.WPF/APoint.cs:6 public class APoint : IComparable<float>",
+    "repo": "SevControls.WPF.Base.Astar/APoint.cs:6 public class APoint : IComparable<float>"
+   },
+   {
+    "file": "AStar.cs",
+    "orig": "VMControls.WPF/AStar.cs:6 public class AStar",
+    "repo": "SevControls.WPF.Base.Astar/AStar.cs:6 public class AStar"
+   },
+   {
+    "file": "ActionType.cs",
+    "orig": "VMControls.WPF/ActionType.cs:3 public enum ActionType",
+    "repo": "SevControls.WPF.GlobalUI/ActionType.cs:3 public enum ActionType"
+   }
+  ],
+  "orig": "VMControls.WPF",
+  "overlap": "203/213=95%",
+  "coverage": "NONE",
+  "sdkBest": "VMControls.WPF.dll(69/218∩97,71%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Controls.Wpf.Release",
+  "dir": "controls/SunEyeVision.Controls.Wpf.Release",
+  "cs": 18,
+  "pairs": [
+   {
+    "file": "BindingPropertyConvert.cs",
+    "orig": "VMControls.WPF.Release/BindingPropertyConvert.cs:9 public class BindingPropertyConvert : IMultiValueConverter",
+    "repo": "SevControls.WPF.Release.Convert/BindingPropertyConvert.cs:9 public class BindingPropertyConvert : IMultiValueConverter"
+   },
+   {
+    "file": "Resources.cs",
+    "orig": "VMControls.WPF.Release/Resources.cs:16 internal class Resources",
+    "repo": "SevControls.WPF.Release.Properties/Resources.cs:16 internal class Resources"
+   },
+   {
+    "file": "Settings.cs",
+    "orig": "VMControls.WPF.Release/Settings.cs:9 internal sealed class Settings : ApplicationSettingsBase",
+    "repo": "SevControls.WPF.Release.Properties/Settings.cs:9 internal sealed class Settings : ApplicationSettingsBase"
+   }
+  ],
+  "orig": "VMControls.WPF.Release",
+  "overlap": "3/18=17%",
+  "coverage": "NONE",
+  "sdkBest": "VMControls.WPF.Release.dll(2/16∩3,67%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.DirectoryBrowser",
+  "dir": "controls/SunEyeVision.DirectoryBrowser",
+  "cs": 10,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "NONE",
+  "sdkBest": "DirectoryBrowser.dll(3/11∩5,60%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.DynamicObjectConfigControl",
+  "dir": "controls/SunEyeVision.DynamicObjectConfigControl",
+  "cs": 77,
+  "pairs": [
+   {
+    "file": "BoolToButtonCombinationHeightConverter.cs",
+    "orig": "DynamicObjectConfigControl/BoolToButtonCombinationHeightConverter.cs:7 public class BoolToButtonCombinationHeightConverter : IValueConverter",
+    "repo": "DynamicObjectConfigControl/BoolToButtonCombinationHeightConverter.cs:7 public class BoolToButtonCombinationHeightConverter : IValueConverter"
+   },
+   {
+    "file": "BoolToGridLengthConverter.cs",
+    "orig": "DynamicObjectConfigControl/BoolToGridLengthConverter.cs:8 public class BoolToGridLengthConverter : IValueConverter",
+    "repo": "DynamicObjectConfigControl/BoolToGridLengthConverter.cs:8 public class BoolToGridLengthConverter : IValueConverter"
+   },
+   {
+    "file": "BoolToGridLengthConverter2.cs",
+    "orig": "DynamicObjectConfigControl/BoolToGridLengthConverter2.cs:8 public class BoolToGridLengthConverter2 : IValueConverter",
+    "repo": "DynamicObjectConfigControl/BoolToGridLengthConverter2.cs:8 public class BoolToGridLengthConverter2 : IValueConverter"
+   },
+   {
+    "file": "BoolToTabControlHeightConverter.cs",
+    "orig": "DynamicObjectConfigControl/BoolToTabControlHeightConverter.cs:7 public class BoolToTabControlHeightConverter : IValueConverter",
+    "repo": "DynamicObjectConfigControl/BoolToTabControlHeightConverter.cs:7 public class BoolToTabControlHeightConverter : IValueConverter"
+   }
+  ],
+  "orig": "DynamicObjectConfigControl",
+  "overlap": "76/77=99%",
+  "coverage": "NONE",
+  "sdkBest": "-"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.FeatureMatchUI",
+  "dir": "controls/SunEyeVision.FeatureMatchUI",
+  "cs": 42,
+  "pairs": [
+   {
+    "file": "WpfScreen.cs",
+    "orig": "Apps.PcUI.ImageSourceAudit/WpfScreen.cs:10 public class WpfScreen",
+    "repo": "SevFeatureMatchUI/WpfScreen.cs:10 public class WpfScreen"
+   }
+  ],
+  "orig": "Apps.PcUI.ImageSourceAudit",
+  "overlap": "1/42=2%",
+  "coverage": "NONE",
+  "sdkBest": "Apps.PcUI.dll(1/43∩4,25%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Frontend.Controls",
+  "dir": "controls/SunEyeVision.Frontend.Controls",
+  "cs": 150,
+  "pairs": [
+   {
+    "file": "AddButtonMarginConverter.cs",
+    "orig": "Apps.XmlUI/AddButtonMarginConverter.cs:9 public class AddButtonMarginConverter : IValueConverter",
+    "repo": "Frontend.Controls/AddButtonMarginConverter.cs:9 public class AddButtonMarginConverter : IValueConverter"
+   },
+   {
+    "file": "AddComboxVisbileConverter.cs",
+    "orig": "Apps.XmlUI/AddComboxVisbileConverter.cs:9 public class AddComboxVisbileConverter : IValueConverter",
+    "repo": "Frontend.Controls/AddComboxVisbileConverter.cs:9 public class AddComboxVisbileConverter : IValueConverter"
+   },
+   {
+    "file": "AdvancedColorPickerDialog.xaml.cs",
+    "orig": "Apps.XmlUI/AdvancedColorPickerDialog.xaml.cs:12 public partial class AdvancedColorPickerDialog : UserControl, IComponentConnector",
+    "repo": "Frontend.Controls/AdvancedColorPickerDialog.xaml.cs:12 public partial class AdvancedColorPickerDialog : UserControl, IComponentConnector"
+   },
+   {
+    "file": "BitmapImageConverter.cs",
+    "orig": "Apps.XmlUI/BitmapImageConverter.cs:12 public class BitmapImageConverter : IValueConverter",
+    "repo": "Frontend.Controls/BitmapImageConverter.cs:12 public class BitmapImageConverter : IValueConverter"
+   }
+  ],
+  "orig": "Apps.XmlUI",
+  "overlap": "46/150=31%",
+  "coverage": "NONE",
+  "sdkBest": "VM.UnRedo.dll(1/166∩1,100%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.FrontendUI.Design",
+  "dir": "controls/SunEyeVision.FrontendUI.Design",
+  "cs": 330,
+  "pairs": [
+   {
+    "file": "AddButton.cs",
+    "orig": "FrontendUIDesign/AddButton.cs:7 internal class AddButton : SuperImageButton",
+    "repo": "FrontendUI.Design.Extensions/AddButton.cs:7 internal class AddButton : SuperImageButton"
+   },
+   {
+    "file": "AdornerLayerHelper.cs",
+    "orig": "FrontendUIDesign/AdornerLayerHelper.cs:8 public class AdornerLayerHelper",
+    "repo": "FrontendUI.Design.Tool/AdornerLayerHelper.cs:8 public class AdornerLayerHelper"
+   },
+   {
+    "file": "AspectRatioControl.cs",
+    "orig": "FrontendUIDesign/AspectRatioControl.cs:6 public class AspectRatioControl : BaseControl, IAspectRatio",
+    "repo": "FrontendUI.Design.Controls/AspectRatioControl.cs:6 public class AspectRatioControl : BaseControl, IAspectRatio"
+   },
+   {
+    "file": "AttachButton.cs",
+    "orig": "FrontendUIDesign/AttachButton.cs:6 public class AttachButton : Button",
+    "repo": "FrontendUI.Design.Extensions/AttachButton.cs:6 public class AttachButton : Button"
+   }
+  ],
+  "orig": "FrontendUIDesign",
+  "overlap": "329/330=100%",
+  "coverage": "NONE",
+  "sdkBest": "FrontendUI.Design.dll(59/353∩81,73%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.FrontendUI.WPF",
+  "dir": "controls/SunEyeVision.FrontendUI.WPF",
+  "cs": 129,
+  "pairs": [
+   {
+    "file": "BaseControl.cs",
+    "orig": "FrontendUIWpf/BaseControl.cs:29 public class BaseControl : ContentControl, ICustomTypeDescriptor, IXamlObjectOwner, INotifyPropertyChanged, IBinding, IFitSize, IDisposable",
+    "repo": "FrontendUI.WPF.Controls/BaseControl.cs:29 public class BaseControl : ContentControl, ICustomTypeDescriptor, IXamlObjectOwner, INotifyPropertyChanged, IBinding, IFitSize, IDisposable"
+   },
+   {
+    "file": "BinaryConvert.cs",
+    "orig": "FrontendUIWpf/BinaryConvert.cs:8 public class BinaryConvert : TypeConverter",
+    "repo": "FrontendUI.WPF.Convert/BinaryConvert.cs:8 public class BinaryConvert : TypeConverter"
+   },
+   {
+    "file": "BindPathConvert.cs",
+    "orig": "FrontendUIWpf/BindPathConvert.cs:7 public class BindPathConvert : StringConverter",
+    "repo": "FrontendUI.WPF.Convert/BindPathConvert.cs:7 public class BindPathConvert : StringConverter"
+   },
+   {
+    "file": "BindingPathCollectionEditor.xaml.cs",
+    "orig": "FrontendUIWpf/BindingPathCollectionEditor.xaml.cs:10 public partial class BindingPathCollectionEditor : UserControl, IComponentConnector",
+    "repo": "FrontendUI.WPF.Editors/BindingPathCollectionEditor.xaml.cs:10 public partial class BindingPathCollectionEditor : UserControl, IComponentConnector"
+   }
+  ],
+  "orig": "FrontendUIWpf",
+  "overlap": "128/129=99%",
+  "coverage": "NONE",
+  "sdkBest": "FrontendUI.WPF.dll(26/138∩37,70%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.GlobalScriptUI",
+  "dir": "controls/SunEyeVision.GlobalScriptUI",
+  "cs": 19,
+  "pairs": [
+   {
+    "file": "LogHelper.cs",
+    "orig": "Managed/LogHelper.cs:12 public class LogHelper",
+    "repo": "SunEyeVision.GlobalScriptUI/LogHelper.cs:5 public class LogHelper"
+   },
+   {
+    "file": "RefrencesType.cs",
+    "orig": "Managed/RefrencesType.cs:3 public enum RefrencesType",
+    "repo": "SunEyeVision.GlobalScriptUI/RefrencesType.cs:3 public enum RefrencesType"
+   },
+   {
+    "file": "ShellRefrences.cs",
+    "orig": "Managed/ShellRefrences.cs:6 public class ShellRefrences",
+    "repo": "SunEyeVision.GlobalScriptUI/ShellRefrences.cs:6 public class ShellRefrences"
+   }
+  ],
+  "orig": "Managed",
+  "overlap": "3/19=16%",
+  "coverage": "NONE",
+  "sdkBest": "Apps.Log.dll(1/16∩1,100%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.MarkInspUI",
+  "dir": "controls/SunEyeVision.MarkInspUI",
+  "cs": 18,
+  "pairs": [
+   {
+    "file": "ImageEntity.cs",
+    "orig": "VMControls.WPF/ImageEntity.cs:10 public class ImageEntity : INotifyPropertyChanged",
+    "repo": "ImageEntity.cs:15 public class ImageEntity : INotifyPropertyChanged"
+   },
+   {
+    "file": "ImageView.xaml.cs",
+    "orig": "VMControls.WPF/ImageView.xaml.cs:18 public partial class ImageView : UserControl, IComponentConnector",
+    "repo": "ImageView.xaml.cs:10 public partial class ImageView : UserControl, IComponentConnector"
+   }
+  ],
+  "orig": "VMControls.WPF",
+  "overlap": "2/18=11%",
+  "coverage": "NONE",
+  "sdkBest": "VM.Util.dll(1/21∩114,5%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.MarkInspVAUI",
+  "dir": "controls/SunEyeVision.MarkInspVAUI",
+  "cs": 19,
+  "pairs": [
+   {
+    "file": "ImageView.xaml.cs",
+    "orig": "VMControls.WPF/ImageView.xaml.cs:18 public partial class ImageView : UserControl, IComponentConnector",
+    "repo": "ImageView.xaml.cs:14 public partial class ImageView : UserControl, IComponentConnector"
+   }
+  ],
+  "orig": "VMControls.WPF",
+  "overlap": "1/19=5%",
+  "coverage": "NONE",
+  "sdkBest": "-"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.ModuleParamTool",
+  "dir": "controls/SunEyeVision.ModuleParamTool",
+  "cs": 15,
+  "pairs": [
+   {
+    "file": "Module.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/Module.cs:3 public class Module",
+    "repo": "Module.cs:3 public class Module : NotifyPropertyChanged"
+   },
+   {
+    "file": "ModuleParam.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/ModuleParam.cs:3 public class ModuleParam",
+    "repo": "ModuleParam.cs:3 public class ModuleParam : NotifyPropertyChanged"
+   },
+   {
+    "file": "Procedure.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/Procedure.cs:3 public class Procedure",
+    "repo": "Procedure.cs:3 public class Procedure : NotifyPropertyChanged"
+   }
+  ],
+  "orig": "Apps.XmlParser.CapabilityAudit",
+  "overlap": "3/15=20%",
+  "coverage": "消费层md; 消费层html",
+  "sdkBest": "Apps.XmlParser.dll(3/15∩174,20%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.PasswordWindowUI",
+  "dir": "controls/SunEyeVision.PasswordWindowUI",
+  "cs": 3,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "NONE",
+  "sdkBest": "-"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.PcUi",
+  "dir": "controls/SunEyeVision.PcUi",
+  "cs": 159,
+  "pairs": [
+   {
+    "file": "AdvancedColorPickerDialog.xaml.cs",
+    "orig": "VM.PcUI/AdvancedColorPickerDialog.xaml.cs:12 public partial class AdvancedColorPickerDialog : UserControl, IComponentConnector",
+    "repo": "SevPcUI.ListView/AdvancedColorPickerDialog.xaml.cs:12 public partial class AdvancedColorPickerDialog : UserControl, IComponentConnector"
+   },
+   {
+    "file": "AngleBorder.cs",
+    "orig": "VM.PcUI/AngleBorder.cs:9 public sealed class AngleBorder : Decorator",
+    "repo": "SevPcUI.Controls/AngleBorder.cs:9 public sealed class AngleBorder : Decorator"
+   },
+   {
+    "file": "Arrow.cs",
+    "orig": "VM.PcUI/Arrow.cs:9 public sealed class Arrow : Shape",
+    "repo": "SevPcUI.Controls/Arrow.cs:9 public sealed class Arrow : Shape"
+   },
+   {
+    "file": "ArrowBase.cs",
+    "orig": "VM.PcUI/ArrowBase.cs:8 public abstract class ArrowBase : Shape",
+    "repo": "SevPcUI.Controls/ArrowBase.cs:8 public abstract class ArrowBase : Shape"
+   }
+  ],
+  "orig": "VM.PcUI",
+  "overlap": "103/159=65%",
+  "coverage": "NONE",
+  "sdkBest": "VM.PcUI.dll(25/166∩82,30%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.PcUi.App",
+  "dir": "controls/SunEyeVision.PcUi.App",
+  "cs": 21,
+  "pairs": [
+   {
+    "file": "ConfirmBaseWindow.cs",
+    "orig": "Apps.PcUI.ImageSourceAudit/ConfirmBaseWindow.cs:14 public class ConfirmBaseWindow : BaseWindow",
+    "repo": "Apps.PcUI.Common/ConfirmBaseWindow.cs:14 public class ConfirmBaseWindow : BaseWindow"
+   },
+   {
+    "file": "Decryption.xaml.cs",
+    "orig": "Apps.PcUI.ImageSourceAudit/Decryption.xaml.cs:12 public partial class Decryption : BaseWindow, IComponentConnector",
+    "repo": "Apps.PcUI/Decryption.xaml.cs:12 public partial class Decryption : BaseWindow, IComponentConnector"
+   },
+   {
+    "file": "DragAdorner.cs",
+    "orig": "Apps.PcUI.ImageSourceAudit/DragAdorner.cs:8 public class DragAdorner : Adorner",
+    "repo": "Apps.PcUI.DragDropControl/DragAdorner.cs:8 public class DragAdorner : Adorner"
+   },
+   {
+    "file": "Encryption.xaml.cs",
+    "orig": "Apps.PcUI.ImageSourceAudit/Encryption.xaml.cs:11 public partial class Encryption : BaseWindow, IComponentConnector",
+    "repo": "Apps.PcUI/Encryption.xaml.cs:11 public partial class Encryption : BaseWindow, IComponentConnector"
+   }
+  ],
+  "orig": "Apps.PcUI.ImageSourceAudit",
+  "overlap": "19/21=90%",
+  "coverage": "NONE",
+  "sdkBest": "Apps.PcUI.dll(3/22∩4,75%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.PropertyGrid",
+  "dir": "controls/SunEyeVision.PropertyGrid",
+  "cs": 96,
+  "pairs": [
+   {
+    "file": "PropertyGrid.cs",
+    "orig": "VM.Controls/PropertyGrid.cs:19 public class PropertyGrid : Control, ISupportInitialize, IPropertyContainer, INotifyPropertyChanged",
+    "repo": "HandyControl.Controls/PropertyGrid.cs:19 public class PropertyGrid : Control, IPropertyValueChanged"
+   },
+   {
+    "file": "PropertyItem.cs",
+    "orig": "VM.Controls/PropertyItem.cs:11 public class PropertyItem : CustomPropertyItem",
+    "repo": "HandyControl.Controls/PropertyItem.cs:13 public class PropertyItem : ListBoxItem, IComparable<PropertyItem>"
+   },
+   {
+    "file": "PropertyItemsControl.cs",
+    "orig": "VM.Controls/PropertyItemsControl.cs:8 public class PropertyItemsControl : ItemsControl",
+    "repo": "HandyControl.Controls/PropertyItemsControl.cs:5 public class PropertyItemsControl : ListBox"
+   },
+   {
+    "file": "PropertyValueChangedEventArgs.cs",
+    "orig": "VM.Controls/PropertyValueChangedEventArgs.cs:5 public class PropertyValueChangedEventArgs : RoutedEventArgs",
+    "repo": "HandyControl.EventArgs/PropertyValueChangedEventArgs.cs:5 public class PropertyValueChangedEventArgs"
+   }
+  ],
+  "orig": "VM.Controls",
+  "overlap": "8/96=8%",
+  "coverage": "NONE",
+  "sdkBest": "PropertyGrid.dll(34/96∩36,94%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Style",
+  "dir": "controls/SunEyeVision.Style",
+  "cs": 0,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "NONE",
+  "sdkBest": "-"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.WpfCustomPlot",
+  "dir": "controls/SunEyeVision.WpfCustomPlot",
+  "cs": 29,
+  "pairs": [
+   {
+    "file": "DrawingCanvas.cs",
+    "orig": "VM.PcUI/DrawingCanvas.cs:7 public class DrawingCanvas : Canvas",
+    "repo": "WpfCustomPlot/DrawingCanvas.cs:8 public class DrawingCanvas : Canvas"
+   },
+   {
+    "file": "PolygonPoint.cs",
+    "orig": "VM.PcUI/PolygonPoint.cs:6 public class PolygonPoint : BaseNode, INotifyPropertyChanged",
+    "repo": "WpfCustomPlot/PolygonPoint.cs:3 public class PolygonPoint : BasePlotPoint"
+   }
+  ],
+  "orig": "VM.PcUI",
+  "overlap": "2/29=7%",
+  "coverage": "NONE",
+  "sdkBest": "WpfCustomPlot.dll(24/30∩28,86%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.WpfDesign",
+  "dir": "controls/SunEyeVision.WpfDesign",
+  "cs": 100,
+  "pairs": [
+   {
+    "file": "Category.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/Category.cs:10 public class Category : BaseNode, INotifyPropertyChanged, IName, IDynamicParamSetting, ICanTriggerExecute",
+    "repo": "ICSharpCode.WpfDesign.PropertyGrid/Category.cs:8 public class Category : INotifyPropertyChanged"
+   }
+  ],
+  "orig": "Apps.XmlParser.CapabilityAudit",
+  "overlap": "1/100=1%",
+  "coverage": "NONE",
+  "sdkBest": "Apps.UIHelper.dll(13/119∩26,50%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.WpfDesign.Designer",
+  "dir": "controls/SunEyeVision.WpfDesign.Designer",
+  "cs": 244,
+  "pairs": [
+   {
+    "file": "NullToBoolConverter.cs",
+    "orig": "VM.Controls/NullToBoolConverter.cs:7 public class NullToBoolConverter : IValueConverter",
+    "repo": "ICSharpCode.WpfDesign.Designer.Services/NullToBoolConverter.cs:7 public class NullToBoolConverter : IValueConverter"
+   },
+   {
+    "file": "NumericUpDown.cs",
+    "orig": "VM.Controls/NumericUpDown.cs:8 public abstract class NumericUpDown<T> : UpDownBase<T>",
+    "repo": "ICSharpCode.WpfDesign.Designer.Controls/NumericUpDown.cs:9 public class NumericUpDown : Control"
+   },
+   {
+    "file": "PropertyGrid.cs",
+    "orig": "VM.Controls/PropertyGrid.cs:19 public class PropertyGrid : Control, ISupportInitialize, IPropertyContainer, INotifyPropertyChanged",
+    "repo": "ICSharpCode.WpfDesign.Designer.PropertyGrid/PropertyGrid.cs:10 public class PropertyGrid : INotifyPropertyChanged, IPropertyGrid"
+   }
+  ],
+  "orig": "VM.Controls",
+  "overlap": "3/244=1%",
+  "coverage": "NONE",
+  "sdkBest": "WPFBase.dll(1/280∩21,5%)"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.WpfDesign.XamlDom",
+  "dir": "controls/SunEyeVision.WpfDesign.XamlDom",
+  "cs": 49,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "NONE",
+  "sdkBest": "-"
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.XmlUi",
+  "dir": "controls/SunEyeVision.XmlUi",
+  "cs": 288,
+  "pairs": [
+   {
+    "file": "AddButtonMarginConverter.cs",
+    "orig": "Apps.XmlUI/AddButtonMarginConverter.cs:9 public class AddButtonMarginConverter : IValueConverter",
+    "repo": "Apps.XmlUI/AddButtonMarginConverter.cs:9 public class AddButtonMarginConverter : IValueConverter"
+   },
+   {
+    "file": "AddComboxVisbileConverter.cs",
+    "orig": "Apps.XmlUI/AddComboxVisbileConverter.cs:9 public class AddComboxVisbileConverter : IValueConverter",
+    "repo": "Apps.XmlUI/AddComboxVisbileConverter.cs:9 public class AddComboxVisbileConverter : IValueConverter"
+   },
+   {
+    "file": "AddListControl.xaml.cs",
+    "orig": "Apps.XmlUI/AddListControl.xaml.cs:8 public partial class AddListControl : AddListControlBase, IComponentConnector",
+    "repo": "Apps.XmlUI.ParamTab/AddListControl.xaml.cs:8 public partial class AddListControl : AddListControlBase, IComponentConnector"
+   },
+   {
+    "file": "AddListControlBase.cs",
+    "orig": "Apps.XmlUI/AddListControlBase.cs:10 public class AddListControlBase : UserControl",
+    "repo": "Apps.XmlUI.ParamTab/AddListControlBase.cs:10 public class AddListControlBase : UserControl"
+   }
+  ],
+  "orig": "Apps.XmlUI",
+  "overlap": "125/288=43%",
+  "coverage": "框架矩阵html",
+  "sdkBest": "Apps.XmlUI.dll(13/307∩30,43%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.AppData",
+  "dir": "framework/SunEyeVision.AppData",
+  "cs": 2,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "NONE",
+  "sdkBest": "VM.AppData.dll(2/2∩2,100%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.AppInterface",
+  "dir": "framework/SunEyeVision.AppInterface",
+  "cs": 43,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "NONE",
+  "sdkBest": "Apps.Interface.dll(31/39∩35,89%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.BaseData",
+  "dir": "framework/SunEyeVision.BaseData",
+  "cs": 22,
+  "pairs": [
+   {
+    "file": "Byte2ImageSource.cs",
+    "orig": "VM.PcUI/Byte2ImageSource.cs:16 public class Byte2ImageSource : IByte2ImageSource",
+    "repo": "SunEyeVision.BaseData/Byte2ImageSource.cs:16 public class Byte2ImageSource"
+   }
+  ],
+  "orig": "VM.PcUI",
+  "overlap": "1/22=5%",
+  "coverage": "NONE",
+  "sdkBest": "Apps.BaseData.dll(1/21∩6,17%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.BaseLog",
+  "dir": "framework/SunEyeVision.BaseLog",
+  "cs": 228,
+  "pairs": [
+   {
+    "file": "PropertyFilter.cs",
+    "orig": "FrontendUIDesign/PropertyFilter.cs:9 internal static class PropertyFilter",
+    "repo": "Apps.BaseLog.Filter/PropertyFilter.cs:6 public class PropertyFilter : StringMatchFilter"
+   }
+  ],
+  "orig": "FrontendUIDesign",
+  "overlap": "1/228=0%",
+  "coverage": "NONE",
+  "sdkBest": "Apps.BaseLog.dll(215/265∩225,96%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.CodeCompletion",
+  "dir": "framework/SunEyeVision.CodeCompletion",
+  "cs": 16,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "NONE",
+  "sdkBest": "VM.CodeCompletion.dll(7/18∩8,88%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.CommonData",
+  "dir": "framework/SunEyeVision.CommonData",
+  "cs": 1,
+  "pairs": [
+   {
+    "file": "NotifyPropertyChangedBase.cs",
+    "orig": "Managed/NotifyPropertyChangedBase.cs:5 public class NotifyPropertyChangedBase : INotifyPropertyChanged",
+    "repo": "NotifyPropertyChangedBase.cs:8 public class NotifyPropertyChangedBase : INotifyPropertyChanged"
+   }
+  ],
+  "orig": "Managed",
+  "overlap": "1/1=100%",
+  "coverage": "NONE",
+  "sdkBest": "-"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.ControlCompat",
+  "dir": "framework/SunEyeVision.ControlCompat",
+  "cs": 15,
+  "pairs": [
+   {
+    "file": "MVBI_BOX_F.cs",
+    "orig": "VM.ExternalCall.Audit/MVBI_BOX_F.cs:0 ",
+    "repo": "ModuleControl/MVBI_BOX_F.cs:0 "
+   },
+   {
+    "file": "PatCreateManager.cs",
+    "orig": "VM.ExternalCall.Audit/PatCreateManager.cs:7 public class PatCreateManager",
+    "repo": "ExternalCall/PatCreateManager.cs:16 public sealed class PatCreateManager"
+   }
+  ],
+  "orig": "VM.ExternalCall.Audit",
+  "overlap": "2/15=13%",
+  "coverage": "NONE",
+  "sdkBest": "VM.ExternalCall.dll(6/18∩51,33%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Core",
+  "dir": "framework/SunEyeVision.Core",
+  "cs": 135,
+  "pairs": [
+   {
+    "file": "AllInOutParamList.cs",
+    "orig": "VM.Core/AllInOutParamList.cs:9 public class AllInOutParamList",
+    "repo": "Sev.Core/AllInOutParamList.cs:9 public class AllInOutParamList"
+   },
+   {
+    "file": "AllModuleParamData.cs",
+    "orig": "VM.Core/AllModuleParamData.cs:3 public class AllModuleParamData",
+    "repo": "Sev.Core/AllModuleParamData.cs:3 public class AllModuleParamData"
+   },
+   {
+    "file": "AxisBox3DF32.cs",
+    "orig": "VM.Core/AxisBox3DF32.cs:6 public class AxisBox3DF32",
+    "repo": "Sev.Core/AxisBox3DF32.cs:6 public class AxisBox3DF32"
+   },
+   {
+    "file": "BaseDataInfo.cs",
+    "orig": "VM.Core/BaseDataInfo.cs:0 ",
+    "repo": "Sev.Core/BaseDataInfo.cs:0 "
+   }
+  ],
+  "orig": "VM.Core",
+  "overlap": "71/135=53%",
+  "coverage": "框架矩阵html",
+  "sdkBest": "VM.Core.dll(57/185∩85,67%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.CvEngine",
+  "dir": "framework/SunEyeVision.CvEngine",
+  "cs": 3,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "消费层md; 消费层html",
+  "sdkBest": "-"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Data",
+  "dir": "framework/SunEyeVision.Data",
+  "cs": 125,
+  "pairs": [
+   {
+    "file": "AttachBinding.cs",
+    "orig": "VM.PcUI/AttachBinding.cs:9 public class AttachBinding : DependencyObject",
+    "repo": "Apps.Data.Common/AttachBinding.cs:9 public class AttachBinding : DependencyObject"
+   },
+   {
+    "file": "Brush2ColorConverter.cs",
+    "orig": "VM.PcUI/Brush2ColorConverter.cs:8 public class Brush2ColorConverter : IValueConverter",
+    "repo": "Apps.Data.Common/Brush2ColorConverter.cs:8 public class Brush2ColorConverter : IValueConverter"
+   },
+   {
+    "file": "DependencyPropertyExtensions.cs",
+    "orig": "VM.PcUI/DependencyPropertyExtensions.cs:7 public static class DependencyPropertyExtensions",
+    "repo": "Apps.Data.Common/DependencyPropertyExtensions.cs:7 public static class DependencyPropertyExtensions"
+   },
+   {
+    "file": "IndexConverter.cs",
+    "orig": "VM.PcUI/IndexConverter.cs:8 public class IndexConverter : IValueConverter",
+    "repo": "Apps.Data.Common/IndexConverter.cs:8 public class IndexConverter : IValueConverter"
+   }
+  ],
+  "orig": "VM.PcUI",
+  "overlap": "8/125=6%",
+  "coverage": "NONE",
+  "sdkBest": "GateWay.Data.dll(18/128∩19,95%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.DesignerModifyDataSource",
+  "dir": "framework/SunEyeVision.DesignerModifyDataSource",
+  "cs": 29,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "NONE",
+  "sdkBest": "DesignerModifyDataSource.dll(18/29∩25,72%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.ErrorCode",
+  "dir": "framework/SunEyeVision.ErrorCode",
+  "cs": 1,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "NONE",
+  "sdkBest": "GateWayCommonLib.dll(1/1∩6,100%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.ExternalCall",
+  "dir": "framework/SunEyeVision.ExternalCall",
+  "cs": 3,
+  "pairs": [
+   {
+    "file": "ExternalCallHelper.cs",
+    "orig": "VM.ExternalCall.Audit/ExternalCallHelper.cs:11 public static class ExternalCallHelper",
+    "repo": "SunEyeVision.ExternalCall.Common/ExternalCallHelper.cs:11 public static class ExternalCallHelper"
+   },
+   {
+    "file": "HKA_IMAGE.cs",
+    "orig": "VM.ExternalCall.Audit/HKA_IMAGE.cs:0 ",
+    "repo": "SunEyeVision.ExternalCall.MvbOCR/HKA_IMAGE.cs:0 "
+   },
+   {
+    "file": "HKA_IMAGE_FORMAT.cs",
+    "orig": "VM.ExternalCall.Audit/HKA_IMAGE_FORMAT.cs:3 public enum HKA_IMAGE_FORMAT",
+    "repo": "SunEyeVision.ExternalCall.MvbOCR/HKA_IMAGE_FORMAT.cs:3 public enum HKA_IMAGE_FORMAT"
+   }
+  ],
+  "orig": "VM.ExternalCall.Audit",
+  "overlap": "3/3=100%",
+  "coverage": "NONE",
+  "sdkBest": "VM.ExternalCall.dll(3/4∩51,75%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.FeatureMatch.Core",
+  "dir": "framework/SunEyeVision.FeatureMatch.Core",
+  "cs": 8,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "消费层md; 消费层html",
+  "sdkBest": "-"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.FeatureMatch.Halcon",
+  "dir": "framework/SunEyeVision.FeatureMatch.Halcon",
+  "cs": 1,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "消费层md; 消费层html",
+  "sdkBest": "-"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.FeatureMatch.Ncc",
+  "dir": "framework/SunEyeVision.FeatureMatch.Ncc",
+  "cs": 1,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "消费层md; 消费层html",
+  "sdkBest": "-"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Framework",
+  "dir": "framework/SunEyeVision.Framework",
+  "cs": 1,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "框架矩阵html",
+  "sdkBest": "-"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Framework.Container",
+  "dir": "framework/SunEyeVision.Framework.Container",
+  "cs": 258,
+  "pairs": [
+   {
+    "file": "ReflectionHelper.cs",
+    "orig": "VM.Controls/ReflectionHelper.cs:9 internal static class ReflectionHelper",
+    "repo": "Sev.Framework.Container.Interception.Utilities/ReflectionHelper.cs:8 public static class ReflectionHelper"
+   },
+   {
+    "file": "Resources.cs",
+    "orig": "VM.Controls/Resources.cs:14 internal class Resources",
+    "repo": "Sev.Framework.Container.Interception.Properties/Resources.cs:13 internal class Resources"
+   }
+  ],
+  "orig": "VM.Controls",
+  "overlap": "2/258=1%",
+  "coverage": "框架矩阵html",
+  "sdkBest": "VM.Framework.Container.dll(238/273∩272,88%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Frontend.Base",
+  "dir": "framework/SunEyeVision.Frontend.Base",
+  "cs": 26,
+  "pairs": [
+   {
+    "file": "CustomPropertyDescriptor.cs",
+    "orig": "FrontendUIDesign/CustomPropertyDescriptor.cs:6 internal class CustomPropertyDescriptor : PropertyDescriptor",
+    "repo": "Frontend.Base.Utility/CustomPropertyDescriptor.cs:7 internal class CustomPropertyDescriptor : PropertyDescriptor"
+   },
+   {
+    "file": "DataColumnItem.cs",
+    "orig": "FrontendUIDesign/DataColumnItem.cs:19 public class DataColumnItem : IBinding, INotifyPropertyChanged, IDisposable, INotifyPropertyChanging, ICustomTypeDescriptor",
+    "repo": "Frontend.Base.UpgradeCore/DataColumnItem.cs:3 public class DataColumnItem"
+   },
+   {
+    "file": "DecimalFormatter.cs",
+    "orig": "FrontendUIDesign/DecimalFormatter.cs:8 public static class DecimalFormatter",
+    "repo": "Frontend.Base.Utility/DecimalFormatter.cs:8 public static class DecimalFormatter"
+   },
+   {
+    "file": "Formatter.cs",
+    "orig": "FrontendUIDesign/Formatter.cs:5 public class Formatter",
+    "repo": "Frontend.Base.Utility/Formatter.cs:5 public class Formatter"
+   }
+  ],
+  "orig": "FrontendUIDesign",
+  "overlap": "8/26=31%",
+  "coverage": "NONE",
+  "sdkBest": "Frontend.Base.dll(22/31∩22,100%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Frontend.Data",
+  "dir": "framework/SunEyeVision.Frontend.Data",
+  "cs": 20,
+  "pairs": [
+   {
+    "file": "ResourceBinding.cs",
+    "orig": "FrontendUIDesign/ResourceBinding.cs:11 public class ResourceBinding : MarkupExtension",
+    "repo": "ResourceBinding.cs:10 public class ResourceBinding : MarkupExtension"
+   }
+  ],
+  "orig": "FrontendUIDesign",
+  "overlap": "1/20=5%",
+  "coverage": "NONE",
+  "sdkBest": "Frontend.Data.dll(11/22∩11,100%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Frontend.Interface",
+  "dir": "framework/SunEyeVision.Frontend.Interface",
+  "cs": 51,
+  "pairs": [
+   {
+    "file": "IAspectRatio.cs",
+    "orig": "VM.Controls/IAspectRatio.cs:3 public interface IAspectRatio",
+    "repo": "IAspectRatio.cs:3 public interface IAspectRatio"
+   }
+  ],
+  "orig": "VM.Controls",
+  "overlap": "1/51=2%",
+  "coverage": "NONE",
+  "sdkBest": "Frontend.Interface.dll(46/49∩49,94%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Frontend.Resources",
+  "dir": "framework/SunEyeVision.Frontend.Resources",
+  "cs": 1,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "NONE",
+  "sdkBest": "-"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.GlobalScript",
+  "dir": "framework/SunEyeVision.GlobalScript",
+  "cs": 57,
+  "pairs": [
+   {
+    "file": "AssemblyManager.cs",
+    "orig": "Managed/AssemblyManager.cs:6 public class AssemblyManager",
+    "repo": "Host/AssemblyManager.cs:6 public class AssemblyManager"
+   },
+   {
+    "file": "BaseZmqCommunicate.cs",
+    "orig": "Managed/BaseZmqCommunicate.cs:5 public class BaseZmqCommunicate : ICommunicate, IDisposable",
+    "repo": "Host/BaseZmqCommunicate.cs:5 public class BaseZmqCommunicate : ICommunicate, IDisposable"
+   },
+   {
+    "file": "CMDStatusWithServer.cs",
+    "orig": "Managed/CMDStatusWithServer.cs:3 public enum CMDStatusWithServer",
+    "repo": "Host/CMDStatusWithServer.cs:3 public enum CMDStatusWithServer"
+   },
+   {
+    "file": "CMDStatusWithUI.cs",
+    "orig": "Managed/CMDStatusWithUI.cs:3 public enum CMDStatusWithUI",
+    "repo": "Host/CMDStatusWithUI.cs:3 public enum CMDStatusWithUI"
+   }
+  ],
+  "orig": "Managed",
+  "overlap": "55/57=96%",
+  "coverage": "NONE",
+  "sdkBest": "GScriptComponent.dll(3/69∩3,100%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Identity",
+  "dir": "framework/SunEyeVision.Identity",
+  "cs": 1,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "NONE",
+  "sdkBest": "-"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Localization",
+  "dir": "framework/SunEyeVision.Localization",
+  "cs": 7,
+  "pairs": [
+   {
+    "file": "ResourceBinding.cs",
+    "orig": "FrontendUIDesign/ResourceBinding.cs:11 public class ResourceBinding : MarkupExtension",
+    "repo": "SunEyeVision.Localization/ResourceBinding.cs:8 public class ResourceBinding : Binding"
+   }
+  ],
+  "orig": "FrontendUIDesign",
+  "overlap": "1/7=14%",
+  "coverage": "NONE",
+  "sdkBest": "Apps.Localization.dll(2/9∩2,100%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Log",
+  "dir": "framework/SunEyeVision.Log",
+  "cs": 1,
+  "pairs": [
+   {
+    "file": "LogHelper.cs",
+    "orig": "Managed/LogHelper.cs:12 public class LogHelper",
+    "repo": "LogHelper.cs:14 public class LogHelper"
+   }
+  ],
+  "orig": "Managed",
+  "overlap": "1/1=100%",
+  "coverage": "host取证",
+  "sdkBest": "VM.GlobalScript.Support.dll(1/1∩36,100%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.ModuleFrame",
+  "dir": "framework/SunEyeVision.ModuleFrame",
+  "cs": 7,
+  "pairs": [
+   {
+    "file": "AssemblyInfo.cs",
+    "orig": "Apps.ColorFun/AssemblyInfo.cs:0 ",
+    "repo": "AssemblyInfo.cs:0 "
+   }
+  ],
+  "orig": "Apps.ColorFun",
+  "overlap": "1/7=14%",
+  "coverage": "框架矩阵html",
+  "sdkBest": "-"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.PlatformSDKCS",
+  "dir": "framework/SunEyeVision.PlatformSDKCS",
+  "cs": 186,
+  "pairs": [
+   {
+    "file": "Annulus.cs",
+    "orig": "VM.PlatformSDKCS.Audit/Annulus.cs:9 public class Annulus : IBaseData",
+    "repo": "Sev.PlatformSDKCS/Annulus.cs:9 public class Annulus : IBaseData"
+   },
+   {
+    "file": "AssemblyInfo.cs",
+    "orig": "VM.PlatformSDKCS.Audit/AssemblyInfo.cs:0 ",
+    "repo": "AssemblyInfo.cs:0 "
+   },
+   {
+    "file": "AssemblyResolveHelper.cs",
+    "orig": "VM.PlatformSDKCS.Audit/AssemblyResolveHelper.cs:12 public class AssemblyResolveHelper",
+    "repo": "Sev.PlatformSDKCS/AssemblyResolveHelper.cs:12 public class AssemblyResolveHelper"
+   },
+   {
+    "file": "ByteArrayData.cs",
+    "orig": "VM.PlatformSDKCS.Audit/ByteArrayData.cs:0 ",
+    "repo": "Sev.PlatformSDKCS/ByteArrayData.cs:0 "
+   }
+  ],
+  "orig": "VM.PlatformSDKCS.Audit",
+  "overlap": "152/186=82%",
+  "coverage": "框架矩阵html",
+  "sdkBest": "VM.PlatformSDKCS.dll(82/633∩158,52%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.UIHelper",
+  "dir": "framework/SunEyeVision.UIHelper",
+  "cs": 44,
+  "pairs": [
+   {
+    "file": "Resources.cs",
+    "orig": "VM.Controls/Resources.cs:14 internal class Resources",
+    "repo": "Apps.UIHelper.Properties/Resources.cs:13 internal class Resources"
+   },
+   {
+    "file": "Settings.cs",
+    "orig": "VM.Controls/Settings.cs:9 internal sealed class Settings : ApplicationSettingsBase",
+    "repo": "Apps.UIHelper.Properties/Settings.cs:9 internal sealed class Settings : ApplicationSettingsBase"
+   },
+   {
+    "file": "UIHelper.cs",
+    "orig": "VM.Controls/UIHelper.cs:7 public static class UIHelper",
+    "repo": "Apps.UIHelper.Extern/UIHelper.cs:11 public static class UIHelper"
+   }
+  ],
+  "orig": "VM.Controls",
+  "overlap": "3/44=7%",
+  "coverage": "NONE",
+  "sdkBest": "Apps.UIHelper.dll(24/47∩26,92%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.UIVersionControlManager",
+  "dir": "framework/SunEyeVision.UIVersionControlManager",
+  "cs": 3,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "NONE",
+  "sdkBest": "UIVersionControlManager.dll(3/4∩3,100%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.UnRedo",
+  "dir": "framework/SunEyeVision.UnRedo",
+  "cs": 2,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "host取证",
+  "sdkBest": "VM.UnRedo.dll(1/9∩1,100%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.User",
+  "dir": "framework/SunEyeVision.User",
+  "cs": 3,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "NONE",
+  "sdkBest": "VM.User.dll(2/3∩4,67%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Util",
+  "dir": "framework/SunEyeVision.Util",
+  "cs": 114,
+  "pairs": [
+   {
+    "file": "ReflectionHelper.cs",
+    "orig": "VM.Controls/ReflectionHelper.cs:9 internal static class ReflectionHelper",
+    "repo": "Sev.Util.Reflection/ReflectionHelper.cs:9 public class ReflectionHelper"
+   }
+  ],
+  "orig": "VM.Controls",
+  "overlap": "1/114=1%",
+  "coverage": "NONE",
+  "sdkBest": "VM.Util.dll(103/121∩114,90%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Utility",
+  "dir": "framework/SunEyeVision.Utility",
+  "cs": 83,
+  "pairs": [
+   {
+    "file": "IPAddrConvert.cs",
+    "orig": "VM.PlatformSDKCS.Audit/IPAddrConvert.cs:5 public class IPAddrConvert",
+    "repo": "Sev.Utility/IPAddrConvert.cs:5 public class IPAddrConvert"
+   },
+   {
+    "file": "MemoryHelper.cs",
+    "orig": "VM.PlatformSDKCS.Audit/MemoryHelper.cs:10 public static class MemoryHelper",
+    "repo": "Sev.Utility/MemoryHelper.cs:8 public static class MemoryHelper"
+   },
+   {
+    "file": "MemoryNativeMethods.cs",
+    "orig": "VM.PlatformSDKCS.Audit/MemoryNativeMethods.cs:6 internal static class MemoryNativeMethods",
+    "repo": "Sev.Utility/MemoryNativeMethods.cs:6 internal static class MemoryNativeMethods"
+   }
+  ],
+  "orig": "VM.PlatformSDKCS.Audit",
+  "overlap": "3/83=4%",
+  "coverage": "NONE",
+  "sdkBest": "VM.Utility.dll(68/87∩78,87%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.VersionControl",
+  "dir": "framework/SunEyeVision.VersionControl",
+  "cs": 2,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "NONE",
+  "sdkBest": "UIVersionControlManager.dll(2/3∩3,67%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.VisionSdk",
+  "dir": "framework/SunEyeVision.VisionSdk",
+  "cs": 71,
+  "pairs": [
+   {
+    "file": "CMvdImage.cs",
+    "orig": "iMVS-6000PlatformSDKCS.PublicAudit/CMvdImage.cs:6 public class CMvdImage : IDisposable",
+    "repo": "MVDImage.Net/VisionDesigner/CMvdImage.cs:14 public class CMvdImage : IDisposable"
+   },
+   {
+    "file": "MVD_COLOR.cs",
+    "orig": "iMVS-6000PlatformSDKCS.PublicAudit/MVD_COLOR.cs:0 ",
+    "repo": "MVDCore.Net/VisionDesigner/MVD_COLOR.cs:0 "
+   },
+   {
+    "file": "MVD_DASH_STYLE.cs",
+    "orig": "iMVS-6000PlatformSDKCS.PublicAudit/MVD_DASH_STYLE.cs:6 public enum MVD_DASH_STYLE",
+    "repo": "MVDCore.Net/VisionDesigner/MVD_DASH_STYLE.cs:6 public enum MVD_DASH_STYLE"
+   },
+   {
+    "file": "MVD_DATA_CHANNEL_INFO.cs",
+    "orig": "iMVS-6000PlatformSDKCS.PublicAudit/MVD_DATA_CHANNEL_INFO.cs:6 public class MVD_DATA_CHANNEL_INFO",
+    "repo": "MVDCore.Net/VisionDesigner/MVD_DATA_CHANNEL_INFO.cs:7 public class MVD_DATA_CHANNEL_INFO"
+   }
+  ],
+  "orig": "iMVS-6000PlatformSDKCS.PublicAudit",
+  "overlap": "12/71=17%",
+  "coverage": "NONE",
+  "sdkBest": "iMVS-6000PlatformSDKCS.dll(12/93∩637,13%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.WatchDog",
+  "dir": "framework/SunEyeVision.WatchDog",
+  "cs": 15,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "NONE",
+  "sdkBest": "VM.WatchDog.dll(15/15∩15,100%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Xml",
+  "dir": "framework/SunEyeVision.Xml",
+  "cs": 18,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "框架矩阵html",
+  "sdkBest": "VM.Xml.dll(17/19∩17,100%)"
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.XmlParser",
+  "dir": "framework/SunEyeVision.XmlParser",
+  "cs": 486,
+  "pairs": [
+   {
+    "file": "AddButton.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/AddButton.cs:13 public class AddButton : NameValueItem",
+    "repo": "Apps.XmlParser.ParamTab/AddButton.cs:13 public class AddButton : NameValueItem"
+   },
+   {
+    "file": "AddButton_LinePair.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/AddButton_LinePair.cs:11 public class AddButton_LinePair : NameValueItem",
+    "repo": "Apps.XmlParser.ParamTab/AddButton_LinePair.cs:11 public class AddButton_LinePair : NameValueItem"
+   },
+   {
+    "file": "AddButton_PointPair.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/AddButton_PointPair.cs:11 public class AddButton_PointPair : NameValueItem",
+    "repo": "Apps.XmlParser.ParamTab/AddButton_PointPair.cs:11 public class AddButton_PointPair : NameValueItem"
+   },
+   {
+    "file": "AddList.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/AddList.cs:8 public class AddList : NameValueItem",
+    "repo": "Apps.XmlParser.ParamTab/AddList.cs:8 public class AddList : NameValueItem"
+   }
+  ],
+  "orig": "Apps.XmlParser.CapabilityAudit",
+  "overlap": "356/486=73%",
+  "coverage": "框架矩阵html",
+  "sdkBest": "Apps.XmlParser.dll(157/558∩174,90%)"
+ },
+ {
+  "group": "host",
+  "project": "SunEyeVision",
+  "dir": "host/SunEyeVision",
+  "cs": 28,
+  "pairs": [
+   {
+    "file": "AccessInfo.cs",
+    "orig": "VisionMaster.Exe.Audit/AccessInfo.cs:5 public class AccessInfo : NotifyPropertyChangedBaseNode",
+    "repo": "AppMainWindow/AccessInfo.cs:5 public class AccessInfo : NotifyPropertyChangedBaseNode"
+   },
+   {
+    "file": "AccessManager.cs",
+    "orig": "VisionMaster.Exe.Audit/AccessManager.cs:13 public class AccessManager : NotifyPropertyChangedBase",
+    "repo": "Startup/AccessManager.cs:13 public class AccessManager : NotifyPropertyChangedBase"
+   },
+   {
+    "file": "AccessManagerHelper.cs",
+    "orig": "VisionMaster.Exe.Audit/AccessManagerHelper.cs:15 public class AccessManagerHelper",
+    "repo": "AppMainWindow/AccessManagerHelper.cs:15 public class AccessManagerHelper"
+   },
+   {
+    "file": "App.cs",
+    "orig": "VisionMaster.Exe.Audit/App.cs:34 public class App : Application",
+    "repo": "Startup/App.cs:38 public class App : Application"
+   }
+  ],
+  "orig": "VisionMaster.Exe.Audit",
+  "overlap": "26/28=93%",
+  "coverage": "框架矩阵html; 消费层md; 消费层html; host取证",
+  "sdkBest": "VMControls.Data.dll(1/32∩2,50%)"
+ },
+ {
+  "group": "host",
+  "project": "SunEyeVision.HostShell",
+  "dir": "host/SunEyeVision.HostShell",
+  "cs": 36,
+  "pairs": [
+   {
+    "file": "AboutMessageBox.xaml.cs",
+    "orig": "VisionMasterMain/AboutMessageBox.xaml.cs:17 public partial class AboutMessageBox : BaseWindow, IComponentConnector",
+    "repo": "AppMainWindow/AboutMessageBox.xaml.cs:18 public partial class AboutMessageBox : BaseWindow, IComponentConnector"
+   },
+   {
+    "file": "AccessCodeSet.xaml.cs",
+    "orig": "VisionMasterMain/AccessCodeSet.xaml.cs:11 public partial class AccessCodeSet : BaseWindow, IComponentConnector",
+    "repo": "Main/AccessCodeSet.xaml.cs:11 public partial class AccessCodeSet : BaseWindow, IComponentConnector"
+   },
+   {
+    "file": "AccessManagerHelper.cs",
+    "orig": "VisionMasterMain/AccessManagerHelper.cs:9 public class AccessManagerHelper",
+    "repo": "Main.AccessManager/AccessManagerHelper.cs:10 public class AccessManagerHelper"
+   },
+   {
+    "file": "AccessManagerWin.xaml.cs",
+    "orig": "VisionMasterMain/AccessManagerWin.xaml.cs:10 public partial class AccessManagerWin : BaseWindow, IComponentConnector",
+    "repo": "AccessManager/AccessManagerWin.xaml.cs:10 public partial class AccessManagerWin : BaseWindow, IComponentConnector"
+   }
+  ],
+  "orig": "VisionMasterMain",
+  "overlap": "36/36=100%",
+  "coverage": "host取证",
+  "sdkBest": "VMControls.WPF.Release.dll(1/36∩3,33%)"
+ },
+ {
+  "group": "host",
+  "project": "SunEyeVision.LogService",
+  "dir": "host/SunEyeVision.LogService",
+  "cs": 6,
+  "pairs": [
+   {
+    "file": "Program.cs",
+    "orig": "CompatibleTool.Audit/Program.cs:8 public class Program",
+    "repo": "Program.cs:16 internal static class Program"
+   }
+  ],
+  "orig": "CompatibleTool.Audit",
+  "overlap": "1/6=17%",
+  "coverage": "host取证",
+  "sdkBest": "-"
+ },
+ {
+  "group": "host",
+  "project": "SunEyeVision.Server",
+  "dir": "host/SunEyeVision.Server",
+  "cs": 3,
+  "pairs": [
+   {
+    "file": "Program.cs",
+    "orig": "CompatibleTool.Audit/Program.cs:8 public class Program",
+    "repo": "Program.cs:26 internal static class Program"
+   }
+  ],
+  "orig": "CompatibleTool.Audit",
+  "overlap": "1/3=33%",
+  "coverage": "host取证",
+  "sdkBest": "-"
+ },
+ {
+  "group": "host",
+  "project": "SunEyeVision.Watchdog",
+  "dir": "host/SunEyeVision.Watchdog",
+  "cs": 3,
+  "pairs": [
+   {
+    "file": "Program.cs",
+    "orig": "CompatibleTool.Audit/Program.cs:8 public class Program",
+    "repo": "Program.cs:11 internal static class Program"
+   }
+  ],
+  "orig": "CompatibleTool.Audit",
+  "overlap": "1/3=33%",
+  "coverage": "host取证",
+  "sdkBest": "WriteableBitmapEx.Wpf.dll(1/4∩6,25%)"
+ },
+ {
+  "group": "contracts",
+  "project": "SunEyeVision.Contracts",
+  "dir": "contracts/SunEyeVision.Contracts",
+  "cs": 6,
+  "pairs": [],
+  "orig": "NO_DECOMP_MATCH",
+  "coverage": "NONE",
+  "sdkBest": "VMControls.RenderInterface.dll(1/6∩46,17%)"
+ }
+]

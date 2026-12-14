@@ -113,7 +113,7 @@ public class C2CMeasureModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		C2CMeasureOutcome outcome = C2CMeasureAlgorithm.Run(circle1, circle2, options, calib);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		// 原厂先在输入结构体上就地做 CalibTrans，再从同一份结构体写圆/圆环端口（半径保持像素量）。
 		PublishResult(TransformCircle(circle1, calib), TransformCircle(circle2, calib), outcome, runTime);

@@ -21,7 +21,7 @@ public class SubModuleInfo : NameValueItem
 
 	public SubParamRoot ModuleParamRoot;
 
-	private DelegateCommand<object> _ClickCommand = null;
+	private Mvvm.Commands.DelegateCommand<object> _ClickCommand = null;
 
 	public new string NameA => Name;
 
@@ -49,7 +49,7 @@ public class SubModuleInfo : NameValueItem
 		{
 			if (_ClickCommand == null)
 			{
-				_ClickCommand = new DelegateCommand<object>((Action<object>)ClickCommandCmdExecute);
+				_ClickCommand = new Mvvm.Commands.DelegateCommand<object>((Action<object>)ClickCommandCmdExecute);
 			}
 			return (ICommand)_ClickCommand;
 		}

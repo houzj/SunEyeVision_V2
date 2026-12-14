@@ -70,7 +70,7 @@ public class CalibTransformModule : SevModule
 		CalibTransformAlgorithm.Decompose(matrix, out double translateX, out double translateY,
 			out double rotate, out double scale, out double skew, out double aspect);
 		double pixelScale = CalibTransformAlgorithm.PixelScale(matrix);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishOutputValue(RequireOutput("ModuRunTime"), new object[] { (float)runTime });
 		ReportedResultOk = true;

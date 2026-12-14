@@ -143,7 +143,7 @@ public struct BuilderContext : IResolveContext, IPolicyList
 			List = List,
 			Overrides = Overrides,
 			DeclaringType = Type,
-			Parent = new IntPtr(Unsafe.AsPointer(in value))
+			Parent = new IntPtr(Unsafe.AsPointer(ref value))
 		};
 		return ExecutePlan(registration.BuildChain, ref context);
 	}

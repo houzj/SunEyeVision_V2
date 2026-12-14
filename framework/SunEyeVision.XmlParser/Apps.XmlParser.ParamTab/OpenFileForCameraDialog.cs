@@ -24,8 +24,8 @@ public class OpenFileForCameraDialog : OpenFileDialog
 		openFileDialog.CheckFileExists = false;
 		openFileDialog.CheckPathExists = true;
 		openFileDialog.Filter = FilterName;
-		ISevModule sevModule = (GetTopBaseNode() as AlgorithmTabRoot).Owner as ISevModule;
-		FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenPath(sevModule?.ModuleDir);
+		ISevModule vmModule = (GetTopBaseNode() as AlgorithmTabRoot).Owner as ISevModule;
+		FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenPath(vmModule?.ModuleDir);
 		if (FileInitDirectory != null)
 		{
 			openFileDialog.InitialDirectory = FileInitDirectory;
@@ -36,7 +36,7 @@ public class OpenFileForCameraDialog : OpenFileDialog
 			{
 				CurValueA = null;
 				string path = (CurValueA = openFileDialog.FileName);
-				ConfigurationHelper.INISetDefaultOpenPath(Path.GetDirectoryName(path), sevModule?.ModuleDir);
+				ConfigurationHelper.INISetDefaultOpenPath(Path.GetDirectoryName(path), vmModule?.ModuleDir);
 			}
 		}
 		catch (Exception ex)

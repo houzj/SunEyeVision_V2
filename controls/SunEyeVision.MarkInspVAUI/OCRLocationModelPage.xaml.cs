@@ -37,7 +37,6 @@ using SunEyeVision.Controls.BaseInterface;
 using SunEyeVision.Controls.Interface;
 using SunEyeVision.Controls.RenderInterface;
 
-using SunEyeVision.MarkInspUI;
 using SunEyeVision.XmlUi;
 using SunEyeVision.XmlParser.ParamTab;
 

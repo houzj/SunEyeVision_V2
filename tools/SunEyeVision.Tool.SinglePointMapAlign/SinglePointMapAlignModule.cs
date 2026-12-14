@@ -51,7 +51,7 @@ public class SinglePointMapAlignModule : SevModule
 			lineStartX, lineStartY, lineEndX, lineEndY,
 			teachX, teachY, teachAngle,
 			1.0));
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishOutputValue(RequireOutput("ModuRunTime"), new object[] { (float)runTime });
 		ReportedResultOk = true;

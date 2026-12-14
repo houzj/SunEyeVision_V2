@@ -1,274 +1,214 @@
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Linq;
-using System.Text;
 using System.Windows.Input;
-using Mvvm.Commands;
-using SunEyeVision.AppInterface;
-using SunEyeVision.Controls.BaseInterface;
-using SunEyeVision.Controls.Interface;
-using SunEyeVision.Core;
-using SunEyeVision.Data;
 using SunEyeVision.Localization;
-using SunEyeVision.XmlParser.ItemInterface;
+using SunEyeVision.Log;
+using Mvvm.Commands;
+using SunEyeVision.Controls;
+using SunEyeVision.Core;
+using SunEyeVision.PlatformSDKCS;
+using SunEyeVision.Controls.BaseInterface;
 
 namespace SunEyeVision.XmlParser.ParamTab;
 
-/// <summary>
-/// 数据筛选「筛选设置」页（原厂 DataFilterConfig，反编译
-/// legacy/docs/07-工具逆向/decompiled/ModuleControls/DataFilterModuleControl/Apps.XmlParser.ParamTab/DataFilterConfig.cs）。
-///
-/// 参数：GroupText = "%组名%:组ID;"；ConditionText = "%条件名%:类型:下限:上限:组ID:条件ID;"。
-/// 组间为“或”，组内条件为“且”（手册 13.14.18；原生 SizeJudge 0x1800112a0）。
-/// </summary>
 public class DataFilterConfig : NameValueItem
 {
-	public const string GroupKey = "GroupText";
-	public const string ConditionKey = "ConditionText";
+	public ObservableCollection<DataFilterConditionGroupItem> _ConditionGroups;
 
-	private ObservableCollection<DataFilterGroupItem> _groups;
+	private ICommand _AddConditionGroupCommand = null;
 
-	private ObservableCollection<DataFilterConditionItem> _conditions;
+	public DataFilterConditionGroupItem _SelectedConditionGroupItem;
 
-	private DelegateCommand _addGroupCommand;
-
-	private DelegateCommand _addConditionCommand;
-
-	public ObservableCollection<DataFilterGroupItem> Groups
+	public ObservableCollection<DataFilterConditionGroupItem> ConditionGroups
 	{
 		get
 		{
-			if (_groups == null)
+			if (_ConditionGroups == null)
 			{
-				_groups = new ObservableCollection<DataFilterGroupItem>();
+				_ConditionGroups = new ObservableCollection<DataFilterConditionGroupItem>();
 			}
-			return _groups;
+			return _ConditionGroups;
 		}
 		set
 		{
-			if (_groups != value)
+			if (_ConditionGroups != value)
 			{
-				_groups = value;
-				OnPropertyChanged("Groups");
+				_ConditionGroups = value;
+				OnPropertyChanged("ConditionGroups");
 			}
 		}
 	}
 
-	public ObservableCollection<DataFilterConditionItem> Conditions
+	public ICommand AddConditionGroupCommand
 	{
 		get
 		{
-			if (_conditions == null)
+			//IL_001b: Unknown result type (might be due to invalid IL or missing references)
+			//IL_0025: Expected Obj, but got Unknown
+			if (_AddConditionGroupCommand == null)
 			{
-				_conditions = new ObservableCollection<DataFilterConditionItem>();
+				_AddConditionGroupCommand = (ICommand)new DelegateCommand((Action)AddConditionGroupCmdExecute);
 			}
-			return _conditions;
+			return _AddConditionGroupCommand;
+		}
+	}
+
+	public DataFilterConditionGroupItem SelectedConditionGroupItem
+	{
+		get
+		{
+			return _SelectedConditionGroupItem;
 		}
 		set
 		{
-			if (_conditions != value)
+			if (_SelectedConditionGroupItem != value)
 			{
-				_conditions = value;
-				OnPropertyChanged("Conditions");
+				_SelectedConditionGroupItem = value;
+				OnPropertyChanged("SelectedConditionGroupItem");
 			}
 		}
 	}
 
-	public ICommand AddGroupCommand => _addGroupCommand ?? (_addGroupCommand = new DelegateCommand(AddGroup));
-
-	public ICommand AddConditionCommand => _addConditionCommand ?? (_addConditionCommand = new DelegateCommand(AddCondition));
-
-	public override void InniterBusiness()
+	public void AddConditionGroupCmdExecute()
 	{
-		base.InniterBusiness();
-		GetParam();
-	}
-
-	/// <summary>写回 GroupText / ConditionText（条件 ID 按组内顺序重排）。</summary>
-	public override int SetParamUnit()
-	{
-		SevModule module = GetSevModule();
-		if (module == null)
+		if (Enumerable.Count(ConditionGroups) >= 10)
 		{
-			return 0;
-		}
-		StringBuilder groupBuilder = new StringBuilder();
-		foreach (DataFilterGroupItem group in Groups)
-		{
-			groupBuilder.Append('%');
-			groupBuilder.Append(group.Name);
-			groupBuilder.Append("%:");
-			groupBuilder.Append(group.GroupId);
-			groupBuilder.Append(';');
-		}
-		StringBuilder conditionBuilder = new StringBuilder();
-		foreach (DataFilterGroupItem group in Groups)
-		{
-			int conditionId = 0;
-			foreach (DataFilterConditionItem condition in Conditions.Where(p => p.GroupId == group.GroupId))
-			{
-				conditionBuilder.Append('%');
-				conditionBuilder.Append(condition.Content);
-				conditionBuilder.Append("%:");
-				conditionBuilder.Append(condition.ValueType);
-				conditionBuilder.Append(':');
-				conditionBuilder.Append(condition.Low);
-				conditionBuilder.Append(':');
-				conditionBuilder.Append(condition.High);
-				conditionBuilder.Append(':');
-				conditionBuilder.Append(condition.GroupId);
-				conditionBuilder.Append(':');
-				conditionBuilder.Append(conditionId.ToString(CultureInfo.InvariantCulture));
-				conditionBuilder.Append(';');
-				conditionId++;
-			}
-		}
-		((IUserBytesData)module.Params)[GroupKey] = ToBuffer(groupBuilder.ToString());
-		((IUserBytesData)module.Params)[ConditionKey] = ToBuffer(conditionBuilder.ToString());
-		MyItemState = ItemState.Normal;
-		return 0;
-	}
-
-	public void GetParam()
-	{
-		Groups.Clear();
-		Conditions.Clear();
-		SevModule module = GetSevModule();
-		if (module == null)
-		{
+			string strMsg = AppLocalizationService.GetLang("Lang_ConditionGroupCountLimitError") + $"【{10}】";
+			SevMessageBox.Show(strMsg);
 			return;
 		}
-		string groupText = ReadText(module, GroupKey);
-		foreach (string line in groupText.Split(';'))
+		SevModule vmModule = (GetTopBaseNode() as AlgorithmTabRoot).Owner as SevModule;
+		int i;
+		for (i = 0; !CheckGroupName(i); i++)
 		{
-			if (line.Length == 0)
+			if (i >= 10)
 			{
-				continue;
+				return;
 			}
-			string[] parts = line.Split(':');
-			if (parts.Length != 2)
+		}
+		DataFilterConditionGroupItem conditionGroupItem = new DataFilterConditionGroupItem();
+		conditionGroupItem.ConditionGroupID = i;
+		conditionGroupItem.ConditionGroupName = AppLocalizationService.GetLang("RunParam_Conditioned") + i;
+		conditionGroupItem.vmModule = vmModule;
+		conditionGroupItem.owner = this;
+		conditionGroupItem.SetParentNode(this);
+		ConditionGroups.Add(conditionGroupItem);
+		SetParamUnitGroup();
+		SelectedConditionGroupItem = conditionGroupItem;
+	}
+
+	public bool CheckGroupName(int seq)
+	{
+		foreach (DataFilterConditionGroupItem conditionGroup in ConditionGroups)
+		{
+			if (conditionGroup.ConditionGroupID == seq)
 			{
-				continue;
+				return false;
 			}
-			DataFilterGroupItem group = new DataFilterGroupItem
-			{
-				Name = parts[0].Replace("%", string.Empty),
-				GroupId = parts[1]
-			};
-			group.SetParentNode(this);
-			Groups.Add(group);
 		}
-		string conditionText = ReadText(module, ConditionKey);
-		foreach (string line in conditionText.Split(';'))
-		{
-			if (line.Length == 0)
-			{
-				continue;
-			}
-			string[] parts = line.Split(':');
-			if (parts.Length != 6)
-			{
-				continue;
-			}
-			DataFilterConditionItem condition = new DataFilterConditionItem
-			{
-				Content = parts[0].Replace("%", string.Empty),
-				ValueType = parts[1].Length == 0 ? "int" : parts[1],
-				Low = parts[2],
-				High = parts[3],
-				GroupId = parts[4]
-			};
-			condition.SetParentNode(this);
-			Conditions.Add(condition);
-		}
-		MyItemState = ItemState.Normal;
+		return true;
 	}
 
-	public void RemoveGroup(DataFilterGroupItem group)
+	public void SetParamUnitInput()
 	{
-		if (group == null || !Groups.Remove(group))
-		{
-			return;
-		}
-		foreach (DataFilterConditionItem condition in Conditions.Where(p => p.GroupId == group.GroupId).ToList())
-		{
-			Conditions.Remove(condition);
-		}
-		SetParamUnit();
-	}
-
-	public void RemoveCondition(DataFilterConditionItem condition)
-	{
-		if (condition == null || !Conditions.Remove(condition))
-		{
-			return;
-		}
-		SetParamUnit();
-	}
-
-	private void AddGroup()
-	{
-		if (Groups.Count >= 10)
-		{
-			throw new InvalidOperationException("数据筛选最多 10 个条件组");
-		}
-		int id = 0;
-		while (Groups.Any(p => p.GroupId == id.ToString(CultureInfo.InvariantCulture)))
-		{
-			id++;
-		}
-		DataFilterGroupItem group = new DataFilterGroupItem
-		{
-			Name = AppLocalizationService.GetLang("RunParam_Conditioned") + id.ToString(CultureInfo.InvariantCulture),
-			GroupId = id.ToString(CultureInfo.InvariantCulture)
-		};
-		group.SetParentNode(this);
-		Groups.Add(group);
-		SetParamUnit();
-	}
-
-	private void AddCondition()
-	{
-		DataFilterConditionItem condition = new DataFilterConditionItem
-		{
-			Content = string.Empty,
-			ValueType = "int",
-			Low = "0",
-			High = "0",
-			GroupId = Groups.Count > 0 ? Groups[0].GroupId : "0"
-		};
-		condition.SetParentNode(this);
-		Conditions.Add(condition);
-		SetParamUnit();
-	}
-
-	private static string ReadText(SevModule module, string key)
-	{
-		byte[] raw;
 		try
 		{
-			raw = ((IUserBytesData)module.Params)[key];
+			string text = "";
+			SevModule vmModule = GetSevModule();
+			if (vmModule == null)
+			{
+				return;
+			}
+			DataFilterParam dataFilterParam = ((vmModule.Params.Data as AlgorithmTabRoot).Tabs[0] as Tab).Collection[0] as DataFilterParam;
+			foreach (object item in dataFilterParam.ItemsA)
+			{
+				DataFilterVmIODecorate vmIODecorate = item as DataFilterVmIODecorate;
+				string text2 = $"{vmIODecorate.Name}:{vmIODecorate.ValueType}:{vmIODecorate.FilterSelecter?.CurValue};";
+				text += text2;
+			}
+			((IUserBytesData)vmModule.Params)["InputText"] = StringUtil.UTF8GetBytesPadZero(text);
 		}
-		catch (Exception)
+		catch (Exception ex)
 		{
-			return string.Empty;
+			LogHelper.Error(ex.ToString());
 		}
-		if (raw == null || raw.Length == 0)
-		{
-			return string.Empty;
-		}
-		string text = Encoding.UTF8.GetString(raw);
-		int zero = text.IndexOf('\0');
-		return zero >= 0 ? text.Substring(0, zero) : text;
 	}
 
-	private static byte[] ToBuffer(string text)
+	public void SetParamUnitGroup()
 	{
-		byte[] bytes = Encoding.UTF8.GetBytes(text);
-		byte[] buffer = new byte[bytes.Length + 1];
-		Buffer.BlockCopy(bytes, 0, buffer, 0, bytes.Length);
-		return buffer;
+		try
+		{
+			string text = "";
+			SevModule vmModule = GetSevModule();
+			if (vmModule == null)
+			{
+				return;
+			}
+			foreach (DataFilterConditionGroupItem conditionGroup in ConditionGroups)
+			{
+				string text2 = $"%{conditionGroup.ConditionGroupName}%:{conditionGroup.ConditionGroupID};";
+				text += text2;
+			}
+			((IUserBytesData)vmModule.Params)["GroupText"] = StringUtil.UTF8GetBytesPadZero(text);
+		}
+		catch (Exception ex)
+		{
+			LogHelper.Error(ex.ToString());
+		}
+	}
+
+	public void SetParamUnitCondition()
+	{
+		try
+		{
+			string text = "";
+			SevModule vmModule = GetSevModule();
+			if (vmModule == null)
+			{
+				return;
+			}
+			foreach (DataFilterConditionGroupItem conditionGroup in ConditionGroups)
+			{
+				foreach (DataFilterConditionItem conditionItem in conditionGroup.ConditionItems)
+				{
+					string text2 = "0";
+					string text3 = "0";
+					if (conditionItem.TypeName == "int")
+					{
+						Integer integer = conditionItem.IntegerBettween.IntegersA[0] as Integer;
+						Integer integer2 = conditionItem.IntegerBettween.IntegersA[1] as Integer;
+						text2 = (integer.IsSubA ? integer.SubData.CurValue : integer.CurValue.ToString());
+						text3 = (integer2.IsSubA ? integer2.SubData.CurValue : integer2.CurValue.ToString());
+					}
+					else
+					{
+						Float obj = conditionItem.FilterBettween.Floats[0] as Float;
+						Float obj2 = conditionItem.FilterBettween.Floats[1] as Float;
+						text2 = (obj.IsSubA ? obj.SubData.CurValue : obj.CurValue.ToString());
+						text3 = (obj2.IsSubA ? obj2.SubData.CurValue : obj2.CurValue.ToString());
+					}
+					if (conditionItem?.FilterSelecter != null)
+					{
+						string text4 = $"%{conditionItem?.FilterSelecter?.Value}%:{conditionItem.TypeName}:{text2}:{text3}:{conditionItem.ConditionGroupID}:{conditionItem.ConditionID};";
+						text += text4;
+					}
+				}
+			}
+			((IUserBytesData)vmModule.Params)["ConditionText"] = StringUtil.UTF8GetBytesPadZero(text);
+		}
+		catch (Exception ex)
+		{
+			LogHelper.Error(ex.ToString());
+		}
+	}
+
+	// 以下两个成员仅为编译兼容本仓已退场的自研 DataFilterGroupItem / DataFilterConditionItem / DataFilterInputItem 而保留；
+	// 原厂 DataFilter 界面只走 SetParamUnitInput / SetParamUnitGroup / SetParamUnitCondition 三段写回链，不影响新界面。
+	/// <summary>兼容自研 DataFilterGroupItem.DeleteCommand：自研 Conditions 集合与原厂 ConditionGroups 不互通，仅触发参数重算。</summary>
+	internal void RemoveGroup(DataFilterGroupItem item)
+	{
+		SetParamUnitGroup();
+		SetParamUnitCondition();
 	}
 }

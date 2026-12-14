@@ -46,4 +46,28 @@ public class PixelCountParam : CModuleParamBase
 			Marshal.FreeHGlobal(buffer);
 		}
 	}
+
+	/// <summary>
+	/// 写原厂新建模块时由原生模块建立的阈值范围默认值：1 条 0..255 区间。
+	/// 原厂 PixelModuRangeConfigList.cs:97-110 无条件读 userStringData["Threshold_nums"]；
+	/// 原厂原生 IMVSPixelCountModuVA.dll 提供该参数（字符串表含 Threshold_nums / add_Threshold /
+	/// del_Threshold_）。本产品不链接原厂原生库，模块参数表创建时没有该键，双击参数页会因
+	/// ModuleParam.get_Item 抛 E0000001。条目默认值对齐原厂 PixelModuRangeConfigList.cs:122-155
+	/// （MinValue=0 / MaxValue=255 / IncValue=1），最少 1 条对齐 :95（DelEnable = Count &gt; 1）。
+	/// </summary>
+	public void EnsureDefaultThresholdRanges()
+	{
+		WriteDefaultStringParam("Threshold_nums", "1");
+		WriteDefaultStringParam("min_Threshold_0", "0");
+		WriteDefaultStringParam("max_Threshold_0", "255");
+	}
+
+	private void WriteDefaultStringParam(string key, string value)
+	{
+		int code = SetParamValue(key, value);
+		if (code != 0)
+		{
+			throw new SevCoreException(code);
+		}
+	}
 }

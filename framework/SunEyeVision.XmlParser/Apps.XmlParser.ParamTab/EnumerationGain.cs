@@ -24,7 +24,7 @@ public class EnumerationGain : Enumeration
 		{
 			if (_SelectedChangedCommand == null)
 			{
-				_SelectedChangedCommand = (ICommand)new DelegateCommand<object>((Action<object>)SelectedChangedCmdExecute);
+				_SelectedChangedCommand = (ICommand)new Mvvm.Commands.DelegateCommand<object>((Action<object>)SelectedChangedCmdExecute);
 			}
 			return _SelectedChangedCommand;
 		}
@@ -32,15 +32,15 @@ public class EnumerationGain : Enumeration
 		{
 			//IL_0003: Unknown result type (might be due to invalid IL or missing references)
 			//IL_000d: Expected Obj, but got Unknown
-			_SelectedChangedCommand = (ICommand)(DelegateCommand)value;
+			_SelectedChangedCommand = (ICommand)(Mvvm.Commands.DelegateCommand)value;
 		}
 	}
 
 	public override int GetParamUnit()
 	{
 		MyItemState = ItemState.Normal;
-		SevModule sevModule = GetSevModule();
-		if (sevModule == null)
+		SevModule vmModule = GetSevModule();
+		if (vmModule == null)
 		{
 			return -1;
 		}
@@ -48,7 +48,7 @@ public class EnumerationGain : Enumeration
 		string strValue = string.Empty;
 		try
 		{
-			ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(sevModule.ID, Name, ref strValue);
+			ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(vmModule.ID, Name, ref strValue);
 			stringBuilder.Append(strValue);
 		}
 		catch

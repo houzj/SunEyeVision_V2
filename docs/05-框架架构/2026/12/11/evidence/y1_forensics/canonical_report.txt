@@ -1,0 +1,616 @@
+
+########## DynamicInput.cs: after full canonicalization, 300 genuine-diff lines ##########
+  O L5: using HikExternalCall.Common;
+  M L5: using SunEyeVision.ExternalCall.Common;
+  O L30: VmException ex = new VmException(-536870911);
+  M L30: SevCoreException ex = new SevCoreException(-536870911);
+  O L40: VmException ex2 = new VmException(num);
+  M L40: SevCoreException ex2 = new SevCoreException(num);
+  O L45: VmException ex3 = new VmException(-536870910);
+  M L45: SevCoreException ex3 = new SevCoreException(-536870910);
+  O L65: VmException ex4 = new VmException(-536870129);
+  M L65: SevCoreException ex4 = new SevCoreException(-536870129);
+  O L84: VmException ex5 = new VmException(-536870129);
+  M L84: SevCoreException ex5 = new SevCoreException(-536870129);
+  O L87: VmException ex6 = new VmException(-536870129);
+  M L87: SevCoreException ex6 = new SevCoreException(-536870129);
+  O L95: VmException ex7 = new VmException(-536870881);
+  M L95: SevCoreException ex7 = new SevCoreException(-536870881);
+  O L133: VmException ex8 = new VmException(-536870911);
+  M L133: SevCoreException ex8 = new SevCoreException(-536870911);
+  O L166: VmException ex9 = new VmException(num);
+  M L166: SevCoreException ex9 = new SevCoreException(num);
+  O L177: VmException ex10 = new VmException(num);
+  M L177: SevCoreException ex10 = new SevCoreException(num);
+  O L186: VmException ex = new VmException(-536870911);
+  M L186: SevCoreException ex = new SevCoreException(-536870911);
+  O L196: VmException ex2 = new VmException(num);
+  M L196: SevCoreException ex2 = new SevCoreException(num);
+  O L201: VmException ex3 = new VmException(-536870910);
+  M L201: SevCoreException ex3 = new SevCoreException(-536870910);
+  O L220: VmException ex4 = new VmException(-536870129);
+  M L220: SevCoreException ex4 = new SevCoreException(-536870129);
+  O L231: VmException ex5 = new VmException(-536870129);
+  M L231: SevCoreException ex5 = new SevCoreException(-536870129);
+  O L244: VmException ex6 = new VmException(-536870129);
+  M L244: SevCoreException ex6 = new SevCoreException(-536870129);
+  O L252: VmException ex7 = new VmException(-536870129);
+  M L252: SevCoreException ex7 = new SevCoreException(-536870129);
+  O L326: VmException ex8 = new VmException(num);
+  M L326: SevCoreException ex8 = new SevCoreException(num);
+  O L331: VmException ex9 = new VmException(-536870881);
+  M L331: SevCoreException ex9 = new SevCoreException(-536870881);
+  O L339: VmException ex = new VmException(-536870911);
+  M L339: SevCoreException ex = new SevCoreException(-536870911);
+  O L349: VmException ex2 = new VmException(num);
+  M L349: SevCoreException ex2 = new SevCoreException(num);
+  O L354: VmException ex3 = new VmException(-536870910);
+  M L354: SevCoreException ex3 = new SevCoreException(-536870910);
+  O L373: VmException ex4 = new VmException(-536870129);
+  M L373: SevCoreException ex4 = new SevCoreException(-536870129);
+  O L384: VmException ex5 = new VmException(-536870129);
+  M L384: SevCoreException ex5 = new SevCoreException(-536870129);
+  O L397: VmException ex6 = new VmException(-536870129);
+  M L397: SevCoreException ex6 = new SevCoreException(-536870129);
+  O L405: VmException ex7 = new VmException(-536870129);
+  M L405: SevCoreException ex7 = new SevCoreException(-536870129);
+  O L483: VmException ex8 = new VmException(num);
+  M L483: SevCoreException ex8 = new SevCoreException(num);
+  O L488: VmException ex9 = new VmException(-536870881);
+  M L488: SevCoreException ex9 = new SevCoreException(-536870881);
+  O L496: VmException ex = new VmException(-536870911);
+  M L496: SevCoreException ex = new SevCoreException(-536870911);
+  O L506: VmException ex2 = new VmException(num);
+  M L506: SevCoreException ex2 = new SevCoreException(num);
+  O L511: VmException ex3 = new VmException(-536870910);
+  M L511: SevCoreException ex3 = new SevCoreException(-536870910);
+  O L530: VmException ex4 = new VmException(-536870129);
+  M L530: SevCoreException ex4 = new SevCoreException(-536870129);
+  O L541: VmException ex5 = new VmException(-536870129);
+  M L541: SevCoreException ex5 = new SevCoreException(-536870129);
+  O L549: VmException ex6 = new VmException(-536870129);
+  M L549: SevCoreException ex6 = new SevCoreException(-536870129);
+  O L559: VmException ex7 = new VmException(-536870129);
+  M L559: SevCoreException ex7 = new SevCoreException(-536870129);
+  O L627: VmException ex8 = new VmException(num);
+  M L627: SevCoreException ex8 = new SevCoreException(num);
+  O L632: VmException ex9 = new VmException(-536870881);
+  M L632: SevCoreException ex9 = new SevCoreException(-536870881);
+  O L640: VmException ex = new VmException(-536870911);
+  M L640: SevCoreException ex = new SevCoreException(-536870911);
+  O L650: VmException ex2 = new VmException(num);
+  M L650: SevCoreException ex2 = new SevCoreException(num);
+  O L655: VmException ex3 = new VmException(-536870910);
+  M L655: SevCoreException ex3 = new SevCoreException(-536870910);
+  O L674: VmException ex4 = new VmException(-536870129);
+  M L674: SevCoreException ex4 = new SevCoreException(-536870129);
+  O L685: VmException ex5 = new VmException(-536870129);
+  M L685: SevCoreException ex5 = new SevCoreException(-536870129);
+  O L693: VmException ex6 = new VmException(-536870129);
+  M L693: SevCoreException ex6 = new SevCoreException(-536870129);
+  O L703: VmException ex7 = new VmException(-536870129);
+  M L703: SevCoreException ex7 = new SevCoreException(-536870129);
+  O L777: VmException ex8 = new VmException(num);
+  M L777: SevCoreException ex8 = new SevCoreException(num);
+  O L782: VmException ex9 = new VmException(-536870881);
+  M L782: SevCoreException ex9 = new SevCoreException(-536870881);
+  O L790: VmException ex = new VmException(-536870911);
+  M L790: SevCoreException ex = new SevCoreException(-536870911);
+  O L800: VmException ex2 = new VmException(num);
+  M L800: SevCoreException ex2 = new SevCoreException(num);
+  O L805: VmException ex3 = new VmException(-536870910);
+  M L805: SevCoreException ex3 = new SevCoreException(-536870910);
+  O L824: VmException ex4 = new VmException(-536870129);
+  M L824: SevCoreException ex4 = new SevCoreException(-536870129);
+  O L837: VmException ex5 = new VmException(-536870129);
+  M L837: SevCoreException ex5 = new SevCoreException(-536870129);
+  O L845: VmException ex6 = new VmException(-536870129);
+  M L845: SevCoreException ex6 = new SevCoreException(-536870129);
+  O L916: VmException ex7 = new VmException(num);
+  M L916: SevCoreException ex7 = new SevCoreException(num);
+  O L921: VmException ex8 = new VmException(-536870881);
+  M L921: SevCoreException ex8 = new SevCoreException(-536870881);
+  O L929: VmException ex = new VmException(-536870911);
+  M L929: SevCoreException ex = new SevCoreException(-536870911);
+  O L939: VmException ex2 = new VmException(num);
+  M L939: SevCoreException ex2 = new SevCoreException(num);
+  O L944: VmException ex3 = new VmException(-536870910);
+  M L944: SevCoreException ex3 = new SevCoreException(-536870910);
+  O L963: VmException ex4 = new VmException(-536870129);
+  M L963: SevCoreException ex4 = new SevCoreException(-536870129);
+  O L974: VmException ex5 = new VmException(-536870129);
+  M L974: SevCoreException ex5 = new SevCoreException(-536870129);
+  O L1039: VmException ex6 = new VmException(num);
+  M L1039: SevCoreException ex6 = new SevCoreException(num);
+  O L1044: VmException ex7 = new VmException(-536870881);
+  M L1044: SevCoreException ex7 = new SevCoreException(-536870881);
+  O L1052: VmException ex = new VmException(-536870911);
+  M L1052: SevCoreException ex = new SevCoreException(-536870911);
+  O L1062: VmException ex2 = new VmException(num);
+  M L1062: SevCoreException ex2 = new SevCoreException(num);
+  O L1067: VmException ex3 = new VmException(-536870910);
+  M L1067: SevCoreException ex3 = new SevCoreException(-536870910);
+  O L1086: VmException ex4 = new VmException(-536870129);
+  M L1086: SevCoreException ex4 = new SevCoreException(-536870129);
+  O L1097: VmException ex5 = new VmException(-536870129);
+  M L1097: SevCoreException ex5 = new SevCoreException(-536870129);
+  O L1110: VmException ex6 = new VmException(-536870129);
+  M L1110: SevCoreException ex6 = new SevCoreException(-536870129);
+  O L1118: VmException ex7 = new VmException(-536870129);
+  M L1118: SevCoreException ex7 = new SevCoreException(-536870129);
+  O L1181: VmException ex8 = new VmException(num);
+  M L1181: SevCoreException ex8 = new SevCoreException(num);
+  O L1186: VmException ex9 = new VmException(-536870881);
+  M L1186: SevCoreException ex9 = new SevCoreException(-536870881);
+  O L1194: VmException ex = new VmException(-536870911);
+  M L1194: SevCoreException ex = new SevCoreException(-536870911);
+  O L1204: VmException ex2 = new VmException(num);
+  M L1204: SevCoreException ex2 = new SevCoreException(num);
+  O L1209: VmException ex3 = new VmException(-536870910);
+  M L1209: SevCoreException ex3 = new SevCoreException(-536870910);
+  O L1228: VmException ex4 = new VmException(-536870129);
+  M L1228: SevCoreException ex4 = new SevCoreException(-536870129);
+  O L1245: VmException ex5 = new VmException(-536870881);
+  M L1245: SevCoreException ex5 = new SevCoreException(-536870881);
+  O L1266: VmException ex6 = new VmException(num);
+  M L1266: SevCoreException ex6 = new SevCoreException(num);
+  O L1275: VmException ex = new VmException(-536870911);
+  M L1275: SevCoreException ex = new SevCoreException(-536870911);
+  O L1285: VmException ex2 = new VmException(num);
+  M L1285: SevCoreException ex2 = new SevCoreException(num);
+  O L1290: VmException ex3 = new VmException(-536870910);
+  M L1290: SevCoreException ex3 = new SevCoreException(-536870910);
+  O L1309: VmException ex4 = new VmException(-536870129);
+  M L1309: SevCoreException ex4 = new SevCoreException(-536870129);
+  O L1320: VmException ex5 = new VmException(-536870129);
+  M L1320: SevCoreException ex5 = new SevCoreException(-536870129);
+  O L1333: VmException ex6 = new VmException(-536870129);
+  M L1333: SevCoreException ex6 = new SevCoreException(-536870129);
+  O L1341: VmException ex7 = new VmException(-536870129);
+  M L1341: SevCoreException ex7 = new SevCoreException(-536870129);
+  O L1413: VmException ex8 = new VmException(num);
+  M L1413: SevCoreException ex8 = new SevCoreException(num);
+  O L1418: VmException ex9 = new VmException(-536870881);
+  M L1418: SevCoreException ex9 = new SevCoreException(-536870881);
+  O L1426: VmException ex = new VmException(-536870911);
+  M L1426: SevCoreException ex = new SevCoreException(-536870911);
+  O L1436: VmException ex2 = new VmException(num);
+  M L1436: SevCoreException ex2 = new SevCoreException(num);
+  O L1441: VmException ex3 = new VmException(-536870910);
+  M L1441: SevCoreException ex3 = new SevCoreException(-536870910);
+  O L1460: VmException ex4 = new VmException(-536870129);
+  M L1460: SevCoreException ex4 = new SevCoreException(-536870129);
+  O L1480: VmException ex5 = new VmException(-536870129);
+  M L1480: SevCoreException ex5 = new SevCoreException(-536870129);
+  O L1488: VmException ex6 = new VmException(-536870881);
+  M L1488: SevCoreException ex6 = new SevCoreException(-536870881);
+  O L1541: VmException ex7 = new VmException(num);
+  M L1541: SevCoreException ex7 = new SevCoreException(num);
+  O L1598: VmException ex8 = new VmException(num);
+  M L1598: SevCoreException ex8 = new SevCoreException(num);
+  O L1607: VmException ex = new VmException(-536870911);
+  M L1607: SevCoreException ex = new SevCoreException(-536870911);
+  O L1617: VmException ex2 = new VmException(num);
+  M L1617: SevCoreException ex2 = new SevCoreException(num);
+  O L1622: VmException ex3 = new VmException(-536870910);
+  M L1622: SevCoreException ex3 = new SevCoreException(-536870910);
+  O L1643: VmException ex4 = new VmException(-536870129);
+  M L1643: SevCoreException ex4 = new SevCoreException(-536870129);
+  O L1672: VmException ex5 = new VmException(-536870129);
+  M L1672: SevCoreException ex5 = new SevCoreException(-536870129);
+  O L1677: VmException ex6 = new VmException(-536870129);
+  M L1677: SevCoreException ex6 = new SevCoreException(-536870129);
+  O L1680: VmException ex7 = new VmException(-536870129);
+  M L1680: SevCoreException ex7 = new SevCoreException(-536870129);
+  O L1688: VmException ex8 = new VmException(-536870881);
+  M L1688: SevCoreException ex8 = new SevCoreException(-536870881);
+  O L1726: VmException ex9 = new VmException(-536870911);
+  M L1726: SevCoreException ex9 = new SevCoreException(-536870911);
+  O L1775: VmException ex10 = new VmException(num);
+  M L1775: SevCoreException ex10 = new SevCoreException(num);
+  O L1816: VmException ex11 = new VmException(num);
+  M L1816: SevCoreException ex11 = new SevCoreException(num);
+  O L1827: VmException ex12 = new VmException(num);
+  M L1827: SevCoreException ex12 = new SevCoreException(num);
+  O L1841: VmException ex = new VmException(-536870911);
+  M L1841: SevCoreException ex = new SevCoreException(-536870911);
+  O L1851: VmException ex2 = new VmException(num);
+  M L1851: SevCoreException ex2 = new SevCoreException(num);
+  O L1856: VmException ex3 = new VmException(-536870910);
+  M L1856: SevCoreException ex3 = new SevCoreException(-536870910);
+  O L1875: VmException ex4 = new VmException(-536870129);
+  M L1875: SevCoreException ex4 = new SevCoreException(-536870129);
+  O L1886: VmException ex5 = new VmException(-536870129);
+  M L1886: SevCoreException ex5 = new SevCoreException(-536870129);
+  O L1894: VmException ex6 = new VmException(-536870129);
+  M L1894: SevCoreException ex6 = new SevCoreException(-536870129);
+  O L1904: VmException ex7 = new VmException(-536870129);
+  M L1904: SevCoreException ex7 = new SevCoreException(-536870129);
+  O L1968: VmException ex8 = new VmException(num);
+  M L1968: SevCoreException ex8 = new SevCoreException(num);
+  O L2029: VmException ex9 = new VmException(num);
+  M L2029: SevCoreException ex9 = new SevCoreException(num);
+  O L2034: VmException ex10 = new VmException(-536870881);
+  M L2034: SevCoreException ex10 = new SevCoreException(-536870881);
+  O L2047: VmException ex = new VmException(-536870911);
+  M L2047: SevCoreException ex = new SevCoreException(-536870911);
+  O L2057: VmException ex2 = new VmException(num);
+  M L2057: SevCoreException ex2 = new SevCoreException(num);
+  O L2062: VmException ex3 = new VmException(-536870910);
+  M L2062: SevCoreException ex3 = new SevCoreException(-536870910);
+  O L2081: VmException ex4 = new VmException(-536870129);
+  M L2081: SevCoreException ex4 = new SevCoreException(-536870129);
+  O L2092: VmException ex5 = new VmException(-536870129);
+  M L2092: SevCoreException ex5 = new SevCoreException(-536870129);
+  O L2100: VmException ex6 = new VmException(-536870129);
+  M L2100: SevCoreException ex6 = new SevCoreException(-536870129);
+  O L2110: VmException ex7 = new VmException(-536870129);
+  M L2110: SevCoreException ex7 = new SevCoreException(-536870129);
+  O L2178: VmException ex8 = new VmException(num);
+  M L2178: SevCoreException ex8 = new SevCoreException(num);
+  O L2183: VmException ex9 = new VmException(-536870881);
+  M L2183: SevCoreException ex9 = new SevCoreException(-536870881);
+  O L2199: VmException ex = new VmException(num);
+  M L2199: SevCoreException ex = new SevCoreException(num);
+  O L2204: VmException ex2 = new VmException(-536870910);
+  M L2204: SevCoreException ex2 = new SevCoreException(-536870910);
+  O L2224: VmException ex3 = new VmException(-536870657);
+  M L2224: SevCoreException ex3 = new SevCoreException(-536870657);
+  O L2336: VmException ex = new VmException(-536870911);
+  M L2336: SevCoreException ex = new SevCoreException(-536870911);
+  O L2346: VmException ex2 = new VmException(num);
+  M L2346: SevCoreException ex2 = new SevCoreException(num);
+  O L2351: VmException ex3 = new VmException(-536870910);
+  M L2351: SevCoreException ex3 = new SevCoreException(-536870910);
+  O L2369: VmException ex4 = new VmException(-536870129);
+  M L2369: SevCoreException ex4 = new SevCoreException(-536870129);
+  O L2395: VmException ex5 = new VmException(-536870129);
+  M L2395: SevCoreException ex5 = new SevCoreException(-536870129);
+  O L2402: VmException ex6 = new VmException(-536870129);
+  M L2402: SevCoreException ex6 = new SevCoreException(-536870129);
+  O L2418: VmException ex7 = new VmException(-536870129);
+  M L2418: SevCoreException ex7 = new SevCoreException(-536870129);
+  O L2423: VmException ex8 = new VmException(-536870129);
+  M L2423: SevCoreException ex8 = new SevCoreException(-536870129);
+  O L2431: VmException ex9 = new VmException(-536870130);
+  M L2431: SevCoreException ex9 = new SevCoreException(-536870130);
+  O L2466: VMPixelFormat vMPixelFormat = VMPixelFormat.VM_PIXEL_NULL;
+  M L2466: SevPixelFormat sevPixelFormat = SevPixelFormat.Sev_PIXEL_NULL;
+  O L2469: vMPixelFormat = stImageData.IntensityImageData.Pixelformat;
+  M L2469: sevPixelFormat = stImageData.IntensityImageData.Pixelformat;
+  O L2473: vMPixelFormat = stImageData.Pixelformat;
+  M L2473: sevPixelFormat = stImageData.Pixelformat;
+  O L2481: if (VMPixelFormat.VM_PIXEL_MONO_08 == vMPixelFormat)
+  M L2481: if (SevPixelFormat.Sev_PIXEL_MONO_08 == sevPixelFormat)
+  O L2490: if (VMPixelFormat.VM_PIXEL_RGB24_C3 == vMPixelFormat)
+  M L2490: if (SevPixelFormat.Sev_PIXEL_RGB24_C3 == sevPixelFormat)
+  O L2499: if (VMPixelFormat.PixelType_Gvsp_Coord3D_ABC16 == vMPixelFormat)
+  M L2499: if (SevPixelFormat.PixelType_Gvsp_Coord3D_ABC16 == sevPixelFormat)
+  O L2508: if (VMPixelFormat.PixelType_Gvsp_Coord3D_C16 != vMPixelFormat)
+  M L2508: if (SevPixelFormat.PixelType_Gvsp_Coord3D_C16 != sevPixelFormat)
+  O L2510: VmException ex10 = new VmException(-536870911);
+  M L2510: SevCoreException ex10 = new SevCoreException(-536870911);
+  O L2551: VmException ex11 = new VmException(num);
+  M L2551: SevCoreException ex11 = new SevCoreException(num);
+  O L2589: VmException ex12 = new VmException(num);
+  M L2589: SevCoreException ex12 = new SevCoreException(num);
+  O L2600: VmException ex13 = new VmException(num);
+  M L2600: SevCoreException ex13 = new SevCoreException(num);
+  O L2611: VmException ex14 = new VmException(num);
+  M L2611: SevCoreException ex14 = new SevCoreException(num);
+  O L2623: VmException ex = new VmException(-536870130);
+  M L2623: SevCoreException ex = new SevCoreException(-536870130);
+
+########## DynamicOutput.cs: after full canonicalization, 268 genuine-diff lines ##########
+  O L24: throw new VmException(-536870911);
+  M L24: throw new SevCoreException(-536870911);
+  O L39: VmException ex = new VmException(-536870911);
+  M L39: SevCoreException ex = new SevCoreException(-536870911);
+  O L45: throw new VmException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+  M L45: throw new SevCoreException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+  O L84: VmException ex = new VmException(-536870911);
+  M L84: SevCoreException ex = new SevCoreException(-536870911);
+  O L90: throw new VmException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+  M L90: throw new SevCoreException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+  O L129: VmException ex = new VmException(-536870911);
+  M L129: SevCoreException ex = new SevCoreException(-536870911);
+  O L135: throw new VmException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+  M L135: throw new SevCoreException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+  O L174: VmException ex = new VmException(-536870911);
+  M L174: SevCoreException ex = new SevCoreException(-536870911);
+  O L180: throw new VmException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+  M L180: throw new SevCoreException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+  O L216: VmException ex = new VmException(-536870911);
+  M L216: SevCoreException ex = new SevCoreException(-536870911);
+  O L222: throw new VmException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+  M L222: throw new SevCoreException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+  O L261: VmException ex = new VmException(-536870911);
+  M L261: SevCoreException ex = new SevCoreException(-536870911);
+  O L267: throw new VmException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+  M L267: throw new SevCoreException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+  O L314: VmException ex = new VmException(-536870911);
+  M L314: SevCoreException ex = new SevCoreException(-536870911);
+  O L348: VmException ex = new VmException(-536870911);
+  M L348: SevCoreException ex = new SevCoreException(-536870911);
+  O L351: IVmPoint[] vmIOPointValue = moduTool.GetVmIOPointValue("%" + strParam + "%");
+  O L352: if (vmIOPointValue == null)
+  M L351: ISevPointData[] sevIOPointValue = moduTool.GetSevIOPointValue("%" + strParam + "%");
+  M L352: if (sevIOPointValue == null)
+  O L357: List<PointF> list = new List<PointF>(vmIOPointValue.Length);
+  O L358: IVmPoint[] array = vmIOPointValue;
+  O L359: foreach (IVmPoint vmPoint in array)
+  M L357: List<PointF> list = new List<PointF>(sevIOPointValue.Length);
+  M L358: ISevPointData[] array = sevIOPointValue;
+  M L359: foreach (ISevPointData sevPoint in array)
+  O L361: if (vmPoint != null)
+  M L361: if (sevPoint != null)
+  O L363: pointF = new PointF(vmPoint.X, vmPoint.Y);
+  M L363: pointF = new PointF(sevPoint.X, sevPoint.Y);
+  O L379: VmException ex = new VmException(-536870911);
+  M L379: SevCoreException ex = new SevCoreException(-536870911);
+  O L382: IVmROIPolygon[] vmIOROIPolygonValue = moduTool.GetVmIOROIPolygonValue("%" + strParam + "%");
+  O L383: if (vmIOROIPolygonValue == null)
+  M L382: ISevROIPolygon[] sevIOROIPolygonValue = moduTool.GetSevIOROIPolygonValue("%" + strParam + "%");
+  M L383: if (sevIOROIPolygonValue == null)
+  O L389: List<Polygon> list = new List<Polygon>(vmIOROIPolygonValue.Length);
+  O L390: IVmROIPolygon[] array = vmIOROIPolygonValue;
+  O L391: foreach (IVmROIPolygon vmROIPolygon in array)
+  M L389: List<Polygon> list = new List<Polygon>(sevIOROIPolygonValue.Length);
+  M L390: ISevROIPolygon[] array = sevIOROIPolygonValue;
+  M L391: foreach (ISevROIPolygon sevROIPolygon in array)
+  O L393: if (vmROIPolygon != null)
+  M L393: if (sevROIPolygon != null)
+  O L395: PointF[] array2 = new PointF[vmROIPolygon.Num];
+  M L395: PointF[] array2 = new PointF[sevROIPolygon.Num];
+  O L397: IVmPoint[] points = vmROIPolygon.Points;
+  O L398: foreach (IVmPoint vmPoint in points)
+  M L397: ISevPointData[] points = sevROIPolygon.Points;
+  M L398: foreach (ISevPointData sevPoint in points)
+  O L400: pointF = new PointF(vmPoint.X, vmPoint.Y);
+  M L400: pointF = new PointF(sevPoint.X, sevPoint.Y);
+  O L420: VmException ex = new VmException(-536870911);
+  M L420: SevCoreException ex = new SevCoreException(-536870911);
+  O L423: IVmLine[] vmIOLineValue = moduTool.GetVmIOLineValue("%" + strParam + "%");
+  O L424: if (vmIOLineValue == null)
+  M L423: ISevLineData[] sevIOLineValue = moduTool.GetSevIOLineValue("%" + strParam + "%");
+  M L424: if (sevIOLineValue == null)
+  O L431: List<Line> list = new List<Line>(vmIOLineValue.Length);
+  O L432: IVmLine[] array = vmIOLineValue;
+  O L433: foreach (IVmLine vmLine in array)
+  M L431: List<Line> list = new List<Line>(sevIOLineValue.Length);
+  M L432: ISevLineData[] array = sevIOLineValue;
+  M L433: foreach (ISevLineData sevLine in array)
+  O L435: if (vmLine != null)
+  M L435: if (sevLine != null)
+  O L437: pointF = new PointF(vmLine.StartPoint.X, vmLine.StartPoint.Y);
+  O L438: pointF2 = new PointF(vmLine.EndPoint.X, vmLine.EndPoint.Y);
+  O L439: double num = Math.Atan2(vmLine.EndPoint.Y - vmLine.StartPoint.Y, vmLine.EndPoint.X - vmLine.StartPoint.X) * 180.0 / Math.PI;
+  M L437: pointF = new PointF(sevLine.StartPoint.X, sevLine.StartPoint.Y);
+  M L438: pointF2 = new PointF(sevLine.EndPoint.X, sevLine.EndPoint.Y);
+  M L439: double num = Math.Atan2(sevLine.EndPoint.Y - sevLine.StartPoint.Y, sevLine.EndPoint.X - sevLine.StartPoint.X) * 180.0 / Math.PI;
+  O L451: VmException ex = new VmException(-536870911);
+  M L451: SevCoreException ex = new SevCoreException(-536870911);
+  O L454: IVmCircle[] vmIOCircleValue = moduTool.GetVmIOCircleValue("%" + strParam + "%");
+  O L455: if (vmIOCircleValue == null)
+  M L454: ISevCircle[] sevIOCircleValue = moduTool.GetSevIOCircleValue("%" + strParam + "%");
+  M L455: if (sevIOCircleValue == null)
+  O L461: List<Circle> list = new List<Circle>(vmIOCircleValue.Length);
+  O L462: IVmCircle[] array = vmIOCircleValue;
+  O L463: foreach (IVmCircle vmCircle in array)
+  M L461: List<Circle> list = new List<Circle>(sevIOCircleValue.Length);
+  M L462: ISevCircle[] array = sevIOCircleValue;
+  M L463: foreach (ISevCircle sevCircle in array)
+  O L465: if (vmCircle != null)
+  M L465: if (sevCircle != null)
+  O L467: pointF = new PointF(vmCircle.CenterPoint.X, vmCircle.CenterPoint.Y);
+  O L468: circle = new Circle(pointF, vmCircle.Radius);
+  M L467: pointF = new PointF(sevCircle.CenterPoint.X, sevCircle.CenterPoint.Y);
+  M L468: circle = new Circle(pointF, sevCircle.Radius);
+  O L479: VmException ex = new VmException(-536870911);
+  M L479: SevCoreException ex = new SevCoreException(-536870911);
+  O L482: IVmEllipse[] vmIOEllipseValue = moduTool.GetVmIOEllipseValue("%" + strParam + "%");
+  O L483: if (vmIOEllipseValue == null)
+  M L482: ISevEllipse[] sevIOEllipseValue = moduTool.GetSevIOEllipseValue("%" + strParam + "%");
+  M L483: if (sevIOEllipseValue == null)
+  O L489: List<Ellipse> list = new List<Ellipse>(vmIOEllipseValue.Length);
+  O L490: IVmEllipse[] array = vmIOEllipseValue;
+  O L491: foreach (IVmEllipse vmEllipse in array)
+  M L489: List<Ellipse> list = new List<Ellipse>(sevIOEllipseValue.Length);
+  M L490: ISevEllipse[] array = sevIOEllipseValue;
+  M L491: foreach (ISevEllipse sevEllipse in array)
+  O L493: if (vmEllipse != null)
+  M L493: if (sevEllipse != null)
+  O L495: pointF = new PointF(vmEllipse.CenterPoint.X, vmEllipse.CenterPoint.Y);
+  O L496: ellipse = new Ellipse(pointF, vmEllipse.MajorRadius, vmEllipse.MinorRadius, vmEllipse.Angle);
+  M L495: pointF = new PointF(sevEllipse.CenterPoint.X, sevEllipse.CenterPoint.Y);
+  M L496: ellipse = new Ellipse(pointF, sevEllipse.MajorRadius, sevEllipse.MinorRadius, sevEllipse.Angle);
+  O L507: VmException ex = new VmException(-536870911);
+  M L507: SevCoreException ex = new SevCoreException(-536870911);
+  O L510: IVmROIBox[] vmIORoiBoxValue = moduTool.GetVmIORoiBoxValue("%" + strParam + "%");
+  O L511: if (vmIORoiBoxValue == null)
+  M L510: ISevROIBox[] sevIORoiBoxValue = moduTool.GetSevIORoiBoxValue("%" + strParam + "%");
+  M L511: if (sevIORoiBoxValue == null)
+  O L517: List<RectBox> list = new List<RectBox>(vmIORoiBoxValue.Length);
+  O L518: IVmROIBox[] array = vmIORoiBoxValue;
+  O L519: foreach (IVmROIBox vmROIBox in array)
+  M L517: List<RectBox> list = new List<RectBox>(sevIORoiBoxValue.Length);
+  M L518: ISevROIBox[] array = sevIORoiBoxValue;
+  M L519: foreach (ISevROIBox sevROIBox in array)
+  O L521: if (vmROIBox != null)
+  M L521: if (sevROIBox != null)
+  O L523: pointF = new PointF(vmROIBox.CenterPoint.X, vmROIBox.CenterPoint.Y);
+  O L524: rectBox = new RectBox(pointF, vmROIBox.Width, vmROIBox.Height, vmROIBox.Angle);
+  M L523: pointF = new PointF(sevROIBox.CenterPoint.X, sevROIBox.CenterPoint.Y);
+  M L524: rectBox = new RectBox(pointF, sevROIBox.Width, sevROIBox.Height, sevROIBox.Angle);
+  O L535: VmException ex = new VmException(-536870911);
+  M L535: SevCoreException ex = new SevCoreException(-536870911);
+  O L538: IVmRect[] vmIORectValue = moduTool.GetVmIORectValue("%" + strParam + "%");
+  O L539: if (vmIORectValue == null)
+  M L538: ISevRect[] sevIORectValue = moduTool.GetSevIORectValue("%" + strParam + "%");
+  M L539: if (sevIORectValue == null)
+  O L545: List<RectF> list = new List<RectF>(vmIORectValue.Length);
+  O L546: IVmRect[] array = vmIORectValue;
+  O L547: foreach (IVmRect vmRect in array)
+  M L545: List<RectF> list = new List<RectF>(sevIORectValue.Length);
+  M L546: ISevRect[] array = sevIORectValue;
+  M L547: foreach (ISevRect sevRect in array)
+  O L549: if (vmRect != null)
+  M L549: if (sevRect != null)
+  O L551: pointF = new PointF(vmRect.CenterPoint.X, vmRect.CenterPoint.Y);
+  O L552: rectF = new RectF(pointF, vmRect.Width, vmRect.Height);
+  M L551: pointF = new PointF(sevRect.CenterPoint.X, sevRect.CenterPoint.Y);
+  M L552: rectF = new RectF(pointF, sevRect.Width, sevRect.Height);
+  O L563: VmException ex = new VmException(-536870911);
+  M L563: SevCoreException ex = new SevCoreException(-536870911);
+  O L566: IVmFixture[] vmIOFixtureValue = moduTool.GetVmIOFixtureValue("%" + strParam + "%");
+  O L567: if (vmIOFixtureValue == null)
+  M L566: ISevFixture[] sevIOFixtureValue = moduTool.GetSevIOFixtureValue("%" + strParam + "%");
+  M L567: if (sevIOFixtureValue == null)
+  O L574: List<Fixture> list = new List<Fixture>(vmIOFixtureValue.Length);
+  O L575: IVmFixture[] array = vmIOFixtureValue;
+  O L576: foreach (IVmFixture vmFixture in array)
+  M L574: List<Fixture> list = new List<Fixture>(sevIOFixtureValue.Length);
+  M L575: ISevFixture[] array = sevIOFixtureValue;
+  M L576: foreach (ISevFixture sevFixture in array)
+  O L578: if (vmFixture != null)
+  M L578: if (sevFixture != null)
+  O L580: pointF = new PointF(vmFixture.FixtureInfo.Point.X, vmFixture.FixtureInfo.Point.Y);
+  O L581: pointF2 = new PointF(vmFixture.UnFixtureInfo.Point.X, vmFixture.UnFixtureInfo.Point.Y);
+  O L582: fixture = new Fixture(pointF, vmFixture.FixtureInfo.Angle, vmFixture.FixtureInfo.ScaleX, vmFixture.FixtureInfo.ScaleY, pointF2, vmFixture.UnFixtureInfo.Angle, vmFixture.UnFixtureInfo.ScaleX, vmFixture.UnFixtureInfo.ScaleY);
+  M L580: pointF = new PointF(sevFixture.FixtureInfo.Point.X, sevFixture.FixtureInfo.Point.Y);
+  M L581: pointF2 = new PointF(sevFixture.UnFixtureInfo.Point.X, sevFixture.UnFixtureInfo.Point.Y);
+  M L582: fixture = new Fixture(pointF, sevFixture.FixtureInfo.Angle, sevFixture.FixtureInfo.ScaleX, sevFixture.FixtureInfo.ScaleY, pointF2, sevFixture.UnFixtureInfo.Angle, sevFixture.UnFixtureInfo.ScaleX, sevFixture.UnFixtureInfo.ScaleY);
+  O L593: VmException ex = new VmException(-536870911);
+  M L593: SevCoreException ex = new SevCoreException(-536870911);
+  O L596: IVmROIAnnulus[] vmIOROIAnnulusValue = moduTool.GetVmIOROIAnnulusValue("%" + strParam + "%");
+  O L597: if (vmIOROIAnnulusValue == null)
+  M L596: ISevROIAnnulus[] sevIOROIAnnulusValue = moduTool.GetSevIOROIAnnulusValue("%" + strParam + "%");
+  M L597: if (sevIOROIAnnulusValue == null)
+  O L603: List<Annulus> list = new List<Annulus>(vmIOROIAnnulusValue.Length);
+  O L604: IVmROIAnnulus[] array = vmIOROIAnnulusValue;
+  O L605: foreach (IVmROIAnnulus vmROIAnnulus in array)
+  M L603: List<Annulus> list = new List<Annulus>(sevIOROIAnnulusValue.Length);
+  M L604: ISevROIAnnulus[] array = sevIOROIAnnulusValue;
+  M L605: foreach (ISevROIAnnulus sevROIAnnulus in array)
+  O L607: if (vmROIAnnulus != null)
+  M L607: if (sevROIAnnulus != null)
+  O L609: pointF = new PointF(vmROIAnnulus.CenterPoint.X, vmROIAnnulus.CenterPoint.Y);
+  O L610: annulus = new Annulus(pointF, vmROIAnnulus.InnerRadius, vmROIAnnulus.OuterRadius, vmROIAnnulus.StartAngle, vmROIAnnulus.AngleExtend);
+  M L609: pointF = new PointF(sevROIAnnulus.CenterPoint.X, sevROIAnnulus.CenterPoint.Y);
+  M L610: annulus = new Annulus(pointF, sevROIAnnulus.InnerRadius, sevROIAnnulus.OuterRadius, sevROIAnnulus.StartAngle, sevROIAnnulus.AngleExtend);
+  O L621: VmException ex = new VmException(-536870911);
+  M L621: SevCoreException ex = new SevCoreException(-536870911);
+  O L624: IVmClassInfo[] vmIOClassInfoValue = moduTool.GetVmIOClassInfoValue("%" + strParam + "%");
+  O L625: if (vmIOClassInfoValue == null)
+  M L624: ISevClassInfo[] sevIOClassInfoValue = moduTool.GetSevIOClassInfoValue("%" + strParam + "%");
+  M L625: if (sevIOClassInfoValue == null)
+  O L630: List<ClassInfo> list = new List<ClassInfo>(vmIOClassInfoValue.Length);
+  O L631: IVmClassInfo[] array = vmIOClassInfoValue;
+  O L632: foreach (IVmClassInfo vmClassInfo in array)
+  M L630: List<ClassInfo> list = new List<ClassInfo>(sevIOClassInfoValue.Length);
+  M L631: ISevClassInfo[] array = sevIOClassInfoValue;
+  M L632: foreach (ISevClassInfo sevClassInfo in array)
+  O L634: if (vmClassInfo != null)
+  M L634: if (sevClassInfo != null)
+  O L638: Name = vmClassInfo.ClassName,
+  O L639: GrayValue = vmClassInfo.GrayValue
+  M L638: Name = sevClassInfo.ClassName,
+  M L639: GrayValue = sevClassInfo.GrayValue
+  O L651: VmException ex = new VmException(-536870911);
+  M L651: SevCoreException ex = new SevCoreException(-536870911);
+  O L680: foreach (IVmClassInfo vmClassInfo in classInfo)
+  M L680: foreach (ISevClassInfo sevClassInfo in classInfo)
+  O L682: if (vmClassInfo != null)
+  M L682: if (sevClassInfo != null)
+  O L686: Name = vmClassInfo.ClassName,
+  O L687: GrayValue = vmClassInfo.GrayValue
+  M L686: Name = sevClassInfo.ClassName,
+  M L687: GrayValue = sevClassInfo.GrayValue
+  O L703: VmException ex = new VmException(-536870911);
+  M L703: SevCoreException ex = new SevCoreException(-536870911);
+  O L706: IVmPosture[] vmIOPostureValue = moduTool.GetVmIOPostureValue("%" + strParam + "%");
+  O L707: if (vmIOPostureValue == null)
+  M L706: ISevPosture[] sevIOPostureValue = moduTool.GetSevIOPostureValue("%" + strParam + "%");
+  M L707: if (sevIOPostureValue == null)
+  O L713: List<Posture> list = new List<Posture>(vmIOPostureValue.Length);
+  O L714: IVmPosture[] array = vmIOPostureValue;
+  O L715: foreach (IVmPosture vmPosture in array)
+  M L713: List<Posture> list = new List<Posture>(sevIOPostureValue.Length);
+  M L714: ISevPosture[] array = sevIOPostureValue;
+  M L715: foreach (ISevPosture sevPosture in array)
+  O L717: if (vmPosture != null)
+  M L717: if (sevPosture != null)
+  O L719: pointF = new PointF(vmPosture.Point.X, vmPosture.Point.Y);
+  O L720: posture = new Posture(pointF, vmPosture.R);
+  M L719: pointF = new PointF(sevPosture.Point.X, sevPosture.Point.Y);
+  M L720: posture = new Posture(pointF, sevPosture.R);
+  O L827: IVmRangeImageData vmIORangeImageValue = moduTool.GetVmIORangeImageValue("%" + strParam + "%");
+  O L828: if (vmIORangeImageValue == null)
+  M L827: ISevRangeImageData sevIORangeImageValue = moduTool.GetSevIORangeImageValue("%" + strParam + "%");
+  M L828: if (sevIORangeImageValue == null)
+  O L832: VMPixelFormat value = (VMPixelFormat)(vmIORangeImageValue.IntensityImageData?.ImageFormat).Value;
+  O L833: ImageBaseData_V2 intensityImageData = new ImageBaseData_V2(vmIORangeImageValue.IntensityImageData.Data, (uint)vmIORangeImageValue.IntensityImageData.DataLenth, vmIORangeImageValue.IntensityImageData.Width, vmIORangeImageValue.IntensityImageData.Height, value);
+  O L834: VMPixelFormat rangeImageFormat = (VMPixelFormat)vmIORangeImageValue.RangeImageFormat;
+  O L835: return new RangeImageBaseData_V2(vmIORangeImageValue.RangeData, (uint)vmIORangeImageValue.RangeDataLenth, intensityImageData, vmIORangeImageValue.RangeWidth, vmIORangeImageValue.RangeHeight, rangeImageFormat, vmIORangeImageValue.Xoffset, vmIORangeImageValue.Yoffset, vmIORangeImageValue.Zoffset, vmIORangeImageValue.Xscale, vmIORangeImageValue.Yscale, vmIORangeImageValue.Zscale);
+  M L832: SevPixelFormat value = (SevPixelFormat)(sevIORangeImageValue.IntensityImageData?.ImageFormat).Value;
+  M L833: ImageBaseData_V2 intensityImageData = new ImageBaseData_V2(sevIORangeImageValue.IntensityImageData.Data, (uint)sevIORangeImageValue.IntensityImageData.DataLenth, sevIORangeImageValue.IntensityImageData.Width, sevIORangeImageValue.IntensityImageData.Height, value);
+  M L834: SevPixelFormat rangeImageFormat = (SevPixelFormat)sevIORangeImageValue.RangeImageFormat;
+  M L835: return new RangeImageBaseData_V2(sevIORangeImageValue.RangeData, (uint)sevIORangeImageValue.RangeDataLenth, intensityImageData, sevIORangeImageValue.RangeWidth, sevIORangeImageValue.RangeHeight, rangeImageFormat, sevIORangeImageValue.Xoffset, sevIORangeImageValue.Yoffset, sevIORangeImageValue.Zoffset, sevIORangeImageValue.Xscale, sevIORangeImageValue.Yscale, sevIORangeImageValue.Zscale);
+  O L840: IVm3DImageData vmIO3DImageValue = moduTool.GetVmIO3DImageValue("%" + strParam + "%");
+  O L841: if (vmIO3DImageValue == null)
+  M L840: ISev3DImageData sevIO3DImageValue = moduTool.GetSevIO3DImageValue("%" + strParam + "%");
+  M L841: if (sevIO3DImageValue == null)
+  O L845: VMPixelFormat value = (VMPixelFormat)(vmIO3DImageValue.RangeImageData.IntensityImageData?.ImageFormat).Value;
+  O L846: ImageBaseData_V2 intensityImageData = new ImageBaseData_V2(vmIO3DImageValue.RangeImageData.IntensityImageData.Data, (uint)vmIO3DImageValue.RangeImageData.IntensityImageData.DataLenth, vmIO3DImageValue.RangeImageData.IntensityImageData.Width, vmIO3DImageValue.RangeImageData.IntensityImageData.Height, value);
+  O L847: VMPixelFormat rangeImageFormat = (VMPixelFormat)vmIO3DImageValue.RangeImageData.RangeImageFormat;
+  O L848: RangeImageBaseData_V2 rangeImageData = new RangeImageBaseData_V2(vmIO3DImageValue.RangeImageData.RangeData, (uint)vmIO3DImageValue.RangeImageData.RangeDataLenth, intensityImageData, vmIO3DImageValue.RangeImageData.RangeWidth, vmIO3DImageValue.RangeImageData.RangeHeight, rangeImageFormat, vmIO3DImageValue.RangeImageData.Xoffset, vmIO3DImageValue.RangeImageData.Yoffset, vmIO3DImageValue.RangeImageData.Zoffset, vmIO3DImageValue.RangeImageData.Xscale, vmIO3DImageValue.RangeImageData.Yscale, vmIO3DImageValue.RangeImageData.Zscale);
+  O L849: return new ImageBaseData3D_V2(vmIO3DImageValue.ImageMode, rangeImageData);
+  M L845: SevPixelFormat value = (SevPixelFormat)(sevIO3DImageValue.RangeImageData.IntensityImageData?.ImageFormat).Value;
+  M L846: ImageBaseData_V2 intensityImageData = new ImageBaseData_V2(sevIO3DImageValue.RangeImageData.IntensityImageData.Data, (uint)sevIO3DImageValue.RangeImageData.IntensityImageData.DataLenth, sevIO3DImageValue.RangeImageData.IntensityImageData.Width, sevIO3DImageValue.RangeImageData.IntensityImageData.Height, value);
+  M L847: SevPixelFormat rangeImageFormat = (SevPixelFormat)sevIO3DImageValue.RangeImageData.RangeImageFormat;
+  M L848: RangeImageBaseData_V2 rangeImageData = new RangeImageBaseData_V2(sevIO3DImageValue.RangeImageData.RangeData, (uint)sevIO3DImageValue.RangeImageData.RangeDataLenth, intensityImageData, sevIO3DImageValue.RangeImageData.RangeWidth, sevIO3DImageValue.RangeImageData.RangeHeight, rangeImageFormat, sevIO3DImageValue.RangeImageData.Xoffset, sevIO3DImageValue.RangeImageData.Yoffset, sevIO3DImageValue.RangeImageData.Zoffset, sevIO3DImageValue.RangeImageData.Xscale, sevIO3DImageValue.RangeImageData.Yscale, sevIO3DImageValue.RangeImageData.Zscale);
+  M L849: return new ImageBaseData3D_V2(sevIO3DImageValue.ImageMode, rangeImageData);
+
+########## IMVSGroup.cs: after full canonicalization, 30 genuine-diff lines ##########
+  O L16: using VMControls.Interface;
+  M L16: using SunEyeVision.Controls.Interface;
+  O L142: VmModuleDataInfo vmModuleDataInfo = new VmModuleDataInfo();
+  M L142: SevModuleDataInfo sevModuleDataInfo = new SevModuleDataInfo();
+  O L145: vmModuleDataInfo.nParentNodeID = 10999u;
+  O L146: vmModuleDataInfo.strParentName = "VmSolution";
+  M L145: sevModuleDataInfo.nParentNodeID = 10999u;
+  M L147: sevModuleDataInfo.strParentName = "VmSolution";
+  O L150: vmModuleDataInfo.nParentNodeID = (Parent as VmModule).ID;
+  O L151: vmModuleDataInfo.strParentName = (Parent as VmModule).Name;
+  M L151: sevModuleDataInfo.nParentNodeID = (Parent as SevModule).ID;
+  M L152: sevModuleDataInfo.strParentName = (Parent as SevModule).Name;
+  O L153: vmModuleDataInfo.nModuleID = ID;
+  O L154: vmModuleDataInfo.strModuleFullName = FullName;
+  O L155: vmModuleDataInfo.strModuDisplayName = Name;
+  O L156: vmModuleDataInfo.strModuTypeName = StrModuleName;
+  O L157: vmModuleDataInfo.nWaitTime = 5000u;
+  O L158: vmModuleDataInfo.strPath = strPath;
+  O L159: return vmModuleDataInfo;
+  M L154: sevModuleDataInfo.nModuleID = ID;
+  M L155: sevModuleDataInfo.strModuleFullName = FullName;
+  M L156: sevModuleDataInfo.strModuDisplayName = Name;
+  M L157: sevModuleDataInfo.strModuTypeName = StrModuleName;
+  M L158: sevModuleDataInfo.nWaitTime = 5000u;
+  M L159: sevModuleDataInfo.strPath = strPath;
+  M L160: return sevModuleDataInfo;
+  O L226: throw new VmException(0, "输入输出数量超出最大限制！");
+  M L227: throw new SevCoreException(0, "输入输出数量超出最大限制！");
+  O L405: catch (VmException ex)
+  M L406: catch (SevCoreException ex)
+
+########## ModuleParam.cs: after full canonicalization, 4 genuine-diff lines ##########
+  O L6: using VMControls.BaseInterface;
+  O L7: using VMControls.Interface;
+  M L6: using SunEyeVision.Controls.BaseInterface;
+  M L7: using SunEyeVision.Controls.Interface;
+
+########## UserData.cs: after full canonicalization, 4 genuine-diff lines ##########
+  O L9: using VMControls.Interface;
+  M L9: using SunEyeVision.Controls.Interface;
+  O L39: catch (VmException ex)
+  M L39: catch (SevCoreException ex)

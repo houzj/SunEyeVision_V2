@@ -42,12 +42,16 @@ $artifacts = (Resolve-Path -LiteralPath $Root).Path
 # artifacts root holds ONLY Release\ and Debug\ directories, and NO files.
 # Everything else has a defined home: compile cache -> .builds\, evidence -> docs/07-工具逆向\,
 # one-off verification output -> .tmp\. Adding a whitelist entry requires a concrete reason.
-$allowedFiles = @()
+# pack-release.lock: concurrency lock created by installer/Pack-Release.ps1:49 in artifacts\ root
+# before the layout guard runs; it is build tooling state, not a stray verification artifact.
+$allowedFiles = @('pack-release.lock')
 $allowedDirs = @('Release', 'Debug')
 
 $violations = New-Object System.Collections.Generic.List[string]
 Get-ChildItem -LiteralPath $artifacts -File | ForEach-Object {
-    $violations.Add("file: $($_.Name)")
+    if ($allowedFiles -notcontains $_.Name) {
+        $violations.Add("file: $($_.Name)")
+    }
 }
 Get-ChildItem -LiteralPath $artifacts -Directory | ForEach-Object {
     if ($allowedDirs -notcontains $_.Name) {

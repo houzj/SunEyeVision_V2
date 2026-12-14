@@ -8,6 +8,9 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Linq;
+using SunEyeVision.Core;
+using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Localization;
 using SunEyeVision.UIHelper.Extern;
 
@@ -139,15 +142,45 @@ public partial class InputParam : UserControl, INotifyPropertyChanged
         Unloaded += InputParam_Unloaded;
     }
 
+    private SunEyeVision.XmlParser.ParamTab.ShellModuleDynamicIO? _boundResultContainer;
+
     private void InputParam_Loaded(object sender, RoutedEventArgs e)
     {
         LoadItemsOrderCommand?.Execute(ItemsOrderKey);
         LoadDisplayValueTypeCommand?.Execute(DisplayValueTypeKey);
+
+        // 原厂 GetLatestResult 的输入段（ShellRun.xaml.cs:444/796 调用，:905-955 方法体）：
+        // 打开页时回填输入行，并注册结果回调（原厂 OnLoad 注册 ShellRun.xaml.cs:440-444）。
+        _boundResultContainer = DataContext as SunEyeVision.XmlParser.ParamTab.ShellModuleDynamicIO;
+        if (_boundResultContainer != null)
+        {
+            SunEyeVision.XmlParser.ParamTab.ShellVariableResultHelper.RefreshInputVars(null, _boundResultContainer.ItemsA.OfType<SunEyeVision.XmlParser.ParamTab.ShellDynamicIO>());
+        }
+        SevSolution.OnModuleResultCallbackEvent += OnModuleResultCallback;
     }
 
     private void InputParam_Unloaded(object sender, RoutedEventArgs e)
     {
         SaveDisplayValueTypeCommand?.Execute(DisplayValueTypeKey);
+        SevSolution.OnModuleResultCallbackEvent -= OnModuleResultCallback;
+        _boundResultContainer = null;
+    }
+
+    // 原厂 OnModuleResultCallBack（ShellRun.xaml.cs:780-786）：Dispatcher 上刷输入段。
+    private void OnModuleResultCallback(SunEyeVision.PlatformSDKCS.ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data result)
+    {
+        SunEyeVision.XmlParser.ParamTab.ShellModuleDynamicIO container = _boundResultContainer;
+        if (container == null)
+        {
+            return;
+        }
+        Dispatcher?.BeginInvoke(new Action(() =>
+        {
+            if (_boundResultContainer == container)
+            {
+                SunEyeVision.XmlParser.ParamTab.ShellVariableResultHelper.RefreshInputVars(result, container.ItemsA.OfType<SunEyeVision.XmlParser.ParamTab.ShellDynamicIO>());
+            }
+        }));
     }
 
     private void RaisePropertyChangedEvent(string name)

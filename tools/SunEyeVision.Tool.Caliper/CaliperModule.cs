@@ -46,7 +46,7 @@ public class CaliperModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		CaliperOutcome outcome = CaliperAlgorithm.Run(image, region, options);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, runTime);
 		PublishFixture();

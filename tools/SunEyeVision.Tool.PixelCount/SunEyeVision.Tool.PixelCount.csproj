@@ -1,0 +1,41 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：统计图像像素总数（原厂 Measurement/IMVSPixelCountModu，非 VA）。
+    与 SunEyeVision.Tool.PixelCountVA 是不同工具：非 VA 用单一低/高阈值（LowThresh/HighThresh），
+    输出单个 Count/Ratio，并额外有 OutputImage（二值图）；VA 用 min/max_Threshold_i 多阈值条目。
+    原厂 IMVSPixelCountModu 的 ToolItemInfo 里 isVisible=false，但算法链闭合（IVmPixelCount.h
+    + PixelCountCpp.h + 工具卡库 tools/imvspixelcountmodu），故按可照搬补建迁移。
+    程序集只依赖 Core / Contracts / Data 与 HALCON 托管程序集，不引用 WPF / 宿主。
+    构建后把程序集铺到 Module(sp)\x64\Measurement\IMVSPixelCountModu\，
+    由加载器按 <模块名>Cs.dll 定位。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。
+         加载器按 {模块名}Cs 定位程序集（SevModuleSet.cs:855-856），命名不符会退化成基类空壳。 -->
+    <AssemblyName>IMVSPixelCountModuCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.PixelCount</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Measurement\IMVSPixelCountModu\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- HALCON 托管程序集：与其它算法层一致，引用但不私有复制（运行时由宿主目录提供）。 -->
+    <Reference Include="halcondotnetxl">
+      <HintPath>../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

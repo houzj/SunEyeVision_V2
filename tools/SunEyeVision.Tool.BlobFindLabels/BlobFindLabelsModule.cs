@@ -60,7 +60,7 @@ public class BlobFindLabelsModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		BlobLabelsOutcome outcome = BlobLabelsAlgorithm.Run(image, mask, rois, blindAreas, classes, options);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, rois, image, runTime);
 		PublishBlindAreas(blindAreas);

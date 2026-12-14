@@ -29,11 +29,11 @@ public class GetCategoryProcedureCommOperation : IOperation
 			string text = ExtraParams[0];
 			if (parentNode != null && parentNode.GetTopBaseNode() is AlgorithmTabRoot { Owner: not null } algorithmTabRoot)
 			{
-				SevModule sevModule = algorithmTabRoot.Owner as SevModule;
+				SevModule vmModule = algorithmTabRoot.Owner as SevModule;
 				object inOutputByName = algorithmTabRoot.GetInOutputByName(text);
 				if (inOutputByName == null)
 				{
-					string typeName = GetType().Namespace + "." + ((sevModule as SevModuleSet).ProcedureCommunicaitonModule as ISevModule).ModuleTypeName + "DynamicIO";
+					string typeName = GetType().Namespace + "." + ((vmModule as SevModuleSet).ProcedureCommunicaitonModule as ISevModule).ModuleTypeName + "DynamicIO";
 					object obj = ActivatorWrap.CreateInstance(typeName, new object[2] { text, algorithmTabRoot });
 					inOutputByName = algorithmTabRoot.GetInOutputByName(text, obj);
 				}

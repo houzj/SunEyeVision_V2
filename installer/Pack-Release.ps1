@@ -145,13 +145,16 @@ try {
     Invoke-ReleaseNative dotnet (@('restore', $slnx, '--locked-mode') + $buildArgs)
     Invoke-ReleaseNative dotnet (@('build', $slnx, '-c', 'Release', '--no-restore', '-m:1', '-v:minimal') + $buildArgs)
 
-    # ---- 4 自包含发布载荷（多进程）----
-    Invoke-ReleaseNative dotnet (@('publish', $entryProject, '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
+    # ---- 4 发布载荷（多进程，net10 框架依赖）----
+    # 【net10 框架依赖】普通 publish（不带 -r/--self-contained），exe 不含运行时。
+    # .NET 10 Desktop Runtime 由安装包内置离线包引导安装（见 iss 的 Net10 检测），
+    # 避免自包含 exe 的 CET/Shadow Stack 在新旧系统上的兼容差异。
+    Invoke-ReleaseNative dotnet (@('publish', $entryProject, '-c', 'Release',
         '--no-restore', "-p:PublishDir=$app/", '-p:PublishSingleFile=false') + $buildArgs)
 
-    # 日志服务：与主程序同生共死，宿主按主程序根下 LogService\ 定位，必须自包含单独发布
+    # 日志服务：与主程序同生共死，宿主按主程序根下 LogService\ 定位，单独发布
     $logServiceProject = Join-Path $root 'host/SunEyeVision.LogService/SunEyeVision.LogService.csproj'
-    Invoke-ReleaseNative dotnet (@('publish', $logServiceProject, '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
+    Invoke-ReleaseNative dotnet (@('publish', $logServiceProject, '-c', 'Release',
         '--no-restore', "-p:PublishDir=$logServiceDir/", '-p:PublishSingleFile=false') + $buildArgs)
     # 日志服务配置（LogConfig.ini）是输出目录里的内容文件，publish 不一定带，从构建输出补齐
     # 单产品根形态（2026-12-10）：构建输出在 SunEyeVision\LogService\ 子目录，不再是兄弟目录
@@ -162,10 +165,9 @@ try {
         }
     }
 
-    # 双进程服务端：与控制台同目录，必须自包含发布。此前从构建输出直接拷 exe 得到的是框架依赖版，
-    # 在未安装 Windows Desktop 运行时的机器上会弹「You must install or update .NET」。
+    # 双进程服务端：与控制台同目录，net10 框架依赖发布（运行时由安装包引导）
     $serverProject = Join-Path $root 'host/SunEyeVision.Server/SunEyeVision.Server.csproj'
-    Invoke-ReleaseNative dotnet (@('publish', $serverProject, '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
+    Invoke-ReleaseNative dotnet (@('publish', $serverProject, '-c', 'Release',
         '--no-restore', "-p:PublishDir=$app/", '-p:PublishSingleFile=false') + $buildArgs)
 
     foreach ($dir in $dataDirs) {
@@ -180,6 +182,7 @@ try {
     Get-ChildItem $app -Recurse -File | Where-Object { $_.Extension -in '.pdb', '.log' } | Remove-Item -Force
 
     # ---- 5 载荷校验 ----
+    # 【net10 框架依赖】runtimeconfig.json 是必需清单，恢复校验
     foreach ($required in @($entryExeName, 'SunEyeVision.Server.exe', 'SunEyeVision.runtimeconfig.json',
             'halcondotnetxl.dll', 'halcon.dll', 'ModulePathGenerate.txt', 'Module(sp)', 'Resources', 'Config')) {
         if (!(Test-Path -LiteralPath (Join-Path $app $required))) { throw "载荷缺失：$required" }
@@ -222,6 +225,12 @@ try {
         AppIcon        = (Join-Path $root 'host/SunEyeVision/app.ico')
         AssociationId  = $branding.AssociationId
     }
+    # 【net10】.NET 10 Desktop Runtime 离线安装包（第三方不入库，需预先下载到 installer/third-party/）
+    $netRuntimeInstaller = Join-Path $PSScriptRoot 'third-party/windowsdesktop-runtime-10.0.16-win-x64.exe'
+    if (!(Test-Path -LiteralPath $netRuntimeInstaller)) {
+        throw "缺少 .NET 10 Desktop Runtime 离线安装包：$netRuntimeInstaller。请从 https://dotnet.microsoft.com/download/dotnet-framework/net10 下载 Desktop Runtime 10.0.16 x64 离线版放入 installer/third-party/。"
+    }
+    $definitions['NetRuntimeInstaller'] = $netRuntimeInstaller
     New-Item -ItemType Directory -Force "$stage/output" | Out-Null
     $isccArgs = @('/Qp')
     foreach ($key in $definitions.Keys) { $isccArgs += "/D$key=$($definitions[$key])" }
@@ -249,8 +258,8 @@ try {
         dirtyFiles           = $dirty
         buildId              = $buildId
         schemaVersion        = $identity.SchemaVersion
-        runtime              = 'win-x64'
-        selfContained        = $true
+        runtime              = 'net10.0'
+        selfContained        = $false
         signed               = $signed
         moduleCount          = $moduleCount
         payloadFileCount     = $entries.Count

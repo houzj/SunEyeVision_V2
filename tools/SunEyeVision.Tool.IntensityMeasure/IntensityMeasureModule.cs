@@ -43,7 +43,7 @@ public class IntensityMeasureModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		IntensityOutcome outcome = IntensityMeasureAlgorithm.Run(image, roi, mask, options);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, runTime);
 		PublishFixture();

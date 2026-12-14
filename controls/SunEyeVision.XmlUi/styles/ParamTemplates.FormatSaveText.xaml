@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:i="http://schemas.microsoft.com/xaml/behaviors">
+                    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+                    xmlns:localParamTab="clr-namespace:SunEyeVision.XmlUi.ParamTab"
+                    xmlns:formatctrl="clr-namespace:SunEyeVision.XmlUi.ModuleControls.FormatModuleControl">
   <!--
     格式化 / 文本保存 参数页模板（本方新增；主线需把本文件并入 XmlUi 资源，例如
     paramusercontroldatatemplate.xaml 的 MergedDictionaries，或直接在参数页宿主加载）。
@@ -18,95 +20,64 @@
        再回合并会形成「主字典 → 本文件 → 主字典」的包含环，加载时无限递归栈溢出
        （实测崩溃栈：ResourceDictionary.set_Source → XamlReader.LoadBaml 循环，异常码 0xc00000fd）。 -->
 
-  <!-- 格式化：数据规则一行 = 规则文本，占位符写法见 Format.cs 与 FormatLogic.cs 头注释 -->
-  <DataTemplate x:Key="FormatRowItem">
-    <Grid Margin="5,4,0,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <TextBox Grid.Column="0" Height="26" Margin="0,0,6,0" VerticalContentAlignment="Center"
-               Text="{Binding Formula, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
-        <i:Interaction.Triggers>
-          <i:EventTrigger EventName="LostFocus">
-            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
-          </i:EventTrigger>
-        </i:Interaction.Triggers>
-      </TextBox>
-      <Button Grid.Column="1" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
-    </Grid>
-  </DataTemplate>
-
-  <DataTemplate x:Key="FormatPortItem">
-    <Grid Margin="5,4,0,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="90" />
-        <ColumnDefinition Width="*" />
-      </Grid.ColumnDefinitions>
-      <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding NameA}" />
-      <ContentControl Grid.Column="1" Height="26" Margin="0,0,6,0" ContentTemplate="{DynamicResource ButtonSelecter_sub}" Content="{Binding FilterSelecter}" />
-    </Grid>
-  </DataTemplate>
-
+  <!-- 格式化：原厂 FormatModuleControl/datatemplate/paramusercontroldatatemplate.xaml:3 = <local:FormatConfigPanel/>。
+       实控 FormatConfigPanel.xaml（458 行）逐控件照搬至 ModuleControls/FormatModuleControl/；
+       自研摊平 FormatRowItem / FormatPortItem / FormatConfig 已移除，避免遮蔽原厂控件。
+       仅机械改名（HikPcUI→SunEyeVision.PcUi.App、Apps.XmlUI→SunEyeVision.XmlUi、资源路径等），绑定名保持原厂。 -->
   <DataTemplate x:Key="FormatConfig">
-    <StackPanel>
-      <Grid Margin="5,4,0,0">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="80" />
-          <ColumnDefinition Width="120" />
-          <ColumnDefinition Width="100" />
-          <ColumnDefinition Width="120" />
-        </Grid.ColumnDefinitions>
-        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="结束符" />
-        <TextBox Grid.Column="1" Height="26" Margin="0,0,10,0" VerticalContentAlignment="Center"
-                 Text="{Binding Delimiter, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
-          <i:Interaction.Triggers>
-            <i:EventTrigger EventName="LostFocus">
-              <i:InvokeCommandAction Command="{Binding CommitCommand}" />
-            </i:EventTrigger>
-          </i:Interaction.Triggers>
-        </TextBox>
-        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="数组间分隔符" />
-        <TextBox Grid.Column="3" Height="26" VerticalContentAlignment="Center"
-                 Text="{Binding ArrayDelimiter, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
-          <i:Interaction.Triggers>
-            <i:EventTrigger EventName="LostFocus">
-              <i:InvokeCommandAction Command="{Binding CommitCommand}" />
-            </i:EventTrigger>
-          </i:Interaction.Triggers>
-        </TextBox>
-      </Grid>
-      <TextBlock Margin="5,8,0,2" Text="输入端口订阅（规则里引用 varN 后在此选择数据源）" />
-      <ItemsControl ItemsSource="{Binding InputPorts}" ItemTemplate="{StaticResource FormatPortItem}" />
-      <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding FormatRows}" ItemTemplate="{StaticResource FormatRowItem}" />
-      <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding AddRowCommand}" />
-    </StackPanel>
+    <formatctrl:FormatConfigPanel />
   </DataTemplate>
 
-  <!-- 文本保存：CSV 一列 = 列名 + 取值来源（时间/其它）+ 订阅的数据 + 删除 -->
-  <DataTemplate x:Key="SaveTextItem">
-    <Grid Margin="5,4,0,0">
+  <!-- 文本保存：原厂 SaveTextModuleControl/datatemplate/paramusercontroldatatemplate.xaml 逐控件照搬。
+       仅机械改名：paramtab:LeftRightControl -> localParamTab:LeftRightControl；
+       /Apps.XmlUI;component/Resources/ -> /SunEyeVision.XmlUi;component/resources/。 -->
+
+  <!-- 原厂 ButtonSelecterSub_Del_TxtSave(:7)：Grid */32；订阅源按钮 + 图片删除按钮（可见性由 IfOthersA/CanDeleteA 控制）。 -->
+  <DataTemplate x:Key="ButtonSelecterSub_Del_TxtSave">
+    <Grid>
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="110" />
-        <ColumnDefinition Width="70" />
         <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="32" />
       </Grid.ColumnDefinitions>
-      <TextBox Grid.Column="0" Height="26" Margin="0,0,6,0" VerticalContentAlignment="Center"
-               Text="{Binding ColumnNameA, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding ColumnNameA}" />
-      <ContentControl Grid.Column="1" Height="26" Margin="0,0,6,0"
-                      ContentTemplate="{DynamicResource Enumeration_Sub}"
-                      Content="{Binding GlobalVarItemListA, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-      <ContentControl Grid.Column="2" Height="26" Margin="0,0,6,0"
-                      ContentTemplate="{DynamicResource ButtonSelecter_sub}"
-                      Content="{Binding}" />
-      <Button Grid.Column="3" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
+      <ContentControl Grid.Column="0" ContentTemplate="{DynamicResource ButtonSelecter_sub}" Content="{Binding}" Visibility="{Binding IfOthersA, Converter={StaticResource bool2VisibilityConverter}}" />
+      <Button Grid.Column="1" Style="{StaticResource BaseImage_ButtonStyle}" Command="{Binding DeleteCommand}" Visibility="{Binding CanDeleteA, Converter={StaticResource bool2VisibilityConverter}}">
+        <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/resources/delete_normal.png" />
+        <FrameworkElement.Tag>
+          <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/resources/delete_click.png" />
+        </FrameworkElement.Tag>
+      </Button>
     </Grid>
   </DataTemplate>
 
+  <!-- 原厂 SaveTextItem(:22)：LeftRightControl(ChildLeftWidth=100) + 列名 TextBox(input) + Enumeration_Sub + 删除按钮，Grid 60/10/*。 -->
+  <DataTemplate x:Key="SaveTextItem">
+    <localParamTab:LeftRightControl ChildLeftWidth="100">
+      <localParamTab:LeftRightControl.LeftContent>
+        <TextBox Width="92" FontFamily="Microsoft YaHei" FontSize="14" Foreground="#808080" Background="#00FFFFFF" MaxLength="31" Style="{StaticResource input}" Text="{Binding ColumnNameA, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding ColumnNameA}" />
+      </localParamTab:LeftRightControl.LeftContent>
+      <localParamTab:LeftRightControl.RightContent>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="60" />
+            <ColumnDefinition Width="10" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <ContentControl Grid.Column="0" Width="55" Margin="5,0,0,0" ContentTemplate="{DynamicResource Enumeration_Sub}" Content="{Binding GlobalVarItemListA, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+          <ContentControl Grid.Column="2" ContentTemplate="{StaticResource ButtonSelecterSub_Del_TxtSave}" Content="{Binding}" />
+        </Grid>
+      </localParamTab:LeftRightControl.RightContent>
+    </localParamTab:LeftRightControl>
+  </DataTemplate>
+
+  <!-- 原厂 AddButton_SaveText(:40)：图片按钮(add_normal/add_click)。 -->
   <DataTemplate x:Key="AddButton_SaveText">
     <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
-      <Button Margin="30,5,0,0" Width="60" Content="添加" Command="{Binding ClickCommand}" />
+      <Button Margin="35,5,0,0" Style="{StaticResource BaseImage_ButtonStyle}" Command="{Binding ClickCommand}">
+        <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/resources/add_normal.png" />
+        <FrameworkElement.Tag>
+          <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/resources/add_click.png" />
+        </FrameworkElement.Tag>
+      </Button>
     </StackPanel>
   </DataTemplate>
 </ResourceDictionary>

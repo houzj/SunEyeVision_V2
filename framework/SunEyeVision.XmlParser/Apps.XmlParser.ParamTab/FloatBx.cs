@@ -49,8 +49,8 @@ public class FloatBx : Float, IDynamicCameraProperty
 	public override int GetParamUnit()
 	{
 		MyItemState = ItemState.Normal;
-		SevModule sevModule = GetSevModule();
-		if (sevModule == null)
+		SevModule vmModule = GetSevModule();
+		if (vmModule == null)
 		{
 			return -1;
 		}
@@ -65,7 +65,7 @@ public class FloatBx : Float, IDynamicCameraProperty
 			}
 			else
 			{
-				ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(sevModule.ID, Name, ref strValue);
+				ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(vmModule.ID, Name, ref strValue);
 			}
 			stringBuilder.Append(strValue);
 		}
@@ -112,14 +112,14 @@ public class FloatBx : Float, IDynamicCameraProperty
 	{
 		try
 		{
-			SevModule sevModule = GetSevModule();
-			if (sevModule != null)
+			SevModule vmModule = GetSevModule();
+			if (vmModule != null)
 			{
 				StringBuilder stringBuilder = new StringBuilder();
 				string strValue = string.Empty;
 				try
 				{
-					ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(sevModule.ID, Name, ref strValue);
+					ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(vmModule.ID, Name, ref strValue);
 					stringBuilder.Append(strValue);
 				}
 				catch

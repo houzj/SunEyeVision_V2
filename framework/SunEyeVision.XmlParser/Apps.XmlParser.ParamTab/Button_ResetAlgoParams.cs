@@ -10,7 +10,7 @@ namespace SunEyeVision.XmlParser.ParamTab;
 
 public class Button_ResetAlgoParams : NameValueItem
 {
-	private DelegateCommand _clickCommand;
+	private Mvvm.Commands.DelegateCommand _clickCommand;
 
 	public ICommand ClickCommand
 	{
@@ -20,11 +20,11 @@ public class Button_ResetAlgoParams : NameValueItem
 			//IL_001d: Unknown result type (might be due to invalid IL or missing references)
 			//IL_001f: Expected Obj, but got Unknown
 			//IL_0024: Expected Obj, but got Unknown
-			DelegateCommand val = _clickCommand;
+			Mvvm.Commands.DelegateCommand val = _clickCommand;
 			if (val == null)
 			{
-				DelegateCommand val2 = new DelegateCommand((Action)ClickCommandCmdExecute);
-				DelegateCommand val3 = val2;
+				Mvvm.Commands.DelegateCommand val2 = new Mvvm.Commands.DelegateCommand((Action)ClickCommandCmdExecute);
+				Mvvm.Commands.DelegateCommand val3 = val2;
 				_clickCommand = val2;
 				val = val3;
 			}

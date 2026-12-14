@@ -1,22 +1,19 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
+using SunEyeVision.Localization;
 using SunEyeVision.Core;
-using SunEyeVision.Xml;
 
 namespace SunEyeVision.XmlParser.ParamTab;
 
-/// <summary>
-/// 分类判断条件的订阅参数树（原厂 GetFrontSingleCombineVmIOTreeClassificationOperation，反编译
-/// legacy/docs/07-工具逆向/decompiled/ModuleControls/DataClassificationModuleControl/Apps.XmlParser.ParamTab/）。
-/// 只列本模块自身的输入端口叶子（原厂 module.Inputs.GetAllLeafIO()）。
-/// </summary>
 public class GetFrontSingleCombineVmIOTreeClassificationOperation : IOperation
 {
 	public string TargetName = "";
 
-	private bool _working = false;
+	private bool _Working = false;
 
-	public bool Working => _working;
+	public bool Working => _Working;
 
 	public Setter Executor { get; set; }
 
@@ -32,23 +29,57 @@ public class GetFrontSingleCombineVmIOTreeClassificationOperation : IOperation
 		{
 			return;
 		}
-		ClassificationConditionItem condition = parentNode.GetParentNode() as ClassificationConditionItem;
-		if (condition == null)
+		ConditionItem conditionItem = parentNode.GetParentNode() as ConditionItem;
+		List<SevIO> list = (from p in conditionItem.vmModule.Inputs.GetAllLeafIO()
+			where ExtraParams.Contains(p.TypeName) && p.CanSubscribeA && p.Visible && !SevModule.fTimeStamp.Contains(p.Name)
+			select p).ToList();
+		SevModule vmModule = conditionItem.vmModule;
+		Holder holder = new Holder
 		{
-			return;
-		}
-		SevModule module = condition.GetSevModule();
-		if (module == null)
+			DisplayNameA = AppLocalizationService.UnDoTranslate(vmModule.ID + " " + vmModule.Name),
+			HolderTarget = vmModule
+		};
+		if (list != null && list.Count > 0)
 		{
-			return;
+			List<Holder> forShownList = new List<Holder>();
+			Stack stack = new Stack();
+			SevIO vmIO = list.FirstOrDefault((SevIO c) => c.Name == "ModuStatus");
+			if (vmIO != null)
+			{
+				list.Remove(vmIO);
+			}
+			SevIO vmIO2 = list.FirstOrDefault((SevIO c) => c.Name == "ModuRunTime");
+			if (vmIO2 != null)
+			{
+				list.Remove(vmIO2);
+			}
+			SevIO vmIO3 = list.FirstOrDefault((SevIO c) => c.Name == "DataNum");
+			if (vmIO3 != null)
+			{
+				list.Remove(vmIO3);
+			}
+			foreach (SevIO item in list)
+			{
+				Holder holder2 = holder;
+				item.BuildFilterTreePath(forShownList, stack);
+				while (stack.Count > 0)
+				{
+					Holder holder3 = stack.Pop() as Holder;
+					if (!holder2.EnumEntrysA.Contains(holder3))
+					{
+						holder3.ParentTree = holder2;
+						holder2.EnumEntrysA.Add(holder3);
+					}
+					holder2 = holder3;
+				}
+				holder2.EnumEntrysA.Add(item);
+			}
 		}
-		string[] types = ExtraParams != null && ExtraParams.Length > 0
-			? ExtraParams
-			: new[] { condition.TypeName };
-		List<Holder> tree = SubscriptionTreeBuilder.Build(module, module.Inputs.GetAllLeafIO(), types);
+		List<Holder> list2 = new List<Holder>();
+		list2.Add(holder);
 		try
 		{
-			parentNode.SetPropertyValueByNameNotrigger(TargetName + "A", tree);
+			parentNode.SetPropertyValueByNameNotrigger(TargetName + "A", list2);
 		}
 		catch (Exception ex)
 		{

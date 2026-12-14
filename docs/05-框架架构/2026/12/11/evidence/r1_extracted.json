@@ -1,0 +1,847 @@
+{
+ "BoxRoiBtnStyle": {
+  "found": true,
+  "source": "94f2175ffcd2f19c39002165a298c924bad0c73a1d825d4f522541067c052c0e",
+  "block": "<Style x:Key=\"BoxRoiBtnStyle\" TargetType=\"{x:Type ToggleButton}\">\n    <Setter Property=\"Height\" Value=\"34\" />\n    <Setter Property=\"Width\" Value=\"36\" />\n    <Setter Property=\"Margin\" Value=\"0,0,27,0\" />\n    <Setter Property=\"HorizontalAlignment\" Value=\"Left\" />\n    <Setter Property=\"Template\">\n      <Setter.Value>\n        <ControlTemplate TargetType=\"{x:Type ToggleButton}\">\n          <Grid Background=\"#00FFFFFF\">\n            <Image Name=\"bg\" Width=\"36\" Height=\"34\" VerticalAlignment=\"Center\" HorizontalAlignment=\"Center\" Visibility=\"Hidden\" Source=\"/Apps.XmlUI;component/Resources/ROI_选中但未绘制_bg.png\" />\n            <Image Name=\"icon\" Width=\"32\" Height=\"32\" VerticalAlignment=\"Center\" HorizontalAlignment=\"Center\" Source=\"/Apps.XmlUI;component/Resources/ROI_retangle_normal.png\" />\n          </Grid>\n          <ControlTemplate.Triggers>\n            <DataTrigger Value=\"True\" Binding=\"{Binding BoxEnable_ModuleEnableA}\">\n              <Setter TargetName=\"icon\" Property=\"Image.Source\" Value=\"/Apps.XmlUI;component/Resources/ROI_retangle_click.png\" />\n            </DataTrigger>\n            <DataTrigger Value=\"True\" Binding=\"{Binding BoxA}\">\n              <Setter TargetName=\"bg\" Property=\"Visibility\" Value=\"Visible\" />\n            </DataTrigger>\n            <Trigger Property=\"UIElement.IsMouseOver\" Value=\"True\">\n              <Setter TargetName=\"bg\" Property=\"Visibility\" Value=\"Visible\" />\n            </Trigger>\n          </ControlTemplate.Triggers>\n        </ControlTemplate>\n      </Setter.Value>\n    </Setter>\n  </Style>",
+  "lines": 27,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "Button": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<DataTemplate x:Key=\"Button\">\n    <local:LeftRightControl Height=\"28\">\n      <local:LeftRightControl.LeftContent>\n        <Control Template=\"{StaticResource TextLeft}\" />\n      </local:LeftRightControl.LeftContent>\n      <local:LeftRightControl.RightContent>\n        <ContentControl ContentTemplate=\"{StaticResource Button_sub}\" Content=\"{Binding}\" />\n      </local:LeftRightControl.RightContent>\n    </local:LeftRightControl>\n  </DataTemplate>",
+  "lines": 10,
+  "static_refs": [
+   "Button_sub",
+   "TextLeft"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "ButtonSelecter_CalculatorPro": {
+  "found": true,
+  "source": "937734738df76232b07d5bc01e8e84a22b26fe91161fb6266947af0431625a15",
+  "block": "<DataTemplate x:Key=\"ButtonSelecter_CalculatorPro\">\n    <local:CalculatorProPanel />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "ButtonSelecter_IOVar_Container": {
+  "found": true,
+  "source": "555cdee857f36e5a48948853eb83e9b7b0806fcecd13b3e4a551db8d82fcc684",
+  "block": "<DataTemplate x:Key=\"ButtonSelecter_IOVar_Container\">\n    <Grid Margin=\"18,0,0,0\">\n      <StackPanel>\n        <ItemsControl Name=\"listVarItems\" ItemTemplate=\"{StaticResource ButtonSelecter_IOVar_Item}\" ItemsSource=\"{Binding ItemsA}\">\n          <ItemsControl.ItemsPanel>\n            <ItemsPanelTemplate>\n              <StackPanel Orientation=\"Vertical\" />\n            </ItemsPanelTemplate>\n          </ItemsControl.ItemsPanel>\n        </ItemsControl>\n        <Button Margin=\"0,10,0,3\" HorizontalAlignment=\"Left\" Style=\"{StaticResource BaseImage_ButtonStyle}\" Command=\"{Binding AddCommand}\" IsEnabled=\"{Binding ContinuousRunEnable, Source={x:Static VmCore:VmSolution.Instance}, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}\">\n          <Image Stretch=\"None\" Source=\"/Apps.Style;component/Resources/add_normal.png\" />\n          <FrameworkElement.Tag>\n            <Image Stretch=\"None\" Source=\"/Apps.Style;component/Resources/add_click.png\" />\n          </FrameworkElement.Tag>\n        </Button>\n      </StackPanel>\n    </Grid>\n  </DataTemplate>",
+  "lines": 19,
+  "static_refs": [
+   "BaseImage_ButtonStyle",
+   "ButtonSelecter_IOVar_Item",
+   "InverseBoolConverter"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "ButtonSelecter_IOVar_Container_Record": {
+  "found": true,
+  "source": "8475ac09ef85ed37ad644e2335a7a579ffc4187999f518c796306c102b533769",
+  "block": "<DataTemplate x:Key=\"ButtonSelecter_IOVar_Container_Record\">\n    <Grid Margin=\"18,0,0,0\">\n      <StackPanel>\n        <ItemsControl Name=\"listVarItems\" ItemTemplate=\"{StaticResource ButtonSelecter_IOVar_Item_Record}\" ItemsSource=\"{Binding ItemsA}\">\n          <ItemsControl.ItemsPanel>\n            <ItemsPanelTemplate>\n              <StackPanel Orientation=\"Vertical\" />\n            </ItemsPanelTemplate>\n          </ItemsControl.ItemsPanel>\n        </ItemsControl>\n        <Button Margin=\"0,10,0,3\" HorizontalAlignment=\"Left\" Style=\"{StaticResource BaseImage_ButtonStyle}\" Command=\"{Binding AddCommand}\" IsEnabled=\"{Binding ContinuousRunEnable, Source={x:Static VmCore:VmSolution.Instance}, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}\">\n          <Image Stretch=\"None\" Source=\"/Apps.Style;component/Resources/add_normal.png\" />\n          <FrameworkElement.Tag>\n            <Image Stretch=\"None\" Source=\"/Apps.Style;component/Resources/add_click.png\" />\n          </FrameworkElement.Tag>\n        </Button>\n      </StackPanel>\n    </Grid>\n  </DataTemplate>",
+  "lines": 19,
+  "static_refs": [
+   "BaseImage_ButtonStyle",
+   "ButtonSelecter_IOVar_Item_Record",
+   "InverseBoolConverter"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "ButtonSelecter_IOVar_Item": {
+  "found": true,
+  "source": "555cdee857f36e5a48948853eb83e9b7b0806fcecd13b3e4a551db8d82fcc684",
+  "block": "<DataTemplate x:Key=\"ButtonSelecter_IOVar_Item\">\n    <Grid Margin=\"0,0,0,6\" Height=\"32\" Width=\"Auto\" Visibility=\"{Binding CustomVisibleA, Converter={StaticResource bool2VisibilityConverter}}\">\n      <Grid.ColumnDefinitions>\n        <ColumnDefinition Width=\"70\" />\n        <ColumnDefinition Width=\"68\" />\n        <ColumnDefinition Width=\"*\" />\n        <ColumnDefinition Width=\"42\" />\n      </Grid.ColumnDefinitions>\n      <Border Grid.Column=\"0\" BorderBrush=\"#CCCCCC\" BorderThickness=\"1\" Margin=\"0,0,6,0\" CornerRadius=\"2\">\n        <TextBox Name=\"txtName\" BorderThickness=\"0\" Padding=\"12,0,0,0\" VerticalContentAlignment=\"Center\" TextWrapping=\"NoWrap\" FontWeight=\"Normal\" FontFamily=\"Microsoft YaHei\" FontSize=\"14\" Foreground=\"#808080\" Background=\"#00FFFFFF\" Text=\"{Lang:ResourceBinding NameA, Mode=OneWay}\" MaxLength=\"{Binding LengthA}\" IsEnabled=\"{Binding ContinuousRunEnable, Source={x:Static VmCore:VmSolution.Instance}, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}\">\n          <i:Interaction.Triggers>\n            <i:EventTrigger EventName=\"LostFocus\">\n              <UIHelper:ParamsEventCommand Command=\"{Binding TextChangedCommand}\" CommandParameter=\"{Binding Text, ElementName=txtName}\" />\n            </i:EventTrigger>\n          </i:Interaction.Triggers>\n        </TextBox>\n      </Border>\n      <ContentControl Grid.Column=\"1\" Margin=\"0,0,6,0\" ContentTemplate=\"{StaticResource EnumerationVarBasicType}\" Content=\"{Binding}\" IsEnabled=\"{Binding ContinuousRunEnable, Source={x:Static VmCore:VmSolution.Instance}, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}\" />\n      <ContentControl Grid.Column=\"2\" Margin=\"0,0,6,0\" ContentTemplate=\"{StaticResource ButtonSelecter_sub}\" Content=\"{Binding FilterSelecter}\" IsEnabled=\"{Binding ContinuousRunEnable, Source={x:Static VmCore:VmSolution.Instance}, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}\" />\n      <Button Grid.Column=\"3\" Margin=\"0,0,10,0\" Style=\"{StaticResource BaseImage_ButtonStyle}\" Command=\"{Binding DeleteCommand}\" IsEnabled=\"{Binding ContinuousRunEnable, Source={x:Static VmCore:VmSolution.Instance}, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}\">\n        <Image Stretch=\"None\" Source=\"/Apps.Style;component/Resources/delete_normal.png\" />\n        <FrameworkElement.Tag>\n          <Image Stretch=\"None\" Source=\"/Apps.Style;component/Resources/delete_click.png\" />\n        </FrameworkElement.Tag>\n      </Button>\n    </Grid>\n  </DataTemplate>",
+  "lines": 27,
+  "static_refs": [
+   "BaseImage_ButtonStyle",
+   "ButtonSelecter_sub",
+   "EnumerationVarBasicType",
+   "InverseBoolConverter",
+   "bool2VisibilityConverter"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "ButtonSelecter_IOVar_Item_Record": {
+  "found": true,
+  "source": "8475ac09ef85ed37ad644e2335a7a579ffc4187999f518c796306c102b533769",
+  "block": "<DataTemplate x:Key=\"ButtonSelecter_IOVar_Item_Record\">\n    <Grid Margin=\"0,0,0,6\" Height=\"32\" Width=\"Auto\" Visibility=\"{Binding CustomVisibleA, Converter={StaticResource bool2VisibilityConverter}}\">\n      <Grid.ColumnDefinitions>\n        <ColumnDefinition Width=\"70\" />\n        <ColumnDefinition Width=\"68\" />\n        <ColumnDefinition Width=\"*\" />\n        <ColumnDefinition Width=\"42\" />\n      </Grid.ColumnDefinitions>\n      <Border Grid.Column=\"0\" BorderBrush=\"#CCCCCC\" BorderThickness=\"1\" Margin=\"0,0,6,0\" CornerRadius=\"2\">\n        <TextBox Name=\"txtName\" BorderThickness=\"0\" Padding=\"12,0,0,0\" VerticalContentAlignment=\"Center\" TextWrapping=\"NoWrap\" FontWeight=\"Normal\" FontFamily=\"Microsoft YaHei\" FontSize=\"14\" Foreground=\"#808080\" Background=\"#00FFFFFF\" Text=\"{Lang:ResourceBinding NameA, Mode=OneWay}\" MaxLength=\"{Binding LengthA}\" IsEnabled=\"{Binding ContinuousRunEnable, Source={x:Static VmCore:VmSolution.Instance}, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}\">\n          <i:Interaction.Triggers>\n            <i:EventTrigger EventName=\"LostFocus\">\n              <UIHelper:ParamsEventCommand Command=\"{Binding TextChangedCommand}\" CommandParameter=\"{Binding Text, ElementName=txtName}\" />\n            </i:EventTrigger>\n          </i:Interaction.Triggers>\n        </TextBox>\n      </Border>\n      <ContentControl Grid.Column=\"1\" Margin=\"0,0,6,0\" ContentTemplate=\"{StaticResource EnumerationVarBasicType}\" Content=\"{Binding}\" IsEnabled=\"{Binding ContinuousRunEnable, Source={x:Static VmCore:VmSolution.Instance}, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}\" />\n      <ContentControl Grid.Column=\"2\" Margin=\"0,0,6,0\" ContentTemplate=\"{StaticResource ButtonSelecter_sub}\" Content=\"{Binding FilterSelecter}\" IsEnabled=\"{Binding ContinuousRunEnable, Source={x:Static VmCore:VmSolution.Instance}, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}\" />\n      <Button Grid.Column=\"3\" Margin=\"0,0,10,0\" Style=\"{StaticResource BaseImage_ButtonStyle}\" Command=\"{Binding DeleteCommandDataRecord}\" IsEnabled=\"{Binding ContinuousRunEnable, Source={x:Static VmCore:VmSolution.Instance}, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}\">\n        <Image Stretch=\"None\" Source=\"/Apps.Style;component/Resources/delete_normal.png\" />\n        <FrameworkElement.Tag>\n          <Image Stretch=\"None\" Source=\"/Apps.Style;component/Resources/delete_click.png\" />\n        </FrameworkElement.Tag>\n      </Button>\n    </Grid>\n  </DataTemplate>",
+  "lines": 27,
+  "static_refs": [
+   "BaseImage_ButtonStyle",
+   "ButtonSelecter_sub",
+   "EnumerationVarBasicType",
+   "InverseBoolConverter",
+   "bool2VisibilityConverter"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "Button_sub": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<DataTemplate x:Key=\"Button_sub\">\n    <local:ButtonControl Style=\"{StaticResource FW_Normal_Button_Style}\" DataName=\"{Binding NameA}\" Content=\"{appslocal:ResourceBinding DisplayNameA}\" Command=\"{Binding ClickCommand}\" />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [
+   "FW_Normal_Button_Style"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "CalculatorItemStyle": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<Style x:Key=\"CalculatorItemStyle\" TargetType=\"{x:Type ListBoxItem}\">\n    <Setter Property=\"Template\">\n      <Setter.Value>\n        <ControlTemplate TargetType=\"{x:Type ListBoxItem}\">\n          <Grid Margin=\"0,0,0,6\">\n            <Grid.ColumnDefinitions>\n              <ColumnDefinition Width=\"114\" />\n              <ColumnDefinition Width=\"5\" />\n              <ColumnDefinition Width=\"240\" />\n              <ColumnDefinition Width=\"5\" />\n              <ColumnDefinition Width=\"70\" />\n              <ColumnDefinition Width=\"5\" />\n              <ColumnDefinition Width=\"70\" />\n              <ColumnDefinition Width=\"5\" />\n              <ColumnDefinition Width=\"70\" />\n              <ColumnDefinition Width=\"5\" />\n              <ColumnDefinition />\n            </Grid.ColumnDefinitions>\n            <TextBox Grid.Column=\"0\" Style=\"{StaticResource NormalTextBoxStyle}\" Text=\"{Binding NameA}\" />\n            <local:ExpressionEditor Grid.Column=\"2\" Height=\"28\" IsReadOnly=\"True\" IsReadOnlyCaretVisible=\"True\" ExpressionA=\"{Binding ExpressionA, Mode=TwoWay}\" />\n            <TextBox Grid.Column=\"4\" Foreground=\"#a6a6a6\" Style=\"{StaticResource NormalTextBoxStyle}\" Text=\"{Binding InitialA}\" />\n            <ComboBox Grid.Column=\"6\" Height=\"28\" HorizontalAlignment=\"Stretch\" Style=\"{StaticResource ListViewComboBoxStyle}\" SelectedItem=\"{Binding TypeA}\">\n              <system:String>int</system:String>\n              <system:String>float</system:String>\n            </ComboBox>\n            <TextBox Grid.Column=\"8\" Height=\"28\" IsReadOnly=\"True\" Style=\"{StaticResource NormalTextBoxStyle}\" Text=\"{Binding CalcResultA}\" />\n            <StackPanel Grid.Column=\"10\" Orientation=\"Horizontal\" VerticalAlignment=\"Center\">\n              <local:FWToggleButton Style=\"{StaticResource FW_SwitchOffOnLightGray_ToggleButton_Style}\" IsChecked=\"{Binding SummationA}\" />\n              <local:FWButton Margin=\"10,0,0,0\" VerticalAlignment=\"Center\" Style=\"{StaticResource FW_RoundGrayDeleteIcon_Button_Style}\" Command=\"{Binding DelParamCommandA}\" />\n            </StackPanel>\n          </Grid>\n        </ControlTemplate>\n      </Setter.Value>\n    </Setter>\n  </Style>",
+  "lines": 35,
+  "static_refs": [
+   "FW_RoundGrayDeleteIcon_Button_Style",
+   "FW_SwitchOffOnLightGray_ToggleButton_Style",
+   "ListViewComboBoxStyle",
+   "NormalTextBoxStyle"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "CalculatorItemsControl": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<DataTemplate x:Key=\"CalculatorItemsControl\">\n    <StackPanel Margin=\"30,0,0,0\">\n      <Grid Margin=\"5,0,0,6\">\n        <Grid.ColumnDefinitions>\n          <ColumnDefinition Width=\"114\" />\n          <ColumnDefinition Width=\"5\" />\n          <ColumnDefinition Width=\"240\" />\n          <ColumnDefinition Width=\"5\" />\n          <ColumnDefinition Width=\"70\" />\n          <ColumnDefinition Width=\"5\" />\n          <ColumnDefinition Width=\"70\" />\n          <ColumnDefinition Width=\"5\" />\n          <ColumnDefinition Width=\"70\" />\n          <ColumnDefinition Width=\"5\" />\n          <ColumnDefinition Width=\"*\" />\n        </Grid.ColumnDefinitions>\n        <TextBlock Grid.Column=\"0\" Text=\"{DynamicResource Lang_CalculatorCName}\" TextAlignment=\"Center\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n        <TextBlock Grid.Column=\"2\" Text=\"{DynamicResource Lang_CalculatorCEXP}\" TextAlignment=\"Center\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n        <TextBlock Grid.Column=\"4\" Text=\"{DynamicResource Lang_CalculatorCValue}\" TextAlignment=\"Center\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n        <TextBlock Grid.Column=\"6\" Text=\"{DynamicResource Lang_CalculatorCType}\" TextAlignment=\"Center\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n        <TextBlock Grid.Column=\"8\" Text=\"{DynamicResource Lang_CalculatorCalcResult}\" TextAlignment=\"Center\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n        <TextBlock Grid.Column=\"10\" Text=\"{DynamicResource Lang_CalculatorCInitial}\" HorizontalAlignment=\"Left\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n      </Grid>\n      <ListBox Background=\"#00FFFFFF\" BorderThickness=\"0\" ScrollViewer.HorizontalScrollBarVisibility=\"Disabled\" ItemContainerStyle=\"{StaticResource CalculatorItemStyle}\" local:ItemsControlExtension.ItemsSource=\"{Binding NameA}\" />\n      <local:ButtonControl Margin=\"34,0,0,0\" HorizontalAlignment=\"Left\" Style=\"{StaticResource FW_SquarePlusIcon_Button_Style}\" DataName=\"{Binding CommandNameA}\" />\n    </StackPanel>\n  </DataTemplate>",
+  "lines": 27,
+  "static_refs": [
+   "CalculatorItemStyle",
+   "FW_SquarePlusIcon_Button_Style",
+   "ParamHeadTextBlock"
+  ],
+  "dynamic_refs": [
+   "Lang_CalculatorCEXP",
+   "Lang_CalculatorCInitial",
+   "Lang_CalculatorCName",
+   "Lang_CalculatorCType",
+   "Lang_CalculatorCValue",
+   "Lang_CalculatorCalcResult"
+  ],
+  "converters": []
+ },
+ "ColorRecognitionData": {
+  "found": true,
+  "source": "b0ec20f5a59335f4727db311b1b920d41f26d5b798ccb77a29b60c46dcb086df",
+  "block": "<DataTemplate x:Key=\"ColorRecognitionData\">\n    <local:ColorDstgshPanel ParentNode=\"{Binding Data}\" />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "ComboxStyleBtn": {
+  "found": true,
+  "source": "05b8113fc881fb86f5d269a384d66ae89bd6c843fb23d64cc310c0974c358db6",
+  "block": "<Style x:Key=\"ComboxStyleBtn\" TargetType=\"{x:Type ToggleButton}\">\n    <Setter Property=\"Background\" Value=\"#00FFFFFF\" />\n    <Setter Property=\"Template\">\n      <Setter.Value>\n        <ControlTemplate>\n          <Grid HorizontalAlignment=\"Stretch\" VerticalAlignment=\"Stretch\" Background=\"#00FFFFFF\">\n            <Image Name=\"icon\" Height=\"16\" Width=\"16\" Source=\"/Apps.XmlUI;component/Resources/inputbox_combo_ic_triangle_normal.png\" VerticalAlignment=\"Bottom\" HorizontalAlignment=\"Right\" />\n          </Grid>\n          <ControlTemplate.Triggers>\n            <Trigger Property=\"UIElement.IsMouseOver\" Value=\"True\">\n              <Setter TargetName=\"icon\" Property=\"Image.Source\" Value=\"/Apps.XmlUI;component/Resources/inputbox_combo_ic_triangle_focus.png\" />\n            </Trigger>\n            <DataTrigger Value=\"True\" Binding=\"{Binding IsChecked, RelativeSource={RelativeSource Self}}\">\n              <Setter TargetName=\"icon\" Property=\"Image.Source\" Value=\"/Apps.XmlUI;component/Resources/inputbox_combo_ic_triangle_focus.png\" />\n            </DataTrigger>\n          </ControlTemplate.Triggers>\n        </ControlTemplate>\n      </Setter.Value>\n    </Setter>\n  </Style>",
+  "lines": 20,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "CustomizeInputParamForVarCache": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<DataTemplate x:Key=\"CustomizeInputParamForVarCache\">\n    <StackPanel Margin=\"30,0,10,0\">\n      <Grid Margin=\"0,0,0,3\">\n        <Grid.ColumnDefinitions>\n          <ColumnDefinition Width=\"1.5*\" />\n          <ColumnDefinition Width=\"1.5*\" />\n          <ColumnDefinition Width=\"2*\" />\n          <ColumnDefinition Width=\"30\" />\n          <ColumnDefinition Width=\"30\" />\n        </Grid.ColumnDefinitions>\n        <TextBlock Text=\"{DynamicResource Param Name}\" Grid.Column=\"0\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n        <TextBlock Text=\"{DynamicResource Lang_GlobalVariableDefaultValue}\" Grid.Column=\"1\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n        <TextBlock Text=\"{DynamicResource Params Subscribe}\" Grid.Column=\"2\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n      </Grid>\n      <ListBox Background=\"#00FFFFFF\" BorderThickness=\"0\" ScrollViewer.HorizontalScrollBarVisibility=\"Disabled\" ItemContainerStyle=\"{StaticResource CustomizeInputParamStyleForVarCache}\" local:ItemsControlExtension.ItemsSource=\"{Binding NameA}\" />\n      <StackPanel Orientation=\"Horizontal\">\n        <local:ButtonControl Margin=\"34,0,0,0\" HorizontalAlignment=\"Left\" Content=\"增加输入\" Style=\"{StaticResource FW_SquarePlusIcon_Button_Style}\" DataName=\"{Binding CommandNameA}\" />\n        <local:ButtonControl Margin=\"10,0,0,0\" HorizontalAlignment=\"Left\" Content=\"增加点输入\" Style=\"{StaticResource FW_SquarePlusIcon_Button_Style}\" DataName=\"{Binding AddPointCommandNameA}\" />\n      </StackPanel>\n    </StackPanel>\n  </DataTemplate>",
+  "lines": 21,
+  "static_refs": [
+   "CustomizeInputParamStyleForVarCache",
+   "FW_SquarePlusIcon_Button_Style",
+   "ParamHeadTextBlock"
+  ],
+  "dynamic_refs": [
+   "Lang_GlobalVariableDefaultValue",
+   "Param Name",
+   "Params Subscribe"
+  ],
+  "converters": []
+ },
+ "CustomizeInputParamStyleForVarCache": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<Style x:Key=\"CustomizeInputParamStyleForVarCache\" TargetType=\"{x:Type ListBoxItem}\">\n    <Setter Property=\"Template\">\n      <Setter.Value>\n        <ControlTemplate TargetType=\"{x:Type ListBoxItem}\">\n          <Grid Margin=\"0,0,0,3\">\n            <Grid.ColumnDefinitions>\n              <ColumnDefinition Width=\"1.5*\" />\n              <ColumnDefinition Width=\"1.5*\" />\n              <ColumnDefinition Width=\"2*\" />\n              <ColumnDefinition Width=\"30\" />\n              <ColumnDefinition Width=\"30\" />\n            </Grid.ColumnDefinitions>\n            <TextBox Name=\"tbName\" Height=\"28\" Margin=\"0,0,10,0\" Foreground=\"#a6a6a6\" Background=\"#00FFFFFF\" Style=\"{StaticResource NormalTextBoxStyle}\" Text=\"{Binding Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus}\" ToolTip=\"{Binding Description}\" IsReadOnly=\"{Binding IsReadOnly}\">\n              <i:Interaction.Triggers>\n                <i:EventTrigger EventName=\"LostFocus\">\n                  <i:InvokeCommandAction Command=\"{Binding Path=DataContext.InputNameChangedCommandA, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Window}}\" CommandParameter=\"{Binding Name, Mode=OneWay}\" />\n                </i:EventTrigger>\n              </i:Interaction.Triggers>\n            </TextBox>\n            <TextBox Grid.Column=\"1\" Margin=\"0,0,10,0\" Foreground=\"#a6a6a6\" Height=\"28\" IsReadOnly=\"True\" Background=\"#00FFFFFF\" Style=\"{StaticResource DescriptionTextBoxStyle}\" ToolTip=\"{Binding Value}\" Text=\"{Binding Value}\" />\n            <ContentControl Name=\"C\" Grid.Column=\"2\" Height=\"28\" ContentTemplate=\"{StaticResource ButtonSelecter_Simple_sub1}\" Content=\"{Binding ParamValue}\" />\n            <local:FWButton Grid.Column=\"3\" VerticalAlignment=\"Center\" Style=\"{StaticResource FW_DustbinMediumGrayDeleteIcon_Button_Style}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" Command=\"{Binding Path=DataContext.DelParamCommandA, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Window}}\" CommandParameter=\"{Binding Name}\" />\n            <local:FWButton Grid.Column=\"4\" Content=\"…\" VerticalAlignment=\"Center\" Style=\"{StaticResource FW_CommonlyUsedEdit_Button_Style}\" Command=\"{Binding EditParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n          </Grid>\n          <ControlTemplate.Triggers>\n            <DataTrigger Value=\"DropDown\" Binding=\"{Binding OrderTypeA, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type localParamTab:ParamsUserControl}}}\">\n              <Setter TargetName=\"C\" Property=\"ContentTemplate\" Value=\"{StaticResource ButtonSelecter_Simple_sub}\" />\n            </DataTrigger>\n          </ControlTemplate.Triggers>\n        </ControlTemplate>\n      </Setter.Value>\n    </Setter>\n    <Setter Property=\"FrameworkElement.ToolTip\" Value=\"{Binding Description}\" />\n  </Style>",
+  "lines": 34,
+  "static_refs": [
+   "ButtonSelecter_Simple_sub",
+   "ButtonSelecter_Simple_sub1",
+   "DescriptionTextBoxStyle",
+   "FW_CommonlyUsedEdit_Button_Style",
+   "FW_DustbinMediumGrayDeleteIcon_Button_Style",
+   "NormalTextBoxStyle",
+   "bool2VisibilityConverter"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "DataQueueData": {
+  "found": true,
+  "source": "2a74c3c74481e1ac76f0c65ceab8e1657097a840ad51542cd577af37131698c9",
+  "block": "<DataTemplate x:Key=\"DataQueueData\">\n    <local:DataQueuePanel ParentNode=\"{Binding Data}\" />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "DynamicCameraParamList": {
+  "found": true,
+  "source": "05b8113fc881fb86f5d269a384d66ae89bd6c843fb23d64cc310c0974c358db6",
+  "block": "<DataTemplate x:Key=\"DynamicCameraParamList\">\n    <local:DynamicCameraParamConfig />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "DynamicNameValueItemOfGroup": {
+  "found": true,
+  "source": "684a795cc901aec4d4ce38557355eacac6d7a0415674c5d41703180af09da585",
+  "block": "<DataTemplate x:Key=\"DynamicNameValueItemOfGroup\">\n    <Grid>\n      <appxmlUI:ParamUserControl Name=\"con\" FrameworkElement.DataContext=\"{Binding CloneSource}\" ExternDisplayType=\"{Binding Path=(VMInterface:IGroupRunParam.DisplayForGroupType)}\" />\n      <Border Name=\"bd\" Background=\"#00FFFFFF\" Visibility=\"Collapsed\">\n        <Rectangle Height=\"1\" SnapsToDevicePixels=\"False\" Fill=\"#FFFF0000\" VerticalAlignment=\"Center\" HorizontalAlignment=\"Stretch\" Margin=\"20\" />\n      </Border>\n    </Grid>\n    <DataTemplate.Triggers>\n      <DataTrigger Value=\"false\" Binding=\"{Binding IsRelationEnable}\">\n        <Setter TargetName=\"bd\" Property=\"UIElement.Visibility\" Value=\"Visible\" />\n        <Setter TargetName=\"con\" Property=\"UIElement.IsEnabled\" Value=\"False\" />\n        <Setter Value=\"{DynamicResource Incorrelation}\" TargetName=\"bd\" Property=\"FrameworkElement.ToolTip\" />\n      </DataTrigger>\n    </DataTemplate.Triggers>\n  </DataTemplate>",
+  "lines": 15,
+  "static_refs": [],
+  "dynamic_refs": [
+   "Incorrelation"
+  ],
+  "converters": []
+ },
+ "EdgeLearningModelData": {
+  "found": true,
+  "source": "0f038b898ab945035d01e02a8ad7ed83c787d6cda76c25cb6971cf91bbea5fc2",
+  "block": "<DataTemplate x:Key=\"EdgeLearningModelData\">\n    <local:FewShotEdgeLearningPanel ParentNode=\"{Binding}\" CurModelGUID=\"{Binding CurValue, Mode=TwoWay}\" />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "EndSend": {
+  "found": true,
+  "source": "76e999ff032dd3e46bde6e07fbaf2262dbd2acd265bdb03f58e25d739e8772ba",
+  "block": "<DataTemplate x:Key=\"EndSend\">\n    <Border BorderThickness=\"1\" BorderBrush=\"#e0dfde\" Margin=\"5\">\n      <Grid Margin=\"5\" TextBlock.FontFamily=\"Microsoft YaHei\" TextBlock.FontSize=\"14\" Height=\"auto\" Width=\"auto\">\n        <Grid.RowDefinitions>\n          <RowDefinition Height=\"40\" />\n          <RowDefinition Height=\"*\" />\n          <RowDefinition Height=\"40\" />\n          <RowDefinition Height=\"40\" />\n          <RowDefinition Height=\"40\" />\n        </Grid.RowDefinitions>\n        <Grid.ColumnDefinitions>\n          <ColumnDefinition Width=\"140\" />\n          <ColumnDefinition Width=\"*\" />\n          <ColumnDefinition Width=\"32\" />\n        </Grid.ColumnDefinitions>\n        <StackPanel Margin=\"5,0,0,0\" Orientation=\"Horizontal\" VerticalAlignment=\"Center\">\n          <TextBlock Text=\"{DynamicResource Lang_Comm}\" HorizontalAlignment=\"Left\" Style=\"{StaticResource TextBlockBold}\" />\n          <TextBlock Style=\"{StaticResource TextBlockBold}\" Text=\"{Binding DisplayIndex}\" />\n        </StackPanel>\n        <Border Grid.Column=\"2\" Width=\"32\" Height=\"32\" BorderThickness=\"1\" BorderBrush=\"#d3d2d2\" Background=\"#eceaea\" CornerRadius=\"2\" Visibility=\"{Binding DelBtnVisible, Converter={StaticResource bool2VisibilityConverter}}\">\n          <Button Name=\"Del\" HorizontalAlignment=\"Right\" Background=\"#eceaea\" Style=\"{StaticResource BaseImageConfig_DeleteButtonStyle}\" Command=\"{Binding DeleteCommand}\" CommandParameter=\"{Binding}\" />\n        </Border>\n        <Label Grid.Row=\"1\" Content=\"{DynamicResource Lang_SendAddress}\" VerticalAlignment=\"Center\" />\n        <StackPanel Grid.Row=\"1\" Grid.Column=\"1\" Grid.ColumnSpan=\"2\" Orientation=\"Vertical\">\n          <Grid>\n            <Grid.ColumnDefinitions>\n              <ColumnDefinition Width=\"*\" />\n              <ColumnDefinition Width=\"auto\" />\n            </Grid.ColumnDefinitions>\n            <ContentControl Height=\"32\" ContentTemplate=\"{StaticResource Enumeration_Sub}\" Content=\"{Binding CommDeviceSelecterA}\" />\n            <Border Grid.Row=\"2\" Margin=\"2,0,0,0\" Grid.Column=\"1\" Width=\"30\" Height=\"30\" BorderThickness=\"1\" BorderBrush=\"#d3d2d2\" Background=\"#eceaea\" CornerRadius=\"2\">\n              <Button Grid.Column=\"1\" Margin=\"-2,-2,0,0\" ToolTip=\"{DynamicResource Lang_ControllerSet}\" Style=\"{StaticResource BaseImage_ButtonStyle}\" Command=\"{Binding ClickCommand}\">\n                <Image Stretch=\"None\" Source=\"/Apps.Style;component/Resources/ic_modal_communication_normal.png\" />\n                <FrameworkElement.Tag>\n                  <Image Stretch=\"None\" Source=\"/Apps.Style;component/Resources/ic_modal_communication_click.png\" />\n                </FrameworkElement.Tag>\n              </Button>\n            </Border>\n          </Grid>\n          <ContentControl ContentTemplate=\"{StaticResource Enumeration_Sub}\" Visibility=\"{Binding PLCVisibleA, Converter={StaticResource bool2VisibilityConverter}}\" Content=\"{Binding AddressItemListA}\" />\n        </StackPanel>\n        <Label Grid.Row=\"2\" Content=\"{DynamicResource Lang_ConditionalJudgement}\" VerticalAlignment=\"Center\" />\n        <ContentControl Grid.Row=\"2\" Grid.Column=\"1\" Grid.ColumnSpan=\"2\" Height=\"32\" ContentTemplate=\"{StaticResource ButtonSelecter_sub}\" Content=\"{Binding FilterSelecterIfJudge}\" />\n        <Label Grid.Row=\"3\" Content=\"{DynamicResource Lang_OKSend}\" VerticalAlignment=\"Center\" />\n        <ContentControl Grid.Row=\"3\" Grid.Column=\"1\" Grid.ColumnSpan=\"2\" Height=\"32\" ContentTemplate=\"{StaticResource ButtonSelecter_sub}\" Visibility=\"{Binding IOVisibleA, Converter={StaticResource Boolean2VisibilityReverse}}\" Content=\"{Binding FilterSelecterOKInput}\" />\n        <ContentControl Grid.Row=\"3\" Grid.Column=\"1\" Grid.ColumnSpan=\"2\" ContentTemplate=\"{StaticResource Enumeration_Sub}\" Visibility=\"{Binding IOVisibleA, Converter={StaticResource bool2VisibilityConverter}}\" Content=\"{Binding IOItemOKSendListA}\" />\n        <Label Grid.Row=\"4\" Content=\"{DynamicResource Lang_NGSend}\" VerticalAlignment=\"Center\" />\n        <ContentControl Grid.Row=\"4\" Grid.Column=\"1\" Grid.ColumnSpan=\"2\" Height=\"32\" ContentTemplate=\"{StaticResource ButtonSelecter_sub}\" Visibility=\"{Binding IOVisibleA, Converter={StaticResource Boolean2VisibilityReverse}}\" Content=\"{Binding FilterSelecterNGInput}\" />\n        <ContentControl Grid.Row=\"4\" Grid.Column=\"1\" Grid.ColumnSpan=\"2\" ContentTemplate=\"{StaticResource Enumeration_Sub}\" Visibility=\"{Binding IOVisibleA, Converter={StaticResource bool2VisibilityConverter}}\" Content=\"{Binding IOItemNGSendListA}\" />\n      </Grid>\n    </Border>\n  </DataTemplate>",
+  "lines": 52,
+  "static_refs": [
+   "BaseImageConfig_DeleteButtonStyle",
+   "BaseImage_ButtonStyle",
+   "Boolean2VisibilityReverse",
+   "ButtonSelecter_sub",
+   "Enumeration_Sub",
+   "TextBlockBold",
+   "bool2VisibilityConverter"
+  ],
+  "dynamic_refs": [
+   "Lang_Comm",
+   "Lang_ConditionalJudgement",
+   "Lang_ControllerSet",
+   "Lang_NGSend",
+   "Lang_OKSend",
+   "Lang_SendAddress"
+  ],
+  "converters": []
+ },
+ "EnumerationLxN": {
+  "found": true,
+  "source": "00ab8e36c10a679366b1bce50e6f955539cfce384d77d07aa77eef9411631cb0",
+  "block": "<DataTemplate x:Key=\"EnumerationLxN\">\n    <local:EnumerationLxControl />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "EnumerationNew": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<DataTemplate x:Key=\"EnumerationNew\">\n    <local:LeftRightControl Height=\"28\">\n      <local:LeftRightControl.LeftContent>\n        <Control Template=\"{StaticResource TextLeft}\" />\n      </local:LeftRightControl.LeftContent>\n      <local:LeftRightControl.RightContent>\n        <Grid>\n          <Grid.ColumnDefinitions>\n            <ColumnDefinition Width=\"*\" />\n            <ColumnDefinition Width=\"Auto\" />\n          </Grid.ColumnDefinitions>\n          <ContentControl Grid.Column=\"0\" ContentTemplate=\"{StaticResource Enumeration_Sub}\" Content=\"{Binding}\" />\n          <local:ButtonControl Grid.Column=\"1\" HorizontalAlignment=\"Center\" Style=\"{StaticResource FW_CalibInfoPopup_Button_Style}\" DataName=\"{Binding CommandNameA}\" ToolTip=\"{Binding ButttonDescriptioA}\" />\n        </Grid>\n      </local:LeftRightControl.RightContent>\n    </local:LeftRightControl>\n  </DataTemplate>",
+  "lines": 17,
+  "static_refs": [
+   "Enumeration_Sub",
+   "FW_CalibInfoPopup_Button_Style",
+   "TextLeft"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "EnumerationStr": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<DataTemplate x:Key=\"EnumerationStr\">\n    <local:LeftRightControl Height=\"28\">\n      <local:LeftRightControl.LeftContent>\n        <Control Template=\"{StaticResource TextLeft}\" />\n      </local:LeftRightControl.LeftContent>\n      <local:LeftRightControl.RightContent>\n        <ContentControl ContentTemplate=\"{StaticResource Enumeration_Sub}\" Content=\"{Binding}\" />\n      </local:LeftRightControl.RightContent>\n    </local:LeftRightControl>\n  </DataTemplate>",
+  "lines": 10,
+  "static_refs": [
+   "Enumeration_Sub",
+   "TextLeft"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "EnumerationWithSelfEnumEntrycs": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<DataTemplate x:Key=\"EnumerationWithSelfEnumEntrycs\">\n    <local:LeftRightControl Height=\"28\" IsEnabled=\"{Binding AccessModeA, Converter={StaticResource String2EnableConverter}}\">\n      <local:LeftRightControl.LeftContent>\n        <Control Template=\"{StaticResource TextLeft}\" />\n      </local:LeftRightControl.LeftContent>\n      <local:LeftRightControl.RightContent>\n        <ContentControl ContentTemplate=\"{StaticResource Enumeration_Sub}\" Content=\"{Binding}\" />\n      </local:LeftRightControl.RightContent>\n    </local:LeftRightControl>\n  </DataTemplate>",
+  "lines": 10,
+  "static_refs": [
+   "Enumeration_Sub",
+   "String2EnableConverter",
+   "TextLeft"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "FastFeaturepatMatchConfigPanalData": {
+  "found": true,
+  "source": "63fdc84cec213d481ab89b378ae7601c5230f6a620346b8a0ba17e2c0820e0ae",
+  "block": "<DataTemplate x:Key=\"FastFeaturepatMatchConfigPanalData\">\n    <local:FastFeaturepatMatchConfigPanal p7:FeatureMatchConfigPanal.ParentNode=\"{Binding Data}\" xmlns:p7=\"clr-namespace:VM.ModuleControl;assembly=MVDSDK.VM.ModuleControl\" />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "FeaturepatMatchConfigPanalData": {
+  "found": true,
+  "source": "c8d7d0e0dcf90fcc4fb55f3522b57364863c3ba35bce792d44a7fced18b026e5",
+  "block": "<DataTemplate x:Key=\"FeaturepatMatchConfigPanalData\">\n    <local:HPFeaturepatMatchConfigPanal p7:FeatureMatchConfigPanal.ParentNode=\"{Binding Data}\" xmlns:p7=\"clr-namespace:VM.ModuleControl;assembly=MVDSDK.VM.ModuleControl\" />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "FewShotModelData": {
+  "found": true,
+  "source": "0f038b898ab945035d01e02a8ad7ed83c787d6cda76c25cb6971cf91bbea5fc2",
+  "block": "<DataTemplate x:Key=\"FewShotModelData\">\n    <local:FewShotPanel ParentNode=\"{Binding}\" />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "Format": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<DataTemplate x:Key=\"Format\">\n    <Grid UseLayoutRounding=\"True\">\n      <Grid Margin=\"34,1,40,0\" Height=\"142\">\n        <Grid.ColumnDefinitions>\n          <ColumnDefinition Width=\"*\" />\n          <ColumnDefinition Width=\"40\" />\n        </Grid.ColumnDefinitions>\n        <local:PopupButton x:Name=\"et\" Grid.Column=\"0\" HorizontalOffsetVal=\"0\" IsDropDownOpen=\"False\" Style=\"{x:Null}\">\n          <local:PopupButton.ButtonStyle>\n            <Style TargetType=\"{x:Type ToggleButton}\">\n              <Setter Property=\"Template\">\n                <Setter.Value>\n                  <ControlTemplate TargetType=\"{x:Type ToggleButton}\">\n                    <Border BorderThickness=\"1\" Background=\"#FFFEFEFE\" CornerRadius=\"4\" BorderBrush=\"#CCCCCD\">\n                      <local:CalculatorTextBox Background=\"#00FFFFFF\" FontSize=\"14\" Foreground=\"#808080\" IsReadOnly=\"{Binding ReadOnly}\" TargetValue=\"{Binding CurValueA, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}\">\n                        <i:Interaction.Triggers>\n                          <i:EventTrigger EventName=\"OnTBFoucsChanged\">\n                            <local:ParamsEventCommand Command=\"{Binding FocusedCommand}\" />\n                          </i:EventTrigger>\n                          <i:EventTrigger EventName=\"Loaded\">\n                            <local:ParamsEventCommand Command=\"{Binding InitializedCommand}\" />\n                          </i:EventTrigger>\n                        </i:Interaction.Triggers>\n                      </local:CalculatorTextBox>\n                    </Border>\n                  </ControlTemplate>\n                </Setter.Value>\n              </Setter>\n            </Style>\n          </local:PopupButton.ButtonStyle>\n        </local:PopupButton>\n        <local:PopupButton x:Name=\"rt\" Width=\"28\" Height=\"28\" Margin=\"8,0,0,0\" Grid.Column=\"1\" VerticalAlignment=\"Top\" HorizontalOffsetVal=\"-130\" ButtonStyle=\"{StaticResource LinkToggleButton}\" IsDropDownOpen=\"{Binding IsDropDownOpen, Mode=TwoWay}\">\n          <local:PopupButton.SubContent>\n            <DataTemplate>\n              <Border Margin=\"0,4,0,0\" BorderBrush=\"#CCCCCD\" BorderThickness=\"1\" CornerRadius=\"4\" Padding=\"0,6,0,6\">\n                <Border.Background>\n                  <LinearGradientBrush>\n                    <GradientStop Offset=\"0.0\" Color=\"#FCFCFC\" />\n                    <GradientStop Offset=\"0.15\" Color=\"#FCFCFC\" />\n                    <GradientStop Offset=\"1\" Color=\"#F7F7F7\" />\n                  </LinearGradientBrush>\n                </Border.Background>\n                <local:SubTreeView Width=\"180\" Height=\"180\">\n                  <i:Interaction.Triggers>\n                    <i:EventTrigger EventName=\"OnTreeNodeDoubleClick\">\n                      <local:ParamsEventCommand Command=\"{Binding ClickCommand}\" />\n                    </i:EventTrigger>\n                  </i:Interaction.Triggers>\n                </local:SubTreeView>\n              </Border>\n            </DataTemplate>\n          </local:PopupButton.SubContent>\n          <i:Interaction.Triggers>\n            <i:EventTrigger EventName=\"DropDownOpened\">\n              <i:InvokeCommandAction Command=\"{Binding DropDownCommand}\" />\n            </i:EventTrigger>\n          </i:Interaction.Triggers>\n        </local:PopupButton>\n      </Grid>\n    </Grid>\n  </DataTemplate>",
+  "lines": 61,
+  "static_refs": [
+   "LinkToggleButton"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "GlobalParamSet": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<DataTemplate x:Key=\"GlobalParamSet\">\n    <Border Padding=\"30,0,10,0\">\n      <StackPanel>\n        <Grid>\n          <Grid.ColumnDefinitions>\n            <ColumnDefinition Width=\"2*\" />\n            <ColumnDefinition Width=\"10\" />\n            <ColumnDefinition Width=\"1*\" />\n            <ColumnDefinition Width=\"10\" />\n            <ColumnDefinition Width=\"2*\" />\n            <ColumnDefinition Width=\"30\" />\n          </Grid.ColumnDefinitions>\n          <TextBlock Text=\"{DynamicResource GlobalParamName}\" Grid.Column=\"0\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n          <TextBlock Text=\"{DynamicResource Lang_GlobalVariableDefaultValue}\" Grid.Column=\"2\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n          <TextBlock Text=\"{DynamicResource Params Subscribe}\" Grid.Column=\"4\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n        </Grid>\n        <ListBox Background=\"#00FFFFFF\" BorderThickness=\"0\" ScrollViewer.HorizontalScrollBarVisibility=\"Disabled\" ItemContainerStyle=\"{StaticResource GlobalParamSetStyle}\" local:ItemsControlExtension.ItemsSource=\"{Binding NameA}\">\n          <ItemsControl.GroupStyle>\n            <GroupStyle ContainerStyle=\"{StaticResource GroupStyle}\" />\n          </ItemsControl.GroupStyle>\n        </ListBox>\n        <local:ButtonControl Margin=\"32,0,0,0\" HorizontalAlignment=\"Left\" Style=\"{StaticResource FW_SquarePlusIcon_Button_Style}\" DataName=\"{Binding CommandNameA}\" VisibleName=\"{Binding CommandVisibleA}\" />\n      </StackPanel>\n    </Border>\n  </DataTemplate>",
+  "lines": 25,
+  "static_refs": [
+   "FW_SquarePlusIcon_Button_Style",
+   "GlobalParamSetStyle",
+   "GroupStyle",
+   "ParamHeadTextBlock"
+  ],
+  "dynamic_refs": [
+   "GlobalParamName",
+   "Lang_GlobalVariableDefaultValue",
+   "Params Subscribe"
+  ],
+  "converters": []
+ },
+ "GlobalParamSetStyle": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<Style x:Key=\"GlobalParamSetStyle\" TargetType=\"{x:Type ListBoxItem}\">\n    <Setter Property=\"Template\">\n      <Setter.Value>\n        <ControlTemplate TargetType=\"{x:Type ListBoxItem}\">\n          <Grid>\n            <Grid.ColumnDefinitions>\n              <ColumnDefinition Width=\"2*\" />\n              <ColumnDefinition Width=\"10\" />\n              <ColumnDefinition Width=\"1*\" />\n              <ColumnDefinition Width=\"10\" />\n              <ColumnDefinition Width=\"2*\" />\n              <ColumnDefinition Width=\"30\" />\n            </Grid.ColumnDefinitions>\n            <ContentControl Name=\"C\" Grid.Column=\"0\" Height=\"28\" ContentTemplate=\"{StaticResource ButtonSelecter_Simple_sub1}\" Content=\"{Binding Key.ParamValue}\" />\n            <TextBox Grid.Column=\"2\" Margin=\"0,0,10,0\" Foreground=\"#a6a6a6\" Height=\"28\" IsReadOnly=\"True\" Background=\"#00FFFFFF\" Style=\"{StaticResource DescriptionTextBoxStyle}\" ToolTip=\"{Binding Value}\" Text=\"{Binding Key.Value}\" />\n            <ContentControl Name=\"C1\" Grid.Column=\"4\" Height=\"28\" ContentTemplate=\"{StaticResource ButtonSelecter_Simple_sub1}\" Content=\"{Binding Value.ParamValue}\" />\n            <local:ButtonControl Grid.Column=\"5\" DataName=\"DelParamCommand\" HorizontalAlignment=\"Left\" Style=\"{StaticResource FW_DustbinMediumGrayDeleteIcon_Button_Style}\" CommandParameter=\"{Binding Key}\" />\n          </Grid>\n          <ControlTemplate.Triggers>\n            <DataTrigger Value=\"DropDown\" Binding=\"{Binding OrderTypeA, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type localParamTab:ParamsUserControl}}}\">\n              <Setter TargetName=\"C1\" Property=\"ContentTemplate\" Value=\"{StaticResource ButtonSelecter_Simple_sub}\" />\n              <Setter TargetName=\"C\" Property=\"ContentTemplate\" Value=\"{StaticResource ButtonSelecter_Simple_sub}\" />\n            </DataTrigger>\n          </ControlTemplate.Triggers>\n        </ControlTemplate>\n      </Setter.Value>\n    </Setter>\n    <Setter Property=\"FrameworkElement.ToolTip\" Value=\"{Binding Description}\" />\n  </Style>",
+  "lines": 29,
+  "static_refs": [
+   "ButtonSelecter_Simple_sub",
+   "ButtonSelecter_Simple_sub1",
+   "DescriptionTextBoxStyle",
+   "FW_DustbinMediumGrayDeleteIcon_Button_Style"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "GlobalRunParam": {
+  "found": true,
+  "source": "76e999ff032dd3e46bde6e07fbaf2262dbd2acd265bdb03f58e25d739e8772ba",
+  "block": "<DataTemplate x:Key=\"GlobalRunParam\">\n    <local:ComprehensiveConfigControl />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "GrayMatchConfigPanalData": {
+  "found": true,
+  "source": "2ee6f81a0c6cc5fc178d2cd6d4d36fcc1403aa421dacc05406ce1492fa36469d",
+  "block": "<DataTemplate x:Key=\"GrayMatchConfigPanalData\">\n    <local:GrayMatchConfigPanal p7:FeatureMatchConfigPanal.ParentNode=\"{Binding Data}\" xmlns:p7=\"clr-namespace:VM.ModuleControl;assembly=VM.ModuleControl\" />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "GrayMatchVAConfigPanalData": {
+  "found": true,
+  "source": "8425ea5087a4f7eaec9c9cbe4345e8cfaee756bb5e4bac6a9d080fe9394aacd0",
+  "block": "<DataTemplate x:Key=\"GrayMatchVAConfigPanalData\">\n    <local:GrayMatchVAConfigPanal p7:FeatureMatchConfigPanal.ParentNode=\"{Binding Data}\" xmlns:p7=\"clr-namespace:VM.ModuleControl;assembly=MVDSDK.VM.ModuleControl\" />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "GroupCommunicationParam": {
+  "found": true,
+  "source": "684a795cc901aec4d4ce38557355eacac6d7a0415674c5d41703180af09da585",
+  "block": "<DataTemplate x:Key=\"GroupCommunicationParam\">\n    <local:CommunicationParamConfigControl />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "GroupDisplayParam": {
+  "found": true,
+  "source": "684a795cc901aec4d4ce38557355eacac6d7a0415674c5d41703180af09da585",
+  "block": "<DataTemplate x:Key=\"GroupDisplayParam\">\n    <local:DynamicDisplayObjectConfigControl />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "GroupInputParam": {
+  "found": true,
+  "source": "684a795cc901aec4d4ce38557355eacac6d7a0415674c5d41703180af09da585",
+  "block": "<DataTemplate x:Key=\"GroupInputParam\">\n    <local:DynamicIOConfigControl />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "GroupRunParam": {
+  "found": true,
+  "source": "684a795cc901aec4d4ce38557355eacac6d7a0415674c5d41703180af09da585",
+  "block": "<DataTemplate x:Key=\"GroupRunParam\">\n    <local:DynamicRunParamConfigControl />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "HPBottomCommand": {
+  "found": true,
+  "source": "43d7cdffa6f330b415edd20a937b84d8e40994fe035fbad755d5fa312a35dab0",
+  "block": "<DataTemplate x:Key=\"HPBottomCommand\">\n    <Button Width=\"auto\" MinWidth=\"66\" Margin=\"2.5,0\" Padding=\"10,0,10,0\" Content=\"{Lang:ResourceBinding DisplayNameA}\" Visibility=\"{Binding CustomVisibleA, Converter={StaticResource bool2VisibilityConverter}}\">\n      <FrameworkElement.Style>\n        <Style BasedOn=\"{StaticResource BottomButtonStyle}\" TargetType=\"{x:Type Button}\">\n          <Setter Property=\"Command\" Value=\"{Binding ClickCommand}\" />\n        </Style>\n      </FrameworkElement.Style>\n    </Button>\n  </DataTemplate>",
+  "lines": 9,
+  "static_refs": [
+   "BottomButtonStyle",
+   "bool2VisibilityConverter"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "HPPyramidBottomCommand": {
+  "found": true,
+  "source": "f6afea59ec1a0ac557c4e48cafa08c08f322b7e576ba19547bc161a679bb2d67",
+  "block": "<DataTemplate x:Key=\"HPPyramidBottomCommand\">\n    <Button Width=\"auto\" MinWidth=\"66\" Margin=\"2.5,0\" Padding=\"10,0,10,0\" Content=\"{Lang:ResourceBinding DisplayNameA}\" Visibility=\"{Binding CustomVisibleA, Converter={StaticResource bool2VisibilityConverter}}\">\n      <FrameworkElement.Style>\n        <Style BasedOn=\"{StaticResource BottomButtonStyle}\" TargetType=\"{x:Type Button}\">\n          <Setter Property=\"Command\" Value=\"{Binding ClickCommand}\" />\n        </Style>\n      </FrameworkElement.Style>\n    </Button>\n  </DataTemplate>",
+  "lines": 9,
+  "static_refs": [
+   "BottomButtonStyle",
+   "bool2VisibilityConverter"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "Image": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<DataTemplate x:Key=\"Image\">\n    <local:LeftRightControl Height=\"{Binding HeightA}\">\n      <local:LeftRightControl.LeftContent>\n        <Control Template=\"{StaticResource TextLeft}\" />\n      </local:LeftRightControl.LeftContent>\n      <local:LeftRightControl.RightContent>\n        <Image Width=\"{Binding WidthA}\" Height=\"{Binding HeightA}\" Source=\"{Binding ImagePathA, Converter={StaticResource BitmapImageConverter}}\" />\n      </local:LeftRightControl.RightContent>\n    </local:LeftRightControl>\n  </DataTemplate>",
+  "lines": 10,
+  "static_refs": [
+   "BitmapImageConverter",
+   "TextLeft"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "IntegerValueConvert": {
+  "found": true,
+  "source": "6e7e86863c07b9ed7f14cba285c1898e9278efc682426bb6a281daff56099149",
+  "block": "<local1:IntegerValueConvert x:Key=\"IntegerValueConvert\" />",
+  "lines": 1,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "InverseBoolConverter": {
+  "found": true,
+  "source": "555cdee857f36e5a48948853eb83e9b7b0806fcecd13b3e4a551db8d82fcc684",
+  "block": "<VmControls:InverseBoolConverter x:Key=\"InverseBoolConverter\" />",
+  "lines": 1,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "InverseBooleanConverter": {
+  "found": true,
+  "source": "cbc17d023221be7fcda5bce832ec36b6e913f13ba48019c11ccb23c5e65a53d2",
+  "block": "<Local:InverseBooleanConverter x:Key=\"InverseBooleanConverter\" />",
+  "lines": 1,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "LinkToggleButton": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<Style x:Key=\"LinkToggleButton\" TargetType=\"{x:Type ToggleButton}\">\n    <Setter Property=\"Template\">\n      <Setter.Value>\n        <ControlTemplate TargetType=\"{x:Type ToggleButton}\">\n          <Border BorderBrush=\"#B8B6B6\" BorderThickness=\"1\" CornerRadius=\"2\">\n            <Image Name=\"icon\" Height=\"28\" Width=\"28\" Source=\"pack://application:,,,/Frontend.Resources;component/ImageResources/combo_ic_关联_normal.png\" />\n          </Border>\n          <ControlTemplate.Triggers>\n            <Trigger Property=\"UIElement.IsMouseOver\" Value=\"True\">\n              <Setter TargetName=\"icon\" Property=\"Image.Source\" Value=\"pack://application:,,,/Frontend.Resources;component/ImageResources/combo_ic_关联_hover.png\" />\n            </Trigger>\n            <Trigger Property=\"ToggleButton.IsChecked\" Value=\"True\">\n              <Setter TargetName=\"icon\" Property=\"Image.Source\" Value=\"pack://application:,,,/Frontend.Resources;component/ImageResources/combo_ic_关联_click.png\" />\n            </Trigger>\n          </ControlTemplate.Triggers>\n        </ControlTemplate>\n      </Setter.Value>\n    </Setter>\n  </Style>",
+  "lines": 19,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "LocalImageList": {
+  "found": true,
+  "source": "626027939217b9c000800c457ddd459cded14a70c318beca91bc84adf847d2b5",
+  "block": "<DataTemplate x:Key=\"LocalImageList\" DataType=\"imagesource:LocalImageList\">\n    <imagesource:LocalImageListView Width=\"500\" Margin=\"0,0,0,10\" Root=\"{Binding ImageAlgorithmTabRoot}\" Visibility=\"{Binding CustomVisibleA, Converter={StaticResource bool2VisibilityConverter}}\" />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [
+   "bool2VisibilityConverter"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "MLClassifyData": {
+  "found": true,
+  "source": "f35426c9b2a024305d5326d0d64f251d5709af2c6c88d0bea308e2b16e879bdc",
+  "block": "<DataTemplate x:Key=\"MLClassifyData\">\n    <local:MLClassifyPanel ParentNode=\"{Binding Data}\" />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "MarkFindConfigPanalData": {
+  "found": true,
+  "source": "5f7224d03cd52b1fb38b1ad57b0e4eafa80a215e2ca92ccbc44336766a77f09d",
+  "block": "<DataTemplate x:Key=\"MarkFindConfigPanalData\">\n    <local:MarkFindConfigPanal ParentNode=\"{Binding Data}\" />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "MarkInspData": {
+  "found": true,
+  "source": "2e4c0b8e0f32de3fa0a6826a02f9c1dacb1e6a679d8a1ac6f6af341520bacc7e",
+  "block": "<DataTemplate x:Key=\"MarkInspData\">\n    <local:OCRDefectPanel ParentNode=\"{Binding Data}\" />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "MarkInspDataVA": {
+  "found": true,
+  "source": "e6553c5f44fa6b4e3ccffd7411ceeec3a63ea7061f5ab17ece10b3e6cad3fa6e",
+  "block": "<DataTemplate x:Key=\"MarkInspDataVA\">\n    <local:OCRDefectPanel ParentNode=\"{Binding Data}\" />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "ModelPanel": {
+  "found": true,
+  "source": "64d08768579634b36c5c4a70fadea0cf1b249ca2c8365ea97dba7e4de7ec190e",
+  "block": "<DataTemplate x:Key=\"ModelPanel\">\n    <local:ModelPanelControl ParentNode=\"{Binding}\" TabSource=\"{Binding SubAlgorithmTabRootA.TabsA[0]}\" />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "MultilineString": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<DataTemplate x:Key=\"MultilineString\">\n    <ScrollViewer HorizontalScrollBarVisibility=\"Disabled\" VerticalScrollBarVisibility=\"Auto\" Style=\"{StaticResource RecScrollViewer}\" Margin=\"{Binding ControlMarginA}\" MaxHeight=\"{Binding ControlHeightA}\">\n      <TextBox TextWrapping=\"Wrap\" VerticalContentAlignment=\"Top\" HorizontalContentAlignment=\"Left\" IsReadOnly=\"True\" FontWeight=\"Normal\" FontFamily=\"Microsoft YaHei\" FontSize=\"12\" Foreground=\"#666666\" BorderThickness=\"0\" Background=\"#00FFFFFF\" Text=\"{Binding CurValueA}\" MinHeight=\"{Binding ControlHeightA}\" />\n    </ScrollViewer>\n  </DataTemplate>",
+  "lines": 5,
+  "static_refs": [
+   "RecScrollViewer"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "ParamTextBox": {
+  "found": true,
+  "source": "520f34f22d6ed196537b7c7915e312c743dd23c1fdea1b20113ddaba2badba4c",
+  "block": "<Style x:Key=\"ParamTextBox\" TargetType=\"{x:Type localParamTab:DeleteTextBox}\">\n    <Setter Property=\"FontFamily\" Value=\"Microsoft YaHei\" />\n    <Setter Property=\"Foreground\" Value=\"#FCFCFC\" />\n    <Setter Property=\"Background\" Value=\"#00FFFFFF\" />\n    <Setter Property=\"BorderBrush\" Value=\"#CCCCCD\" />\n    <Setter Property=\"BorderThickness\" Value=\"1\" />\n    <Setter Property=\"Padding\" Value=\"0,0,0,0\" />\n    <Setter Property=\"UIElement.AllowDrop\" Value=\"False\" />\n    <Setter Property=\"FrameworkElement.FocusVisualStyle\" Value=\"{x:Null}\" />\n    <Setter Property=\"ScrollViewer.PanningMode\" Value=\"VerticalFirst\" />\n    <Setter Property=\"input:Stylus.IsFlicksEnabled\" Value=\"False\" />\n    <Setter Property=\"localParamTab:DeleteTextBox.IsOnFocused\" Value=\"{Binding IsFocused}\" />\n    <Setter Property=\"Template\">\n      <Setter.Value>\n        <ControlTemplate TargetType=\"{x:Type TextBox}\">\n          <Border Name=\"Bd\" RenderTransformOrigin=\"0.5,0.5\" BorderBrush=\"{TemplateBinding Control.BorderBrush}\" BorderThickness=\"1\" Background=\"{TemplateBinding Control.Background}\" CornerRadius=\"4\">\n            <UIElement.RenderTransform>\n              <TransformGroup>\n                <ScaleTransform x:Name=\"scale\" />\n              </TransformGroup>\n            </UIElement.RenderTransform>\n            <Grid>\n              <Grid.ColumnDefinitions>\n                <ColumnDefinition Width=\"*\" />\n                <ColumnDefinition Width=\"32\" />\n              </Grid.ColumnDefinitions>\n              <Button Name=\"rt\" Grid.Column=\"1\" Command=\"{Binding OrderCommand}\" CommandParameter=\"{Binding RelativeSource={RelativeSource AncestorType=Window}}\">\n                <FrameworkElement.Style>\n                  <Style TargetType=\"{x:Type Button}\">\n                    <Setter Property=\"Template\">\n                      <Setter.Value>\n                        <ControlTemplate TargetType=\"{x:Type Button}\">\n                          <Image Name=\"icon\" Height=\"32\" Width=\"32\" Source=\"/Apps.Style;component/Resources/combo_ic_关联_normal.png\" />\n                          <ControlTemplate.Triggers>\n                            <Trigger Property=\"UIElement.IsMouseOver\" Value=\"True\">\n                              <Setter TargetName=\"icon\" Property=\"Image.Source\" Value=\"/Apps.Style;component/Resources/combo_ic_关联_hover.png\" />\n                            </Trigger>\n                            <Trigger Property=\"IsPressed\" Value=\"True\">\n                              <Setter TargetName=\"icon\" Property=\"Image.Source\" Value=\"/Apps.Style;component/Resources/combo_ic_关联_click.png\" />\n                            </Trigger>\n                          </ControlTemplate.Triggers>\n                        </ControlTemplate>\n                      </Setter.Value>\n                    </Setter>\n                  </Style>\n                </FrameworkElement.Style>\n              </Button>\n              <ScrollViewer Name=\"PART_ContentHost\" Background=\"{TemplateBinding Control.Background}\" VerticalAlignment=\"Center\" BorderThickness=\"0\" Margin=\"{TemplateBinding Control.Padding}\" SnapsToDevicePixels=\"{TemplateBinding UIElement.SnapsToDevicePixels}\" />\n            </Grid>\n          </Border>\n          <ControlTemplate.Triggers>\n            <Trigger Property=\"UIElement.IsMouseOver\" Value=\"True\">\n              <Setter TargetName=\"Bd\" Value=\"{DynamicResource Col_Theme}\" Property=\"Border.BorderBrush\" />\n            </Trigger>\n            <Trigger Property=\"TextBoxBase.IsReadOnly\" Value=\"False\">\n              <Setter TargetName=\"Bd\" Property=\"Border.Background\" Value=\"#fcfcfc\" />\n            </Trigger>\n            <DataTrigger Value=\"True\" Binding=\"{Binding IsFocused}\">\n              <Setter TargetName=\"Bd\" Value=\"{DynamicResource Col_Theme}\" Property=\"Border.BorderBrush\" />\n              <Setter TargetName=\"Bd\" Property=\"Border.BorderThickness\" Value=\"2\" />\n            </DataTrigger>\n            <DataTrigger Value=\"True\" Binding=\"{Binding OrderSuccessed}\">\n              <TriggerBase.EnterActions>\n                <BeginStoryboard Name=\"sb\">\n                  <Storyboard>\n                    <DoubleAnimation DesiredFrameRate=\"30\" Storyboard.TargetName=\"scale\" Storyboard.TargetProperty=\"ScaleX\" To=\"1.03\" Duration=\"0:0:0.2\" AutoReverse=\"True\" />\n                    <DoubleAnimation DesiredFrameRate=\"30\" Storyboard.TargetName=\"scale\" Storyboard.TargetProperty=\"ScaleY\" To=\"1.03\" Duration=\"0:0:0.2\" AutoReverse=\"True\" />\n                  </Storyboard>\n                </BeginStoryboard>\n              </TriggerBase.EnterActions>\n            </DataTrigger>\n          </ControlTemplate.Triggers>\n        </ControlTemplate>\n      </Setter.Value>\n    </Setter>\n    <Style.Triggers>\n      <MultiTrigger>\n        <MultiTrigger.Conditions>\n          <Condition Property=\"TextBoxBase.IsInactiveSelectionHighlightEnabled\" Value=\"True\" />\n          <Condition Property=\"TextBoxBase.IsSelectionActive\" Value=\"False\" />\n        </MultiTrigger.Conditions>\n        <Setter Property=\"TextBoxBase.SelectionBrush\" Value=\"{DynamicResource {x:Static SystemColors.InactiveSelectionHighlightBrushKey}}\" />\n      </MultiTrigger>\n    </Style.Triggers>\n  </Style>",
+  "lines": 85,
+  "static_refs": [],
+  "dynamic_refs": [
+   "Col_Theme",
+   "{x:Static SystemColors.InactiveSelectionHighlightBrushKey"
+  ],
+  "converters": []
+ },
+ "PathDrawingGuide": {
+  "found": true,
+  "source": "2a0b133a47c6bcfe172c59f32fdfbefdb2de840a8b59765dd711dbb3d5e1c546",
+  "block": "<DataTemplate x:Key=\"PathDrawingGuide\">\n    <local:PathDrawPannel ParentNode=\"{Binding}\" TabSource=\"{Binding SubAlgorithmTabRootA.TabsA[0]}\" />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "ProcedureComm_Container": {
+  "found": true,
+  "source": "76e999ff032dd3e46bde6e07fbaf2262dbd2acd265bdb03f58e25d739e8772ba",
+  "block": "<DataTemplate x:Key=\"ProcedureComm_Container\">\n    <Grid Background=\"#fcfcfc\">\n      <Grid.RowDefinitions>\n        <RowDefinition Height=\"44\" />\n        <RowDefinition Height=\"*\" />\n      </Grid.RowDefinitions>\n      <StackPanel Orientation=\"Horizontal\">\n        <TextBlock Margin=\"20,0,0,0\" HorizontalAlignment=\"Left\" VerticalAlignment=\"Center\" Text=\"{DynamicResource Lang_SendMode}\" FontSize=\"14\" FontWeight=\"ExtraBold\" FontFamily=\"Microsoft YaHei\" Foreground=\"#4C4C4C\" />\n        <RadioButton Grid.Column=\"1\" Foreground=\"#666666\" Content=\"{DynamicResource Lang_ScheduleSend}\" Margin=\"50,0,0,0\" CommandParameter=\"IsRegular\" Style=\"{StaticResource Check_RadioButtonStyle}\" IsChecked=\"{Binding IsRegularChecked}\" Command=\"{Binding IsCheckedCommand}\" />\n        <RadioButton Name=\"EndSendRadioButton\" Grid.Column=\"1\" Foreground=\"#666666\" Content=\"{DynamicResource Lang_EndSend}\" Margin=\"50,0,0,0\" CommandParameter=\"IsEnd\" Style=\"{StaticResource Check_RadioButtonStyle}\" IsChecked=\"{Binding IsEndChecked}\" Command=\"{Binding IsCheckedCommand}\" />\n      </StackPanel>\n      <Grid Row=\"1\" Margin=\"18,0,2,0\" VerticalAlignment=\"Top\">\n        <Grid.RowDefinitions>\n          <RowDefinition Height=\"*\" />\n          <RowDefinition Height=\"Auto\" />\n        </Grid.RowDefinitions>\n        <ItemsControl Style=\"{StaticResource ScrollItemsControlStyle}\" ItemsSource=\"{Binding ObservableCollectionA}\">\n          <ItemsControl.ItemsPanel>\n            <ItemsPanelTemplate>\n              <StackPanel Orientation=\"Vertical\" Margin=\"0,5,0,0\" />\n            </ItemsPanelTemplate>\n          </ItemsControl.ItemsPanel>\n          <ItemsControl.ItemTemplate>\n            <DataTemplate>\n              <ContentControl Content=\"{Binding}\">\n                <FrameworkElement.Style>\n                  <Style TargetType=\"{x:Type ContentControl}\">\n                    <Setter Property=\"ContentTemplate\" Value=\"{StaticResource RegularSend}\" />\n                    <Style.Triggers>\n                      <DataTrigger Value=\"True\" Binding=\"{Binding IsChecked, ElementName=EndSendRadioButton}\">\n                        <Setter Property=\"ContentTemplate\" Value=\"{StaticResource EndSend}\" />\n                      </DataTrigger>\n                    </Style.Triggers>\n                  </Style>\n                </FrameworkElement.Style>\n              </ContentControl>\n            </DataTemplate>\n          </ItemsControl.ItemTemplate>\n        </ItemsControl>\n        <StackPanel Orientation=\"Horizontal\" Grid.Row=\"1\" Margin=\"0,6\">\n          <Button Name=\"Add\" Margin=\"5,6,0,0\" HorizontalAlignment=\"Left\" Style=\"{StaticResource BaseImage_ButtonStyle}\" Command=\"{Binding AddCommand}\">\n            <Image Stretch=\"None\" Source=\"/Apps.Style;component/Resources/add_normal.png\" />\n            <FrameworkElement.Tag>\n              <Image Stretch=\"None\" Source=\"/Apps.Style;component/Resources/add_click.png\" />\n            </FrameworkElement.Tag>\n          </Button>\n        </StackPanel>\n      </Grid>\n    </Grid>\n    <DataTemplate.Triggers>\n      <DataTrigger Value=\"false\" Binding=\"{Binding IsEditState, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=appxmlUI:ParamsTabUserControl}}\">\n        <Setter TargetName=\"Add\" Property=\"UIElement.Visibility\" Value=\"Collapsed\" />\n      </DataTrigger>\n    </DataTemplate.Triggers>\n  </DataTemplate>",
+  "lines": 55,
+  "static_refs": [
+   "BaseImage_ButtonStyle",
+   "Check_RadioButtonStyle",
+   "EndSend",
+   "RegularSend",
+   "ScrollItemsControlStyle"
+  ],
+  "dynamic_refs": [
+   "Lang_EndSend",
+   "Lang_ScheduleSend",
+   "Lang_SendMode"
+  ],
+  "converters": []
+ },
+ "ProtocolInputParam": {
+  "found": true,
+  "source": "5e506a5c20567a30bedebe5f5c01bcc4cb6e0b0e557ed31ace986cdd35d94b74",
+  "block": "<DataTemplate x:Key=\"ProtocolInputParam\">\n    <Grid>\n      <local:ProtocolIn HorizontalAlignment=\"Left\" Background=\"#00FFFFFF\" DataContext=\"{Binding BridgeObjA}\" />\n    </Grid>\n  </DataTemplate>",
+  "lines": 5,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "ProtocolOutputParam": {
+  "found": true,
+  "source": "a53e563619742620c9002a9b201e487544cc09ad3f5e7793fa09be90b72ef87b",
+  "block": "<DataTemplate x:Key=\"ProtocolOutputParam\">\n    <Grid>\n      <local:ProtocolOut HorizontalAlignment=\"Left\" Background=\"#00FFFFFF\" DataContext=\"{Binding BridgeObjA}\" />\n    </Grid>\n  </DataTemplate>",
+  "lines": 5,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "ProtocolOutputParam_Byte": {
+  "found": true,
+  "source": "a53e563619742620c9002a9b201e487544cc09ad3f5e7793fa09be90b72ef87b",
+  "block": "<DataTemplate x:Key=\"ProtocolOutputParam_Byte\">\n    <Grid>\n      <local:ProtocolOutByte HorizontalAlignment=\"Left\" Background=\"#00FFFFFF\" DataContext=\"{Binding BridgeObjA}\" />\n    </Grid>\n  </DataTemplate>",
+  "lines": 5,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "ProtocolOutputParam_Shell": {
+  "found": true,
+  "source": "a53e563619742620c9002a9b201e487544cc09ad3f5e7793fa09be90b72ef87b",
+  "block": "<DataTemplate x:Key=\"ProtocolOutputParam_Shell\">\n    <Grid>\n      <local:ProtocolOutShell HorizontalAlignment=\"Left\" Background=\"#00FFFFFF\" DataContext=\"{Binding BridgeObjA}\" />\n    </Grid>\n  </DataTemplate>",
+  "lines": 5,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "ROISelecter_GroupControl": {
+  "found": true,
+  "source": "684a795cc901aec4d4ce38557355eacac6d7a0415674c5d41703180af09da585",
+  "block": "<DataTemplate x:Key=\"ROISelecter_GroupControl\">\n    <local:ModuleROIConfigControl />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "ReadFileConfigData": {
+  "found": true,
+  "source": "c0be2112fad68d38266c354a982096d6622c67c021bdfb529038081117c7cdf6",
+  "block": "<DataTemplate x:Key=\"ReadFileConfigData\">\n    <local:ReadFilePanel />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "RegularSend": {
+  "found": true,
+  "source": "76e999ff032dd3e46bde6e07fbaf2262dbd2acd265bdb03f58e25d739e8772ba",
+  "block": "<DataTemplate x:Key=\"RegularSend\">\n    <Border BorderThickness=\"1\" BorderBrush=\"#e0dfde\" Margin=\"0,5,20,5\">\n      <Grid Margin=\"5\" TextBlock.FontFamily=\"Microsoft YaHei\" TextBlock.FontSize=\"14\" Height=\"auto\" Width=\"auto\">\n        <Grid.RowDefinitions>\n          <RowDefinition Height=\"40\" />\n          <RowDefinition Height=\"40\" />\n          <RowDefinition Height=\"*\" />\n          <RowDefinition Height=\"40\" />\n          <RowDefinition Height=\"40\" />\n          <RowDefinition Height=\"40\" />\n          <RowDefinition Height=\"40\" />\n        </Grid.RowDefinitions>\n        <Grid.ColumnDefinitions>\n          <ColumnDefinition Width=\"140\" />\n          <ColumnDefinition Width=\"*\" />\n          <ColumnDefinition Width=\"32\" />\n        </Grid.ColumnDefinitions>\n        <StackPanel Margin=\"5,0,0,0\" Orientation=\"Horizontal\" VerticalAlignment=\"Center\">\n          <TextBlock Text=\"{DynamicResource Lang_Comm}\" HorizontalAlignment=\"Left\" Style=\"{StaticResource TextBlockBold}\" />\n          <TextBlock Style=\"{StaticResource TextBlockBold}\" Text=\"{Binding DisplayIndex}\" />\n        </StackPanel>\n        <Border Grid.Column=\"2\" Width=\"32\" Height=\"32\" BorderThickness=\"1\" BorderBrush=\"#d3d2d2\" Background=\"#eceaea\" CornerRadius=\"2\" Visibility=\"{Binding DelBtnVisible, Converter={StaticResource bool2VisibilityConverter}}\">\n          <Button Name=\"Del\" HorizontalAlignment=\"Right\" Background=\"#eceaea\" Style=\"{StaticResource BaseImageConfig_DeleteButtonStyle}\" Command=\"{Binding DeleteCommand}\" CommandParameter=\"{Binding}\" />\n        </Border>\n        <Label Grid.Row=\"1\" Grid.Column=\"0\" Content=\"{DynamicResource Lang_TimeInterval}\" VerticalAlignment=\"Center\" />\n        <ContentControl Grid.Row=\"1\" Grid.Column=\"1\" Grid.ColumnSpan=\"2\" Height=\"32\" ContentTemplate=\"{StaticResource Integer_Sub}\" Content=\"{Binding SetInterval}\" />\n        <Label Grid.Row=\"2\" Content=\"{DynamicResource Lang_SendAddress}\" VerticalAlignment=\"Center\" />\n        <StackPanel Grid.Row=\"2\" Grid.Column=\"1\" Grid.ColumnSpan=\"2\" Orientation=\"Vertical\">\n          <Grid>\n            <Grid.ColumnDefinitions>\n              <ColumnDefinition Width=\"*\" />\n              <ColumnDefinition Width=\"auto\" />\n            </Grid.ColumnDefinitions>\n            <ContentControl Height=\"32\" ContentTemplate=\"{StaticResource Enumeration_Sub}\" Content=\"{Binding CommDeviceSelecterA}\" />\n            <Border Grid.Row=\"2\" Margin=\"2,0,0,0\" Grid.Column=\"1\" Width=\"30\" Height=\"30\" BorderThickness=\"1\" BorderBrush=\"#d3d2d2\" Background=\"#eceaea\" CornerRadius=\"2\">\n              <Button Grid.Column=\"1\" Margin=\"-2,-2,0,0\" ToolTip=\"{DynamicResource Lang_CommSet}\" Style=\"{StaticResource BaseImage_ButtonStyle}\" Command=\"{Binding ClickCommand}\">\n                <Image Stretch=\"None\" Source=\"/Apps.Style;component/Resources/ic_modal_communication_normal.png\" />\n                <FrameworkElement.Tag>\n                  <Image Stretch=\"None\" Source=\"/Apps.Style;component/Resources/ic_modal_communication_click.png\" />\n                </FrameworkElement.Tag>\n              </Button>\n            </Border>\n          </Grid>\n          <ContentControl ContentTemplate=\"{StaticResource Enumeration_Sub}\" Visibility=\"{Binding PLCVisibleA, Converter={StaticResource bool2VisibilityConverter}}\" Content=\"{Binding AddressItemListA}\" />\n        </StackPanel>\n        <Label Grid.Row=\"3\" Content=\"{DynamicResource Lang_ConditionalJudgement}\" VerticalAlignment=\"Center\" />\n        <ContentControl Grid.Row=\"3\" Grid.Column=\"1\" Grid.ColumnSpan=\"2\" Height=\"32\" ContentTemplate=\"{StaticResource ButtonSelecter_sub}\" Content=\"{Binding FilterSelecterIfJudge}\" />\n        <Label Grid.Row=\"4\" Content=\"{DynamicResource Lang_OKSend}\" VerticalAlignment=\"Center\" />\n        <ContentControl Grid.Row=\"4\" Grid.Column=\"1\" Grid.ColumnSpan=\"2\" Height=\"32\" ContentTemplate=\"{StaticResource ButtonSelecter_sub}\" Visibility=\"{Binding IOVisibleA, Converter={StaticResource Boolean2VisibilityReverse}}\" Content=\"{Binding FilterSelecterOKInput}\" />\n        <ContentControl Grid.Row=\"4\" Grid.Column=\"1\" Grid.ColumnSpan=\"2\" ContentTemplate=\"{StaticResource Enumeration_Sub}\" Visibility=\"{Binding IOVisibleA, Converter={StaticResource bool2VisibilityConverter}}\" Content=\"{Binding IOItemOKSendListA}\" />\n        <Label Grid.Row=\"5\" Content=\"{DynamicResource Lang_NGSend}\" VerticalAlignment=\"Center\" />\n        <ContentControl Grid.Row=\"5\" Grid.Column=\"1\" Grid.ColumnSpan=\"2\" Height=\"32\" ContentTemplate=\"{StaticResource ButtonSelecter_sub}\" Visibility=\"{Binding IOVisibleA, Converter={StaticResource Boolean2VisibilityReverse}}\" Content=\"{Binding FilterSelecterNGInput}\" />\n        <ContentControl Grid.Row=\"5\" Grid.Column=\"1\" Grid.ColumnSpan=\"2\" ContentTemplate=\"{StaticResource Enumeration_Sub}\" Visibility=\"{Binding IOVisibleA, Converter={StaticResource bool2VisibilityConverter}}\" Content=\"{Binding IOItemNGSendListA}\" />\n        <Label Grid.Row=\"6\" Content=\"{DynamicResource Lang_TimeoutSend}\" VerticalAlignment=\"Center\" />\n        <ContentControl Grid.Row=\"6\" Grid.Column=\"1\" Grid.ColumnSpan=\"2\" Height=\"32\" ContentTemplate=\"{StaticResource ButtonSelecter_sub}\" Visibility=\"{Binding IOVisibleA, Converter={StaticResource Boolean2VisibilityReverse}}\" Content=\"{Binding FilterSelecterTimeoutSend}\" />\n        <ContentControl Grid.Row=\"6\" Grid.Column=\"1\" Grid.ColumnSpan=\"2\" ContentTemplate=\"{StaticResource Enumeration_Sub}\" Visibility=\"{Binding IOVisibleA, Converter={StaticResource bool2VisibilityConverter}}\" Content=\"{Binding IOItemTimeoutSendListA}\" />\n      </Grid>\n    </Border>\n  </DataTemplate>",
+  "lines": 59,
+  "static_refs": [
+   "BaseImageConfig_DeleteButtonStyle",
+   "BaseImage_ButtonStyle",
+   "Boolean2VisibilityReverse",
+   "ButtonSelecter_sub",
+   "Enumeration_Sub",
+   "Integer_Sub",
+   "TextBlockBold",
+   "bool2VisibilityConverter"
+  ],
+  "dynamic_refs": [
+   "Lang_Comm",
+   "Lang_CommSet",
+   "Lang_ConditionalJudgement",
+   "Lang_NGSend",
+   "Lang_OKSend",
+   "Lang_SendAddress",
+   "Lang_TimeInterval",
+   "Lang_TimeoutSend"
+  ],
+  "converters": []
+ },
+ "TextBlockBold": {
+  "found": true,
+  "source": "2693547492abbe58eedec7aa275b3b4d7c4ae68b67b21d176e7dd8254cc32f8c",
+  "block": "<Style x:Key=\"TextBlockBold\" TargetType=\"{x:Type TextBlock}\">\n    <Setter Property=\"HorizontalAlignment\" Value=\"Left\" />\n    <Setter Property=\"VerticalAlignment\" Value=\"Center\" />\n    <Setter Property=\"FontFamily\" Value=\"Microsoft YaHei\" />\n    <Setter Property=\"Foreground\" Value=\"{DynamicResource ParamsTabForeground}\" />\n    <Setter Property=\"FontSize\" Value=\"14px\" />\n  </Style>",
+  "lines": 7,
+  "static_refs": [],
+  "dynamic_refs": [
+   "ParamsTabForeground"
+  ],
+  "converters": []
+ },
+ "TextBoxStyle1": {
+  "found": true,
+  "source": "05b8113fc881fb86f5d269a384d66ae89bd6c843fb23d64cc310c0974c358db6",
+  "block": "<Style x:Key=\"TextBoxStyle1\" TargetType=\"{x:Type TextBox}\" BasedOn=\"{x:Null}\">\n    <Setter Property=\"Foreground\" Value=\"{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}\" />\n    <Setter Property=\"Background\" Value=\"{DynamicResource {x:Static SystemColors.WindowBrushKey}}\" />\n    <Setter Property=\"BorderThickness\" Value=\"0\" />\n    <Setter Property=\"Padding\" Value=\"1\" />\n    <Setter Property=\"UIElement.AllowDrop\" Value=\"True\" />\n    <Setter Property=\"FrameworkElement.FocusVisualStyle\" Value=\"{x:Null}\" />\n    <Setter Property=\"ScrollViewer.PanningMode\" Value=\"VerticalFirst\" />\n    <Setter Property=\"Stylus.IsFlicksEnabled\" Value=\"False\" />\n    <Setter Property=\"FrameworkElement.ContextMenu\">\n      <Setter.Value>\n        <controls1:HikContextMenu>\n          <MenuItem Command=\"Cut\" />\n          <MenuItem Command=\"Copy\" />\n          <MenuItem Command=\"Paste\" />\n        </controls1:HikContextMenu>\n      </Setter.Value>\n    </Setter>\n    <Setter Property=\"Template\">\n      <Setter.Value>\n        <ControlTemplate TargetType=\"{x:Type TextBox}\">\n          <themes:ListBoxChrome Name=\"Bd\" BorderBrush=\"{TemplateBinding Control.BorderBrush}\" BorderThickness=\"0\" Background=\"{TemplateBinding Control.Background}\" RenderMouseOver=\"{TemplateBinding UIElement.IsMouseOver}\" RenderFocused=\"{TemplateBinding UIElement.IsKeyboardFocusWithin}\" UIElement.SnapsToDevicePixels=\"True\">\n            <ScrollViewer Name=\"PART_ContentHost\" SnapsToDevicePixels=\"{TemplateBinding UIElement.SnapsToDevicePixels}\" />\n          </themes:ListBoxChrome>\n          <ControlTemplate.Triggers>\n            <Trigger Property=\"IsEnabled\" Value=\"False\">\n              <Setter TargetName=\"Bd\" Value=\"{DynamicResource {x:Static SystemColors.ControlBrushKey}}\" Property=\"themes:ListBoxChrome.Background\" />\n              <Setter Value=\"{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}\" Property=\"Foreground\" />\n            </Trigger>\n          </ControlTemplate.Triggers>\n        </ControlTemplate>\n      </Setter.Value>\n    </Setter>\n    <Style.Triggers>\n      <MultiTrigger>\n        <MultiTrigger.Conditions>\n          <Condition Property=\"TextBoxBase.IsInactiveSelectionHighlightEnabled\" Value=\"True\" />\n          <Condition Property=\"TextBoxBase.IsSelectionActive\" Value=\"False\" />\n        </MultiTrigger.Conditions>\n        <Setter Property=\"TextBoxBase.SelectionBrush\" Value=\"{DynamicResource {x:Static SystemColors.InactiveSelectionHighlightBrushKey}}\" />\n      </MultiTrigger>\n    </Style.Triggers>\n  </Style>",
+  "lines": 43,
+  "static_refs": [],
+  "dynamic_refs": [
+   "{x:Static SystemColors.ControlBrushKey",
+   "{x:Static SystemColors.ControlTextBrushKey",
+   "{x:Static SystemColors.GrayTextBrushKey",
+   "{x:Static SystemColors.InactiveSelectionHighlightBrushKey",
+   "{x:Static SystemColors.WindowBrushKey"
+  ],
+  "converters": []
+ },
+ "TextCreationControl": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<DataTemplate x:Key=\"TextCreationControl\">\n    <local:TextEditingControl Margin=\"30, 0\" Height=\"270\" DataContext=\"{Binding Path=DataContext, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Window}}\" />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "ThresholdAreaList": {
+  "found": true,
+  "source": "77bb33f8042cecb18d0fc72d0ca84ff6efd6f2347c46dc73192c7ca149ec4033",
+  "block": "<DataTemplate x:Key=\"ThresholdAreaList\">\n    <local:ThresholdAreaPanel ParentNode=\"{Binding Data}\" />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "TriggerProcedureData": {
+  "found": true,
+  "source": "2a74c3c74481e1ac76f0c65ceab8e1657097a840ad51542cd577af37131698c9",
+  "block": "<DataTemplate x:Key=\"TriggerProcedureData\">\n    <local:TriggerProcedurePanel ParentNode=\"{Binding Data}\" />\n  </DataTemplate>",
+  "lines": 3,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "VMGroupOutputParam": {
+  "found": true,
+  "source": "02164c42cc85c31c2197d627ea0138e1eadfc23bc12bccda9bd8a583ccb20c58",
+  "block": "<DataTemplate x:Key=\"VMGroupOutputParam\">\n    <StackPanel Margin=\"30,0,10,0\">\n      <Grid Margin=\"0,0,0,3\">\n        <Grid.ColumnDefinitions>\n          <ColumnDefinition Width=\"1.5*\" />\n          <ColumnDefinition Width=\"1.5*\" />\n          <ColumnDefinition Width=\"30\" />\n          <ColumnDefinition Width=\"30\" />\n        </Grid.ColumnDefinitions>\n        <TextBlock Text=\"{DynamicResource Param Name}\" Grid.Column=\"0\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n        <TextBlock Text=\"{DynamicResource Lang_GlobalVariableDefaultValue}\" Grid.Column=\"1\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n      </Grid>\n      <ListBox Background=\"#00FFFFFF\" BorderThickness=\"0\" ScrollViewer.HorizontalScrollBarVisibility=\"Disabled\" ItemContainerStyle=\"{StaticResource VMGroupOutputParamStyle}\" localcontrol:ItemsControlExtension.ItemsSource=\"{Binding NameA}\" />\n      <StackPanel Orientation=\"Horizontal\" Margin=\"20,0,0,0\">\n        <localcontrol:ButtonControl Margin=\"0,0,0,0\" Content=\"增加输出\" HorizontalAlignment=\"Left\" Style=\"{StaticResource IcAddBtnStyle}\" DataName=\"{Binding AddParamCommandNameA}\" />\n        <localcontrol:ButtonControl Margin=\"10,0,0,0\" Content=\"增加点输出\" HorizontalAlignment=\"Left\" Style=\"{StaticResource IcAddBtnStyle}\" DataName=\"{Binding AddPointFCommandNameA}\" />\n      </StackPanel>\n    </StackPanel>\n  </DataTemplate>",
+  "lines": 19,
+  "static_refs": [
+   "IcAddBtnStyle",
+   "ParamHeadTextBlock",
+   "VMGroupOutputParamStyle"
+  ],
+  "dynamic_refs": [
+   "Lang_GlobalVariableDefaultValue",
+   "Param Name"
+  ],
+  "converters": []
+ },
+ "VMGroupOutputParamExtra": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<DataTemplate x:Key=\"VMGroupOutputParamExtra\">\n    <StackPanel Margin=\"30,0,10,0\">\n      <Grid Margin=\"0,0,0,3\">\n        <Grid.ColumnDefinitions>\n          <ColumnDefinition Width=\"1.5*\" />\n          <ColumnDefinition Width=\"1.5*\" />\n          <ColumnDefinition Width=\"1.5*\" />\n          <ColumnDefinition Width=\"30\" />\n          <ColumnDefinition Width=\"30\" />\n        </Grid.ColumnDefinitions>\n        <TextBlock Text=\"{DynamicResource Param Name}\" Grid.Column=\"0\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n        <TextBlock Grid.Column=\"1\" Text=\"{DynamicResource Lang_GlobalVariableDefaultValue}\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n        <TextBlock Text=\"{DynamicResource Params Subscribe}\" Grid.Column=\"2\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n      </Grid>\n      <ListBox Background=\"#00FFFFFF\" BorderThickness=\"0\" ScrollViewer.HorizontalScrollBarVisibility=\"Disabled\" ItemContainerStyle=\"{StaticResource VMGroupOutputParamStyleExtra}\" local:ItemsControlExtension.ItemsSource=\"{Binding NameA}\" />\n      <StackPanel Orientation=\"Horizontal\" Margin=\"20,0,0,0\">\n        <local:ButtonControl Margin=\"0,0,0,0\" Content=\"增加输出\" HorizontalAlignment=\"Left\" Style=\"{StaticResource FW_SquarePlusIcon_Button_Style}\" DataName=\"{Binding AddParamCommandNameA}\" />\n        <local:ButtonControl Margin=\"10,0,0,0\" Content=\"增加点输出\" HorizontalAlignment=\"Left\" Style=\"{StaticResource FW_SquarePlusIcon_Button_Style}\" DataName=\"{Binding AddPointFCommandNameA}\" />\n      </StackPanel>\n    </StackPanel>\n  </DataTemplate>",
+  "lines": 21,
+  "static_refs": [
+   "FW_SquarePlusIcon_Button_Style",
+   "ParamHeadTextBlock",
+   "VMGroupOutputParamStyleExtra"
+  ],
+  "dynamic_refs": [
+   "Lang_GlobalVariableDefaultValue",
+   "Param Name",
+   "Params Subscribe"
+  ],
+  "converters": []
+ },
+ "VMGroupOutputParamStyle": {
+  "found": true,
+  "source": "02164c42cc85c31c2197d627ea0138e1eadfc23bc12bccda9bd8a583ccb20c58",
+  "block": "<Style x:Key=\"VMGroupOutputParamStyle\" TargetType=\"{x:Type ListBoxItem}\">\n    <Setter Property=\"Template\">\n      <Setter.Value>\n        <ControlTemplate TargetType=\"{x:Type ListBoxItem}\">\n          <ContentControl ContentTemplateSelector=\"{StaticResource mydt}\" Content=\"{Binding}\">\n            <FrameworkElement.Resources>\n              <ResourceDictionary>\n                <DataTemplate x:Key=\"ParamObject\">\n                  <Grid Margin=\"0,0,0,3\">\n                    <Grid.ColumnDefinitions>\n                      <ColumnDefinition Width=\"20\" />\n                      <ColumnDefinition Width=\"1.5*\" />\n                      <ColumnDefinition Width=\"1.5*\" />\n                      <ColumnDefinition Width=\"30\" />\n                      <ColumnDefinition Width=\"30\" />\n                    </Grid.ColumnDefinitions>\n                    <TextBlock Grid.Column=\"0\" VerticalAlignment=\"Center\" HorizontalAlignment=\"Center\" FontSize=\"14\" Foreground=\"#808080\" FontFamily=\"Comic Sans MS\" Text=\"{Binding Index}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                    <TextBox Grid.Column=\"1\" Height=\"30\" Margin=\"0,0,10,0\" Foreground=\"#a6a6a6\" Background=\"#00FFFFFF\" Style=\"{StaticResource NormalTextBoxStyle}\" Text=\"{Binding Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus}\" ToolTip=\"{Binding Description}\" IsReadOnly=\"{Binding IsReadOnly}\" />\n                    <TextBox Grid.Column=\"2\" Margin=\"0,0,10,0\" Foreground=\"#a6a6a6\" Height=\"30\" IsReadOnly=\"True\" Background=\"#00FFFFFF\" Style=\"{StaticResource DescriptionTextBoxStyle}\" ToolTip=\"{Binding Value}\" Text=\"{Binding Value}\" />\n                    <Button Grid.Column=\"3\" VerticalAlignment=\"Center\" Style=\"{StaticResource DeleteBtnStyle}\" Command=\"{Binding DelParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                    <Button Grid.Column=\"4\" Content=\"…\" VerticalAlignment=\"Center\" Style=\"{StaticResource EditBtnStyle}\" Command=\"{Binding EditParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                  </Grid>\n                </DataTemplate>\n                <DataTemplate x:Key=\"PointFParam\">\n                  <Grid>\n                    <Grid.RowDefinitions>\n                      <RowDefinition Height=\"0\" />\n                      <RowDefinition Height=\"auto\" />\n                      <RowDefinition Height=\"auto\" />\n                      <RowDefinition Height=\"auto\" />\n                    </Grid.RowDefinitions>\n                    <Grid Margin=\"0,0,0,3\" Row=\"1\" Visibility=\"{Binding VisibilityA, Converter={StaticResource bool2VisibilityConverter}}\" DataContext=\"{Binding ParamObjects[0]}\">\n                      <Grid.ColumnDefinitions>\n                        <ColumnDefinition Width=\"20\" />\n                        <ColumnDefinition Width=\"1.5*\" />\n                        <ColumnDefinition Width=\"1.5*\" />\n                        <ColumnDefinition Width=\"30\" />\n                        <ColumnDefinition Width=\"30\" />\n                      </Grid.ColumnDefinitions>\n                      <TextBlock Grid.Column=\"0\" VerticalAlignment=\"Center\" HorizontalAlignment=\"Center\" FontSize=\"14\" Foreground=\"#808080\" FontFamily=\"Comic Sans MS\" Text=\"{Binding Index}\" />\n                      <TextBox Grid.Column=\"1\" Height=\"30\" Margin=\"0,0,10,0\" Foreground=\"#a6a6a6\" Background=\"#00FFFFFF\" Style=\"{StaticResource PointFValueTextBoxStyle}\" Text=\"{Binding Parent.Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus}\" Tag=\"{Binding ValueNameA}\" ToolTip=\"{Binding Name}\" />\n                      <TextBox Grid.Column=\"2\" Margin=\"0,0,10,0\" Foreground=\"#a6a6a6\" Height=\"30\" IsReadOnly=\"True\" Background=\"#00FFFFFF\" Style=\"{StaticResource DescriptionTextBoxStyle}\" ToolTip=\"{Binding Value}\" Text=\"{Binding Value}\" />\n                      <Button Grid.Column=\"3\" VerticalAlignment=\"Center\" Style=\"{StaticResource DeleteBtnStyle}\" Command=\"{Binding DelParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                      <Button Grid.Column=\"4\" Content=\"…\" VerticalAlignment=\"Center\" Style=\"{StaticResource EditBtnStyle}\" Command=\"{Binding EditParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                    </Grid>\n                    <Grid Margin=\"0,0,0,3\" Row=\"2\" Visibility=\"{Binding VisibilityA, Converter={StaticResource bool2VisibilityConverter}}\" DataContext=\"{Binding ParamObjects[1]}\">\n                      <Grid.ColumnDefinitions>\n                        <ColumnDefinition Width=\"20\" />\n                        <ColumnDefinition Width=\"1.5*\" />\n                        <ColumnDefinition Width=\"1.5*\" />\n                        <ColumnDefinition Width=\"30\" />\n                        <ColumnDefinition Width=\"30\" />\n                      </Grid.ColumnDefinitions>\n                      <TextBlock Grid.Column=\"0\" VerticalAlignment=\"Center\" HorizontalAlignment=\"Center\" FontSize=\"14\" Foreground=\"#808080\" FontFamily=\"Comic Sans MS\" Text=\"{Binding Index}\" />\n                      <TextBox Grid.Column=\"1\" Height=\"30\" Margin=\"0,0,10,0\" Foreground=\"#a6a6a6\" Background=\"#00FFFFFF\" Style=\"{StaticResource PointFValueTextBoxStyle}\" Text=\"{Binding Parent.Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus}\" Tag=\"{Binding ValueNameA}\" ToolTip=\"{Binding Name}\" />\n                      <TextBox Grid.Column=\"2\" Margin=\"0,0,10,0\" Foreground=\"#a6a6a6\" Height=\"30\" IsReadOnly=\"True\" Background=\"#00FFFFFF\" Style=\"{StaticResource DescriptionTextBoxStyle}\" ToolTip=\"{Binding Value}\" Text=\"{Binding Value}\" />\n                      <Button Grid.Column=\"3\" VerticalAlignment=\"Center\" Style=\"{StaticResource DeleteBtnStyle}\" Command=\"{Binding DelParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                      <Button Grid.Column=\"4\" Content=\"…\" VerticalAlignment=\"Center\" Style=\"{StaticResource EditBtnStyle}\" Command=\"{Binding EditParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                    </Grid>\n                    <Grid Margin=\"0,0,0,3\" Row=\"3\" Visibility=\"{Binding VisibilityA, Converter={StaticResource bool2VisibilityConverter}}\" DataContext=\"{Binding ParamObjects[2]}\">\n                      <Grid.ColumnDefinitions>\n                        <ColumnDefinition Width=\"20\" />\n                        <ColumnDefinition Width=\"1.5*\" />\n                        <ColumnDefinition Width=\"1.5*\" />\n                        <ColumnDefinition Width=\"30\" />\n                        <ColumnDefinition Width=\"30\" />\n                      </Grid.ColumnDefinitions>\n                      <TextBlock Grid.Column=\"0\" VerticalAlignment=\"Center\" HorizontalAlignment=\"Center\" FontSize=\"14\" Foreground=\"#808080\" FontFamily=\"Comic Sans MS\" Text=\"{Binding Index}\" />\n                      <TextBox Grid.Column=\"1\" Height=\"30\" Margin=\"0,0,10,0\" Foreground=\"#a6a6a6\" Background=\"#00FFFFFF\" Style=\"{StaticResource PointFValueTextBoxStyle}\" Text=\"{Binding Parent.Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus}\" Tag=\"{Binding ValueNameA}\" ToolTip=\"{Binding Name}\" />\n                      <TextBox Grid.Column=\"2\" Margin=\"0,0,10,0\" Foreground=\"#a6a6a6\" Height=\"30\" IsReadOnly=\"True\" Background=\"#00FFFFFF\" Style=\"{StaticResource DescriptionTextBoxStyle}\" ToolTip=\"{Binding Value}\" Text=\"{Binding Value}\" />\n                      <Button Grid.Column=\"3\" VerticalAlignment=\"Center\" Style=\"{StaticResource DeleteBtnStyle}\" Command=\"{Binding DelParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                      <Button Grid.Column=\"4\" Content=\"…\" VerticalAlignment=\"Center\" Style=\"{StaticResource EditBtnStyle}\" Command=\"{Binding EditParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                    </Grid>\n                  </Grid>\n                </DataTemplate>\n              </ResourceDictionary>\n            </FrameworkElement.Resources>\n          </ContentControl>\n        </ControlTemplate>\n      </Setter.Value>\n    </Setter>\n    <Setter Property=\"FrameworkElement.ToolTip\" Value=\"{Binding Description}\" />\n  </Style>",
+  "lines": 83,
+  "static_refs": [
+   "DeleteBtnStyle",
+   "DescriptionTextBoxStyle",
+   "EditBtnStyle",
+   "NormalTextBoxStyle",
+   "PointFValueTextBoxStyle",
+   "bool2VisibilityConverter",
+   "mydt"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "VMGroupOutputParamStyleExtra": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<Style x:Key=\"VMGroupOutputParamStyleExtra\" TargetType=\"{x:Type ListBoxItem}\">\n    <Setter Property=\"Template\">\n      <Setter.Value>\n        <ControlTemplate TargetType=\"{x:Type ListBoxItem}\">\n          <ContentControl ContentTemplateSelector=\"{StaticResource mydt}\" Content=\"{Binding}\">\n            <FrameworkElement.Resources>\n              <ResourceDictionary>\n                <DataTemplate x:Key=\"ParamObject\">\n                  <Grid Margin=\"0,0,0,3\">\n                    <Grid.ColumnDefinitions>\n                      <ColumnDefinition Width=\"20\" />\n                      <ColumnDefinition Width=\"1.5*\" />\n                      <ColumnDefinition Width=\"1.5*\" />\n                      <ColumnDefinition Width=\"1.5*\" />\n                      <ColumnDefinition Width=\"30\" />\n                      <ColumnDefinition Width=\"30\" />\n                      <ColumnDefinition Width=\"30\" />\n                      <ColumnDefinition Width=\"30\" />\n                    </Grid.ColumnDefinitions>\n                    <TextBlock Grid.Column=\"0\" VerticalAlignment=\"Center\" HorizontalAlignment=\"Center\" FontSize=\"14\" Foreground=\"#808080\" FontFamily=\"Comic Sans MS\" Text=\"{Binding Index}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                    <TextBox Grid.Column=\"1\" Height=\"28\" Margin=\"0,0,10,0\" Foreground=\"#a6a6a6\" Background=\"#00FFFFFF\" Style=\"{StaticResource NormalTextBoxStyle}\" Text=\"{Binding Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus}\" ToolTip=\"{Binding Description}\" IsReadOnly=\"{Binding IsReadOnly}\" />\n                    <TextBox Grid.Column=\"2\" Height=\"28\" Margin=\"0,0,10,0\" ToolTipService.BetweenShowDelay=\"2\" IsReadOnly=\"True\" Foreground=\"#FF666666\" Background=\"#FCFCFC\" BorderBrush=\"#CCCCCD\" Style=\"{StaticResource NormalTextBoxStyle}\" ToolTip=\"{Binding Text, RelativeSource={RelativeSource Self}}\" Text=\"{Binding Value}\" />\n                    <ContentControl Name=\"C\" Grid.Column=\"3\" Height=\"28\" ContentTemplate=\"{StaticResource ButtonSelecter_Simple_sub1}\" Content=\"{Binding ParamValue}\" />\n                    <local:FWButton Grid.Column=\"4\" VerticalAlignment=\"Center\" Style=\"{StaticResource FW_DustbinMediumGrayDeleteIcon_Button_Style}\" Command=\"{Binding DelParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                    <local:FWButton Grid.Column=\"5\" Content=\"…\" VerticalAlignment=\"Center\" Style=\"{StaticResource FW_CommonlyUsedEdit_Button_Style}\" Command=\"{Binding EditParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                    <local:FWButton Grid.Column=\"6\" Content=\"…\" VerticalAlignment=\"Center\" CommandParameter=\"Up\" Style=\"{StaticResource FW_MoveItemUpLightGrayIcon_Button_Style}\" Command=\"{Binding MoveParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                    <local:FWButton Grid.Column=\"7\" Content=\"…\" VerticalAlignment=\"Center\" CommandParameter=\"Down\" Style=\"{StaticResource FW_MoveItemDownLightGrayIcon_Button_Style}\" Command=\"{Binding MoveParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                  </Grid>\n                  <DataTemplate.Triggers>\n                    <DataTrigger Value=\"DropDown\" Binding=\"{Binding OrderTypeA, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type localParamTab:ParamsUserControl}}}\">\n                      <Setter TargetName=\"C\" Property=\"ContentTemplate\" Value=\"{StaticResource ButtonSelecter_Simple_sub}\" />\n                    </DataTrigger>\n                  </DataTemplate.Triggers>\n                </DataTemplate>\n                <DataTemplate x:Key=\"PointFParam\">\n                  <Grid>\n                    <Grid.RowDefinitions>\n                      <RowDefinition Height=\"0\" />\n                      <RowDefinition Height=\"auto\" />\n                      <RowDefinition Height=\"auto\" />\n                      <RowDefinition Height=\"auto\" />\n                    </Grid.RowDefinitions>\n                    <Grid Margin=\"0,0,0,3\" Row=\"1\" Visibility=\"{Binding VisibilityA, Converter={StaticResource bool2VisibilityConverter}}\" DataContext=\"{Binding ParamObjects[0]}\">\n                      <Grid.ColumnDefinitions>\n                        <ColumnDefinition Width=\"20\" />\n                        <ColumnDefinition Width=\"1.5*\" />\n                        <ColumnDefinition Width=\"1.5*\" />\n                        <ColumnDefinition Width=\"1.5*\" />\n                        <ColumnDefinition Width=\"30\" />\n                        <ColumnDefinition Width=\"30\" />\n                        <ColumnDefinition Width=\"30\" />\n                        <ColumnDefinition Width=\"30\" />\n                      </Grid.ColumnDefinitions>\n                      <TextBlock Grid.Column=\"0\" VerticalAlignment=\"Center\" HorizontalAlignment=\"Center\" FontSize=\"14\" Foreground=\"#808080\" FontFamily=\"Comic Sans MS\" Text=\"{Binding Index}\" />\n                      <TextBox Grid.Column=\"1\" Height=\"28\" Margin=\"0,0,10,0\" Foreground=\"#a6a6a6\" Background=\"#00FFFFFF\" Style=\"{StaticResource PointFValueTextBoxStyle}\" Text=\"{Binding Parent.Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus}\" Tag=\"{Binding ValueNameA}\" ToolTip=\"{Binding Name}\" />\n                      <TextBox Grid.Column=\"2\" Height=\"28\" Margin=\"0,0,10,0\" ToolTipService.BetweenShowDelay=\"2\" IsReadOnly=\"True\" Foreground=\"#FF666666\" Background=\"#FCFCFC\" BorderBrush=\"#CCCCCD\" Style=\"{StaticResource NormalTextBoxStyle}\" ToolTip=\"{Binding Text, RelativeSource={RelativeSource Self}}\" Text=\"{Binding Value}\" />\n                      <ContentControl Name=\"C\" Grid.Column=\"3\" Height=\"28\" ContentTemplate=\"{StaticResource ButtonSelecter_Simple_sub1}\" Content=\"{Binding ParamValue}\" />\n                      <local:FWButton Grid.Column=\"4\" VerticalAlignment=\"Center\" Style=\"{StaticResource FW_DustbinMediumGrayDeleteIcon_Button_Style}\" Command=\"{Binding DelParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                      <local:FWButton Grid.Column=\"5\" Content=\"…\" VerticalAlignment=\"Center\" Style=\"{StaticResource FW_CommonlyUsedEdit_Button_Style}\" Command=\"{Binding EditParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                      <local:FWButton Grid.Column=\"6\" Content=\"…\" VerticalAlignment=\"Center\" CommandParameter=\"Up\" Style=\"{StaticResource FW_MoveItemUpLightGrayIcon_Button_Style}\" Command=\"{Binding MoveParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                      <local:FWButton Grid.Column=\"7\" Content=\"…\" VerticalAlignment=\"Center\" CommandParameter=\"Down\" Style=\"{StaticResource FW_MoveItemDownLightGrayIcon_Button_Style}\" Command=\"{Binding MoveParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                    </Grid>\n                    <Grid Margin=\"0,0,0,3\" Row=\"2\" Visibility=\"{Binding VisibilityA, Converter={StaticResource bool2VisibilityConverter}}\" DataContext=\"{Binding ParamObjects[1]}\">\n                      <Grid.ColumnDefinitions>\n                        <ColumnDefinition Width=\"20\" />\n                        <ColumnDefinition Width=\"1.5*\" />\n                        <ColumnDefinition Width=\"1.5*\" />\n                        <ColumnDefinition Width=\"1.5*\" />\n                        <ColumnDefinition Width=\"30\" />\n                        <ColumnDefinition Width=\"30\" />\n                        <ColumnDefinition Width=\"30\" />\n                        <ColumnDefinition Width=\"30\" />\n                      </Grid.ColumnDefinitions>\n                      <TextBlock Grid.Column=\"0\" VerticalAlignment=\"Center\" HorizontalAlignment=\"Center\" FontSize=\"14\" Foreground=\"#808080\" FontFamily=\"Comic Sans MS\" Text=\"{Binding Index}\" />\n                      <TextBox Grid.Column=\"1\" Height=\"28\" Margin=\"0,0,10,0\" Foreground=\"#a6a6a6\" Background=\"#00FFFFFF\" Style=\"{StaticResource PointFValueTextBoxStyle}\" Text=\"{Binding Parent.Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus}\" Tag=\"{Binding ValueNameA}\" ToolTip=\"{Binding Name}\" />\n                      <TextBox Grid.Column=\"2\" Height=\"28\" Margin=\"0,0,10,0\" ToolTipService.BetweenShowDelay=\"2\" IsReadOnly=\"True\" Foreground=\"#FF666666\" Background=\"#FCFCFC\" BorderBrush=\"#CCCCCD\" Style=\"{StaticResource NormalTextBoxStyle}\" ToolTip=\"{Binding Text, RelativeSource={RelativeSource Self}}\" Text=\"{Binding Value}\" />\n                      <ContentControl Name=\"C1\" Grid.Column=\"3\" Height=\"28\" ContentTemplate=\"{StaticResource ButtonSelecter_Simple_sub1}\" Content=\"{Binding ParamValue}\" />\n                      <local:FWButton Grid.Column=\"4\" VerticalAlignment=\"Center\" Style=\"{StaticResource FW_DustbinMediumGrayDeleteIcon_Button_Style}\" Command=\"{Binding DelParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                      <local:FWButton Grid.Column=\"5\" Content=\"…\" VerticalAlignment=\"Center\" Style=\"{StaticResource FW_CommonlyUsedEdit_Button_Style}\" Command=\"{Binding EditParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                      <local:FWButton Grid.Column=\"6\" Content=\"…\" VerticalAlignment=\"Center\" CommandParameter=\"Up\" Style=\"{StaticResource FW_MoveItemUpLightGrayIcon_Button_Style}\" Command=\"{Binding MoveParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                      <local:FWButton Grid.Column=\"7\" Content=\"…\" VerticalAlignment=\"Center\" CommandParameter=\"Down\" Style=\"{StaticResource FW_MoveItemDownLightGrayIcon_Button_Style}\" Command=\"{Binding MoveParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                    </Grid>\n                    <Grid Margin=\"0,0,0,3\" Row=\"3\" Visibility=\"{Binding VisibilityA, Converter={StaticResource bool2VisibilityConverter}}\" DataContext=\"{Binding ParamObjects[2]}\">\n                      <Grid.ColumnDefinitions>\n                        <ColumnDefinition Width=\"20\" />\n                        <ColumnDefinition Width=\"1.5*\" />\n                        <ColumnDefinition Width=\"1.5*\" />\n                        <ColumnDefinition Width=\"1.5*\" />\n                        <ColumnDefinition Width=\"30\" />\n                        <ColumnDefinition Width=\"30\" />\n                        <ColumnDefinition Width=\"30\" />\n                        <ColumnDefinition Width=\"30\" />\n                      </Grid.ColumnDefinitions>\n                      <TextBlock Grid.Column=\"0\" VerticalAlignment=\"Center\" HorizontalAlignment=\"Center\" FontSize=\"14\" Foreground=\"#808080\" FontFamily=\"Comic Sans MS\" Text=\"{Binding Index}\" />\n                      <TextBox Grid.Column=\"1\" Height=\"28\" Margin=\"0,0,10,0\" Foreground=\"#a6a6a6\" Background=\"#00FFFFFF\" Style=\"{StaticResource PointFValueTextBoxStyle}\" Text=\"{Binding Parent.Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus}\" Tag=\"{Binding ValueNameA}\" ToolTip=\"{Binding Name}\" />\n                      <TextBox Grid.Column=\"2\" Height=\"28\" Margin=\"0,0,10,0\" ToolTipService.BetweenShowDelay=\"2\" IsReadOnly=\"True\" Foreground=\"#FF666666\" Background=\"#FCFCFC\" BorderBrush=\"#CCCCCD\" Style=\"{StaticResource NormalTextBoxStyle}\" ToolTip=\"{Binding Text, RelativeSource={RelativeSource Self}}\" Text=\"{Binding Value}\" />\n                      <ContentControl Name=\"C2\" Grid.Column=\"3\" Height=\"28\" ContentTemplate=\"{StaticResource ButtonSelecter_Simple_sub1}\" Content=\"{Binding ParamValue}\" />\n                      <local:FWButton Grid.Column=\"4\" VerticalAlignment=\"Center\" Style=\"{StaticResource FW_DustbinMediumGrayDeleteIcon_Button_Style}\" Command=\"{Binding DelParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                      <local:FWButton Grid.Column=\"5\" Content=\"…\" VerticalAlignment=\"Center\" Style=\"{StaticResource FW_CommonlyUsedEdit_Button_Style}\" Command=\"{Binding EditParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                      <local:FWButton Grid.Column=\"6\" Content=\"…\" VerticalAlignment=\"Center\" CommandParameter=\"Up\" Style=\"{StaticResource FW_MoveItemUpLightGrayIcon_Button_Style}\" Command=\"{Binding MoveParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                      <local:FWButton Grid.Column=\"7\" Content=\"…\" VerticalAlignment=\"Center\" CommandParameter=\"Down\" Style=\"{StaticResource FW_MoveItemDownLightGrayIcon_Button_Style}\" Command=\"{Binding MoveParamCommand}\" Visibility=\"{Binding IsCanDelete, Converter={StaticResource bool2VisibilityConverter}}\" />\n                    </Grid>\n                  </Grid>\n                  <DataTemplate.Triggers>\n                    <DataTrigger Value=\"DropDown\" Binding=\"{Binding OrderTypeA, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type localParamTab:ParamsUserControl}}}\">\n                      <Setter TargetName=\"C\" Property=\"ContentTemplate\" Value=\"{StaticResource ButtonSelecter_Simple_sub}\" />\n                      <Setter TargetName=\"C1\" Property=\"ContentTemplate\" Value=\"{StaticResource ButtonSelecter_Simple_sub}\" />\n                      <Setter TargetName=\"C2\" Property=\"ContentTemplate\" Value=\"{StaticResource ButtonSelecter_Simple_sub}\" />\n                    </DataTrigger>\n                  </DataTemplate.Triggers>\n                </DataTemplate>\n              </ResourceDictionary>\n            </FrameworkElement.Resources>\n          </ContentControl>\n        </ControlTemplate>\n      </Setter.Value>\n    </Setter>\n    <Setter Property=\"FrameworkElement.ToolTip\" Value=\"{Binding Description}\" />\n  </Style>",
+  "lines": 119,
+  "static_refs": [
+   "ButtonSelecter_Simple_sub",
+   "ButtonSelecter_Simple_sub1",
+   "FW_CommonlyUsedEdit_Button_Style",
+   "FW_DustbinMediumGrayDeleteIcon_Button_Style",
+   "FW_MoveItemDownLightGrayIcon_Button_Style",
+   "FW_MoveItemUpLightGrayIcon_Button_Style",
+   "NormalTextBoxStyle",
+   "PointFValueTextBoxStyle",
+   "bool2VisibilityConverter",
+   "mydt"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "VarCacheOutputParam": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<DataTemplate x:Key=\"VarCacheOutputParam\">\n    <StackPanel Margin=\"30,0,10,0\">\n      <Grid Margin=\"0,0,0,3\">\n        <Grid.ColumnDefinitions>\n          <ColumnDefinition Width=\"1.5*\" />\n          <ColumnDefinition Width=\"1.5*\" />\n          <ColumnDefinition Width=\"2.5*\" />\n        </Grid.ColumnDefinitions>\n        <TextBlock Text=\"{DynamicResource Param Name}\" Grid.Column=\"0\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n        <TextBlock Text=\"{DynamicResource Lang_GlobalVariableDefaultValue}\" Grid.Column=\"1\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n        <TextBlock Text=\"{DynamicResource Lang_ParamDescription}\" Grid.Column=\"2\" Style=\"{StaticResource ParamHeadTextBlock}\" />\n      </Grid>\n      <ListBox Background=\"#00FFFFFF\" BorderThickness=\"0\" ScrollViewer.HorizontalScrollBarVisibility=\"Disabled\" ItemContainerStyle=\"{StaticResource VarCacheOutputParamStyle}\" local:ItemsControlExtension.ItemsSource=\"{Binding NameA}\" />\n    </StackPanel>\n  </DataTemplate>",
+  "lines": 15,
+  "static_refs": [
+   "ParamHeadTextBlock",
+   "VarCacheOutputParamStyle"
+  ],
+  "dynamic_refs": [
+   "Lang_GlobalVariableDefaultValue",
+   "Lang_ParamDescription",
+   "Param Name"
+  ],
+  "converters": []
+ },
+ "VarCacheOutputParamStyle": {
+  "found": true,
+  "source": "77f4e3529c73d1454a11ca086e60d53bb6f6d78a06cbcce6a5b7ff172e1c0e9e",
+  "block": "<Style x:Key=\"VarCacheOutputParamStyle\" TargetType=\"{x:Type ListBoxItem}\">\n    <Setter Property=\"Template\">\n      <Setter.Value>\n        <ControlTemplate TargetType=\"{x:Type ListBoxItem}\">\n          <Grid Margin=\"0,0,0,3\">\n            <Grid.ColumnDefinitions>\n              <ColumnDefinition Width=\"1.5*\" />\n              <ColumnDefinition Width=\"1.5*\" />\n              <ColumnDefinition Width=\"2.5*\" />\n            </Grid.ColumnDefinitions>\n            <TextBox Margin=\"0,0,10,0\" Foreground=\"#a6a6a6\" Height=\"28\" IsReadOnly=\"True\" Background=\"#00FFFFFF\" Grid.Column=\"0\" Style=\"{StaticResource NormalTextBoxStyle}\" ToolTip=\"{Binding Description}\" Text=\"{Binding Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus}\" />\n            <TextBox Margin=\"0,0,10,0\" Foreground=\"#a6a6a6\" Height=\"28\" IsReadOnly=\"True\" Background=\"#00FFFFFF\" Grid.Column=\"1\" Style=\"{StaticResource DescriptionTextBoxStyle}\" Text=\"{Binding Value}\" />\n            <TextBox Margin=\"0,0,10,0\" Foreground=\"#a6a6a6\" Height=\"28\" IsReadOnly=\"True\" Background=\"#00FFFFFF\" Grid.Column=\"2\" Style=\"{StaticResource DescriptionTextBoxStyle}\" ToolTip=\"{Binding Description}\" Text=\"{Binding Description}\" />\n          </Grid>\n        </ControlTemplate>\n      </Setter.Value>\n    </Setter>\n    <Setter Property=\"FrameworkElement.ToolTip\" Value=\"{Binding Description}\" />\n  </Style>",
+  "lines": 19,
+  "static_refs": [
+   "DescriptionTextBoxStyle",
+   "NormalTextBoxStyle"
+  ],
+  "dynamic_refs": [],
+  "converters": []
+ },
+ "bool2VisibilityConverter": {
+  "found": true,
+  "source": "0300f6bbcdf7c09a5a72ac28c8ab7ed339f1c9056e1139a1549450f0700e44fa",
+  "block": "<BooleanToVisibilityConverter x:Key=\"bool2VisibilityConverter\" />",
+  "lines": 1,
+  "static_refs": [],
+  "dynamic_refs": [],
+  "converters": []
+ }
+}

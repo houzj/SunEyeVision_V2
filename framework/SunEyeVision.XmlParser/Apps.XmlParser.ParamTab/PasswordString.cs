@@ -10,7 +10,7 @@ public class PasswordString : NameValueItem
 
 	public string DefaultValue;
 
-	private DelegateCommand _ValueChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand _ValueChangedCommand = null;
 
 	public string CurValueA
 	{
@@ -60,7 +60,7 @@ public class PasswordString : NameValueItem
 			//IL_0025: Expected Obj, but got Unknown
 			if (_ValueChangedCommand == null)
 			{
-				_ValueChangedCommand = new DelegateCommand((Action)ValueChangedCmdExecute);
+				_ValueChangedCommand = new Mvvm.Commands.DelegateCommand((Action)ValueChangedCmdExecute);
 			}
 			return (ICommand)_ValueChangedCommand;
 		}

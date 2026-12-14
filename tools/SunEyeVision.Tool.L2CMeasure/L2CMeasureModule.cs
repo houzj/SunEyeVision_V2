@@ -51,19 +51,31 @@ public class L2CMeasureModule : SevModule
 
 	/// <summary>
 	/// 创建后写入参数页「ROI区域→形状」所需的 RoiType 二进制。
-	/// 原厂新建线圆测量节点的 RoiType 为两条圆形卡尺（每条 type=6、version=0）。
-	/// 取证：用户提供的原厂方案 .testdata/vm-full.sol!SolutionFile/MoudleFrame
-	/// （IMVSL2CMeasureModu 块，RoiType 槽偏移 4073773，68 字节）与
-	/// .testdata/vm-comm.sol（偏移 3928093）逐字节一致；两条卡尺中心 (0.5,0.25)/(0.5,0.75)。
+	/// 原厂新建线圆测量节点默认形态 = 一条直线卡尺 + 一条圆卡尺（type=5 + type=6），与用户实机截图一致。
+	/// 取证（原厂工具层原生 DLL，非方案文件）：
+	/// - DLL：C:/Program Files/VisionMaster4.4.0/Applications/Module(sp)/x64/Measurement/
+	///   IMVSL2CMeasureModu/IMVSL2CMeasureModu.dll（sha256 833258c325f85c0d1962dd2d80760f8a6c437034cfdab380a20d2b4693f895cf）。
+	/// - CIMVSL2CMeasureModu::ResetMember @0x1800263a0 写入默认卡尺成员：
+	///   直线块 this+0xc0 = [0.25,0.25,0.75,0.25,-1.0,0.2,0,nNum=20]（0x1800263a0.c 中 this+0xc0..0xdc 赋值）；
+	///   圆块   this+0xe0 = [0.5,0.75,0.1,0,0,0.05,-1.0,nNum=30]（同文件 this+0xe0..0xfc 赋值）。
+	/// - CIMVSL2CMeasureModu::SaveModuleData @0x1800259b0:51-57 把成员直接序列化进 RoiType（长度 0x44=68B）：
+	///   this[0x4ad0]=5 / this[0x4ad1]=0 + memcpy(this+0x4ad2, this+0xc0, 0x20) → 直线条目；
+	///   this[0x4af2]=6 / this[0x4af3]=0 + memcpy(this+0x4af4, this+0xe0, 0x20) → 圆条目。
+	/// - CIMVSL2CMeasureModu::SetParam @0x180022f10:241-312 按同一布局解析（RoiType 前 32B→this+0xc0，
+	///   后 32B→this+0xe0，e0/e4=圆心、e8=半径、f4=宽度），印证成员与字节一一对应。
+	/// 字段口径见 framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/RoiLineCaliper.cs:9-29、
+	/// RoiCircleCaliper.cs:9-29；本 DLL 无自有 ResetDefaultRoi，形态来自 ResetMember + SaveModuleData。
 	/// 缺键时客户端 ModuleParam 读 GetBinaryData 返回 E0000001，ROISelecter.GetBinaryData 吞异常后
 	/// 形状栏空白；这里只在首次创建（键不存在）时补原厂默认值，不绘制、不改写用户已保存值。
 	/// </summary>
 	protected override void OnModuleCreated()
 	{
-		// 原厂字节：06 00 [RoiCircleCaliper 32B] × 2（中心 0.5/0.25 与 0.5/0.75，nNum=30）。
+		// 原厂字节（工具层 DLL ResetMember 成员 + SaveModuleData 序列化口径逐字段推导）：
+		// 05 00 [RoiLineCaliper 32B]（起终点 0.25,0.25→0.75,0.25，nNum=20）
+		// + 06 00 [RoiCircleCaliper 32B]（圆心 0.5,0.75，半径 0.1，nNum=30）。
 		SetBinaryParamDefault("RoiType", Convert.FromHexString(
-			"06000000003f0000803ecdcccc3d0000000000000000cdcc4c3dabaaaa3b1e000000" +
-			"06000000003f0000403fcdcccc3d0000000000000000cdcc4c3dabaaaa3b1e000000"));
+			"05000000803e0000803e0000403f0000803e000080bfcdcc4c3e0000000014000000" +
+			"06000000003f0000403fcdcccc3d0000000000000000cdcc4c3d000080bf1e000000"));
 	}
 
 	public override void ExecuteModule()
@@ -110,7 +122,7 @@ public class L2CMeasureModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		L2CMeasureOutcome outcome = L2CMeasureAlgorithm.Run(line, circle, options, physical);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		// 原厂 0x180017260:169-171 先在输入结构体上就地 CalibTrans，再从同一份结构体写直线/圆端口（半径保持像素量）。
 		PublishResult(TransformLine(line, physical), TransformCircle(circle, physical), outcome, runTime);

@@ -77,7 +77,7 @@ public class TargetTrackModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		TargetTrackStepResult result = _machine.Step(detections, options);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		ApplyLimits(result, options);		PublishResult(result, roi, image, options, runTime);
 	}

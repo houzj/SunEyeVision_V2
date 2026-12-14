@@ -64,7 +64,7 @@ public class ColorSegmentModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		ColorSegmentOutcome outcome = ColorSegmentAlgorithm.Run(source, roi, options);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, runTime);
 		PublishFixture();

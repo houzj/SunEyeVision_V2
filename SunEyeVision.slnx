@@ -247,6 +247,7 @@
     <Project Path="controls/SunEyeVision.MarkInspVAUI/SunEyeVision.MarkInspVAUI.csproj" />
     <Project Path="tools/SunEyeVision.Tool.MarkInsp/SunEyeVision.Tool.MarkInsp.csproj" />
     <Project Path="tests/SunEyeVision.Tool.MarkInsp.Tests/SunEyeVision.Tool.MarkInsp.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.MarkFind/SunEyeVision.Tool.MarkFind.csproj" />
     <Project Path="tools/SunEyeVision.Tool.MarkInspVA/SunEyeVision.Tool.MarkInspVA.csproj" />
     <Project Path="tests/SunEyeVision.Tool.MarkInspVA.Tests/SunEyeVision.Tool.MarkInspVA.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.EdgeInspGroup/SunEyeVision.Tool.EdgeInspGroup.csproj" />
@@ -285,6 +286,7 @@
     <Project Path="tests/SunEyeVision.Tool.Calculator.Tests/SunEyeVision.Tool.Calculator.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.ImageCorrectManual/SunEyeVision.Tool.ImageCorrectManual.csproj" />
     <Project Path="tests/SunEyeVision.Tool.ImageCorrectManual.Tests/SunEyeVision.Tool.ImageCorrectManual.Tests.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.ImageCorrectCalib/SunEyeVision.Tool.ImageCorrectCalib.csproj" />
     <Project Path="tools/SunEyeVision.Tool.Bcr/SunEyeVision.Tool.Bcr.csproj" />
     <Project Path="tests/SunEyeVision.Tool.Bcr.Tests/SunEyeVision.Tool.Bcr.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.Bcr2d/SunEyeVision.Tool.Bcr2d.csproj" />
@@ -299,6 +301,19 @@
     <Project Path="tests/SunEyeVision.Tool.GrayMatchVA.Tests/SunEyeVision.Tool.GrayMatchVA.Tests.csproj" />
     <Project Path="tools/SunEyeVision.Tool.GrayMatch/SunEyeVision.Tool.GrayMatch.csproj" />
     <Project Path="tests/SunEyeVision.Tool.GrayMatch.Tests/SunEyeVision.Tool.GrayMatch.Tests.csproj" />
+    <!-- 标定族 9 项（原厂 Calibration 缺口补建，原厂 SDK 同名声明包 + 算法头/工厂 ABI 逐字照搬；数值解待实机验） -->
+    <Project Path="tools/SunEyeVision.Tool.CalibBoardCalib/SunEyeVision.Tool.CalibBoardCalib.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.CoordinateModule/SunEyeVision.Tool.CoordinateModule.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.ImageCalib/SunEyeVision.Tool.ImageCalib.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.MapCalib/SunEyeVision.Tool.MapCalib.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.NImageCalib/SunEyeVision.Tool.NImageCalib.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.NPointCalib/SunEyeVision.Tool.NPointCalib.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.ReadCalibFile/SunEyeVision.Tool.ReadCalibFile.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.RotateCalib/SunEyeVision.Tool.RotateCalib.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.TranslationCalib/SunEyeVision.Tool.TranslationCalib.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.ImageAcquisition/SunEyeVision.Tool.ImageAcquisition.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.GluePathConduct/SunEyeVision.Tool.GluePathConduct.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.PixelCount/SunEyeVision.Tool.PixelCount.csproj" />
   </Folder>
 
   <Folder Name="/GateWay/">

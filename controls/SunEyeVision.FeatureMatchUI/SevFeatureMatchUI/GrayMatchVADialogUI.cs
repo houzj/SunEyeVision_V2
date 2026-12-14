@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Windows;  // 原厂 GrayMatchVADialogUI.cs:1 照搬
 using SunEyeVision.Controls.BaseInterface;
 using SunEyeVision.XmlParser.ParamTab;
 
@@ -7,15 +8,17 @@ namespace SunEyeVision.ModuleControl;
 
 /// <summary>
 /// 灰度匹配（VA）训练窗（原厂 <c>GrayMatchVADialogUI : HPFeaturepatMatchDialogUI</c>）。
-/// 证据：ToolPackages/Location-GrayMatchModuVAControl/IMVSGrayMatchModuVAControl.decompiled.cs:256-289
-/// —— 只换导出扩展名、数据类与训练入口（CreateGrayPatEVA）。
-///
-/// 本实现不覆写 <c>DefaultStyleKeyProperty</c>：原厂给 GrayMatchVA 单独准备了一套模板
-/// （多出金字塔层数、建模角度三项），本仓没有该 XAML 证据，直接复用 HP 模板；
-/// 这三项训练设置仍由 <see cref="GrayMatchVADialogData"/> 的默认值生效（自动/5 层、-45..45、步长 2）。
+/// 证据：IMVSGrayMatchModuVAControl/IMVSGrayMatchModuVAControl/GrayMatchVADialogUI.cs:7-41。
+/// 本类只换导出扩展名、数据类与建模入口（CreateGrayPatEVA），其余沿用 HP 训练窗。
+/// VA 专属样式见 <c>GrayMatchVADialogUIStyle.xaml</c>（金字塔层数、建模角度三项训练设置）。
 /// </summary>
 public class GrayMatchVADialogUI : HPFeaturepatMatchDialogUI
 {
+	static GrayMatchVADialogUI()
+	{
+		FrameworkElement.DefaultStyleKeyProperty.OverrideMetadata(typeof(GrayMatchVADialogUI), new FrameworkPropertyMetadata(typeof(GrayMatchVADialogUI)));
+	}
+
 	protected override string FilterName => "xml files(*.gmvaxml)|*.gmvaxml";
 
 	/// <summary>原厂 GrayMatchVA 的初始化钩子为空实现。</summary>
@@ -26,6 +29,18 @@ public class GrayMatchVADialogUI : HPFeaturepatMatchDialogUI
 	protected override HPFeaturepatMatchDialogData GetFeaturepatMatchDialogData()
 	{
 		return new GrayMatchVADialogData();
+	}
+
+	/// <summary>原厂 GrayMatchVADialogUI.RefreshByModelData（原件 :27-34）：VA 数据无 HP 的金字塔/阈值字段，刷新时重绘当前图。</summary>
+	public override void RefreshByModelData()
+	{
+		((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).NotifyPropertyChanged("ItemsData");
+		((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).NotifyPropertyChanged("FixPointX");
+		((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).NotifyPropertyChanged("FixPointY");
+		CurImage = ((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).CurImageDataA;
+		ShowImage();
+		FreshOtherMask();
+		RefreshPoints();
 	}
 
 	/// <summary>原厂 CreateGrayPatEVA 对应 NCC 建模分支。</summary>

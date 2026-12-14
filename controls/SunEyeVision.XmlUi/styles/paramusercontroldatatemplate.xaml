@@ -1,10 +1,19 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:localcontrol="clr-namespace:SunEyeVision.XmlUi.ParamTabControl" xmlns:localParamTab="clr-namespace:SunEyeVision.XmlUi.ParamTab" xmlns:localParserTab="clr-namespace:SunEyeVision.XmlParser.ParamTab;assembly=SunEyeVision.XmlParser" xmlns:PControl="clr-namespace:SunEyeVision.PcUi.App.Controls;assembly=SunEyeVision.PcUi.App" xmlns:fwc="clr-namespace:SunEyeVision.Frontend.Controls;assembly=SunEyeVision.Frontend.Controls" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:PCommon="clr-namespace:SunEyeVision.PcUi.App.Common;assembly=SunEyeVision.PcUi.App" xmlns:ei="http://schemas.microsoft.com/expression/2010/interactions" xmlns:local="clr-namespace:SunEyeVision.XmlUi" xmlns:modctrl="clr-namespace:SunEyeVision.XmlUi.ModuleControls" xmlns:imgstitch="clr-namespace:SunEyeVision.XmlUi.ModuleControls.ImgStitch" xmlns:PCControls="clr-namespace:SunEyeVision.PcUi.Controls;assembly=SunEyeVision.PcUi" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:PCImage="clr-namespace:SunEyeVision.PcUi.ImageView;assembly=SunEyeVision.PcUi" xmlns:PCListView="clr-namespace:SunEyeVision.PcUi.ListView;assembly=SunEyeVision.PcUi" xmlns:HPCommom="clr-namespace:SunEyeVision.PcUi.Commom;assembly=SunEyeVision.PcUi" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:SevInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" xmlns:core="clr-namespace:SunEyeVision.Core;assembly=SunEyeVision.Core" xmlns:DisplayForGroupControl="clr-namespace:SunEyeVision.XmlUi.ParamTabControl.DisplayForGroupControl" xmlns:input="clr-namespace:System.Windows.Input;assembly=PresentationCore" xmlns:baseData="clr-namespace:SunEyeVision.BaseData;assembly=SunEyeVision.BaseData" xmlns:system="clr-namespace:System;assembly=mscorlib" xmlns:sys="clr-namespace:System;assembly=mscorlib" xmlns:xmlParser="clr-namespace:SunEyeVision.XmlParser.ItemInterface;assembly=SunEyeVision.XmlParser">
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:localcontrol="clr-namespace:SunEyeVision.XmlUi.ParamTabControl" xmlns:localParamTab="clr-namespace:SunEyeVision.XmlUi.ParamTab" xmlns:localParserTab="clr-namespace:SunEyeVision.XmlParser.ParamTab;assembly=SunEyeVision.XmlParser" xmlns:PControl="clr-namespace:SunEyeVision.PcUi.App.Controls;assembly=SunEyeVision.PcUi.App" xmlns:fwc="clr-namespace:SunEyeVision.Frontend.Controls;assembly=SunEyeVision.Frontend.Controls" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:PCommon="clr-namespace:SunEyeVision.PcUi.App.Common;assembly=SunEyeVision.PcUi.App" xmlns:ei="http://schemas.microsoft.com/expression/2010/interactions" xmlns:local="clr-namespace:SunEyeVision.XmlUi" xmlns:modctrl="clr-namespace:SunEyeVision.XmlUi.ModuleControls" xmlns:imgstitch="clr-namespace:SunEyeVision.XmlUi.ModuleControls.ImgStitch" xmlns:PCControls="clr-namespace:SunEyeVision.PcUi.Controls;assembly=SunEyeVision.PcUi" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:PCImage="clr-namespace:SunEyeVision.PcUi.ImageView;assembly=SunEyeVision.PcUi" xmlns:PCListView="clr-namespace:SunEyeVision.PcUi.ListView;assembly=SunEyeVision.PcUi" xmlns:HPCommom="clr-namespace:SunEyeVision.PcUi.Commom;assembly=SunEyeVision.PcUi" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:SevInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" xmlns:core="clr-namespace:SunEyeVision.Core;assembly=SunEyeVision.Core" xmlns:DisplayForGroupControl="clr-namespace:SunEyeVision.XmlUi.ParamTabControl.DisplayForGroupControl" xmlns:input="clr-namespace:System.Windows.Input;assembly=PresentationCore" xmlns:baseData="clr-namespace:SunEyeVision.BaseData;assembly=SunEyeVision.BaseData" xmlns:system="clr-namespace:System;assembly=mscorlib" xmlns:sys="clr-namespace:System;assembly=mscorlib" xmlns:VmControls="clr-namespace:SunEyeVision.Controls.Core.Converters;assembly=SunEyeVision.Controls" xmlns:UIHelper="clr-namespace:SunEyeVision.UIHelper.Extern;assembly=SunEyeVision.UIHelper" xmlns:VmCore="clr-namespace:SunEyeVision.Core;assembly=SunEyeVision.Core" xmlns:xmlParser="clr-namespace:SunEyeVision.XmlParser.ItemInterface;assembly=SunEyeVision.XmlParser">
   <ResourceDictionary.MergedDictionaries>
     <x:StaticExtension Member="Color:ColorThemesResourceDictionary.Instance" />
     <ResourceDictionary Source="/SunEyeVision.Style;component/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
     <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/BottomButtonStyle.xaml" />
     <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/NormalButtonStyle.xaml" />
+    <!-- 原厂 IMVSColorExtractModuControl/datatemplate/paramusercontroldatatemplate.xaml:5-6 专属合并链：
+         LightRecScrollBarStyle / LightRecVerticalScrollBar / LightRecHorizontalScrollBar 及其 Thumb
+         仅定义于 ScrollBarStyle.xaml，本字典第 4463/4464 行 ColorExtract/ColorSegment 模板引用。
+         原厂专属字典同时合并 RecScrollBarStyle.xaml 与 ScrollBarStyle.xaml；本仓已把该专属字典内容
+         （LightRecScrollViewer / ColorExtractList / ColorSegmentList）并入本主字典，故把原厂完整合并链带过来。
+         顺序：ScrollBarStyle 在 RecScrollBarStyle 之前——WPF「MergedDictionaries 中后定义者胜」，
+         两份字典 13 个同 name key 仍由 RecScrollBarStyle 解析（与修复前逐值一致，无污染），
+         仅新增 ScrollBarStyle 独有的 5 个 LightRec* key，消除重复 key 冲突。 -->
+    <ResourceDictionary Source="/SunEyeVision.Style;component/ScrollBarStyle/ScrollBarStyle.xaml" />
     <ResourceDictionary Source="/SunEyeVision.Style;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
     <ResourceDictionary Source="/SunEyeVision.Style;component/RadioButtonStyle/RadioButtonStyle.xaml" />
     <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/ToggleButtonStyle.xaml" />
@@ -14,13 +23,21 @@
     <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamTemplates.Shell.xaml" />
     <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamTemplates.FormatSaveText.xaml" />
     <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamTemplates.Branch.xaml" />
-    <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamTemplates.GraphicsPoint.xaml" />
     <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamTemplates.DataSortClassify.xaml" />
     <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamTemplates.Comm.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamTemplates.R1Batch1.xaml" />
+    <!-- 原厂 81 份 paramusercontroldatatemplate.xaml 的 456 key 能力面回迁：本文件补齐主字典缺失的 125 key。 -->
+    <!-- R1 第一批 9 项工具 WPF 控件 DataTemplate 回迁（逐控件照搬原厂 BAML 解码模板块）。 -->
+    <!-- R1 第二批 6 项工具 WPF 控件 DataTemplate 回迁（逐控件照搬原厂 BAML 解码模板块）。 -->
+    <!-- R1 第三批通信协议族 5 项工具 WPF 控件 DataTemplate 回迁（逐控件照搬原厂 BAML 解码模板块）。 -->
+    <!-- R1 第四批：原厂 InverseBooleanConverter 资源 key（XmlParser.ParamTab 版，与 UIHelper 版并存）。 -->
     <!-- 原厂同一字典合并 Frontend.Controls 的 FW 控件主题；此处补入展开按钮所需的两份，保持原厂 Expand 模板可解析。 -->
     <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/utilitystyles/fwtogglebuttonstyle/fwtogglebutton.xaml" />
     <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/utilitystyles/fwtogglebuttonstyle/fw_normal_togglebutton_style_ex.xaml" />
   </ResourceDictionary.MergedDictionaries>
+
+  <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
   <local:IsCaliperRoiConverter x:Key="caliperConverter" />
   <local:FgConverter x:Key="FgConverter" />
   <fwc:StringToEnableConverter x:Key="String2EnableConverter" />
@@ -167,10 +184,7 @@
     </localParamTab:LeftRightControl>
   </DataTemplate>
   <DataTemplate x:Key="Boolean">
-    <localParamTab:LeftRightControl Height="28" Margin="{Binding MarginA}" IsEnabled="{Binding AccessModeA, Converter={StaticResource String2EnableConverter}}">
-      <localParamTab:LeftRightControl.LeftContent>
-        <Control Template="{StaticResource TextLeft}" />
-      </localParamTab:LeftRightControl.LeftContent>
+    <localParamTab:LeftRightControl Height="32" Margin="{Binding MarginA}">
       <localParamTab:LeftRightControl.RightContent>
         <ContentControl ContentTemplate="{StaticResource Boolean_sub}" Content="{Binding}" />
       </localParamTab:LeftRightControl.RightContent>
@@ -414,18 +428,7 @@
     </Grid>
   </DataTemplate>
   <DataTemplate x:Key="Expand">
-    <fwc:FWToggleButton Height="28" Margin="0,0,40,0" HorizontalAlignment="Right" Padding="6,0,0,0" VerticalContentAlignment="Center" IsChecked="{Binding CurValueA, Mode=TwoWay}">
-      <FrameworkElement.Style>
-        <Style TargetType="{x:Type fwc:FWToggleButton}" BasedOn="{StaticResource FW_ExpandToCollapse_ToggleButton_Style}">
-          <Setter Property="Content" Value="{DynamicResource 高级参数}" />
-          <Style.Triggers>
-            <Trigger Property="ToggleButton.IsChecked" Value="True">
-              <Setter Property="Content" Value="{DynamicResource 收起}" />
-            </Trigger>
-          </Style.Triggers>
-        </Style>
-      </FrameworkElement.Style>
-    </fwc:FWToggleButton>
+    <ToggleButton Height="30" Margin="0,0,40,0" HorizontalAlignment="Right" Padding="6,0,0,0" VerticalContentAlignment="Center" Content="{DynamicResource 高级参数}" Style="{StaticResource ExpandButtonStyle}" IsChecked="{Binding CurValueA, Mode=TwoWay}" />
   </DataTemplate>
   <DataTemplate x:Key="Enumeration_Sub">
     <ComboBox Name="cb" DisplayMemberPath="DisplayNameALang" SelectedValuePath="ValueA" Style="{StaticResource ListViewComboBoxStyle}" ItemsSource="{Binding EnumEntrysA, Mode=OneWay}" SelectedValue="{Binding CurValueA, Mode=TwoWay}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}">
@@ -437,10 +440,7 @@
     </ComboBox>
   </DataTemplate>
   <DataTemplate x:Key="Enumeration">
-    <localParamTab:LeftRightControl Height="28" IsEnabled="{Binding AccessModeA, Converter={StaticResource String2EnableConverter}}">
-      <localParamTab:LeftRightControl.LeftContent>
-        <Control Template="{StaticResource TextLeft}" />
-      </localParamTab:LeftRightControl.LeftContent>
+    <localParamTab:LeftRightControl Height="32">
       <localParamTab:LeftRightControl.RightContent>
         <ContentControl ContentTemplate="{StaticResource Enumeration_Sub}" Content="{Binding}" />
       </localParamTab:LeftRightControl.RightContent>
@@ -521,10 +521,7 @@
     </ComboBox>
   </DataTemplate>
   <DataTemplate x:Key="EnumerationBx">
-    <localParamTab:LeftRightControl Height="28">
-      <localParamTab:LeftRightControl.LeftContent>
-        <Control Template="{StaticResource TextLeft}" />
-      </localParamTab:LeftRightControl.LeftContent>
+    <localParamTab:LeftRightControl Height="32">
       <localParamTab:LeftRightControl.RightContent>
         <ContentControl ContentTemplate="{StaticResource EnumerationBx_sub}" Content="{Binding}" />
       </localParamTab:LeftRightControl.RightContent>
@@ -651,10 +648,7 @@
     </PCListView:SliderArrange>
   </DataTemplate>
   <DataTemplate x:Key="Integer">
-    <localParamTab:LeftRightControl Height="28" IsEnabled="{Binding AccessModeA, Converter={StaticResource String2EnableConverter}}">
-      <localParamTab:LeftRightControl.LeftContent>
-        <Control Template="{StaticResource TextLeft}" />
-      </localParamTab:LeftRightControl.LeftContent>
+    <localParamTab:LeftRightControl Height="32">
       <localParamTab:LeftRightControl.RightContent>
         <ContentControl ContentTemplate="{StaticResource Integer_Sub}" Content="{Binding}" />
       </localParamTab:LeftRightControl.RightContent>
@@ -686,10 +680,7 @@
     </PCListView:SliderArrange>
   </DataTemplate>
   <DataTemplate x:Key="IntegerBettween">
-    <localParamTab:LeftRightControl Height="28">
-      <localParamTab:LeftRightControl.LeftContent>
-        <Control Template="{StaticResource TextLeft}" />
-      </localParamTab:LeftRightControl.LeftContent>
+    <localParamTab:LeftRightControl Height="32">
       <localParamTab:LeftRightControl.RightContent>
         <ContentControl ContentTemplate="{StaticResource IntegerBettween_Sub}" Content="{Binding}" />
       </localParamTab:LeftRightControl.RightContent>
@@ -909,10 +900,7 @@
     </PCListView:SliderArrangeFloat>
   </DataTemplate>
   <DataTemplate x:Key="Float">
-    <localParamTab:LeftRightControl Height="28" IsEnabled="{Binding AccessModeA, Converter={StaticResource String2EnableConverter}}">
-      <localParamTab:LeftRightControl.LeftContent>
-        <Control Template="{StaticResource TextLeft}" />
-      </localParamTab:LeftRightControl.LeftContent>
+    <localParamTab:LeftRightControl Height="32">
       <localParamTab:LeftRightControl.RightContent>
         <ContentControl ContentTemplate="{StaticResource Float_sub}" Content="{Binding}" />
       </localParamTab:LeftRightControl.RightContent>
@@ -937,10 +925,7 @@
     </PCListView:SliderArrangeFloat>
   </DataTemplate>
   <DataTemplate x:Key="FloatBettween">
-    <localParamTab:LeftRightControl Height="28">
-      <localParamTab:LeftRightControl.LeftContent>
-        <Control Template="{StaticResource TextLeft}" />
-      </localParamTab:LeftRightControl.LeftContent>
+    <localParamTab:LeftRightControl Height="32">
       <localParamTab:LeftRightControl.RightContent>
         <ContentControl ContentTemplate="{StaticResource FloatBettween_sub}" Content="{Binding}" />
       </localParamTab:LeftRightControl.RightContent>
@@ -986,13 +971,10 @@
     </localParamTab:LeftRightControl>
   </DataTemplate>
   <DataTemplate x:Key="StringBx">
-    <localParamTab:LeftRightControl Height="28">
-      <localParamTab:LeftRightControl.LeftContent>
-        <Control Template="{StaticResource TextLeft}" />
-      </localParamTab:LeftRightControl.LeftContent>
+    <localParamTab:LeftRightControl Height="32">
       <localParamTab:LeftRightControl.RightContent>
         <Border Margin="0,4,0,1" Grid.Column="1" BorderThickness="1" BorderBrush="{DynamicResource ListViewComboBoxBordBrush}" CornerRadius="2">
-          <PControl:SevTextBox Foreground="{DynamicResource SevTextBoxFg}" FontSize="14" Background="{DynamicResource ListViewComboBoxBackground}" VerticalContentAlignment="Center" TextWrapping="Wrap" IsReadOnly="True" Style="{DynamicResource TextBox1}" BorderBrush="{x:Null}" Text="{Binding CurValueA}" />
+          <PControl:SevTextBox Foreground="{DynamicResource SevTextBoxFg}" FontSize="14" Background="{DynamicResource ListViewComboBoxBackground}" VerticalContentAlignment="Center" TextWrapping="Wrap" Style="{DynamicResource TextBox1}" BorderBrush="{x:Null}" Text="{Binding CurValueA}" IsReadOnly="{Binding IsReadOnlyA}" />
         </Border>
       </localParamTab:LeftRightControl.RightContent>
     </localParamTab:LeftRightControl>
@@ -4185,270 +4167,291 @@
       </localParamTab:RangeConfigListPanel.ItemTemplate>
     </localParamTab:RangeConfigListPanel>
   </DataTemplate>
-  <!-- 字符比较（原厂 StringCompareModuleControl/datatemplate）：行 = 真实索引 + 绑定选择器 + 上移/下移/删除 -->
-  <DataTemplate x:Key="StringCompareItem">
-    <Grid Margin="5,4,0,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="40" />
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <TextBox Grid.Column="0" Height="26" FontSize="13" Text="{Binding RealIndex, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
-      <ContentControl Grid.Column="1" Height="26" Margin="4,0,0,0" ContentTemplate="{StaticResource ButtonSelecter_sub}" Content="{Binding FilterSelecter}" />
-      <StackPanel Grid.Column="2" Orientation="Horizontal">
-        <Button Width="22" Height="22" Content="↑" Command="{Binding MoveUpCommand}" IsEnabled="{Binding UpEnable}" />
-        <Button Width="22" Height="22" Content="↓" Command="{Binding MoveDownCommand}" IsEnabled="{Binding DownEnable}" />
-        <Button Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
+  <!-- 字符比较：原厂 StringCompareModuleControl/datatemplate/paramusercontroldatatemplate.xaml 逐控件照搬。
+       原厂 local:LeftRightControl 按改名表映射为 localParamTab:LeftRightControl；System.Windows.Interactivity -> i(http://schemas.microsoft.com/xaml/behaviors)；
+       /Apps.XmlUI;component/Resources/ -> /SunEyeVision.XmlUi;component/Resources/；/Apps.Style;component/ -> /SunEyeVision.Style;component/。
+       原厂 StringCompareItem 自研摊平版已移除，改由原厂 ButtonSelecter_StringComp(:104) -> Container(:85) -> StringCompare(:48) 链渲染。 -->
+  <!-- 原厂 StringCompareDeleteTemplate(:36) -->
+  <ControlTemplate x:Key="StringCompareDeleteTemplate" TargetType="{x:Type Button}">
+    <Image Name="Image" Height="24" Width="24" Stretch="None" VerticalAlignment="Center" HorizontalAlignment="Center" Source="/SunEyeVision.XmlUi;component/Resources/delete_normal.png" />
+    <ControlTemplate.Triggers>
+      <Trigger Property="UIElement.IsMouseOver" Value="True">
+        <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/delete_click.png" />
+      </Trigger>
+      <Trigger Property="ButtonBase.IsPressed" Value="True">
+        <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/delete_click.png" />
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <!-- 原厂 StringCompareDownTemplate(:22) -->
+  <ControlTemplate x:Key="StringCompareDownTemplate" TargetType="{x:Type Button}">
+    <Image Name="Image" Height="24" Width="24" Stretch="None" VerticalAlignment="Center" HorizontalAlignment="Center" Source="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序下_normal.png" />
+    <ControlTemplate.Triggers>
+      <Trigger Property="UIElement.IsMouseOver" Value="True">
+        <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序下_click.png" />
+      </Trigger>
+      <Trigger Property="ButtonBase.IsPressed" Value="True">
+        <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序下_click.png" />
+      </Trigger>
+      <Trigger Property="UIElement.IsEnabled" Value="False">
+        <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序下_disable.png" />
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <!-- 原厂 StringCompareUpTemplate(:8) -->
+  <ControlTemplate x:Key="StringCompareUpTemplate" TargetType="{x:Type Button}">
+    <Image Name="Image" Height="24" Width="24" Stretch="None" VerticalAlignment="Center" HorizontalAlignment="Center" Source="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序上_normal.png" />
+    <ControlTemplate.Triggers>
+      <Trigger Property="UIElement.IsMouseOver" Value="True">
+        <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序上_click.png" />
+      </Trigger>
+      <Trigger Property="ButtonBase.IsPressed" Value="True">
+        <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序上_click.png" />
+      </Trigger>
+      <Trigger Property="UIElement.IsEnabled" Value="False">
+        <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序上_disable.png" />
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <!-- 原厂 StringCompare(:48) -->
+  <DataTemplate x:Key="StringCompare">
+    <localParamTab:LeftRightControl Height="32" Margin="5,6,0,0" Visibility="{Binding CustomVisibleA, Converter={StaticResource bool2VisibilityConverter}}">
+      <localParamTab:LeftRightControl.LeftContent>
+        <TextBox Margin="-5,0,0,0" Padding="2,0,0,0" Height="30" Width="30" FontSize="14" HorizontalContentAlignment="Left" Style="{StaticResource input}" Text="{Binding RealIndex}">
+          <i:Interaction.Triggers>
+            <i:EventTrigger EventName="LostFocus">
+              <i:InvokeCommandAction Command="{Binding RealIndexCommand}" />
+            </i:EventTrigger>
+          </i:Interaction.Triggers>
+        </TextBox>
+      </localParamTab:LeftRightControl.LeftContent>
+      <localParamTab:LeftRightControl.RightContent>
+        <ContentControl Margin="-5,0,0,0">
+          <Border>
+            <StackPanel Orientation="Horizontal">
+              <Grid>
+                <ContentControl Width="130" ContentTemplate="{DynamicResource ButtonSelecter_sub}" Content="{Binding FilterSelecter}" />
+              </Grid>
+              <Button Width="24" Height="24" Template="{StaticResource StringCompareUpTemplate}" Command="{Binding MoveUpCommand}" IsEnabled="{Binding UpEnable, Mode=TwoWay}" />
+              <Button Width="24" Height="24" Template="{StaticResource StringCompareDownTemplate}" Command="{Binding MoveDownCommand}" IsEnabled="{Binding DownEnable, Mode=TwoWay}" />
+              <Button Width="24" Height="24" Template="{StaticResource StringCompareDeleteTemplate}" Command="{Binding DeleteCommand}" />
+            </StackPanel>
+          </Border>
+        </ContentControl>
+      </localParamTab:LeftRightControl.RightContent>
+    </localParamTab:LeftRightControl>
+  </DataTemplate>
+  <!-- 原厂 ButtonSelecter_StringComp_Container(:85) -->
+  <DataTemplate x:Key="ButtonSelecter_StringComp_Container">
+    <Grid Margin="5,0,0,0">
+      <StackPanel>
+        <ItemsControl Name="listVarItems" ItemTemplate="{StaticResource StringCompare}" ItemsSource="{Binding ItemsA}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Vertical" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+        </ItemsControl>
+        <Button Margin="30,5,0,3" HorizontalAlignment="Left" Style="{StaticResource BaseImage_ButtonStyle}" Command="{Binding AddCommand}">
+          <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/add_normal.png" />
+          <FrameworkElement.Tag>
+            <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/add_click.png" />
+          </FrameworkElement.Tag>
+        </Button>
       </StackPanel>
     </Grid>
   </DataTemplate>
-  <DataTemplate x:Key="ButtonSelecter_StringComp">
-    <StackPanel>
-      <ItemsControl ItemsSource="{Binding BridgeObjA.ItemsA}" ItemTemplate="{StaticResource StringCompareItem}" />
-      <Button Margin="30,4,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding BridgeObjA.AddCommand}" />
+  <!-- 原厂 AddButtonStringCompare(:75)：图片按钮 add_normal/add_click。 -->
+  <DataTemplate x:Key="AddButtonStringCompare">
+    <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+      <Button Margin="35,5,0,0" Style="{StaticResource BaseImage_ButtonStyle}" Command="{Binding ClickCommand}">
+        <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/add_normal.png" />
+        <FrameworkElement.Tag>
+          <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/add_click.png" />
+        </FrameworkElement.Tag>
+      </Button>
     </StackPanel>
   </DataTemplate>
-  <DataTemplate x:Key="AddButtonStringCompare">
-    <Button Margin="30,4,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding ClickCommand}" />
+  <!-- 原厂 ButtonSelecter_StringComp(:104)：Grid + ContentControl(Container) + PreviewMouseWheel trigger。 -->
+  <DataTemplate x:Key="ButtonSelecter_StringComp">
+    <Grid>
+      <ContentControl Name="btnStringComp" ContentTemplate="{StaticResource ButtonSelecter_StringComp_Container}" Content="{Binding BridgeObjA}" />
+      <i:Interaction.Triggers>
+        <i:EventTrigger EventName="PreviewMouseWheel">
+          <i:InvokeCommandAction Command="{Binding PreviewMouseWheelCommand}" CommandParameter="{Binding ElementName=ButtonSelecter_IOVar}" />
+        </i:EventTrigger>
+      </i:Interaction.Triggers>
+    </Grid>
   </DataTemplate>
-  <!-- 逻辑运算（原厂 AndModuleControl/datatemplate）：模式单选 + 数据行（绑定选择器 + 删除） -->
+  <!-- 逻辑运算：逐控件照搬原厂 AndModuleControl/datatemplate/paramusercontroldatatemplate.xaml:11-142。
+       Vm/Hik→Sev 机械改名；/Apps.XmlUI→/SunEyeVision.XmlUi、/Apps.Style→/SunEyeVision.Style。 -->
+  <Style x:Key="LogicTypeRadioButtonStyle" TargetType="{x:Type RadioButton}">
+    <Setter Property="Foreground" Value="{DynamicResource ParamsTabForeground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LogicTypeButtonBB}" />
+    <Setter Property="Background" Value="{DynamicResource btnEditTemplateBorderBG}" />
+    <Setter Property="UIElement.SnapsToDevicePixels" Value="True" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Width" Value="50" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type RadioButton}">
+          <Grid>
+            <Path Name="path" Data="M50,10 L100,10 L100,30 L91,38 L59,38 L50,30" Fill="{DynamicResource btnEditTemplateBorderBG}" Stretch="Fill" Stroke="{DynamicResource LogicTypeButtonBB}" />
+            <ContentPresenter HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="ToggleButton.IsChecked" Value="True">
+              <Setter TargetName="path" Value="{DynamicResource Col_Theme}" Property="Shape.Stroke" />
+              <Setter TargetName="path" Value="{DynamicResource btnEditTemplateBorderBG}" Property="Shape.Fill" />
+            </Trigger>
+            <Trigger Property="UIElement.IsFocused" Value="True">
+              <Setter TargetName="path" Value="{DynamicResource Col_Theme}" Property="Shape.Stroke" />
+              <Setter TargetName="path" Value="{DynamicResource btnEditTemplateBorderBG}" Property="Shape.Fill" />
+            </Trigger>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="path" Value="{DynamicResource Col_Theme}" Property="Shape.Stroke" />
+              <Setter TargetName="path" Value="{DynamicResource btnEditTemplateBorderBG}" Property="Shape.Fill" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="path" Value="{DynamicResource btnEditTemplateBorderBG}" Property="Shape.Stroke" />
+              <Setter TargetName="path" Value="{DynamicResource Col_Theme}" Property="Shape.Fill" />
+              <Setter Property="Foreground" Value="#FFFFFFFF" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="path" Value="{DynamicResource LogicTypeStroke}" Property="Shape.Stroke" />
+              <Setter TargetName="path" Value="{DynamicResource LogicTypeFill}" Property="Shape.Fill" />
+              <Setter Value="{DynamicResource LogicTypeFG}" Property="Foreground" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <DataTemplate x:Key="EnumEntry_LogicType">
+    <StackPanel Width="50" Height="50" Orientation="Vertical" Margin="5,3,5,0">
+      <RadioButton Name="btnLogicType" Focusable="True" Height="30" IsThreeState="False" Style="{StaticResource LogicTypeRadioButtonStyle}" Content="{Binding DisplayTitleA}" IsEnabled="{Binding IsEnableA}" IsChecked="{Binding IsSelectedA}">
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="Checked">
+            <i:InvokeCommandAction Command="{Binding CheckedCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </RadioButton>
+      <TextBlock Margin="0,3,0,0" HorizontalAlignment="Center" Text="{Lang:ResourceBinding DisplayNameALang}" ToolTip="{Binding DescriptionALang}" />
+    </StackPanel>
+  </DataTemplate>
   <DataTemplate x:Key="EnumerationLogicType">
-    <ItemsControl ItemsSource="{Binding EnumEntrysA, Mode=OneWay}">
+    <ItemsControl ItemTemplate="{StaticResource EnumEntry_LogicType}" ItemsSource="{Binding EnumEntrysA, Mode=OneWay}">
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate>
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center" />
         </ItemsPanelTemplate>
       </ItemsControl.ItemsPanel>
-      <ItemsControl.ItemTemplate>
-        <DataTemplate>
-          <StackPanel Width="50" Margin="5,3,5,0">
-            <RadioButton Height="28" IsThreeState="False" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                         Content="{Binding DisplayTitleA}" IsEnabled="{Binding IsEnableA}"
-                         IsChecked="{Binding IsSelectedA, Mode=OneWay}">
-              <i:Interaction.Triggers>
-                <i:EventTrigger EventName="Checked">
-                  <i:InvokeCommandAction Command="{Binding CheckedCommand}" />
-                </i:EventTrigger>
-              </i:Interaction.Triggers>
-            </RadioButton>
-            <TextBlock Margin="0,3,0,0" HorizontalAlignment="Center" Text="{Binding DisplayNameA}" ToolTip="{Binding DescriptionA}" />
-          </StackPanel>
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
     </ItemsControl>
   </DataTemplate>
-  <DataTemplate x:Key="AndLogicRow">
-    <Grid Margin="5,4,0,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="60" />
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding DisplayIndexA}" />
-      <ContentControl Grid.Column="1" Height="26" ContentTemplate="{StaticResource ButtonSelecter_sub}" Content="{Binding FilterSelecter}" />
-      <Button Grid.Column="2" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}">
-        <Button.Style>
-          <Style TargetType="Button">
-            <Setter Property="Visibility" Value="Collapsed" />
-            <Style.Triggers>
-              <DataTrigger Binding="{Binding CanDeleteA}" Value="True">
-                <Setter Property="Visibility" Value="Visible" />
-              </DataTrigger>
-            </Style.Triggers>
-          </Style>
-        </Button.Style>
-      </Button>
+  <DataTemplate x:Key="LogicOperationItem">
+    <localParamTab:LeftRightControl FrameworkElement.Height="32">
+      <localParamTab:LeftRightControl.LeftContent>
+        <StackPanel Grid.Column="0" Orientation="Horizontal">
+          <TextBlock VerticalAlignment="Center" Text="{DynamicResource Data}" />
+          <TextBlock VerticalAlignment="Center" Text="{Binding DisplayIndexA}" />
+        </StackPanel>
+      </localParamTab:LeftRightControl.LeftContent>
+      <localParamTab:LeftRightControl.RightContent>
+        <ContentControl>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="32" />
+            </Grid.ColumnDefinitions>
+            <ContentControl Grid.Column="0" ContentTemplate="{StaticResource ButtonSelecter_sub}" Content="{Binding FilterSelecter}" />
+            <Button Grid.Column="1" Style="{StaticResource BaseImage_ButtonStyle}" Command="{Binding DeleteCommand}" Visibility="{Binding CanDeleteA, Converter={StaticResource bool2VisibilityConverter}}">
+              <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/delete_normal.png" />
+              <FrameworkElement.Tag>
+                <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/delete_click.png" />
+              </FrameworkElement.Tag>
+            </Button>
+          </Grid>
+        </ContentControl>
+      </localParamTab:LeftRightControl.RightContent>
+    </localParamTab:LeftRightControl>
+  </DataTemplate>
+  <DataTemplate x:Key="ButtonSelecter_LogicItem_Container">
+    <Grid Margin="5,0,0,0">
+      <StackPanel>
+        <ItemsControl Name="listVarItems" ItemTemplate="{StaticResource LogicOperationItem}" ItemsSource="{Binding ItemsA}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Vertical" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+        </ItemsControl>
+        <Button Margin="30,5,0,3" HorizontalAlignment="Left" Style="{StaticResource BaseImage_ButtonStyle}" Command="{Binding AddCommand}" Visibility="{Binding IsAllowAdd, Converter={StaticResource bool2VisibilityConverter}}">
+          <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/add_normal.png" />
+          <FrameworkElement.Tag>
+            <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/add_click.png" />
+          </FrameworkElement.Tag>
+        </Button>
+      </StackPanel>
     </Grid>
   </DataTemplate>
   <DataTemplate x:Key="ButtonSelecter_LogicItem">
-    <StackPanel>
-      <ItemsControl ItemsSource="{Binding BridgeObjA.ItemsA}" ItemTemplate="{StaticResource AndLogicRow}" />
-      <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding BridgeObjA.AddCommand}">
-        <Button.Style>
-          <Style TargetType="Button">
-            <Setter Property="Visibility" Value="Collapsed" />
-            <Style.Triggers>
-              <DataTrigger Binding="{Binding BridgeObjA.IsAllowAdd}" Value="True">
-                <Setter Property="Visibility" Value="Visible" />
-              </DataTrigger>
-            </Style.Triggers>
-          </Style>
-        </Button.Style>
-      </Button>
-    </StackPanel>
-  </DataTemplate>
-  <!-- 计时统计（原厂 TimeStatisticModuleControl/datatemplate）：每行 = 名称 + 起始模块ID + 结束模块ID -->
-  <DataTemplate x:Key="TimeStatisticItem">
-    <Grid Margin="5,4,0,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="90" />
-        <ColumnDefinition Width="80" />
-        <ColumnDefinition Width="80" />
-        <ColumnDefinition Width="*" />
-      </Grid.ColumnDefinitions>
-      <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding TimeName}" />
-      <TextBox Grid.Column="1" Height="26" Margin="0,0,6,0" Text="{Binding StartModuleId, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
-        <i:Interaction.Triggers>
-          <i:EventTrigger EventName="LostFocus">
-            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
-          </i:EventTrigger>
-        </i:Interaction.Triggers>
-      </TextBox>
-      <TextBox Grid.Column="2" Height="26" Margin="0,0,6,0" Text="{Binding EndModuleId, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
-        <i:Interaction.Triggers>
-          <i:EventTrigger EventName="LostFocus">
-            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
-          </i:EventTrigger>
-        </i:Interaction.Triggers>
-      </TextBox>
-      <Button Grid.Column="3" Width="22" Height="22" HorizontalAlignment="Left" Content="×" Command="{Binding DeleteCommand}" />
+    <Grid>
+      <ContentControl Name="bsLogicItem" ContentTemplate="{StaticResource ButtonSelecter_LogicItem_Container}" Content="{Binding BridgeObjA}" />
+      <i:Interaction.Triggers>
+        <i:EventTrigger EventName="PreviewMouseWheel">
+          <i:InvokeCommandAction Command="{Binding PreviewMouseWheelCommand}" CommandParameter="{Binding ElementName=bsRangeConF}" />
+        </i:EventTrigger>
+      </i:Interaction.Triggers>
     </Grid>
   </DataTemplate>
+  <!-- 计时统计（原厂 TimeStatisticModuleControl/datatemplate/paramusercontroldatatemplate.xaml 逐控件照搬）。
+       TimeStatisticItem(:15) = Grid */50，两行 ContentControl(Enumeration_TimeStatistic→起始/结束模块) + 图片删除按钮，
+       Visibility 由 CustomVisibleA 控制；Enumeration_TimeStatistic(:8) / TimeStatistic_Container(:37) / Selecter_TimeStatistic(:58)
+       已在 DataTemplate/ParamUserControlDataTemplate.xaml 原厂照搬。仅机械改名 bool2VisibilityConverter 与图片路径。 -->
+  <DataTemplate x:Key="TimeStatisticItem">
+    <Grid Visibility="{Binding CustomVisibleA, Converter={StaticResource bool2VisibilityConverter}}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="50" />
+      </Grid.ColumnDefinitions>
+      <Grid Column="0">
+        <Grid.RowDefinitions>
+          <RowDefinition />
+          <RowDefinition />
+        </Grid.RowDefinitions>
+        <ContentControl Grid.Row="0" Width="200" Height="32" ContentTemplate="{StaticResource Enumeration_TimeStatistic}" Content="{Binding StartEnumeration}" />
+        <ContentControl Grid.Row="1" Width="200" Height="32" ContentTemplate="{StaticResource Enumeration_TimeStatistic}" Content="{Binding EndEnumeration}" />
+      </Grid>
+      <Button Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center" Style="{StaticResource BaseImage_ButtonStyle}" Command="{Binding DeleteCommand}">
+        <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/resources/delete_normal.png" />
+        <FrameworkElement.Tag>
+          <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/resources/delete_click.png" />
+        </FrameworkElement.Tag>
+      </Button>
+    </Grid>
+  </DataTemplate>
+  <!-- 原厂 TimeConfig(:68) = <local:TimeConfig/> 专属控件；实控 TimeConfig.xaml(ModuleControls/TimeConfig.xaml)。 -->
   <DataTemplate x:Key="TimeConfig">
-    <StackPanel>
-      <ItemsControl ItemsSource="{Binding TimeStatisticItems}" ItemTemplate="{StaticResource TimeStatisticItem}" />
-      <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding AddCommond}" />
-    </StackPanel>
+    <modctrl:TimeConfig />
   </DataTemplate>
   <!-- 数据集合（原厂 DataSetModuleControl/datatemplate）：每行 = 名称 + 类型 + 订阅源 -->
-  <DataTemplate x:Key="DataSetItem">
-    <Grid Margin="5,4,0,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="110" />
-        <ColumnDefinition Width="80" />
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <TextBox Grid.Column="0" Height="26" Margin="0,0,6,0" Text="{Binding NameA, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
-        <i:Interaction.Triggers>
-          <i:EventTrigger EventName="LostFocus">
-            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
-          </i:EventTrigger>
-        </i:Interaction.Triggers>
-      </TextBox>
-      <ComboBox Grid.Column="1" Height="26" Margin="0,0,6,0" ItemsSource="{Binding SelectValueBasicTypes}" SelectedItem="{Binding ValueTypeA, Mode=TwoWay}" />
-      <ContentControl Grid.Column="2" Height="26" Margin="0,0,6,0" ContentTemplate="{StaticResource ButtonSelecter_sub}" Content="{Binding FilterSelecter}" />
-      <Button Grid.Column="3" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
-    </Grid>
-  </DataTemplate>
-  <DataTemplate x:Key="ButtonSelecter_IOVar">
-    <StackPanel>
-      <ItemsControl ItemsSource="{Binding BridgeObjA.ItemsA}" ItemTemplate="{StaticResource DataSetItem}" />
-      <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding BridgeObjA.AddCommand}" />
-    </StackPanel>
-  </DataTemplate>
-  <!-- 数据记录（原厂 DataRecordModuleControl/datatemplate）：每行 = 名称 + 类型(int/float) + 订阅源 -->
-  <DataTemplate x:Key="DataRecordItem">
-    <Grid Margin="5,4,0,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="110" />
-        <ColumnDefinition Width="80" />
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <TextBox Grid.Column="0" Height="26" Margin="0,0,6,0" Text="{Binding NameA, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
-        <i:Interaction.Triggers>
-          <i:EventTrigger EventName="LostFocus">
-            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
-          </i:EventTrigger>
-        </i:Interaction.Triggers>
-      </TextBox>
-      <ComboBox Grid.Column="1" Height="26" Margin="0,0,6,0" ItemsSource="{Binding SelectValueBasicTypes}" SelectedItem="{Binding ValueTypeA, Mode=TwoWay}" />
-      <ContentControl Grid.Column="2" Height="26" Margin="0,0,6,0" ContentTemplate="{StaticResource ButtonSelecter_sub}" Content="{Binding FilterSelecter}" />
-      <Button Grid.Column="3" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
-    </Grid>
-  </DataTemplate>
-  <DataTemplate x:Key="ButtonSelecter_IOVar_Record">
-    <StackPanel>
-      <ItemsControl ItemsSource="{Binding BridgeObjA.ItemsA}" ItemTemplate="{StaticResource DataRecordItem}" />
-      <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding BridgeObjA.AddCommand}" />
-    </StackPanel>
-  </DataTemplate>
-  <!-- 数据筛选（原厂 DataFilterModuleControl）：数据输入页 + 筛选设置页 -->
-  <DataTemplate x:Key="DataFilterInputItem">
-    <Grid Margin="5,4,0,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="110" />
-        <ColumnDefinition Width="80" />
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <TextBox Grid.Column="0" Height="26" Margin="0,0,6,0" Text="{Binding NameA, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
-        <i:Interaction.Triggers>
-          <i:EventTrigger EventName="LostFocus">
-            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
-          </i:EventTrigger>
-        </i:Interaction.Triggers>
-      </TextBox>
-      <ComboBox Grid.Column="1" Height="26" Margin="0,0,6,0" ItemsSource="{Binding SelectValueBasicTypes}" SelectedItem="{Binding ValueTypeA, Mode=TwoWay}" />
-      <ContentControl Grid.Column="2" Height="26" Margin="0,0,6,0" ContentTemplate="{StaticResource ButtonSelecter_sub}" Content="{Binding FilterSelecter}" />
-      <Button Grid.Column="3" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
-    </Grid>
-  </DataTemplate>
+  <!-- DataSetItem：本方扩展：原厂 DataSet 工具的子项模板无证据；本仓 DataSet 外壳的 ItemsControl 消费该 key。 -->
+  <!-- 原厂 DataSetModuleControl/datatemplate/paramusercontroldatatemplate.xaml:59-66（ButtonSelecter_IOVar 外层逐行照搬）。
+       内层 ButtonSelecter_IOVar_Container / _Item 在 ParamTemplates.FullCoverage.xaml:1854/1876 原厂照搬。
+       本仓此前自研 DataSetItem + 空壳 ButtonSelecter_IOVar 遮蔽原厂链，已移除。 -->
+  
+  <!-- 数据记录（原厂 DataRecordModuleControl/datatemplate）：ButtonSelecter_IOVar_Record 及 DataRecordItem 自研摊平版已移除，避免遮蔽 ParamTemplates.FullCoverage.xaml 中照搬的原厂 key 链（EnumerationVarBasicType → Item_Record → Container_Record → Record）。 -->
+  <!-- 数据筛选（原厂 DataFilterModuleControl）：照搬原厂 datatemplate/paramusercontroldatatemplate.xaml，
+       DataTemplate 仅引用控件，真正的界面（InputVar / ConditionGroupItem / ConditionItem / ListViewStyle 等模板）
+       在原厂 DataFilterParam / DataFilterConfig 控件内部。自研摊平模板（DataFilterInputItem / DataFilterGroupItem /
+       DataFilterConditionItem）已从绑定面退场，避免遮蔽控件内部的原厂 key。 -->
   <DataTemplate x:Key="DataFilterParam">
-    <StackPanel>
-      <ItemsControl ItemsSource="{Binding ItemsA}" ItemTemplate="{StaticResource DataFilterInputItem}" />
-      <Button Margin="30,6,0,2" HorizontalAlignment="Left" Width="60" Content="添加" Command="{Binding AddCommand}" />
-    </StackPanel>
-  </DataTemplate>
-  <DataTemplate x:Key="DataFilterGroupItem">
-    <Grid Margin="5,4,0,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="120" />
-        <ColumnDefinition Width="60" />
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <TextBox Grid.Column="0" Height="26" Margin="0,0,6,0" Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
-        <i:Interaction.Triggers>
-          <i:EventTrigger EventName="LostFocus">
-            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
-          </i:EventTrigger>
-        </i:Interaction.Triggers>
-      </TextBox>
-      <TextBox Grid.Column="1" Height="26" Margin="0,0,6,0" Text="{Binding GroupId, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
-        <i:Interaction.Triggers>
-          <i:EventTrigger EventName="LostFocus">
-            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
-          </i:EventTrigger>
-        </i:Interaction.Triggers>
-      </TextBox>
-      <Button Grid.Column="3" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
-    </Grid>
-  </DataTemplate>
-  <DataTemplate x:Key="DataFilterConditionItem">
-    <Grid Margin="5,4,0,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="180" />
-        <ColumnDefinition Width="70" />
-        <ColumnDefinition Width="70" />
-        <ColumnDefinition Width="70" />
-        <ColumnDefinition Width="50" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <TextBox Grid.Column="0" Height="26" Margin="0,0,6,0" Text="{Binding Content, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
-        <i:Interaction.Triggers>
-          <i:EventTrigger EventName="LostFocus">
-            <i:InvokeCommandAction Command="{Binding CommitCommand}" />
-          </i:EventTrigger>
-        </i:Interaction.Triggers>
-      </TextBox>
-      <ComboBox Grid.Column="1" Height="26" Margin="0,0,6,0" ItemsSource="{Binding SelectValueBasicTypes}" SelectedItem="{Binding ValueType, Mode=TwoWay}" />
-      <TextBox Grid.Column="2" Height="26" Margin="0,0,6,0" Text="{Binding Low, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
-      <TextBox Grid.Column="3" Height="26" Margin="0,0,6,0" Text="{Binding High, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
-      <TextBox Grid.Column="4" Height="26" Margin="0,0,6,0" Text="{Binding GroupId, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
-      <Button Grid.Column="5" Width="22" Height="22" Content="×" Command="{Binding DeleteCommand}" />
-    </Grid>
+    <modctrl:DataFilterParam />
   </DataTemplate>
   <DataTemplate x:Key="DataFilterConfig">
-    <StackPanel>
-      <TextBlock Margin="5,4,0,2" Text="条件组（组间为“或”）" />
-      <ItemsControl ItemsSource="{Binding Groups}" ItemTemplate="{StaticResource DataFilterGroupItem}" />
-      <Button Margin="30,4,0,6" HorizontalAlignment="Left" Width="80" Content="添加组" Command="{Binding AddGroupCommand}" />
-      <TextBlock Margin="5,4,0,2" Text="判断条件（组内为“且”，内容=订阅参数，区间闭区间）" />
-      <ItemsControl ItemsSource="{Binding Conditions}" ItemTemplate="{StaticResource DataFilterConditionItem}" />
-      <Button Margin="30,4,0,2" HorizontalAlignment="Left" Width="80" Content="添加条件" Command="{Binding AddConditionCommand}" />
-    </StackPanel>
+    <modctrl:DataFilterConfig />
   </DataTemplate>
   <Style x:Key="LightRecScrollViewer" TargetType="{x:Type ScrollViewer}">
     <!-- 颜色抽取/颜色分割参数页共用（原厂两份 datatemplate 各自定义同名样式，本方合并为一份） -->
@@ -5024,4 +5027,206 @@
       </StackPanel>
     </Grid>
   </DataTemplate>
+
+
+
+
+  <!-- ===== 点集/图形收集模板：内联（依赖已在本字典定义，StaticResource 可解析） ===== -->
+  <DataTemplate x:Key="AddButton_PointSet">
+    <Grid Height="20" Margin="34,8,40,9">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="120" />
+        <ColumnDefinition Width="120" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <HPCommom:SuperImageButton Name="ByPoint" Grid.Column="0" Height="20">
+        <HPCommom:SuperImageButton.NormalConnent>
+          <StackPanel Orientation="Horizontal">
+            <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/add_normal.png" />
+            <TextBlock Text="{DynamicResource RunParam_By Point}" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="#808080" />
+          </StackPanel>
+        </HPCommom:SuperImageButton.NormalConnent>
+        <HPCommom:SuperImageButton.PressedConnent>
+          <StackPanel Orientation="Horizontal">
+            <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/add_click.png" />
+            <TextBlock Text="{DynamicResource RunParam_By Point}" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="{DynamicResource Col_Theme}" />
+          </StackPanel>
+        </HPCommom:SuperImageButton.PressedConnent>
+        <HPCommom:SuperImageButton.MOverConnent>
+          <StackPanel Orientation="Horizontal">
+            <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/add_click.png" />
+            <TextBlock Text="{DynamicResource RunParam_By Point}" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="{DynamicResource Col_Theme}" />
+          </StackPanel>
+        </HPCommom:SuperImageButton.MOverConnent>
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="Click">
+            <HPCommom:ParamsEventCommand CommandParameter="0" Command="{Binding ClickCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </HPCommom:SuperImageButton>
+      <HPCommom:SuperImageButton Name="ByCoordinate" Grid.Column="1" Height="20">
+        <HPCommom:SuperImageButton.NormalConnent>
+          <StackPanel Orientation="Horizontal">
+            <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/add_normal.png" />
+            <TextBlock Text="{DynamicResource RunParam_By Coordinate}" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="#808080" />
+          </StackPanel>
+        </HPCommom:SuperImageButton.NormalConnent>
+        <HPCommom:SuperImageButton.PressedConnent>
+          <StackPanel Orientation="Horizontal">
+            <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/add_click.png" />
+            <TextBlock Text="{DynamicResource RunParam_By Coordinate}" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="{DynamicResource Col_Theme}" />
+          </StackPanel>
+        </HPCommom:SuperImageButton.PressedConnent>
+        <HPCommom:SuperImageButton.MOverConnent>
+          <StackPanel Orientation="Horizontal">
+            <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/add_click.png" />
+            <TextBlock Text="{DynamicResource RunParam_By Coordinate}" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="{DynamicResource Col_Theme}" />
+          </StackPanel>
+        </HPCommom:SuperImageButton.MOverConnent>
+        <i:Interaction.Triggers>
+          <i:EventTrigger EventName="Click">
+            <HPCommom:ParamsEventCommand CommandParameter="1" Command="{Binding ClickCommand}" />
+          </i:EventTrigger>
+        </i:Interaction.Triggers>
+      </HPCommom:SuperImageButton>
+    </Grid>
+  </DataTemplate>
+
+  <DataTemplate x:Key="PointCoordinate">
+    <Grid Height="68" Margin="34,1,40,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="32" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="32" />
+        <RowDefinition Height="4" />
+        <RowDefinition Height="32" />
+      </Grid.RowDefinitions>
+      <Grid Column="0" Row="0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="{Binding LangParamWidth}" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0" Orientation="Horizontal">
+          <Control Template="{StaticResource TextLeft}" />
+          <TextBlock VerticalAlignment="Center" Text="{Binding DisplayIndexA}" />
+          <TextBlock VerticalAlignment="Center" Text="/X" />
+        </StackPanel>
+        <ContentControl Grid.Column="1" ContentTemplate="{StaticResource ButtonSelecter_sub}" Content="{Binding XCoordButtonSelecterA}" />
+      </Grid>
+      <Grid Column="0" Row="2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="{Binding LangParamWidth}" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0" Orientation="Horizontal">
+          <Control Template="{StaticResource TextLeft}" />
+          <TextBlock VerticalAlignment="Center" Text="{Binding DisplayIndexA}" />
+          <TextBlock VerticalAlignment="Center" Text="/Y" />
+        </StackPanel>
+        <ContentControl Grid.Column="1" ContentTemplate="{StaticResource ButtonSelecter_sub}" Content="{Binding YCoordButtonSelecterA}" />
+      </Grid>
+      <Grid Column="1" RowSpan="3" Visibility="{Binding CanDeleteA, Converter={StaticResource BoolToVisibility}}">
+        <Image Stretch="Uniform" Source="/SunEyeVision.Style;component/Resources/ic_delete-line_click.png" />
+        <Button Style="{StaticResource BaseImage_ButtonStyle}" Command="{Binding DeleteCommand}">
+          <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/delete_normal.png" />
+          <FrameworkElement.Tag>
+            <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/delete_click.png" />
+          </FrameworkElement.Tag>
+        </Button>
+      </Grid>
+    </Grid>
+  </DataTemplate>
+
+  <DataTemplate x:Key="Point">
+    <localParamTab:LeftRightControl FrameworkElement.Height="32">
+      <localParamTab:LeftRightControl.LeftContent>
+        <StackPanel Grid.Column="0" Orientation="Horizontal">
+          <Control Template="{StaticResource TextLeft}" />
+          <TextBlock VerticalAlignment="Center" Text="{Binding DisplayIndexA}" />
+        </StackPanel>
+      </localParamTab:LeftRightControl.LeftContent>
+      <localParamTab:LeftRightControl.RightContent>
+        <ContentControl ContentTemplate="{StaticResource ButtonSelecterSub_Del}" Content="{Binding}" />
+      </localParamTab:LeftRightControl.RightContent>
+    </localParamTab:LeftRightControl>
+  </DataTemplate>
+
+  <DataTemplate x:Key="PointSet">
+    <Grid>
+      <ContentControl Name="point" ContentTemplate="{StaticResource Point}" Visibility="{Binding IsPointA, Converter={StaticResource BoolToVisibility}}" Content="{Binding}" />
+      <ContentControl Name="pointCoord" ContentTemplate="{StaticResource PointCoordinate}" Visibility="{Binding IsPointCoordinateA, Converter={StaticResource BoolToVisibility}}" Content="{Binding}" />
+    </Grid>
+  </DataTemplate>
+
+
+  <!-- 数据记录模板链：内联自主字典作用域（ButtonSelecter_sub 等依赖同文件可见，对齐点集修法） -->
+<BooleanToVisibilityConverter x:Key="bool2VisibilityConverter" />
+<VmControls:InverseBoolConverter x:Key="InverseBoolConverter" />
+
+<DataTemplate x:Key="EnumerationVarBasicType">
+    <ComboBox Name="cb" Height="32" Style="{StaticResource ListViewComboBoxStyle}" ItemsSource="{Binding SelectValueBasicTypes}" Text="{Binding ValueTypeA, Mode=TwoWay}" />
+  </DataTemplate>
+
+<DataTemplate x:Key="ButtonSelecter_IOVar_Item_Record">
+    <Grid Margin="0,0,0,6" Height="32" Width="Auto" Visibility="{Binding CustomVisibleA, Converter={StaticResource bool2VisibilityConverter}}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="70" />
+        <ColumnDefinition Width="68" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="42" />
+      </Grid.ColumnDefinitions>
+      <Border Grid.Column="0" BorderBrush="#CCCCCC" BorderThickness="1" Margin="0,0,6,0" CornerRadius="2">
+        <TextBox Name="txtName" BorderThickness="0" Padding="12,0,0,0" VerticalContentAlignment="Center" TextWrapping="NoWrap" FontWeight="Normal" FontFamily="Microsoft YaHei" FontSize="14" Foreground="#808080" Background="#00FFFFFF" Text="{Lang:ResourceBinding NameA, Mode=OneWay}" MaxLength="{Binding LengthA}" IsEnabled="{Binding ContinuousRunEnable, Source={x:Static VmCore:SevSolution.Instance}, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}">
+          <i:Interaction.Triggers>
+            <i:EventTrigger EventName="LostFocus">
+              <UIHelper:ParamsEventCommand Command="{Binding TextChangedCommand}" CommandParameter="{Binding Text, ElementName=txtName}" />
+            </i:EventTrigger>
+          </i:Interaction.Triggers>
+        </TextBox>
+      </Border>
+      <ContentControl Grid.Column="1" Margin="0,0,6,0" ContentTemplate="{StaticResource EnumerationVarBasicType}" Content="{Binding}" IsEnabled="{Binding ContinuousRunEnable, Source={x:Static VmCore:SevSolution.Instance}, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}" />
+      <ContentControl Grid.Column="2" Margin="0,0,6,0" ContentTemplate="{StaticResource ButtonSelecter_sub}" Content="{Binding FilterSelecter}" IsEnabled="{Binding ContinuousRunEnable, Source={x:Static VmCore:SevSolution.Instance}, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}" />
+      <Button Grid.Column="3" Margin="0,0,10,0" Style="{StaticResource BaseImage_ButtonStyle}" Command="{Binding DeleteCommandDataRecord}" IsEnabled="{Binding ContinuousRunEnable, Source={x:Static VmCore:SevSolution.Instance}, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}">
+        <Image Stretch="None" Source="/SunEyeVision.Style;component/resources/delete_normal.png" />
+        <FrameworkElement.Tag>
+          <Image Stretch="None" Source="/SunEyeVision.Style;component/resources/delete_click.png" />
+        </FrameworkElement.Tag>
+      </Button>
+    </Grid>
+  </DataTemplate>
+
+<DataTemplate x:Key="ButtonSelecter_IOVar_Container_Record">
+    <Grid Margin="18,0,0,0">
+      <StackPanel>
+        <ItemsControl Name="listVarItems" ItemTemplate="{StaticResource ButtonSelecter_IOVar_Item_Record}" ItemsSource="{Binding ItemsA}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Vertical" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+        </ItemsControl>
+        <Button Margin="0,10,0,3" HorizontalAlignment="Left" Style="{StaticResource BaseImage_ButtonStyle}" Command="{Binding AddCommand}" IsEnabled="{Binding ContinuousRunEnable, Source={x:Static VmCore:SevSolution.Instance}, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}">
+          <Image Stretch="None" Source="/SunEyeVision.Style;component/resources/add_normal.png" />
+          <FrameworkElement.Tag>
+            <Image Stretch="None" Source="/SunEyeVision.Style;component/resources/add_click.png" />
+          </FrameworkElement.Tag>
+        </Button>
+      </StackPanel>
+    </Grid>
+  </DataTemplate>
+
+  <DataTemplate x:Key="ButtonSelecter_IOVar_Record">
+    <Grid>
+      <ContentControl Name="ButtonSelecter_IOVar" ContentTemplate="{StaticResource ButtonSelecter_IOVar_Container_Record}" Content="{Binding BridgeObjA}" />
+      <i:Interaction.Triggers>
+        <i:EventTrigger EventName="PreviewMouseWheel">
+          <i:InvokeCommandAction Command="{Binding PreviewMouseWheelCommand}" CommandParameter="{Binding ElementName=ButtonSelecter_IOVar}" />
+        </i:EventTrigger>
+      </i:Interaction.Triggers>
+    </Grid>
+  </DataTemplate>
+
+
 </ResourceDictionary>

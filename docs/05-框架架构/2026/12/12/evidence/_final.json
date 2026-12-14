@@ -1,0 +1,2598 @@
+[
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.CostomDialog",
+  "dir": "gateway/SunEyeVision.CostomDialog",
+  "cs": 173,
+  "pairs": [
+   {
+    "file": "ErrorMessages.cs",
+    "orig": "VM.Controls/ErrorMessages.cs:5 internal static class ErrorMessages",
+    "repo": "SevCostomDialog/ErrorMessages.cs:13 internal class ErrorMessages"
+   }
+  ],
+  "orig": "",
+  "overlap": "1/173=1%",
+  "coverage": "NONE",
+  "sdkBest": "VM.CostomDialog.dll(158/175∩159,99%)",
+  "duty": "自定义文件/文件夹选择对话框（Windows Shell COM 封装）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 VM.CostomDialog.dll 159 类型，本仓 158 同名(99%)；starshipxac.Shell 为第三方原样保留，R8 已裁决 CollectionManager 不必迁",
+  "origDetail": "SDK GateWay/GateWay.CostomDialog.dll（159 类型）+ VM.CostomDialog.dll；反编译同名文件 1/173",
+  "evidence": [
+   "原厂 VM.Controls/ErrorMessages.cs:5 internal static class ErrorMessages ↔ 本仓 SevCostomDialog/ErrorMessages.cs:13 internal class ErrorMessages"
+  ]
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay",
+  "dir": "gateway/SunEyeVision.GateWay",
+  "cs": 0,
+  "pairs": [],
+  "orig": "原厂 SDK Applications/GateWay/Lang/（同名三件套）",
+  "coverage": "框架矩阵html",
+  "sdkBest": "-",
+  "duty": "网关多语言资源目录（en-us/zh-cn/zh-tw，非独立程序集）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "本目录只有 Lang 三件、无 csproj；按客观目录仍逐行列出，原厂同目录对应",
+  "origDetail": "SDK Applications/GateWay/Lang/（en-us.xaml / zh-cn.xaml / zh-tw.xaml 三件套）",
+  "evidence": []
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.Base.Xml",
+  "dir": "gateway/SunEyeVision.GateWay.Base.Xml",
+  "cs": 16,
+  "pairs": [],
+  "orig": "",
+  "coverage": "NONE",
+  "sdkBest": "GateWay.Base.Xml.dll(16/17∩16,100%)",
+  "duty": "网关 XML 节点基类/节点表/工具类（BaseNode/NodeList/XmlUtil）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "GateWay.Base.Xml.dll 原厂 16 类型，本仓 17 类型中 16 同名(100%)",
+  "origDetail": "SDK GateWay/GateWay.Base.Xml.dll（16 类型，本仓 16/17 同名 100%）",
+  "evidence": []
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.CommonLib",
+  "dir": "gateway/SunEyeVision.GateWay.CommonLib",
+  "cs": 8,
+  "pairs": [
+   {
+    "file": "CurrentUIHelper.cs",
+    "orig": "VM.PcUI/CurrentUIHelper.cs:5 public class CurrentUIHelper : DependencyObject",
+    "repo": "GateWayCommonLib/CurrentUIHelper.cs:6 public class CurrentUIHelper : DependencyObject"
+   }
+  ],
+  "orig": "",
+  "overlap": "1/8=12%",
+  "coverage": "NONE",
+  "sdkBest": "Apps.Log.dll(1/8∩1,100%)",
+  "duty": "网关公共工具（日志、反射、OPC UA 值编解码、UI 辅助）",
+  "impl": "部分",
+  "status": "黄",
+  "note": "原厂 GateWayCommonLib.dll 仅 6 类型，本仓 8 类型仅 LogHelper 1 同名；四路径未取到逐行反编译件，缺 file:line 证据",
+  "origDetail": "SDK GateWay/GateWayCommonLib.dll（6 类型）；无反编译源",
+  "evidence": [
+   "原厂 VM.PcUI/CurrentUIHelper.cs:5 public class CurrentUIHelper : DependencyObject ↔ 本仓 GateWayCommonLib/CurrentUIHelper.cs:6 public class CurrentUIHelper : DependencyObject"
+  ]
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.Control",
+  "dir": "gateway/SunEyeVision.GateWay.Control",
+  "cs": 287,
+  "pairs": [
+   {
+    "file": "AdditionConverter.cs",
+    "orig": "VM.Controls/AdditionConverter.cs:7 public class AdditionConverter : IValueConverter",
+    "repo": "Sev.Controls.Core.Converters/AdditionConverter.cs:7 public class AdditionConverter : IValueConverter"
+   },
+   {
+    "file": "AllowedSpecialValues.cs",
+    "orig": "VM.Controls/AllowedSpecialValues.cs:6 public enum AllowedSpecialValues",
+    "repo": "Sev.Controls/AllowedSpecialValues.cs:6 public enum AllowedSpecialValues"
+   },
+   {
+    "file": "AnimationRate.cs",
+    "orig": "VM.Controls/AnimationRate.cs:12 private enum RateType",
+    "repo": "Sev.Controls.Core.Media.Animation/AnimationRate.cs:12 private enum RateType"
+   },
+   {
+    "file": "AnimationRateConverter.cs",
+    "orig": "VM.Controls/AnimationRateConverter.cs:8 public class AnimationRateConverter : TypeConverter",
+    "repo": "Sev.Controls.Core.Media.Animation/AnimationRateConverter.cs:8 public class AnimationRateConverter : TypeConverter"
+   }
+  ],
+  "orig": "",
+  "overlap": "278/287=97%",
+  "coverage": "NONE",
+  "sdkBest": "VM.UnRedo.dll(1/297∩1,100%)",
+  "duty": "网关 WPF 控件/转换器集合（与 VM.Controls 同源）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "本仓 287 cs 与原厂 VM.Controls 反编译 278 同名(97%)；Sev.Controls.Core.Converters/AdditionConverter.cs:7 ↔ VM.Controls/AdditionConverter.cs:7",
+  "origDetail": "SDK GateWay/GateWay.Control.dll（120 类型）；VM.Controls 反编译同名文件 278/287=97%",
+  "evidence": [
+   "原厂 VM.Controls/AdditionConverter.cs:7 public class AdditionConverter : IValueConverter ↔ 本仓 Sev.Controls.Core.Converters/AdditionConverter.cs:7 public class AdditionConverter : IValueConverter",
+   "原厂 VM.Controls/AllowedSpecialValues.cs:6 public enum AllowedSpecialValues ↔ 本仓 Sev.Controls/AllowedSpecialValues.cs:6 public enum AllowedSpecialValues",
+   "原厂 VM.Controls/AnimationRate.cs:12 private enum RateType ↔ 本仓 Sev.Controls.Core.Media.Animation/AnimationRate.cs:12 private enum RateType"
+  ]
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.Data",
+  "dir": "gateway/SunEyeVision.GateWay.Data",
+  "cs": 54,
+  "pairs": [
+   {
+    "file": "AttachBinding.cs",
+    "orig": "VM.PcUI/AttachBinding.cs:9 public class AttachBinding : DependencyObject",
+    "repo": "GateWay.Data.Common/AttachBinding.cs:9 public class AttachBinding : DependencyObject"
+   },
+   {
+    "file": "Brush2ColorConverter.cs",
+    "orig": "VM.PcUI/Brush2ColorConverter.cs:8 public class Brush2ColorConverter : IValueConverter",
+    "repo": "GateWay.Data.Common/Brush2ColorConverter.cs:8 public class Brush2ColorConverter : IValueConverter"
+   },
+   {
+    "file": "DependencyPropertyExtensions.cs",
+    "orig": "VM.PcUI/DependencyPropertyExtensions.cs:7 public static class DependencyPropertyExtensions",
+    "repo": "GateWay.Data.Common/DependencyPropertyExtensions.cs:7 public static class DependencyPropertyExtensions"
+   },
+   {
+    "file": "IndexConverter.cs",
+    "orig": "VM.PcUI/IndexConverter.cs:8 public class IndexConverter : IValueConverter",
+    "repo": "GateWay.Data.Common/IndexConverter.cs:8 public class IndexConverter : IValueConverter"
+   }
+  ],
+  "orig": "",
+  "overlap": "8/54=15%",
+  "coverage": "NONE",
+  "sdkBest": "GateWay.Data.dll(19/56∩19,100%)",
+  "duty": "网关数据模型与绑定集合（BindingCollection/DataRecord/图形数据）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 GateWay.Data.dll 19 类型全命中；VM.PcUI/AttachBinding.cs:9 ↔ GateWay.Data.Common/AttachBinding.cs:9",
+  "origDetail": "SDK GateWay/GateWay.Data.dll（19 类型全命中）",
+  "evidence": [
+   "原厂 VM.PcUI/AttachBinding.cs:9 public class AttachBinding : DependencyObject ↔ 本仓 GateWay.Data.Common/AttachBinding.cs:9 public class AttachBinding : DependencyObject",
+   "原厂 VM.PcUI/Brush2ColorConverter.cs:8 public class Brush2ColorConverter : IValueConverter ↔ 本仓 GateWay.Data.Common/Brush2ColorConverter.cs:8 public class Brush2ColorConverter : IValueConverter",
+   "原厂 VM.PcUI/DependencyPropertyExtensions.cs:7 public static class DependencyPropertyExtensions ↔ 本仓 GateWay.Data.Common/DependencyPropertyExtensions.cs:7 public static class DependencyPropertyExtensions"
+  ]
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.FrameworkData",
+  "dir": "gateway/SunEyeVision.GateWay.FrameworkData",
+  "cs": 56,
+  "pairs": [
+   {
+    "file": "MainWindowData.cs",
+    "orig": "VisionMaster.Exe.Audit/MainWindowData.cs:41 public class MainWindowData : NotifyPropertyChangedBase",
+    "repo": "GateWayFramework/MainWindowData.cs:9 public class MainWindowData : NotifyPropertyChangedBase"
+   },
+   {
+    "file": "TitleMenueItemData.cs",
+    "orig": "VisionMaster.Exe.Audit/TitleMenueItemData.cs:51 public class TitleMenueItemData : ItemData",
+    "repo": "GateWayFramework/TitleMenueItemData.cs:18 public class TitleMenueItemData : MenueItemData"
+   }
+  ],
+  "orig": "",
+  "overlap": "2/56=4%",
+  "coverage": "框架矩阵html",
+  "sdkBest": "GateWayFrameworkData.dll(15/59∩27,56%)",
+  "duty": "网关通信地址/设备/收发事件数据模型",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "框架矩阵 §7.3：GateWayFrameworkData.dll 原厂171KB→本仓172KB 对齐；类型 15/27 同名，差为职责拆分",
+  "origDetail": "SDK GateWay/GateWayFrameworkData.dll（27 类型，本仓 15 同名）",
+  "evidence": [
+   "原厂 VisionMaster.Exe.Audit/MainWindowData.cs:41 public class MainWindowData : NotifyPropertyChangedBase ↔ 本仓 GateWayFramework/MainWindowData.cs:9 public class MainWindowData : NotifyPropertyChangedBase",
+   "原厂 VisionMaster.Exe.Audit/TitleMenueItemData.cs:51 public class TitleMenueItemData : ItemData ↔ 本仓 GateWayFramework/TitleMenueItemData.cs:18 public class TitleMenueItemData : MenueItemData"
+  ]
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.FrameworkMain",
+  "dir": "gateway/SunEyeVision.GateWay.FrameworkMain",
+  "cs": 22,
+  "pairs": [
+   {
+    "file": "BoolToBackVisiableConverter.cs",
+    "orig": "VMControls.WPF/BoolToBackVisiableConverter.cs:7 public class BoolToBackVisiableConverter : IValueConverter",
+    "repo": "GateWayFramework/BoolToBackVisiableConverter.cs:7 public class BoolToBackVisiableConverter : IValueConverter"
+   },
+   {
+    "file": "ItemBackgroundConverter.cs",
+    "orig": "VMControls.WPF/ItemBackgroundConverter.cs:8 public class ItemBackgroundConverter : IValueConverter",
+    "repo": "GateWayFramework/ItemBackgroundConverter.cs:8 public class ItemBackgroundConverter : IValueConverter"
+   },
+   {
+    "file": "StringToMultiLenConverter.cs",
+    "orig": "VMControls.WPF/StringToMultiLenConverter.cs:7 public class StringToMultiLenConverter : IValueConverter",
+    "repo": "GateWayFramework/StringToMultiLenConverter.cs:7 public class StringToMultiLenConverter : IValueConverter"
+   }
+  ],
+  "orig": "",
+  "overlap": "3/22=14%",
+  "coverage": "框架矩阵html",
+  "sdkBest": "GateWayFrameworkMain.dll(1/22∩1,100%)",
+  "duty": "网关通信配置对话框与转换器（32 类型/225 方法/107 资源）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "框架矩阵 §7.3 与 evidence/sdk_dll_diff_report.md:17,41-50：32/32 类型、225/225 方法、107/107 资源全对齐，体积差为资源编码",
+  "origDetail": "SDK GateWay/GateWayFrameworkMain.dll（536KB→298KB；32 类型/225 方法/107 资源全对齐）",
+  "evidence": [
+   "原厂 VMControls.WPF/BoolToBackVisiableConverter.cs:7 public class BoolToBackVisiableConverter : IValueConverter ↔ 本仓 GateWayFramework/BoolToBackVisiableConverter.cs:7 public class BoolToBackVisiableConverter : IValueConverter",
+   "原厂 VMControls.WPF/ItemBackgroundConverter.cs:8 public class ItemBackgroundConverter : IValueConverter ↔ 本仓 GateWayFramework/ItemBackgroundConverter.cs:8 public class ItemBackgroundConverter : IValueConverter",
+   "原厂 VMControls.WPF/StringToMultiLenConverter.cs:7 public class StringToMultiLenConverter : IValueConverter ↔ 本仓 GateWayFramework/StringToMultiLenConverter.cs:7 public class StringToMultiLenConverter : IValueConverter"
+  ]
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.Interface",
+  "dir": "gateway/SunEyeVision.GateWay.Interface",
+  "cs": 31,
+  "pairs": [],
+  "orig": "",
+  "coverage": "NONE",
+  "sdkBest": "GatwWay.Interface.dll(25/27∩29,93%)",
+  "duty": "网关对外接口契约（IGetResultValue/IFilter/IImageBox 等）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 GatwWay.Interface.dll（原厂拼写）29 类型，本仓 27 类型中 25 同名(93%)；Vm/Hik→Sev 改名豁免",
+  "origDetail": "SDK GateWay/GatwWay.Interface.dll（原厂拼写，29 类型，本仓 25 同名 93%）",
+  "evidence": []
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.Localization",
+  "dir": "gateway/SunEyeVision.GateWay.Localization",
+  "cs": 8,
+  "pairs": [
+   {
+    "file": "ResourceBinding.cs",
+    "orig": "FrontendUIDesign/ResourceBinding.cs:11 public class ResourceBinding : MarkupExtension",
+    "repo": "GateWay.Localization/ResourceBinding.cs:10 public class ResourceBinding : MarkupExtension"
+   }
+  ],
+  "orig": "",
+  "overlap": "1/8=12%",
+  "coverage": "NONE",
+  "sdkBest": "GateWay.Localization.dll(4/9∩4,100%)",
+  "duty": "网关多语言资源绑定与 XAML 标记扩展（LangResource/ResourceBinding）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "GateWay.Localization.dll 原厂 4 类型全命中；FrontendUIDesign/ResourceBinding.cs:11 ↔ GateWay.Localization/ResourceBinding.cs:10",
+  "origDetail": "SDK GateWay/GateWay.Localization.dll（4 类型全命中）",
+  "evidence": [
+   "原厂 FrontendUIDesign/ResourceBinding.cs:11 public class ResourceBinding : MarkupExtension ↔ 本仓 GateWay.Localization/ResourceBinding.cs:10 public class ResourceBinding : MarkupExtension"
+  ]
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.Server",
+  "dir": "gateway/SunEyeVision.GateWay.Server",
+  "cs": 37,
+  "pairs": [
+   {
+    "file": "NativeMethods.cs",
+    "orig": "VM.PlatformSDKCS.Audit/NativeMethods.cs:6 internal static class NativeMethods",
+    "repo": "GateWayServer/NativeMethods.cs:24 public class NativeMethods"
+   },
+   {
+    "file": "UTF8Marshaler.cs",
+    "orig": "VM.PlatformSDKCS.Audit/UTF8Marshaler.cs:8 public class UTF8Marshaler : ICustomMarshaler",
+    "repo": "GateWayServer/UTF8Marshaler.cs:8 public class UTF8Marshaler : ICustomMarshaler"
+   }
+  ],
+  "orig": "",
+  "overlap": "2/37=5%",
+  "coverage": "NONE",
+  "sdkBest": "GateWayServer.dll(5/110∩8,62%)",
+  "duty": "网关服务端（RPC 客户端/服务端、事件脚本宿主、回调委托）",
+  "impl": "部分",
+  "status": "黄",
+  "note": "原厂 GateWayServer.dll 仅 8 类型，本仓 110 类型仅 5 同名；C++→C# 与 RPC 扩展未取到逐行证据（豁免不掩盖能力差异）",
+  "origDetail": "SDK GateWay/GateWayServer.dll（8 类型，本仓 5 同名）",
+  "evidence": [
+   "原厂 VM.PlatformSDKCS.Audit/NativeMethods.cs:6 internal static class NativeMethods ↔ 本仓 GateWayServer/NativeMethods.cs:24 public class NativeMethods",
+   "原厂 VM.PlatformSDKCS.Audit/UTF8Marshaler.cs:8 public class UTF8Marshaler : ICustomMarshaler ↔ 本仓 GateWayServer/UTF8Marshaler.cs:8 public class UTF8Marshaler : ICustomMarshaler"
+  ]
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.Util",
+  "dir": "gateway/SunEyeVision.GateWay.Util",
+  "cs": 122,
+  "pairs": [
+   {
+    "file": "MemoryHelper.cs",
+    "orig": "VM.PlatformSDKCS.Audit/MemoryHelper.cs:10 public static class MemoryHelper",
+    "repo": "GateWay.Util/MemoryHelper.cs:8 public static class MemoryHelper"
+   },
+   {
+    "file": "NativeMethods.cs",
+    "orig": "VM.PlatformSDKCS.Audit/NativeMethods.cs:6 internal static class NativeMethods",
+    "repo": "GateWay.Util/NativeMethods.cs:6 internal static class NativeMethods"
+   },
+   {
+    "file": "StringUtil.cs",
+    "orig": "VM.PlatformSDKCS.Audit/StringUtil.cs:8 public class StringUtil",
+    "repo": "GateWay.Util/StringUtil.cs:10 public class StringUtil"
+   }
+  ],
+  "orig": "",
+  "overlap": "3/122=2%",
+  "coverage": "NONE",
+  "sdkBest": "GateWay.Util.dll(109/130∩120,91%)",
+  "duty": "网关工具集（加密/序列化/字节与日期工具/端口设置）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "GateWay.Util.dll 原厂 120 类型，本仓 109 同名(91%)；VM.PlatformSDKCS.Audit/MemoryHelper.cs:10 ↔ GateWay.Util/MemoryHelper.cs:8",
+  "origDetail": "SDK GateWay/GateWay.Util.dll（120 类型，本仓 109 同名 91%）",
+  "evidence": [
+   "原厂 VM.PlatformSDKCS.Audit/MemoryHelper.cs:10 public static class MemoryHelper ↔ 本仓 GateWay.Util/MemoryHelper.cs:8 public static class MemoryHelper",
+   "原厂 VM.PlatformSDKCS.Audit/NativeMethods.cs:6 internal static class NativeMethods ↔ 本仓 GateWay.Util/NativeMethods.cs:6 internal static class NativeMethods",
+   "原厂 VM.PlatformSDKCS.Audit/StringUtil.cs:8 public class StringUtil ↔ 本仓 GateWay.Util/StringUtil.cs:10 public class StringUtil"
+  ]
+ },
+ {
+  "group": "gateway",
+  "project": "SunEyeVision.GateWay.Xml",
+  "dir": "gateway/SunEyeVision.GateWay.Xml",
+  "cs": 114,
+  "pairs": [
+   {
+    "file": "AlgorithmTabRoot.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/AlgorithmTabRoot.cs:27 public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot, IUpdateItemRoot, IGetNode, IDisposable",
+    "repo": "GateWay.XmlParser.ParamTab/AlgorithmTabRoot.cs:15 public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot, IItemsRoot"
+   },
+   {
+    "file": "Boolean.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/Boolean.cs:9 public class Boolean : ValueBase, IGroupRunParam",
+    "repo": "GateWay.XmlParser.ParamTab/Boolean.cs:12 public class Boolean : NameValueItem"
+   },
+   {
+    "file": "Category.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/Category.cs:10 public class Category : BaseNode, INotifyPropertyChanged, IName, IDynamicParamSetting, ICanTriggerExecute",
+    "repo": "GateWay.XmlParser.ParamTab/Category.cs:9 public class Category : BaseNode, INotifyPropertyChanged, IName"
+   },
+   {
+    "file": "CategoryNoHead.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/CategoryNoHead.cs:3 public class CategoryNoHead : Category",
+    "repo": "GateWay.XmlParser.ParamTab/CategoryNoHead.cs:3 public class CategoryNoHead : Category"
+   }
+  ],
+  "orig": "",
+  "overlap": "35/114=31%",
+  "coverage": "NONE",
+  "sdkBest": "VM.UnRedo.dll(1/117∩1,100%)",
+  "duty": "网关参数页与 XML 控件（ParamsTabControl/SuperImageButton 等）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 GateWay.Xml.dll 46 类型；Apps.XmlParser.CapabilityAudit 35 同名文件；R1 四批参数页模板已迁（框架矩阵 §6）",
+  "origDetail": "SDK GateWay/GateWay.Xml.dll（46 类型）；Apps.XmlParser.CapabilityAudit 反编译同名 35/114",
+  "evidence": [
+   "原厂 Apps.XmlParser.CapabilityAudit/AlgorithmTabRoot.cs:27 public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot, IUpdateItemRoot, IGetNode, IDisposable ↔ 本仓 GateWay.XmlParser.ParamTab/AlgorithmTabRoot.cs:15 public class AlgorithmTabRoot : BaseNode, INotifyPropertyChanged, IOwner, IRoot, IItemsRoot",
+   "原厂 Apps.XmlParser.CapabilityAudit/Boolean.cs:9 public class Boolean : ValueBase, IGroupRunParam ↔ 本仓 GateWay.XmlParser.ParamTab/Boolean.cs:12 public class Boolean : NameValueItem",
+   "原厂 Apps.XmlParser.CapabilityAudit/Category.cs:10 public class Category : BaseNode, INotifyPropertyChanged, IName, IDynamicParamSetting, ICanTriggerExecute ↔ 本仓 GateWay.XmlParser.ParamTab/Category.cs:9 public class Category : BaseNode, INotifyPropertyChanged, IName"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.BaseControls",
+  "dir": "controls/SunEyeVision.BaseControls",
+  "cs": 132,
+  "pairs": [
+   {
+    "file": "AdditionTemplateSelector.cs",
+    "orig": "VMBaseControls/AdditionTemplateSelector.cs:8 public class AdditionTemplateSelector : DataTemplateSelector",
+    "repo": "SevBaseControls/AdditionTemplateSelector.cs:8 public class AdditionTemplateSelector : DataTemplateSelector"
+   },
+   {
+    "file": "AdditionWTemplateSelector.cs",
+    "orig": "VMBaseControls/AdditionWTemplateSelector.cs:8 public class AdditionWTemplateSelector : DataTemplateSelector",
+    "repo": "SevBaseControls/AdditionWTemplateSelector.cs:8 public class AdditionWTemplateSelector : DataTemplateSelector"
+   },
+   {
+    "file": "AnnularSectorShape.cs",
+    "orig": "VMBaseControls/AnnularSectorShape.cs:9 public class AnnularSectorShape : ShapeControlBase",
+    "repo": "SevBaseControls.Base.ImageView.Shape/AnnularSectorShape.cs:9 public class AnnularSectorShape : ShapeControlBase"
+   },
+   {
+    "file": "Area.cs",
+    "orig": "VMBaseControls/Area.cs:12 public class Area : UserControl, INotifyPropertyChanged",
+    "repo": "SevBaseControls.Base.ImageView.ROI/Area.cs:12 public class Area : UserControl, INotifyPropertyChanged"
+   }
+  ],
+  "orig": "",
+  "overlap": "131/132=99%",
+  "coverage": "NONE",
+  "sdkBest": "VMBaseControls.dll(10/133∩18,56%)",
+  "duty": "基础 WPF 控件与形状/选择器（与 VMBaseControls 同源）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "本仓 132 cs 与原厂 VMBaseControls 反编译 131 同名(99%)；AdditionTemplateSelector.cs:8 逐行同构",
+  "origDetail": "原厂 VMBaseControls.dll；E://逆向证据库//analysis//decompiled//VMBaseControls（同名文件 131/132=99%）",
+  "evidence": [
+   "原厂 VMBaseControls/AdditionTemplateSelector.cs:8 public class AdditionTemplateSelector : DataTemplateSelector ↔ 本仓 SevBaseControls/AdditionTemplateSelector.cs:8 public class AdditionTemplateSelector : DataTemplateSelector",
+   "原厂 VMBaseControls/AdditionWTemplateSelector.cs:8 public class AdditionWTemplateSelector : DataTemplateSelector ↔ 本仓 SevBaseControls/AdditionWTemplateSelector.cs:8 public class AdditionWTemplateSelector : DataTemplateSelector",
+   "原厂 VMBaseControls/AnnularSectorShape.cs:9 public class AnnularSectorShape : ShapeControlBase ↔ 本仓 SevBaseControls.Base.ImageView.Shape/AnnularSectorShape.cs:9 public class AnnularSectorShape : ShapeControlBase"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.CalibGuide",
+  "dir": "controls/SunEyeVision.CalibGuide",
+  "cs": 15,
+  "pairs": [
+   {
+    "file": "GuideButton.cs",
+    "orig": "VisionMasterMain/GuideButton.cs:7 public class GuideButton : Button",
+    "repo": "GuideButton.cs:6 public class GuideButton : Button"
+   }
+  ],
+  "orig": "",
+  "overlap": "1/15=7%",
+  "coverage": "NONE",
+  "sdkBest": "VM.CalibGuide.dll(3/15∩5,60%)",
+  "duty": "标定引导窗口与按钮/信号结果控件",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 VM.CalibGuide.dll 5 类型，本仓 3 同名；VisionMasterMain/GuideButton.cs:7 ↔ GuideButton.cs:6",
+  "origDetail": "原厂 VM.CalibGuide.dll（5 类型，本仓 3 同名）；VisionMasterMain 反编译 GuideButton.cs:7",
+  "evidence": [
+   "原厂 VisionMasterMain/GuideButton.cs:7 public class GuideButton : Button ↔ 本仓 GuideButton.cs:6 public class GuideButton : Button"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.CodeBuild",
+  "dir": "controls/SunEyeVision.CodeBuild",
+  "cs": 198,
+  "pairs": [
+   {
+    "file": "AbstractProject.cs",
+    "orig": "CodeBuild/AbstractProject.cs:9 public class AbstractProject : IProject, ISolutionItem",
+    "repo": "SunEyeVision.CodeBuild/AbstractProject.cs:9 public class AbstractProject : IProject, ISolutionItem"
+   },
+   {
+    "file": "AddIn.cs",
+    "orig": "CodeBuild/AddIn.cs:9 public sealed class AddIn",
+    "repo": "SunEyeVision.CodeBuild/AddIn.cs:9 public sealed class AddIn"
+   },
+   {
+    "file": "AddInAction.cs",
+    "orig": "CodeBuild/AddInAction.cs:3 public enum AddInAction",
+    "repo": "SunEyeVision.CodeBuild/AddInAction.cs:3 public enum AddInAction"
+   },
+   {
+    "file": "AddInLoadException.cs",
+    "orig": "CodeBuild/AddInLoadException.cs:7 public class AddInLoadException : CoreException",
+    "repo": "SunEyeVision.CodeBuild/AddInLoadException.cs:7 public class AddInLoadException : CoreException"
+   }
+  ],
+  "orig": "",
+  "overlap": "197/198=99%",
+  "coverage": "NONE",
+  "sdkBest": "WriteableBitmapEx.Wpf.dll(1/208∩6,17%)",
+  "duty": "算法模块代码生成器（工程模板/文件模板/doozer）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "docs/07-工具逆向/decompiled/CodeBuild 与本仓 197/198 文件同名(99%)；AbstractProject.cs:9 同构",
+  "origDetail": "原厂 VM.CodeBuild.dll；docs/07-工具逆向/decompiled/CodeBuild（同名 197/198=99%）",
+  "evidence": [
+   "原厂 CodeBuild/AbstractProject.cs:9 public class AbstractProject : IProject, ISolutionItem ↔ 本仓 SunEyeVision.CodeBuild/AbstractProject.cs:9 public class AbstractProject : IProject, ISolutionItem",
+   "原厂 CodeBuild/AddIn.cs:9 public sealed class AddIn ↔ 本仓 SunEyeVision.CodeBuild/AddIn.cs:9 public sealed class AddIn",
+   "原厂 CodeBuild/AddInAction.cs:3 public enum AddInAction ↔ 本仓 SunEyeVision.CodeBuild/AddInAction.cs:3 public enum AddInAction"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.ColorTheme",
+  "dir": "controls/SunEyeVision.ColorTheme",
+  "cs": 2,
+  "pairs": [
+   {
+    "file": "ColorResourceBinding.cs",
+    "orig": "Apps.ColorFun/ColorResourceBinding.cs:7 public class ColorResourceBinding : Binding",
+    "repo": "ColorResourceBinding.cs:7 public class ColorResourceBinding : Binding"
+   },
+   {
+    "file": "ColorThemesResourceDictionary.cs",
+    "orig": "Apps.ColorFun/ColorThemesResourceDictionary.cs:12 public class ColorThemesResourceDictionary : DynamicResourceDictionary",
+    "repo": "ColorThemesResourceDictionary.cs:12 public class ColorThemesResourceDictionary : DynamicResourceDictionary"
+   }
+  ],
+  "orig": "",
+  "overlap": "2/2=100%",
+  "coverage": "NONE",
+  "sdkBest": "-",
+  "duty": "配色资源字典与颜色绑定",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 Apps.ColorFun 反编译 ColorResourceBinding.cs:7 与本仓 :7 同构（2/2 同名）",
+  "origDetail": "原厂 Apps.ColorFun 反编译 ColorResourceBinding.cs:7 + Apps.Style.dll（同名 2/2）",
+  "evidence": [
+   "原厂 Apps.ColorFun/ColorResourceBinding.cs:7 public class ColorResourceBinding : Binding ↔ 本仓 ColorResourceBinding.cs:7 public class ColorResourceBinding : Binding",
+   "原厂 Apps.ColorFun/ColorThemesResourceDictionary.cs:12 public class ColorThemesResourceDictionary : DynamicResourceDictionary ↔ 本仓 ColorThemesResourceDictionary.cs:12 public class ColorThemesResourceDictionary : DynamicResourceDictionary"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Controls",
+  "dir": "controls/SunEyeVision.Controls",
+  "cs": 288,
+  "pairs": [
+   {
+    "file": "AdditionConverter.cs",
+    "orig": "VM.Controls/AdditionConverter.cs:7 public class AdditionConverter : IValueConverter",
+    "repo": "SevControls.Core.Converters/AdditionConverter.cs:7 public class AdditionConverter : IValueConverter"
+   },
+   {
+    "file": "AllowedSpecialValues.cs",
+    "orig": "VM.Controls/AllowedSpecialValues.cs:6 public enum AllowedSpecialValues",
+    "repo": "SevControls/AllowedSpecialValues.cs:6 public enum AllowedSpecialValues"
+   },
+   {
+    "file": "AnimationRate.cs",
+    "orig": "VM.Controls/AnimationRate.cs:12 private enum RateType",
+    "repo": "SevControls.Core.Media.Animation/AnimationRate.cs:12 private enum RateType"
+   },
+   {
+    "file": "AnimationRateConverter.cs",
+    "orig": "VM.Controls/AnimationRateConverter.cs:8 public class AnimationRateConverter : TypeConverter",
+    "repo": "SevControls.Core.Media.Animation/AnimationRateConverter.cs:8 public class AnimationRateConverter : TypeConverter"
+   }
+  ],
+  "orig": "",
+  "overlap": "280/288=97%",
+  "coverage": "框架矩阵html",
+  "sdkBest": "VM.UnRedo.dll(1/299∩1,100%)",
+  "duty": "主界面 WPF 控件与转换器大集合（与 VM.Controls 同源）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "本仓 288 cs 与原厂 VM.Controls 反编译 280 同名(97%)；VM.Controls/AdditionConverter.cs:7 ↔ SevControls.Core.Converters/AdditionConverter.cs:7",
+  "origDetail": "原厂 VM.Controls.dll；E 统一库 decompiled/VM.Controls（同名 280/288=97%）",
+  "evidence": [
+   "原厂 VM.Controls/AdditionConverter.cs:7 public class AdditionConverter : IValueConverter ↔ 本仓 SevControls.Core.Converters/AdditionConverter.cs:7 public class AdditionConverter : IValueConverter",
+   "原厂 VM.Controls/AllowedSpecialValues.cs:6 public enum AllowedSpecialValues ↔ 本仓 SevControls/AllowedSpecialValues.cs:6 public enum AllowedSpecialValues",
+   "原厂 VM.Controls/AnimationRate.cs:12 private enum RateType ↔ 本仓 SevControls.Core.Media.Animation/AnimationRate.cs:12 private enum RateType"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Controls.BaseInterface",
+  "dir": "controls/SunEyeVision.Controls.BaseInterface",
+  "cs": 5,
+  "pairs": [],
+  "orig": "",
+  "coverage": "框架矩阵html",
+  "sdkBest": "VMControls.BaseInterface.dll(4/5∩5,80%)",
+  "duty": "控件层基础数据/异常接口（IData/IParamsConfig/ISevException）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 VMControls.BaseInterface.dll 5 类型，本仓 4 同名(80%)；SDK 发布清单依赖遗留见 sdk_dll_diff_report.md:76-81（已标注）",
+  "origDetail": "原厂 VMControls.BaseInterface.dll（5 类型，本仓 4 同名 80%）",
+  "evidence": []
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Controls.Data",
+  "dir": "controls/SunEyeVision.Controls.Data",
+  "cs": 7,
+  "pairs": [
+   {
+    "file": "GlobalToolDataItem.cs",
+    "orig": "VMControls.Data/GlobalToolDataItem.cs:14 public class GlobalToolDataItem : ItemData",
+    "repo": "SevControls.Data/GlobalToolDataItem.cs:14 public class GlobalToolDataItem : ItemData"
+   },
+   {
+    "file": "MainViewData.cs",
+    "orig": "VMControls.Data/MainViewData.cs:9 public class MainViewData : NotifyPropertyChangedBase",
+    "repo": "SevControls.Data/MainViewData.cs:9 public class MainViewData : NotifyPropertyChangedBase"
+   },
+   {
+    "file": "ModuleResultViewData.cs",
+    "orig": "VMControls.Data/ModuleResultViewData.cs:9 public class ModuleResultViewData : INotifyPropertyChanged",
+    "repo": "SevControls.Data/ModuleResultViewData.cs:9 public class ModuleResultViewData : INotifyPropertyChanged"
+   },
+   {
+    "file": "ToolBoxData.cs",
+    "orig": "VMControls.Data/ToolBoxData.cs:17 public class ToolBoxData : NotifyPropertyChangedBase",
+    "repo": "SevControls.Data/ToolBoxData.cs:17 public class ToolBoxData : NotifyPropertyChangedBase"
+   }
+  ],
+  "orig": "",
+  "overlap": "6/7=86%",
+  "coverage": "NONE",
+  "sdkBest": "VMControls.Data.dll(2/7∩2,100%)",
+  "duty": "工具箱/全局变量/模块结果视图数据模型",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 VMControls.Data 反编译 6/7 同名；GlobalToolDataItem.cs:14 逐行同构",
+  "origDetail": "原厂 VMControls.Data.dll；decompiled/VMControls.Data（同名 6/7=86%）",
+  "evidence": [
+   "原厂 VMControls.Data/GlobalToolDataItem.cs:14 public class GlobalToolDataItem : ItemData ↔ 本仓 SevControls.Data/GlobalToolDataItem.cs:14 public class GlobalToolDataItem : ItemData",
+   "原厂 VMControls.Data/MainViewData.cs:9 public class MainViewData : NotifyPropertyChangedBase ↔ 本仓 SevControls.Data/MainViewData.cs:9 public class MainViewData : NotifyPropertyChangedBase",
+   "原厂 VMControls.Data/ModuleResultViewData.cs:9 public class ModuleResultViewData : INotifyPropertyChanged ↔ 本仓 SevControls.Data/ModuleResultViewData.cs:9 public class ModuleResultViewData : INotifyPropertyChanged"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Controls.Interface",
+  "dir": "controls/SunEyeVision.Controls.Interface",
+  "cs": 89,
+  "pairs": [],
+  "orig": "",
+  "coverage": "NONE",
+  "sdkBest": "VMControls.Interface.dll(68/84∩86,81%)",
+  "duty": "控件层接口与 AOP/IoC/懒加载特性（89 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 VMControls.Interface.dll 86 类型，本仓 68 同名(81%)；Ioc.cs:72-84 显式拒绝 .NET Remoting 拦截（零消费者）",
+  "origDetail": "原厂 VMControls.Interface.dll（86 类型，本仓 68 同名 81%）",
+  "evidence": []
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Controls.RenderInterface",
+  "dir": "controls/SunEyeVision.Controls.RenderInterface",
+  "cs": 101,
+  "pairs": [
+   {
+    "file": "IIndex.cs",
+    "orig": "VM.PcUI/IIndex.cs:3 public interface IIndex",
+    "repo": "IIndex.cs:3 public interface IIndex"
+   },
+   {
+    "file": "RoiEventArgs.cs",
+    "orig": "VM.PcUI/RoiEventArgs.cs:5 public class RoiEventArgs : EventArgs",
+    "repo": "RoiEventArgs.cs:5 public class RoiEventArgs : EventArgs"
+   }
+  ],
+  "orig": "",
+  "overlap": "2/101=2%",
+  "coverage": "NONE",
+  "sdkBest": "VMControls.RenderInterface.dll(45/101∩46,98%)",
+  "duty": "渲染层接口/ROI 枚举与事件参数",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "VMControls.RenderInterface.dll 46 类型，本仓 45 同名(98%)；VM.PcUI/IIndex.cs:3 ↔ IIndex.cs:3",
+  "origDetail": "原厂 VMControls.RenderInterface.dll（46 类型，本仓 45 同名 98%）",
+  "evidence": [
+   "原厂 VM.PcUI/IIndex.cs:3 public interface IIndex ↔ 本仓 IIndex.cs:3 public interface IIndex",
+   "原厂 VM.PcUI/RoiEventArgs.cs:5 public class RoiEventArgs : EventArgs ↔ 本仓 RoiEventArgs.cs:5 public class RoiEventArgs : EventArgs"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Controls.Winform.Release",
+  "dir": "controls/SunEyeVision.Controls.Winform.Release",
+  "cs": 45,
+  "pairs": [
+   {
+    "file": "BooleanParamControl.cs",
+    "orig": "FrontendUIDesign/BooleanParamControl.cs:20 public class BooleanParamControl : BaseControl",
+    "repo": "SunEyeVision.Controls.Winform.Release.ExportControl/BooleanParamControl.cs:11 public class BooleanParamControl : UserControl, IBaseControl"
+   },
+   {
+    "file": "CommandButton.cs",
+    "orig": "FrontendUIDesign/CommandButton.cs:32 public class CommandButton : BaseControl",
+    "repo": "SunEyeVision.Controls.Winform.Release.ExportControl/CommandButton.cs:12 public class CommandButton : UserControl, IBaseControl"
+   },
+   {
+    "file": "ConditionalLightControl.cs",
+    "orig": "FrontendUIDesign/ConditionalLightControl.cs:38 public class ConditionalLightControl : BaseControl",
+    "repo": "SunEyeVision.Controls.Winform.Release.ExportControl/ConditionalLightControl.cs:12 public class ConditionalLightControl : UserControl, IBaseControl"
+   },
+   {
+    "file": "GroupBox.cs",
+    "orig": "FrontendUIDesign/GroupBox.cs:35 public class GroupBox : System.Windows.Controls.GroupBox, IXamlObjectOwner, IControlContainer, IDesignerBaseControl, IShowPropertyFilter, IF",
+    "repo": "SunEyeVision.Controls.Winform.Release.ExportControl/GroupBox.cs:9 public class GroupBox : System.Windows.Forms.GroupBox, IBaseControl"
+   }
+  ],
+  "orig": "",
+  "overlap": "17/45=38%",
+  "coverage": "NONE",
+  "sdkBest": "VMControls.Winform.Release.dll(3/45∩3,100%)",
+  "duty": "WinForm 参数控件导出集（布尔/计算器/按钮等）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "VMControls.Winform.Release.dll 3/3 类型命中；FrontendUIDesign/BooleanParamControl.cs:20 ↔ ExportControl/BooleanParamControl.cs:20",
+  "origDetail": "原厂 VMControls.Winform.Release.dll（3/3 类型命中）",
+  "evidence": [
+   "原厂 FrontendUIDesign/BooleanParamControl.cs:20 public class BooleanParamControl : BaseControl ↔ 本仓 SunEyeVision.Controls.Winform.Release.ExportControl/BooleanParamControl.cs:11 public class BooleanParamControl : UserControl, IBaseControl",
+   "原厂 FrontendUIDesign/CommandButton.cs:32 public class CommandButton : BaseControl ↔ 本仓 SunEyeVision.Controls.Winform.Release.ExportControl/CommandButton.cs:12 public class CommandButton : UserControl, IBaseControl",
+   "原厂 FrontendUIDesign/ConditionalLightControl.cs:38 public class ConditionalLightControl : BaseControl ↔ 本仓 SunEyeVision.Controls.Winform.Release.ExportControl/ConditionalLightControl.cs:12 public class ConditionalLightControl : UserControl, IBaseControl"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Controls.Wpf",
+  "dir": "controls/SunEyeVision.Controls.Wpf",
+  "cs": 213,
+  "pairs": [
+   {
+    "file": "ABCdddd.cs",
+    "orig": "VMControls.WPF/ABCdddd.cs:11 public class ABCdddd : AdornerProvider",
+    "repo": "SevControls.WPF.Base.ExternAdorner/ABCdddd.cs:11 public class ABCdddd : AdornerProvider"
+   },
+   {
+    "file": "APoint.cs",
+    "orig": "VMControls.WPF/APoint.cs:6 public class APoint : IComparable<float>",
+    "repo": "SevControls.WPF.Base.Astar/APoint.cs:6 public class APoint : IComparable<float>"
+   },
+   {
+    "file": "AStar.cs",
+    "orig": "VMControls.WPF/AStar.cs:6 public class AStar",
+    "repo": "SevControls.WPF.Base.Astar/AStar.cs:6 public class AStar"
+   },
+   {
+    "file": "ActionType.cs",
+    "orig": "VMControls.WPF/ActionType.cs:3 public enum ActionType",
+    "repo": "SevControls.WPF.GlobalUI/ActionType.cs:3 public enum ActionType"
+   }
+  ],
+  "orig": "",
+  "overlap": "203/213=95%",
+  "coverage": "NONE",
+  "sdkBest": "VMControls.WPF.dll(69/218∩97,71%)",
+  "duty": "WPF 主控件库（流程图/装饰器/数据转换器）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 VMControls.WPF 反编译 203/213 文件同名(95%)；VMControls.WPF.dll 69/97 类型命中",
+  "origDetail": "原厂 VMControls.WPF.dll；decompiled/VMControls.WPF（同名 203/213=95%）",
+  "evidence": [
+   "原厂 VMControls.WPF/ABCdddd.cs:11 public class ABCdddd : AdornerProvider ↔ 本仓 SevControls.WPF.Base.ExternAdorner/ABCdddd.cs:11 public class ABCdddd : AdornerProvider",
+   "原厂 VMControls.WPF/APoint.cs:6 public class APoint : IComparable<float> ↔ 本仓 SevControls.WPF.Base.Astar/APoint.cs:6 public class APoint : IComparable<float>",
+   "原厂 VMControls.WPF/AStar.cs:6 public class AStar ↔ 本仓 SevControls.WPF.Base.Astar/AStar.cs:6 public class AStar"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Controls.Wpf.Release",
+  "dir": "controls/SunEyeVision.Controls.Wpf.Release",
+  "cs": 18,
+  "pairs": [
+   {
+    "file": "BindingPropertyConvert.cs",
+    "orig": "VMControls.WPF.Release/BindingPropertyConvert.cs:9 public class BindingPropertyConvert : IMultiValueConverter",
+    "repo": "SevControls.WPF.Release.Convert/BindingPropertyConvert.cs:9 public class BindingPropertyConvert : IMultiValueConverter"
+   },
+   {
+    "file": "Resources.cs",
+    "orig": "VMControls.WPF.Release/Resources.cs:16 internal class Resources",
+    "repo": "SevControls.WPF.Release.Properties/Resources.cs:16 internal class Resources"
+   },
+   {
+    "file": "Settings.cs",
+    "orig": "VMControls.WPF.Release/Settings.cs:9 internal sealed class Settings : ApplicationSettingsBase",
+    "repo": "SevControls.WPF.Release.Properties/Settings.cs:9 internal sealed class Settings : ApplicationSettingsBase"
+   }
+  ],
+  "orig": "",
+  "overlap": "3/18=17%",
+  "coverage": "NONE",
+  "sdkBest": "VMControls.WPF.Release.dll(2/16∩3,67%)",
+  "duty": "WPF 导出控件基类与转换器（SevWpfUserControl 等）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "VMControls.WPF.Release/BindingPropertyConvert.cs:9 ↔ SevControls.WPF.Release.Convert/BindingPropertyConvert.cs:9",
+  "origDetail": "原厂 VMControls.WPF.Release.dll（3 类型，本仓 2 同名）",
+  "evidence": [
+   "原厂 VMControls.WPF.Release/BindingPropertyConvert.cs:9 public class BindingPropertyConvert : IMultiValueConverter ↔ 本仓 SevControls.WPF.Release.Convert/BindingPropertyConvert.cs:9 public class BindingPropertyConvert : IMultiValueConverter",
+   "原厂 VMControls.WPF.Release/Resources.cs:16 internal class Resources ↔ 本仓 SevControls.WPF.Release.Properties/Resources.cs:16 internal class Resources",
+   "原厂 VMControls.WPF.Release/Settings.cs:9 internal sealed class Settings : ApplicationSettingsBase ↔ 本仓 SevControls.WPF.Release.Properties/Settings.cs:9 internal sealed class Settings : ApplicationSettingsBase"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.DirectoryBrowser",
+  "dir": "controls/SunEyeVision.DirectoryBrowser",
+  "cs": 10,
+  "pairs": [],
+  "orig": "",
+  "coverage": "NONE",
+  "sdkBest": "DirectoryBrowser.dll(3/11∩5,60%)",
+  "duty": "目录/文件浏览对话框与历史记录",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 DirectoryBrowser.dll 5 类型，本仓 3 同名；FileUtil/BrowserHistory 按原厂行为实现",
+  "origDetail": "原厂 DirectoryBrowser.dll（5 类型，本仓 3 同名）",
+  "evidence": []
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.DynamicObjectConfigControl",
+  "dir": "controls/SunEyeVision.DynamicObjectConfigControl",
+  "cs": 77,
+  "pairs": [
+   {
+    "file": "BoolToButtonCombinationHeightConverter.cs",
+    "orig": "DynamicObjectConfigControl/BoolToButtonCombinationHeightConverter.cs:7 public class BoolToButtonCombinationHeightConverter : IValueConverter",
+    "repo": "DynamicObjectConfigControl/BoolToButtonCombinationHeightConverter.cs:7 public class BoolToButtonCombinationHeightConverter : IValueConverter"
+   },
+   {
+    "file": "BoolToGridLengthConverter.cs",
+    "orig": "DynamicObjectConfigControl/BoolToGridLengthConverter.cs:8 public class BoolToGridLengthConverter : IValueConverter",
+    "repo": "DynamicObjectConfigControl/BoolToGridLengthConverter.cs:8 public class BoolToGridLengthConverter : IValueConverter"
+   },
+   {
+    "file": "BoolToGridLengthConverter2.cs",
+    "orig": "DynamicObjectConfigControl/BoolToGridLengthConverter2.cs:8 public class BoolToGridLengthConverter2 : IValueConverter",
+    "repo": "DynamicObjectConfigControl/BoolToGridLengthConverter2.cs:8 public class BoolToGridLengthConverter2 : IValueConverter"
+   },
+   {
+    "file": "BoolToTabControlHeightConverter.cs",
+    "orig": "DynamicObjectConfigControl/BoolToTabControlHeightConverter.cs:7 public class BoolToTabControlHeightConverter : IValueConverter",
+    "repo": "DynamicObjectConfigControl/BoolToTabControlHeightConverter.cs:7 public class BoolToTabControlHeightConverter : IValueConverter"
+   }
+  ],
+  "orig": "",
+  "overlap": "76/77=99%",
+  "coverage": "NONE",
+  "sdkBest": "-",
+  "duty": "动态对象参数配置控件（IO 选择器/按钮组合）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 DynamicObjectConfigControl 反编译 76/77 文件同名(99%)；BoolToButtonCombinationHeightConverter.cs:7 同构",
+  "origDetail": "原厂 DynamicObjectConfigControl.dll；decompiled/DynamicObjectConfigControl（同名 76/77=99%）",
+  "evidence": [
+   "原厂 DynamicObjectConfigControl/BoolToButtonCombinationHeightConverter.cs:7 public class BoolToButtonCombinationHeightConverter : IValueConverter ↔ 本仓 DynamicObjectConfigControl/BoolToButtonCombinationHeightConverter.cs:7 public class BoolToButtonCombinationHeightConverter : IValueConverter",
+   "原厂 DynamicObjectConfigControl/BoolToGridLengthConverter.cs:8 public class BoolToGridLengthConverter : IValueConverter ↔ 本仓 DynamicObjectConfigControl/BoolToGridLengthConverter.cs:8 public class BoolToGridLengthConverter : IValueConverter",
+   "原厂 DynamicObjectConfigControl/BoolToGridLengthConverter2.cs:8 public class BoolToGridLengthConverter2 : IValueConverter ↔ 本仓 DynamicObjectConfigControl/BoolToGridLengthConverter2.cs:8 public class BoolToGridLengthConverter2 : IValueConverter"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.FeatureMatchUI",
+  "dir": "controls/SunEyeVision.FeatureMatchUI",
+  "cs": 42,
+  "pairs": [
+   {
+    "file": "WpfScreen.cs",
+    "orig": "Apps.PcUI.ImageSourceAudit/WpfScreen.cs:10 public class WpfScreen",
+    "repo": "SevFeatureMatchUI/WpfScreen.cs:10 public class WpfScreen"
+   }
+  ],
+  "orig": "",
+  "overlap": "1/42=2%",
+  "coverage": "NONE",
+  "sdkBest": "Apps.PcUI.dll(1/43∩4,25%)",
+  "duty": "特征匹配参数页 UI（对话框数据与装饰器）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "F13 按原厂补齐 RangeConfigListPanel.xaml / HPPyramidFeaturepatMatchDialogUIStyle.xaml（框架矩阵 F13）；框架矩阵 Y3 别名纠错已清零",
+  "origDetail": "原厂 FeatureMatchCommonControl.dll + 工具控件参数页（SDK Module(sp)/x64/.CommonControl/）",
+  "evidence": [
+   "原厂 Apps.PcUI.ImageSourceAudit/WpfScreen.cs:10 public class WpfScreen ↔ 本仓 SevFeatureMatchUI/WpfScreen.cs:10 public class WpfScreen"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Frontend.Controls",
+  "dir": "controls/SunEyeVision.Frontend.Controls",
+  "cs": 150,
+  "pairs": [
+   {
+    "file": "AddButtonMarginConverter.cs",
+    "orig": "Apps.XmlUI/AddButtonMarginConverter.cs:9 public class AddButtonMarginConverter : IValueConverter",
+    "repo": "Frontend.Controls/AddButtonMarginConverter.cs:9 public class AddButtonMarginConverter : IValueConverter"
+   },
+   {
+    "file": "AddComboxVisbileConverter.cs",
+    "orig": "Apps.XmlUI/AddComboxVisbileConverter.cs:9 public class AddComboxVisbileConverter : IValueConverter",
+    "repo": "Frontend.Controls/AddComboxVisbileConverter.cs:9 public class AddComboxVisbileConverter : IValueConverter"
+   },
+   {
+    "file": "AdvancedColorPickerDialog.xaml.cs",
+    "orig": "Apps.XmlUI/AdvancedColorPickerDialog.xaml.cs:12 public partial class AdvancedColorPickerDialog : UserControl, IComponentConnector",
+    "repo": "Frontend.Controls/AdvancedColorPickerDialog.xaml.cs:12 public partial class AdvancedColorPickerDialog : UserControl, IComponentConnector"
+   },
+   {
+    "file": "BitmapImageConverter.cs",
+    "orig": "Apps.XmlUI/BitmapImageConverter.cs:12 public class BitmapImageConverter : IValueConverter",
+    "repo": "Frontend.Controls/BitmapImageConverter.cs:12 public class BitmapImageConverter : IValueConverter"
+   }
+  ],
+  "orig": "",
+  "overlap": "46/150=31%",
+  "coverage": "NONE",
+  "sdkBest": "VM.UnRedo.dll(1/166∩1,100%)",
+  "duty": "前端界面控件与转换器（与原厂 Frontend.Controls 同源）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 Frontend.Controls.dll 60 类型；Apps.XmlUI 反编译 46 同名文件；AddButtonMarginConverter.cs:9 同构",
+  "origDetail": "原厂 Frontend.Controls.dll（60 类型）；decompiled/Apps.XmlUI 同名 46/150",
+  "evidence": [
+   "原厂 Apps.XmlUI/AddButtonMarginConverter.cs:9 public class AddButtonMarginConverter : IValueConverter ↔ 本仓 Frontend.Controls/AddButtonMarginConverter.cs:9 public class AddButtonMarginConverter : IValueConverter",
+   "原厂 Apps.XmlUI/AddComboxVisbileConverter.cs:9 public class AddComboxVisbileConverter : IValueConverter ↔ 本仓 Frontend.Controls/AddComboxVisbileConverter.cs:9 public class AddComboxVisbileConverter : IValueConverter",
+   "原厂 Apps.XmlUI/AdvancedColorPickerDialog.xaml.cs:12 public partial class AdvancedColorPickerDialog : UserControl, IComponentConnector ↔ 本仓 Frontend.Controls/AdvancedColorPickerDialog.xaml.cs:12 public partial class AdvancedColorPickerDialog : UserControl, IComponentConnector"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.FrontendUI.Design",
+  "dir": "controls/SunEyeVision.FrontendUI.Design",
+  "cs": 330,
+  "pairs": [
+   {
+    "file": "AddButton.cs",
+    "orig": "FrontendUIDesign/AddButton.cs:7 internal class AddButton : SuperImageButton",
+    "repo": "FrontendUI.Design.Extensions/AddButton.cs:7 internal class AddButton : SuperImageButton"
+   },
+   {
+    "file": "AdornerLayerHelper.cs",
+    "orig": "FrontendUIDesign/AdornerLayerHelper.cs:8 public class AdornerLayerHelper",
+    "repo": "FrontendUI.Design.Tool/AdornerLayerHelper.cs:8 public class AdornerLayerHelper"
+   },
+   {
+    "file": "AspectRatioControl.cs",
+    "orig": "FrontendUIDesign/AspectRatioControl.cs:6 public class AspectRatioControl : BaseControl, IAspectRatio",
+    "repo": "FrontendUI.Design.Controls/AspectRatioControl.cs:6 public class AspectRatioControl : BaseControl, IAspectRatio"
+   },
+   {
+    "file": "AttachButton.cs",
+    "orig": "FrontendUIDesign/AttachButton.cs:6 public class AttachButton : Button",
+    "repo": "FrontendUI.Design.Extensions/AttachButton.cs:6 public class AttachButton : Button"
+   }
+  ],
+  "orig": "",
+  "overlap": "329/330=100%",
+  "coverage": "NONE",
+  "sdkBest": "FrontendUI.Design.dll(59/353∩81,73%)",
+  "duty": "前端界面设计器扩展与属性编辑器（330 cs/112 XAML）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "docs/07-工具逆向/decompiled/FrontendUIDesign 与本仓 329/330 文件同名(100%)；AddButton.cs:7 同构",
+  "origDetail": "原厂 FrontendUI.Design.dll；decompiled/FrontendUIDesign（同名 329/330=100%）",
+  "evidence": [
+   "原厂 FrontendUIDesign/AddButton.cs:7 internal class AddButton : SuperImageButton ↔ 本仓 FrontendUI.Design.Extensions/AddButton.cs:7 internal class AddButton : SuperImageButton",
+   "原厂 FrontendUIDesign/AdornerLayerHelper.cs:8 public class AdornerLayerHelper ↔ 本仓 FrontendUI.Design.Tool/AdornerLayerHelper.cs:8 public class AdornerLayerHelper",
+   "原厂 FrontendUIDesign/AspectRatioControl.cs:6 public class AspectRatioControl : BaseControl, IAspectRatio ↔ 本仓 FrontendUI.Design.Controls/AspectRatioControl.cs:6 public class AspectRatioControl : BaseControl, IAspectRatio"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.FrontendUI.WPF",
+  "dir": "controls/SunEyeVision.FrontendUI.WPF",
+  "cs": 129,
+  "pairs": [
+   {
+    "file": "BaseControl.cs",
+    "orig": "FrontendUIWpf/BaseControl.cs:29 public class BaseControl : ContentControl, ICustomTypeDescriptor, IXamlObjectOwner, INotifyPropertyChanged, IBinding, IFitSize, IDisposable",
+    "repo": "FrontendUI.WPF.Controls/BaseControl.cs:29 public class BaseControl : ContentControl, ICustomTypeDescriptor, IXamlObjectOwner, INotifyPropertyChanged, IBinding, IFitSize, IDisposable"
+   },
+   {
+    "file": "BinaryConvert.cs",
+    "orig": "FrontendUIWpf/BinaryConvert.cs:8 public class BinaryConvert : TypeConverter",
+    "repo": "FrontendUI.WPF.Convert/BinaryConvert.cs:8 public class BinaryConvert : TypeConverter"
+   },
+   {
+    "file": "BindPathConvert.cs",
+    "orig": "FrontendUIWpf/BindPathConvert.cs:7 public class BindPathConvert : StringConverter",
+    "repo": "FrontendUI.WPF.Convert/BindPathConvert.cs:7 public class BindPathConvert : StringConverter"
+   },
+   {
+    "file": "BindingPathCollectionEditor.xaml.cs",
+    "orig": "FrontendUIWpf/BindingPathCollectionEditor.xaml.cs:10 public partial class BindingPathCollectionEditor : UserControl, IComponentConnector",
+    "repo": "FrontendUI.WPF.Editors/BindingPathCollectionEditor.xaml.cs:10 public partial class BindingPathCollectionEditor : UserControl, IComponentConnector"
+   }
+  ],
+  "orig": "",
+  "overlap": "128/129=99%",
+  "coverage": "NONE",
+  "sdkBest": "FrontendUI.WPF.dll(26/138∩37,70%)",
+  "duty": "前端界面 WPF 控件（129 cs/54 XAML）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "FrontendUIWpf 反编译 128/129 文件同名(99%)；BaseControl.cs:29 同构",
+  "origDetail": "原厂 FrontendUI.WPF.dll；decompiled/FrontendUIWpf（同名 128/129=99%）",
+  "evidence": [
+   "原厂 FrontendUIWpf/BaseControl.cs:29 public class BaseControl : ContentControl, ICustomTypeDescriptor, IXamlObjectOwner, INotifyPropertyChanged, IBinding, IFitSize, IDisposable ↔ 本仓 FrontendUI.WPF.Controls/BaseControl.cs:29 public class BaseControl : ContentControl, ICustomTypeDescriptor, IXamlObjectOwner, INotifyPropertyChanged, IBinding, IFitSize, IDisposable",
+   "原厂 FrontendUIWpf/BinaryConvert.cs:8 public class BinaryConvert : TypeConverter ↔ 本仓 FrontendUI.WPF.Convert/BinaryConvert.cs:8 public class BinaryConvert : TypeConverter",
+   "原厂 FrontendUIWpf/BindPathConvert.cs:7 public class BindPathConvert : StringConverter ↔ 本仓 FrontendUI.WPF.Convert/BindPathConvert.cs:7 public class BindPathConvert : StringConverter"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.GlobalScriptUI",
+  "dir": "controls/SunEyeVision.GlobalScriptUI",
+  "cs": 19,
+  "pairs": [
+   {
+    "file": "LogHelper.cs",
+    "orig": "Managed/LogHelper.cs:12 public class LogHelper",
+    "repo": "SunEyeVision.GlobalScriptUI/LogHelper.cs:5 public class LogHelper"
+   },
+   {
+    "file": "RefrencesType.cs",
+    "orig": "Managed/RefrencesType.cs:3 public enum RefrencesType",
+    "repo": "SunEyeVision.GlobalScriptUI/RefrencesType.cs:3 public enum RefrencesType"
+   },
+   {
+    "file": "ShellRefrences.cs",
+    "orig": "Managed/ShellRefrences.cs:6 public class ShellRefrences",
+    "repo": "SunEyeVision.GlobalScriptUI/ShellRefrences.cs:6 public class ShellRefrences"
+   }
+  ],
+  "orig": "",
+  "overlap": "3/19=16%",
+  "coverage": "NONE",
+  "sdkBest": "Apps.Log.dll(1/16∩1,100%)",
+  "duty": "全局脚本编辑/运行界面（ShellRun/引用管理）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 GlobalScriptUI.dll 16 类型；Managed/LogHelper.cs:12 ↔ 本仓 LogHelper.cs:5；接缝层 S6 UserGlobalScript 证据已补",
+  "origDetail": "原厂 GlobalScriptUI.dll（16 类型）；Managed/LogHelper.cs:12 ↔ 本仓 LogHelper.cs:5",
+  "evidence": [
+   "原厂 Managed/LogHelper.cs:12 public class LogHelper ↔ 本仓 SunEyeVision.GlobalScriptUI/LogHelper.cs:5 public class LogHelper",
+   "原厂 Managed/RefrencesType.cs:3 public enum RefrencesType ↔ 本仓 SunEyeVision.GlobalScriptUI/RefrencesType.cs:3 public enum RefrencesType",
+   "原厂 Managed/ShellRefrences.cs:6 public class ShellRefrences ↔ 本仓 SunEyeVision.GlobalScriptUI/ShellRefrences.cs:6 public class ShellRefrences"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.MarkInspUI",
+  "dir": "controls/SunEyeVision.MarkInspUI",
+  "cs": 18,
+  "pairs": [
+   {
+    "file": "ImageEntity.cs",
+    "orig": "VMControls.WPF/ImageEntity.cs:10 public class ImageEntity : INotifyPropertyChanged",
+    "repo": "ImageEntity.cs:15 public class ImageEntity : INotifyPropertyChanged"
+   },
+   {
+    "file": "ImageView.xaml.cs",
+    "orig": "VMControls.WPF/ImageView.xaml.cs:18 public partial class ImageView : UserControl, IComponentConnector",
+    "repo": "ImageView.xaml.cs:10 public partial class ImageView : UserControl, IComponentConnector"
+   }
+  ],
+  "orig": "",
+  "overlap": "2/18=11%",
+  "coverage": "NONE",
+  "sdkBest": "VM.Util.dll(1/21∩114,5%)",
+  "duty": "标记缺陷检测参数页（OCR 训练/模型图像/ItemsConverter）",
+  "impl": "部分",
+  "status": "黄",
+  "note": "SDK 仅见 IMVSMarkInspModuCs.dll 原生/托管模块，未取到本参数页逐行反编译；本仓 18 cs 仅 2 个同名文件，缺 file:line 证据",
+  "origDetail": "原厂 IMVSMarkInspModuCs.dll（SDK Module(sp)/x64/DefectDetection/IMVSMarkInspModu/）；无参数页反编译源",
+  "evidence": [
+   "原厂 VMControls.WPF/ImageEntity.cs:10 public class ImageEntity : INotifyPropertyChanged ↔ 本仓 ImageEntity.cs:15 public class ImageEntity : INotifyPropertyChanged",
+   "原厂 VMControls.WPF/ImageView.xaml.cs:18 public partial class ImageView : UserControl, IComponentConnector ↔ 本仓 ImageView.xaml.cs:10 public partial class ImageView : UserControl, IComponentConnector"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.MarkInspVAUI",
+  "dir": "controls/SunEyeVision.MarkInspVAUI",
+  "cs": 19,
+  "pairs": [
+   {
+    "file": "ImageView.xaml.cs",
+    "orig": "VMControls.WPF/ImageView.xaml.cs:18 public partial class ImageView : UserControl, IComponentConnector",
+    "repo": "ImageView.xaml.cs:14 public partial class ImageView : UserControl, IComponentConnector"
+   }
+  ],
+  "orig": "",
+  "overlap": "1/19=5%",
+  "coverage": "NONE",
+  "sdkBest": "-",
+  "duty": "标记缺陷检测 VA 版参数页（兼容特征匹配/OCR 训练）",
+  "impl": "部分",
+  "status": "黄",
+  "note": "SDK 仅见 IMVSMarkInspModuVACs.dll，未取到本参数页逐行反编译；本仓 19 cs 仅 1 个同名文件，缺 file:line 证据",
+  "origDetail": "原厂 IMVSMarkInspModuVACs.dll（SDK 同目录）；无参数页反编译源",
+  "evidence": [
+   "原厂 VMControls.WPF/ImageView.xaml.cs:18 public partial class ImageView : UserControl, IComponentConnector ↔ 本仓 ImageView.xaml.cs:14 public partial class ImageView : UserControl, IComponentConnector"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.ModuleParamTool",
+  "dir": "controls/SunEyeVision.ModuleParamTool",
+  "cs": 15,
+  "pairs": [
+   {
+    "file": "Module.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/Module.cs:3 public class Module",
+    "repo": "Module.cs:3 public class Module : NotifyPropertyChanged"
+   },
+   {
+    "file": "ModuleParam.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/ModuleParam.cs:3 public class ModuleParam",
+    "repo": "ModuleParam.cs:3 public class ModuleParam : NotifyPropertyChanged"
+   },
+   {
+    "file": "Procedure.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/Procedure.cs:3 public class Procedure",
+    "repo": "Procedure.cs:3 public class Procedure : NotifyPropertyChanged"
+   }
+  ],
+  "orig": "",
+  "overlap": "3/15=20%",
+  "coverage": "消费层md; 消费层html",
+  "sdkBest": "Apps.XmlParser.dll(3/15∩174,20%)",
+  "duty": "模块参数工具独立宿主（App/MainWindow/ModuleParam）",
+  "impl": "部分",
+  "status": "黄",
+  "note": "原厂无同名独立 exe 反编译件；本仓 15 cs 仅 3 个与 Apps.XmlParser.CapabilityAudit 同名，工具定位证据不足",
+  "origDetail": "原厂未见同名独立 exe；Apps.XmlParser.CapabilityAudit 同名 3/15",
+  "evidence": [
+   "原厂 Apps.XmlParser.CapabilityAudit/Module.cs:3 public class Module ↔ 本仓 Module.cs:3 public class Module : NotifyPropertyChanged",
+   "原厂 Apps.XmlParser.CapabilityAudit/ModuleParam.cs:3 public class ModuleParam ↔ 本仓 ModuleParam.cs:3 public class ModuleParam : NotifyPropertyChanged",
+   "原厂 Apps.XmlParser.CapabilityAudit/Procedure.cs:3 public class Procedure ↔ 本仓 Procedure.cs:3 public class Procedure : NotifyPropertyChanged"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.PasswordWindowUI",
+  "dir": "controls/SunEyeVision.PasswordWindowUI",
+  "cs": 3,
+  "pairs": [],
+  "orig": "",
+  "coverage": "NONE",
+  "sdkBest": "-",
+  "duty": "密码校验/修改/设置三个窗口",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 PasswordWindowUI.dll 36 类型，本仓 3 个窗口为实际使用中子集；三窗口 XAML 与本仓同名，属产品形态裁剪，无行为差异",
+  "origDetail": "原厂 PasswordWindowUI.dll（36 类型，本仓三窗口为使用子集）",
+  "evidence": []
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.PcUi",
+  "dir": "controls/SunEyeVision.PcUi",
+  "cs": 159,
+  "pairs": [
+   {
+    "file": "AdvancedColorPickerDialog.xaml.cs",
+    "orig": "VM.PcUI/AdvancedColorPickerDialog.xaml.cs:12 public partial class AdvancedColorPickerDialog : UserControl, IComponentConnector",
+    "repo": "SevPcUI.ListView/AdvancedColorPickerDialog.xaml.cs:12 public partial class AdvancedColorPickerDialog : UserControl, IComponentConnector"
+   },
+   {
+    "file": "AngleBorder.cs",
+    "orig": "VM.PcUI/AngleBorder.cs:9 public sealed class AngleBorder : Decorator",
+    "repo": "SevPcUI.Controls/AngleBorder.cs:9 public sealed class AngleBorder : Decorator"
+   },
+   {
+    "file": "Arrow.cs",
+    "orig": "VM.PcUI/Arrow.cs:9 public sealed class Arrow : Shape",
+    "repo": "SevPcUI.Controls/Arrow.cs:9 public sealed class Arrow : Shape"
+   },
+   {
+    "file": "ArrowBase.cs",
+    "orig": "VM.PcUI/ArrowBase.cs:8 public abstract class ArrowBase : Shape",
+    "repo": "SevPcUI.Controls/ArrowBase.cs:8 public abstract class ArrowBase : Shape"
+   }
+  ],
+  "orig": "",
+  "overlap": "103/159=65%",
+  "coverage": "NONE",
+  "sdkBest": "VM.PcUI.dll(25/166∩82,30%)",
+  "duty": "主界面 UI 控件大集合（列表/调色/箭头/转换器）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 VM.PcUI 反编译 103/159 同名；AdvancedColorPickerDialog.xaml.cs:12 同构",
+  "origDetail": "原厂 VM.PcUI.dll；decompiled/VM.PcUI（同名 103/159=65%）",
+  "evidence": [
+   "原厂 VM.PcUI/AdvancedColorPickerDialog.xaml.cs:12 public partial class AdvancedColorPickerDialog : UserControl, IComponentConnector ↔ 本仓 SevPcUI.ListView/AdvancedColorPickerDialog.xaml.cs:12 public partial class AdvancedColorPickerDialog : UserControl, IComponentConnector",
+   "原厂 VM.PcUI/AngleBorder.cs:9 public sealed class AngleBorder : Decorator ↔ 本仓 SevPcUI.Controls/AngleBorder.cs:9 public sealed class AngleBorder : Decorator",
+   "原厂 VM.PcUI/Arrow.cs:9 public sealed class Arrow : Shape ↔ 本仓 SevPcUI.Controls/Arrow.cs:9 public sealed class Arrow : Shape"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.PcUi.App",
+  "dir": "controls/SunEyeVision.PcUi.App",
+  "cs": 21,
+  "pairs": [
+   {
+    "file": "ConfirmBaseWindow.cs",
+    "orig": "Apps.PcUI.ImageSourceAudit/ConfirmBaseWindow.cs:14 public class ConfirmBaseWindow : BaseWindow",
+    "repo": "Apps.PcUI.Common/ConfirmBaseWindow.cs:14 public class ConfirmBaseWindow : BaseWindow"
+   },
+   {
+    "file": "Decryption.xaml.cs",
+    "orig": "Apps.PcUI.ImageSourceAudit/Decryption.xaml.cs:12 public partial class Decryption : BaseWindow, IComponentConnector",
+    "repo": "Apps.PcUI/Decryption.xaml.cs:12 public partial class Decryption : BaseWindow, IComponentConnector"
+   },
+   {
+    "file": "DragAdorner.cs",
+    "orig": "Apps.PcUI.ImageSourceAudit/DragAdorner.cs:8 public class DragAdorner : Adorner",
+    "repo": "Apps.PcUI.DragDropControl/DragAdorner.cs:8 public class DragAdorner : Adorner"
+   },
+   {
+    "file": "Encryption.xaml.cs",
+    "orig": "Apps.PcUI.ImageSourceAudit/Encryption.xaml.cs:11 public partial class Encryption : BaseWindow, IComponentConnector",
+    "repo": "Apps.PcUI/Encryption.xaml.cs:11 public partial class Encryption : BaseWindow, IComponentConnector"
+   }
+  ],
+  "orig": "",
+  "overlap": "19/21=90%",
+  "coverage": "NONE",
+  "sdkBest": "Apps.PcUI.dll(3/22∩4,75%)",
+  "duty": "PC UI 应用壳（拖拽管理/确认窗/滚动查看器）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 Apps.PcUI.ImageSourceAudit 反编译 19/21 同名(90%)；ConfirmBaseWindow.cs:14 同构",
+  "origDetail": "原厂 Apps.PcUI.dll；decompiled/Apps.PcUI.ImageSourceAudit（同名 19/21=90%）",
+  "evidence": [
+   "原厂 Apps.PcUI.ImageSourceAudit/ConfirmBaseWindow.cs:14 public class ConfirmBaseWindow : BaseWindow ↔ 本仓 Apps.PcUI.Common/ConfirmBaseWindow.cs:14 public class ConfirmBaseWindow : BaseWindow",
+   "原厂 Apps.PcUI.ImageSourceAudit/Decryption.xaml.cs:12 public partial class Decryption : BaseWindow, IComponentConnector ↔ 本仓 Apps.PcUI/Decryption.xaml.cs:12 public partial class Decryption : BaseWindow, IComponentConnector",
+   "原厂 Apps.PcUI.ImageSourceAudit/DragAdorner.cs:8 public class DragAdorner : Adorner ↔ 本仓 Apps.PcUI.DragDropControl/DragAdorner.cs:8 public class DragAdorner : Adorner"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.PropertyGrid",
+  "dir": "controls/SunEyeVision.PropertyGrid",
+  "cs": 96,
+  "pairs": [
+   {
+    "file": "PropertyGrid.cs",
+    "orig": "VM.Controls/PropertyGrid.cs:19 public class PropertyGrid : Control, ISupportInitialize, IPropertyContainer, INotifyPropertyChanged",
+    "repo": "HandyControl.Controls/PropertyGrid.cs:19 public class PropertyGrid : Control, IPropertyValueChanged"
+   },
+   {
+    "file": "PropertyItem.cs",
+    "orig": "VM.Controls/PropertyItem.cs:11 public class PropertyItem : CustomPropertyItem",
+    "repo": "HandyControl.Controls/PropertyItem.cs:13 public class PropertyItem : ListBoxItem, IComparable<PropertyItem>"
+   },
+   {
+    "file": "PropertyItemsControl.cs",
+    "orig": "VM.Controls/PropertyItemsControl.cs:8 public class PropertyItemsControl : ItemsControl",
+    "repo": "HandyControl.Controls/PropertyItemsControl.cs:5 public class PropertyItemsControl : ListBox"
+   },
+   {
+    "file": "PropertyValueChangedEventArgs.cs",
+    "orig": "VM.Controls/PropertyValueChangedEventArgs.cs:5 public class PropertyValueChangedEventArgs : RoutedEventArgs",
+    "repo": "HandyControl.EventArgs/PropertyValueChangedEventArgs.cs:5 public class PropertyValueChangedEventArgs"
+   }
+  ],
+  "orig": "",
+  "overlap": "8/96=8%",
+  "coverage": "NONE",
+  "sdkBest": "PropertyGrid.dll(34/96∩36,94%)",
+  "duty": "属性网格控件（HandyControl 系）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 PropertyGrid.dll 36 类型，本仓 34 同名(94%)；VM.Controls/PropertyGrid.cs:19 ↔ HandyControl.Controls/PropertyGrid.cs:19",
+  "origDetail": "原厂 PropertyGrid.dll（36 类型，本仓 34 同名 94%）",
+  "evidence": [
+   "原厂 VM.Controls/PropertyGrid.cs:19 public class PropertyGrid : Control, ISupportInitialize, IPropertyContainer, INotifyPropertyChanged ↔ 本仓 HandyControl.Controls/PropertyGrid.cs:19 public class PropertyGrid : Control, IPropertyValueChanged",
+   "原厂 VM.Controls/PropertyItem.cs:11 public class PropertyItem : CustomPropertyItem ↔ 本仓 HandyControl.Controls/PropertyItem.cs:13 public class PropertyItem : ListBoxItem, IComparable<PropertyItem>",
+   "原厂 VM.Controls/PropertyItemsControl.cs:8 public class PropertyItemsControl : ItemsControl ↔ 本仓 HandyControl.Controls/PropertyItemsControl.cs:5 public class PropertyItemsControl : ListBox"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.Style",
+  "dir": "controls/SunEyeVision.Style",
+  "cs": 0,
+  "pairs": [],
+  "orig": "",
+  "coverage": "NONE",
+  "sdkBest": "-",
+  "duty": "纯 XAML 样式资源字典（29 个，无 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 Apps.Style.dll；框架矩阵 Y3/Y9 已完成 XAML 同名与聚合器归一（sim=1.0）",
+  "origDetail": "原厂 Apps.Style.dll；XAML 资源按框架矩阵 Y3/Y9 归一",
+  "evidence": []
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.WpfCustomPlot",
+  "dir": "controls/SunEyeVision.WpfCustomPlot",
+  "cs": 29,
+  "pairs": [
+   {
+    "file": "DrawingCanvas.cs",
+    "orig": "VM.PcUI/DrawingCanvas.cs:7 public class DrawingCanvas : Canvas",
+    "repo": "WpfCustomPlot/DrawingCanvas.cs:8 public class DrawingCanvas : Canvas"
+   },
+   {
+    "file": "PolygonPoint.cs",
+    "orig": "VM.PcUI/PolygonPoint.cs:6 public class PolygonPoint : BaseNode, INotifyPropertyChanged",
+    "repo": "WpfCustomPlot/PolygonPoint.cs:3 public class PolygonPoint : BasePlotPoint"
+   }
+  ],
+  "orig": "",
+  "overlap": "2/29=7%",
+  "coverage": "NONE",
+  "sdkBest": "WpfCustomPlot.dll(24/30∩28,86%)",
+  "duty": "自绘 WPF 图表（Drawer/DrawingCanvas/各种 PlotPoint）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 WpfCustomPlot.dll 28 类型，本仓 24 同名(86%)；VM.PcUI/DrawingCanvas.cs:7 ↔ WpfCustomPlot/DrawingCanvas.cs:8",
+  "origDetail": "原厂 WpfCustomPlot.dll（28 类型，本仓 24 同名 86%）",
+  "evidence": [
+   "原厂 VM.PcUI/DrawingCanvas.cs:7 public class DrawingCanvas : Canvas ↔ 本仓 WpfCustomPlot/DrawingCanvas.cs:8 public class DrawingCanvas : Canvas",
+   "原厂 VM.PcUI/PolygonPoint.cs:6 public class PolygonPoint : BaseNode, INotifyPropertyChanged ↔ 本仓 WpfCustomPlot/PolygonPoint.cs:3 public class PolygonPoint : BasePlotPoint"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.WpfDesign",
+  "dir": "controls/SunEyeVision.WpfDesign",
+  "cs": 100,
+  "pairs": [
+   {
+    "file": "Category.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/Category.cs:10 public class Category : BaseNode, INotifyPropertyChanged, IName, IDynamicParamSetting, ICanTriggerExecute",
+    "repo": "ICSharpCode.WpfDesign.PropertyGrid/Category.cs:8 public class Category : INotifyPropertyChanged"
+   }
+  ],
+  "orig": "第三方：SDK Applications/3rdLib/ICSharpCode/ICSharpCode.WpfDesign.dll（原样保留）",
+  "overlap": "1/100=1%",
+  "coverage": "NONE",
+  "sdkBest": "Apps.UIHelper.dll(13/119∩26,50%)",
+  "duty": "WPF 设计器核心（第三方 ICSharpCode.WpfDesign）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "SDK 3rdLib 与 Development/V4.x/ComControls/Assembly 双路径命中；本仓 ICSharpCode.WpfDesign.PropertyGrid/Category.cs:8 同源",
+  "origDetail": "第三方原样：SDK Applications/3rdLib/ICSharpCode/ICSharpCode.WpfDesign.dll",
+  "evidence": [
+   "原厂 Apps.XmlParser.CapabilityAudit/Category.cs:10 public class Category : BaseNode, INotifyPropertyChanged, IName, IDynamicParamSetting, ICanTriggerExecute ↔ 本仓 ICSharpCode.WpfDesign.PropertyGrid/Category.cs:8 public class Category : INotifyPropertyChanged"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.WpfDesign.Designer",
+  "dir": "controls/SunEyeVision.WpfDesign.Designer",
+  "cs": 244,
+  "pairs": [
+   {
+    "file": "NullToBoolConverter.cs",
+    "orig": "VM.Controls/NullToBoolConverter.cs:7 public class NullToBoolConverter : IValueConverter",
+    "repo": "ICSharpCode.WpfDesign.Designer.Services/NullToBoolConverter.cs:7 public class NullToBoolConverter : IValueConverter"
+   },
+   {
+    "file": "NumericUpDown.cs",
+    "orig": "VM.Controls/NumericUpDown.cs:8 public abstract class NumericUpDown<T> : UpDownBase<T>",
+    "repo": "ICSharpCode.WpfDesign.Designer.Controls/NumericUpDown.cs:9 public class NumericUpDown : Control"
+   },
+   {
+    "file": "PropertyGrid.cs",
+    "orig": "VM.Controls/PropertyGrid.cs:19 public class PropertyGrid : Control, ISupportInitialize, IPropertyContainer, INotifyPropertyChanged",
+    "repo": "ICSharpCode.WpfDesign.Designer.PropertyGrid/PropertyGrid.cs:10 public class PropertyGrid : INotifyPropertyChanged, IPropertyGrid"
+   }
+  ],
+  "orig": "第三方：SDK Applications/3rdLib/ICSharpCode/ICSharpCode.WpfDesign.Designer.dll",
+  "overlap": "3/244=1%",
+  "coverage": "NONE",
+  "sdkBest": "WPFBase.dll(1/280∩21,5%)",
+  "duty": "WPF 设计器设计面（第三方 ICSharpCode.WpfDesign.Designer）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "同上双路径命中；NullToBoolConverter.cs:7 与原厂 VM.Controls 同构",
+  "origDetail": "第三方原样：SDK Applications/3rdLib/ICSharpCode/ICSharpCode.WpfDesign.Designer.dll",
+  "evidence": [
+   "原厂 VM.Controls/NullToBoolConverter.cs:7 public class NullToBoolConverter : IValueConverter ↔ 本仓 ICSharpCode.WpfDesign.Designer.Services/NullToBoolConverter.cs:7 public class NullToBoolConverter : IValueConverter",
+   "原厂 VM.Controls/NumericUpDown.cs:8 public abstract class NumericUpDown<T> : UpDownBase<T> ↔ 本仓 ICSharpCode.WpfDesign.Designer.Controls/NumericUpDown.cs:9 public class NumericUpDown : Control",
+   "原厂 VM.Controls/PropertyGrid.cs:19 public class PropertyGrid : Control, ISupportInitialize, IPropertyContainer, INotifyPropertyChanged ↔ 本仓 ICSharpCode.WpfDesign.Designer.PropertyGrid/PropertyGrid.cs:10 public class PropertyGrid : INotifyPropertyChanged, IPropertyGrid"
+  ]
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.WpfDesign.XamlDom",
+  "dir": "controls/SunEyeVision.WpfDesign.XamlDom",
+  "cs": 49,
+  "pairs": [],
+  "orig": "第三方：SDK Applications/3rdLib/ICSharpCode/ICSharpCode.WpfDesign.XamlDom.dll",
+  "coverage": "NONE",
+  "sdkBest": "-",
+  "duty": "WPF 设计器 XAML DOM（第三方 ICSharpCode.WpfDesign.XamlDom）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "同上双路径命中；BindingWrapper/StaticResourceWrapper 保持第三方实现",
+  "origDetail": "第三方原样：SDK Applications/3rdLib/ICSharpCode/ICSharpCode.WpfDesign.XamlDom.dll",
+  "evidence": []
+ },
+ {
+  "group": "controls",
+  "project": "SunEyeVision.XmlUi",
+  "dir": "controls/SunEyeVision.XmlUi",
+  "cs": 288,
+  "pairs": [
+   {
+    "file": "AddButtonMarginConverter.cs",
+    "orig": "Apps.XmlUI/AddButtonMarginConverter.cs:9 public class AddButtonMarginConverter : IValueConverter",
+    "repo": "Apps.XmlUI/AddButtonMarginConverter.cs:9 public class AddButtonMarginConverter : IValueConverter"
+   },
+   {
+    "file": "AddComboxVisbileConverter.cs",
+    "orig": "Apps.XmlUI/AddComboxVisbileConverter.cs:9 public class AddComboxVisbileConverter : IValueConverter",
+    "repo": "Apps.XmlUI/AddComboxVisbileConverter.cs:9 public class AddComboxVisbileConverter : IValueConverter"
+   },
+   {
+    "file": "AddListControl.xaml.cs",
+    "orig": "Apps.XmlUI/AddListControl.xaml.cs:8 public partial class AddListControl : AddListControlBase, IComponentConnector",
+    "repo": "Apps.XmlUI.ParamTab/AddListControl.xaml.cs:8 public partial class AddListControl : AddListControlBase, IComponentConnector"
+   },
+   {
+    "file": "AddListControlBase.cs",
+    "orig": "Apps.XmlUI/AddListControlBase.cs:10 public class AddListControlBase : UserControl",
+    "repo": "Apps.XmlUI.ParamTab/AddListControlBase.cs:10 public class AddListControlBase : UserControl"
+   }
+  ],
+  "orig": "",
+  "overlap": "125/288=43%",
+  "coverage": "框架矩阵html",
+  "sdkBest": "Apps.XmlUI.dll(13/307∩30,43%)",
+  "duty": "参数页 XML UI 控件与样式模板（139 XAML）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 Apps.XmlUI 反编译 125/129 同名；框架矩阵 Y3/Y9 + R1 四批（456→5，剩5均有等价铁证）",
+  "origDetail": "原厂 Apps.XmlUI.dll；decompiled/Apps.XmlUI（同名 125/129）",
+  "evidence": [
+   "原厂 Apps.XmlUI/AddButtonMarginConverter.cs:9 public class AddButtonMarginConverter : IValueConverter ↔ 本仓 Apps.XmlUI/AddButtonMarginConverter.cs:9 public class AddButtonMarginConverter : IValueConverter",
+   "原厂 Apps.XmlUI/AddComboxVisbileConverter.cs:9 public class AddComboxVisbileConverter : IValueConverter ↔ 本仓 Apps.XmlUI/AddComboxVisbileConverter.cs:9 public class AddComboxVisbileConverter : IValueConverter",
+   "原厂 Apps.XmlUI/AddListControl.xaml.cs:8 public partial class AddListControl : AddListControlBase, IComponentConnector ↔ 本仓 Apps.XmlUI.ParamTab/AddListControl.xaml.cs:8 public partial class AddListControl : AddListControlBase, IComponentConnector"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.AppData",
+  "dir": "framework/SunEyeVision.AppData",
+  "cs": 2,
+  "pairs": [],
+  "orig": "",
+  "coverage": "NONE",
+  "sdkBest": "VM.AppData.dll(2/2∩2,100%)",
+  "duty": "应用数据工厂与数据对象（AppData/AppDataFactory）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "VM.AppData.dll 原厂 2/2 类型同名；AppDataFactory.cs 对应原厂 AppDataFactoryX（改名）",
+  "origDetail": "原厂 VM.AppData.dll（2/2 类型同名）",
+  "evidence": []
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.AppInterface",
+  "dir": "framework/SunEyeVision.AppInterface",
+  "cs": 43,
+  "pairs": [],
+  "orig": "",
+  "coverage": "NONE",
+  "sdkBest": "Apps.Interface.dll(31/39∩35,89%)",
+  "duty": "应用对外接口契约（IAccessMode/ICustomFilter/NodePathType 等）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 Apps.Interface.dll 35 类型，本仓 31 同名(89%)；机械改名豁免",
+  "origDetail": "原厂 Apps.Interface.dll（35 类型，本仓 31 同名 89%）",
+  "evidence": []
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.BaseData",
+  "dir": "framework/SunEyeVision.BaseData",
+  "cs": 22,
+  "pairs": [
+   {
+    "file": "Byte2ImageSource.cs",
+    "orig": "VM.PcUI/Byte2ImageSource.cs:16 public class Byte2ImageSource : IByte2ImageSource",
+    "repo": "SunEyeVision.BaseData/Byte2ImageSource.cs:16 public class Byte2ImageSource"
+   }
+  ],
+  "orig": "",
+  "overlap": "1/22=5%",
+  "coverage": "NONE",
+  "sdkBest": "Apps.BaseData.dll(1/21∩6,17%)",
+  "duty": "基础数据/转换器/动态资源字典（22 cs）",
+  "impl": "部分",
+  "status": "黄",
+  "note": "原厂 Apps.BaseData.dll 6 类型，本仓 21 类型仅 Byte2ImageSource 1 同名；VM.PcUI/Byte2ImageSource.cs:16 同构但其余缺逐行证据",
+  "origDetail": "原厂 Apps.BaseData.dll（6 类型，本仓仅 1 同名）",
+  "evidence": [
+   "原厂 VM.PcUI/Byte2ImageSource.cs:16 public class Byte2ImageSource : IByte2ImageSource ↔ 本仓 SunEyeVision.BaseData/Byte2ImageSource.cs:16 public class Byte2ImageSource"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.BaseLog",
+  "dir": "framework/SunEyeVision.BaseLog",
+  "cs": 228,
+  "pairs": [
+   {
+    "file": "PropertyFilter.cs",
+    "orig": "FrontendUIDesign/PropertyFilter.cs:9 internal static class PropertyFilter",
+    "repo": "Apps.BaseLog.Filter/PropertyFilter.cs:6 public class PropertyFilter : StringMatchFilter"
+   }
+  ],
+  "orig": "",
+  "overlap": "1/228=0%",
+  "coverage": "NONE",
+  "sdkBest": "Apps.BaseLog.dll(215/265∩225,96%)",
+  "duty": "日志基础设施（log4net 封装/配置/仓库，235 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 Apps.BaseLog.dll 225 类型，本仓 215 同名(96%)；PropertyFilter.cs 对应原厂类型",
+  "origDetail": "原厂 Apps.BaseLog.dll（225 类型，本仓 215 同名 96%）",
+  "evidence": [
+   "原厂 FrontendUIDesign/PropertyFilter.cs:9 internal static class PropertyFilter ↔ 本仓 Apps.BaseLog.Filter/PropertyFilter.cs:6 public class PropertyFilter : StringMatchFilter"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.CodeCompletion",
+  "dir": "framework/SunEyeVision.CodeCompletion",
+  "cs": 16,
+  "pairs": [],
+  "orig": "",
+  "coverage": "NONE",
+  "sdkBest": "VM.CodeCompletion.dll(7/18∩8,88%)",
+  "duty": "脚本代码补全数据工厂（Entity/Import/Override/Variable）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 VM.CodeCompletion.dll 8 类型，本仓 7 同名(88%)",
+  "origDetail": "原厂 VM.CodeCompletion.dll（8 类型，本仓 7 同名 88%）",
+  "evidence": []
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.CommonData",
+  "dir": "framework/SunEyeVision.CommonData",
+  "cs": 1,
+  "pairs": [
+   {
+    "file": "NotifyPropertyChangedBase.cs",
+    "orig": "Managed/NotifyPropertyChangedBase.cs:5 public class NotifyPropertyChangedBase : INotifyPropertyChanged",
+    "repo": "NotifyPropertyChangedBase.cs:8 public class NotifyPropertyChangedBase : INotifyPropertyChanged"
+   }
+  ],
+  "orig": "",
+  "overlap": "1/1=100%",
+  "coverage": "NONE",
+  "sdkBest": "-",
+  "duty": "通用 INotifyPropertyChanged 基类",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "Managed/NotifyPropertyChangedBase.cs:5 ↔ 本仓 :8（框架矩阵 Y4 基础设施放行）",
+  "origDetail": "原厂 VM.CommonData.dll + decompiled/Managed/NotifyPropertyChangedBase.cs:5",
+  "evidence": [
+   "原厂 Managed/NotifyPropertyChangedBase.cs:5 public class NotifyPropertyChangedBase : INotifyPropertyChanged ↔ 本仓 NotifyPropertyChangedBase.cs:8 public class NotifyPropertyChangedBase : INotifyPropertyChanged"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.ControlCompat",
+  "dir": "framework/SunEyeVision.ControlCompat",
+  "cs": 15,
+  "pairs": [
+   {
+    "file": "MVBI_BOX_F.cs",
+    "orig": "VM.ExternalCall.Audit/MVBI_BOX_F.cs:0 ",
+    "repo": "ModuleControl/MVBI_BOX_F.cs:0 "
+   },
+   {
+    "file": "PatCreateManager.cs",
+    "orig": "VM.ExternalCall.Audit/PatCreateManager.cs:7 public class PatCreateManager",
+    "repo": "ExternalCall/PatCreateManager.cs:16 public sealed class PatCreateManager"
+   }
+  ],
+  "orig": "",
+  "overlap": "2/15=13%",
+  "coverage": "NONE",
+  "sdkBest": "VM.ExternalCall.dll(6/18∩51,33%)",
+  "duty": "模块控件兼容层（GuideButton/ProgressDialog/ModuleCommonMethodMgr）",
+  "impl": "部分",
+  "status": "黄",
+  "note": "原厂 VM.ModuleControl.dll 40 类型，本仓 18 类型仅 6 同名；缺逐行反编译对应，判定证据不足",
+  "origDetail": "原厂 VM.ModuleControl.dll（40 类型，本仓 6 同名）",
+  "evidence": [
+   "原厂 VM.ExternalCall.Audit/MVBI_BOX_F.cs:0  ↔ 本仓 ModuleControl/MVBI_BOX_F.cs:0 ",
+   "原厂 VM.ExternalCall.Audit/PatCreateManager.cs:7 public class PatCreateManager ↔ 本仓 ExternalCall/PatCreateManager.cs:16 public sealed class PatCreateManager"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Core",
+  "dir": "framework/SunEyeVision.Core",
+  "cs": 135,
+  "pairs": [
+   {
+    "file": "AllInOutParamList.cs",
+    "orig": "VM.Core/AllInOutParamList.cs:9 public class AllInOutParamList",
+    "repo": "Sev.Core/AllInOutParamList.cs:9 public class AllInOutParamList"
+   },
+   {
+    "file": "AllModuleParamData.cs",
+    "orig": "VM.Core/AllModuleParamData.cs:3 public class AllModuleParamData",
+    "repo": "Sev.Core/AllModuleParamData.cs:3 public class AllModuleParamData"
+   },
+   {
+    "file": "AxisBox3DF32.cs",
+    "orig": "VM.Core/AxisBox3DF32.cs:6 public class AxisBox3DF32",
+    "repo": "Sev.Core/AxisBox3DF32.cs:6 public class AxisBox3DF32"
+   },
+   {
+    "file": "BaseDataInfo.cs",
+    "orig": "VM.Core/BaseDataInfo.cs:0 ",
+    "repo": "Sev.Core/BaseDataInfo.cs:0 "
+   }
+  ],
+  "orig": "",
+  "overlap": "71/135=53%",
+  "coverage": "框架矩阵html",
+  "sdkBest": "VM.Core.dll(57/185∩85,67%)",
+  "duty": "核心平台后端/方案/执行引擎/结果模型（135 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "框架矩阵 Y2：VM.Core 反编译 71/71 diff 全为改名噪声；Y1/Y6 已定案；F1/F2/F16 链路已验证",
+  "origDetail": "原厂 VM.Core.dll；decompiled/VM.Core（71/71 diff 全为改名噪声，框架矩阵 Y2）",
+  "evidence": [
+   "原厂 VM.Core/AllInOutParamList.cs:9 public class AllInOutParamList ↔ 本仓 Sev.Core/AllInOutParamList.cs:9 public class AllInOutParamList",
+   "原厂 VM.Core/AllModuleParamData.cs:3 public class AllModuleParamData ↔ 本仓 Sev.Core/AllModuleParamData.cs:3 public class AllModuleParamData",
+   "原厂 VM.Core/AxisBox3DF32.cs:6 public class AxisBox3DF32 ↔ 本仓 Sev.Core/AxisBox3DF32.cs:6 public class AxisBox3DF32"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.CvEngine",
+  "dir": "framework/SunEyeVision.CvEngine",
+  "cs": 3,
+  "pairs": [],
+  "orig": "本产品新增：framework/SunEyeVision.CvEngine/ICvImage.cs:7（接口注释“更换引擎无需改工具代码”）",
+  "coverage": "消费层md; 消费层html",
+  "sdkBest": "-",
+  "duty": "引擎中立算子门面（HALCON 实现可替换）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "本产品架构抽象，无原厂同名件；HALCON 后端参数差异属绿*豁免",
+  "origDetail": "本产品新增：framework/SunEyeVision.CvEngine/ICvImage.cs:7（引擎中立门面）",
+  "evidence": []
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Data",
+  "dir": "framework/SunEyeVision.Data",
+  "cs": 125,
+  "pairs": [
+   {
+    "file": "AttachBinding.cs",
+    "orig": "VM.PcUI/AttachBinding.cs:9 public class AttachBinding : DependencyObject",
+    "repo": "Apps.Data.Common/AttachBinding.cs:9 public class AttachBinding : DependencyObject"
+   },
+   {
+    "file": "Brush2ColorConverter.cs",
+    "orig": "VM.PcUI/Brush2ColorConverter.cs:8 public class Brush2ColorConverter : IValueConverter",
+    "repo": "Apps.Data.Common/Brush2ColorConverter.cs:8 public class Brush2ColorConverter : IValueConverter"
+   },
+   {
+    "file": "DependencyPropertyExtensions.cs",
+    "orig": "VM.PcUI/DependencyPropertyExtensions.cs:7 public static class DependencyPropertyExtensions",
+    "repo": "Apps.Data.Common/DependencyPropertyExtensions.cs:7 public static class DependencyPropertyExtensions"
+   },
+   {
+    "file": "IndexConverter.cs",
+    "orig": "VM.PcUI/IndexConverter.cs:8 public class IndexConverter : IValueConverter",
+    "repo": "Apps.Data.Common/IndexConverter.cs:8 public class IndexConverter : IValueConverter"
+   }
+  ],
+  "orig": "",
+  "overlap": "8/125=6%",
+  "coverage": "NONE",
+  "sdkBest": "GateWay.Data.dll(18/128∩19,95%)",
+  "duty": "应用数据模型/图形/绑定（125 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 Apps.Data.dll 28 类型；GateWay.Data.dll 19 类型全命中；AttachBinding.cs:9 同构",
+  "origDetail": "原厂 Apps.Data.dll（28 类型）+ GateWay.Data.dll（19 类型全命中）",
+  "evidence": [
+   "原厂 VM.PcUI/AttachBinding.cs:9 public class AttachBinding : DependencyObject ↔ 本仓 Apps.Data.Common/AttachBinding.cs:9 public class AttachBinding : DependencyObject",
+   "原厂 VM.PcUI/Brush2ColorConverter.cs:8 public class Brush2ColorConverter : IValueConverter ↔ 本仓 Apps.Data.Common/Brush2ColorConverter.cs:8 public class Brush2ColorConverter : IValueConverter",
+   "原厂 VM.PcUI/DependencyPropertyExtensions.cs:7 public static class DependencyPropertyExtensions ↔ 本仓 Apps.Data.Common/DependencyPropertyExtensions.cs:7 public static class DependencyPropertyExtensions"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.DesignerModifyDataSource",
+  "dir": "framework/SunEyeVision.DesignerModifyDataSource",
+  "cs": 29,
+  "pairs": [],
+  "orig": "",
+  "coverage": "NONE",
+  "sdkBest": "DesignerModifyDataSource.dll(18/29∩25,72%)",
+  "duty": "设计器数据源反射修改器（29 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 DesignerModifyDataSource.dll 25 类型，本仓 18 同名(72%)",
+  "origDetail": "原厂 DesignerModifyDataSource.dll（25 类型，本仓 18 同名 72%）",
+  "evidence": []
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.ErrorCode",
+  "dir": "framework/SunEyeVision.ErrorCode",
+  "cs": 1,
+  "pairs": [],
+  "orig": "原厂 Apps.ErrorCode.dll（单一 ErrorCodeInfo 类型）",
+  "coverage": "NONE",
+  "sdkBest": "GateWayCommonLib.dll(1/1∩6,100%)",
+  "duty": "错误码信息结构",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "本仓 ErrorCodeInfo.cs 与原厂类型同名；框架矩阵 §4 错误码透传 F11 已验证",
+  "origDetail": "原厂 Apps.ErrorCode.dll（单一 ErrorCodeInfo 类型）",
+  "evidence": []
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.ExternalCall",
+  "dir": "framework/SunEyeVision.ExternalCall",
+  "cs": 3,
+  "pairs": [
+   {
+    "file": "ExternalCallHelper.cs",
+    "orig": "VM.ExternalCall.Audit/ExternalCallHelper.cs:11 public static class ExternalCallHelper",
+    "repo": "SunEyeVision.ExternalCall.Common/ExternalCallHelper.cs:11 public static class ExternalCallHelper"
+   },
+   {
+    "file": "HKA_IMAGE.cs",
+    "orig": "VM.ExternalCall.Audit/HKA_IMAGE.cs:0 ",
+    "repo": "SunEyeVision.ExternalCall.MvbOCR/HKA_IMAGE.cs:0 "
+   },
+   {
+    "file": "HKA_IMAGE_FORMAT.cs",
+    "orig": "VM.ExternalCall.Audit/HKA_IMAGE_FORMAT.cs:3 public enum HKA_IMAGE_FORMAT",
+    "repo": "SunEyeVision.ExternalCall.MvbOCR/HKA_IMAGE_FORMAT.cs:3 public enum HKA_IMAGE_FORMAT"
+   }
+  ],
+  "orig": "",
+  "overlap": "3/3=100%",
+  "coverage": "NONE",
+  "sdkBest": "VM.ExternalCall.dll(3/4∩51,75%)",
+  "duty": "外部调用辅助与图像格式枚举（3 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "VM.ExternalCall.Audit 反编译 3/3 同名；ExternalCallHelper.cs:11 同构",
+  "origDetail": "原厂 VM.ExternalCall.dll；decompiled/VM.ExternalCall.Audit（3/3 同名）",
+  "evidence": [
+   "原厂 VM.ExternalCall.Audit/ExternalCallHelper.cs:11 public static class ExternalCallHelper ↔ 本仓 SunEyeVision.ExternalCall.Common/ExternalCallHelper.cs:11 public static class ExternalCallHelper",
+   "原厂 VM.ExternalCall.Audit/HKA_IMAGE.cs:0  ↔ 本仓 SunEyeVision.ExternalCall.MvbOCR/HKA_IMAGE.cs:0 ",
+   "原厂 VM.ExternalCall.Audit/HKA_IMAGE_FORMAT.cs:3 public enum HKA_IMAGE_FORMAT ↔ 本仓 SunEyeVision.ExternalCall.MvbOCR/HKA_IMAGE_FORMAT.cs:3 public enum HKA_IMAGE_FORMAT"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.FeatureMatch.Core",
+  "dir": "framework/SunEyeVision.FeatureMatch.Core",
+  "cs": 8,
+  "pairs": [],
+  "orig": "",
+  "coverage": "消费层md; 消费层html",
+  "sdkBest": "-",
+  "duty": "特征匹配参数数据模型（8 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "消费层清单已按工具举 129 项；F17 已裁决算法语义边界为绿*",
+  "origDetail": "原厂工具控件参数数据（SDK Module(sp)/x64/Location/IMVS*FeatureMatchModuCs.dll）；消费层清单已举",
+  "evidence": []
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.FeatureMatch.Halcon",
+  "dir": "framework/SunEyeVision.FeatureMatch.Halcon",
+  "cs": 1,
+  "pairs": [],
+  "orig": "",
+  "coverage": "消费层md; 消费层html",
+  "sdkBest": "-",
+  "duty": "HALCON 特征匹配引擎单件",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "消费层清单已举；F17：HalconFeatureMatchEngine.cs:127-133/181-192 纯注释固化，无行为改动",
+  "origDetail": "原厂 HALCON 匹配后端（本机 SDK 头文件）；F17 已裁决绿*",
+  "evidence": []
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.FeatureMatch.Ncc",
+  "dir": "framework/SunEyeVision.FeatureMatch.Ncc",
+  "cs": 1,
+  "pairs": [],
+  "orig": "",
+  "coverage": "消费层md; 消费层html",
+  "sdkBest": "-",
+  "duty": "HALCON NCC 匹配模型/训练选项/结果",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "消费层清单已举；HALCON API 参数差异属绿*豁免，能力完整",
+  "origDetail": "原厂 NCC 匹配后端（本机 SDK 头文件）；HALCON 参数差异豁免",
+  "evidence": []
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Framework",
+  "dir": "framework/SunEyeVision.Framework",
+  "cs": 1,
+  "pairs": [],
+  "orig": "本产品新增：framework/SunEyeVision.Framework/ToolAlgorithmCatalog.cs:6-9（注释“框架不知道任何具体工具”）",
+  "coverage": "框架矩阵html",
+  "sdkBest": "-",
+  "duty": "工具身份注册表（IToolAlgorithm → 工厂）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "基于 Contracts 的本产品分层，不猜原厂对应件；sdk_dll_diff_report.md:54-58 契约层放行",
+  "origDetail": "本产品新增：framework/SunEyeVision.Framework/ToolAlgorithmCatalog.cs:6-9",
+  "evidence": []
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Framework.Container",
+  "dir": "framework/SunEyeVision.Framework.Container",
+  "cs": 258,
+  "pairs": [
+   {
+    "file": "ReflectionHelper.cs",
+    "orig": "VM.Controls/ReflectionHelper.cs:9 internal static class ReflectionHelper",
+    "repo": "Sev.Framework.Container.Interception.Utilities/ReflectionHelper.cs:8 public static class ReflectionHelper"
+   },
+   {
+    "file": "Resources.cs",
+    "orig": "VM.Controls/Resources.cs:14 internal class Resources",
+    "repo": "Sev.Framework.Container.Interception.Properties/Resources.cs:13 internal class Resources"
+   }
+  ],
+  "orig": "",
+  "overlap": "2/258=1%",
+  "coverage": "框架矩阵html",
+  "sdkBest": "VM.Framework.Container.dll(238/273∩272,88%)",
+  "duty": "IoC 容器与拦截设施（258 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 VM.Framework.Container.dll 272 类型，本仓 238 同名(88%)；差集 227 项全 Interception*（.NET10 移除、零消费者，见框架矩阵 §4/Y4）",
+  "origDetail": "原厂 VM.Framework.Container.dll（272 类型，本仓 238 同名 88%）",
+  "evidence": [
+   "原厂 VM.Controls/ReflectionHelper.cs:9 internal static class ReflectionHelper ↔ 本仓 Sev.Framework.Container.Interception.Utilities/ReflectionHelper.cs:8 public static class ReflectionHelper",
+   "原厂 VM.Controls/Resources.cs:14 internal class Resources ↔ 本仓 Sev.Framework.Container.Interception.Properties/Resources.cs:13 internal class Resources"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Frontend.Base",
+  "dir": "framework/SunEyeVision.Frontend.Base",
+  "cs": 26,
+  "pairs": [
+   {
+    "file": "CustomPropertyDescriptor.cs",
+    "orig": "FrontendUIDesign/CustomPropertyDescriptor.cs:6 internal class CustomPropertyDescriptor : PropertyDescriptor",
+    "repo": "Frontend.Base.Utility/CustomPropertyDescriptor.cs:7 internal class CustomPropertyDescriptor : PropertyDescriptor"
+   },
+   {
+    "file": "DataColumnItem.cs",
+    "orig": "FrontendUIDesign/DataColumnItem.cs:19 public class DataColumnItem : IBinding, INotifyPropertyChanged, IDisposable, INotifyPropertyChanging, ICustomTypeDescriptor",
+    "repo": "Frontend.Base.UpgradeCore/DataColumnItem.cs:3 public class DataColumnItem"
+   },
+   {
+    "file": "DecimalFormatter.cs",
+    "orig": "FrontendUIDesign/DecimalFormatter.cs:8 public static class DecimalFormatter",
+    "repo": "Frontend.Base.Utility/DecimalFormatter.cs:8 public static class DecimalFormatter"
+   },
+   {
+    "file": "Formatter.cs",
+    "orig": "FrontendUIDesign/Formatter.cs:5 public class Formatter",
+    "repo": "Frontend.Base.Utility/Formatter.cs:5 public class Formatter"
+   }
+  ],
+  "orig": "",
+  "overlap": "8/26=31%",
+  "coverage": "NONE",
+  "sdkBest": "Frontend.Base.dll(22/31∩22,100%)",
+  "duty": "前端基础属性描述符/格式化/函数信息",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 Frontend.Base.dll 22/22 类型同名；CustomPropertyDescriptor.cs:7 同构",
+  "origDetail": "原厂 Frontend.Base.dll（22/22 类型同名）",
+  "evidence": [
+   "原厂 FrontendUIDesign/CustomPropertyDescriptor.cs:6 internal class CustomPropertyDescriptor : PropertyDescriptor ↔ 本仓 Frontend.Base.Utility/CustomPropertyDescriptor.cs:7 internal class CustomPropertyDescriptor : PropertyDescriptor",
+   "原厂 FrontendUIDesign/DataColumnItem.cs:19 public class DataColumnItem : IBinding, INotifyPropertyChanged, IDisposable, INotifyPropertyChanging, ICustomTypeDescriptor ↔ 本仓 Frontend.Base.UpgradeCore/DataColumnItem.cs:3 public class DataColumnItem",
+   "原厂 FrontendUIDesign/DecimalFormatter.cs:8 public static class DecimalFormatter ↔ 本仓 Frontend.Base.Utility/DecimalFormatter.cs:8 public static class DecimalFormatter"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Frontend.Data",
+  "dir": "framework/SunEyeVision.Frontend.Data",
+  "cs": 20,
+  "pairs": [
+   {
+    "file": "ResourceBinding.cs",
+    "orig": "FrontendUIDesign/ResourceBinding.cs:11 public class ResourceBinding : MarkupExtension",
+    "repo": "ResourceBinding.cs:10 public class ResourceBinding : MarkupExtension"
+   }
+  ],
+  "orig": "",
+  "overlap": "1/20=5%",
+  "coverage": "NONE",
+  "sdkBest": "Frontend.Data.dll(11/22∩11,100%)",
+  "duty": "前端绑定数据/过滤器管理器",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 Frontend.Data.dll 11/11 类型同名",
+  "origDetail": "原厂 Frontend.Data.dll（11/11 类型同名）",
+  "evidence": [
+   "原厂 FrontendUIDesign/ResourceBinding.cs:11 public class ResourceBinding : MarkupExtension ↔ 本仓 ResourceBinding.cs:10 public class ResourceBinding : MarkupExtension"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Frontend.Interface",
+  "dir": "framework/SunEyeVision.Frontend.Interface",
+  "cs": 51,
+  "pairs": [
+   {
+    "file": "IAspectRatio.cs",
+    "orig": "VM.Controls/IAspectRatio.cs:3 public interface IAspectRatio",
+    "repo": "IAspectRatio.cs:3 public interface IAspectRatio"
+   }
+  ],
+  "orig": "",
+  "overlap": "1/51=2%",
+  "coverage": "NONE",
+  "sdkBest": "Frontend.Interface.dll(46/49∩49,94%)",
+  "duty": "前端接口契约与渲染数据（51 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 Frontend.Interface.dll 49 类型，本仓 46 同名(94%)",
+  "origDetail": "原厂 Frontend.Interface.dll（49 类型，本仓 46 同名 94%）",
+  "evidence": [
+   "原厂 VM.Controls/IAspectRatio.cs:3 public interface IAspectRatio ↔ 本仓 IAspectRatio.cs:3 public interface IAspectRatio"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Frontend.Resources",
+  "dir": "framework/SunEyeVision.Frontend.Resources",
+  "cs": 1,
+  "pairs": [],
+  "orig": "",
+  "coverage": "NONE",
+  "sdkBest": "-",
+  "duty": "前端资源字典（10 XAML，1 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 Frontend.Resources.dll（1.7MB 资源程序集）；框架矩阵 Y3/Y9 资源归一已完成",
+  "origDetail": "原厂 Frontend.Resources.dll（1.7MB 资源程序集，本仓 10 XAML）",
+  "evidence": []
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.GlobalScript",
+  "dir": "framework/SunEyeVision.GlobalScript",
+  "cs": 57,
+  "pairs": [
+   {
+    "file": "AssemblyManager.cs",
+    "orig": "Managed/AssemblyManager.cs:6 public class AssemblyManager",
+    "repo": "Host/AssemblyManager.cs:6 public class AssemblyManager"
+   },
+   {
+    "file": "BaseZmqCommunicate.cs",
+    "orig": "Managed/BaseZmqCommunicate.cs:5 public class BaseZmqCommunicate : ICommunicate, IDisposable",
+    "repo": "Host/BaseZmqCommunicate.cs:5 public class BaseZmqCommunicate : ICommunicate, IDisposable"
+   },
+   {
+    "file": "CMDStatusWithServer.cs",
+    "orig": "Managed/CMDStatusWithServer.cs:3 public enum CMDStatusWithServer",
+    "repo": "Host/CMDStatusWithServer.cs:3 public enum CMDStatusWithServer"
+   },
+   {
+    "file": "CMDStatusWithUI.cs",
+    "orig": "Managed/CMDStatusWithUI.cs:3 public enum CMDStatusWithUI",
+    "repo": "Host/CMDStatusWithUI.cs:3 public enum CMDStatusWithUI"
+   }
+  ],
+  "orig": "",
+  "overlap": "55/57=96%",
+  "coverage": "NONE",
+  "sdkBest": "GScriptComponent.dll(3/69∩3,100%)",
+  "duty": "全局脚本引擎宿主/程序集管理/ZMQ 通信（58 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 VM.GlobalScript.Project 反编译 55/57 同名；AssemblyManager.cs:6 同构；接缝层 S6/D5 四路径已补证",
+  "origDetail": "原厂 decompiled/Managed/VM.GlobalScript.Project（55/57 同名）+ VM.GlobalScript.Methods/Support.dll",
+  "evidence": [
+   "原厂 Managed/AssemblyManager.cs:6 public class AssemblyManager ↔ 本仓 Host/AssemblyManager.cs:6 public class AssemblyManager",
+   "原厂 Managed/BaseZmqCommunicate.cs:5 public class BaseZmqCommunicate : ICommunicate, IDisposable ↔ 本仓 Host/BaseZmqCommunicate.cs:5 public class BaseZmqCommunicate : ICommunicate, IDisposable",
+   "原厂 Managed/CMDStatusWithServer.cs:3 public enum CMDStatusWithServer ↔ 本仓 Host/CMDStatusWithServer.cs:3 public enum CMDStatusWithServer"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Identity",
+  "dir": "framework/SunEyeVision.Identity",
+  "cs": 1,
+  "pairs": [],
+  "orig": "本产品新增：framework/SunEyeVision.Identity/PlatformIdentity.cs:5-17（逐项列原厂取值与改名理由）",
+  "coverage": "NONE",
+  "sdkBest": "-",
+  "duty": "平台身份单一真源（进程名/端点/端口池/文件关联）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "V6 本产品架构适配，避免误停原厂服务；host 取证 D7 已标注",
+  "origDetail": "本产品新增：framework/SunEyeVision.Identity/PlatformIdentity.cs:5-17",
+  "evidence": []
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Localization",
+  "dir": "framework/SunEyeVision.Localization",
+  "cs": 7,
+  "pairs": [
+   {
+    "file": "ResourceBinding.cs",
+    "orig": "FrontendUIDesign/ResourceBinding.cs:11 public class ResourceBinding : MarkupExtension",
+    "repo": "SunEyeVision.Localization/ResourceBinding.cs:8 public class ResourceBinding : Binding"
+   }
+  ],
+  "orig": "",
+  "overlap": "1/7=14%",
+  "coverage": "NONE",
+  "sdkBest": "Apps.Localization.dll(2/9∩2,100%)",
+  "duty": "本地化资源字典/标记扩展（LangResource 等）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 Apps.Localization.dll 2/2 类型同名；ResourceBinding.cs 同构",
+  "origDetail": "原厂 Apps.Localization.dll（2/2 类型同名）",
+  "evidence": [
+   "原厂 FrontendUIDesign/ResourceBinding.cs:11 public class ResourceBinding : MarkupExtension ↔ 本仓 SunEyeVision.Localization/ResourceBinding.cs:8 public class ResourceBinding : Binding"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Log",
+  "dir": "framework/SunEyeVision.Log",
+  "cs": 1,
+  "pairs": [
+   {
+    "file": "LogHelper.cs",
+    "orig": "Managed/LogHelper.cs:12 public class LogHelper",
+    "repo": "LogHelper.cs:14 public class LogHelper"
+   }
+  ],
+  "orig": "原厂 Apps.Log.dll（单一 LogHelper 类型）",
+  "overlap": "1/1=100%",
+  "coverage": "host取证",
+  "sdkBest": "VM.GlobalScript.Support.dll(1/1∩36,100%)",
+  "duty": "日志辅助单类",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "LogHelper.cs:14 与原厂同名同职责",
+  "origDetail": "原厂 Apps.Log.dll（单一 LogHelper 类型）",
+  "evidence": [
+   "原厂 Managed/LogHelper.cs:12 public class LogHelper ↔ 本仓 LogHelper.cs:14 public class LogHelper"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.ModuleFrame",
+  "dir": "framework/SunEyeVision.ModuleFrame",
+  "cs": 7,
+  "pairs": [
+   {
+    "file": "AssemblyInfo.cs",
+    "orig": "Apps.ColorFun/AssemblyInfo.cs:0 ",
+    "repo": "AssemblyInfo.cs:0 "
+   }
+  ],
+  "orig": "",
+  "overlap": "1/7=14%",
+  "coverage": "框架矩阵html",
+  "sdkBest": "-",
+  "duty": "模块结果池/观察者注册/结果缓存（7 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "框架矩阵 R5/F16：SevFieldResult.cs(113行)/SevModuleObserverRegistry.cs(110行) 已挂 Backend:45-48/1682、ExecutionEngine:446；证据 02743/00179/03024",
+  "origDetail": "原厂 SDK Applications/ModuleProxy/x64/ModuleFrame.dll；证据 02743/00179/03024",
+  "evidence": [
+   "原厂 Apps.ColorFun/AssemblyInfo.cs:0  ↔ 本仓 AssemblyInfo.cs:0 "
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.PlatformSDKCS",
+  "dir": "framework/SunEyeVision.PlatformSDKCS",
+  "cs": 186,
+  "pairs": [
+   {
+    "file": "Annulus.cs",
+    "orig": "VM.PlatformSDKCS.Audit/Annulus.cs:9 public class Annulus : IBaseData",
+    "repo": "Sev.PlatformSDKCS/Annulus.cs:9 public class Annulus : IBaseData"
+   },
+   {
+    "file": "AssemblyInfo.cs",
+    "orig": "VM.PlatformSDKCS.Audit/AssemblyInfo.cs:0 ",
+    "repo": "AssemblyInfo.cs:0 "
+   },
+   {
+    "file": "AssemblyResolveHelper.cs",
+    "orig": "VM.PlatformSDKCS.Audit/AssemblyResolveHelper.cs:12 public class AssemblyResolveHelper",
+    "repo": "Sev.PlatformSDKCS/AssemblyResolveHelper.cs:12 public class AssemblyResolveHelper"
+   },
+   {
+    "file": "ByteArrayData.cs",
+    "orig": "VM.PlatformSDKCS.Audit/ByteArrayData.cs:0 ",
+    "repo": "Sev.PlatformSDKCS/ByteArrayData.cs:0 "
+   }
+  ],
+  "orig": "",
+  "overlap": "152/186=82%",
+  "coverage": "框架矩阵html",
+  "sdkBest": "VM.PlatformSDKCS.dll(82/633∩158,52%)",
+  "duty": "平台 SDK C# 封装（186 cs，312 接口覆盖）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 VM.PlatformSDKCS.Audit 反编译 152/158 同名；R4 SDK 独立发布已裁决（矩阵 §4/§7.3）",
+  "origDetail": "原厂 VM.PlatformSDKCS.dll（158 类型）+ iMVS-6000PlatformSDKCS.dll；decompiled/VM.PlatformSDKCS.Audit（152/158 同名）",
+  "evidence": [
+   "原厂 VM.PlatformSDKCS.Audit/Annulus.cs:9 public class Annulus : IBaseData ↔ 本仓 Sev.PlatformSDKCS/Annulus.cs:9 public class Annulus : IBaseData",
+   "原厂 VM.PlatformSDKCS.Audit/AssemblyInfo.cs:0  ↔ 本仓 AssemblyInfo.cs:0 ",
+   "原厂 VM.PlatformSDKCS.Audit/AssemblyResolveHelper.cs:12 public class AssemblyResolveHelper ↔ 本仓 Sev.PlatformSDKCS/AssemblyResolveHelper.cs:12 public class AssemblyResolveHelper"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.UIHelper",
+  "dir": "framework/SunEyeVision.UIHelper",
+  "cs": 44,
+  "pairs": [
+   {
+    "file": "Resources.cs",
+    "orig": "VM.Controls/Resources.cs:14 internal class Resources",
+    "repo": "Apps.UIHelper.Properties/Resources.cs:13 internal class Resources"
+   },
+   {
+    "file": "Settings.cs",
+    "orig": "VM.Controls/Settings.cs:9 internal sealed class Settings : ApplicationSettingsBase",
+    "repo": "Apps.UIHelper.Properties/Settings.cs:9 internal sealed class Settings : ApplicationSettingsBase"
+   },
+   {
+    "file": "UIHelper.cs",
+    "orig": "VM.Controls/UIHelper.cs:7 public static class UIHelper",
+    "repo": "Apps.UIHelper.Extern/UIHelper.cs:11 public static class UIHelper"
+   }
+  ],
+  "orig": "",
+  "overlap": "3/44=7%",
+  "coverage": "NONE",
+  "sdkBest": "Apps.UIHelper.dll(24/47∩26,92%)",
+  "duty": "UI 辅助（装饰器/面板/工作区）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 Apps.UIHelper.dll 26 类型，本仓 24 同名(92%)",
+  "origDetail": "原厂 Apps.UIHelper.dll（26 类型，本仓 24 同名 92%）",
+  "evidence": [
+   "原厂 VM.Controls/Resources.cs:14 internal class Resources ↔ 本仓 Apps.UIHelper.Properties/Resources.cs:13 internal class Resources",
+   "原厂 VM.Controls/Settings.cs:9 internal sealed class Settings : ApplicationSettingsBase ↔ 本仓 Apps.UIHelper.Properties/Settings.cs:9 internal sealed class Settings : ApplicationSettingsBase",
+   "原厂 VM.Controls/UIHelper.cs:7 public static class UIHelper ↔ 本仓 Apps.UIHelper.Extern/UIHelper.cs:11 public static class UIHelper"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.UIVersionControlManager",
+  "dir": "framework/SunEyeVision.UIVersionControlManager",
+  "cs": 3,
+  "pairs": [],
+  "orig": "",
+  "coverage": "NONE",
+  "sdkBest": "UIVersionControlManager.dll(3/4∩3,100%)",
+  "duty": "UI 版本控制管理器接口与实现（3 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 UIVersionControlManager.dll 3/3 类型同名",
+  "origDetail": "原厂 UIVersionControlManager.dll（3/3 类型同名）",
+  "evidence": []
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.UnRedo",
+  "dir": "framework/SunEyeVision.UnRedo",
+  "cs": 2,
+  "pairs": [],
+  "orig": "",
+  "coverage": "host取证",
+  "sdkBest": "VM.UnRedo.dll(1/9∩1,100%)",
+  "duty": "撤销重做栈与安全集合（2 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 VM.UnRedo.dll；host 取证 D8：LoadFrom 增存在性检查为防御式增强，语义同",
+  "origDetail": "原厂 VM.UnRedo.dll；host 取证 D8（防御式 LoadFrom 增强）",
+  "evidence": []
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.User",
+  "dir": "framework/SunEyeVision.User",
+  "cs": 3,
+  "pairs": [],
+  "orig": "",
+  "coverage": "NONE",
+  "sdkBest": "VM.User.dll(2/3∩4,67%)",
+  "duty": "用户与访问级别（CodeManager/AccessUser）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 VM.User.dll 4 类型，本仓 2 同名；接缝层 S7 权限链已对齐",
+  "origDetail": "原厂 VM.User.dll（4 类型，本仓 2 同名）",
+  "evidence": []
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Util",
+  "dir": "framework/SunEyeVision.Util",
+  "cs": 114,
+  "pairs": [
+   {
+    "file": "ReflectionHelper.cs",
+    "orig": "VM.Controls/ReflectionHelper.cs:9 internal static class ReflectionHelper",
+    "repo": "Sev.Util.Reflection/ReflectionHelper.cs:9 public class ReflectionHelper"
+   }
+  ],
+  "orig": "",
+  "overlap": "1/114=1%",
+  "coverage": "NONE",
+  "sdkBest": "VM.Util.dll(103/121∩114,90%)",
+  "duty": "通用工具（加密/序列化/反射/端口设置，114 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 VM.Util.dll 114 类型，本仓 103 同名(90%)",
+  "origDetail": "原厂 VM.Util.dll（114 类型，本仓 103 同名 90%）",
+  "evidence": [
+   "原厂 VM.Controls/ReflectionHelper.cs:9 internal static class ReflectionHelper ↔ 本仓 Sev.Util.Reflection/ReflectionHelper.cs:9 public class ReflectionHelper"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Utility",
+  "dir": "framework/SunEyeVision.Utility",
+  "cs": 83,
+  "pairs": [
+   {
+    "file": "IPAddrConvert.cs",
+    "orig": "VM.PlatformSDKCS.Audit/IPAddrConvert.cs:5 public class IPAddrConvert",
+    "repo": "Sev.Utility/IPAddrConvert.cs:5 public class IPAddrConvert"
+   },
+   {
+    "file": "MemoryHelper.cs",
+    "orig": "VM.PlatformSDKCS.Audit/MemoryHelper.cs:10 public static class MemoryHelper",
+    "repo": "Sev.Utility/MemoryHelper.cs:8 public static class MemoryHelper"
+   },
+   {
+    "file": "MemoryNativeMethods.cs",
+    "orig": "VM.PlatformSDKCS.Audit/MemoryNativeMethods.cs:6 internal static class MemoryNativeMethods",
+    "repo": "Sev.Utility/MemoryNativeMethods.cs:6 internal static class MemoryNativeMethods"
+   }
+  ],
+  "orig": "",
+  "overlap": "3/83=4%",
+  "coverage": "NONE",
+  "sdkBest": "VM.Utility.dll(68/87∩78,87%)",
+  "duty": "实用工具（性能计数器/IP 转换/单实例，83 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 VM.Utility.dll 78 类型，本仓 68 同名(87%)；F12 单实例接线已验证",
+  "origDetail": "原厂 VM.Utility.dll（78 类型，本仓 68 同名 87%）",
+  "evidence": [
+   "原厂 VM.PlatformSDKCS.Audit/IPAddrConvert.cs:5 public class IPAddrConvert ↔ 本仓 Sev.Utility/IPAddrConvert.cs:5 public class IPAddrConvert",
+   "原厂 VM.PlatformSDKCS.Audit/MemoryHelper.cs:10 public static class MemoryHelper ↔ 本仓 Sev.Utility/MemoryHelper.cs:8 public static class MemoryHelper",
+   "原厂 VM.PlatformSDKCS.Audit/MemoryNativeMethods.cs:6 internal static class MemoryNativeMethods ↔ 本仓 Sev.Utility/MemoryNativeMethods.cs:6 internal static class MemoryNativeMethods"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.VersionControl",
+  "dir": "framework/SunEyeVision.VersionControl",
+  "cs": 2,
+  "pairs": [],
+  "orig": "",
+  "coverage": "NONE",
+  "sdkBest": "UIVersionControlManager.dll(2/3∩3,67%)",
+  "duty": "版本控制接口与实现（2 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "SDK VersionControl.dll / UIVersionControlManager.dll 双路径命中，3 类型同名",
+  "origDetail": "原厂 SDK VersionControl.dll / UIVersionControlManager.dll（3 类型同名）",
+  "evidence": []
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.VisionSdk",
+  "dir": "framework/SunEyeVision.VisionSdk",
+  "cs": 71,
+  "pairs": [
+   {
+    "file": "CMvdImage.cs",
+    "orig": "iMVS-6000PlatformSDKCS.PublicAudit/CMvdImage.cs:6 public class CMvdImage : IDisposable",
+    "repo": "MVDImage.Net/VisionDesigner/CMvdImage.cs:14 public class CMvdImage : IDisposable"
+   },
+   {
+    "file": "MVD_COLOR.cs",
+    "orig": "iMVS-6000PlatformSDKCS.PublicAudit/MVD_COLOR.cs:0 ",
+    "repo": "MVDCore.Net/VisionDesigner/MVD_COLOR.cs:0 "
+   },
+   {
+    "file": "MVD_DASH_STYLE.cs",
+    "orig": "iMVS-6000PlatformSDKCS.PublicAudit/MVD_DASH_STYLE.cs:6 public enum MVD_DASH_STYLE",
+    "repo": "MVDCore.Net/VisionDesigner/MVD_DASH_STYLE.cs:6 public enum MVD_DASH_STYLE"
+   },
+   {
+    "file": "MVD_DATA_CHANNEL_INFO.cs",
+    "orig": "iMVS-6000PlatformSDKCS.PublicAudit/MVD_DATA_CHANNEL_INFO.cs:6 public class MVD_DATA_CHANNEL_INFO",
+    "repo": "MVDCore.Net/VisionDesigner/MVD_DATA_CHANNEL_INFO.cs:7 public class MVD_DATA_CHANNEL_INFO"
+   }
+  ],
+  "orig": "",
+  "overlap": "12/71=17%",
+  "coverage": "NONE",
+  "sdkBest": "iMVS-6000PlatformSDKCS.dll(12/93∩637,13%)",
+  "duty": "MVD 视觉 SDK C# 封装（CMvdImage 等，71 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 iMVS-6000PlatformSDKCS.PublicAudit 751 cs 反编译，CMvdImage.cs:6 ↔ MVDImage.Net/VisionDesigner/CMvdImage.cs:14",
+  "origDetail": "原厂 decompiled/iMVS-6000PlatformSDKCS.PublicAudit（751 cs，CMvdImage.cs:6）+ MVDAlgorithmSDK",
+  "evidence": [
+   "原厂 iMVS-6000PlatformSDKCS.PublicAudit/CMvdImage.cs:6 public class CMvdImage : IDisposable ↔ 本仓 MVDImage.Net/VisionDesigner/CMvdImage.cs:14 public class CMvdImage : IDisposable",
+   "原厂 iMVS-6000PlatformSDKCS.PublicAudit/MVD_COLOR.cs:0  ↔ 本仓 MVDCore.Net/VisionDesigner/MVD_COLOR.cs:0 ",
+   "原厂 iMVS-6000PlatformSDKCS.PublicAudit/MVD_DASH_STYLE.cs:6 public enum MVD_DASH_STYLE ↔ 本仓 MVDCore.Net/VisionDesigner/MVD_DASH_STYLE.cs:6 public enum MVD_DASH_STYLE"
+  ]
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.WatchDog",
+  "dir": "framework/SunEyeVision.WatchDog",
+  "cs": 15,
+  "pairs": [],
+  "orig": "",
+  "coverage": "NONE",
+  "sdkBest": "VM.WatchDog.dll(15/15∩15,100%)",
+  "duty": "框架层看门狗（DogWorkBase/SingalDog/UIStuckMonitor）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 VM.WatchDog.dll 15/15 类型全命中",
+  "origDetail": "原厂 VM.WatchDog.dll（15/15 类型全命中）",
+  "evidence": []
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.Xml",
+  "dir": "framework/SunEyeVision.Xml",
+  "cs": 18,
+  "pairs": [],
+  "orig": "",
+  "coverage": "框架矩阵html",
+  "sdkBest": "VM.Xml.dll(17/19∩17,100%)",
+  "duty": "XML 节点基类/表/工具（18 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 VM.Xml.dll 17 类型，本仓 17 同名(100%)",
+  "origDetail": "原厂 VM.Xml.dll（17/17 类型同名）",
+  "evidence": []
+ },
+ {
+  "group": "framework",
+  "project": "SunEyeVision.XmlParser",
+  "dir": "framework/SunEyeVision.XmlParser",
+  "cs": 486,
+  "pairs": [
+   {
+    "file": "AddButton.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/AddButton.cs:13 public class AddButton : NameValueItem",
+    "repo": "Apps.XmlParser.ParamTab/AddButton.cs:13 public class AddButton : NameValueItem"
+   },
+   {
+    "file": "AddButton_LinePair.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/AddButton_LinePair.cs:11 public class AddButton_LinePair : NameValueItem",
+    "repo": "Apps.XmlParser.ParamTab/AddButton_LinePair.cs:11 public class AddButton_LinePair : NameValueItem"
+   },
+   {
+    "file": "AddButton_PointPair.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/AddButton_PointPair.cs:11 public class AddButton_PointPair : NameValueItem",
+    "repo": "Apps.XmlParser.ParamTab/AddButton_PointPair.cs:11 public class AddButton_PointPair : NameValueItem"
+   },
+   {
+    "file": "AddList.cs",
+    "orig": "Apps.XmlParser.CapabilityAudit/AddList.cs:8 public class AddList : NameValueItem",
+    "repo": "Apps.XmlParser.ParamTab/AddList.cs:8 public class AddList : NameValueItem"
+   }
+  ],
+  "orig": "",
+  "overlap": "356/486=73%",
+  "coverage": "框架矩阵html",
+  "sdkBest": "Apps.XmlParser.dll(157/558∩174,90%)",
+  "duty": "参数页 XML 解析器与操作语义（487 cs）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 Apps.XmlParser.CapabilityAudit 反编译 356/486 同名；Y2 全量 diff 0 真实差异",
+  "origDetail": "原厂 Apps.XmlParser.dll；decompiled/Apps.XmlParser.CapabilityAudit（356/486 同名）",
+  "evidence": [
+   "原厂 Apps.XmlParser.CapabilityAudit/AddButton.cs:13 public class AddButton : NameValueItem ↔ 本仓 Apps.XmlParser.ParamTab/AddButton.cs:13 public class AddButton : NameValueItem",
+   "原厂 Apps.XmlParser.CapabilityAudit/AddButton_LinePair.cs:11 public class AddButton_LinePair : NameValueItem ↔ 本仓 Apps.XmlParser.ParamTab/AddButton_LinePair.cs:11 public class AddButton_LinePair : NameValueItem",
+   "原厂 Apps.XmlParser.CapabilityAudit/AddButton_PointPair.cs:11 public class AddButton_PointPair : NameValueItem ↔ 本仓 Apps.XmlParser.ParamTab/AddButton_PointPair.cs:11 public class AddButton_PointPair : NameValueItem"
+  ]
+ },
+ {
+  "group": "host",
+  "project": "SunEyeVision",
+  "dir": "host/SunEyeVision",
+  "cs": 28,
+  "pairs": [
+   {
+    "file": "AccessInfo.cs",
+    "orig": "VisionMaster.Exe.Audit/AccessInfo.cs:5 public class AccessInfo : NotifyPropertyChangedBaseNode",
+    "repo": "AppMainWindow/AccessInfo.cs:5 public class AccessInfo : NotifyPropertyChangedBaseNode"
+   },
+   {
+    "file": "AccessManager.cs",
+    "orig": "VisionMaster.Exe.Audit/AccessManager.cs:13 public class AccessManager : NotifyPropertyChangedBase",
+    "repo": "Startup/AccessManager.cs:13 public class AccessManager : NotifyPropertyChangedBase"
+   },
+   {
+    "file": "AccessManagerHelper.cs",
+    "orig": "VisionMaster.Exe.Audit/AccessManagerHelper.cs:15 public class AccessManagerHelper",
+    "repo": "AppMainWindow/AccessManagerHelper.cs:15 public class AccessManagerHelper"
+   },
+   {
+    "file": "App.cs",
+    "orig": "VisionMaster.Exe.Audit/App.cs:34 public class App : Application",
+    "repo": "Startup/App.cs:38 public class App : Application"
+   }
+  ],
+  "orig": "",
+  "overlap": "26/28=93%",
+  "coverage": "框架矩阵html; 消费层md; 消费层html; host取证",
+  "sdkBest": "VMControls.Data.dll(1/32∩2,50%)",
+  "duty": "主宿主（Program 启动链/App/登录/关闭链）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "宿主程序层对照取证 §1/§5 逐行同构；D1 单实例与 D4 死键已由 F12 修复（Program.cs:77-100、app.config:132-147）",
+  "origDetail": "原厂 VisionMaster.exe（decompiled/VisionMaster.Exe.Audit，26/28 同名）",
+  "evidence": [
+   "原厂 VisionMaster.Exe.Audit/AccessInfo.cs:5 public class AccessInfo : NotifyPropertyChangedBaseNode ↔ 本仓 AppMainWindow/AccessInfo.cs:5 public class AccessInfo : NotifyPropertyChangedBaseNode",
+   "原厂 VisionMaster.Exe.Audit/AccessManager.cs:13 public class AccessManager : NotifyPropertyChangedBase ↔ 本仓 Startup/AccessManager.cs:13 public class AccessManager : NotifyPropertyChangedBase",
+   "原厂 VisionMaster.Exe.Audit/AccessManagerHelper.cs:15 public class AccessManagerHelper ↔ 本仓 AppMainWindow/AccessManagerHelper.cs:15 public class AccessManagerHelper"
+  ]
+ },
+ {
+  "group": "host",
+  "project": "SunEyeVision.HostShell",
+  "dir": "host/SunEyeVision.HostShell",
+  "cs": 36,
+  "pairs": [
+   {
+    "file": "AboutMessageBox.xaml.cs",
+    "orig": "VisionMasterMain/AboutMessageBox.xaml.cs:17 public partial class AboutMessageBox : BaseWindow, IComponentConnector",
+    "repo": "AppMainWindow/AboutMessageBox.xaml.cs:18 public partial class AboutMessageBox : BaseWindow, IComponentConnector"
+   },
+   {
+    "file": "AccessCodeSet.xaml.cs",
+    "orig": "VisionMasterMain/AccessCodeSet.xaml.cs:11 public partial class AccessCodeSet : BaseWindow, IComponentConnector",
+    "repo": "Main/AccessCodeSet.xaml.cs:11 public partial class AccessCodeSet : BaseWindow, IComponentConnector"
+   },
+   {
+    "file": "AccessManagerHelper.cs",
+    "orig": "VisionMasterMain/AccessManagerHelper.cs:9 public class AccessManagerHelper",
+    "repo": "Main.AccessManager/AccessManagerHelper.cs:10 public class AccessManagerHelper"
+   },
+   {
+    "file": "AccessManagerWin.xaml.cs",
+    "orig": "VisionMasterMain/AccessManagerWin.xaml.cs:10 public partial class AccessManagerWin : BaseWindow, IComponentConnector",
+    "repo": "AccessManager/AccessManagerWin.xaml.cs:10 public partial class AccessManagerWin : BaseWindow, IComponentConnector"
+   }
+  ],
+  "orig": "",
+  "overlap": "36/36=100%",
+  "coverage": "host取证",
+  "sdkBest": "VMControls.WPF.Release.dll(1/36∩3,33%)",
+  "duty": "宿主主窗外壳（欢迎页/预加载/引导窗/About）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "原厂 VisionMasterMain 反编译 36/36 同名(100%)；宿主取证 §2 启动顺序一致",
+  "origDetail": "原厂 VisionMasterMain.dll（decompiled/VisionMasterMain，36/36 同名 100%）",
+  "evidence": [
+   "原厂 VisionMasterMain/AboutMessageBox.xaml.cs:17 public partial class AboutMessageBox : BaseWindow, IComponentConnector ↔ 本仓 AppMainWindow/AboutMessageBox.xaml.cs:18 public partial class AboutMessageBox : BaseWindow, IComponentConnector",
+   "原厂 VisionMasterMain/AccessCodeSet.xaml.cs:11 public partial class AccessCodeSet : BaseWindow, IComponentConnector ↔ 本仓 Main/AccessCodeSet.xaml.cs:11 public partial class AccessCodeSet : BaseWindow, IComponentConnector",
+   "原厂 VisionMasterMain/AccessManagerHelper.cs:9 public class AccessManagerHelper ↔ 本仓 Main.AccessManager/AccessManagerHelper.cs:10 public class AccessManagerHelper"
+  ]
+ },
+ {
+  "group": "host",
+  "project": "SunEyeVision.LogService",
+  "dir": "host/SunEyeVision.LogService",
+  "cs": 6,
+  "pairs": [
+   {
+    "file": "Program.cs",
+    "orig": "CompatibleTool.Audit/Program.cs:8 public class Program",
+    "repo": "Program.cs:16 internal static class Program"
+   }
+  ],
+  "orig": "",
+  "overlap": "1/6=17%",
+  "coverage": "host取证",
+  "sdkBest": "-",
+  "duty": "伴随日志进程（Syslog 接收/轮转写日志）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "宿主取证 D10：原厂对应 native MvLogServer，职责对齐、架构形态不同，属原厂主→本仓从的显式化",
+  "origDetail": "原厂 native MvLogServer（host 取证 D10：职责对齐）",
+  "evidence": [
+   "原厂 CompatibleTool.Audit/Program.cs:8 public class Program ↔ 本仓 Program.cs:16 internal static class Program"
+  ]
+ },
+ {
+  "group": "host",
+  "project": "SunEyeVision.Server",
+  "dir": "host/SunEyeVision.Server",
+  "cs": 3,
+  "pairs": [
+   {
+    "file": "Program.cs",
+    "orig": "CompatibleTool.Audit/Program.cs:8 public class Program",
+    "repo": "Program.cs:26 internal static class Program"
+   }
+  ],
+  "orig": "",
+  "overlap": "1/3=33%",
+  "coverage": "host取证",
+  "sdkBest": "-",
+  "duty": "远程部署服务端进程（配置/引擎句柄/优雅关停）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "宿主取证 §4.2/4.3：原厂 ServerInstallStart.bat/ServerConfiguration.ini 服务形态，本仓默认 RemoteBusiness=0 单进程与原厂实机一致",
+  "origDetail": "原厂 Server/ServerInstallStart.bat + ServerConfiguration.ini（host 取证 §4）",
+  "evidence": [
+   "原厂 CompatibleTool.Audit/Program.cs:8 public class Program ↔ 本仓 Program.cs:26 internal static class Program"
+  ]
+ },
+ {
+  "group": "host",
+  "project": "SunEyeVision.Watchdog",
+  "dir": "host/SunEyeVision.Watchdog",
+  "cs": 3,
+  "pairs": [
+   {
+    "file": "Program.cs",
+    "orig": "CompatibleTool.Audit/Program.cs:8 public class Program",
+    "repo": "Program.cs:11 internal static class Program"
+   }
+  ],
+  "orig": "",
+  "overlap": "1/3=33%",
+  "coverage": "host取证",
+  "sdkBest": "WriteableBitmapEx.Wpf.dll(1/4∩6,25%)",
+  "duty": "托盘看护进程（Windows Forms 看门狗）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "宿主取证 D10：原厂 vServerApp.Audit 托盘壳 12 cs，职责对齐；本仓 Watchdog.ini 自述",
+  "origDetail": "原厂 vServerApp.Audit 托盘壳（12 cs，host 取证 D10）",
+  "evidence": [
+   "原厂 CompatibleTool.Audit/Program.cs:8 public class Program ↔ 本仓 Program.cs:11 internal static class Program"
+  ]
+ },
+ {
+  "group": "contracts",
+  "project": "SunEyeVision.Contracts",
+  "dir": "contracts/SunEyeVision.Contracts",
+  "cs": 6,
+  "pairs": [],
+  "orig": "本产品新增：contracts/SunEyeVision.Contracts/SunEyeVision.Contracts.csproj（仅声明、零 WPF/宿主依赖）",
+  "coverage": "NONE",
+  "sdkBest": "VMControls.RenderInterface.dll(1/6∩46,17%)",
+  "duty": "SDK 契约层接口（IToolAlgorithm/IImageData/IParameterReader 等）",
+  "impl": "已迁移",
+  "status": "绿*",
+  "note": "sdk_dll_diff_report.md:54-58 已裁决本产品合理分层放行；docs/SDK/README.md:13-15 二次开发只引用 Contracts + PlatformSDKCS",
+  "origDetail": "本产品新增：contracts/SunEyeVision.Contracts/SunEyeVision.Contracts.csproj（sdk_dll_diff_report.md:54-58 放行）",
+  "evidence": []
+ }
+]

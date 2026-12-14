@@ -147,11 +147,11 @@ public class ROISelecter : NameValueItem, IGetROI, IGroupRunParam, IROISelecter,
 
 	private bool _IsStateForDrawROI;
 
-	private DelegateCommand<object> _ValueChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand<object> _ValueChangedCommand = null;
 
 	protected bool isCustom;
 
-	private DelegateCommand _ROIValueChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand _ROIValueChangedCommand = null;
 
 	private string[] _RoiSeq;
 
@@ -275,7 +275,7 @@ public class ROISelecter : NameValueItem, IGetROI, IGroupRunParam, IROISelecter,
 		}
 	}
 
-	public ICommand DragingChangedCommand => _DragingChangedCommand ?? (_DragingChangedCommand = (ICommand)new DelegateCommand<object>((Action<object>)DragingChangedCommandExecute));
+	public ICommand DragingChangedCommand => _DragingChangedCommand ?? (_DragingChangedCommand = (ICommand)new Mvvm.Commands.DelegateCommand<object>((Action<object>)DragingChangedCommandExecute));
 
 	internal bool needSetImageSize { get; set; } = true;
 
@@ -962,7 +962,7 @@ public class ROISelecter : NameValueItem, IGetROI, IGroupRunParam, IROISelecter,
 		{
 			if (_ValueChangedCommand == null)
 			{
-				_ValueChangedCommand = new DelegateCommand<object>((Action<object>)ValueChangedCmdExecute);
+				_ValueChangedCommand = new Mvvm.Commands.DelegateCommand<object>((Action<object>)ValueChangedCmdExecute);
 			}
 			return (ICommand)_ValueChangedCommand;
 		}
@@ -976,7 +976,7 @@ public class ROISelecter : NameValueItem, IGetROI, IGroupRunParam, IROISelecter,
 			//IL_0026: Expected Obj, but got Unknown
 			if (_ROIValueChangedCommand == null)
 			{
-				_ROIValueChangedCommand = new DelegateCommand((Action)ROIValueChangedCmdExecute);
+				_ROIValueChangedCommand = new Mvvm.Commands.DelegateCommand((Action)ROIValueChangedCmdExecute);
 			}
 			return (ICommand)_ROIValueChangedCommand;
 		}
@@ -1044,7 +1044,7 @@ public class ROISelecter : NameValueItem, IGetROI, IGroupRunParam, IROISelecter,
 
 	public ROIObservableRangeCollection<IROI> NormalizeROIList { get; set; } = new ROIObservableRangeCollection<IROI>();
 
-	public ICommand AddROICommand => _AddROICommand ?? (_AddROICommand = (ICommand)new DelegateCommand<object>((Action<object>)AddROICommandExecute));
+	public ICommand AddROICommand => _AddROICommand ?? (_AddROICommand = (ICommand)new Mvvm.Commands.DelegateCommand<object>((Action<object>)AddROICommandExecute));
 
 	bool IROISelecter.CanUpdateROI
 	{
@@ -1134,17 +1134,17 @@ public class ROISelecter : NameValueItem, IGetROI, IGroupRunParam, IROISelecter,
 		}
 		catch (SevCoreException ex)
 		{
-			ISevModule sevModule = Root.Owner as ISevModule;
-			string message = $"error:{ErrorCodeInfo.GetErrorInfo(ex.errorCode)},name:{ComName},moduleId;{sevModule.ID},moduleName:{sevModule.ModuleTypeName}";
+			ISevModule vmModule = Root.Owner as ISevModule;
+			string message = $"error:{ErrorCodeInfo.GetErrorInfo(ex.errorCode)},name:{ComName},moduleId;{vmModule.ID},moduleName:{vmModule.ModuleTypeName}";
 			LogHelper.Error(message);
 			return;
 		}
 		catch (Exception ex2)
 		{
-			ISevModule sevModule2 = Root.Owner as ISevModule;
+			ISevModule vmModule2 = Root.Owner as ISevModule;
 			int result = 0;
 			string text = (int.TryParse(ex2.Message, NumberStyles.HexNumber, CultureInfo.CurrentCulture, out result) ? ErrorCodeInfo.GetErrorInfo(result) : ex2.Message);
-			string message2 = $"error:{text},name:{ComName},moduleId;{sevModule2.ID},moduleName:{sevModule2.ModuleTypeName}";
+			string message2 = $"error:{text},name:{ComName},moduleId;{vmModule2.ID},moduleName:{vmModule2.ModuleTypeName}";
 			LogHelper.Error(message2);
 			return;
 		}
@@ -2462,7 +2462,7 @@ public class ROISelecter : NameValueItem, IGetROI, IGroupRunParam, IROISelecter,
 			{
 				iROILabel2.Label = AppLocalizationService.GetLang(DisplayLabel);
 			}
-			roiParameter.DataChangedCommand = (ICommand)new DelegateCommand<IROI>((Action<IROI>)RoiParamChange);
+			roiParameter.DataChangedCommand = (ICommand)new Mvvm.Commands.DelegateCommand<IROI>((Action<IROI>)RoiParamChange);
 		}
 	}
 
@@ -2478,7 +2478,7 @@ public class ROISelecter : NameValueItem, IGetROI, IGroupRunParam, IROISelecter,
 			}
 			else
 			{
-				roi.DataChangedCommand = (ICommand)new DelegateCommand<IROI>((Action<IROI>)RoiParamChange);
+				roi.DataChangedCommand = (ICommand)new Mvvm.Commands.DelegateCommand<IROI>((Action<IROI>)RoiParamChange);
 				ReplaceOldROI(roi, newroilabel);
 				SetValue();
 			}

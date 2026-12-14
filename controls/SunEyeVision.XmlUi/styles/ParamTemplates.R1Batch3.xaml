@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  R1 第三批 5 项通信协议族工具 WPF 控件 DataTemplate 回迁（逐控件照搬原厂 BAML 解码模板块）。
+  原厂证据见 docs/05-框架架构/2026/12/11/R1-剩余控件迁移卡片-20261211-230000.md 卡片 20-24。
+  形态遵循原厂：XML 元素名做 x:Key + 同程序集实例化；每项注释给出原厂 payload hash 与行号。
+  子项键（ProtocolInputParam_Item/_Container、ProtocolOutputParam_Item/_Container、
+  ProtocolOutputParam_Shell_Item/_Container、ProtocolOutputByteParam_Container、
+  IntegerBettween_Sub_DataAnaly、VarBasicType、normalLabel）按原厂置于对应控件 XAML 的
+  FrameworkElement.Resources 内，随控件逐控件照搬，未做等价替代。
+  本文件由 controls/SunEyeVision.XmlUi/styles/paramusercontroldatatemplate.xaml 合并。
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:r1_assemble="clr-namespace:DataAssembleModuleControl"
+                    xmlns:r1_analysis="clr-namespace:DataAnalysisModuleControl"
+                    xmlns:r1_readfile="clr-namespace:ReadFileModuleControl">
+
+
+
+  <!-- 原厂 c0be2112fad68d38266c354a982096d6622c67c021bdfb529038081117c7cdf6:11-13 (ReadCalibFileModuControl.dll) -->
+  <DataTemplate x:Key="ReadFileConfigData">
+    <r1_readfile:ReadFilePanel />
+  </DataTemplate>
+</ResourceDictionary>

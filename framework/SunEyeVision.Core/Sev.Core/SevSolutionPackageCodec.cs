@@ -1814,7 +1814,8 @@ public static class SevSolutionPackageCodec
 			{
 				continue;
 			}
-			string[] parts = relation.Split('.', StringSplitOptions.TrimEntries);
+			string[] parts = relation.Split('.');
+		for (int pi = 0; pi < parts.Length; pi++) parts[pi] = parts[pi].Trim();
 			if (parts.Length < 4
 				|| !uint.TryParse(parts[0], out uint dstId)
 				|| !uint.TryParse(parts[2], out uint srcId))

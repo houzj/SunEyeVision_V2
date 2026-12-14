@@ -32,8 +32,8 @@ public class GetFrontInsideSelfFilterTreeOperation : IOperation
 		{
 			return;
 		}
-		SevModule sevModule = (baseNode as IOwner).Owner as SevModule;
-		IList frontFilterTree = sevModule.GetFrontFilterTree((SevModule p) => true, "Output", ExtraParams, IsIncludeSelf: true, IsIncludeInside: true, IsNeedNull: false);
+		SevModule vmModule = (baseNode as IOwner).Owner as SevModule;
+		IList frontFilterTree = vmModule.GetFrontFilterTree((SevModule p) => true, "Output", ExtraParams, IsIncludeSelf: true, IsIncludeInside: true, IsNeedNull: false);
 		try
 		{
 			parentNode.SetPropertyValueByNameNotrigger(TargetName + "A", frontFilterTree);

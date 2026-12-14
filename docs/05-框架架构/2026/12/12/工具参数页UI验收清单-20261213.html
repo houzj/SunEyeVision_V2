@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>工具参数页 UI 验收清单（113 待实测）</title>
+<style>
+:root{--bg:#0f1115;--panel:#191c22;--fg:#e6e8ec;--dim:#9aa0aa;--acc:#4da3ff;--gs:#7ecb8f;--y:#e5b95c;--r:#e57373}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 -apple-system,"Microsoft YaHei",sans-serif}
+.wrap{max-width:1400px;margin:0 auto;padding:24px}
+h1{font-size:24px;margin:0 0 8px}h3{font-size:15px;margin:24px 0 10px;color:var(--acc);border-bottom:1px solid #2a2f39;padding-bottom:6px}
+.cnt{color:var(--dim);font-weight:normal;font-size:12px}
+.sub,notice{color:var(--dim);font-size:13px;margin-bottom:16px}
+.bar{position:sticky;top:0;background:var(--panel);padding:12px 16px;border-radius:10px;margin-bottom:16px;display:flex;align-items:center;gap:16px;z-index:10;border:1px solid #2a2f39}
+.progress{flex:1;height:10px;background:#2a2f39;border-radius:5px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--gs);width:0;transition:width .2s}
+.stat{font-variant-numeric:tabular-nums;white-space:nowrap}
+button{background:#2a2f39;color:var(--fg);border:1px solid #3a4150;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px}
+.item{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--panel);border:1px solid #2a2f39;border-radius:6px;cursor:pointer;font-size:13px}
+.item:hover{border-color:var(--acc)}.item:has(input:checked){opacity:.5;text-decoration:line-through}
+.item input{cursor:pointer;flex:none}.tool{font-family:Consolas,monospace;flex:none}.zh{color:var(--dim);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.algo{font-size:11px;padding:1px 6px;border-radius:4px;flex:none}.algo.gs{background:#1d3324;color:var(--gs)}.algo.y{background:#332c1d;color:var(--y)}.algo.r{background:#332020;color:var(--r)}
+</style></head><body><div class="wrap">
+<h1>工具参数页 UI 验收清单</h1>
+<div class="sub">113 个工具待实机验证 · 勾选状态自动保存在本机浏览器 · 右侧色块=算法层状态（供测试时参考）· 来源：消费层举证清单 §9.4 驱动清单</div>
+<div class="notice">⚠️ 这是人工实机验收清单。每打开一个工具参数页、确认正常后勾选；发现问题不要勾，把工具名告诉我，我按原厂修完再验。算法层状态仅参考——UI 未验不代表算法对齐能生效。</div>
+<div class="bar"><div class="stat" id="stat">0 / 113 已验收</div><div class="progress"><i id="pg"></i></div><button onclick="reset()">清空勾选</button></div>
+<h3>定位 <span class="cnt">24</span></h3><div class="grid">
+<label class="item"><input type="checkbox" data-tool="AngleBisectorFind"><span class="tool">AngleBisectorFind</span><span class="zh">角平分线查找</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="BlobFind"><span class="tool">BlobFind</span><span class="zh">Blob分析</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="BlobFindLabels"><span class="tool">BlobFindLabels</span><span class="zh">Blob标签分析</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="Caliper"><span class="tool">Caliper</span><span class="zh">卡尺工具</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="CaliperCorner"><span class="tool">CaliperCorner</span><span class="zh">边缘交点</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="CaliperEdge"><span class="tool">CaliperEdge</span><span class="zh">边缘查找</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="CircleFind"><span class="tool">CircleFind</span><span class="zh">圆查找</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="ContourMatch"><span class="tool">ContourMatch</span><span class="zh">轮廓匹配</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="EllipseFind"><span class="tool">EllipseFind</span><span class="zh">椭圆查找</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="FastFeatureMatch"><span class="tool">FastFeatureMatch</span><span class="zh">快速匹配</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="Fixture"><span class="tool">Fixture</span><span class="zh">位置修正</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="HPFeatureMatch"><span class="tool">HPFeatureMatch</span><span class="zh">高精度匹配</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="LineFind"><span class="tool">LineFind</span><span class="zh">直线查找</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="LineFindGroup"><span class="tool">LineFindGroup</span><span class="zh">直线查找组合</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="MatrixCircleFind"><span class="tool">MatrixCircleFind</span><span class="zh">阵列圆查找</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="MedianLineFind"><span class="tool">MedianLineFind</span><span class="zh">中线查找</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="MultiLineFind"><span class="tool">MultiLineFind</span><span class="zh">多直线查找</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="PairLine"><span class="tool">PairLine</span><span class="zh">平行线查找</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="ParallelCalculate"><span class="tool">ParallelCalculate</span><span class="zh">平行线计算</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="PeakFind"><span class="tool">PeakFind</span><span class="zh">顶点检测</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="QuadrangleFind"><span class="tool">QuadrangleFind</span><span class="zh">四边形查找</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="RectFind"><span class="tool">RectFind</span><span class="zh">矩形检测</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="TargetTrack"><span class="tool">TargetTrack</span><span class="zh">目标跟踪</span><span class="algo r">红</span></label>
+<label class="item"><input type="checkbox" data-tool="VerticalLineFind"><span class="tool">VerticalLineFind</span><span class="zh">垂线查找</span><span class="algo gs">绿*</span></label>
+</div>
+<h3>图像处理 <span class="cnt">19</span></h3><div class="grid">
+<label class="item"><input type="checkbox" data-tool="AffineTransform"><span class="tool">AffineTransform</span><span class="zh">仿射变换</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="FrameMean"><span class="tool">FrameMean</span><span class="zh">帧平均</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="GeometricTransform"><span class="tool">GeometricTransform</span><span class="zh">几何变换</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="ImageBinarization"><span class="tool">ImageBinarization</span><span class="zh">图像二值化</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="ImageCorrectManual"><span class="tool">ImageCorrectManual</span><span class="zh">图像矫正</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="ImageEnhance"><span class="tool">ImageEnhance</span><span class="zh">图像增强</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="ImageFilter"><span class="tool">ImageFilter</span><span class="zh">图像滤波</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="ImageFixture"><span class="tool">ImageFixture</span><span class="zh">图像修正</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="ImageMath"><span class="tool">ImageMath</span><span class="zh">图像运算</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="ImageMorph"><span class="tool">ImageMorph</span><span class="zh">形态学处理</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="ImageNormalize"><span class="tool">ImageNormalize</span><span class="zh">图像归一化</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="ImageResize"><span class="tool">ImageResize</span><span class="zh">图像缩放</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="ImageSharpness"><span class="tool">ImageSharpness</span><span class="zh">清晰度评估</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="ImageStitchCalib"><span class="tool">ImageStitchCalib</span><span class="zh">图像拼接</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="InverseAffineTransform"><span class="tool">InverseAffineTransform</span><span class="zh">逆仿射变换</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="MultiImageFusion"><span class="tool">MultiImageFusion</span><span class="zh">多图融合</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="PolarUnwarp"><span class="tool">PolarUnwarp</span><span class="zh">圆环展开</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="RegionCopy"><span class="tool">RegionCopy</span><span class="zh">拷贝填充</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="ShadeCorrect"><span class="tool">ShadeCorrect</span><span class="zh">阴影校正</span><span class="algo gs">绿*</span></label>
+</div>
+<h3>缺陷检测 <span class="cnt">13</span></h3><div class="grid">
+<label class="item"><input type="checkbox" data-tool="CircleEdgeInsp"><span class="tool">CircleEdgeInsp</span><span class="zh">圆弧边缘缺陷检测</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="CircleEdgePairInsp"><span class="tool">CircleEdgePairInsp</span><span class="zh">圆弧对缺陷检测</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="EdgeFlawInsp"><span class="tool">EdgeFlawInsp</span><span class="zh">边缘模型缺陷检测</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="EdgeInspGroup"><span class="tool">EdgeInspGroup</span><span class="zh">边缘组合缺陷检测</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="EdgePairFlawInsp"><span class="tool">EdgePairFlawInsp</span><span class="zh">边缘对模型缺陷检测</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="EdgePairInspGroup"><span class="tool">EdgePairInspGroup</span><span class="zh">边缘对组合缺陷检测</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="EdgePairPosTrendAnaly"><span class="tool">EdgePairPosTrendAnaly</span><span class="zh">边缘对位置趋势分析</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="EdgePosTrendAnaly"><span class="tool">EdgePosTrendAnaly</span><span class="zh">边缘位置趋势分析</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="Inspect"><span class="tool">Inspect</span><span class="zh">异常检测</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="LineEdgeInsp"><span class="tool">LineEdgeInsp</span><span class="zh">直线边缘缺陷检测</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="LineEdgePairInsp"><span class="tool">LineEdgePairInsp</span><span class="zh">直线对缺陷检测</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="MarkInspVA"><span class="tool">MarkInspVA</span><span class="zh">字符缺陷检测</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="SurfaceDefectFilter"><span class="tool">SurfaceDefectFilter</span><span class="zh">表面缺陷滤波</span><span class="algo gs">绿*</span></label>
+</div>
+<h3>逻辑 <span class="cnt">11</span></h3><div class="grid">
+<label class="item"><input type="checkbox" data-tool="AndModule"><span class="tool">AndModule</span><span class="zh">逻辑</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="BranchModule_STD"><span class="tool">BranchModule_STD</span><span class="zh">分支模块</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="FormatModule"><span class="tool">FormatModule</span><span class="zh">格式化</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="IfBranchModule"><span class="tool">IfBranchModule</span><span class="zh">条件分支</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="IfModule"><span class="tool">IfModule</span><span class="zh">条件检测</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="PyShellModule"><span class="tool">PyShellModule</span><span class="zh">Python脚本</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="SaveTextModule"><span class="tool">SaveTextModule</span><span class="zh">文本保存</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="ShellModule"><span class="tool">ShellModule</span><span class="zh">脚本</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="StringCompareModule"><span class="tool">StringCompareModule</span><span class="zh">字符比较</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="TimeStatisticModule"><span class="tool">TimeStatisticModule</span><span class="zh">耗时统计</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="TriggerModule"><span class="tool">TriggerModule</span><span class="zh">触发模块</span><span class="algo gs">绿*</span></label>
+</div>
+<h3>计算 <span class="cnt">9</span></h3><div class="grid">
+<label class="item"><input type="checkbox" data-tool="CoordinateTransform"><span class="tool">CoordinateTransform</span><span class="zh">坐标转换</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="LineAlign"><span class="tool">LineAlign</span><span class="zh">线对位</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="MultiPointAlign"><span class="tool">MultiPointAlign</span><span class="zh">点集对位</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="RotateCalculate"><span class="tool">RotateCalculate</span><span class="zh">旋转计算</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="ScaleTransform"><span class="tool">ScaleTransform</span><span class="zh">单位转换</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="SinglePointAlign"><span class="tool">SinglePointAlign</span><span class="zh">单点对位</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="SinglePointGrab"><span class="tool">SinglePointGrab</span><span class="zh">单点抓取</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="SinglePointMapAlign"><span class="tool">SinglePointMapAlign</span><span class="zh">单点映射对位</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="SinglePointRectify"><span class="tool">SinglePointRectify</span><span class="zh">单点纠偏</span><span class="algo gs">绿*</span></label>
+</div>
+<h3>测量 <span class="cnt">8</span></h3><div class="grid">
+<label class="item"><input type="checkbox" data-tool="C2CMeasure"><span class="tool">C2CMeasure</span><span class="zh">圆圆测量</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="EdgeWidthFind"><span class="tool">EdgeWidthFind</span><span class="zh">间距检测</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="HistTool"><span class="tool">HistTool</span><span class="zh">直方图工具</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="IntensityMeasure"><span class="tool">IntensityMeasure</span><span class="zh">亮度测量</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="P2CMeasure"><span class="tool">P2CMeasure</span><span class="zh">点圆测量</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="P2LMeasure"><span class="tool">P2LMeasure</span><span class="zh">点线测量</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="P2PMeasure"><span class="tool">P2PMeasure</span><span class="zh">点点测量</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="PixelCountVA"><span class="tool">PixelCountVA</span><span class="zh">像素统计</span><span class="algo y">黄</span></label>
+</div>
+<h3>— <span class="cnt">7</span></h3><div class="grid">
+<label class="item"><input type="checkbox" data-tool="BranchStringCpmL"><span class="tool">BranchStringCpmL</span><span class="zh">分支字符</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="CalibTransform"><span class="tool">CalibTransform</span><span class="zh">标定转换</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="CameraIO"><span class="tool">CameraIO</span><span class="zh">相机IO通信</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="GrayMatch"><span class="tool">GrayMatch</span><span class="zh">灰度匹配</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="ImageBuffer"><span class="tool">ImageBuffer</span><span class="zh">缓存图像</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="LightModule"><span class="tool">LightModule</span><span class="zh">光源</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="MarkInsp"><span class="tool">MarkInsp</span><span class="zh">字符缺陷检测</span><span class="algo y">黄</span></label>
+</div>
+<h3>ColorProcessing <span class="cnt">6</span></h3><div class="grid">
+<label class="item"><input type="checkbox" data-tool="ColorExtract"><span class="tool">ColorExtract</span><span class="zh">颜色抽取</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="ColorImageGeneration"><span class="tool">ColorImageGeneration</span><span class="zh">彩图生成</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="ColorMeasure"><span class="tool">ColorMeasure</span><span class="zh">颜色测量</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="ColorRecognition"><span class="tool">ColorRecognition</span><span class="zh">颜色识别</span><span class="algo r">红</span></label>
+<label class="item"><input type="checkbox" data-tool="ColorSegment"><span class="tool">ColorSegment</span><span class="zh">颜色分割</span><span class="algo y">黄</span></label>
+<label class="item"><input type="checkbox" data-tool="ColorTransform"><span class="tool">ColorTransform</span><span class="zh">颜色转换</span><span class="algo gs">绿*</span></label>
+</div>
+<h3>SplitCombination <span class="cnt">6</span></h3><div class="grid">
+<label class="item"><input type="checkbox" data-tool="Array2dCorrect"><span class="tool">Array2dCorrect</span><span class="zh">二维阵列</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="BoxFilter"><span class="tool">BoxFilter</span><span class="zh">Box过滤</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="BoxMerge"><span class="tool">BoxMerge</span><span class="zh">Box融合</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="BoxOverlapCalculation"><span class="tool">BoxOverlapCalculation</span><span class="zh">Box重叠率计算</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="DivideImage"><span class="tool">DivideImage</span><span class="zh">划片拆分</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="MultiLabelFilter"><span class="tool">MultiLabelFilter</span><span class="zh">多标签筛选</span><span class="algo gs">绿*</span></label>
+</div>
+<h3>ImageGeneration <span class="cnt">4</span></h3><div class="grid">
+<label class="item"><input type="checkbox" data-tool="CircleFit"><span class="tool">CircleFit</span><span class="zh">圆拟合</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="EllipseFit"><span class="tool">EllipseFit</span><span class="zh">椭圆拟合</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="GeometryCreate"><span class="tool">GeometryCreate</span><span class="zh">几何创建</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="LineFit"><span class="tool">LineFit</span><span class="zh">直线拟合</span><span class="algo gs">绿*</span></label>
+</div>
+<h3>识别 <span class="cnt">2</span></h3><div class="grid">
+<label class="item"><input type="checkbox" data-tool="Bcr"><span class="tool">Bcr</span><span class="zh">条码识别</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="Bcr2d"><span class="tool">Bcr2d</span><span class="zh">二维码识别</span><span class="algo gs">绿*</span></label>
+</div>
+<h3>采集 <span class="cnt">2</span></h3><div class="grid">
+<label class="item"><input type="checkbox" data-tool="ImageSource"><span class="tool">ImageSource</span><span class="zh">图像源</span><span class="algo gs">绿*</span></label>
+<label class="item"><input type="checkbox" data-tool="SaveImage"><span class="tool">SaveImage</span><span class="zh">输出图像</span><span class="algo gs">绿*</span></label>
+</div>
+<h3>全局 <span class="cnt">1</span></h3><div class="grid">
+<label class="item"><input type="checkbox" data-tool="GlobalVariableModule"><span class="tool">GlobalVariableModule</span><span class="zh">全局变量</span><span class="algo gs">绿*</span></label>
+</div>
+<h3>标定 <span class="cnt">1</span></h3><div class="grid">
+<label class="item"><input type="checkbox" data-tool="CameraMap"><span class="tool">CameraMap</span><span class="zh">相机映射</span><span class="algo y">黄</span></label>
+</div>
+</div>
+<script>
+const KEY='sev-ui-acceptance-20261213';
+const boxes=[...document.querySelectorAll('input[type=checkbox]')];
+function save(){localStorage.setItem(KEY,JSON.stringify(boxes.filter(b=>b.checked).map(b=>b.dataset.tool)));update()}
+function update(){const n=boxes.filter(b=>b.checked).length;document.getElementById('stat').textContent=n+' / '+boxes.length+' 已验收';document.getElementById('pg').style.width=(n/boxes.length*100)+'%'}
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'[]');boxes.forEach(b=>b.checked=saved.includes(b.dataset.tool))}catch(e){}
+boxes.forEach(b=>b.addEventListener('change',save));update();
+function reset(){if(confirm('清空所有勾选？')){boxes.forEach(b=>b.checked=false);save()}}
+</script></body></html>

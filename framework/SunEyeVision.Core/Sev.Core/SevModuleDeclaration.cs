@@ -248,7 +248,7 @@ internal static class SevModuleDeclaration
 					return _groupDefaults;
 				}
 				_groupDefaults = new Dictionary<string, string>(StringComparer.Ordinal);
-				string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Module(sp)", "x64", "Group.xml");
+				string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Module(sp)", "Group.xml");
 				if (File.Exists(path))
 				{
 					CollectDeclaredDefaults(XDocument.Load(path).Root, _groupDefaults, null);
@@ -296,12 +296,17 @@ internal static class SevModuleDeclaration
 		return ports;
 	}
 
-	/// <summary>输入类别有 Input 与 Input2 两种写法（原厂仅 2 个模块用 Input2）；输出只有 Output。</summary>
+	/// <summary>
+	/// 输入类别只认 <c>Input</c>、输出只认 <c>Output</c> —— 与原厂 <c>VM.Core/VmModule.cs:3810/3815</c>
+	/// 的精确匹配一致（原厂代码里没有 "Input2" 字面量）。
+	/// 本仓曾额外把 "Input2" 当输入，会把 ShellModule/PyShellModule 的 <c>InputImage</c>
+	/// 图像通道注册成普通输入端口，使 DynamicIOContainer.ItemsA 的"可见行数为 0"不成立、in0 补不出来。
+	/// </summary>
 	private static bool IsCategoryOf(string categoryName, int ioClass)
 	{
 		if (ioClass == 1)
 		{
-			return categoryName == "Input" || categoryName == "Input2";
+			return categoryName == "Input";
 		}
 		return categoryName == "Output";
 	}

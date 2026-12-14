@@ -47,7 +47,7 @@ public class VerticalLineFindModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		VerticalLineFindOutcome outcome = VerticalLineFindAlgorithm.Run(input);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(input, outcome, runTime);
 	}

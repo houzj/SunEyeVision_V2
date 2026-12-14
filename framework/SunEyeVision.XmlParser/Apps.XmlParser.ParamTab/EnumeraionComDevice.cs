@@ -34,9 +34,9 @@ public class EnumeraionComDevice : NameValueItem
 
 	private object _reserved;
 
-	private DelegateCommand<ObjectEventArgs> _ClickCommand = null;
+	private Mvvm.Commands.DelegateCommand<ObjectEventArgs> _ClickCommand = null;
 
-	private DelegateCommand<ObjectEventArgs> _SingleClickCommand = null;
+	private Mvvm.Commands.DelegateCommand<ObjectEventArgs> _SingleClickCommand = null;
 
 	public IList EnumEntrysA
 	{
@@ -129,7 +129,7 @@ public class EnumeraionComDevice : NameValueItem
 		{
 			if (_ClickCommand == null)
 			{
-				_ClickCommand = new DelegateCommand<ObjectEventArgs>((Action<ObjectEventArgs>)ClickCommandExecute);
+				_ClickCommand = new Mvvm.Commands.DelegateCommand<ObjectEventArgs>((Action<ObjectEventArgs>)ClickCommandExecute);
 			}
 			return (ICommand)_ClickCommand;
 		}
@@ -141,7 +141,7 @@ public class EnumeraionComDevice : NameValueItem
 		{
 			if (_SingleClickCommand == null)
 			{
-				_SingleClickCommand = new DelegateCommand<ObjectEventArgs>((Action<ObjectEventArgs>)ClickCommandExecute);
+				_SingleClickCommand = new Mvvm.Commands.DelegateCommand<ObjectEventArgs>((Action<ObjectEventArgs>)ClickCommandExecute);
 			}
 			return (ICommand)_SingleClickCommand;
 		}
@@ -157,12 +157,12 @@ public class EnumeraionComDevice : NameValueItem
 	{
 		MyItemState = ItemState.Normal;
 		string text = string.Empty;
-		SevModule sevModule = GetSevModule();
+		SevModule vmModule = GetSevModule();
 		try
 		{
-			if (sevModule != null)
+			if (vmModule != null)
 			{
-				text = sevModule.Params[Name];
+				text = vmModule.Params[Name];
 			}
 			string text2 = text;
 			string value = Value;

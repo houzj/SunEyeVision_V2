@@ -236,7 +236,7 @@ internal static class SevModuleResultCache
 			{
 				total += pair.Value.Records.Count;
 			}
-			return $"结果缓存:模块={modules} 条数={total}";
-		}
+		return $"结果缓存:模块={modules} 条数={total}";
 	}
+}
 }

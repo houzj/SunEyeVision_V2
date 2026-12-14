@@ -17,6 +17,11 @@
   #define AppName "SunEyeVision"
 #endif
 
+; 【net10】.NET 10 Desktop Runtime 离线安装包（由 Pack-Release.ps1 注入，第三方不入库）
+#ifndef NetRuntimeInstaller
+  #define NetRuntimeInstaller "..\third-party\windowsdesktop-runtime-10.0.16-win-x64.exe"
+#endif
+
 ; 版本真源由打包脚本注入；默认值仅供本地自测，禁止作为发布版本
 #ifndef AppVersion
   #define AppVersion "0.0.0-local"
@@ -104,10 +109,15 @@ SetupIconFile={#AppIcon}
 ChangesAssociations=yes
 
 [Files]
-; 多进程部署：主程序（含双进程服务端 SunEyeVision.Server.exe）装在 {app}；
-; 日志服务必须与主程序目录同级（宿主按 ..\SunEyeVision.LogService 定位伴随进程），装到 {app}\..\SunEyeVision.LogService。
-Source: "{#ReleaseDir}\SunEyeVision\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#ReleaseDir}\SunEyeVision.LogService\*"; DestDir: "{app}\..\SunEyeVision.LogService"; Flags: ignoreversion recursesubdirs createallsubdirs
+; 单产品根部署（Pack-Release.ps1:127 起 payloadRoot = stage/payload，程序文件直接在根）：
+; 主程序（含双进程服务端 SunEyeVision.Server.exe）装在 {app}；
+; 日志服务是主程序根下的 LogService\ 子目录（宿主 Program.cs:89 按 BaseDirectory\LogService 定位），
+; 故从 payload\LogService 装到 {app}\LogService。旧的 SunEyeVision\* / 同级 LogService 是
+; 12-08 单产品根改造前的结构，ISCC 曾报 "No files found matching ReleaseDir\SunEyeVision\*"。
+Source: "{#ReleaseDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#ReleaseDir}\LogService\*"; DestDir: "{app}\LogService"; Flags: ignoreversion recursesubdirs createallsubdirs
+; 【net10】运行时离线包：不随安装复制，仅在检测到系统缺 .NET 10 Desktop Runtime 时按需解压到 {tmp} 静默安装
+Source: "{#NetRuntimeInstaller}"; DestDir: "{tmp}"; Flags: dontcopy
 
 [Registry]
 ; 文件关联（仅当前用户 HKCU，无需管理员）：使 .Sev 在资源管理器中显示应用图标，且双击可打开。
@@ -135,6 +145,16 @@ Type: files; Name: "{autoprograms}\SunEyeVision Preview.lnk"
 Type: files; Name: "{autodesktop}\SunEyeVision Preview.lnk"
 #endif
 
+; 【覆盖安装兼容】清除老版本(net10 自包含)独有的运行时宿主文件。
+; 新包是 net10 框架依赖，运行时由系统提供，不需要随程序携带这些宿主文件。
+; 逐个精确删除，不误删框架依赖仍需要的第三方 DLL（如 Newtonsoft/CodeAnalysis）。
+; runtimeconfig.json 不删——框架依赖需要它，由新包直接覆盖写入。
+Type: files; Name: "{app}\coreclr.dll"
+Type: files; Name: "{app}\clrjit.dll"
+Type: files; Name: "{app}\hostfxr.dll"
+Type: files; Name: "{app}\hostpolicy.dll"
+Type: files; Name: "{app}\System.Private.CoreLib.dll"
+
 [Icons]
 Name: "{autoprograms}\{#AppDisplayName}"; Filename: "{app}\{#AppExeName}"; IconFilename: "{app}\{#AppExeName}"; IconIndex: 0
 Name: "{autodesktop}\{#AppDisplayName}"; Filename: "{app}\{#AppExeName}"; IconFilename: "{app}\{#AppExeName}"; IconIndex: 0; Tasks: desktopicon
@@ -150,6 +170,95 @@ Filename: "{app}\{#AppExeName}"; Description: "启动 {#AppDisplayName}"; Flags:
 var
   MaintenanceHandle: LongWord;
   MaintenanceOwned: Boolean;
+  NeedNetRuntime: Boolean;
+
+{ 【net10 运行时检测 + 内置离线包静默安装】
+  程序目标 .NET 10（框架依赖），需系统安装 Microsoft.WindowsDesktop.App 10.x。
+  检测：注册 HKLM\SOFTWARE\dotnet\Setup\InstalledVersions\x64\SharedFX\Microsoft.WindowsDesktop.App 的 10.x 版本值。
+  检测到缺失时，把随包内置的 Desktop Runtime 10.0.16 离线包（dontcopy）解压到临时目录
+  静默安装 /quiet /norestart，无需联网。安装失败则阻断。 }
+
+function Net10DesktopInstalled(): Boolean;
+var
+  FindRec: TFindRec;
+  V: String;
+begin
+  Result := False;
+  { 安装器是 32 位进程，默认会被系统重定向：
+      HKLM\SOFTWARE        -> HKLM\SOFTWARE\WOW6432Node
+      pf 常量              -> Program Files (x86)
+    必须用 HKLM64 和 pf64 常量显式访问 64 位真实位置，否则已装 .NET10 的机器会被误判缺失。 }
+  { ① 目录检测最可靠：Microsoft.WindowsDesktop.App 下任意 10.* 版本目录 }
+  if FindFirst(ExpandConstant('{pf64}\dotnet\shared\Microsoft.WindowsDesktop.App\10.*'), FindRec) then
+  begin
+    try
+      Result := (FindRec.Attributes and $10) <> 0;  { FILE_ATTRIBUTE_DIRECTORY }
+    finally
+      FindClose(FindRec);
+    end;
+  end;
+  { ② 注册表 64 位视图兜底（自定义安装路径的场景） }
+  if not Result then
+  begin
+    if RegQueryStringValue(HKLM64, 'SOFTWARE\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App', '10.0.16', V) then
+      Result := True
+    else if RegQueryStringValue(HKLM64, 'SOFTWARE\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App', '10.0.15', V) then
+      Result := True;
+  end;
+end;
+
+function InitializeSetup(): Boolean;
+begin
+  Result := True;
+  NeedNetRuntime := False;
+  if not Net10DesktopInstalled() then
+  begin
+    if MsgBox('本程序需要 Microsoft .NET 10 Desktop Runtime。' + #13#10 +
+              '当前系统未检测到，安装程序将自动安装内置的 .NET 10 运行时（无需联网）。' + #13#10 +
+              '是否继续？', mbConfirmation, MB_YESNO) = IDYES then
+    begin
+      NeedNetRuntime := True;
+    end
+    else
+      Result := False;
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  ResultCode: Integer;
+  InstallExe: String;
+begin
+  if (CurStep = ssInstall) and NeedNetRuntime then
+  begin
+    if not Net10DesktopInstalled() then
+    begin
+      InstallExe := ExpandConstant('{tmp}\windowsdesktop-runtime-10.0.16-win-x64.exe');
+      try
+        ExtractTemporaryFile('windowsdesktop-runtime-10.0.16-win-x64.exe');
+      except
+        MsgBox('无法解压内置 .NET 10 运行时安装包，安装中止。', mbError, MB_OK);
+        Abort();
+      end;
+      if not Exec(InstallExe, '/quiet /norestart', '', SW_SHOWNORMAL, ewWaitUntilTerminated, ResultCode) then
+      begin
+        MsgBox('启动 .NET 10 运行时安装失败，请手动安装后重试。', mbError, MB_OK);
+        Abort();
+      end;
+      // 3010 表示需要重启，视为成功
+      if (ResultCode <> 0) and (ResultCode <> 3010) then
+      begin
+        MsgBox('.NET 10 运行时安装未成功（代码 ' + IntToStr(ResultCode) + '），请手动安装后重试。', mbError, MB_OK);
+        Abort();
+      end;
+      if not Net10DesktopInstalled() then
+      begin
+        MsgBox('.NET 10 运行时安装后仍未检测到，请重启电脑后重试安装本程序。', mbError, MB_OK);
+        Abort();
+      end;
+    end;
+  end;
+end;
 
 function CreateMaintenanceMutex(Attributes: LongWord; InitialOwner: Boolean; Name: String): LongWord;
   external 'CreateMutexW@kernel32.dll stdcall';
@@ -303,6 +412,25 @@ begin
   SetPreviousData(PreviousDataKey, 'ShortcutName', '{#AppDisplayName}');
 end;
 
+{ 删除指定目录下 GlobalUserScript_*.dll 运行时脚本缓存 }
+procedure FindAndDeleteScriptCache(AppDir: String);
+var
+  FindRec: TFindRec;
+  Pattern: String;
+begin
+  Pattern := AddBackslash(AppDir) + 'GlobalUserScript_*.dll';
+  if FindFirst(Pattern, FindRec) then
+  begin
+    try
+      repeat
+        DeleteFile(AddBackslash(AppDir) + FindRec.Name);
+      until not FindNext(FindRec);
+    finally
+      FindClose(FindRec);
+    end;
+  end;
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   CurrentProgId: String;
@@ -311,7 +439,22 @@ begin
     if not RequireApplicationStopped then
       RaiseException('SunEyeVision 未退出，卸载已取消。');
   if CurUninstallStep = usUninstall then
+  begin
     if RegQueryStringValue(HKCU, 'Software\Classes\.Sev', '', CurrentProgId) then
       if CurrentProgId = '{#AssociationId}' then
         RegDeleteValue(HKCU, 'Software\Classes\.Sev', '');
+
+    { 【卸载清理】删除程序运行时生成、安装清单不覆盖的数据，避免卸载残留。
+      均为可再生的日志/临时文件/脚本缓存/本地配置，不含用户方案(.sev 用户方案存于别处)。 }
+    DelTree(ExpandConstant('{app}\log'), True, True, True);
+    DelTree(ExpandConstant('{app}\TempFiles'), True, True, True);
+    DelTree(ExpandConstant('{app}\Temporary'), True, True, True);
+    DelTree(ExpandConstant('{app}\GlobalUserScript'), True, True, True);
+    DeleteFile(ExpandConstant('{app}\App.ini'));
+    DeleteFile(ExpandConstant('{app}\AppData.dat'));
+    DeleteFile(ExpandConstant('{app}\GlobalScript.temp'));
+    DeleteFile(ExpandConstant('{app}\SunEyeVision_temp.cfg'));
+    { 删除运行时在程序根生成的 GlobalUserScript_*.dll 脚本缓存（FindFirst 循环） }
+    FindAndDeleteScriptCache(ExpandConstant('{app}'));
+  end;
 end;

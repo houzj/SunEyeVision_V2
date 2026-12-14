@@ -25,6 +25,7 @@ using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.User;
 using SunEyeVision.Utility;
 using SunEyeVision.Utility.SingleInstance;
+using SunEyeVision.Utility.TaskbarSingleInstance;
 using SunEyeVision.BaseControls;
 using SunEyeVision.Controls.Data;
 using SunEyeVision.Controls.Interface;
@@ -54,7 +55,7 @@ internal static class Program
 	public static MainWindowData MainData;
 
 
-	[STAThread]
+	[System.STAThread]
 	private static void Main(string[] args)
 	{
 		// .NET 10 默认不含 GB2312 等 CodePages 编码；原厂 ShellRun.xaml.cs:518 用
@@ -73,7 +74,31 @@ internal static class Program
 				MessageBoxImage.Error);
 			return;
 		}
-		StartApp(args);
+		// 原厂 Program.cs:64-74：IsMultiApp=1 允许多开；否则按应用名互斥运行，
+		// 二次启动的命令行参数经投递策略转发给已运行实例（在其 Dispatcher 上执行
+		// ProcessCommandLineArgs，激活主窗体并加载 .sol）。此前 D1 偏差：键与
+		// ProcessCommandLineArgs 接收端都在、互斥与转发从未接线，双击两次会开两实例。
+		string isMultiApp = ConfigurationHelper.GetConfig("IsMultiApp");
+		if (isMultiApp == "1")
+		{
+			StartApp(args);
+			return;
+		}
+		using (SingleInstanceManager.Initialize(GetSingleInstanceManagerSetup()))
+		{
+			StartApp(args);
+		}
+	}
+
+	/// <summary>原厂 Program.cs:87-97 同款装配：应用名作互斥/管道标识，参数处理器走主线程调度。</summary>
+	private static SingleInstanceManagerSetup GetSingleInstanceManagerSetup()
+	{
+		return new SingleInstanceManagerSetup(ConfigurationHelper.GetConfig("ApplicationName"))
+		{
+			ArgumentsHandler = (string[] forwardedArgs) => ((App)Application.Current).ProcessCommandLineArgs(forwardedArgs),
+			ArgumentsHandlerInvoker = new ApplicationDispatcherInvoker(),
+			Factory = new PipeDeliveryStrategyFactory()
+		};
 	}
 
 	/// <summary>

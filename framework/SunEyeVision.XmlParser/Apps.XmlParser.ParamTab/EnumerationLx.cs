@@ -30,9 +30,9 @@ public class EnumerationLx : NameValueItem
 
 	public new bool IsGetShowError = true;
 
-	private DelegateCommand<object> _SelectedChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand<object> _SelectedChangedCommand = null;
 
-	private DelegateCommand _ClickCommand = null;
+	private Mvvm.Commands.DelegateCommand _ClickCommand = null;
 
 	protected bool CanClick = true;
 
@@ -122,7 +122,7 @@ public class EnumerationLx : NameValueItem
 		{
 			if (_SelectedChangedCommand == null)
 			{
-				_SelectedChangedCommand = new DelegateCommand<object>((Action<object>)SelectedChangedCmdExecute);
+				_SelectedChangedCommand = new Mvvm.Commands.DelegateCommand<object>((Action<object>)SelectedChangedCmdExecute);
 			}
 			return (ICommand)_SelectedChangedCommand;
 		}
@@ -136,7 +136,7 @@ public class EnumerationLx : NameValueItem
 			//IL_0025: Expected Obj, but got Unknown
 			if (_ClickCommand == null)
 			{
-				_ClickCommand = new DelegateCommand((Action)ClickCommandCmdExecute);
+				_ClickCommand = new Mvvm.Commands.DelegateCommand((Action)ClickCommandCmdExecute);
 			}
 			return (ICommand)_ClickCommand;
 		}
@@ -192,10 +192,10 @@ public class EnumerationLx : NameValueItem
 			Task.Run(() =>
 			{
 				CanClick = false;
-				SevModule sevModule = GetSevModule();
-				if (sevModule != null)
+				SevModule vmModule = GetSevModule();
+				if (vmModule != null)
 				{
-					int num = ServerSDKManager.serverSDKManager.mModuleManager.SetBinaryData(sevModule.ID, "EnumCamera", StringUtil.UTF8GetBytesPadZero("1"), 60000u);
+					int num = ServerSDKManager.serverSDKManager.mModuleManager.SetBinaryData(vmModule.ID, "EnumCamera", StringUtil.UTF8GetBytesPadZero("1"), 60000u);
 					if (num != 0)
 					{
 						CurrentUIHelper.Instance.Dispatcher.Invoke(() =>
@@ -218,8 +218,8 @@ public class EnumerationLx : NameValueItem
 	public override int GetParamUnit()
 	{
 		MyItemState = ItemState.Normal;
-		SevModule sevModule = GetSevModule();
-		if (sevModule == null)
+		SevModule vmModule = GetSevModule();
+		if (vmModule == null)
 		{
 			return -1;
 		}
@@ -228,7 +228,7 @@ public class EnumerationLx : NameValueItem
 		byte[] data = null;
 		try
 		{
-			int binaryData = ServerSDKManager.serverSDKManager.mModuleManager.GetBinaryData(sevModule.ID, Name, ref data, 60000u);
+			int binaryData = ServerSDKManager.serverSDKManager.mModuleManager.GetBinaryData(vmModule.ID, Name, ref data, 60000u);
 			if (binaryData != 0)
 			{
 				SevCoreException ex = new SevCoreException(binaryData);

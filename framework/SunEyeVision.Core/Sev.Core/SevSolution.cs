@@ -226,7 +226,7 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 				{
 					continue;
 				}
-				if (int.TryParse(name.AsSpan(baseName.Length), out int index) && index > 0)
+				if (int.TryParse(name.Substring(baseName.Length), out int index) && index > 0)
 				{
 					used.Add(index);
 				}

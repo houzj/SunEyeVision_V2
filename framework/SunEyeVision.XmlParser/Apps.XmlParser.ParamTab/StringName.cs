@@ -28,7 +28,7 @@ public class StringName : NameValueItem
 
 	public bool IgnoreInfix;
 
-	private DelegateCommand _ValueChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand _ValueChangedCommand = null;
 
 	public int NameTypeA
 	{
@@ -135,7 +135,7 @@ public class StringName : NameValueItem
 		{
 			if (_ValueChangedCommand == null)
 			{
-				_ValueChangedCommand = new DelegateCommand(ValueChangedCmdExecute);
+				_ValueChangedCommand = new Mvvm.Commands.DelegateCommand(ValueChangedCmdExecute);
 			}
 			return _ValueChangedCommand;
 		}

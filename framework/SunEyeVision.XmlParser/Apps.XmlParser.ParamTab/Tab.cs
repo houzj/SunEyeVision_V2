@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -304,7 +303,7 @@ public class Tab : BaseNode, INotifyPropertyChanged, IName, IDynamicParamSetting
 		{
 			if (item is NameValueItem nameValueItem)
 			{
-				Debugger.Log(0, "", "VMGetParamName:" + nameValueItem.DisplayName);
+				Debugger.Log(0, "", "SevGetParamName:" + nameValueItem.DisplayName);
 				bool isGetFromModule = nameValueItem.IsGetFromModule;
 				nameValueItem.IsGetFromModule = isGetFromModuleInRemoteMode;
 				if (nameValueItem.GetParamUnit() == -1)
@@ -327,15 +326,11 @@ public class Tab : BaseNode, INotifyPropertyChanged, IName, IDynamicParamSetting
 
 	void IDynamicParamSetting.SetParamTriggerRun()
 	{
-		IEnumerable<IName> enumerable = from x in Categorys.OfType<IName>()
+		(from x in Categorys.OfType<IName>()
 			where x.Name == "Tab_Run Params" || x.Name == "Tab_ROI Area"
-			select x;
-		if (enumerable != null)
+			select x)?.OfType<IDynamicParamSetting>()?.ToList()?.ForEach((IDynamicParamSetting x) =>
 		{
-			enumerable.OfType<IDynamicParamSetting>()?.ToList()?.ForEach((IDynamicParamSetting x) =>
-			{
-				x.SetParamTriggerRun();
-			});
-		}
+			x.SetParamTriggerRun();
+		});
 	}
 }

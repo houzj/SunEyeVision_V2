@@ -35,7 +35,7 @@ public class ImageCorrectManualModule : SevModule
 		long started = Stopwatch.GetTimestamp();
 		using (HObject warped = ImageCorrectManualAlgorithm.Run(source, warpPara, zoomPara))
 		{
-			double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+			double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 			ImageData output = ToImageData(warped);
 			PublishResult(output, runTime);
 		}

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：标定族 NPointCalib（原厂 Calibration/IMVSNPointCalibModu）。
+    只依赖 Core / Contracts / Data，不引用 WPF / 宿主；采图层由本仓 IndustrialCameraAdapter
+    （legacy/src/DeviceDriver.Camera/.../IndustrialCameraAdapter.cs:16/75/78/131，MvCamCtrl.NET）
+    与 MVS→HImage 范例（Samples/Halcon/C#/Raw2Himage_CSharp/Form1.cs:368/416/468）承担，工具自端口读 ImageData。
+    构建后把程序集铺到 Module(sp)\x64\Calibration\IMVSNPointCalibModu\，加载器按 <目录名>Cs.dll 定位。
+    声明包（ToolItemInfo/<Mod>.xml/<Mod>Algorithm*.xml/<Mod>Cs.xml/<Mod>Display.xml/PNG）在
+    modules/Calibration/IMVSNPointCalibModu/ 下，与原厂 SDK 同名文件逐字一致。
+    算法层只照搬原厂头文件（IVm*.h + *Cpp.h）声明的枚举/参数/结果/工厂 ABI；
+    角点提取与标定矩阵数值解的原厂算法体仅在原生 MVDNPointCalibCpp.dll 内，工具卡算法语义为 unknown，
+    故按用户铁律不自研，标「待实机验」并以真机拍标定板校验。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>IMVSNPointCalibModuCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.NPointCalib</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Calibration\IMVSNPointCalibModu\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

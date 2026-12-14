@@ -130,7 +130,7 @@
 	</ParamItem>
 	<ParamItem>
 		<Name>MatchThresholdFlag</Name>
-		<DefaultValue>0</DefaultValue>
+		<DefaultValue>1</DefaultValue>
 	</ParamItem>
 	<ParamItem>
 		<Name>MatchThresholdHigh</Name>

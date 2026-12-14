@@ -15,7 +15,7 @@ public class StringBx : String, IDynamicCameraProperty
 {
 	public bool _IsReadOnly = true;
 
-	private DelegateCommand _ClickCommand = null;
+	private Mvvm.Commands.DelegateCommand _ClickCommand = null;
 
 	public override bool NeedInit => true;
 
@@ -55,7 +55,7 @@ public class StringBx : String, IDynamicCameraProperty
 			//IL_0025: Expected Obj, but got Unknown
 			if (_ClickCommand == null)
 			{
-				_ClickCommand = new DelegateCommand((Action)ClickCommandCmdExecute);
+				_ClickCommand = new Mvvm.Commands.DelegateCommand((Action)ClickCommandCmdExecute);
 			}
 			return (ICommand)_ClickCommand;
 		}
@@ -96,8 +96,8 @@ public class StringBx : String, IDynamicCameraProperty
 	public override int GetParamUnit()
 	{
 		MyItemState = ItemState.Normal;
-		SevModule sevModule = GetSevModule();
-		if (sevModule == null)
+		SevModule vmModule = GetSevModule();
+		if (vmModule == null)
 		{
 			return -1;
 		}
@@ -105,7 +105,7 @@ public class StringBx : String, IDynamicCameraProperty
 		string strValue = string.Empty;
 		try
 		{
-			ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(sevModule.ID, Name, ref strValue);
+			ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(vmModule.ID, Name, ref strValue);
 			stringBuilder.Append(strValue);
 		}
 		catch

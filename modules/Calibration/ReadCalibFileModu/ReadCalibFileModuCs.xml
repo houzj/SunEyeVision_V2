@@ -1,0 +1,168 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>ReadCalibFileModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:ReadCalibFileModuCs.ReadCalibFileModuTool">
+            \addtogroup 标定加载
+            @{
+            <summary>
+            @~chinese 标定加载工具 @~english Load Calibration Tool
+            </summary>
+        </member>
+        <member name="M:ReadCalibFileModuCs.ReadCalibFileModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:ReadCalibFileModuCs.ReadCalibFileModuTool._result">
+            @endcond
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:ReadCalibFileModuCs.ReadCalibFileModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:ReadCalibFileModuCs.ReadCalibFileParam">
+            \addtogroup 标定加载
+            @{
+            <summary>
+            @~chinese 标定加载参数 @~english Load Calibration Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:ReadCalibFileModuCs.ReadCalibFileParam.RefreshSignal”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:ReadCalibFileModuCs.ReadCalibFileParam.SnapImagePointX1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:ReadCalibFileModuCs.ReadCalibFileParam.SnapImagePointY1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:ReadCalibFileModuCs.ReadCalibFileParam.SnapImageR1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:ReadCalibFileModuCs.ReadCalibFileParam.SnapWorldPointX1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:ReadCalibFileModuCs.ReadCalibFileParam.SnapWorldPointY1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:ReadCalibFileModuCs.ReadCalibFileParam.SnapWorldR1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:ReadCalibFileModuCs.ReadCalibFileParam.TeachWorldPointX1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:ReadCalibFileModuCs.ReadCalibFileParam.TeachWorldPointY1”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:ReadCalibFileModuCs.ReadCalibFileParam.TeachWorldR1”忽略有格式错误的 XML 注释 -->
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileParam.SaveCalibDataEnable">
+            <summary>
+            @~chinese 方案存矩阵 @~english Save Calib Data
+            </summary>
+        </member>
+        <member name="M:ReadCalibFileModuCs.ReadCalibFileParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:ReadCalibFileModuCs.ReadCalibFileResult">
+            \addtogroup 标定加载
+            @{
+            <summary>
+            @~chinese 标定加载结果 @~english Load Calibration Result
+            </summary>
+        </member>
+        <member name="M:ReadCalibFileModuCs.ReadCalibFileResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileResult.RotDirectionState">
+            @endcond
+            <summary>
+            @~chinese 角度旋转一致性 @~english Angular rotation consistency
+            </summary>
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileResult.IsRightCoorA">
+            <summary>
+            @~chinese 坐标系左右手一致性 @~english Left and Right-Handed Coordinates Consistency
+            </summary>
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileResult.RotCenterImagePoint">
+            <summary>
+            @~chinese 旋转中心图像坐标点 @~english Rotation Center Image Coordinate Point
+            </summary>
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileResult.RotCenterImageR">
+            <summary>
+            @~chinese 旋转中心图像坐标R @~english Rotation Center Image Coordinate R
+            </summary>
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileResult.RotCenterWorldPoint">
+            <summary>
+            @~chinese 旋转中心物理坐标点 @~english Rotation Center Physical Coordinate Point
+            </summary>
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileResult.RotCenterWorldR">
+            <summary>
+            @~chinese 旋转中心物理坐标R @~english Rotation Center Physical Coordinate R
+            </summary>
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileResult.SnapImagePoint">
+            <summary>
+            @~chinese 图像基准坐标点 @~english Image Reference Coordinate Point
+            </summary>
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileResult.SnapImageR">
+            <summary>
+            @~chinese 图像基准坐标R @~english Image Reference Coordinate R
+            </summary>
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileResult.SnapWorldPoint">
+            <summary>
+            @~chinese 拍照基准坐标点 @~english Photograph Reference Coordinate Point
+            </summary>
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileResult.SnapWorldR">
+            <summary>
+            @~chinese 拍照基准坐标R @~english Photograph Reference Coordinate R
+            </summary>
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileResult.TeachWorldPoint">
+            <summary>
+            @~chinese 示教坐标点 @~english Demonstration Coordinate Point
+            </summary>
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileResult.TeachWorldR">
+            <summary>
+            @~chinese 示教坐标R @~english Demonstration Coordinate R
+            </summary>
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileResult.SnapWorldCurPoint">
+            <summary>
+            @~chinese 目标拍照坐标点 @~english Target Photograph Coordinate Point
+            </summary>
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileResult.SnapWorldCurR">
+            <summary>
+            @~chinese 目标拍照坐标R @~english Target Photograph Coordinate R
+            </summary>
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileResult.SnapWorldObjPoint">
+            <summary>
+            @~chinese 对象拍照坐标点 @~english Object Photograph Coordinate Point
+            </summary>
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileResult.SnapWorldObjR">
+            <summary>
+            @~chinese 对象拍照坐标R @~english Object Photograph Coordinate R
+            </summary>
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileResult.CalibMatrix">
+            <summary>
+            @~chinese 标定矩阵 @~english Calibration Matrix
+            </summary>
+        </member>
+        <member name="P:ReadCalibFileModuCs.ReadCalibFileResult.ModuStatus">
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+    </members>
+</doc>

@@ -54,7 +54,7 @@ public class RectFindModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		RectFindOutcome outcome = RectFindAlgorithm.Run(image, box, options, isBlindArea);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, box, runTime);
 		PublishBlindAreas(blindAreas);

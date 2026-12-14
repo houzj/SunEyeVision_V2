@@ -2,6 +2,15 @@
   "version": 1,
   "dependencies": {
     "net10.0-windows7.0": {
+      "Microsoft-WindowsAPICodePack-Shell": {
+        "type": "Direct",
+        "requested": "[1.1.5, )",
+        "resolved": "1.1.5",
+        "contentHash": "lZ+oIxvTp1Ph0YrzFl3AKcrry7OCfi0awf43nrGwodWqDlFASktZ+pN532rbU/5o09irYjxVu1m3UxO5L1H8fw==",
+        "dependencies": {
+          "Microsoft-WindowsAPICodePack-Core": "1.1.5"
+        }
+      },
       "Microsoft.Xaml.Behaviors.Wpf": {
         "type": "Direct",
         "requested": "[1.1.135, )",
@@ -40,6 +49,11 @@
         "type": "Transitive",
         "resolved": "2.6.0",
         "contentHash": "iF2dMiGpaya8Umwi0OfsGKtq3aMVgHVsBChwQL+NhShEsRorcoTinGf9FFNBnBMwJW2Vm0FqhtOaEBY0+74p6g=="
+      },
+      "Microsoft-WindowsAPICodePack-Core": {
+        "type": "Transitive",
+        "resolved": "1.1.5",
+        "contentHash": "3feeT5wxrH/T4YmoZwCglVrUw6aS4+WJLA3FRADLVT2J85/zjptrCikvGNcLI1+gDeoI1AZ4w45gF2FvBv6eQw=="
       },
       "Microsoft.Bcl.AsyncInterfaces": {
         "type": "Transitive",
@@ -767,8 +781,8 @@
       "suneyevision.platformsdkcs": {
         "type": "Project",
         "dependencies": {
+          "SunEyeVision.Contracts": "[1.0.0, )",
           "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
-          "SunEyeVision.Controls.RenderInterface": "[1.0.0, )",
           "SunEyeVision.ErrorCode": "[1.0.0, )",
           "SunEyeVision.ExternalCall": "[1.0.0, )",
           "SunEyeVision.Localization": "[1.0.0, )",

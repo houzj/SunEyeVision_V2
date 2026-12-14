@@ -1,0 +1,105 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSImageCorrectCalibModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSImageCorrectCalibModuCs.IMVSImageCorrectCalibModuTool">
+            \addtogroup 畸变校正
+            @{
+            <summary>
+            @~chinese 畸变校正工具 @~english Distortion Correction Tool
+            </summary>
+        </member>
+        <member name="M:IMVSImageCorrectCalibModuCs.IMVSImageCorrectCalibModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSImageCorrectCalibModuCs.IMVSImageCorrectCalibModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSImageCorrectCalibModuCs.IMVSImageCorrectCalibModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSImageCorrectCalibModuCs.IMVSImageCorrectCalibModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSImageCorrectCalibModuCs.IMVSImageCorrectCalibModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSImageCorrectCalibModuCs.ImageCorrectCalibParam">
+            \addtogroup 畸变校正
+            @{
+            <summary>
+            @~chinese 畸变校正参数 @~english Distortion Correction Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSImageCorrectCalibModuCs.ImageCorrectCalibParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSImageCorrectCalibModuCs.ImageCorrectCalibParam.RefreshSignal”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSImageCorrectCalibModuCs.ImageCorrectCalibParam.CalibPath">
+            <summary>
+            @~chinese 标定文件路径 @~english Set Calibration File Path
+            </summary>
+        </member>
+        <member name="P:IMVSImageCorrectCalibModuCs.ImageCorrectCalibParam.CorrectModel">
+            <summary>
+            @~chinese 校正模式 @~english Correction Mode
+            </summary>
+        </member>
+        <member name="T:IMVSImageCorrectCalibModuCs.ImageCorrectCalibParam.CorrectModelEnum">
+            <summary>
+            @~chinese 校正模式 @~english Correction Mode
+            </summary>
+        </member>
+        <member name="F:IMVSImageCorrectCalibModuCs.ImageCorrectCalibParam.CorrectModelEnum.CorrectModelLinear">
+            <summary>
+            @~chinese 透视畸变校正 @~english Perspective Distortion Correction
+            </summary>
+        </member>
+        <member name="F:IMVSImageCorrectCalibModuCs.ImageCorrectCalibParam.CorrectModelEnum.CorrectModelRadial">
+            <summary>
+            @~chinese 径向畸变校正 @~english Radial Distortion Correction
+            </summary>
+        </member>
+        <member name="F:IMVSImageCorrectCalibModuCs.ImageCorrectCalibParam.CorrectModelEnum.CorrectModelPersRadial">
+            <summary>
+            @~chinese 径向透视畸变校正 @~english Radial Perspective Distortion Correction
+            </summary>
+        </member>
+        <member name="M:IMVSImageCorrectCalibModuCs.ImageCorrectCalibParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSImageCorrectCalibModuCs.ImageCorrectCalibResult">
+            \addtogroup 畸变校正
+            @{
+            <summary>
+            @~chinese 畸变校正结果 @~english Distortion Correction Result
+            </summary>
+        </member>
+        <member name="M:IMVSImageCorrectCalibModuCs.ImageCorrectCalibResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSImageCorrectCalibModuCs.ImageCorrectCalibResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSImageCorrectCalibModuCs.ImageCorrectCalibResult.OutImageComb">
+            <summary>
+            @~chinese 输出图像 @~english Output Image
+            </summary>
+        </member>
+    </members>
+</doc>

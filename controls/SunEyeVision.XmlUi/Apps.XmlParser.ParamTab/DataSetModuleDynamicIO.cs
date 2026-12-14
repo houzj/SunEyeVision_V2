@@ -1,62 +1,17 @@
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
+// 来源：原厂 DataSetModuleControl/Apps.XmlParser.ParamTab/DataSetModuleDynamicIO.cs（逐行照搬，仅机械改名 VM→Sev / Apps→SunEyeVision）。
+// 原厂反编译 legacy/docs/07-工具逆向/decompiled/ModuleControls/DataSetModuleControl/Apps.XmlParser.ParamTab/DataSetModuleDynamicIO.cs
+// 本仓此前自研 AddIO/RemoveIO/WriteAndText 重写——但本仓 DynamicIOContainer 基类(:163-202)已逐行含原厂 AddIO 逻辑，
+// 重写是多余且重复写回，与"重开不覆盖用户数据"语义冲突。按原厂形态移除重写，直接继承基类原厂行为。
 using SunEyeVision.AppInterface;
-using SunEyeVision.Core;
 
 namespace SunEyeVision.XmlParser.ParamTab;
 
-/// <summary>
-/// 数据集合行容器（原厂 DataSetModuleDynamicIO，反编译同目录）。
-/// 行即输出端口：DefaultName=var（var0、var1…）；行表按
-/// DataCount + var{n}（名称）+ type{n}（类型）写回参数（原厂 DataSetDynamicIO.SetParamUnit）。
-/// </summary>
 public class DataSetModuleDynamicIO : DynamicIOContainer<DataSetDynamicIO>
 {
-	public DataSetModuleDynamicIO()
-	{
-	}
+	public override string DefaultName => "var";
 
 	public DataSetModuleDynamicIO(string name, IOwner dataSource)
 		: base(name, dataSource)
 	{
-	}
-
-	public override string DefaultName => "var";
-
-	public override object AddIO(string name = null, string type = null, int index = -1)
-	{
-		object added = base.AddIO(name, type, index);
-		if (added == null)
-		{
-			return null;
-		}
-		WriteAndText();
-		return added;
-	}
-
-	public override void RemoveIO(object dymaicIO)
-	{
-		base.RemoveIO(dymaicIO);
-		WriteAndText();
-	}
-
-	/// <summary>整表写回：DataCount + var{n} + type{n}（原厂 SetParamUnit 同键名）。</summary>
-	public void WriteAndText()
-	{
-		SevModule module = DataSource;
-		if (module == null)
-		{
-			return;
-		}
-		List<DataSetDynamicIO> rows = ItemsA.OfType<DataSetDynamicIO>().Where(p => p.CustomVisibleA).ToList();
-		for (int i = 0; i < rows.Count; i++)
-		{
-			string suffix = i.ToString(CultureInfo.InvariantCulture);
-			module.Params["var" + suffix] = rows[i].NameA;
-			module.Params["type" + suffix] = rows[i].ValueTypeA;
-		}
-		module.Params["DataCount"] = rows.Count.ToString(CultureInfo.InvariantCulture);
 	}
 }

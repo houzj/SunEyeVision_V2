@@ -23,9 +23,9 @@ public class EnumerationLightLx : NameValueItem
 
 	public int selectedIndex;
 
-	private DelegateCommand<object> _SelectedChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand<object> _SelectedChangedCommand = null;
 
-	private DelegateCommand _ClickCommand = null;
+	private Mvvm.Commands.DelegateCommand _ClickCommand = null;
 
 	protected bool CanClick = true;
 
@@ -119,7 +119,7 @@ public class EnumerationLightLx : NameValueItem
 		{
 			if (_SelectedChangedCommand == null)
 			{
-				_SelectedChangedCommand = new DelegateCommand<object>((Action<object>)SelectedChangedCmdExecute);
+				_SelectedChangedCommand = new Mvvm.Commands.DelegateCommand<object>((Action<object>)SelectedChangedCmdExecute);
 			}
 			return (ICommand)_SelectedChangedCommand;
 		}
@@ -133,7 +133,7 @@ public class EnumerationLightLx : NameValueItem
 			//IL_0025: Expected Obj, but got Unknown
 			if (_ClickCommand == null)
 			{
-				_ClickCommand = new DelegateCommand((Action)ClickCommandCmdExecute);
+				_ClickCommand = new Mvvm.Commands.DelegateCommand((Action)ClickCommandCmdExecute);
 			}
 			return (ICommand)_ClickCommand;
 		}

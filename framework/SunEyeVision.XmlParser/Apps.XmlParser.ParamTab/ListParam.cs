@@ -1,172 +1,301 @@
-using SunEyeVision.Data;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Globalization;
+using System.Diagnostics;
 using System.Text;
 using System.Windows.Input;
+using SunEyeVision.Data;
+using SunEyeVision.Log;
 using Mvvm.Commands;
-using SunEyeVision.Core;
+using SunEyeVision.Controls;
+using SunEyeVision.Controls.BaseInterface;
 
 namespace SunEyeVision.XmlParser.ParamTab;
 
-/// <summary>
-/// 分支「分支参数」页（原厂 ListParam，反编译
-/// legacy/docs/07-工具逆向/decompiled/ModuleControls/BranchModule_STDControl/Apps.XmlParser.ParamTab/ListParam.cs）。
-///
-/// 行 = 后置模块 ID + 条件输入值；整表写成参数 ModuleInfoList = "{模块ID}#{条件输入值}$" 重复
-/// （ListParam.List2Str，ListParam.cs:140-164；读取为 Str2List，:109-138）。
-/// 索引方式（按值/按位）由同页 RadioSelecter_Branch 写入参数 IndexUserSet，本类不重复落库。
-/// 执行侧消费见 tools/SunEyeVision.Tool.BranchModule_STD/BranchRouteLogic.cs。
-/// </summary>
-public class ListParam : NameValueItem
+public class ListParam : NameValueItem, IBottomCommand
 {
-	private ObservableCollection<BranchRouteItem> _routes;
+	private bool IsEnabled = true;
 
-	private DelegateCommand _addRouteCommand;
+	private int SelectedType;
 
-	public ObservableCollection<BranchRouteItem> Routes
+	public ObservableCollection<object> CurValue;
+
+	private Mvvm.Commands.DelegateCommand _ValueChangedCommand;
+
+	public bool IsEnabledA
 	{
 		get
 		{
-			if (_routes == null)
-			{
-				_routes = new ObservableCollection<BranchRouteItem>();
-			}
-			return _routes;
+			return IsEnabled;
 		}
 		set
 		{
-			if (_routes != value)
+			if (IsEnabled == value)
 			{
-				_routes = value;
-				OnPropertyChanged("Routes");
+				return;
 			}
+			IsEnabled = value;
+			if (CurValue != null)
+			{
+				foreach (object item in CurValue)
+				{
+					if (item is ListParamItem listParamItem)
+					{
+						listParamItem.IsEnabledA = value;
+					}
+				}
+			}
+			OnPropertyChanged("IsEnabledA");
 		}
 	}
 
-	public ICommand AddRouteCommand => _addRouteCommand ?? (_addRouteCommand = new DelegateCommand(AddRoute));
-
-	public override void InniterBusiness()
-	{
-		base.InniterBusiness();
-		GetParam();
-	}
-
-	/// <summary>选中的后置模块 ID（参数页下拉用；原厂从 GetNextModuleList 取，见 BranchModule_STDTool.cs:31）。</summary>
-	public List<string> ModuleIdChoices
+	public int SelectedTypeA
 	{
 		get
 		{
-			List<string> ids = new List<string>();
-			SevModule module = GetSevModule();
-			if (module == null)
+			return SelectedType;
+		}
+		set
+		{
+			if (SelectedType != value)
 			{
-				return ids;
+				SelectedType = value;
+				ResetListItemValue();
 			}
-			System.Collections.IList next = module.GetNextModules();
-			if (next == null)
+		}
+	}
+
+	public ObservableCollection<object> CurValueA
+	{
+		get
+		{
+			return CurValue;
+		}
+		set
+		{
+			if (CurValue != value)
 			{
-				return ids;
+				CurValue = value;
+				OnPropertyChanged("CurValueA");
 			}
-			foreach (object item in next)
+		}
+	}
+
+	public override string Value
+	{
+		get
+		{
+			return List2Str(CurValueA);
+		}
+		set
+		{
+			CurValueA = Str2List(value);
+		}
+	}
+
+	public ICommand ValueChangedCommand
+	{
+		get
+		{
+			if (_ValueChangedCommand == null)
 			{
-				if (item is SevModule nextModule)
+				_ValueChangedCommand = new Mvvm.Commands.DelegateCommand((Action)ValueChangedCmdExecute);
+			}
+			return (ICommand)_ValueChangedCommand;
+		}
+	}
+
+	private ObservableCollection<object> Str2List(string value)
+	{
+		ObservableCollection<object> observableCollection = new ObservableCollection<object>();
+		if (!string.IsNullOrWhiteSpace(value))
+		{
+			string[] array = value.Split('$');
+			for (int i = 0; i < array.Length - 1; i++)
+			{
+				string[] array2 = array[i].Split('#');
+				string iD = array2[0];
+				string text = array2[1];
+				ListParamItem listParamItem = new ListParamItem();
+				listParamItem.ID = iD;
+				listParamItem.SetParentNode(this);
+				listParamItem.ValueValue = text;
+				if (1 == SelectedType)
 				{
-					ids.Add(nextModule.ID.ToString(CultureInfo.InvariantCulture));
+					listParamItem.InputValue = listParamItem.BitValue;
+					listParamItem.IsEnabledA = false;
+				}
+				else if (SelectedType == 0)
+				{
+					listParamItem.InputValue = text;
+					listParamItem.IsEnabledA = true;
+				}
+				observableCollection.Add(listParamItem);
+			}
+		}
+		return observableCollection;
+	}
+
+	private string List2Str(ObservableCollection<object> collection)
+	{
+		string text = "";
+		if (collection != null)
+		{
+			ListParamItem listParamItem = null;
+			foreach (object item in collection)
+			{
+				listParamItem = item as ListParamItem;
+				string text2 = "";
+				if (listParamItem != null)
+				{
+					string text3 = listParamItem.InputValue;
+					if (string.IsNullOrWhiteSpace(text3))
+					{
+						text3 = "0";
+					}
+					text2 = ((listParamItem.BitValue == text3) ? listParamItem.BitValueN : text3);
+					text = text + listParamItem.ID + "#" + text2 + "$";
 				}
 			}
-			return ids;
 		}
+		Debugger.Log(0, "", "[Branch] FACE Set Param Value: " + text + " Length: " + text.Length);
+		return text;
 	}
 
-	/// <summary>整表写回 ModuleInfoList（空表写空串，与原厂 List2Str 一致）。</summary>
-	public override int SetParamUnit()
+	private void ResetListItemValue()
 	{
-		SevModule module = GetSevModule();
-		if (module == null)
-		{
-			return 0;
-		}
-		StringBuilder builder = new StringBuilder();
-		int index = 0;
-		foreach (BranchRouteItem route in Routes)
-		{
-			index++;
-			route.DisplayIndex = index.ToString(CultureInfo.InvariantCulture);
-			if (string.IsNullOrWhiteSpace(route.ModuleId))
-			{
-				continue;
-			}
-			builder.Append(route.ToParamSegment());
-			builder.Append('$');
-		}
-		module.Params[Name ?? "ModuleInfoList"] = builder.ToString();
-		MyItemState = ItemState.Normal;
-		return 0;
-	}
-
-	public void GetParam()
-	{
-		Routes.Clear();
-		SevModule module = GetSevModule();
-		if (module == null)
+		if (CurValue == null)
 		{
 			return;
 		}
-		string text;
+		ListParamItem listParamItem = null;
+		foreach (object item in CurValue)
+		{
+			if (item is ListParamItem listParamItem2)
+			{
+				if (1 == SelectedType)
+				{
+					listParamItem2.InputValue = listParamItem2.BitValue;
+				}
+				else if (SelectedType == 0)
+				{
+					listParamItem2.InputValue = listParamItem2.ValueValue;
+				}
+			}
+		}
+	}
+
+	public void ValueChangedCmdExecute()
+	{
+		if (!IsUnConnect() && OldValue != Value)
+		{
+			SetParamUnit();
+			OldValue = Value;
+			Debugger.Log(0, "", "[Branch] FACE Set Param Value: " + Value + " Value Length: " + Value.Length);
+		}
+	}
+
+	public override int GetParamUnit()
+	{
+		if (string.IsNullOrEmpty(AccessMode) || !AccessMode.ToLower().Contains("r"))
+		{
+			return -2;
+		}
+		MyItemState = ItemState.Normal;
+		StringBuilder stringBuilder = new StringBuilder();
+		IUserStringData moduleTagInfo = GetModuleTagInfo();
+		if (moduleTagInfo == null)
+		{
+			return -1;
+		}
 		try
 		{
-			text = module.Params[Name ?? "ModuleInfoList"] as string ?? string.Empty;
-		}
-		catch (Exception)
-		{
-			text = string.Empty;
-		}
-		foreach (string segment in text.Split('$'))
-		{
-			if (segment.Length == 0)
+			string text = moduleTagInfo[Name];
+			Debugger.Log(0, "", "[Branch] FACE Get Param Value: " + text + " Value Length: " + text.Length);
+			try
 			{
-				continue;
+				OldValue = text;
+				Value = text;
 			}
-			string[] parts = segment.Split('#');
-			if (parts.Length < 2)
+			catch (Exception ex)
 			{
-				continue;
+				SevMessageBox.Show("(BranchModu_STD GetParam)" + ex.Message, MessageIcons.Error);
+				LogHelper.Error("分支模块获取参数！！！！！名称：" + Name + " des:" + Description + "  获取值:" + stringBuilder);
 			}
-			BranchRouteItem route = new BranchRouteItem
-			{
-				ModuleId = parts[0],
-				IndexValue = parts[1]
-			};
-			route.SetParentNode(this);
-			Routes.Add(route);
+			return 0;
 		}
-		MyItemState = ItemState.Normal;
+		catch
+		{
+			MyItemState = ItemState.GetParamErro;
+			return -1;
+		}
 	}
 
-	public void RemoveRoute(BranchRouteItem route)
+	public void UpTemplate(ListParamItem item)
 	{
-		if (route == null || !Routes.Remove(route))
+		if (CurValue.Contains(item))
 		{
-			return;
+			int num = CurValue.IndexOf(item);
+			if (num > 0)
+			{
+				CurValue.Remove(item);
+				CurValue.Insert(num - 1, item);
+				(CurValue[num] as ListParamItem).UpdateProperty();
+				(CurValue[num - 1] as ListParamItem).UpdateProperty();
+				ValueChangedCmdExecute();
+			}
 		}
-		SetParamUnit();
 	}
 
-	private void AddRoute()
+	public void DownTemplate(ListParamItem item)
 	{
-		if (Routes.Count >= 32)
+		if (CurValue.Contains(item))
 		{
-			// 原厂 SpModuleCheck 限制后置模块数 >= 32 即拒绝（BranchModule_STDTool.cs:21），参数页同口径。
-			throw new InvalidOperationException("分支最多配置 32 条路线");
+			int num = CurValue.IndexOf(item);
+			int count = CurValue.Count;
+			if (num + 1 < count)
+			{
+				CurValue.Remove(item);
+				CurValue.Insert(num + 1, item);
+				(CurValue[num + 1] as ListParamItem).UpdateProperty();
+				(CurValue[num] as ListParamItem).UpdateProperty();
+				ValueChangedCmdExecute();
+			}
 		}
-		BranchRouteItem route = new BranchRouteItem
+	}
+
+	public bool IsFirstElement(ListParamItem item)
+	{
+		if (CurValue.Contains(item) && CurValue.IndexOf(item) == 0)
 		{
-			ModuleId = string.Empty,
-			IndexValue = "0"
-		};
-		route.SetParentNode(this);
-		Routes.Add(route);
+			return true;
+		}
+		return false;
+	}
+
+	public bool IsLastElement(ListParamItem item)
+	{
+		if (CurValue.Contains(item) && CurValue.IndexOf(item) == CurValue.Count - 1)
+		{
+			return true;
+		}
+		return false;
+	}
+
+	public object ExecuteFunction(object obj = null)
+	{
+		if (obj == null)
+		{
+			return null;
+		}
+		if (obj is Array array)
+		{
+			bool flag = false;
+			int result = 0;
+			flag = (bool)array.GetValue(0);
+			int.TryParse(array.GetValue(1).ToString(), out result);
+			IsEnabledA = flag;
+			SelectedTypeA = result;
+		}
+		return null;
 	}
 }

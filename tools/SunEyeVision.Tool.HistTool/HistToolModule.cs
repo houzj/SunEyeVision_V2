@@ -88,7 +88,7 @@ public class HistToolModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		HistToolOutcome outcome = HistToolAlgorithm.Run(source, roi, mask, options);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, runTime);
 	

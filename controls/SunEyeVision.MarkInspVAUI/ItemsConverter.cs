@@ -3,7 +3,6 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows.Data;
 
-using SunEyeVision.MarkInspUI;
 using SunEyeVision.XmlUi;
 using SunEyeVision.XmlParser.ParamTab;
 using SunEyeVision.Controls.Interface;

@@ -30,11 +30,63 @@ public class QuadrangleFindModule : SevModule
 	}
 
 	/// <summary>
-	/// 创建后钩子：原厂 QuadraBox 出厂四框几何没有可取证来源（见 QuadrangleFindParam 类注释），
-	/// 因此这里不写默认 ROI——不代填几何值，未绘制/未继承时在 ExecuteModule 显式报错。
+	/// 创建后钩子：补屏蔽区空头 + 写 RoiType 原厂默认四框。
+	///
+	/// RoiType 取证：本工具原厂原生 DLL 有自有 ResetDefaultRoi 覆写
+	/// （CIMVSQuadrangleFindModu::ResetDefaultRoi，IMVSQuadrangleFindModu.dll 0x1800252c0，
+	/// mangled ?ResetDefaultRoi@CIMVSQuadrangleFindModu@@EEAAHPEAU_BASE_MODU_ROI_DATA@CVmAlgModuleBase@@@Z，
+	/// REA/Ghidra 反编译 + 原始指令双重核对；原始记录 .tmp/quadrangle-yellow/decomp/functions/0x1800252c0.c
+	/// 与 .tmp/quadrangle-yellow/instructions.json）。四边形是多边形类，但原厂此覆写把
+	/// iRoiTypeIndex 写为 IMVS_ROI_TYPE_BOX(2)，压入 4 条归一化矩形（非 polygon、非基类 IMAGE(1)），
+	/// 每条 5×float（CenterX,CenterY,Width,Height,Angle；单位 float32 小端）：
+	///   ①(0.5, 0.35, 0.25, 0.25, 0)   ②(0.75, 0.5, 0.5, 0.15, 90)
+	///   ③(0.5, 0.65, 0.25, 0.25, 0)   ④(0.25, 0.5, 0.5, 0.15, 90)
+	/// 按原厂 GenerateMultipleROIMsg 口径（同族 EdgeWidthFind 已验证的序列化）：
+	/// 每条 [2][0] + 20B 载荷 = 22B，4 条共 88 字节。
+	/// 仅键不存在时写，重开方案不覆盖用户已保存值。
+	///
+	/// ExternRoiType 取证：参数页经 GroupLinkItem 引入 Group.xml 的 ExternROITypeGroup
+	/// （其 ROISelecter_Extern Name="ExternRoiType"），屏蔽区控件读取二进制参数 ExternRoiType；
+	/// 本类 EnsureEmptyExternRoi（QuadrangleFindParam.cs）写空头 [0][0]，口径同 EdgeWidthFindModule.cs:42-45。
 	/// </summary>
 	protected override void OnModuleCreated()
 	{
+		QuadrangleFindParam toolParam = new QuadrangleFindParam(ID);
+		if (!HasBinaryParam("ExternRoiType"))
+		{
+			toolParam.EnsureEmptyExternRoi();
+		}
+		SetBinaryParamDefault("RoiType", new byte[]
+		{
+			// ① Center(0.5,0.35) W0.25 H0.25 A0
+			0x02, 0x00,
+			0x00, 0x00, 0x00, 0x3F,
+			0x33, 0x33, 0xB3, 0x3E,
+			0x00, 0x00, 0x80, 0x3E,
+			0x00, 0x00, 0x80, 0x3E,
+			0x00, 0x00, 0x00, 0x00,
+			// ② Center(0.75,0.5) W0.5 H0.15 A90
+			0x02, 0x00,
+			0x00, 0x00, 0x40, 0x3F,
+			0x00, 0x00, 0x00, 0x3F,
+			0x00, 0x00, 0x00, 0x3F,
+			0x9A, 0x99, 0x19, 0x3E,
+			0x00, 0x00, 0xB4, 0x42,
+			// ③ Center(0.5,0.65) W0.25 H0.25 A0
+			0x02, 0x00,
+			0x00, 0x00, 0x00, 0x3F,
+			0x66, 0x66, 0x26, 0x3F,
+			0x00, 0x00, 0x80, 0x3E,
+			0x00, 0x00, 0x80, 0x3E,
+			0x00, 0x00, 0x00, 0x00,
+			// ④ Center(0.25,0.5) W0.5 H0.15 A90
+			0x02, 0x00,
+			0x00, 0x00, 0x80, 0x3E,
+			0x00, 0x00, 0x00, 0x3F,
+			0x00, 0x00, 0x00, 0x3F,
+			0x9A, 0x99, 0x19, 0x3E,
+			0x00, 0x00, 0xB4, 0x42
+		});
 	}
 
 	/// <summary>执行：输入图像 + 4 个检测区 → 4 条边 → 四边形 → 发布结果。</summary>
@@ -46,7 +98,7 @@ public class QuadrangleFindModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		QuadrangleFindOutcome outcome = QuadrangleFindAlgorithm.Run(image, boxes, options);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, runTime);
 		PublishBlindAreas(ReadInheritedBlindAreas());
@@ -372,8 +424,9 @@ public class QuadrangleFindModule : SevModule
 	}
 
 	/// <summary>
-	/// 屏蔽区透传：本模块没有 ExternRoiType 参数（AlgorithmTab 只有 GroupLinkItem ExternROITypeGroup，
-	/// 无同名 ROISelecter），屏蔽区只来自输入端口 InputBlindPolygonString，输出原样回填
+	/// 屏蔽区透传：参数页屏蔽区由 GroupLinkItem ExternROITypeGroup 引入的 ROISelecter_Extern 绘制，
+	/// 该控件读取的二进制参数 ExternRoiType 已在 OnModuleCreated 写空头 [0][0]（避免读取失败黄框）；
+	/// 本模块计算不消费自绘屏蔽区，屏蔽区只来自输入端口 InputBlindPolygonString，输出原样回填
 	/// （BlindPolygon / BlindPolygonString 两个端口，同 BlobFind 的继承屏蔽区口径）。
 	/// </summary>
 	private List<(float[] Xs, float[] Ys)> ReadInheritedBlindAreas()

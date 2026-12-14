@@ -10,7 +10,7 @@ namespace SunEyeVision.XmlParser.ParamTab;
 
 public class Enumeration_ModuleSelector : Enumeration
 {
-	private DelegateCommand _ClickCommand = null;
+	private Mvvm.Commands.DelegateCommand _ClickCommand = null;
 
 	public override string DisplayType
 	{
@@ -31,7 +31,7 @@ public class Enumeration_ModuleSelector : Enumeration
 			//IL_0025: Expected Obj, but got Unknown
 			if (_ClickCommand == null)
 			{
-				_ClickCommand = new DelegateCommand((Action)ClickCmdExecute);
+				_ClickCommand = new Mvvm.Commands.DelegateCommand((Action)ClickCmdExecute);
 			}
 			return (ICommand)_ClickCommand;
 		}

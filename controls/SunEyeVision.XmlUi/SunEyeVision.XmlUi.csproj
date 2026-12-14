@@ -38,6 +38,8 @@
   <ItemGroup>
     <PackageReference Include="Mvvm" Version="1.0.4" />
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+    <!-- R1 第二批 FewShotCommonControl 闭包 FewShotData.AddImageDir 原厂用 CommonOpenFileDialog（原厂 FewShotCommonControl.csproj 引用 Microsoft.WindowsAPICodePack.Shell；改名表 WindowsAPICodePack.Dialogs 条）。 -->
+    <PackageReference Include="Microsoft-WindowsAPICodePack-Shell" Version="1.1.5" />
   </ItemGroup>
 
   <ItemGroup>

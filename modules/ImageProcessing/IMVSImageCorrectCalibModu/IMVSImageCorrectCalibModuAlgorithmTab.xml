@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_Calib Params" CanTriggerRun = "TRUE">
+          <Items>
+            <OpenFileForCalibDialog Name="CalibPath">
+              <Description>Calibration File Load Path</Description>
+              <DisplayName>Set Calibration File Path</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>cmd</CurValue>
+              <DefaultValue>cmd</DefaultValue>
+              <FileOption>
+                <IsMultiselect>false</IsMultiselect>
+                <FilterName>%.iccal|*.iccal%</FilterName>
+              </FileOption>
+            </OpenFileForCalibDialog>
+            <ButtonSelecter Name="RefreshSignal">
+              <Description>Refresh Signal</Description>
+              <DisplayName>Refresh Signal</DisplayName>
+              <AccessMode>O</AccessMode>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>int</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>RefreshSignal</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>RefreshSignal</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Run Params" CanTriggerRun = "TRUE">
+          <Items>
+            <Enumeration Name="CorrectModel">
+              <Description>Distortion Correction Type</Description>
+              <DisplayName>RunParam_Correction Mode</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0401</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="CorrectModelLinear">
+                  <Description>Perspective Distortion Correction</Description>
+                  <DisplayName>Perspective Distortion Correction</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="CorrectModelRadial">
+                  <Description>Radial Distortion Correction</Description>
+                  <DisplayName>Radial Distortion Correction</DisplayName>
+                  <Value>0x2</Value>
+                  <IsImplemented>0x1</IsImplemented>
+                </EnumEntry>
+                <EnumEntry Name="CorrectModelPersRadial">
+                  <Description>Radial and Perspective Distortion Correction</Description>
+                  <DisplayName>RunParam_Radial Perspective Distortion Correction</DisplayName>
+                  <Value>0x3</Value>
+                  <IsImplemented>0x1</IsImplemented>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <!--<Tab Name="ResultShow">
+            <Categorys>
+                <Category Name="图形显示">
+                    <Items>
+                        <ImageViewConfig Name="CalibPoint">
+                            <Description>Calibration Point</Description>
+                            <DisplayName>Calibration Point</DisplayName>
+                            <Visibility>Beginner</Visibility>
+                            <AccessMode>O</AccessMode>
+                            <BrigdgeSetter>
+                                <TargetName>BridgeObj</TargetName>
+                                <OperationName>GetDisplayObjectOperation</OperationName>
+                                <OperationParams>显示标定点</OperationParams>
+                            </BrigdgeSetter>
+                        </ImageViewConfig>
+                    </Items>
+                </Category>
+                <GroupLinkItem Name="TextDisplayGroup">
+      <LinkName>TextDisplayGroup</LinkName>
+    </GroupLinkItem>
+            </Categorys>
+        </Tab>-->
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+<meta charset="utf-8">
+<title>全链路分层迁移对照总表（2026-12-11）</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;margin:24px;color:#222;background:#fafafa}
+h1{font-size:22px;border-bottom:3px solid #c00;padding-bottom:8px}
+h2{font-size:18px;margin-top:28px;border-left:5px solid #c00;padding-left:10px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:14px}
+th,td{border:1px solid #ccc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#f0f0f0}
+.ok{color:#0a7d32;font-weight:bold}
+.warn{color:#b8860b;font-weight:bold}
+.bad{color:#c00;font-weight:bold}
+.pending{color:#666}
+code{background:#f5f5f5;padding:1px 5px;border-radius:3px;font-size:13px}
+.note{background:#fff8e1;border:1px solid #e0c060;padding:10px 14px;border-radius:4px;font-size:13px}
+</style>
+</head>
+<body>
+<h1>全链路分层迁移对照总表（2026-12-11）</h1>
+<div style="background:#fff3cd;border-left:4px solid #c90;padding:12px;margin:12px 0">
+<b>⚠ 现行结论不在此表 —— 本表为 2026-12-11 10:49 早期九层概览，保留作演进证据。</b><br>
+唯一现行事实源：<a href="框架全层迁移举证清单矩阵-20261211-154200.html"><b>框架全层迁移举证清单矩阵-20261211-154200.html</b></a>（§10 第一轮底层对齐 + §11 第二轮差异补证，均为 22:xx 最新状态）。<br>
+本轮（22:xx）要点：R2/R3/R5/R6 已对齐、R1 差集 74→35、PlatformSDK 6 项差异归零、§7.2/§7.3 悬空差异全绿*；<b>Y6 组 ID 上界原厂证据内部冲突，保持 21999/10999 待用户裁决</b>；工具层未动。下文 §1-§9 为当时快照，状态以矩阵为准。
+</div>
+
+<p>口径：<b>以层为单位验收</b>，不以工具为单位。证据状态三级：✅已证完整（机械比对+行号）／⚠️签名面一致（实现待逐行）／❌缺证据（清单已列）。
+工具层报错只作探针，修复一律落框架层。能整文件迁移的原厂文件，先机械改名（Vm→Sev、Hik→Sev、Apps→SunEyeVision、VMControls→SunEyeVision.Controls）再整文件迁移，适配点单独标注。</p>
+
+<h2>一、分层能力面普查结果（机械化，可复现）</h2>
+<table>
+<tr><th>层</th><th>原厂参照</th><th>本仓</th><th>签名面</th><th>实现面证据</th><th>状态</th></tr>
+<tr><td>1 参数页框架 ParamTab</td><td>308 个同名类（队员#4 定位原厂件；权威 using/实名映射表经 6 轮迭代固化于迁移脚本）</td><td>同</td><td>缺失 0</td><td><b>308 类全部整文件迁移完成（机械改名：using 精确映射 15 条 + 类型实名映射 10 条 + 通用归一），XmlParser 0 错误、全方案 0 错误。迁移过程暴露并消解的真实差异：ROI 契约（VMControls.RenderInterface）、GateWayServer 双 using、DelegateCommand 二义（旧版即全限定）、VariableManager.IMVS_VARIABLE 全限定、GetVmModule→GetSevModule、TargetVMIOs→TargetSevIOs、InitVmIOs→InitSevIOs、Hik.Util.StringUtil→SunEyeVision.Util.StringUtil 等</b></td><td class="ok">✅ 整文件迁移完成，全方案编译通过</td></tr>
+<tr><td>2 引擎层</td><td>VmModule 121 成员</td><td>SevModule 144</td><td>缺失 0，多出 24（队员#3 精确重跑）</td><td>AnalysisIOInfo(:2396/2437)、Run(:3753) 逐行一致；<b>24 个多出成员全部判定完毕（utilities/_sev_member_verdict.md）</b>：必要补位+方案层合计 42 个全带原厂承担者行号（KeepLastResult←VmModule.cs:4374、ExecuteModule←ImageSourceModule/README.md:63、DeleteModule←03024_18010ad10.c:65 等），<b>应删 0</b></td><td class="ok">✅ 面与语义均完整（假多出≈18 个 GetSevIO*Value 改名族已剔除）</td></tr>
+<tr><td>3 方案层</td><td>VmSolution 72</td><td>SevSolution 92</td><td>缺失 0，多出 20</td><td>判定：必要补位 18 / <b>证据不足 2</b>（NextGroupId:178 组 ID 段策略、NextNameIn:211 服务端命名序号——原厂仅间接证据 VmSolution.cs:4597）；ExportCustomData("V440VarData"段名)/IsTransientParam/NextProcedureId 带部分自述成分，已列留意清单</td><td class="warn">⚠️ 仅 2 项待补原厂行号</td></tr>
+<tr><td>4 控件层 ShellRun</td><td>21 成员</td><td>21</td><td>零缺失零多出</td><td><b>80 行差异已逐条清点（队员#4）</b>：改名噪声约25、必要适配约10（渲染sink/别名/命名空间，原厂 RenderManager.cs:36-59 同签名）、编译器生成物1。<b>唯一真实缺失：IsForbiddenRender 加密狗渲染门禁</b>（原厂:294-298，RenderManager.cs:20 UIVersionControlManagerCS.IsDongleLowerThanConfig，本仓:308 已自标[依赖缺失]，ShowVersionWarn:386 成死代码）</td><td class="warn">⚠️ 仅剩加密狗门禁1项缺失；ShellVariableResultHelper 辅助发现见 S4 行</td></tr>
+<tr><td>5 平台补位层</td><td>SDK 头文件 90 接口</td><td>NativeMethods 等 229</td><td>签名一致 14；等价适配 7；语义差异 2；真缺失 46→<b>真缺口仅 2</b></td><td>全量判定已证：<a href="../../../.workbuddy/imvs_evidence_report.md">imvs_evidence_report.md</a>（队员#2）。等价适配(含UTF8变体)21、等价机制不同名18、明确不需要11、正则误报3剔除</td><td class="warn">⚠️ 仅剩：真缺口2（IMVS_PF_SetParamValue_L/SetParamList_L 带上下限校验写参，本仓写参无校验 SPH:3618-3647）+ 语义差异3（CheckPassword/GetBuildVersion/1项）待处置</td></tr>
+<tr><td>6 宿主层 BaseNode</td><td><code>Apps.XmlParser\Hik.Xml.BaseNode.decompiled.cs</code>（1438 行，队员#4 定位）</td><td>framework/SunEyeVision.Xml/Sev.Xml/BaseNode.cs</td><td><b>成员面零差异</b></td><td>核心方法 Init(:87/88)、ParseXmlNode(:116/117)、SetValueByTypeCode(:735/737)、loadXml(:1176/1184) 方法体<b>逐行一致</b>；归一化后仅 4 hunk（using 重组/反编译伪差异 Count()/反射名适配/本仓多一条未知标签日志（无害））</td><td class="ok">✅ 迁移完整，无缺失</td></tr>
+<tr><td>7 服务层（PlatformSDKCS）</td><td>SDK 头文件 90 接口（队员#2 全判定 + 二次处置取证）</td><td>NativeMethods/ServerSDKAPI/ModuleManager/SevPlatformHost</td><td>接口面：签名一致 14 + 等价适配 21 + 机制不同名 18 + 明确不需要 11；语义差异 3、真缺口 2</td><td>5 项处置已定（.workbuddy/platformsdk_5items_disposition.md）：CheckPassword/GetBuildVersion→本仓机制承担（输出同位 pnHasPwd、消费链 SolutionManager.cs:353→SevSolution.cs:1973/2960 齐全）仅标注；_L 两接口→<b>降级留白</b>（原厂全库仅 SDK 声明+门面，无调用方）；_L 上下限数据源已画出最小补齐路径（复合格式"值$下限$上限"，本仓 FloatBx.cs:77-87 同机制已存在）</td><td class="ok">✅ 闭环（0 改码、3 标注、2 留白如实标注）</td></tr>
+<tr><td>8 宿主程序层（host/）</td><td>VisionMaster.exe 入口链（队员#6，报告 docs/collaboration/宿主程序层对照取证-20261211.md）</td><td>host/SunEyeVision + host/SunEyeVision.Server</td><td>启动链 14 步逐行同构；配置键 63 同名同值 + 8 有意异值；偏差 D1-D10 全判定</td><td><b>D1 已改码</b>：单实例接线（原厂 Program.cs:61-74 语义；Utility 既有 SingleInstanceManager 框架 + 新增 Pipe 投递策略替代废弃 Remoting + ApplicationDispatcherInvoker 主线程调度，Main 按 IsMultiApp 分支）；<b>D4 已改码</b>：死键 IsMaximizedForVM/IsFullScreenForVM 删除（App 实读 ForSev 键）；D2 授权链既定缺失标注；D3 原厂死代码保留；Server 进程=双模显式开关（RemoteBusiness=0 即原厂实机形态，三级证据）</td><td class="ok">✅ 闭环（D1/D4 改码完成，其余如实标注）</td></tr>
+<tr><td>9 接缝层 S1-S8</td><td>队员#5 对照（docs/collaboration/handoff/层间接缝对照取证-20261211.md）</td><td>—</td><td>6 条等价；S4 执行号时机/结果固化时机偏差；S7 原厂=同机双实体（前提修正）</td><td>S4 验收部分通过（2026-12-11 12:46 实测：用户脚本 out0=in0 预编译 0 Errors→执行模块状态:1→<b>固化输出结果:%out0% 值元素=1</b>，脚本真执行、错误呈现链真实报错；遗留=UI 回显刷新（in0/out0 行仍显"无结果/0"）+输出设置 Tab 点击切换无效（新 UI bug，Tab.cs 未迁移）；S6 GlobalScript <b>已裁决为原厂同款协议迁移件</b>（队员#7 反编译 VM.GlobalScript.Support.dll：CMDStatusWithServer.cs:12-13 明确 4008/4009，全套 4001-4016 与本仓 Host/CMDStatusWithServer.cs:3-20 逐行一致；编译=CSharpCodeProvider 磁盘 DLL（RemoteLoader.cs:213-239）；进程=双形态 StartByExe/StartByDll（GlobalManager.cs:56-70），实机日志证 DLL 内嵌；SDK=UserGlobalMethods.cs:43-65 共享句柄+IMVS_PF_*_CS 门面；本仓 SevGlobalScriptHost.cs:29 走 StartByDll 与原厂当前形态一致，无需重构）</td><td class="warn">⚠️ S4 待验收 + S6 待补证定做法</td></tr>
+</table>
+
+<h2>二、平台接口层签名级审计（audit_imvs.py + 队员#2 全量判定）</h2>
+<table>
+<tr><th>类别</th><th>数量</th><th>说明</th></tr>
+<tr><td class="ok">签名一致</td><td>14</td><td>IMVS_PF_X → 本仓 IMVS_X，参数数一致</td></tr>
+<tr><td class="ok">等价适配（签名待核 9 中）</td><td>7</td><td>GetBinaryData/GetParamValue/GetSolutionPath/LoadSolution/SaveSolution/SetBinaryData/ExecuteOnce——PF 结构展开/合并，逐参对应见报告</td></tr>
+<tr><td class="warn">语义差异</td><td>2+1</td><td>CheckPassword（PF 查"是否有密码" vs 本仓校验正确性，"是否有密码"由 IMVS_CheckSolution 承担 NM:373-390）、GetBuildVersion（PF 返字符串 vs 本仓三分量）</td></tr>
+<tr><td class="ok">等价适配（UTF8 变体）</td><td>14</td><td>原厂 _U 后缀族</td></tr>
+<tr><td class="ok">等价机制不同名</td><td>18</td><td>GetErrorMsg→_CS 门面、GetBinaryDataLength→IMVS_GetBinaryLength、SyncSave/Load→本仓同步实现（SPH:5140/5185）、GetCameraConnectStatus→回调推送（CSevObjectBase.cs:986）等</td></tr>
+<tr><td class="ok">明确不需要</td><td>11</td><td>VisionMaster 主程序/UI 窗口挂接类，本产品无原生 VM 窗口（IPA:9-13）</td></tr>
+<tr><td class="bad">真缺口</td><td><b>2</b></td><td><b>IMVS_PF_SetParamValue_L / IMVS_PF_SetParamList_L</b>：带上下限校验写参；本仓写参路径无校验（SPH:3618-3647），仓内无调用方，低优先级</td></tr>
+<tr><td class="pending">正则误报剔除</td><td>3</td><td>IMVS_STATUS_NO_PASSWORD/HAVE_PASSWORD、IMVS_PF_INPUT_NO_PASSWORD（注释/宏常量）</td></tr>
+</table>
+
+<h2>三、平台层本地回退点审计（T1，已完成）</h2>
+<p>RemoteBusinessOperationsEnabled 共 85 使用点；LogLocalFallback 回退点 40+：
+<b>A 类 32 个</b>（回退分支调用引擎 backend，语义完整）；
+<b>B 类嫌疑 12 个</b>（回退无引擎调用）：StopExecute、StopExecuteAll、SetExecuteDelayTime、SetProcRelatedWithGlobal、DeleteProcRelated、GetProcRelatedInfo、GetSaveProgress、GetLoadProgress、GetContinuousInterval、GetAutoLoadSolution、LogRemoteBusinessDeferredOnce、（SetModuleIoInfo——单进程下语义正确，剔除）。
+B 类并入总表逐条对照原厂语义。</p>
+
+<h2>四、层间接缝对照（S1-S8，队员#5 已交付）</h2>
+<p>报告：<code>docs/collaboration/handoff/层间接缝对照取证-20261211.md</code></p>
+<table>
+<tr><th>#</th><th>接缝</th><th>判定</th><th>要点</th></tr>
+<tr><td>S1</td><td>ShellRun ↔ ParamTab</td><td class="warn">等价+待核</td><td>回调链同构；ButtonSelecter_Shell 精简待补核；预编译轮询待核</td></tr>
+<tr><td>S2</td><td>ParamTab ↔ 引擎（参数写入）</td><td class="ok">等价</td><td>ModuleParam.cs:164→ModuleManager→IMVS_SetParamValue 全链保留，原生调用换托管 seam（SevCorePlatformBackend.cs:2106）</td></tr>
+<tr><td>S3</td><td>引擎 ↔ 模块实现</td><td class="warn">等价+证据缺位</td><td>调度对齐 CWorkFlow::ScheduleHelper 02859；ShellModule.dll 伪代码不在原生逆向库，原厂侧证据不足</td></tr>
+<tr><td>S4</td><td><b>引擎 ↔ 结果缓存 ↔ UI 回灌</b></td><td class="bad">时机偏差（首位）</td><td><b>执行号推进时机不同</b>（本仓 ExecuteOne:264 vs 原厂 VmSolution.cs:4263）→ 原厂清空判据失效 → 靠 SevIO.cs:1223 写前清补偿；<b>结果记录取端口现值</b>（SevExecutionEngine.cs:488）而非固化结果对象（原厂 02743 写入即固化）→ 读端副作用可污染上报</td></tr>
+<tr><td>S5</td><td>方案加载 ↔ 模块树</td><td class="ok">等价</td><td>—</td></tr>
+<tr><td>S6</td><td>全局脚本 ↔ 引擎</td><td class="bad">证据不足</td><td>原厂 UserGlobalScript 托管侧证据不足；本仓按 SDK 入口同形</td></tr>
+<tr><td>S7</td><td><b>客户端对象 ↔ 执行对象</b></td><td class="bad">前提修正</td><td><b>原厂实为两进程双实体</b>：客户端 VmModule=SDK 句柄投影，服务端原生模块执行——"原厂单进程同一实例"前提与证据不符；引擎侧不承载结果值（in0"无结果"高危）</td></tr>
+<tr><td>S8</td><td>参数下发 ↔ 模块读取</td><td class="ok">等价</td><td>按名读参数表</td></tr>
+</table>
+<div class="note"><b>out0 数据流第一分叉（队员#5 实证）</b>：原厂客户端端口的<b>唯一写入者是结果回调</b>（VmSolution.cs:4239-4343），执行线程从不直写端口；本仓 <code>SevModule.PublishOutputValue</code>（SevModule.cs:4149-4170）在<b>执行线程直写端口并即时触发 UI</b>，随后结果回调二次回灌（SevSolution.cs:5011）——双写时序 + 记录取现值，是 out0=0/in0"无结果"的第一嫌疑。排查优先核对 <code>SevIO.Value</code> getter 的 RelateIO 分流与 <code>IsReturnRelateValue</code>（SevIO.cs:334-341/531-548）。</div>
+<div class="note"><b>偏差清单（按影响排序）</b>：① S4 执行号时机 ② S3 结果固化时机 ③ S7 引擎侧不承载结果值（in0 无结果高危）④ S1 预编译轮询待核 ⑤ S6 证据不足 ⑥ S3 ShellModule 原生证据缺位。<b>S7 修正→端口下发接口（IMVS_SetModuInputIOInfo）在原厂是真实需求</b>（客户端投影需下发服务端实体），此前"单进程无同步问题"的推论需按"同机双实体"重新表述。</div>
+
+<h2>五、已定案修复（带原厂证据）</h2>
+<table>
+<tr><th>#</th><th>差异</th><th>层</th><th>原厂证据</th><th>处置</th></tr>
+<tr><td>1</td><td>Input2 类别误当输入 → in0 不生成</td><td>引擎声明解析</td><td><code>VmModule.cs:3810</code> 精确匹配 "Input"</td><td class="ok">已删（SevModuleDeclaration.IsCategoryOf）</td></tr>
+<tr><td>2</td><td>引用清单空（"[]" vs 空串）</td><td>脚本基类</td><td><code>ShellRun.xaml.cs:540</code> IsNullOrEmpty 判定</td><td class="ok">已修（ScriptRefrenceA 空清单返回空串）</td></tr>
+<tr><td>3</td><td>底栏按钮命令未绑定</td><td>ParamTab 命令链</td><td>ButtonControl.DataName→DataContext 机制</td><td class="ok">已接通（预编译实测通过）</td></tr>
+<tr><td>4</td><td>IMAGE 端口过滤（自研误加）</td><td>—</td><td><code>VmModule.cs:2437</code> 组合分支与本仓逐字一致，原厂无过滤</td><td class="ok">已撤</td></tr>
+<tr><td>5</td><td>双进程架构偏差</td><td>平台形态</td><td>5 条证据链（IsSingleMode:80/实机进程/ServerAddr=""/vServerApp 反编译/进程内接口）</td><td class="ok">已回归单进程（RemoteBusiness=0）</td></tr>
+<tr><td>6</td><td>执行异常被掩盖成"消息格式错误"</td><td>平台协议</td><td>原厂语义：失败按 ModuStatus=0 上报</td><td class="ok">已改（TryExecuteModule 记 ERROR+NG 上报）</td></tr>
+</table>
+
+<h2>六、验收用例（固化）</h2>
+<table>
+<tr><th>序</th><th>操作</th><th>原厂预期</th><th>本仓现状</th></tr>
+<tr><td>1</td><td>设 in0=10 → 直接点执行（未预编译）</td><td class="ok">不弹错，out0 显示"无结果"不更新</td><td class="bad">弹"界面自定义错误"</td></tr>
+<tr><td>2</td><td>预编译 → 执行</td><td class="ok">out0=10，in0 下方显示 10</td><td class="bad">执行"成功"但 out0=0、in0"无结果"</td></tr>
+</table>
+
+<h2>七、推进任务卡</h2>
+<table>
+<tr><th>#</th><th>任务</th><th>状态</th></tr>
+<tr><td>T1</td><td>审计单进程残留分支</td><td class="ok">完成（32 真实现 + 12 嫌疑并入总表）</td></tr>
+<tr><td>T2</td><td>八环节总表 + 逐条修复（队员#1 环节6/7/8；#2/#3/#4 取证回填）</td><td class="warn">进行中</td></tr>
+<tr><td>T3</td><td>验收用例固化</td><td class="pending">待 T2 执行结果</td></tr>
+</table>
+
+<h2>八、并行队员分工（当前）</h2>
+<table>
+<tr><th>线</th><th>任务</th><th>类型</th></tr>
+<tr><td>#1</td><td>环节6/7/8 修复（结果回灌 + 未编译语义）</td><td>改码</td></tr>
+<tr><td>#2</td><td>平台接口面 58 项补证（9 签名 + 49 缺失判定）</td><td>只读</td></tr>
+<tr><td>#3</td><td>引擎 23 + 方案 20 多出成员判定</td><td>只读</td></tr>
+<tr><td>#4</td><td>ShellRun 80 行清点 + BaseNode 原厂定位</td><td>只读</td></tr>
+<tr><td>#5</td><td>八接缝对照 + out0 数据流专节</td><td>只读</td></tr>
+</table>
+<h2>九、自研设计清单（"等价"≠"迁移"，按性质三分类）</h2>
+<table>
+<tr><th>类</th><th>定义</th><th>项</th><th>状态</th></tr>
+<tr><td class="bad"><b>C 纯自研设计</b></td><td>改变或偏离原厂语义、本方发明的机制——必须修正回原厂做法</td><td>① 执行线程直写端口时序（PublishOutputValue 旧版"本产品改由模块执行完直接写端口"，原厂=回调唯一写入者 VmSolution.cs:4239-4343）② 双进程默认开启（原厂同机双实体、默认本机）③ 平台层 catch-all 把执行异常掩盖成 0xE0000109 ④ IMAGE 端口 TargetSevIOs 过滤 ⑤ Input2 类别误判 ⑥ ~~GlobalScript 独立宿主~~ <b>判定撤销（2026-12-11 队员#7 补证翻案）</b>：反编译原厂 VM.GlobalScript.Support.dll 证实 4008/4009 及全套命令号、UserGlobalScriptManger、ZMQ 通信件均为原厂同款——本仓 GlobalScript 层是<b>原厂同款协议的迁移件，非自研</b>；此前在未反编译该 DLL 的情况下判为自研，属"证据不足下下结论"，与判为自研同样违规</td><td>①②③⑤已修正回原厂；④已撤；<b>⑥待修正（S6 证据不足项，最后一个未闭环的纯自研）</b></td></tr>
+<tr><td class="warn"><b>B 自研补位</b></td><td>产品无原生组件，职责必须有人承担——机制是本方设计，须标注"本方设计，原厂由 X 承担"</td><td>托管协议栈（SevPlatformHost/Client/Server+1013 等命令，原厂=原生 SDK DLL 内部协议）；托管执行引擎（SevExecutionEngine，原厂=CWorkFlow::ScheduleHelper）；托管脚本执行（ShellScriptHost Roslyn 反射，原厂=ShellModule.dll+Script.Support）；XML 直读模块声明（SevModuleDeclaration，原厂=原生模块经 SDK 返回）；结果缓存（SevModuleResultCache）；脚本变量桥（ShellScriptVariableBridge/ShellScriptIoTable）；承载类型规整（NormalizePortValues）；DynamicSevIO/SevEnginePort 桥接对象</td><td class="ok">职责必要，保留；注释与文档已标注原厂承担者；按"语义逐条对齐原厂行为"持续校验（如 02743 写入即固化）</td></tr>
+<tr><td class="ok"><b>A 真等价</b></td><td>有原厂行号对应的同名/同构实现——非自研</td><td>RefreshOutputVars×2（ShellRun.xaml.cs:956-970/:843-857）；回调链 SetValue/SetValueFromServer（VmSolution.cs:4239-4343/4256-4270）；渲染出口 ISevScriptRenderSink（原厂 RenderManager.cs:36-59 同签名）；BottomCommand/SelfExcuteModule/Run 等逐行一致件；BaseNode 全部</td><td class="ok">✅ 已证</td></tr>
+</table>
+<div class="note"><b>判定教训</b>：此前把 C 类①②③表述为"等价实现"是误导——机制不同即非迁移。B 类是产品前提允许的补位，但"补位"的<b>行为语义</b>必须逐条对照原厂（本次 02743 固化语义、回调唯一写入者即属此类校验）。</div>
+
+</body>
+</html>

@@ -17,7 +17,7 @@ public class OpenFolderDialog : NameValueItem
 
 	public string CurValue;
 
-	private DelegateCommand _ClickCommand = null;
+	private Mvvm.Commands.DelegateCommand _ClickCommand = null;
 
 	public string CurValueA
 	{
@@ -116,7 +116,7 @@ public class OpenFolderDialog : NameValueItem
 			//IL_0025: Expected Obj, but got Unknown
 			if (_ClickCommand == null)
 			{
-				_ClickCommand = new DelegateCommand((Action)ClickCommandCmdExecute);
+				_ClickCommand = new Mvvm.Commands.DelegateCommand((Action)ClickCommandCmdExecute);
 			}
 			return (ICommand)_ClickCommand;
 		}
@@ -131,7 +131,7 @@ public class OpenFolderDialog : NameValueItem
 	{
 		if (RemoteOperate.IsRemoteMode)
 		{
-			SunEyeVision.DirectoryBrowser.FolderBrowserDialog folderBrowserDialog = new SunEyeVision.DirectoryBrowser.FolderBrowserDialog();
+			DirectoryBrowser.FolderBrowserDialog folderBrowserDialog = new DirectoryBrowser.FolderBrowserDialog();
 			try
 			{
 				if (folderBrowserDialog.ShowDialog() == true)

@@ -26,7 +26,7 @@ public class AddButton : NameValueItem
 
 	private string[] RelateValueList;
 
-	private DelegateCommand _ClickCommand = null;
+	private Mvvm.Commands.DelegateCommand _ClickCommand = null;
 
 	private object HeaderItem;
 
@@ -67,7 +67,7 @@ public class AddButton : NameValueItem
 		{
 			if (_ClickCommand == null)
 			{
-				_ClickCommand = new DelegateCommand(ClickCommandCmdExecute);
+				_ClickCommand = new Mvvm.Commands.DelegateCommand(ClickCommandCmdExecute);
 			}
 			return _ClickCommand;
 		}

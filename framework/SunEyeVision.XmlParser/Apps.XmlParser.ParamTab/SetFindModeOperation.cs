@@ -43,8 +43,8 @@ public class SetFindModeOperation : IOperation
 				enumeration.SetPropertyValueByName(enumeration.NameA, enumeration.CurValueA);
 				if (owner != null && owner.Owner != null)
 				{
-					SevModule sevModule = owner.Owner as SevModule;
-					((IUserStringData)sevModule.Params)[comName] = "1";
+					SevModule vmModule = owner.Owner as SevModule;
+					((IUserStringData)vmModule.Params)[comName] = "1";
 				}
 				enumeration.EnableA = false;
 			}

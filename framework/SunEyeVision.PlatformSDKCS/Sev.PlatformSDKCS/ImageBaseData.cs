@@ -2,7 +2,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
-using SunEyeVision.Controls.RenderInterface;
+using SunEyeVision.Contracts;
 
 namespace SunEyeVision.PlatformSDKCS;
 

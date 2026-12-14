@@ -10,7 +10,7 @@ namespace SunEyeVision.XmlParser.ParamTab;
 
 public class BooleanCheck_MultiImageFusion : Boolean
 {
-	private DelegateCommand _ValueChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand _ValueChangedCommand = null;
 
 	public new ICommand ValueChangedCommand
 	{
@@ -20,7 +20,7 @@ public class BooleanCheck_MultiImageFusion : Boolean
 			//IL_0025: Expected Obj, but got Unknown
 			if (_ValueChangedCommand == null)
 			{
-				_ValueChangedCommand = new DelegateCommand((Action)ValueChangedCmdExecute);
+				_ValueChangedCommand = new Mvvm.Commands.DelegateCommand((Action)ValueChangedCmdExecute);
 			}
 			return (ICommand)_ValueChangedCommand;
 		}

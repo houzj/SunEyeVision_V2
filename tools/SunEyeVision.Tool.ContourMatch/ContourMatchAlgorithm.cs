@@ -750,8 +750,12 @@ internal sealed class ContourMatchSearch
 	/// <summary>亚像素精度，对应 subPixel。</summary>
 	public string SubPixel { get; set; } = "least_squares";
 
-	/// <summary>搜索金字塔层数，对应 numLevels（0 = 用模型全部层）。</summary>
-	public int NumLevels { get; set; }
+	/// <summary>
+	/// 搜索金字塔层数，对应 numLevels。单值 0 = 用模型全部层（auto）；
+	/// 双值 [起始层, 最低层] = 从起始层跟踪到最低层（HALCON find_shape_model 官方支持，
+	/// 默认 [5,2]，影响查找速度）。
+	/// </summary>
+	public HTuple NumLevels { get; set; } = new HTuple(0);
 
 	/// <summary>搜索贪心度（0 稳/1 快），对应 greediness。</summary>
 	public double Greediness { get; set; } = 0.9;

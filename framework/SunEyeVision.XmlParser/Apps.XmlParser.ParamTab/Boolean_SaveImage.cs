@@ -11,26 +11,26 @@ namespace SunEyeVision.XmlParser.ParamTab;
 
 public class Boolean_SaveImage : Boolean
 {
-	private DelegateCommand _ClickCommand = null;
+	private Mvvm.Commands.DelegateCommand _ClickCommand = null;
 
 	public ICommand ClickCommand
 	{
 		get
 		{
 			//IL_001d: Unknown result type (might be due to invalid IL or missing references)
-			return (_ClickCommand != null) ? ((ICommand)_ClickCommand) : ((ICommand)new DelegateCommand((Action)ClickCommandExecute));
+			return (_ClickCommand != null) ? ((ICommand)_ClickCommand) : ((ICommand)new Mvvm.Commands.DelegateCommand((Action)ClickCommandExecute));
 		}
 	}
 
 	private void ClickCommandExecute()
 	{
-		SevModule sevModule = GetSevModule();
-		if (sevModule != null)
+		SevModule vmModule = GetSevModule();
+		if (vmModule != null)
 		{
 			try
 			{
 				string strValue = string.Empty;
-				ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(sevModule.ID, "TestFtp", ref strValue, bThrowException: true);
+				ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(vmModule.ID, "TestFtp", ref strValue, bThrowException: true);
 				SevMessageBox.Show(AppLocalizationService.GetLang("Lang_ConnectSuccess"), MessageIcons.Ok);
 				return;
 			}

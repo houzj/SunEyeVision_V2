@@ -1,26 +1,28 @@
+// 来源：原厂 DataSetModuleControl/Apps.XmlParser.ParamTab/DataSetDynamicIO.cs（逐行照搬，仅机械改名 VM.PlatformSDKCS→SunEyeVision.PlatformSDKCS）。
+// 原厂反编译 legacy/docs/07-工具逆向/decompiled/ModuleControls/DataSetModuleControl/Apps.XmlParser.ParamTab/DataSetDynamicIO.cs
+// 本仓此前自研 SetParamUnit（只调 WriteAndText），与原厂 SDK 写回链不同——照原厂恢复。
 using System.Collections.Generic;
-using System.Windows.Input;
-using Mvvm.Commands;
+using SunEyeVision.PlatformSDKCS;
 
 namespace SunEyeVision.XmlParser.ParamTab;
 
-/// <summary>
-/// 数据集合数据行（原厂 DataSetDynamicIO，反编译
-/// legacy/docs/07-工具逆向/decompiled/ModuleControls/DataSetModuleControl/Apps.XmlParser.ParamTab/DataSetDynamicIO.cs）。
-/// 每行 = 一个动态输出端口（名称 + int/float/string 类型 + 订阅源），
-/// 行表落库到 var{n} / type{n} / DataCount。
-/// </summary>
 public class DataSetDynamicIO : DynamicIO
 {
-	private DelegateCommand _commitCommand;
-
 	public List<string> SelectValueBasicTypes => new List<string> { "int", "float", "string" };
-
-	public ICommand CommitCommand => _commitCommand ?? (_commitCommand = new DelegateCommand(() => SetParamUnit()));
 
 	public override int SetParamUnit()
 	{
-		(GetParentNode() as DataSetModuleDynamicIO)?.WriteAndText();
+		int num = 0;
+		foreach (DataSetDynamicIO item in (GetParentNode() as DataSetModuleDynamicIO)?.ItemsA)
+		{
+			if (item.CustomVisibleA)
+			{
+				ServerSDKManager.serverSDKManager.mModuleManager.SetParamValue(IoDataSource.Root.ID, "var" + num, item.NameA);
+				ServerSDKManager.serverSDKManager.mModuleManager.SetParamValue(IoDataSource.Root.ID, "type" + num, item.ValueTypeA);
+				num++;
+			}
+		}
+		ServerSDKManager.serverSDKManager.mModuleManager.SetParamValue(IoDataSource.Root.ID, "DataCount", num.ToString());
 		return 0;
 	}
 }

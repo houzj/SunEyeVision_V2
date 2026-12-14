@@ -19,7 +19,7 @@ public class Integer64Bx : Integer64, IDynamicCameraProperty
 {
 	public bool IsRemindBox = false;
 
-	private DelegateCommand _ValueChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand _ValueChangedCommand = null;
 
 	private DispatcherTimer m_Timer = new DispatcherTimer();
 
@@ -50,7 +50,7 @@ public class Integer64Bx : Integer64, IDynamicCameraProperty
 			//IL_0025: Expected Obj, but got Unknown
 			if (_ValueChangedCommand == null)
 			{
-				_ValueChangedCommand = new DelegateCommand((Action)ValueChangedCmdExecute);
+				_ValueChangedCommand = new Mvvm.Commands.DelegateCommand((Action)ValueChangedCmdExecute);
 			}
 			return (ICommand)_ValueChangedCommand;
 		}
@@ -94,8 +94,8 @@ public class Integer64Bx : Integer64, IDynamicCameraProperty
 	public override int GetParamUnit()
 	{
 		MyItemState = ItemState.Normal;
-		SevModule sevModule = GetSevModule();
-		if (sevModule == null)
+		SevModule vmModule = GetSevModule();
+		if (vmModule == null)
 		{
 			return -1;
 		}
@@ -110,7 +110,7 @@ public class Integer64Bx : Integer64, IDynamicCameraProperty
 			}
 			else
 			{
-				ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(sevModule.ID, Name, ref strValue);
+				ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(vmModule.ID, Name, ref strValue);
 			}
 			stringBuilder.Append(strValue);
 		}

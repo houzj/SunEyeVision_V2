@@ -9,7 +9,7 @@ public class Integer_CircleFind : Integer, INeedGroupRunParamSubstitute
 {
 	public string ROIBindingPath;
 
-	private DelegateCommand<object> _ExternValueChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand<object> _ExternValueChangedCommand = null;
 
 	private object _ROISourceData;
 
@@ -31,7 +31,7 @@ public class Integer_CircleFind : Integer, INeedGroupRunParamSubstitute
 		{
 			if (_ExternValueChangedCommand == null)
 			{
-				_ExternValueChangedCommand = new DelegateCommand<object>((Action<object>)ExternValueChangedCmdExecute);
+				_ExternValueChangedCommand = new Mvvm.Commands.DelegateCommand<object>((Action<object>)ExternValueChangedCmdExecute);
 			}
 			return (ICommand)_ExternValueChangedCommand;
 		}

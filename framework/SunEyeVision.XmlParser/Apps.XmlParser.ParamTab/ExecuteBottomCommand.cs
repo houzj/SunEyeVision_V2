@@ -11,8 +11,8 @@ public class ExecuteBottomCommand : BottomCommand
 	{
 		get
 		{
-			SevModule sevModule = (GetTopBaseNode() as AlgorithmTabRoot)?.Owner as SevModule;
-			return (sevModule is SevProcedure) ? sevModule : sevModule?.Root;
+			SevModule vmModule = (GetTopBaseNode() as AlgorithmTabRoot)?.Owner as SevModule;
+			return (vmModule is SevProcedure) ? vmModule : vmModule?.Root;
 		}
 	}
 

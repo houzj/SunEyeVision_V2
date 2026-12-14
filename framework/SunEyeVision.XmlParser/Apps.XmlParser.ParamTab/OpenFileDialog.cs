@@ -101,7 +101,7 @@ public class OpenFileDialog : NameValueItem, IGroupRunParam
 
 	private void DoOpenFile()
 	{
-		ISevModule sevModule = OwnerModule ?? ((GetTopBaseNode() as AlgorithmTabRoot).Owner as ISevModule);
+		ISevModule vmModule = OwnerModule ?? ((GetTopBaseNode() as AlgorithmTabRoot).Owner as ISevModule);
 		if (!IsUploadServer)
 		{
 			Microsoft.Win32.OpenFileDialog openFileDialog = new Microsoft.Win32.OpenFileDialog();
@@ -109,7 +109,7 @@ public class OpenFileDialog : NameValueItem, IGroupRunParam
 			openFileDialog.CheckPathExists = true;
 			openFileDialog.Filter = FilterName;
 			openFileDialog.Title = AppLocalizationService.GetLang("Open");
-			FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenPath(sevModule?.ModuleDir);
+			FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenPath(vmModule?.ModuleDir);
 			try
 			{
 				if (!string.IsNullOrEmpty(CurValueA) && File.Exists(CurValueA))
@@ -125,7 +125,7 @@ public class OpenFileDialog : NameValueItem, IGroupRunParam
 				{
 					string fileName = openFileDialog.FileName;
 					SetCurValue(fileName);
-					ConfigurationHelper.INISetDefaultOpenPath(Path.GetDirectoryName(fileName), sevModule?.ModuleDir);
+					ConfigurationHelper.INISetDefaultOpenPath(Path.GetDirectoryName(fileName), vmModule?.ModuleDir);
 				}
 				return;
 			}
@@ -137,8 +137,8 @@ public class OpenFileDialog : NameValueItem, IGroupRunParam
 		}
 		try
 		{
-			FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenRemotePath(sevModule?.ModuleDir);
-			SunEyeVision.DirectoryBrowser.OpenFileDialog openFileDialog2 = new SunEyeVision.DirectoryBrowser.OpenFileDialog
+			FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenRemotePath(vmModule?.ModuleDir);
+			DirectoryBrowser.OpenFileDialog openFileDialog2 = new DirectoryBrowser.OpenFileDialog
 			{
 				CheckFileExists = true,
 				Filter = FilterName,
@@ -150,7 +150,7 @@ public class OpenFileDialog : NameValueItem, IGroupRunParam
 				string curValue = openFileDialog2.FileNames[0];
 				SetCurValue(curValue);
 				string directoryName = openFileDialog2.GetDirectoryName();
-				ConfigurationHelper.INISetDefaultOpenRemotePath(directoryName, sevModule?.ModuleDir);
+				ConfigurationHelper.INISetDefaultOpenRemotePath(directoryName, vmModule?.ModuleDir);
 			}
 		}
 		catch (Exception ex2)

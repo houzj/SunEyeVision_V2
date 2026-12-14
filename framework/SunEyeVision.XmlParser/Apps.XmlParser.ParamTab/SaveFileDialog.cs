@@ -24,7 +24,7 @@ public class SaveFileDialog : NameValueItem
 
 	public string SaveType = null;
 
-	private DelegateCommand _ClickCommand = null;
+	private Mvvm.Commands.DelegateCommand _ClickCommand = null;
 
 	private ItemState _MyItemState = ItemState.Normal;
 
@@ -50,7 +50,7 @@ public class SaveFileDialog : NameValueItem
 		{
 			if (_ClickCommand == null)
 			{
-				_ClickCommand = new DelegateCommand(ClickCommandCmdExecute);
+				_ClickCommand = new Mvvm.Commands.DelegateCommand(ClickCommandCmdExecute);
 			}
 			return _ClickCommand;
 		}
@@ -98,9 +98,9 @@ public class SaveFileDialog : NameValueItem
 
 	protected void SaveRemoteFile()
 	{
-		ISevModule sevModule = (GetTopBaseNode() as AlgorithmTabRoot).Owner as ISevModule;
-		FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenRemotePath(sevModule?.ModuleDir);
-		SunEyeVision.DirectoryBrowser.SaveFileDialog saveFileDialog = new SunEyeVision.DirectoryBrowser.SaveFileDialog
+		ISevModule vmModule = (GetTopBaseNode() as AlgorithmTabRoot).Owner as ISevModule;
+		FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenRemotePath(vmModule?.ModuleDir);
+		DirectoryBrowser.SaveFileDialog saveFileDialog = new DirectoryBrowser.SaveFileDialog
 		{
 			Filter = FileOption.FilterName,
 			InitialDirectory = FileInitDirectory
@@ -124,7 +124,7 @@ public class SaveFileDialog : NameValueItem
 		{
 			SaveFile(saveFileDialog.FilePath);
 			string directoryName = saveFileDialog.GetDirectoryName();
-			ConfigurationHelper.INISetDefaultOpenRemotePath(directoryName, sevModule?.ModuleDir);
+			ConfigurationHelper.INISetDefaultOpenRemotePath(directoryName, vmModule?.ModuleDir);
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_SaveSuccess"), MessageIcons.Ok);
 		}
 		catch (SevCoreException ex)
@@ -155,8 +155,8 @@ public class SaveFileDialog : NameValueItem
 		saveFileDialog.Filter = FileOption.FilterName;
 		saveFileDialog.FilterIndex = 1;
 		saveFileDialog.RestoreDirectory = true;
-		ISevModule sevModule = (GetTopBaseNode() as AlgorithmTabRoot).Owner as ISevModule;
-		FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenPath(sevModule?.ModuleDir);
+		ISevModule vmModule = (GetTopBaseNode() as AlgorithmTabRoot).Owner as ISevModule;
+		FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenPath(vmModule?.ModuleDir);
 		if (FileInitDirectory != null)
 		{
 			saveFileDialog.InitialDirectory = FileInitDirectory;
@@ -179,7 +179,7 @@ public class SaveFileDialog : NameValueItem
 		try
 		{
 			SaveFile(saveFileDialog.FileName);
-			ConfigurationHelper.INISetDefaultOpenPath(Path.GetDirectoryName(saveFileDialog.FileName), sevModule?.ModuleDir);
+			ConfigurationHelper.INISetDefaultOpenPath(Path.GetDirectoryName(saveFileDialog.FileName), vmModule?.ModuleDir);
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_SaveSuccess"), MessageIcons.Ok);
 		}
 		catch (SevCoreException ex)

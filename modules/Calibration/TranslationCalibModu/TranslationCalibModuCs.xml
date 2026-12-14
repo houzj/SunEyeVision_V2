@@ -1,0 +1,329 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>TranslationCalibModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:TranslationCalibModuCs.TranslationCalibModuTool">
+            \addtogroup 平移旋转标定
+            @{
+            <summary>
+            @~chinese 平移旋转标定工具 @~english Translation Calib Tool
+            </summary>
+        </member>
+        <member name="M:TranslationCalibModuCs.TranslationCalibModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:TranslationCalibModuCs.TranslationCalibModuTool._result">
+            @endcond
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:TranslationCalibModuCs.TranslationCalibModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:TranslationCalibModuCs.TranslationCalibParam">
+            \addtogroup 平移旋转标定
+            @{
+            <summary>
+            @~chinese 平移旋转标定参数 @~english Translation Calib Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:TranslationCalibModuCs.TranslationCalibParam.ImagePoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:TranslationCalibModuCs.TranslationCalibParam.PhysicalPoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:TranslationCalibModuCs.TranslationCalibParam.ImageRotateAngle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:TranslationCalibModuCs.TranslationCalibParam.WorldRotateAngle”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:TranslationCalibModuCs.TranslationCalibParam.Trigger”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:TranslationCalibModuCs.TranslationCalibParam.TeachFlag”忽略有格式错误的 XML 注释 -->
+        <member name="P:TranslationCalibModuCs.TranslationCalibParam.CalibType">
+            <summary>
+            @~chinese 标定类型 @~english Calibration Type
+            </summary>
+        </member>
+        <member name="T:TranslationCalibModuCs.TranslationCalibParam.CalibTypeEnum">
+            <summary>
+            @~chinese 标定类型 @~english Calibration Type
+            </summary>
+        </member>
+        <member name="F:TranslationCalibModuCs.TranslationCalibParam.CalibTypeEnum.TransCalib">
+            <summary>
+            @~chinese 平移标定 @~english TransCalib
+            </summary>
+        </member>
+        <member name="F:TranslationCalibModuCs.TranslationCalibParam.CalibTypeEnum.TransAndRotateCalib">
+            <summary>
+            @~chinese 平移旋转标定 @~english TransAndRotateCalib
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibParam.CalibPointGet">
+            <summary>
+            @~chinese 标定点获取 @~english Calib Points Acquisition
+            </summary>
+        </member>
+        <member name="T:TranslationCalibModuCs.TranslationCalibParam.CalibPointGetEnum">
+            <summary>
+            @~chinese 标定点获取 @~english Calib Points Acquisition
+            </summary>
+        </member>
+        <member name="F:TranslationCalibModuCs.TranslationCalibParam.CalibPointGetEnum.TriggerAcquisition">
+            <summary>
+            @~chinese 触发获取 @~english Trigger Acquisition
+            </summary>
+        </member>
+        <member name="F:TranslationCalibModuCs.TranslationCalibParam.CalibPointGetEnum.ManualInput">
+            <summary>
+            @~chinese 手动输入 @~english Manual Input
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibParam.CameraMode">
+            <summary>
+            @~chinese 相机模式 @~english Camera Mode
+            </summary>
+        </member>
+        <member name="T:TranslationCalibModuCs.TranslationCalibParam.CameraModeEnum">
+            <summary>
+            @~chinese 相机模式 @~english Camera Mode
+            </summary>
+        </member>
+        <member name="F:TranslationCalibModuCs.TranslationCalibParam.CameraModeEnum.CameraStatic">
+            <summary>
+            @~chinese 相机静止 @~english Static Camera
+            </summary>
+        </member>
+        <member name="F:TranslationCalibModuCs.TranslationCalibParam.CameraModeEnum.CameraMove">
+            <summary>
+            @~chinese 相机运动 @~english Dynamic Camera
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibParam.HomoFreedom">
+            <summary>
+            @~chinese 自由度 @~english DOF
+            </summary>
+        </member>
+        <member name="T:TranslationCalibModuCs.TranslationCalibParam.HomoFreedomEnum">
+            <summary>
+            @~chinese 自由度 @~english DOF
+            </summary>
+        </member>
+        <member name="F:TranslationCalibModuCs.TranslationCalibParam.HomoFreedomEnum.Perspective">
+            <summary>
+            @~chinese 缩放、旋转、纵横比、倾斜、平移及透射 @~english Scale、Rotation、Aspect Ratio、Tilt、Translation and Transmission
+            </summary>
+        </member>
+        <member name="F:TranslationCalibModuCs.TranslationCalibParam.HomoFreedomEnum.Affine">
+            <summary>
+            @~chinese 缩放、旋转、纵横比、倾斜及平移 @~english Scale、Rotation、Aspect Ratio、Tilt and Translation
+            </summary>
+        </member>
+        <member name="F:TranslationCalibModuCs.TranslationCalibParam.HomoFreedomEnum.Similarity">
+            <summary>
+            @~chinese 缩放、旋转及平移 @~english Scale、Rotation and Translation
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibParam.CalibPointTotalNum">
+            <summary>
+            @~chinese 平移次数，范围：[4,16] @~english Translation Times, Range:[4,16]
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibParam.RotPointTotalNum">
+            <summary>
+            @~chinese 旋转次数，范围：[0,16] @~english Rotation Times, Range:[0,16]
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibParam.UnionCalibEnable">
+            <summary>
+            @~chinese 组合标定 @~english UnionCalibEnable
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibParam.TeachEnable">
+            <summary>
+            @~chinese 示教 @~english Demonstration
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibParam.RefreshFileEnable">
+            <summary>
+            @~chinese 更新文件 @~english Update File
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibParam.CalibPathName">
+            <summary>
+            @~chinese 标定文件路径 @~english Set Calibration File Path
+            </summary>
+        </member>
+        <member name="M:TranslationCalibModuCs.TranslationCalibParam.DoClearPoint">
+            <summary>
+            @~chinese 清空标定点 @~english Clear Point
+            </summary>
+        </member>
+        <member name="M:TranslationCalibModuCs.TranslationCalibParam.DoSaveFile(System.String)">
+            <summary>
+            @~chinese 生成标定文件 @~english Create Calibration File
+            </summary>
+        </member>
+        <member name="M:TranslationCalibModuCs.TranslationCalibParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:TranslationCalibModuCs.TranslationCalibResult">
+            \addtogroup 平移旋转标定
+            @{
+            <summary>
+            @~chinese 平移旋转标定结果 @~english Translation Calib Result
+            </summary>
+        </member>
+        <member name="M:TranslationCalibModuCs.TranslationCalibResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.CalibStatus">
+            <summary>
+            @~chinese 标定状态 @~english CalibStatus
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.IsRightCoorA">
+            <summary>
+            @~chinese 坐标系左右手一致性 @~english Left and Right-Handed Coordinates Consistency
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.CalibCurIndex">
+            <summary>
+            @~chinese 当前标定点 @~english CalibCurIndex
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.CalibTotalNum">
+            <summary>
+            @~chinese 标定点总数 @~english CalibTotalNum
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.CalibImagePoint">
+            <summary>
+            @~chinese 标定图像点 @~english CalibImagePoint
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.CalibPhysicalPoint">
+            <summary>
+            @~chinese 标定物理点 @~english CalibPhysicalPoint
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.TransError">
+            <summary>
+            @~chinese 平移像素平均误差 @~english Pixel Error of Translation Estimation
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.RotError">
+            <summary>
+            @~chinese 旋转像素平均误差 @~english Pixel Error of Rotation Estimation
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.RotAxisPoint">
+            <summary>
+            @~chinese 旋转轴图像点 @~english RotAxisPoint
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.RotPhysicalPoint">
+            <summary>
+            @~chinese 旋转中心物理点 @~english Physical Points of Rotation Center
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.RotDirectionState">
+            <summary>
+            @~chinese 角度旋转一致性 @~english Angular rotation consistency
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.TransEstMax">
+            <summary>
+            @~chinese 平移像素最大误差 @~english Max. Error of Translation Pixel
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.TransErrMaxPtsNum">
+            <summary>
+            @~chinese 平移像素最大误差对应点数 @~english Corresponding Points of Max. Error of Translation Pixel
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.TransWorldError">
+            <summary>
+            @~chinese 平移估计真实误差 @~english Real Error of Translation Estimation
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.TransErrWorldMax">
+            <summary>
+            @~chinese 平移像素真实最大误差 @~english Real Max. Error of Translation Pixel
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.RotErrMax">
+            <summary>
+            @~chinese 旋转像素最大误差 @~english Max. Error of Rotation Pixel 
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.RotErrMaxPtsNum">
+            <summary>
+            @~chinese 旋转像素最大误差对应点数 @~english Corresponding Points of Max. Error of Rotation Pixel
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.RotWorldError">
+            <summary>
+            @~chinese 旋转真实平均误差 @~english Real Error of Rotation Estimation
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.RotErrWorldMax">
+            <summary>
+            @~chinese 旋转真实最大误差 @~english Real Max. Error of Rotation Pixel
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.Scale">
+            <summary>
+            @~chinese 尺度 @~english Scale
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.DeltaX">
+            <summary>
+            @~chinese x偏移 @~english DeltaX
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.DeltaY">
+            <summary>
+            @~chinese y偏移 @~english DeltaY
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.Rotate">
+            <summary>
+            @~chinese 旋转 @~english Rotate
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.Tilt">
+            <summary>
+            @~chinese 倾斜量 @~english Tilt Degree
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.DirectionRatio">
+            <summary>
+            @~chinese Y方向和X方向的比例 @~english Ratio of Y-direction and X-direction
+            </summary>
+        </member>
+        <member name="P:TranslationCalibModuCs.TranslationCalibResult.PixelPrecision">
+            <summary>
+            @~chinese 像素精度 @~english Pixel Accuracy
+            </summary>
+        </member>
+    </members>
+</doc>

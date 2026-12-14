@@ -10,7 +10,7 @@ namespace SunEyeVision.XmlParser.ParamTab;
 
 public class EnumerationCom : Enumeration
 {
-	private DelegateCommand _MouseDownCommand = null;
+	private Mvvm.Commands.DelegateCommand _MouseDownCommand = null;
 
 	public ICommand MouseDownCommand
 	{
@@ -20,7 +20,7 @@ public class EnumerationCom : Enumeration
 			//IL_0025: Expected Obj, but got Unknown
 			if (_MouseDownCommand == null)
 			{
-				_MouseDownCommand = new DelegateCommand((Action)MouseDownCmdExecute);
+				_MouseDownCommand = new Mvvm.Commands.DelegateCommand((Action)MouseDownCmdExecute);
 			}
 			return (ICommand)_MouseDownCommand;
 		}

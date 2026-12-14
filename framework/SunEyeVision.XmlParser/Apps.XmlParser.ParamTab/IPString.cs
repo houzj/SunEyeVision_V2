@@ -20,7 +20,7 @@ public class IPString : NameValueItem
 
 	private bool IsValid = true;
 
-	private DelegateCommand _ValueChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand _ValueChangedCommand = null;
 
 	public bool IsValidA
 	{
@@ -111,7 +111,7 @@ public class IPString : NameValueItem
 			//IL_0025: Expected Obj, but got Unknown
 			if (_ValueChangedCommand == null)
 			{
-				_ValueChangedCommand = new DelegateCommand((Action)ValueChangedCmdExecute);
+				_ValueChangedCommand = new Mvvm.Commands.DelegateCommand((Action)ValueChangedCmdExecute);
 			}
 			return (ICommand)_ValueChangedCommand;
 		}

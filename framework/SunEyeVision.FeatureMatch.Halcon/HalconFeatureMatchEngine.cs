@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
 using HalconDotNet;
 using SunEyeVision.Controls.RenderInterface;
 using SunEyeVision.Data;
 using SunEyeVision.FeatureMatch.Ncc;
+using SunEyeVision.Log;
 using SunEyeVision.ModuleControl;
 using SunEyeVision.PcUi.ImageView;
 using SunEyeVision.XmlParser.ParamTab;
@@ -27,6 +29,79 @@ namespace SunEyeVision.FeatureMatch.Halcon;
 /// </summary>
 public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 {
+	/// <summary>
+	/// Halcon 算子诊断日志：创建模板失败时，原厂只留一句「Error in the application」（HRESULT 0x80004005），
+	/// 无法定位是哪个算子、传了什么参数。这里在算子调用点显式记录「算子名 + 关键参数 + Halcon 错误码/详情 + 堆栈」，
+	/// 便于按日志直接判断参数问题（HalconException.GetMessage 含算子名与错误号）。
+	/// </summary>
+	private static void LogHalconOperator(string stage, string parameters, Action operation)
+	{
+		try
+		{
+			operation();
+		}
+		catch (HalconException hex)
+		{
+			// HalconException.GetErrorMessage() 自带算子名与错误码（如 "... in operator create_shape_model"），
+			// 是定位「哪个算子/什么参数」的关键； DON'T use deprecated GetErrorText/GetErrorNumber。
+			LogHelper.objLog.Error($"[HalconOp] 算子阶段={stage} 参数={parameters} " +
+				$"Halcon错误码={hex.GetErrorCode()} 错误消息={hex.GetErrorMessage()} 完整异常={hex}");
+			throw;
+		}
+		catch (Exception ex)
+		{
+			LogHelper.objLog.Error($"[HalconOp] 算子阶段={stage} 参数={parameters} " +
+				$"非Halcon异常={ex.GetType().Name} 详情={ex}");
+			throw;
+		}
+	}
+
+	/// <summary>带返回值的算子包装：成功返回结果，失败按算子级日志格式记录后重抛。</summary>
+	private static T LogHalconOperatorWithResult<T>(string stage, string parameters, Func<T> operation)
+	{
+		try { return operation(); }
+		catch (HalconException hex)
+		{
+			// HalconException.GetErrorMessage() 自带算子名与错误码（如 "... in operator create_shape_model"），
+			// 是定位「哪个算子/什么参数」的关键； DON'T use deprecated GetErrorText/GetErrorNumber。
+			LogHelper.objLog.Error($"[HalconOp] 算子阶段={stage} 参数={parameters} " +
+				$"Halcon错误码={hex.GetErrorCode()} 错误消息={hex.GetErrorMessage()} 完整异常={hex}");
+			throw;
+		}
+		catch (Exception ex)
+		{
+			LogHelper.objLog.Error($"[HalconOp] 算子阶段={stage} 参数={parameters} 非Halcon异常={ex}");
+			throw;
+		}
+	}
+
+	/// <summary>
+	/// 建模角度 → HALCON 的 angleStart + angleExtent（弧度）。
+	/// Extent 是「跨度」不是终点：extent=(end−start)×π/180。
+	/// 例：-45~45 → start=rad(-45), extent=rad(90)，而非 rad(45)。
+	/// </summary>
+	private static void GetModelAngleRad(FeatureMatchTrainOptions options,
+		out double angleStartRad, out double angleExtentRad)
+	{
+		angleStartRad = options.ModelAngleStartDeg * Math.PI / 180.0;
+		angleExtentRad = (options.ModelAngleEndDeg - options.ModelAngleStartDeg) * Math.PI / 180.0;
+	}
+
+	/// <summary>把建模参数拼成可读日志串（值可能含 HTuple 多项，逐项列出）。</summary>
+	private static string DescribeTrainParams(string numLevels, string contrast, HTuple angleStep,
+		string optimization, string metric, HTuple minContrast)
+	{
+		return $"numLevels={numLevels}, contrast={contrast}, angleStep={DescribeTuple(angleStep)}, " +
+			$"optimization={optimization}, metric={metric}, minContrast={DescribeTuple(minContrast)}";
+	}
+
+	private static string DescribeTuple(HTuple value)
+	{
+		if (value == null) return "<null>";
+		try { return value.Length == 0 ? "<empty>" : value.ToString(); }
+		catch { return "<unreadable>"; }
+	}
+
 	/// <inheritdoc/>
 	public int CreatePattern(object modelData, FeatureMatchPatternMode mode, FeatureMatchTrainOptions options)
 	{
@@ -40,16 +115,55 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 		}
 		ImageData image = data.CurImageDataA ?? throw new InvalidOperationException("没有用于建模的图像（CurImageData 为空）");
 
+		// 创建模板入口总日志：记录模式/图像/ROI/运行页参数，参数问题的第一手证据
+		string roiTypes = data.ItemsData == null ? "<null>"
+			: string.Join(",", data.ItemsData.Select(x => x?.GetType().Name ?? "<null>"));
+		LogHelper.objLog.Info($"[HalconOp] 开始创建模板 mode={mode} 图像={image.Width}x{image.Height} " +
+			$"ROI数={(data.ItemsData?.Count ?? 0)} ROI类型=[{roiTypes}] " +
+			$"训练参数 AngleStep={options.AngleStepDegrees} MinContrast={options.MinContrast} " +
+			$"Optimization={options.Optimization} Polarity={options.Polarity}");
+
 		HObject halconImage = ToHImage(image);
 		HObject region = null;
 		HObject reduced = null;
 		try
 		{
-			region = BuildRegion(data.ItemsData, image.Width, image.Height);
+			region = LogHalconOperatorWithResult("BuildRegion(ROI→HALCON区域)",
+				$"图像={image.Width}x{image.Height} ROI类型=[{roiTypes}]",
+				() => BuildRegion(data.ItemsData, image.Width, image.Height));
+
+			// 橡皮擦：otherMask2(byte[w*h],1=被擦除)转成 HALCON 区域，从建模区域中扣除。
+			// 原厂 GetMaskImage 就是把 ROI+屏蔽掩膜合成一张掩膜；橡皮擦同属掩膜语义，
+			// 之前数据保存了却没参与建模，这里补上，和屏蔽 ROI 走同一个 Difference 逻辑。
+			HObject eraser = BuildEraserRegion(data, image.Width, image.Height);
+			if (eraser != null)
+			{
+				try
+				{
+					HObject baseRegion = region;
+					if (baseRegion == null)
+					{
+						// 没有检测 ROI 时整图都是建模域，橡皮擦才有意义
+						HOperatorSet.GenRectangle1(out baseRegion, 0, 0, image.Height - 1, image.Width - 1);
+					}
+					HObject subtracted = null;
+					LogHalconOperator("Difference(扣除橡皮擦区域)", $"图像={image.Width}x{image.Height}",
+						() => HOperatorSet.Difference(baseRegion, eraser, out subtracted));
+					region?.Dispose();
+					if (baseRegion != null && baseRegion != region) baseRegion.Dispose();
+					region = subtracted;
+				}
+				finally
+				{
+					eraser.Dispose();
+				}
+			}
+
 			HObject template = halconImage;
 			if (region != null)
 			{
-				HOperatorSet.ReduceDomain(halconImage, region, out reduced);
+				LogHalconOperator("ReduceDomain", "输入图像+ROI区域",
+					() => HOperatorSet.ReduceDomain(halconImage, region, out reduced));
 				template = reduced;
 			}
 			GetDomainCenter(template, out double centerRow, out double centerColumn);
@@ -67,12 +181,15 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 				: CreatePatternModel(template, options);
 			try
 			{
-				FillEdgePoints(data, modelId, centerRow, centerColumn);
-				data.ModelData = SerializeModel(modelId);
+				LogHalconOperator("FillEdgePoints(GetShapeModelContours)", $"modelId={DescribeTuple(modelId)}",
+					() => FillEdgePoints(data, modelId, centerRow, centerColumn));
+				LogHalconOperator("SerializeModel(SerializeShapeModel)", $"modelId={DescribeTuple(modelId)}",
+					() => data.ModelData = SerializeModel(modelId));
 			}
 			finally
 			{
-				HOperatorSet.ClearShapeModel(modelId);
+				LogHalconOperator("ClearShapeModel", $"modelId={DescribeTuple(modelId)}",
+					() => HOperatorSet.ClearShapeModel(modelId));
 			}
 			return 0;
 		}
@@ -94,9 +211,14 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 	{
 		BuildCommonTrainParams(options, out HTuple angleStep, out HTuple optimization,
 			out string metric, out HTuple minContrast);
-		HOperatorSet.CreateShapeModel(template, "auto", -Math.PI, 2 * Math.PI, angleStep,
-			optimization, metric, "auto", minContrast, out HTuple modelId);
-		return modelId;
+		string paramDesc = DescribeTrainParams("auto", "auto", angleStep, DescribeTuple(optimization), metric, minContrast);
+		GetModelAngleRad(options, out double angleStartRad, out double angleExtentRad);
+		string angleDesc = $"建模角度={options.ModelAngleStartDeg}~{options.ModelAngleEndDeg}度 " +
+			$"→ angleStart={angleStartRad:F4} angleExtent={angleExtentRad:F4}(跨度,非终点)";
+		LogHelper.objLog.Info($"[HalconOp] 调用 CreateShapeModel(常规) 参数={paramDesc} {angleDesc}");
+		return LogHalconOperatorWithResult("CreateShapeModel(常规)", paramDesc + " " + angleDesc,
+			() => { HOperatorSet.CreateShapeModel(template, "auto", angleStartRad, angleExtentRad, angleStep,
+				optimization, metric, "auto", minContrast, out HTuple modelId); return modelId; });
 	}
 
 	/// <summary>
@@ -113,16 +235,30 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 		HTuple contrast = "auto";
 		if (pyramid != null)
 		{
-			// HALCON create_shape_model 的 numLevels 是「金字塔最大层数」单值
-			// （libs/halcon/net/halcondotnetxl.xml:19985 "Maximum number of pyramid levels"）。
-			// 传两值 [层数, -返回层] 会在本机 HALCON 报 #1401（控制参数 1 值数量错）。
-			// 「返回层数」属于查找期参数（find_shape_model 的 numLevels 第二值），不参与建模。
+			// 金字塔等级两态（与原厂训练窗一致）：
+			//   PyramidScaleFlag=0 手动 → 起止等级 [PyramidScaleLevel, PyramidScaleRLevel]，默认 [5,2]
+			//   PyramidScaleFlag=1 自动 → "auto"
+			// 本机 HALCON 24.5 的 create_shape_model 实测只接受单值 numLevels（传双值报 #1401），
+			// 故建模用「起始等级」单值（决定模型最高层）；「返回等级」由查找端 find_shape_model
+			// 的 numLevels 第二值使用（决定查找最低层）——两态语义都在，两个值都生效。
 			if (pyramid.PyramidScaleFlag == 0)
 			{
 				numLevels = new HTuple(pyramid.PyramidScaleLevel);
+				LogHelper.objLog.Info($"[HalconOp] 金字塔手动模式 建模等级={pyramid.PyramidScaleLevel} " +
+					$"返回等级={pyramid.PyramidScaleRLevel}(查找用)");
 			}
 			// 「对比度」手动即 HALCON 的 contrast：滞后阈值两项取同一值，
 			// 「最小尺寸」手动时作为第三值（对象最小尺寸）。数量 1–3 均合法。
+			//
+			// R3 语义对齐（原厂三态 Auto/Model/Manual，本仓实现两态；Model 为跨后端合理降级，非静默缺失）：
+			// 原厂阈值类型 MatchThresholdFlag：Auto=0 / Model=1（模板阈值，运行期从已建模板读回建模对比度）/
+			//   Manual=2；证据 反编译参数声明 FastFeatureMatchParam.cs:59-73（Auto/Model/Manual 三态枚举）、
+			//   原厂 XML IMVSContourMatchModuAlgorithmTab.xml:470-516、闭口文档:276。
+			// 本仓映射：Auto→"auto"（EdgeThresholdFlag!=0）；Manual→EdgeThreshold（ChainFlag==0 再带 MinChainLen）；
+			//   Model→降级。降级依据：HALCON 的 contrast 只在建模期 create_shape_model 生效
+			//   （halcondotnetxl.xml:38381），且查询算子 GetShapeModelParams 不返回 contrast
+			//   （halcondotnetxl.xml:38131-38143），无法在运行期从模板读回建模阈值，故 Model 态在 HALCON 后端无对应能力；
+			//   闭口文档:276,:283 已明确记录该差异及「运行期切阈值不生效」风险。非本引擎遗漏。
 			if (pyramid.EdgeThresholdFlag == 0)
 			{
 				contrast = pyramid.ChainFlag == 0
@@ -135,9 +271,29 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 		BuildCommonTrainParams(options, out HTuple angleStep, out HTuple optimization,
 			out metric, out HTuple minContrast);
 
-		HOperatorSet.CreateShapeModel(template, numLevels, -Math.PI, 2 * Math.PI, angleStep,
-			optimization, metric, contrast, minContrast, out HTuple modelId);
-		return modelId;
+		string paramDesc = DescribeTrainParams(DescribeTuple(numLevels), DescribeTuple(contrast),
+			angleStep, DescribeTuple(optimization), metric, minContrast);
+		GetModelAngleRad(options, out double angleStartRad, out double angleExtentRad);
+		string angleDesc = $"建模角度={options.ModelAngleStartDeg}~{options.ModelAngleEndDeg}度 " +
+			$"→ angleStart={angleStartRad:F4} angleExtent={angleExtentRad:F4}(跨度,非终点)";
+		LogHelper.objLog.Info($"[HalconOp] 调用 CreateShapeModel(金字塔) 参数={paramDesc} {angleDesc}");
+		HTuple createdModel = LogHalconOperatorWithResult("CreateShapeModel(金字塔)", paramDesc + " " + angleDesc,
+			() => { HOperatorSet.CreateShapeModel(template, numLevels, angleStartRad, angleExtentRad, angleStep,
+				optimization, metric, contrast, minContrast, out HTuple modelId); return modelId; });
+		// 查询 HALCON 实际采用的金字塔层数：numLevels="auto" 时这是运行期确定的值，
+		// 日志打出来才能知道 auto 到底定了几层（查找传 0 即复用这个层数）。
+		try
+		{
+			HOperatorSet.GetShapeModelParams(createdModel, out HTuple actualLevels, out _, out _, out _,
+				out _, out _, out _, out _, out _);
+			LogHelper.objLog.Info($"[HalconOp] 建模完成 numLevels传入={DescribeTuple(numLevels)} → 实际金字塔层数={DescribeTuple(actualLevels)}（查找传0复用此值）");
+			actualLevels?.Dispose();
+		}
+		catch (Exception ex)
+		{
+			LogHelper.objLog.Info($"[HalconOp] 查询实际金字塔层数失败（不影响建模）：{ex.Message}");
+		}
+		return createdModel;
 	}
 
 	/// <summary>
@@ -163,7 +319,25 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 		minContrast = options.MinContrast.HasValue ? new HTuple(options.MinContrast.Value) : new HTuple("auto");
 	}
 
-	/// <summary>优化档 → HALCON optimization 字符串；不接受未定义值。</summary>
+	/// <summary>
+	/// 优化档 → HALCON <c>create_shape_model</c> 原生 <c>optimization</c> 形参（点数优化/模型生成的优化方式），
+	/// 不接受未定义值。证据：<c>libs/halcon/net/halcondotnetxl.xml:38379</c>
+	/// "Kind of optimization and optionally method used for generating the model"。
+	///
+	/// <para><b>R2 语义边界（跨后端合理偏差，裁决保留 0–4）：</b>本参数与相机原厂的 <c>OptimizedFlag</c>
+	/// <b>不是同一个参数</b>，只是中文名都含「优化」而被迁移矩阵 R2 误判为语义漂移：
+	/// <list type="bullet">
+	/// <item>原厂 <c>OptimizedFlag</c>：NONE=0 默认模板 / IMG=1 模板不带原图，管「导出时是否带原图」（持久化行为），
+	/// 证据 <c>轮廓匹配模块闭口-20261203.html:274</c> 转引 <c>MVD_AlgoParamDefine.h:213-217</c>、
+	/// <c>ContourPatMatchCpp.h:122-129</c>；闭口已判定其与本参数「语义不同、不可对齐」。</item>
+	/// <item>本仓 <c>Optimization</c>(0–4)：HALCON 建模期点数优化档，替代原厂被移除的「建模类型/链长模式」
+	/// （见 <c>HANDOFF_轮廓匹配模板窗口与多模板-20261122.md:35-36</c> 的「刻意不对齐字段名」决定），
+	/// 闭口 <c>:437</c> 亦把 0 auto/1 none/2 low/3 medium/4 high 列为 create_shape_model 第 12 形参直传。</item>
+	/// <item>原厂「导出带原图」语义在本仓的对应字段是 <c>IncludeImageFlag</c>
+	/// （<c>HPPyramidFeaturepatMatchDialogData.cs:7,23</c>），不由本参数承载。</item>
+	/// </list>
+	/// 故按原厂改成 0=NONE/1=IMG 反而会让本参数丢失 HALCON 点数优化能力并使 2–4 无定义，正确地裁决是保留 0–4。</para>
+	/// </summary>
 	private static string ToOptimization(int optimization)
 	{
 		switch (optimization)
@@ -283,6 +457,42 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 	/// 由原厂 ROI 集合构建 HALCON 区域：Sign != false 的并入，Sign == false 的扣除。
 	/// 无有效 ROI 时返回 null（由 HALCON 用整幅图建模）。
 	/// </summary>
+	/// <summary>
+	/// 橡皮擦掩膜 → HALCON 区域：otherMask2 是 byte[width*height]，索引 y*width+x，
+	/// 值 1 = 被橡皮擦涂掉（从建模区域排除），0 = 保留。
+	/// 用 GenImage1+Threshold 一次转成区域，比逐点建区域高效。
+	/// </summary>
+	private static HObject BuildEraserRegion(FeaturepatMatchDialogDataBase data, int width, int height)
+	{
+		if (!(data is HPFeaturepatMatchDialogData hp) || !hp.IsUsePen)
+		{
+			return null;
+		}
+		byte[] mask = hp.otherMask2;
+		if (mask == null || mask.Length != width * height)
+		{
+			return null;
+		}
+		GCHandle handle = GCHandle.Alloc(mask, GCHandleType.Pinned);
+		HObject maskImage = null;
+		HObject eraserRegion = null;
+		try
+		{
+			HOperatorSet.GenImage1(out maskImage, "byte", width, height, handle.AddrOfPinnedObject());
+			// 只有被涂掉的点值为 1，阈值 [1,255] 取出所有擦除点
+			HOperatorSet.Threshold(maskImage, out eraserRegion, 1, 255);
+			HOperatorSet.Connection(eraserRegion, out HObject connected);
+			eraserRegion.Dispose();
+			eraserRegion = connected;
+			return eraserRegion;
+		}
+		finally
+		{
+			handle.Free();
+			maskImage?.Dispose();
+		}
+	}
+
 	private static HObject BuildRegion(IEnumerable<IROI> items, int width, int height)
 	{
 		HObject union = null;

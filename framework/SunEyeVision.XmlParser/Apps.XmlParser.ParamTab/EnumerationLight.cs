@@ -29,11 +29,11 @@ public class EnumerationLight : NameValueItem
 
 	private IList IOs = new int[10] { 103, 104, 105, 106, 110, 108, 109, 110, 8917764, 114 };
 
-	private DelegateCommand _SelectedChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand _SelectedChangedCommand = null;
 
-	private DelegateCommand _ClickCommand = null;
+	private Mvvm.Commands.DelegateCommand _ClickCommand = null;
 
-	private DelegateCommand _RefreshListCommand = null;
+	private Mvvm.Commands.DelegateCommand _RefreshListCommand = null;
 
 	public override string DisplayType
 	{
@@ -92,9 +92,9 @@ public class EnumerationLight : NameValueItem
 					list.Add(item as EnumEntry);
 				}
 				SelectedEnumEntry = list.FirstOrDefault((EnumEntry f) => f.ValueA == value);
-				if ((GetTopBaseNode() as AlgorithmTabRoot).Owner is SevModule sevModule)
+				if ((GetTopBaseNode() as AlgorithmTabRoot).Owner is SevModule vmModule)
 				{
-					sevModule.UserData[NameA + "CurVal"] = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetBytesPadZero(CurValue.ToString());
+					vmModule.UserData[NameA + "CurVal"] = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetBytesPadZero(CurValue.ToString());
 				}
 			}
 			catch (Exception)
@@ -144,7 +144,7 @@ public class EnumerationLight : NameValueItem
 			//IL_0025: Expected Obj, but got Unknown
 			if (_SelectedChangedCommand == null)
 			{
-				_SelectedChangedCommand = new DelegateCommand((Action)SelectedChangedCmdExecute);
+				_SelectedChangedCommand = new Mvvm.Commands.DelegateCommand((Action)SelectedChangedCmdExecute);
 			}
 			return (ICommand)_SelectedChangedCommand;
 		}
@@ -158,7 +158,7 @@ public class EnumerationLight : NameValueItem
 			//IL_0025: Expected Obj, but got Unknown
 			if (_ClickCommand == null)
 			{
-				_ClickCommand = new DelegateCommand((Action)ClickCmdExecute);
+				_ClickCommand = new Mvvm.Commands.DelegateCommand((Action)ClickCmdExecute);
 			}
 			return (ICommand)_ClickCommand;
 		}
@@ -172,7 +172,7 @@ public class EnumerationLight : NameValueItem
 			//IL_0025: Expected Obj, but got Unknown
 			if (_RefreshListCommand == null)
 			{
-				_RefreshListCommand = new DelegateCommand((Action)RefreshListCmdExecute);
+				_RefreshListCommand = new Mvvm.Commands.DelegateCommand((Action)RefreshListCmdExecute);
 			}
 			return (ICommand)_RefreshListCommand;
 		}
@@ -278,8 +278,8 @@ public class EnumerationLight : NameValueItem
 	private IList GetAllRelativeDevices()
 	{
 		List<object> list = new List<object>();
-		SevModule sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule m) => m.ID == 14000);
-		if (sevModule != null)
+		SevModule vmModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule m) => m.ID == 14000);
+		if (vmModule != null)
 		{
 			List<object> allConnectedLightSourceDevices = GetAllConnectedLightSourceDevices();
 			if (allConnectedLightSourceDevices != null && allConnectedLightSourceDevices.Count > 0)
@@ -337,12 +337,12 @@ public class EnumerationLight : NameValueItem
 	{
 		MyItemState = ItemState.Normal;
 		string text = string.Empty;
-		SevModule sevModule = GetSevModule();
+		SevModule vmModule = GetSevModule();
 		try
 		{
-			if (sevModule != null)
+			if (vmModule != null)
 			{
-				text = sevModule.Params[Name];
+				text = vmModule.Params[Name];
 			}
 			string text2 = text;
 			string value = Value;

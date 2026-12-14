@@ -42,13 +42,13 @@ public class ButtonSelecter : NameValueItem
 
 	public string ButtonParam;
 
-	private DelegateCommand _DropDownCommand = null;
+	private Mvvm.Commands.DelegateCommand _DropDownCommand = null;
 
-	private DelegateCommand<ObjectEventArgs> _ClickCommand = null;
+	private Mvvm.Commands.DelegateCommand<ObjectEventArgs> _ClickCommand = null;
 
-	private DelegateCommand<ObjectEventArgs> _IndexClickCommand = null;
+	private Mvvm.Commands.DelegateCommand<ObjectEventArgs> _IndexClickCommand = null;
 
-	private DelegateCommand<TextBoxFocusEventArgs> _FocusedCommand = null;
+	private Mvvm.Commands.DelegateCommand<TextBoxFocusEventArgs> _FocusedCommand = null;
 
 	private int curSelectionStart = 0;
 
@@ -60,7 +60,7 @@ public class ButtonSelecter : NameValueItem
 
 	private bool _IsTextPopupVisible = true;
 
-	private DelegateCommand popSubscribeWindowCommand = null;
+	private Mvvm.Commands.DelegateCommand popSubscribeWindowCommand = null;
 
 	private AlgorithmTabRoot algorithmTabRoot = null;
 
@@ -144,7 +144,7 @@ public class ButtonSelecter : NameValueItem
 			//IL_0025: Expected Obj, but got Unknown
 			if (_DropDownCommand == null)
 			{
-				_DropDownCommand = new DelegateCommand((Action)DropDownCommandExecute);
+				_DropDownCommand = new Mvvm.Commands.DelegateCommand((Action)DropDownCommandExecute);
 			}
 			return (ICommand)_DropDownCommand;
 		}
@@ -156,7 +156,7 @@ public class ButtonSelecter : NameValueItem
 		{
 			if (_ClickCommand == null)
 			{
-				_ClickCommand = new DelegateCommand<ObjectEventArgs>((Action<ObjectEventArgs>)ClickCommandExecute);
+				_ClickCommand = new Mvvm.Commands.DelegateCommand<ObjectEventArgs>((Action<ObjectEventArgs>)ClickCommandExecute);
 			}
 			return (ICommand)_ClickCommand;
 		}
@@ -168,7 +168,7 @@ public class ButtonSelecter : NameValueItem
 		{
 			if (_IndexClickCommand == null)
 			{
-				_IndexClickCommand = new DelegateCommand<ObjectEventArgs>((Action<ObjectEventArgs>)IndexClickCommandExecute);
+				_IndexClickCommand = new Mvvm.Commands.DelegateCommand<ObjectEventArgs>((Action<ObjectEventArgs>)IndexClickCommandExecute);
 			}
 			return (ICommand)_IndexClickCommand;
 		}
@@ -180,7 +180,7 @@ public class ButtonSelecter : NameValueItem
 		{
 			if (_FocusedCommand == null)
 			{
-				_FocusedCommand = new DelegateCommand<TextBoxFocusEventArgs>((Action<TextBoxFocusEventArgs>)FocusedCommandExecute);
+				_FocusedCommand = new Mvvm.Commands.DelegateCommand<TextBoxFocusEventArgs>((Action<TextBoxFocusEventArgs>)FocusedCommandExecute);
 			}
 			return (ICommand)_FocusedCommand;
 		}
@@ -262,7 +262,7 @@ public class ButtonSelecter : NameValueItem
 			//IL_0026: Expected Obj, but got Unknown
 			if (popSubscribeWindowCommand == null)
 			{
-				popSubscribeWindowCommand = new DelegateCommand((Action)PopSubscribeWindowCommandExecute);
+				popSubscribeWindowCommand = new Mvvm.Commands.DelegateCommand((Action)PopSubscribeWindowCommandExecute);
 			}
 			return (ICommand)popSubscribeWindowCommand;
 		}
@@ -406,10 +406,10 @@ public class ButtonSelecter : NameValueItem
 		}
 		if ((obj as Holder).HolderTarget != null)
 		{
-			object obj2 = ActivatorWrap.CreateInstance("SunEyeVision.XmlUi.ParamTab.GlobalVarDlgHelper");
+			object obj2 = ActivatorWrap.CreateInstance("SunEyeVision.XmlUI.ParamTab.GlobalVarDlgHelper");
 			string[] array = new string[0];
 			bool isInput = false;
-			SevModule sevModule = null;
+			SevModule vmModule = null;
 			if ((obj as Holder).HolderTarget is List<object> list)
 			{
 				if (list.Count < 2)
@@ -421,9 +421,9 @@ public class ButtonSelecter : NameValueItem
 				{
 					isInput = (bool)list[1];
 				}
-				else if (list[1] is SevModule sevModule2)
+				else if (list[1] is SevModule vmModule2)
 				{
-					sevModule = sevModule2;
+					vmModule = vmModule2;
 				}
 			}
 			else if ((obj as Holder).HolderTarget is string[] array2)
@@ -432,12 +432,12 @@ public class ButtonSelecter : NameValueItem
 			}
 			string[] array3 = null;
 			array3 = ((array.Length == 0) ? new string[3] { "int", "float", "string" } : array);
-			SevModule sevModule3 = ((sevModule != null) ? sevModule : GetSevModule());
-			ISevModule localVarModule = sevModule3.GetLocalVarModule(isInput);
+			SevModule vmModule3 = ((vmModule != null) ? vmModule : GetSevModule());
+			ISevModule localVarModule = vmModule3.GetLocalVarModule(isInput);
 			object returnObj = obj2.GetType().InvokeMember("ShowVarSelectDlg", BindingFlags.InvokeMethod, null, obj2, new object[3]
 			{
 				true,
-				(sevModule3 is ISevProcedure) ? null : localVarModule,
+				(vmModule3 is ISevProcedure) ? null : localVarModule,
 				array3
 			});
 			if (returnObj != null)
@@ -454,10 +454,10 @@ public class ButtonSelecter : NameValueItem
 
 	private void IndexClickCommandExecute(ObjectEventArgs e)
 	{
-		if (e.Param is SevIO sevIO)
+		if (e.Param is SevIO vmIO)
 		{
 			ClearBetweenBracket();
-			string value = sevIO.ModulePathName.ToString();
+			string value = vmIO.ModulePathName.ToString();
 			CurValueA = CurValueA.Insert(curSelectionStart, value);
 		}
 		else if (e.Param is Holder && (e.Param as Holder).HolderTarget != null && (e.Param as Holder).HolderTarget.ToString() == "null")

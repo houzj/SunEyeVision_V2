@@ -80,7 +80,7 @@ public class SinglePointGrabModule : SevModule
 			_referenceX, _referenceY, _referenceAngle,
 			teachX, teachY, teachAngle,
 			snapX, snapY, snapAngle));
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishOutputValue(RequireOutput("ModuRunTime"), new object[] { (float)runTime });
 		ReportedResultOk = true;

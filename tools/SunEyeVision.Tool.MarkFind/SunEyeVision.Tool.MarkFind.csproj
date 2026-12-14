@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：图形定位/查找固定形状 Mark 点（原厂 Location/IMVSMarkFindModu）。
+    程序集只依赖 Core / Contracts / Data / PlatformSDKCS 与 HALCON 托管程序集，不引用 WPF / 宿主。
+    端口/参数/参数页来自 modules/Location/IMVSMarkFindModu/ 下的原厂声明包（逐字复制）。
+    构建后按原厂发布契约铺到 Module(sp)\x64\Location\IMVSMarkFindModu\。
+    ≠ 本仓 MarkInsp（DefectDetection/字符缺陷检测）：本工具是形状模板定位，非字符 OCR 缺陷检测。
+    算法本体在原厂 MVDAlgorithmSDK/Includes/Algorithms/MarkFindCpp.h（IMarkFindPattern/IMarkFindTool，
+    Train/ImportPattern/ExportPattern/GetPatternBuffer + Run/GetMatchInfo）；模型二进制格式未取证
+    （CURRENT_TASK.md:270 T70），本仓用不透明字节承载，真机行为留用户验证。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>IMVSMarkFindModuCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.MarkFind</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Location\IMVSMarkFindModu\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.PlatformSDKCS\SunEyeVision.PlatformSDKCS.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SunEyeVision.Tool.MarkFind.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

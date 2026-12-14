@@ -32,6 +32,24 @@ public class MarkInspModule : SevModule
 	{
 	}
 
+	/// <summary>
+	/// 新建节点时补屏蔽区（ExternRoiType）空默认头 <c>[0][0]</c>（0 = 无 ROI）。
+	/// 取证：本工具参数页 modules/DefectDetection/IMVSMarkInspModu/IMVSMarkInspModuAlgorithmTab.xml:26
+	/// 的 ExternROITypeGroup 引入 Group.xml 的 ROISelecter_Extern Name="ExternRoiType"（Blind Region /
+	/// Polygon）；框架读取见 ROISelecter.cs:1393 GetBinaryData 与 ROISelecter_Fix.cs:21。键缺失时控件读取失败，
+	/// 参数页「屏蔽区」行黄框。照同族 IMVSBlobFindModu（BlobFindModule.cs:41-46）/ IMVSMarkFindModu
+	/// （MarkFindModule.cs:47-51）/ IMVSColorExtractModu 的 OnModuleCreated 口径写空条目头。
+	/// 仅键不存在时写，重开方案不覆盖用户已保存的屏蔽区。
+	/// </summary>
+	protected override void OnModuleCreated()
+	{
+		const string externRoiKey = "ExternRoiType";
+		if (!HasBinaryParam(externRoiKey))
+		{
+			SetBinaryParamDefault(externRoiKey, new byte[2] { 0, 0 });
+		}
+	}
+
 	public override bool IsContainsModel => true;
 
 	protected override void OnParamChanged(string key, string value)

@@ -12,7 +12,7 @@ public class Boolean : ValueBase, IGroupRunParam
 
 	public bool DefaultValue;
 
-	private DelegateCommand _ValueChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand _ValueChangedCommand = null;
 
 	public Thickness Margin = new Thickness(0.0);
 
@@ -69,7 +69,7 @@ public class Boolean : ValueBase, IGroupRunParam
 			//IL_0026: Expected Obj, but got Unknown
 			if (_ValueChangedCommand == null)
 			{
-				_ValueChangedCommand = new DelegateCommand((Action)ValueChangedCmdExecute);
+				_ValueChangedCommand = new Mvvm.Commands.DelegateCommand((Action)ValueChangedCmdExecute);
 			}
 			return (ICommand)_ValueChangedCommand;
 		}

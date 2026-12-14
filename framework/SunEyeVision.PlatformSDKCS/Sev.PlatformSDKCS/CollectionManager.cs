@@ -171,9 +171,11 @@ public class CollectionManager
 	}
 
 	/// <summary>
-	/// 带"导出模块文件"复选框的导出对话框。原件用 starshipxac.Shell 的 Win32 公共文件对话框实现，
-	/// 该库未提供 .NET 10 可用的发布包，且当前代码树没有调用方；
-	/// 按"报错优先"保留签名并显式抛异常，待确实需要该交互时再实现。
+	/// 带"导出模块文件"复选框的导出对话框。
+	/// 原厂 VM.PlatformSDKCS/CollectionManager.cs:177-239 依赖 starshipxac.Shell
+	/// （FileSaveDialog / FileTypeFilterCollection / FileDialogCheckBox / ShellFolder）实现；
+	/// 本仓无该库等价件，且此重载无调用方（现有调用均走上面的 3 参 OpenExportDialog）。
+	/// 产品形态不需要该交互：保留签名并显式抛异常，不自造简化对话框。
 	/// </summary>
 	public string OpenExportDialog(string fileDes, string filter, out bool exportFlag, string initPath = null)
 	{

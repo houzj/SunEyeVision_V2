@@ -39,6 +39,12 @@ public class PixelCountModule : SevModule
 		{
 			toolParam.EnsureEmptyExternRoi();
 		}
+		// 原厂由原生模块建立阈值范围参数；本产品没有原生模块，首次创建/重开老方案时补默认值，
+		// 否则参数页 PixelModuRangeConfigList.GetParamUnit 读 Threshold_nums 抛 E0000001。
+		if (!TryGetParam("Threshold_nums", out _))
+		{
+			toolParam.EnsureDefaultThresholdRanges();
+		}
 	}
 
 	/// <summary>执行：输入图像 + 检测区域 + 阈值范围 → 逐条统计 → 发布结果。</summary>
@@ -69,7 +75,7 @@ public class PixelCountModule : SevModule
 				counts, ratios));
 		outcome.OutputMask = PixelCountAlgorithm.RenderMask(FindMaskUnion(outcome, himage, roiRegion, ranges),
 			image.Width, image.Height);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, runTime);
 		PublishFixture();

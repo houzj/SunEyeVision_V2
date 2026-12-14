@@ -32,7 +32,7 @@ public class ComboxEdit : NameValueItem
 
 	private static Regex rg = new Regex("^[一-龥\b]$");
 
-	private DelegateCommand<SelectionChangedEventArgs> _SelectedChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand<SelectionChangedEventArgs> _SelectedChangedCommand = null;
 
 	public virtual ObservableCollection<object> EnumEntrysA
 	{
@@ -130,7 +130,7 @@ public class ComboxEdit : NameValueItem
 		{
 			if (_SelectedChangedCommand == null)
 			{
-				_SelectedChangedCommand = new DelegateCommand<SelectionChangedEventArgs>((Action<SelectionChangedEventArgs>)SelectedChangedCmdExecute);
+				_SelectedChangedCommand = new Mvvm.Commands.DelegateCommand<SelectionChangedEventArgs>((Action<SelectionChangedEventArgs>)SelectedChangedCmdExecute);
 			}
 			return (ICommand)_SelectedChangedCommand;
 		}

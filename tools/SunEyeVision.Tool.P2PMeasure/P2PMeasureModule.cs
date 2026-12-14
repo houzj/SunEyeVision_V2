@@ -56,7 +56,7 @@ public class P2PMeasureModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		P2PMeasureOutcome outcome = P2PMeasureAlgorithm.Run(point1, point2, options, calib);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, runTime);
 	}

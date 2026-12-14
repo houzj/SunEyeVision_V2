@@ -45,7 +45,7 @@ public class CaliperEdgeModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		CaliperEdgeOutcome outcome = CaliperEdgeAlgorithm.Run(image, box, options);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, box, runTime);
 		PublishFixture();

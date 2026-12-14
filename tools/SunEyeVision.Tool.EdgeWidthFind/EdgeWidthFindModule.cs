@@ -21,11 +21,20 @@ public class EdgeWidthFindModule : SevModule
 	}
 
 	/// <summary>
-	/// 创建后钩子：只补屏蔽区空头。
+	/// 创建后钩子：补屏蔽区空头 + 写 RoiType 原厂默认。
 	/// 原厂参数页 FullScreenEnable=False（IMVSEdgeWidthFindModuAlgorithmTab.xml:19），ROI 形状只有
-	/// Box/SectorRing/Sector（:21），roiType 不含 "Full"，RoiManager.SetDefaultRoi 无全屏可写
-	/// （framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/RoiManager.cs:99-113）；
-	/// 原厂新节点默认检测区域的二进制未取证，故不自行造默认 ROI，由用户绘制后保存。
+	/// Box/SectorRing/Sector（:21），RoiManager.SetDefaultRoi 无全屏可写
+	/// （framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/RoiManager.cs:99-113）。
+	///
+	/// RoiType 取证：本工具原厂 DLL 有自有 ResetDefaultRoi 覆写
+	/// （CIMVSEdgeWidthModu::ResetDefaultRoi，IMVSEdgeWidthFindModu.dll 0x1800219e0，REA/Ghidra 反编译），
+	/// 与全体模块共用的基类 CVmAlgModuleBase::ResetDefaultRoi 不同：覆写把 iRoiTypeIndex 写为
+	/// IMVS_ROI_TYPE_BOX(2)（基类写 IMAGE(1)），并压入一条归一化全屏 Box
+	/// {CenterX=0.5, CenterY=0.5, Width=1.0, Height=1.0, Angle=0, Version=0}。
+	/// 按原厂 GenerateMultipleROIMsg（VmAlgModuBase.cpp:3118-3131）序列化为：
+	/// [2][0] + IMVS_ROI_BOX 5×float（VmAlgModuTypes.h:181-187），共 22 字节。
+	/// 反编译原始记录：.tmp/roi-strict/EdgeWidthFind_ResetDefaultRoi.txt。
+	/// 仅键不存在时写，重开方案不覆盖用户已保存值。
 	/// </summary>
 	protected override void OnModuleCreated()
 	{
@@ -34,7 +43,16 @@ public class EdgeWidthFindModule : SevModule
 		{
 			toolParam.EnsureEmptyExternRoi();
 		}
-		// 不写 RoiType：见上方方法注释，默认检测区域未取证，缺省即「未绘制」。
+		// 原厂本工具自有 ResetDefaultRoi 的全屏 Box 字节（类型 2，非基类全屏标记 1）。
+		SetBinaryParamDefault("RoiType", new byte[]
+		{
+			0x02, 0x00,
+			0x00, 0x00, 0x00, 0x3F,
+			0x00, 0x00, 0x00, 0x3F,
+			0x00, 0x00, 0x80, 0x3F,
+			0x00, 0x00, 0x80, 0x3F,
+			0x00, 0x00, 0x00, 0x00
+		});
 	}
 
 	/// <summary>执行：输入图像 + 检测区域 + 屏蔽区 → 卡尺边缘对 → 发布结果。</summary>
@@ -47,7 +65,7 @@ public class EdgeWidthFindModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		EdgeWidthOutcome outcome = EdgeWidthFindAlgorithm.Run(image, box, blindAreas, options);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, runTime);
 		PublishFixture();

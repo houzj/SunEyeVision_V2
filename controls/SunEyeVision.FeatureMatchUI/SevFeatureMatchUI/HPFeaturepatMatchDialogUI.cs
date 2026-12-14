@@ -1642,9 +1642,9 @@ public class HPFeaturepatMatchDialogUI : FeaturepatMatchDialogUIBase
 	protected virtual FeatureMatchPatternMode PatternMode => FeatureMatchPatternMode.PatE;
 
 	/// <summary>训练模板：原厂此处以 dynamic 调用 <c>PatCreateManagerCSharp</c>，本产品改走引擎接缝。</summary>
-	protected virtual int CreatePatE(HPFeaturepatMatchDialogData featurepatMatchData)
+	protected virtual int CreatePatE(HPFeaturepatMatchDialogData featurepatMatchData, FeatureMatchTrainOptions trainOptions)
 	{
-		return FeatureMatchModelEngine.Current.CreatePattern(featurepatMatchData, PatternMode, CreateTrainOptions());
+		return FeatureMatchModelEngine.Current.CreatePattern(featurepatMatchData, PatternMode, trainOptions);
 	}
 
 	/// <summary>
@@ -1677,6 +1677,9 @@ public class HPFeaturepatMatchDialogUI : FeaturepatMatchDialogUIBase
 			}
 			CustomShowPoints(featurepatMatchData, ref ret);
 			((FeaturepatMatchDialogDataBase)featurepatMatchDialogData).CurImageDataA = CurImage;
+			// 对齐原厂：建模参数在 UI 线程、启动后台线程之前备好；
+			// 后台线程只做纯算法调用，不访问任何 WPF/UI 对象（否则触发 VerifyAccess 跨线程异常）。
+			FeatureMatchTrainOptions trainOptions = CreateTrainOptions();
 			bool waitFlag = false;
 			Exception innerEx = null;
 			Dispatcher.Invoke(() =>
@@ -1687,10 +1690,13 @@ public class HPFeaturepatMatchDialogUI : FeaturepatMatchDialogUIBase
 			{
 				try
 				{
-					ret = CreatePatE(featurepatMatchData);
+					ret = CreatePatE(featurepatMatchData, trainOptions);
 				}
 				catch (Exception ex2)
 				{
+					// 建模后台线程的源头异常：必须在这里记录完整异常（类型/堆栈/内层），
+					// 否则传到 UI 层只剩 ex.Message="Error in the application"，无法定位。
+					LogHelper.objLog.Error($"[CreateModel] 后台建模线程异常 完整={ex2}");
 					innerEx = ex2;
 				}
 				waitFlag = true;
@@ -1720,7 +1726,7 @@ public class HPFeaturepatMatchDialogUI : FeaturepatMatchDialogUIBase
 		}
 		catch (Exception ex)
 		{
-			LogHelper.objLog.Error($"Creat Model Err:{ex.Message}");
+			LogHelper.objLog.Error($"Creat Model Err:{ex.Message} 完整异常={ex}");
 			if (needPopTip)
 			{
 				string empty = string.Empty;

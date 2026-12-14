@@ -54,7 +54,7 @@ public class SetFilterProcedureCommSourceOperation : IOperation
 				return;
 			}
 			BaseNode baseNode = nameValueItem.GetTopBaseNode() as BaseNode;
-			if (!((baseNode as IOwner)?.Owner is SevModule sevModule) || ExtraParams.Length == 0)
+			if (!((baseNode as IOwner)?.Owner is SevModule vmModule) || ExtraParams.Length == 0)
 			{
 				return;
 			}
@@ -63,15 +63,15 @@ public class SetFilterProcedureCommSourceOperation : IOperation
 			{
 				return;
 			}
-			SevIO iO = sevModule.GetIO(text);
+			SevIO iO = vmModule.GetIO(text);
 			if (iO == null && baseNode is SubAlgorithmTabRoot subAlgorithmTabRoot)
 			{
-				iO = sevModule.GetIO(AppLocalizationService.UnDoTranslate(text + "_" + subAlgorithmTabRoot.HashCode));
+				iO = vmModule.GetIO(AppLocalizationService.UnDoTranslate(text + "_" + subAlgorithmTabRoot.HashCode));
 			}
-			if (iO == null && sevModule is SevModuleSet sevModuleSet)
+			if (iO == null && vmModule is SevModuleSet vmModuleSet)
 			{
-				SevModule sevModule2 = sevModuleSet.ProcedureCommunicaitonModule as SevModule;
-				iO = sevModule2.GetIO(text);
+				SevModule vmModule2 = vmModuleSet.ProcedureCommunicaitonModule as SevModule;
+				iO = vmModule2.GetIO(text);
 			}
 			if (iO == null)
 			{
@@ -82,7 +82,7 @@ public class SetFilterProcedureCommSourceOperation : IOperation
 			SevIO outputFilter = null;
 			string BindingIndex = null;
 			bool isBindGlobalVar = false;
-			if (!GetOutputInfo(sevModule, filterString, ref outputFilter, ref BindingIndex, ref isBindGlobalVar))
+			if (!GetOutputInfo(vmModule, filterString, ref outputFilter, ref BindingIndex, ref isBindGlobalVar))
 			{
 				if (buttonSelecter != null)
 				{
@@ -94,20 +94,20 @@ public class SetFilterProcedureCommSourceOperation : IOperation
 			{
 				if (outputFilter != SevSolution.ExternIO && outputFilter.Root == null)
 				{
-					outputFilter.Root = sevModule;
+					outputFilter.Root = vmModule;
 				}
 				if (string.IsNullOrEmpty(outputFilter.TypeName))
 				{
 					outputFilter.TypeName = iO.TypeName;
 				}
-				if (outputFilter is SevConstantIO sevConstantIO && !CheckValue(sevConstantIO.Name, iO.TypeName))
+				if (outputFilter is SevConstantIO vmConstantIO && !CheckValue(vmConstantIO.Name, iO.TypeName))
 				{
 					SevMessageBox.Show(AppLocalizationService.GetLang("订阅失败"), MessageIcons.Warning);
 					return;
 				}
 			}
 			iO.RelateIO = outputFilter;
-			iO.RelateIndex = GetBindIndex(sevModule, BindingIndex);
+			iO.RelateIndex = GetBindIndex(vmModule, BindingIndex);
 		}
 		catch (Exception ex)
 		{
@@ -170,26 +170,26 @@ public class SetFilterProcedureCommSourceOperation : IOperation
 
 	public static SevIO GetBindIndex(SevModule node, string bindingIndex)
 	{
-		SevIO sevIO = null;
+		SevIO vmIO = null;
 		if (!string.IsNullOrEmpty(bindingIndex))
 		{
 			if (bindingIndex.Contains('.'))
 			{
-				sevIO = node.GetIoByPathFromAround(bindingIndex);
+				vmIO = node.GetIoByPathFromAround(bindingIndex);
 			}
 			else if (MathHelper.IsNumber(bindingIndex))
 			{
-				sevIO = new SevConstantIO
+				vmIO = new SevConstantIO
 				{
 					Name = bindingIndex
 				};
 			}
-			if (sevIO == null)
+			if (vmIO == null)
 			{
 				SevMessageBox.Show(AppLocalizationService.GetLang("订阅失败"), MessageIcons.Warning);
 			}
 		}
-		return sevIO;
+		return vmIO;
 	}
 
 	public static bool GetOutputInfo(SevModule node, string filterString, ref SevIO outputFilter, ref string BindingIndex, ref bool isBindGlobalVar)

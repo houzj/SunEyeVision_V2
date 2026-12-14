@@ -1,0 +1,48 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：多图采集（原厂 Collection/ImageAcquisitionModule）。
+    参数/结果/端口照搬原厂 IVmImageAcquisition.h + ImageAcquisitionModule.xml；
+    采图层直接复用本仓既有 MVS SDK 适配链（legacy/src/DeviceDriver.Camera/
+    IndustrialCameraAdapter.cs:16/75/78/131 + MVS Halcon 范例 Raw2Himage_CSharp/Form1.cs:
+    72/133/140/368/416/468），不自研采集算法。
+    MVS_SDK_AVAILABLE 由本机 MVS SDK 是否存在决定，与本仓 SunEyeVision.DeviceDriver.Camera.csproj:4-9 同口径。
+    构建后把程序集铺到 Module(sp)\x64\Collection\ImageAcquisitionModule\。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>ImageAcquisitionModuleCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.ImageAcquisition</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <MvsSdkRoot Condition="'$(MvsSdkRoot)' == '' and '$(MVS_SDK_ROOT)' != ''">$(MVS_SDK_ROOT)</MvsSdkRoot>
+    <MvsSdkRoot Condition="'$(MvsSdkRoot)' == '' and Exists('D:\软件安装\MVS\Development')">D:\软件安装\MVS\Development</MvsSdkRoot>
+    <MvsSdkRoot Condition="'$(MvsSdkRoot)' == '' and Exists('D:\Program Files\MVS\Development')">D:\Program Files\MVS\Development</MvsSdkRoot>
+    <DefineConstants Condition="Exists('$(MvsSdkRoot)\DotNet\win64\MvCameraControl.Net.dll')">$(DefineConstants);MVS_SDK_AVAILABLE</DefineConstants>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Collection\ImageAcquisitionModule\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(MvsSdkRoot)\DotNet\win64\MvCameraControl.Net.dll')">
+    <Reference Include="MvCameraControl.Net">
+      <HintPath>$(MvsSdkRoot)\DotNet\win64\MvCameraControl.Net.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

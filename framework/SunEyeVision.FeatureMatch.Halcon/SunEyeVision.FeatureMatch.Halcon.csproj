@@ -18,6 +18,7 @@
     <ProjectReference Include="..\SunEyeVision.FeatureMatch.Core\SunEyeVision.FeatureMatch.Core.csproj" />
     <ProjectReference Include="..\SunEyeVision.Data\SunEyeVision.Data.csproj" />
     <ProjectReference Include="..\SunEyeVision.FeatureMatch.Ncc\SunEyeVision.FeatureMatch.Ncc.csproj" />
+    <ProjectReference Include="..\SunEyeVision.Log\SunEyeVision.Log.csproj" />
     <ProjectReference Include="..\..\controls\SunEyeVision.Controls.RenderInterface\SunEyeVision.Controls.RenderInterface.csproj" />
   </ItemGroup>
 

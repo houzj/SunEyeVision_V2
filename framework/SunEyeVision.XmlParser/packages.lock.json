@@ -451,6 +451,9 @@
           "SunEyeVision.Utility": "[1.0.0, )"
         }
       },
+      "suneyevision.contracts": {
+        "type": "Project"
+      },
       "suneyevision.controls": {
         "type": "Project",
         "dependencies": {
@@ -655,8 +658,8 @@
       "suneyevision.platformsdkcs": {
         "type": "Project",
         "dependencies": {
+          "SunEyeVision.Contracts": "[1.0.0, )",
           "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
-          "SunEyeVision.Controls.RenderInterface": "[1.0.0, )",
           "SunEyeVision.ErrorCode": "[1.0.0, )",
           "SunEyeVision.ExternalCall": "[1.0.0, )",
           "SunEyeVision.Localization": "[1.0.0, )",

@@ -874,31 +874,37 @@
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="*" />
-                                <RowDefinition Height="*" />
+                                 <RowDefinition Height="*" />
+                                 <RowDefinition Height="*" />
+                                 <RowDefinition Height="*" />
                               </Grid.RowDefinitions>
                               <TextBlock Grid.Row="0" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource PyramidScaleFlag}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                               <TextBlock Grid.Row="1" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource PyramidScaleLevel}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
-                              <TextBlock Grid.Row="2" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource PyramidScaleRLevel}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
-                              <TextBlock Grid.Row="3" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource Thresh Mode}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
-                              <TextBlock Grid.Row="4" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource EdgeThreshold}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
-                              <TextBlock Grid.Row="5" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource ChainFlag}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
-                              <TextBlock Grid.Row="6" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource MinChainLen}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                              <TextBlock Grid.Row="2" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource Thresh Mode}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                              <TextBlock Grid.Row="3" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource EdgeThreshold}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                              <TextBlock Grid.Row="4" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource ChainFlag}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                              <TextBlock Grid.Row="5" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource MinChainLen}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                              <TextBlock Grid.Row="6" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource ModelAngleStartDeg}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                              <TextBlock Grid.Row="7" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource ModelAngleEndDeg}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                              <TextBlock Grid.Row="8" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource MatchingPolarity}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                               <ComboBox Name="ComboBoxPyramidScaleFlag" Grid.Row="0" Grid.Column="1" Width="100" Margin="0,0,10,0" Style="{StaticResource ComboxStyleNormal}" SelectedIndex="{Binding PyramidScaleFlag, Mode=TwoWay}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}">
                                 <ComboBoxItem Content="{DynamicResource Mannual}" />
                                 <ComboBoxItem Content="{DynamicResource RunParam_Auto}" />
                               </ComboBox>
                               <pcuicontrol:SliderArrange Grid.Row="1" Grid.Column="1" Width="100" Margin="0,0,10,0" SliderTickFrequency="1" Minimum="1" Maximum="10" StartValue="{Binding PyramidScaleLevel, Mode=TwoWay}" IsEnabled="{Binding ElementName=ComboBoxPyramidScaleFlag, Path=SelectedIndex, Converter={x:Static contourUI:PyramidModeToEnableCvt.Cvt}}" />
-                              <pcuicontrol:SliderArrange Grid.Row="2" Grid.Column="1" Width="100" Margin="0,0,10,0" SliderTickFrequency="1" Minimum="1" Maximum="10" StartValue="{Binding PyramidScaleRLevel, Mode=TwoWay}" IsEnabled="{Binding ElementName=ComboBoxPyramidScaleFlag, Path=SelectedIndex, Converter={x:Static contourUI:PyramidModeToEnableCvt.Cvt}}" />
-                              <ComboBox Name="ComboBoxEdgeThresholdFlag" Grid.Row="3" Grid.Column="1" Width="100" Margin="0,0,10,0" Style="{StaticResource ComboxStyleNormal}" SelectedIndex="{Binding EdgeThresholdFlag, Mode=TwoWay}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}">
+                              <ComboBox Name="ComboBoxEdgeThresholdFlag" Grid.Row="2" Grid.Column="1" Width="100" Margin="0,0,10,0" Style="{StaticResource ComboxStyleNormal}" SelectedIndex="{Binding EdgeThresholdFlag, Mode=TwoWay}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}">
                                 <ComboBoxItem Content="{DynamicResource Mannual}" />
                                 <ComboBoxItem Content="{DynamicResource RunParam_Auto}" />
                               </ComboBox>
-                              <pcuicontrol:SliderArrange Grid.Row="4" Grid.Column="1" Width="100" Margin="0,0,10,0" SliderTickFrequency="1" Minimum="1" Maximum="255" StartValue="{Binding EdgeThreshold, Mode=TwoWay}" IsEnabled="{Binding ElementName=ComboBoxEdgeThresholdFlag, Path=SelectedIndex, Converter={x:Static contourUI:PyramidModeToEnableCvt.Cvt}}" />
-                              <ComboBox Name="ComboBoxChainFlag" Grid.Row="5" Grid.Column="1" Width="100" Margin="0,0,10,0" Style="{StaticResource ComboxStyleNormal}" SelectedIndex="{Binding ChainFlag, Mode=TwoWay}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}">
+                              <pcuicontrol:SliderArrange Grid.Row="3" Grid.Column="1" Width="100" Margin="0,0,10,0" SliderTickFrequency="1" Minimum="1" Maximum="255" StartValue="{Binding EdgeThreshold, Mode=TwoWay}" IsEnabled="{Binding ElementName=ComboBoxEdgeThresholdFlag, Path=SelectedIndex, Converter={x:Static contourUI:PyramidModeToEnableCvt.Cvt}}" />
+                              <ComboBox Name="ComboBoxChainFlag" Grid.Row="4" Grid.Column="1" Width="100" Margin="0,0,10,0" Style="{StaticResource ComboxStyleNormal}" SelectedIndex="{Binding ChainFlag, Mode=TwoWay}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}">
                                 <ComboBoxItem Content="{DynamicResource Mannual}" />
                                 <ComboBoxItem Content="{DynamicResource RunParam_Auto}" />
                               </ComboBox>
-                              <pcuicontrol:SliderArrange Grid.Row="6" Grid.Column="1" Width="100" Margin="0,0,10,0" SliderTickFrequency="1" Minimum="2" Maximum="1000" StartValue="{Binding MinChainLen, Mode=TwoWay}" IsEnabled="{Binding ElementName=ComboBoxChainFlag, Path=SelectedIndex, Converter={x:Static contourUI:PyramidModeToEnableCvt.Cvt}}" />
+                              <pcuicontrol:SliderArrange Grid.Row="5" Grid.Column="1" Width="100" Margin="0,0,10,0" SliderTickFrequency="1" Minimum="2" Maximum="1000" StartValue="{Binding MinChainLen, Mode=TwoWay}" IsEnabled="{Binding ElementName=ComboBoxChainFlag, Path=SelectedIndex, Converter={x:Static contourUI:PyramidModeToEnableCvt.Cvt}}" />
+                              <pcuicontrol:SliderArrange Grid.Row="6" Grid.Column="1" Width="100" Margin="0,0,10,0" SliderTickFrequency="5" Minimum="-180" Maximum="180" StartValue="{Binding ModelAngleStartDeg, Mode=TwoWay}" />
+                              <pcuicontrol:SliderArrange Grid.Row="7" Grid.Column="1" Width="100" Margin="0,0,10,0" SliderTickFrequency="5" Minimum="-180" Maximum="180" StartValue="{Binding ModelAngleEndDeg, Mode=TwoWay}" />
+                              <ComboBox Grid.Row="8" Grid.Column="1" Width="100" Margin="0,0,10,0" Style="{StaticResource ComboxStyleNormal}" SelectedIndex="{Binding MatchingPolarity, Mode=TwoWay}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}"><ComboBoxItem Content="{DynamicResource DontCare}" /><ComboBoxItem Content="{DynamicResource RunParam_PolarityUse}" /></ComboBox>
                             </Grid>
                           </ScrollViewer>
                         </GroupBox>

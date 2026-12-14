@@ -30,10 +30,10 @@ public class UpdateModuleStateOperation : IOperation
 			NameValueItem parentNode = Executor.GetParentNode<NameValueItem>();
 			AlgorithmTabRoot root = parentNode.GetTopBaseNode() as AlgorithmTabRoot;
 			SevModule module = root.Owner as SevModule;
-			ISevModule sevModule;
-			if ((sevModule = module) != null)
+			ISevModule vmModule;
+			if ((vmModule = module) != null)
 			{
-				sevModule.InitDynamicIO();
+				vmModule.InitDynamicIO();
 			}
 			Task.Run(() =>
 			{

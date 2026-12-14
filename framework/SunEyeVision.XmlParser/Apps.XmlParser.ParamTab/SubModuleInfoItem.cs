@@ -16,11 +16,11 @@ public class SubModuleInfoItem : NameValueItem
 
 	private int _TabNum;
 
-	private DelegateCommand<object> _ClickCommand_1 = null;
+	private Mvvm.Commands.DelegateCommand<object> _ClickCommand_1 = null;
 
-	private DelegateCommand<object> _ClickCommand_2 = null;
+	private Mvvm.Commands.DelegateCommand<object> _ClickCommand_2 = null;
 
-	private DelegateCommand<object> _ClickCommand_3 = null;
+	private Mvvm.Commands.DelegateCommand<object> _ClickCommand_3 = null;
 
 	public SubModuleInfo info
 	{
@@ -171,7 +171,7 @@ public class SubModuleInfoItem : NameValueItem
 		{
 			if (_ClickCommand_1 == null)
 			{
-				_ClickCommand_1 = new DelegateCommand<object>((Action<object>)ClickCommandCmdExecute_1);
+				_ClickCommand_1 = new Mvvm.Commands.DelegateCommand<object>((Action<object>)ClickCommandCmdExecute_1);
 			}
 			return (ICommand)_ClickCommand_1;
 		}
@@ -183,7 +183,7 @@ public class SubModuleInfoItem : NameValueItem
 		{
 			if (_ClickCommand_2 == null)
 			{
-				_ClickCommand_2 = new DelegateCommand<object>((Action<object>)ClickCommandCmdExecute_2);
+				_ClickCommand_2 = new Mvvm.Commands.DelegateCommand<object>((Action<object>)ClickCommandCmdExecute_2);
 			}
 			return (ICommand)_ClickCommand_2;
 		}
@@ -195,7 +195,7 @@ public class SubModuleInfoItem : NameValueItem
 		{
 			if (_ClickCommand_3 == null)
 			{
-				_ClickCommand_3 = new DelegateCommand<object>((Action<object>)ClickCommandCmdExecute_3);
+				_ClickCommand_3 = new Mvvm.Commands.DelegateCommand<object>((Action<object>)ClickCommandCmdExecute_3);
 			}
 			return (ICommand)_ClickCommand_3;
 		}

@@ -107,7 +107,7 @@ public class Enumeration : NameValueItem, IGroupRunParam
 		{
 			if (_SelectedChangedCommand == null)
 			{
-				_SelectedChangedCommand = (ICommand)new DelegateCommand<object>((Action<object>)SelectedChangedCmdExecute);
+				_SelectedChangedCommand = (ICommand)new Mvvm.Commands.DelegateCommand<object>((Action<object>)SelectedChangedCmdExecute);
 			}
 			return _SelectedChangedCommand;
 		}
@@ -115,7 +115,7 @@ public class Enumeration : NameValueItem, IGroupRunParam
 		{
 			//IL_0003: Unknown result type (might be due to invalid IL or missing references)
 			//IL_000d: Expected Obj, but got Unknown
-			_SelectedChangedCommand = (ICommand)(DelegateCommand)value;
+			_SelectedChangedCommand = (ICommand)(Mvvm.Commands.DelegateCommand)value;
 		}
 	}
 

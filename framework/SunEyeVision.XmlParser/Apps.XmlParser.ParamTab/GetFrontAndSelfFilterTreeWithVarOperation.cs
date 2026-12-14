@@ -32,9 +32,9 @@ public class GetFrontAndSelfFilterTreeWithVarOperation : IOperation
 		{
 			return;
 		}
-		SevModule sevModule = (baseNode as IOwner).Owner as SevModule;
-		SevModule customObj = (sevModule as SevModuleSet).ProcedureCommunicaitonModule as SevModule;
-		IList frontFilterTree = sevModule.GetFrontFilterTree((SevModule p) => true, "Output", ExtraParams, IsIncludeSelf: true, IsIncludeInside: true, IsNeedNull: false, IsGlobalVar: true, "", isNeedTS: true, customObj);
+		SevModule vmModule = (baseNode as IOwner).Owner as SevModule;
+		SevModule customObj = (vmModule as SevModuleSet).ProcedureCommunicaitonModule as SevModule;
+		IList frontFilterTree = vmModule.GetFrontFilterTree((SevModule p) => true, "Output", ExtraParams, IsIncludeSelf: true, IsIncludeInside: true, IsNeedNull: false, IsGlobalVar: true, "", isNeedTS: true, customObj);
 		try
 		{
 			parentNode.SetPropertyValueByNameNotrigger(TargetName + "A", frontFilterTree);

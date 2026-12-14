@@ -5,10 +5,10 @@
       <ResourceDictionary>
         <ResourceDictionary.MergedDictionaries>
           <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamUserControlDataTemplate.xaml" />
-          <ResourceDictionary Source="/Apps.Style;component/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
-          <ResourceDictionary Source="/Apps.Style;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
-          <ResourceDictionary Source="/Apps.Style;component/CheckBoxStyle/CheckBoxStyle.xaml" />
-          <ResourceDictionary Source="/Apps.Style;component/ListViewStyle/ListViewStyle.xaml" />
+          <ResourceDictionary Source="/SunEyeVision.Style;component/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
+          <ResourceDictionary Source="/SunEyeVision.Style;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
+          <ResourceDictionary Source="/SunEyeVision.Style;component/CheckBoxStyle/CheckBoxStyle.xaml" />
+          <ResourceDictionary Source="/SunEyeVision.Style;component/ListViewStyle/ListViewStyle.xaml" />
         </ResourceDictionary.MergedDictionaries>
         <SolidColorBrush x:Key="SolidColorBrush" Color="#E0DFDE" />
         <SolidColorBrush x:Key="FocusBrush" Color="#CF9F81" />

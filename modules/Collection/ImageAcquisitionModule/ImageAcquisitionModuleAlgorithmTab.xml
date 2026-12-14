@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <Category Name="Lang_InputCfg">
+          <Items>
+            <Enumeration Name="ImageSourceType">
+              <Description>Lang_ImgSoc</Description>
+              <DisplayName>Lang_ImgSoc</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>2</CurValue>
+              <DefaultValue>2</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="LocalImage">
+                  <Description>LocalImage</Description>
+                  <DisplayName>LocalImage</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Camera">
+                  <Description>Camera</Description>
+                  <DisplayName>Camera</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>Interval</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ImageDir</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ImageCount</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <!-- 					<Setter>
+					  <TargetName>SolSaveImageData</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter> -->
+                    <Setter>
+                      <TargetName>ImageConfig</TargetName>
+                      <OperationName>FUpdateImageConfigOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>CameraID</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>2</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>CameraID</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ImageDir</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ImageCount</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Interval</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <!-- 					<Setter>
+					  <TargetName>SolSaveImageData</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter> -->
+                    <Setter>
+                      <TargetName>ImageConfig</TargetName>
+                      <OperationName>TUpdateImageConfigOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Enumeration>
+            <EnumerationCameraForAcq Name="CameraID">
+              <Description>Relate Camera</Description>
+              <DisplayName>Relate Camera</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>-1</CurValue>
+              <DefaultValue>-1</DefaultValue>
+              <CustomVisible>False</CustomVisible>
+              <Initers>
+                <Setter>
+                  <TargetName>EnumEntrys</TargetName>
+                  <OperationName>GetGlobalModuleListOperation</OperationName>
+                  <OperationParams>6</OperationParams>
+                </Setter>
+              </Initers>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>UpdateModuleStateOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>UpdateModuleStateOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </EnumerationCameraForAcq>
+            <Integer Name="Interval">
+              <Description>Time Interval Between Two Acquisitions</Description>
+              <DisplayName>RunParam_Acquisition Rate</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>1000</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <Integer Name="ImageCount">
+              <Description>Image Count</Description>
+              <DisplayName>Image Count</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>4</CurValue>
+              <DefaultValue>4</DefaultValue>
+              <MinValue>3</MinValue>
+              <MaxValue>8</MaxValue>
+              <IncValue>1</IncValue>
+            </Integer>
+            <OpenFileForAcquisition Name="ImageDir">
+              <Description>Image Path</Description>
+              <DisplayName>Image Path</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <MaxFileDirLength>200</MaxFileDirLength>
+            </OpenFileForAcquisition>
+            <!-- <Boolean Name="SolSaveImageData" NameSpace="Standard">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Save solution with images of it, or only save the path of the images.</Description>
+              <DisplayName>RunParam_Save Image</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+            </Boolean> -->
+          </Items>
+        </Category>
+        <CategoryNoHead Name="Tab_Image Config">
+          <Items>
+            <ImageConfig Name="ImageConfig">
+              <Description>Image Config</Description>
+              <DisplayName>Image Config</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>true</CustomVisible>
+            </ImageConfig>
+          </Items>
+        </CategoryNoHead>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <!--   <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons> -->
+</AlgorithmTabRoot>

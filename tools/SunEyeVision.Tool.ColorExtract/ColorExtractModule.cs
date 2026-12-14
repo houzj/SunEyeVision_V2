@@ -71,7 +71,7 @@ public class ColorExtractModule : SevModule
 
 		long started = Stopwatch.GetTimestamp();
 		ColorExtractOutcome outcome = ColorExtractAlgorithm.Run(source, roi, blindAreas, options);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, runTime);
 	

@@ -36,9 +36,9 @@ public class DynamicIO : BaseNode, INotifyPropertyChanged, IOutputTree, IPropert
 
 	private bool canDelete = false;
 
-	private DelegateCommand deeteIOCommand = null;
+	private Mvvm.Commands.DelegateCommand deeteIOCommand = null;
 
-	private DelegateCommand<string> _TextChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand<string> _TextChangedCommand = null;
 
 	public static int outputNumber = 0;
 
@@ -293,11 +293,11 @@ public class DynamicIO : BaseNode, INotifyPropertyChanged, IOutputTree, IPropert
 			//IL_001c: Unknown result type (might be due to invalid IL or missing references)
 			//IL_001e: Expected Obj, but got Unknown
 			//IL_0023: Expected Obj, but got Unknown
-			DelegateCommand val = deeteIOCommand;
+			Mvvm.Commands.DelegateCommand val = deeteIOCommand;
 			if (val == null)
 			{
-				DelegateCommand val2 = new DelegateCommand((Action)DeleteIOCommandExecute);
-				DelegateCommand val3 = val2;
+				Mvvm.Commands.DelegateCommand val2 = new Mvvm.Commands.DelegateCommand((Action)DeleteIOCommandExecute);
+				Mvvm.Commands.DelegateCommand val3 = val2;
 				deeteIOCommand = val2;
 				val = val3;
 			}
@@ -305,7 +305,7 @@ public class DynamicIO : BaseNode, INotifyPropertyChanged, IOutputTree, IPropert
 		}
 	}
 
-	public ICommand TextChangedCommand => (ICommand)(_TextChangedCommand ?? (_TextChangedCommand = new DelegateCommand<string>((Action<string>)TextChangedExecute)));
+	public ICommand TextChangedCommand => (ICommand)(_TextChangedCommand ?? (_TextChangedCommand = new Mvvm.Commands.DelegateCommand<string>((Action<string>)TextChangedExecute)));
 
 	public string FullNameA
 	{
@@ -509,14 +509,14 @@ public class DynamicIO : BaseNode, INotifyPropertyChanged, IOutputTree, IPropert
 		}
 	}
 
-	public void RemoveImageObject(SevIO sevIO)
+	public void RemoveImageObject(SevIO vmIO)
 	{
 		try
 		{
-			if (sevIO != null && sevIO.TypeName.Equals("IMAGE"))
+			if (vmIO != null && vmIO.TypeName.Equals("IMAGE"))
 			{
-				ParamRoot paramRoot = sevIO.Root["[Display]"] as ParamRoot;
-				paramRoot.GetDisplayList().OfType<DynamicObject>().FirstOrDefault((DynamicObject p) => p.RelateIO == sevIO)?.RemoveSelf();
+				ParamRoot paramRoot = vmIO.Root["[Display]"] as ParamRoot;
+				paramRoot.GetDisplayList().OfType<DynamicObject>().FirstOrDefault((DynamicObject p) => p.RelateIO == vmIO)?.RemoveSelf();
 			}
 		}
 		catch
@@ -524,12 +524,12 @@ public class DynamicIO : BaseNode, INotifyPropertyChanged, IOutputTree, IPropert
 		}
 	}
 
-	private DynamicObject AddDynamicObject(SevModule sevModule, ObjectTypeEnum type)
+	private DynamicObject AddDynamicObject(SevModule vmModule, ObjectTypeEnum type)
 	{
-		ParamRoot paramRoot = sevModule["[Display]"] as ParamRoot;
+		ParamRoot paramRoot = vmModule["[Display]"] as ParamRoot;
 		DynamicObject newObject = new DynamicObject();
 		newObject.SetParentNode(paramRoot.CategorysA.First());
-		newObject.Name = GetUniqueName(sevModule, AppLocalizationService.GetLang(GetDefaultObjectName(type)));
+		newObject.Name = GetUniqueName(vmModule, AppLocalizationService.GetLang(GetDefaultObjectName(type)));
 		newObject.TypeA = type.ToString();
 		newObject.IsDisplayA = true;
 		Object obj = DisplayRoot.GetInstance().Items.OfType<Object>().FirstOrDefault((Object p) => p.TypeA == newObject.TypeA);
@@ -552,9 +552,9 @@ public class DynamicIO : BaseNode, INotifyPropertyChanged, IOutputTree, IPropert
 		return newObject;
 	}
 
-	private string GetUniqueName(SevModule sevModule, string startName)
+	private string GetUniqueName(SevModule vmModule, string startName)
 	{
-		IEnumerable<string> source = from p in (sevModule["[Display]"] as ParamRoot).GetDisplayList().OfType<Object>()
+		IEnumerable<string> source = from p in (vmModule["[Display]"] as ParamRoot).GetDisplayList().OfType<Object>()
 			select p.NameA;
 		string text = startName;
 		if (!source.Contains("%" + text + "%"))

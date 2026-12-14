@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<!-- 生成规范：workbuddy skill html-generator v1.0（墨蓝 ink-blue 配色 + 12 语义 class + 8px 栅格） -->
+
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>原厂能力双向对照总矩阵 · 2026-12-12</title>
+<style>
+:root{--c-primary:#0f1e33;--c-accent:#3b82f6;--c-bg:#f4f7fb;--c-card:#ffffff;--c-text:#1f2d3d;--c-text_secondary:#5b6b80;--c-border:#dbe4ef;--c-success:#16a34a;--c-warning:#d97706;
+
+  --bg:#f5f6f8; --surface:#fff; --ink:#1f2430; --muted:#6b7280; --line:#e5e7eb;
+  --red:#dc2626; --red-bg:#fef2f2; --red-line:#fecaca;
+  --amber:#b45309; --amber-bg:#fffbeb; --amber-line:#fde68a;
+  --green:#059669; --green-bg:#ecfdf5; --green-line:#a7f3d0;
+  --cyan:#0e7490; --cyan-bg:#ecfeff; --cyan-line:#a5f3fc;
+  --blue:#2563eb; --blue-bg:#eff6ff; --blue-line:#bfdbfe;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 80px}
+a{color:var(--blue);text-decoration:none}
+h1{font-size:26px;margin:0 0 8px;letter-spacing:.3px}
+h2{font-size:19px;margin:0 0 16px;padding:0 0 10px;border-bottom:2px solid var(--line)}
+h3{font-size:16px;margin:0 0 12px}
+.sub{color:var(--muted);font-size:13px;margin:0}
+section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin:20px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+
+.notice{background:var(--blue-bg);border-left:4px solid var(--blue);padding:12px 16px;border-radius:6px;font-size:13px;margin:16px 0;color:#1e3a8a}
+.notice code{background:#dbeafe;padding:1px 5px;border-radius:3px}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+.kpi{border-radius:12px;padding:18px 20px;border:1px solid}
+.kpi .num{font-size:38px;font-weight:700;line-height:1;margin:2px 0 6px}
+.kpi .lab{font-size:13px;font-weight:600;opacity:.85}
+.kpi .hint{font-size:11px;opacity:.7;margin-top:6px}
+.kpi.red{background:var(--red-bg);border-color:var(--red-line);color:var(--red)}
+.kpi.amber{background:var(--amber-bg);border-color:var(--amber-line);color:var(--amber)}
+.kpi.cyan{background:var(--cyan-bg);border-color:var(--cyan-line);color:var(--cyan)}
+.kpi.green{background:var(--green-bg);border-color:var(--green-line);color:var(--green)}
+
+.verdict{background:linear-gradient(135deg,#1e293b,#334155);color:#f8fafc;border-radius:12px;padding:22px 26px;margin:20px 0}
+.verdict .tag{display:inline-block;background:#0ea5e9;color:#fff;font-size:11px;padding:3px 10px;border-radius:99px;font-weight:600;margin-bottom:10px}
+.verdict p{margin:0;font-size:16px;line-height:1.75}
+.verdict b{color:#fbbf24}
+
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.check{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:#fcfcfd}
+.check .hd{font-weight:600;font-size:14px;margin-bottom:10px}
+.check .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;margin:8px 0}
+.check .pill{background:#f1f5f9;border:1px solid var(--line);border-radius:6px;padding:4px 9px}
+.check .arrow{color:var(--muted)}
+.check .result{font-weight:700;font-size:14px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.ok-txt{color:var(--green)} .warn-txt{color:var(--amber)} .red-txt{color:var(--red)}
+
+.cat{border-radius:10px;padding:16px 18px;margin:14px 0;border:1px solid}
+.cat.r{background:var(--red-bg);border-color:var(--red-line)}
+.cat.a{background:var(--amber-bg);border-color:var(--amber-line)}
+.cat.g{background:var(--green-bg);border-color:var(--green-line)}
+.cat.n{background:#f8fafc;border-color:var(--line)}
+.cat h3{margin:0 0 8px;font-size:15px}
+.cat .desc{font-size:13px;color:#4b5563;margin:0 0 10px}
+
+table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:#fafbfc}
+code{font-family:Consolas,"Courier New",monospace;background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:12px}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.badge.r{background:var(--red);color:#fff}
+.badge.a{background:var(--amber);color:#fff}
+
+.bar-row{display:grid;grid-template-columns:180px 66px 1fr;align-items:center;gap:12px;margin:9px 0;font-size:13px}
+.bar-track{display:flex;height:22px;border-radius:5px;overflow:hidden;background:#f1f5f9}
+.bar-seg{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:600}
+.bar-seg.gs{background:var(--cyan)} .bar-seg.y{background:var(--amber)} .bar-seg.r{background:var(--red)}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.toc a{background:#f1f5f9;border:1px solid var(--line);padding:5px 12px;border-radius:99px;font-size:12px}
+.toc a:hover{background:#e2e8f0}
+
+.ruling{background:var(--amber-bg);border-left:4px solid var(--amber);padding:14px 18px;border-radius:6px;font-size:13px;margin:12px 0}
+.ruling b{color:var(--amber)}
+
+ul{margin:8px 0;padding-left:22px}
+li{margin:4px 0}
+.small{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="title" data-level="1"><h1 class="heading" style="margin:0">原厂能力双向对照总矩阵</h1>
+<p class="paragraph sub" style="margin-top:8px">2026-12-12 · 原厂 161 模块（18 族）↔ 本仓 129 工具 + 90 遗漏层工程 · 回答"按概念圈范围会不会遗漏"</p></section>
+
+<div class="callout" data-variant="info">
+<b>给 agent：</b>机器判定请读同名 <code>原厂能力双向对照总矩阵-20261212-021500.md</code>（纯表格、状态词固定）。
+本页是给人看的证据视图——重点看核心数字、差集分类和对照表。
+</div>
+
+<div class="toc">
+<a href="#verdict">一句话结论</a><a href="#kpi">核心数字</a><a href="#dual">双向校验</a>
+<a href="#gap">差集清单</a><a href="#tribes">五族统计</a><a href="#ruling">关键裁决</a><a href="#layers">层级构成</a><a href="#rootcause">根因闭环</a>
+</div>
+
+<section id="verdict" class="callout" data-variant="warning" style="background:linear-gradient(135deg,#0f1e33,#1e3a5f);color:#f8fafc;border:none">
+<span class="tag">结论</span>
+<p>按"接缝层/消费层"这种<b>概念</b>圈范围，确实会漏——本仓漏了 <b>17 个工程</b>，原厂漏了 <b>16 个能力</b>。
+现在改用<b>客观目录 + 原厂能力全集</b>双向对照，并用脚本做机械校验：本仓 217 个工程全部进清单，差集 <b>0</b>。
+剩下的真缺口都列在下面，每一个都有原厂 SDK 头可照抄。</p>
+</section>
+
+<div id="kpi" class="kpis">
+<div class="stat card red" data-label="真·能力缺口"><div class="lab">真·能力缺口</div><div class="num">16</div><div class="hint">有 SDK 头可照抄，本仓没做</div></div>
+<div class="stat card amber" data-label="黄·待补证"><div class="lab">黄·待补证 / 待裁决</div><div class="num">10</div><div class="hint">Global 内建件，框架承载</div></div>
+<div class="stat card green" data-label="已对齐模块"><div class="lab">已对齐模块</div><div class="num">101</div><div class="hint">绿*：四类合理偏差，不算差异</div></div>
+<div class="stat card cyan" data-label="本仓工程漏记"><div class="lab">本仓工程漏记</div><div class="num">0</div><div class="hint">机械校验，差集 = 0</div></div>
+</div>
+
+<section id="dual">
+<h2 class="heading">① 双向校验：怎么保证不遗漏</h2>
+<p class="paragraph small">不再靠人怎么理解"分层"，靠两个方向的机器/人工对照把范围钉死。</p>
+<div class="dual">
+<div class="check">
+<div class="hd">方向一 · 本仓工程 → 清单覆盖</div>
+<div class="flow"><span class="pill">文件系统 217 个工程</span><span class="arrow">→</span><span class="pill">6 份清单提及 311 个名字</span></div>
+<div class="result ok-txt">✅ 差集 0 · 无工程遗漏</div>
+<div class="small" style="margin-top:8px">命令：<code>python utilities/verify-coverage.py</code> 退出码 0</div>
+</div>
+<div class="check">
+<div class="hd">方向二 · 原厂能力 → 本仓实现</div>
+<div class="flow"><span class="pill">原厂 161 模块</span><span class="arrow">→</span><span class="pill">5 族逐模块对照</span></div>
+<div class="result warn-txt">⚠ 16 项真缺口 · 10 项待裁决</div>
+<div class="small" style="margin-top:8px">这就是按本仓 129 工具出发看不见的部分</div>
+</div>
+</div>
+</section>
+
+<section id="gap">
+<h2 class="heading">② 原厂有、本仓无 — 按性质分开看</h2>
+<p class="paragraph small">同样是"原厂有本仓无"，有的是真缺口，有的早就不实施，有的只是统计口径不同。分开放才不会误判。</p>
+
+<div class="cat r">
+<h3 class="red-txt">A. 真·能力缺口（16 项）——后续要迁的</h3>
+<p class="desc">原厂有 SDK 头文件可照抄，本仓没做。标红不是因为写错，是因为能力确实缺。</p>
+<table class="table">
+<tr><th>#</th><th>原厂模块</th><th>族</th><th>能力</th><th>交叉印证</th><th>状态</th></tr>
+<tr><td>1–9</td><td>标定 9 项<br><span class="small">CoordinateModule / CalibBoardCalib / ImageCalib / MapCalib / NImageCalib / NPointCalib / ReadCalibFile / RotateCalib / TranslationCalib</span></td><td>标定</td><td>相机标定 / 映射 / 读标定文件 / 旋转平移校正</td><td>定位族 + 计算族<br>两族独立命中</td><td><span class="badge r">红</span></td></tr>
+<tr><td>10</td><td>IMVSGluePathConductModu</td><td>定位</td><td>胶路导通 / 路径提取</td><td>定位族 + 计算族</td><td><span class="badge r">红</span></td></tr>
+<tr><td>11</td><td>IMVSMarkFindModu</td><td>定位</td><td>图形定位（≠本仓 MarkInsp）</td><td>定位族 + 计算族</td><td><span class="badge r">红</span></td></tr>
+<tr><td>12</td><td>IMVSPixelCountModu</td><td>测量</td><td>非 VA 像素统计（≠本仓 PixelCountVA）</td><td>定位族 + 计算族</td><td><span class="badge r">红</span></td></tr>
+<tr><td>13</td><td>IMVSImageCorrectCalibModu</td><td>图像</td><td>畸变校正（.iccal / Linear-Radial-PersRadial）</td><td>图像族 + 计算族</td><td><span class="badge r">红</span></td></tr>
+<tr><td>14</td><td>IMVSMachineLearningClassifierModu</td><td>识别</td><td>ML 分类（PredictNum / LabelsIndex）</td><td>识别族 + 计算族</td><td><span class="badge a">黄·模型格式待补</span></td></tr>
+<tr><td>15</td><td>IMVSOcrModu</td><td>识别</td><td>OCR 字符识别</td><td>识别族 + 计算族</td><td><span class="badge a">黄·推理依赖待补</span></td></tr>
+<tr><td>16</td><td>ImageAcquisitionModule</td><td>采集</td><td>采集设备枚举</td><td>识别族 + 计算族</td><td><span class="badge a">黄·等相机线</span></td></tr>
+</table>
+<div class="small" style="margin-top:10px">"两族独立命中"很重要——同一个缺口被两个队员分别查到，不是误报。</div>
+</div>
+
+<div class="cat g">
+<h3 class="ok-txt">B. 已裁决不实施（2 项）——不重开</h3>
+<p class="desc">这不是新发现的遗漏，是项目早就拍板不做的。列出来是为了说明"看见了，但不做"。</p>
+<table class="table">
+<tr><th>原厂模块</th><th>裁决依据</th></tr>
+<tr><td>IMVSCnnFlawModu / IMVSCnnFlawModuC</td><td>CURRENT_TASK T280/T281 明确排除——原厂只有 ToolItemInfo + dll，没有五件套（主声明/参数/Tab 等），无法交付</td></tr>
+</table>
+</div>
+
+<div class="cat a">
+<h3 class="warn-txt">C. Global 内建件（10 项）——标黄待裁决，不直接判红</h3>
+<p class="desc">这些多是 <code>isVisible=false</code> 的服务端单例，能力已经由框架/全局相机/光源控制器/脚本 API 承载，本来就不是独立算法工具。</p>
+<p style="font-size:13px;margin:0">CommDeviceModule · DataQueueModule · DynamicParamCameraModule · GlobalTriggerModule · ImageCollectModu · ImageCollectDalsaModu · ImageCollectHikModu · ImageCollectIKModu · SCGlobalCameraModule · SolutionModule</p>
+</div>
+
+<div class="cat n">
+<h3>D. 清单口径差异（不是本仓缺口）</h3>
+<ul class="list" style="font-size:13px;margin:0">
+<li><b>RegisterLearning 8 个 DLL-only Cnn 模块</b>：无 ToolItemInfo、无工具卡，不属 161 工具之列；本仓 DeepLearning 主路径已覆盖</li>
+<li><b>GroupTools / UserTools</b>：纯 UI 工具箱分组容器（只有 ToolGroup.xml + 图标），没有模块</li>
+<li><b>卡库自身不一致</b>：漏卡 2（CnnFlaw 系列）、卡有但无 ToolItemInfo 3（ProcedureComm / GrayMatch / MarkInsp）——不影响本仓</li>
+</ul>
+</div>
+</section>
+
+<section id="tribes">
+<h2 class="heading">③ 五族逐模块对照：161 个模块全过了一遍</h2>
+<p class="paragraph small">红 17 含跨族重复项，去重后的真实缺口见上面 A 区（16 项）。</p>
+<table class="table" style="margin-bottom:18px">
+<tr><th>族</th><th>模块数</th><th>绿</th><th>绿*</th><th>黄</th><th>红</th><th>子矩阵（证据）</th></tr>
+<tr><td>定位 / 测量 / 标定</td><td>48</td><td>0</td><td>16</td><td>19</td><td class="red-txt"><b>13</b></td><td><code>crosscheck-location-measure-calib.md</code></td></tr>
+<tr><td>图像 / 生成 / 缺陷</td><td>38</td><td>0</td><td>29</td><td>8</td><td class="red-txt"><b>1</b></td><td><code>crosscheck-image-defect.md</code></td></tr>
+<tr><td>逻辑 / 通信 / 全局</td><td>41</td><td>0</td><td>29</td><td>12</td><td>0</td><td><code>crosscheck-logic-comm-global.md</code></td></tr>
+<tr><td>识别 / 颜色 / 深度 / 拆分 / 采集</td><td>23</td><td>0</td><td>16</td><td>4</td><td class="red-txt"><b>3</b></td><td><code>crosscheck-recognition-color.md</code></td></tr>
+<tr><td>计算 / 杂项</td><td>11</td><td>0</td><td>11</td><td>0</td><td>0</td><td><code>crosscheck-calc-misc.md</code></td></tr>
+<tr style="font-weight:600;background:#f3f4f6"><td>合计</td><td>161</td><td>0</td><td>101</td><td>43</td><td>17</td><td>子矩阵均在 <code>evidence/</code></td></tr>
+</table>
+
+<div class="bar-row"><span>定位/测量/标定 · 48</span><span>48 模块</span><div class="bar-track">
+<div class="bar-seg gs" style="width:33.3%">绿* 16</div><div class="bar-seg y" style="width:39.6%">黄 19</div><div class="bar-seg r" style="width:27.1%">红 13</div></div></div>
+<div class="bar-row"><span>图像/生成/缺陷 · 38</span><span>38 模块</span><div class="bar-track">
+<div class="bar-seg gs" style="width:76.3%">绿* 29</div><div class="bar-seg y" style="width:21.1%">黄 8</div><div class="bar-seg r" style="width:2.6%">红 1</div></div></div>
+<div class="bar-row"><span>逻辑/通信/全局 · 41</span><span>41 模块</span><div class="bar-track">
+<div class="bar-seg gs" style="width:70.7%">绿* 29</div><div class="bar-seg y" style="width:29.3%">黄 12</div></div></div>
+<div class="bar-row"><span>识别/颜色/深度等 · 23</span><span>23 模块</span><div class="bar-track">
+<div class="bar-seg gs" style="width:69.6%">绿* 16</div><div class="bar-seg y" style="width:17.4%">黄 4</div><div class="bar-seg r" style="width:13%">红 3</div></div></div>
+<div class="bar-row"><span>计算/杂项 · 11</span><span>11 模块</span><div class="bar-track">
+<div class="bar-seg gs" style="width:100%">绿* 11</div></div></div>
+<div class="legend"><span><i style="background:var(--cyan)"></i>绿*（合理偏差）</span><span><i style="background:var(--amber)"></i>黄（证据不足）</span><span><i style="background:var(--red)"></i>红（真缺口）</span></div>
+</section>
+
+<section id="ruling">
+<h2 class="heading">④ 一个容易误判的裁决：ColorRecognition</h2>
+<div class="callout" data-variant="warning">
+<b>有队员提出：</b>取证文档已经把 .bin 格式、训练 blob 布局、KNN 五个枚举都"已证实"了，代码却还拒绝执行，是不是证据有了代码没跟上？<br><br>
+<b>核查结论：不是。</b>参数语义确实齐了，但真正卡执行的两样东西——<b>模型头的精确字节布局</b>和 <b>KNN 精确公式</b>——原厂文档明确标的是"<b>无证据</b>"（<code>ModelDataHeadInit</code> 等未反编译）。代码拒绝执行是对的，红项维持。<br><br>
+<span class="small">这个辨别很重要：不能因为"参数都查到了"就误以为整个能力可以照抄。</span>
+</div>
+</section>
+
+
+<section id="layers">
+<h2 class="heading">⑥ 层级构成：缺口到底缺在哪一层</h2>
+<div class="callout" data-variant="info" style="margin-bottom:16px">
+<b>你问的"底层服务是不是只有工具服务"——不是。</b>底层服务（framework 39 + gateway 13 + host 5 + contracts 1）是独立大头：Core 135 个 cs、XmlParser 487、PlatformSDKCS 186、Data 125，做引擎/方案/参数解析/平台 SDK/数据契约，不是工具附庸。<br>
+一个工具要跑起来靠<b>四层协作</b>：<code>framework</code>（通用引擎/数据/契约）→ <code>modules</code>（模块声明 XML）→ <code>tools</code>（算法本体）→ <code>controls</code>（参数页控件）。
+</div>
+<p class="paragraph small">下表标出 16 个缺口在本仓各层的实际有无——很多不是"整个工具没有"，而是"界面壳在、算法没接上"。这正是满眼只看到工具名的原因。</p>
+<table class="table">
+<tr><th>族</th><th>原厂模块</th><th>controls 控件</th><th>modules 声明</th><th>tools 算法</th><th>层级结论</th></tr>
+<tr><td>标定</td><td>CoordinateModule</td><td>❌</td><td>CoordinateTransform</td><td>CalibTransform</td><td>⚠ 有算法/声明，缺控件</td></tr><tr><td>标定</td><td>CalibBoardCalibModu</td><td>❌</td><td>IMVSCameraMapModu</td><td>❌</td><td>⚠ 部分有</td></tr><tr><td>标定</td><td>ImageCalibModu</td><td>❌</td><td>❌</td><td>ImageStitchCalib</td><td>⚠ 有算法，缺声明/控件</td></tr><tr><td>标定</td><td>MapCalibModu</td><td>❌</td><td>IMVSCameraMapModu</td><td>CameraMap</td><td>⚠ 有算法/声明，缺控件</td></tr><tr><td>标定</td><td>NImageCalibModu</td><td>❌</td><td>❌</td><td>❌</td><td>❌ 四层全缺</td></tr><tr><td>标定</td><td>NPointCalibModu</td><td>❌</td><td>❌</td><td>❌</td><td>❌ 四层全缺</td></tr><tr><td>标定</td><td>ReadCalibFileModu</td><td>ReadCalibFileModuControl</td><td>❌</td><td>❌</td><td>⚠ 界面壳在、算法/声明缺</td></tr><tr><td>标定</td><td>RotateCalibModu</td><td>❌</td><td>IMVSRotateCalculateModu</td><td>RotateCalculate</td><td>⚠ 有算法/声明，缺控件</td></tr><tr><td>标定</td><td>TranslationCalibModu</td><td>❌</td><td>❌</td><td>❌</td><td>❌ 四层全缺</td></tr><tr><td>定位</td><td>GluePathConductModu</td><td>IMVSGluePathConductModuControl</td><td>❌</td><td>❌</td><td>⚠ 界面壳在、算法/声明缺</td></tr><tr><td>定位</td><td>MarkFindModu</td><td>IMVSMarkFindModuControl</td><td>❌</td><td>❌</td><td>⚠ 界面壳在、算法/声明缺</td></tr><tr><td>测量</td><td>PixelCountModu</td><td>❌</td><td>IMVSPixelCountModuVA</td><td>PixelCountVA</td><td>⚠ 只有 VA 版，非 VA 缺</td></tr><tr><td>图像</td><td>ImageCorrectCalibModu</td><td>❌</td><td>IMVSImageCorrectManualModu</td><td>❌</td><td>⚠ 部分有（手动畸变≠本工具）</td></tr><tr><td>识别</td><td>MachineLearningClassifierModu</td><td>IMVSMachineLearningClassifierModuControl</td><td>❌</td><td>❌</td><td>⚠ 界面壳在、算法/声明缺</td></tr><tr><td>识别</td><td>OcrModu</td><td>❌</td><td>❌</td><td>❌</td><td>❌ 四层全缺</td></tr><tr><td>采集</td><td>ImageAcquisitionModule</td><td>❌</td><td>❌</td><td>❌</td><td>❌ 四层全缺</td></tr>
+</table>
+<div class="legend" style="margin-top:14px">
+<span><b style="color:var(--amber)">界面壳在算法缺 4</b>（ReadCalibFile / GluePathConduct / MarkFind / MLClassifier）</span>
+<span><b>部分层有 7</b></span>
+<span><b style="color:var(--red)">四层全缺 5</b>（NImageCalib / NPointCalib / TranslationCalib / OCR / ImageAcquisition）</span>
+</div>
+<div class="callout" data-variant="warning" style="margin-top:14px">
+<b>原厂族 ≠ 本仓层。</b>原厂"标定族"落到本仓可能只缺 controls 控件（算法在 tools、声明在 modules）。判断"缺什么"必须按层看，不能只看"有没有对应工具名"——这也是之前把 16 项笼统判成"算法缺口"的粗处。
+</div>
+</section>
+
+<section id="rootcause">
+<h2 class="heading">⑦ 根因闭环：ROI 空白 = 自研兜底（已修复）</h2>
+<div class="callout" data-variant="info">
+<b>你的质疑成立：</b>"迁移原厂的、原厂是好的、迁对了就应该对；不对说明没迁对。"——查到底，确实没迁对，但不是漏了一层，是<b>照抄时多加了原厂没有的容错</b>。
+</div>
+<table class="table">
+<tr><th>环节</th><th>原厂</th><th>本仓（修复前）</th><th>判定</th></tr>
+<tr><td>ROISelecter_Com.cs</td><td>decompiled :50-70（Count==0 才建、无通知）</td><td>逐行一致（仅命名空间改名）</td><td>✅ 抄对了</td></tr>
+<tr><td>XML 声明 / 工具集合</td><td>2/2、2/2、3/3；C2C/L2C/L2L</td><td>数量与集合完全一致</td><td>✅ 抄对了</td></tr>
+<tr><td>ParamUserControl.xaml.cs:69</td><td>直接 MergedDictionaries.Add(LoadComponent(...))，失败即抛</td><td><b>自加 try/catch + 日志吞异常</b></td><td>❌ 自研兜底</td></tr>
+<tr><td>UserTempConverter.cs:35</td><td>ResourceDictionary.Contains(key) 三元</td><td><b>改成索引器 + 日志</b></td><td>❌ 自研改写</td></tr>
+</table>
+<p class="paragraph"><b>因果链：</b>本仓 try/catch 把"外部程序集模板字典加载失败"吞掉 → DataTemplate 缺键 → ROI 形状栏空白且不报错。原厂会直接抛异常、能定位；本仓静默，看起来"没事"其实模板没了。违反 rule-015（禁止兜底回退）和"原厂是唯一基线"。</p>
+<div class="callout" data-variant="warning">
+<b>已修复：</b>两处严格回退原厂，归一化后逐行 diff = 0，try/catch 与日志全清；XmlUi Release 构建 0 错 0 警告。<br>
+<b>批量意义：</b>这两个类是所有工具参数页共用的字典加载/模板查找基础设施——改一处修复所有依赖外部程序集合并模板的参数页；且失败现在会抛异常暴露，不再静默空白。<br>
+<b>方法论：</b>以后判"绿"必须含四项——静态对齐 + 数据入口对齐 + 时序对齐 + 实机验收。凡本仓有原厂没有的 try/catch/日志/兜底，一律清除并回退原厂。
+</div>
+</section>
+<section>
+<h2 class="heading">⑤ 规则与边界</h2>
+<ul class="list" style="font-size:13px">
+<li><b>四类绿*豁免</b>（C++→C#、.NET 4.6.1→10、Halcon 后端参数差异、改名）——不算差异、不判红、不用改，但必须有 file:line 证据</li>
+<li><b>豁免不能掩盖语义问题</b>：TargetTrack 把原厂卡尔曼换成常速外推是行为改变，判红，不算算法后端适配</li>
+<li><b>已举证的 129 工具直接复用</b>消费层清单结论，不重复取证；只查"原厂有、清单无"的差集</li>
+<li><b>本轮只举证，未改任何产品码</b>；下一步按用户指定从哪项开始迁</li>
+</ul>
+</section>
+
+<div class="card">
+<h2>§14 工具层迁移完整性专题（2026-12-12 21:55，全工具机械复核）</h2>
+<p><b>核心结论</b>：今天逐工具实测修的 7 个工具（L2L/L2C初始化、点集、数据分类、数据记录、图形收集、数据筛选）<b>全部是工具层问题，无一在框架/服务层</b>——底层服务与框架的全量迁移是成功的。但工具层反复出现同一类错误模式的 7 次表现：</p>
+<table>
+<tr><th>模式</th><th>表现</th><th>今日实例</th></tr>
+<tr><td>① 自研摊平替代原厂</td><td>原厂 UserControl/完整解析类被压成自研 DataTemplate/空壳，构建过能打开但按钮无行为</td><td>数据分类(空壳→13类3108行)、数据筛选(68行→12原厂类)、图形收集</td></tr>
+<tr><td>② 声明迁了实现漏迁</td><td>XML 有 OperationName 声明、实现类从未迁 → 重开报 "is unKnown"</td><td>图形收集 GetSelectedObjectNameOperation</td></tr>
+<tr><td>③ 照搬一半/自研遮蔽</td><td>原厂件存在但没接上，自研件还占着位</td><td>数据记录</td></tr>
+<tr><td>④ 改名映射漏项</td><td>命名空间改了、图片路径没改 → 按钮不可见</td><td>数据记录 14 处 /Apps.Style</td></tr>
+<tr><td>⑤ 继承体系不对</td><td>本仓类不在原厂基类链里，强转失败</td><td>数据筛选 DataFilterParam</td></tr>
+<tr><td>⑥ 初始化漏项</td><td>工具专属初始化钩子空着</td><td>L2L/L2C 形状栏</td></tr>
+</table>
+<p><b>统一修法</b>：照原厂整组照搬（界面+解析类+命令+依赖闭包），不打补丁、不自研、不"等价实现"，逐按钮实机验证通过才算完成。</p>
+<h3>全工具机械复核（4 维度，脚本固化 utilities/）</h3>
+<table>
+<tr><th>维度</th><th>脚本</th><th>分母</th><th>结果</th></tr>
+<tr><td>工程覆盖</td><td>verify-coverage.py</td><td>217 工程</td><td>差集 0 ✅</td></tr>
+<tr><td>原厂界面控件迁移</td><td>verify-original-controls.py</td><td>原厂 107 UC</td><td>本仓缺 19（3 参数页相关优先）</td></tr>
+<tr><td>Operation 声明-实现差集</td><td>verify-operation-implementations.py（已修 gateway 口径）</td><td>XML 声明 72</td><td><b>已闭环</b>：A类13真遗漏已照搬、差集21→8（全B类原厂查不需迁移）；构建0错，待实机验证交互</td></tr>
+<tr><td>同名类自研摊平嫌疑</td><td>difflib 相似度扫描</td><td>原厂 802 / 本仓同名 612</td><td>相似度&lt;0.75 的 71 个 → 待裁决</td></tr>
+</table>
+<p class="small">这 4 个维度正是静态 diff 抓不到、必须机械复核的盲区：声明哈希一致 ≠ 实现类迁了；类名存在 ≠ 不是自研摊平；构建过 ≠ 按钮有行为。</p>
+<h3>方法论教训（强制）</h3>
+<ol>
+<li>定位运行时问题先看"用户操作时刻被业务 catch 的一行 ERROR"，别只盯全局 FirstChance（后者可能是启动噪声，今天追错数小时）。</li>
+<li>"能打开/长得像"不是完成标准，必须实机逐按钮验证行为。</li>
+<li>照搬后必须核对改名映射覆盖资源路径、Operation 差集、UserControl 真迁、继承体系对齐。</li>
+</ol>
+<p class="small">待办：Operation 差集 25（op-audit 裁决 A/B/C）、UC 差集 19、同名类 71 逐项裁决；其余工具按用户节奏继续实测。</p>
+</div>
+
+<div class="card">
+<h2>§14.2.1 判据重构：黄绿红失效，新增 P 维度</h2>
+<p><b>用户指出</b>："简单的通过文件数/名称分析黄绿红已经不够了，今天的修复都在工具层，需要重新复核。"</p>
+<p><b>判据失效实证</b>：现有 129 工具判绿/绿*/黄/红判的是算法层（Algorithm.cs/SDK头/行数/工具卡），参数页只写"由公共参数控件承载"一句带过、从未逐项判定。今天 7 个 bug 全在这个盲区——判据全绿、工具照样炸。</p>
+<p><b>新增 P 维度</b>（`utilities/verify-param-page-migration.py`）：对原厂 73 个界面控件工程判三要素（UC是否迁/解析类是否照搬/Operation是否有实现）。状态 P-绿≥0.9相似度 / P-黄部分 / P-红自研摊平嫌疑(&lt;0.6)。<b>首跑：P-绿 2 / P-黄 36 / P-红 35</b>。</p>
+<p class="small">口径限制：脚本"缺类"有跨程序集误报，P-红 35 ≠ 35 个缺陷，是"逐个对照原厂裁决"的复核入口（同 Operation 差集 A13/B8/C4 处理方式）。使用规则：算法层绿 ≠ 工具完成；算法绿但 P-红不算完成。</p>
+</div>
+
+<div class="end_page" style="text-align:center;color:var(--muted);font-size:12px;margin-top:40px;padding-top:16px;border-top:1px solid var(--line)">— 原厂能力双向对照总矩阵 · 2026-12-12 · 仅举证未改码 —</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>框架全层迁移举证清单矩阵</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;font-size:14px;margin:20px;background:#fafafa;color:#222;line-height:1.55}
+h1{font-size:22px;border-bottom:2px solid #444;padding-bottom:8px}
+h2{font-size:17px;margin-top:32px;border-left:4px solid #559;padding-left:8px;background:#eef4fa;padding-top:5px;padding-bottom:5px}
+h3{font-size:15px;margin-top:20px;color:#334}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0}
+th,td{border:1px solid #ccc;padding:5px 8px;vertical-align:top;text-align:left;font-size:13px}
+th{background:#e8e8e8}
+.ok{background:#d8f0d8;color:#1a6b1a}
+.warn{background:#fff3cd;color:#8a6400}
+.bad{background:#f8d7da;color:#a00}
+.note{background:#fff;padding:10px;border-left:3px solid #559;margin:10px 0}
+code{font-family:Consolas,monospace;background:#f2f2f2;padding:1px 3px;font-size:12px}
+.small{font-size:12px;color:#666}
+</style>
+</head>
+<body>
+<h1>框架全层迁移举证清单矩阵</h1>
+<div style="background:#e8f0fe;border-left:4px solid #28a;padding:12px;margin:12px 0">
+<b>📄 给 agent 的提示：机器判定请读同名 <code>框架全层迁移举证清单矩阵-20261211-154200.md</code></b>（纯表格、状态词固定为 绿/绿*/黄/红/待办）。<br>
+本 HTML 是给人看的可视化视图，含图例、历史对比列和配色——agent 曾因解析 HTML 的图例与历史列误判状态（把"旧状态"列的红当成当前缺陷）。<b>状态结论以 md 为准，本 HTML 只作证据细节与人类阅读。</b>二者同步维护。
+</div>
+
+
+<p class="small">版本：2026-12-11 17:00 完整重构。包含本轮全部讨论结论：动态 IO bug 全链排查、分层对照、服务链路、SDK 架构、方法论裁定、已修复台账与未决台账。唯一事实源 = §2 全量逐文件 diff；过程报告只在 §9 索引。</p>
+
+<h2>1. 判定口径与铁律（全局唯一）</h2>
+<table>
+<tr><th>状态</th><th>定义</th><th>举证要求</th></tr>
+<tr><td class="ok">绿</td><td>归一化逐行 diff 一致（命名噪声不算差异）</td><td>脚本或带行号的 diff 结果</td></tr>
+<tr><td class="ok">绿*</td><td>合理偏差：① C++→C# + Halcon 语义迁移；② .NET 4.6.1→10 运行时代差适配；③ 用户裁定占位</td><td>逐参数语义对表 / 原厂 API 在 .NET10 缺失证据 / 用户裁定记录</td></tr>
+<tr><td class="warn">黄</td><td>缺证据，不能定性</td><td>写明"缺什么 + 查了哪些目录"</td></tr>
+<tr><td class="bad">红</td><td>能照抄却换实现 / 简化 / 自研新语义 / 能力缺失</td><td>原厂行号 + 本仓行号 + 修复方向</td></tr>
+</table>
+<div class="note">
+<b>来源与裁定</b>：① 基线=原厂实现（用户多次明确）；② "C++→C# 语言差异"与"框架设计差异"是两码事——不得用前者当理由省掉后者；③ .NET 4.6.1→10 跨代适配属合理偏差（用户 16:00 裁定）；④ 证据不足不算迁移完成，也不算自研，标黄补证（用户 13:xx 裁定）；⑤ 加密狗/授权/PatCreate.dll=用户定性占位（原生件未部署）；⑥ AGENTS.md:94 开发包约定是前期迁移过时要求，不作数（用户 16:41）；⑦ 清单黄/红未清零前不修工具层问题（用户 16:35 前确立）。
+</div>
+
+<h2>2. 逐文件全量举证（唯一事实源）</h2>
+<div class="note">脚本 <code>utilities/audit_full_file_diff.py</code>：改名归一 + 逐行 diff + 原厂行号样本，结果 JSON 落 <code>.workbuddy/audit_*.json</code>。所有状态以此为准；队员抽样/统计结论不单独作判定依据（见 §9）。</div>
+<table>
+<tr><th>层</th><th>原厂目录</th><th>本仓目录</th><th>同名文件</th><th>零差异</th><th>有差异</th><th>证据</th></tr>
+<tr><td>Core</td><td>decompiled/VM.Core/VM.Core</td><td>framework/SunEyeVision.Core/Sev.Core</td><td>71</td><td class="ok">66</td><td>5（复核全绿/绿*，Y1已清）</td><td><code>.workbuddy/audit_core_full.json</code></td></tr>
+<tr><td>XmlParser/ParamTab</td><td>CapabilityAudit/…ParamTab</td><td>framework/…XmlParser/…ParamTab</td><td>308</td><td class="ok">239（补归一后308）</td><td>69（补归一后0真实差异，Y2已清）</td><td><code>.workbuddy/audit_xmlparser_full.json</code> + <code>xmlparser_diff_verdict.md</code></td></tr>
+<tr><td>PlatformSDKCS</td><td>VM.PlatformSDKCS.Audit</td><td>framework/SunEyeVision.PlatformSDKCS</td><td>151</td><td class="ok">132（强归一后145）</td><td>19（强归一后6真实，已归R7/R8/R9全清）</td><td><code>.workbuddy/audit_platformsdk_full.json</code> + <code>audit_platformsdk_diff_report.md</code></td></tr>
+<tr><td>controls XAML</td><td>control-appearance-baml-fullinstall/decoded</td><td>controls/**</td><td>778</td><td class="ok">705(绿326+绿*379)</td><td>73黄→Y3/Y9已清零；R1四批完成、差集456→5</td><td><code>.workbuddy/audit_controls_xaml_full.json</code> + <code>audit_controls_xaml_full.md</code></td></tr>
+</table>
+<h3>2.1 Core 5 个有差异文件（逐条待核）</h3>
+<table>
+<tr><th>文件</th><th>原厂/本仓行</th><th>差异行</th><th>状态</th><th>说明</th></tr>
+<tr><td>DynamicInput.cs</td><td>2582/2582</td><td>472</td><td class="ok">绿*</td><td>168条全为 CSevObjectBase/SevPixelFormat 改名；全归一后22行 namespace；IMVS_* 调用面完全一致，ServerSDKAPI 原厂198方法全在(+7)</td></tr>
+<tr><td>DynamicOutput.cs</td><td>774/774</td><td>384</td><td class="ok">绿*</td><td>全为 ISevPointData/ISevROI/ISevLine 改名；13/13 getter、17/17 grap-type 分支一一对应</td></tr>
+<tr><td>IMVSGroup.cs</td><td>348/348</td><td>66</td><td class="ok">绿</td><td>ISevGroup/变量名改名；当前归一化 diff=6/0，快照过时</td></tr>
+<tr><td>ModuleParam.cs</td><td>242/242</td><td>6</td><td class="ok">绿</td><td>string.Format→+拼接仅写法；当前归一化 diff=0/0</td></tr>
+<tr><td>UserData.cs</td><td>192/192</td><td>8</td><td class="ok">绿</td><td>VmCoreException/GetSevException 改名；当前 real=0</td></tr>
+</table>
+<p class="small">纠错记录：补全归一化前误报 19 文件（SevControls/Sev.Util/Sev 未归一为 VMControls/Hik.Util/Vm），补全后收敛到 5。旧结论"Core 判红"作废——这是抽样统计靠不住的实证。</p>
+
+<h2>3. 已验证修复台账（本轮所有已改码项）</h2>
+<table>
+<tr><th>#</th><th>修复项</th><th>改动文件</th><th>验证结果</th><th>状态</th></tr>
+<tr><td>F1</td><td><b>常量订阅不重建端口绑定</b>（out0=0 最终根因）</td><td>framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:1750-1786</td><td>日志 <code>固化 %out0% 值=[10]</code>（PID 29084 15:22:07）；用户确认"现在都有值了"</td><td class="ok">已验证通过</td></tr>
+<tr><td>F2</td><td>结果固化快照 + 回调唯一写入者（原厂 02743 语义）</td><td>SevModule.cs / SevExecutionEngine.cs / SevSolution.cs</td><td>全链日志通：固化→Raise(订阅者2)→SetValue 字段含 %out0%</td><td class="ok">链路通（R1 四批已完成，无阻断）；待人工实机验收 UI 回显</td></tr>
+<tr><td>F3</td><td>输入行回填 RefreshInputVars + 订阅</td><td>ShellVariableResultHelper.cs / InputParam.xaml.cs</td><td>全量构建 0 错误</td><td class="ok">编译通过；R1 四批完成，全量 build 0 错</td></tr>
+<tr><td>F4</td><td>脚本模块开启结果上报白名单</td><td>tools/SunEyeVision.Tool.ShellModule/ShellModuleModule.cs</td><td>Raise 订阅者=2，实测通</td><td class="ok">已验证</td></tr>
+<tr><td>F5</td><td>Shell.txt 默认模板回落 + ResultShow 文案（原厂 Init:101-117/OnProcess:276-289）</td><td>ShellModuleModule.cs</td><td>插桩确认转存链通，不再误报"未配置脚本"</td><td class="ok">已验证</td></tr>
+<tr><td>F6</td><td>ParamTab 308 类整文件机械改名迁移</td><td>framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/*.cs</td><td>6 轮映射迭代，XmlParser 0 错误、全方案 0 错误</td><td class="ok">编译通过，全量 diff 待跑(Y2)</td></tr>
+<tr><td>F7</td><td>Input2 类别误判删除（原厂 VmModule.cs:3810 只认 "Input"）</td><td>framework/SunEyeVision.Core/Sev.Core/SevModuleDeclaration.cs</td><td>in0 生成，用户实测 UI 对上</td><td class="ok">已验证</td></tr>
+<tr><td>F8</td><td>引用程序集清单空串→"[]"</td><td>ShellScriptVarItem.cs</td><td>引用对话框正常</td><td class="ok">已验证</td></tr>
+<tr><td>F9</td><td>底栏按钮命令绑定接通</td><td>BottomCommand/ButtonControl 链</td><td>预编译实测通过</td><td class="ok">已验证</td></tr>
+<tr><td>F10</td><td>双进程→单进程（RemoteBusiness=0，5 条证据）</td><td>host/SunEyeVision/app.config + 产物 config</td><td>程序正常启动，"消息格式错误"假象消失</td><td class="ok">已验证</td></tr>
+<tr><td>F11</td><td>错误掩盖修复（catch-all→NG 上报）</td><td>SevPlatformServer.cs / SevCorePlatformBackend.cs</td><td>真实错误进日志，不再吞成 0xE0000109</td><td class="ok">已验证</td></tr>
+<tr><td>F12</td><td>单实例接线 D1 + 死键清理 D4</td><td>host/SunEyeVision/Startup/Program.cs + PipeDeliveryStrategy/ApplicationDispatcherInvoker + app.config</td><td>host 编译 0 错误</td><td class="ok">编译通过</td></tr>
+<tr><td>F13</td><td>控件层 2 项按原厂补齐</td><td>RangeConfigListPanel.xaml（ProgressMask+DataTrigger）、HPPyramidFeaturepatMatchDialogUIStyle.xaml（MaskModelFlag+ComboBox）</td><td>XmlUi / FeatureMatchUI 编译 0 错误</td><td class="ok">已修复</td></tr>
+<tr><td>F14</td><td>临时探针全清</td><td>全项目 DIAG-* 探针</td><td><code>grep DIAG- framework/ tools/ controls/</code> 零残留</td><td class="ok">干净</td></tr>
+</table>
+<tr><td>F15</td><td>R1 参数页模板按原厂迁入 39 原文块</td><td>controls/SunEyeVision.XmlUi/styles/ParamTemplates.FullCoverage.xaml</td><td>差集 74→35，XmlUi 编译 0 错；剩 24 依赖工具 WPF 控件类</td><td class="ok">四批24控件全迁（差集456→5），剩5等价/不需要项</td></tr>
+<tr><td>F16</td><td>R5/R6 平台服务对齐：ModuleFrame 两职责挂 Core + 镜像层删除</td><td>Backend.cs / ExecutionEngine.cs / SevSolution.cs；删 SevSolutionMirror.cs；新增 SevFieldResult.cs/SevModuleObserverRegistry.cs</td><td>真证据 02743/00179/03024；全量构建 0 错</td><td class="ok">已对齐</td></tr>
+<tr><td>F17</td><td>R2/R3 算法语义边界固化（绿*，纯注释）</td><td>HalconFeatureMatchEngine.cs:127-133/181-192；FeatureMatchModelEngine.cs:44-52</td><td>HALCON API 能力主对话独立复核；编译 0 错，无行为改动</td><td class="ok">已裁决绿*</td></tr>
+<tr><td>F18</td><td>.NET 安装弹窗根治：发布/release 分线 + 隔离目标扩展三进程</td><td>Directory.Build.targets:26-30（隔离目标条件）；撤销 Publish-SelfContained.ps1 写回 release</td><td>测试宿主文件被自动隔离；三进程目录纯框架依赖、0 残留；启动无弹窗</td><td class="ok">已根治</td></tr>
+<p class="small">注：F1-F14 为前期台账；F15-F18 为四队员+主对话改码。F2/F3 的 R1 阻断已因 R1 四批全迁（差集 456→5）而解除。</p>
+
+<h2>4. 分层结论矩阵（每层一行，不重复状态）</h2>
+<table>
+<tr><th>层</th><th>覆盖</th><th>举证依据</th><th>结论</th></tr>
+<tr><td>framework 核心</td><td>Core / Xml / XmlParser + 约900基础设施文件</td><td>§2 Core 66/71；BaseNode 46/46 逐行一致；XmlParser 308 类迁移编译通过</td><td class="ok">Core 全绿/绿*（Y1 复核 5 文件均改名噪声）；Y2 全量 diff 已证实，Y4 部分待补</td></tr>
+<tr><td>framework 平台服务</td><td>PlatformSDKCS / GateWay / ModuleFrame / Transport</td><td>§5.3 DLL 对照；主体 135/152 对零差；SDK 89 条经补证为原生导出</td><td class="ok">R4✅已清；R5/R6 本轮已对齐（ModuleFrame 挂 Core、镜像删、服务端只建一次）</td></tr>
+<tr><td>framework 其余</td><td>GlobalScript / 算法 / 日志 / 权限</td><td>GlobalScript 4008/4009 翻案为原厂协议迁移；跨代适配绿*</td><td class="ok">R2/R3 绿*；Y5 已证实转绿*（本机 SDK 头文件三项证据齐全）</td></tr>
+<tr><td>controls</td><td>32 子系统 / 778 XAML</td><td>714/778 匹配（队员统计）；F13 修复 2 项</td><td class="ok">R1 四批完成，差集 456→5（剩5等价/不需要）；Y3/Y9 已清零</td></tr>
+<tr><td>host</td><td>2 子系统</td><td>启动链 14 步逐行同构；D1/D4 已改码</td><td class="ok">绿</td></tr>
+</table>
+
+<h2>5. 未决项台账（唯一列表，每项只出现一次）</h2>
+<h3>5.1 红项 R1-R6（必须消除）</h3>
+<table>
+<tr><th>#</th><th>层</th><th>项与性质</th><th>原厂证据</th><th>本仓位置</th><th>修复方向</th></tr>
+<tr><td class="ok">R1✅已完成</td><td>控件/参数页</td><td><b>参数页模板体系——四批迁移完成</b>：原厂并集 <b>456 key</b>，本仓 451；差集 <b>74→35→26→5</b>（四批共迁 24 工具控件 + 前置依赖闭包，全量 build 0 错）。剩 5 项：3 DisplayType 统一键等价、ModelPanel(SDK demo 不需要)、LeftRightControl 命名等价——均有铁证，无需改码</td><td>81份并集456key；evidence/r1_batch{1,2,3,4}_report.md</td><td>styles/主字典 + ParamTemplates.R1Batch{1,2,3,4}.xaml</td><td>无（R1 收口）</td></tr>
+<tr><td class="ok">R2✅绿*</td><td>算法</td><td><b>optimization——裁决为两个不同参数，非语义漂移</b>：本仓 Optimization(0-4)=HALCON 建模期点数优化；原厂 OptimizedFlag(0/1)=导出是否带原图（由 <code>IncludeImageFlag</code> 承载）。本轮纯注释固化证据，无行为改动</td><td>closed-doc:274；MVD_AlgoParamDefine.h:213-217；halcondotnetxl.xml:38379</td><td>HalconFeatureMatchEngine.cs:181-192；FeatureMatchModelEngine.cs:44-52</td><td>已裁决保留 0-4（跨后端合理偏差）</td></tr>
+<tr><td class="ok">R3✅绿*</td><td>算法</td><td><b>contrast Model——降级合理，非静默缺失</b>：HALCON GetShapeModelParams 不返回 contrast、contrast 仅建模期生效，原厂运行期读回阈值无对应能力。本轮注释固化三态语义与降级依据，无行为改动</td><td>FastFeatureMatchParam.cs:59-73；closed-doc:276；halcondotnetxl.xml:38131-38143/38381（主对话独立复核）</td><td>HalconFeatureMatchEngine.cs:127-133</td><td>已裁决降级（跨后端合理偏差）</td></tr>
+<tr><td class="ok">R4✅</td><td>SDK 架构</td><td><b>SDK 未独立发布</b>：语言 C++→C# 合理，框架设计未对齐——强耦合内部程序集、无独立发布包/头文件/文档/模板/示例、契约未接宿主；二次开发只能拿源码</td><td>Development/V4.x/Includes/iMVS-6000PlatformSDKC.h:74/542/695；Libraries/；Samples/</td><td>PlatformSDKCS.csproj:39-50；IToolAlgorithm 仅 Skeleton 一例；ToolAlgorithmCatalog 无宿主调用方</td><td><b>T67 已完成</b>：312 接口覆盖表(.workbuddy/sdk_api_coverage.md:1)=282已有/28机制承担/2真缺失；真缺失 IMVS_PF_SetParamValue_L/SetParamList_L 按头文件 H:338/465 补入；SDK目录 docs/SDK/(Includes/Libraries/Documentations/Samples)；新增契约 IImageData/ISevException；全量0错。未解决：Min/Max元数据不在公开面、BaseInterface.ISevException 暂留</td></tr>
+<tr><td class="ok">R5✅</td><td>平台服务</td><td><b>ModuleFrame——本轮已对齐</b>：原厂 2864KB 原生 DLL，本仓按职责迁移；结果对象构造/观察者注册两职责已挂 Core 链路，删模块通知改走监听者表</td><td>02743:9-18、00179:9-26、03024:133-142 + 补证 03066/01495/01599/01791（原任务书 02065/03334/03494 错位已纠）</td><td>SevFieldResult.cs(113行)+SevModuleObserverRegistry.cs(110行)；Backend:45-48/1682；ExecutionEngine:446</td><td>已对齐（全量构建 0 错）</td></tr>
+<tr><td class="ok">R6✅</td><td>服务链路</td><td><b>镜像同步——本轮已对齐</b>：SevSolutionMirror.cs 已删、SevSolution.cs:2656 注明按原厂投影；服务端只建一次，客户端按应答建投影，自研镜像层清除</td><td>VmSolution.cs:2937/2190-2213；CVmObjectBase.cs:402-475；05792:53</td><td>Backend:804/823（只建一次）；SevSolution.cs:2654</td><td>已对齐（全量构建 0 错）</td></tr>
+<tr><td class="ok">R7✅</td><td>平台服务</td><td><b>InputItem 3D 图像输入缺失</b>：本仓删了 INPUT_TYPE_IMAGE3D 与 SetInputValue(RangeImageBaseData)，无替代</td><td>原厂 InputItem.cs:20,448-500</td><td>framework/SunEyeVision.PlatformSDKCS/…/InputItem.cs:20,361</td><td>按原厂补回 3D 类型与方法（服务层能力一一对应）</td></tr>
+<tr><td class="ok">R8✅</td><td>平台服务</td><td><b>CollectionManager 导出对话框未实现</b>：显式 NotImplementedException</td><td>原厂 CollectionManager.cs:158-203</td><td>framework/…/CollectionManager.cs:181</td><td>按原厂补实现，或标注产品形态不需要并裁决</td></tr>
+<tr><td class="ok">R9✅</td><td>平台服务</td><td><b>批量改名损坏常量名</b>：SSev 应为 SVM（原厂 8355），ImvsSdkDefine.cs:8438 与 MVD_ERROR_CODE.cs:1126</td><td>原厂 ImvsSdkDefine.cs:8355</td><td>ImvsSdkDefine.cs:8438；VisionSdk/…/MVD_ERROR_CODE.cs:1126</td><td>机械改名修正 SSev→SVM（1 行/文件，纯 diff 修复）</td></tr>
+</table>
+<h3>5.2 黄项 Y1-Y9（缺证据；本轮已逐项补证，见各行状态）</h3>
+<table>
+<tr><th>#</th><th>缺什么证据</th><th>已查范围</th><th>补证方式</th></tr>
+<tr><td class="ok">Y1✅已清</td><td>已定性：绿3+绿*2，无红黄；证据 evidence/y1_forensics/</td><td>全量 diff + 归一化</td><td>逐样本核；DynamicInput/Output 做 C++→C# 逐参数对表</td></tr>
+<tr><td class="ok">Y2✅已证实</td><td>XmlParser / PlatformSDKCS / controls XAML 全量逐文件 diff</td><td>audit json 已生成(17:24)</td><td>Core 71/71 改名噪声、XmlParser 0 真实差异、PlatformSDK 6 项归红(R)、controls 统计属实；无未解释真实差异</td></tr>
+<tr><td class="ok">Y3✅已清</td><td>26 个 XAML 无原厂同名件</td><td>三套 BAML 解码集 + decompiled 全库</td><td>Hik* 别名纠错 + 本轮深挖：8 件全部定性——DicEvent=classicdatagridstyle(sim0.985)、ColorRangeScrollView=userscrollview(sim0.971) 转绿*；6 件品牌/配置本产品新增放行（双证据：原厂无承担者+本仓调用方）。黄项 0。报告 evidence/y3y9_final_report.md</td></tr>
+<tr><td class="ok">Y4✅已清零</td><td>framework 基础设施 120+ 项无原厂件</td><td>DLL TypeDef 元数据 + 本机 SDK Apps.Interface.dll + 改名别名查全</td><td>361 项全部定性：14 别名翻案 + 226 放行 + 121 按原厂基线二次翻案（117 DLL 元数据同源、3 架构适配、1 扫描误报）。改动 0 文件。报告 evidence/y4_baseline_report.md</td></tr>
+<tr><td class="ok">Y5✅绿*</td><td>算法头文件级证据：Polarity 2/3、FixPoint 参考点、contrast Manual 低阈值</td><td>本机原厂 SDK `C://Program Files\VisionMaster4.4.0\Development\V4.x\Includes\`（README.md:3 早指明，历次取证漏查）</td><td>三项已证实：Polarity 原厂仅0/1(IVmFastFeatureMatch.h:24-32)、本仓2/3=HALCON扩展；FixPoint=ContourPatMatchCpp.h:108/115；contrast低阈值=:190/197。无剩余</td></tr>
+<tr><td class="ok">Y6✅已定案绿*</td><td>SevSolution 8 项 + 组 ID 上界</td><td>原生 02017:33/93 + 托管 CModuleParamBase.cs:115 + 本仓哨兵用法</td><td><b>非冲突、非缺陷</b>：21998 管"新建模块 ID 分配"（21999 为哨兵 <code>*param_5=10999</code>）、21999 管"%名称%引用识别"上界、10999 是方案根（<code>GLOBAL_MODULE_PARENT_ID</code>）。各管各的，保持 21999/10999；误改 26 处已回退。V440VarData 段名待补（不影响上界定案）</td></tr>
+<tr><td class="ok">Y7✅已证实</td><td>1013 命令号 + 两个 native 函数体 + RelateIO 表</td><td>.testdata/rea/imvs6000-pseudocode/</td><td>1013=case 0x3f5（02119:3402）单模块自执行；两函数体已找到：05254_1806424b0:1-38、05323_1806462c0:1-40（均按句柄查表转调，本仓常量句柄省查表=合理适配）。纠正旧"未确认"</td></tr>
+<tr><td class="ok">Y8✅已证实</td><td><code>ShellScriptVarItem.cs</code> 能力承担者判定</td><td>control-appearance-baml-20261027-uncovered</td><td>原厂件 = <code>ShellDynamicIO.cs</code>(219行)；本仓为空壳别名+自研扩展，空壳→绿*、自研部分待放行</td></tr>
+<tr><td class="ok">Y9✅已清</td><td>controls XAML 73 黄项</td><td>778 XAML 全量比对 + 多副本裁定</td><td>generic 28 件/mainwindow 3 件全定性：BaseControls/Frontend.Controls 聚合器程序集归一后 sim=1.0(35/35、29/29)转绿；其余复核绿/绿*；维持黄 0。报告 evidence/y3y9_final_report.md</td></tr>
+</table>
+
+<div class="note"><b>黄项补证（22:xx 取证队员）</b>：Y2/Y6/Y8 已证实、Y3/Y4/Y7/Y9 部分证实、Y5 已证实（头文件在本机 SDK 目录，三项证据齐全）；报告 <code>evidence/yellow_evidence_report.md</code>(119行)。<b>关键纠错</b>：此前别名漏原厂 <code>Hik*</code>，30+ XAML 误标"无同名件"，补齐后转绿*。</div>
+
+<div class="note"><b>阶段A实施进展（18:18）</b>：T66 镜像同步删除（全量0错）；T68 ModuleFrame 补 2 职责类（SevFieldResult/SevModuleObserverRegistry，全量0错）；R7 3D图像输入补回（InputItem.cs:447-487 按原厂448-485）、R8 靠证据判"产品形态不需要"（原厂依赖 starshipxac.Shell 且无调用方）、R9 SSev→SVM 机械修正（2 处）。全量构建 0 错误。<br>
+<b>纠错</b>：T68 任务书原引 02065/03334/03494 证据错位（实为红黑树原语/上报开关），队员实查按真证据 02743/00179/03024 迁移。教训：台账证据引用必须实查，不能二手转引。</div>
+
+<h2>6. out0=in0 全链排查结论（本轮主线问题的完整记录）</h2>
+<div class="note">按时间顺序记录每个被排除的错误判断与最终根因，供后续避免重蹈覆辙。</div>
+<table>
+<tr><th>阶段</th><th>现象/怀疑</th><th>取证结论</th><th>处置</th></tr>
+<tr><td>1</td><td>执行弹"消息格式错误"</td><td>错误码算错（0xE0000009 vs 实为 0xE0000109）；服务端 catch-all 把真实异常吞成协议错误</td><td>F11 错误如实透传</td></tr>
+<tr><td>2</td><td>服务端"缺少端口 in0,out0"</td><td>双进程下端口只在客户端集合，未下发服务端</td><td>F10 回归单进程（原厂形态）</td></tr>
+<tr><td>3</td><td>预编译成功但执行回落 Shell.txt 模板</td><td>SetShellContent→ShellContent 转存链时序问题</td><td>F5 按原厂 Init/OnProcess 修</td></tr>
+<tr><td>4</td><td>in0 不生成</td><td>本仓把 Input2 类别当输入，原厂只认 "Input"（VmModule.cs:3810）</td><td>F7 删除 Input2 判定</td></tr>
+<tr><td>5</td><td>UI 回显 in0"无结果"/out0=0</td><td>Service 回调链、订阅者数、GetHashCode 映射全部实测通；根因是填值时 RelateIO 被 UnSubscribe 清成 null 且常量订阅不重建</td><td><b>F1 最终根因修复</b>（常量订阅构造 SevConstantIO 并 ApplyPortRelation）</td></tr>
+<tr><td>6</td><td>多轮探针反复操作无进展</td><td>方法错误：挤牙膏式加探针、让用户反复操作；静态逐行 diff 全一致但动态时序不同</td><td>改为一次性加齐探针 + 全量逐文件 diff（§2）</td></tr>
+<tr><td>7</td><td>其他工具参数页空白（用户 8 张截图）</td><td>与 in0/out0 无关，是参数页模板 key 自研分叉（R1）</td><td>列入红项，按清单统一修</td></tr>
+</table>
+
+<h2>7. 专题证据（按主题归档，支撑 §5 红项）</h2>
+<h3>7.1 服务进程实机对照</h3>
+<table>
+<tr><th>侧</th><th>进程</th><th>父子关系</th><th>职责</th></tr>
+<tr><td>原厂</td><td>VisionMaster.exe(6652)</td><td>父=10328</td><td>主程序：UI+引擎</td></tr>
+<tr><td>原厂</td><td>vServerApp.exe(20716)</td><td>父=6652（主程序拉起）</td><td>Dump 收集+状态上报（反编译证实），非业务引擎</td></tr>
+<tr><td>原厂</td><td>MVDLogServer(5252)/MvLogServer(5348)</td><td>父=1100 系统服务</td><td>日志服务</td></tr>
+<tr><td>本仓</td><td>SunEyeVision/Server/LogService/Watchdog（4 exe）</td><td>Server 独立设计</td><td>StartServerByExe=0+RemoteBusiness=0 → Server 默认不启，业务在主进程</td></tr>
+</table>
+<p class="small">定位差异：原厂 vServerApp=监控服务（非业务），本仓 Server=业务服务端（设计上）；本仓多出 Watchdog。业务执行位置两版都在主进程（一致）。</p>
+
+<h3>7.2 服务链路五环节对照</h3>
+<table>
+<tr><th>环节</th><th>原厂</th><th>本仓</th><th>判定</th></tr>
+<tr><td>句柄</td><td>托管封装 0/1 二值（CVmObjectBase.cs:434-446）；native 基线实为 0/1/2/3 四值（04951_1806225d0.c:47-173）</td><td>0/1/2/3 四值逐分支对齐（SevPlatformHost.cs:268-352）</td><td class="ok">绿*：native 四值语义对齐，托管二值为上层封装</td></tr>
+<tr><td>加载</td><td>客户端=服务端投影（VmSolution.cs:2937/2190-2213）</td><td>镜像层已删（SevSolutionMirror.cs 删）；服务端只建一次 Backend:804/823，客户端应答建投影</td><td class="ok">R6✅本轮对齐</td></tr>
+<tr><td>执行</td><td>1003=case 0x3eb / 1013=0x3f5(单模块) / 1030=0x406（02119 分发）</td><td>单进程直调（用户裁定原厂形态 F10）；双进程 1003/1013/1030 逐一对齐 native</td><td class="ok">绿*：命令号一致；"双进程1013"为描述失真，流程仍走1003</td></tr>
+<tr><td>回传</td><td>回调→GetHashCode 写端口（VmSolution.cs:4239-4343）</td><td>固化→SDK 事件→SetValue（同 GetHashCode，SevSolution.cs:5011）</td><td class="ok">核心一致</td></tr>
+<tr><td>参数/订阅</td><td>1016=case 0x3f8；RelateIO 由服务端持有（Y7 两函数体已取证）</td><td>1016 一致；单进程本地字典/双进程 1011/1012 交服务端（承载适配）；常量订阅重建 RelateIO（F1）</td><td class="ok">绿*：能力承担者完整，Y7 已证实</td></tr>
+</table>
+
+<h3>7.3 平台服务层 DLL/项目对照</h3>
+<table>
+<tr><th>原厂</th><th>大小</th><th>本仓</th><th>大小</th><th>状态</th></tr>
+<tr><td>VM.PlatformSDKCS.dll</td><td>515KB</td><td>SunEyeVision.PlatformSDKCS.dll</td><td>698KB</td><td class="ok">主体迁移（158 件）</td></tr>
+<tr><td>ModuleFrame.dll</td><td>2864KB</td><td>SunEyeVision.ModuleFrame.dll</td><td>本轮职责迁移：结果对象/观察者注册（+223行）</td><td class="ok">R5✅本轮补职责挂 Core</td></tr>
+<tr><td>VM.Framework.Container.dll</td><td>324KB</td><td>SunEyeVision.Framework.Container.dll</td><td>218KB</td><td class="ok">绿*：差集227项全为 Interception*(AOP/.NET10移除)，显式 Compile Remove + 零消费者</td></tr>
+<tr><td>GateWayFrameworkMain.dll</td><td>536KB</td><td>SunEyeVision.GateWay.FrameworkMain.dll</td><td>298KB</td><td class="ok">绿*：32/32类型、225/225方法、107/107资源全对齐；体积差为资源编码</td></tr>
+<tr><td>GateWayFrameworkData.dll</td><td>171KB</td><td>SunEyeVision.GateWay.FrameworkData.dll</td><td>172KB</td><td class="ok">对齐</td></tr>
+<tr><td>iMVS-6000PlatformSDKCS.dll / GW-PlatformSDK.dll / GateWayFrame.dll</td><td>951/507/552KB</td><td>无（C++→C# 语义迁移，312 接口覆盖表 282+28+2）</td><td>—</td><td class="ok">R4✅本轮 SDK 独立发布</td></tr>
+<tr><td>iMVS-6000PlatformSDK.dll / PlatformManager.dll 等原生</td><td>13.4MB/9.3MB</td><td>无（不链接）</td><td>—</td><td class="warn">C++→C# 语义迁移</td></tr>
+<tr><td>—</td><td>—</td><td>Contracts.dll=本产品契约层放行；PlatformClient/Protocol=已删源码的僵尸残留（隔离区，不在产物）</td><td>—</td><td class="ok">Contracts 放行；僵尸 DLL 从对照表移除（非能力、与 R4 无关）</td></tr>
+</table>
+
+<h3>7.4 SDK 形态与二次开发能力</h3>
+<table>
+<tr><th>维度</th><th>原厂</th><th>本仓</th></tr>
+<tr><td>交付物</td><td>独立 SDK 包：头文件 + .lib + DLL + 4 份 CHM + C#/VC/QT 示例</td><td class="ok">T67 本轮补齐 <code>docs/SDK/</code>(Includes/Libraries/Documentations/Samples)；四层目录+README 已建</td></tr>
+<tr><td>对外接口</td><td>87 个 __stdcall 导出 + 312 个 IMVS_* + IVmSolution.h 31 纯虚方法</td><td class="ok">312 接口覆盖表：282 已有/28 机制承担/2 真缺失已补入；新增契约 IImageData/ISevException</td></tr>
+<tr><td>二次开发</td><td>仅凭 DLL + 头文件 + 文档即可</td><td class="ok">Min/Max=运行时数据（原厂头文件零命中，保留）；ISevException 原厂无此面（保留，宿主 DLL 已补入 docs/SDK/Libraries/README.md）；样例签名全匹配、实机验收"代码具备/产物走 Pack-Release→dist"（docs/SDK/Libraries 是样板目录不预置 DLL，≠产物缺失）</td></tr>
+</table>
+
+<h2>8. 方法论与关键讨论结论（防重蹈覆辙）</h2>
+<table>
+<tr><th>#</th><th>结论</th><th>来源/场景</th></tr>
+<tr><td>M1</td><td>工具只是探针，根因在框架链路——不在工具层打补丁</td><td>用户多次强调；7 个问题中 6 个在框架层</td></tr>
+<tr><td>M2</td><td>先按整链迁移对齐，原因在对齐过程中浮现；不从症状直接猜修</td><td>用户 13:44 "说不定在链路迁移对齐过程中就能找到原因"</td></tr>
+<tr><td>M3</td><td>UI 铁律：逐控件对齐 BAML 反编译产物；签名对齐≠行为对齐</td><td>项目铁律；参数页模板自研分叉(R1)是反例</td></tr>
+<tr><td>M4</td><td>"同构/等价"多数就是自研，禁止用它代替迁移；只有 C++→C# 语义迁移与跨代适配例外且需举证</td><td>用户 14:0x "同构/等价不就是自研么"</td></tr>
+<tr><td>M5</td><td>不能在错误的流程上修 bug；修前先确认该流程与原厂是否一致</td><td>用户 14:45 "如果流程都不一致，修复好的 bug 也是有问题"</td></tr>
+<tr><td>M6</td><td>语言和框架设计两码事——不能用 C++→C# 掩盖框架设计未对齐</td><td>用户 16:39</td></tr>
+<tr><td>M7</td><td>证据不足不算迁移完成，也不算自研，标黄补证</td><td>用户 15:2x "证据不足不能当语义迁移"</td></tr>
+<tr><td>M8</td><td>一次性加齐探针/证据，不要挤牙膏式反复让用户操作</td><td>本轮教训：用户操作 8+ 次，方法错误</td></tr>
+<tr><td>M9</td><td>清单举证必须逐文件、可复现，抽样统计不算举证</td><td>用户 16:49 "清单举证非常不到位" → 催生 §2 脚本</td></tr>
+<tr><td>M10</td><td>不反复问用户，自己定优先级推进；但架构级裁决点需用户确认</td><td>用户 16:43 "你自己设计优先级""不要再问我了"</td></tr>
+</table>
+
+<h2>8.5 矩阵 → 任务映射（怎么定目标和下一步）</h2>
+<div class="note">矩阵是状态台账，不是任务清单。映射规则：<b>每个 R 编号 = 一个必做修复任务；每个 Y 编号 = 一个必做补证任务；矩阵缺的"行为验收"= T70 补齐</b>。任务卡已建，编号 T63-T70。</div>
+<table>
+<tr><th>任务</th><th>对应矩阵项</th><th>目标（一句话）</th><th>验收口径</th><th>依赖</th><th>优先级</th></tr>
+<tr><td class="ok">T63✅</td><td>Y2✅</td><td>补跑三块全量逐文件 diff</td><td>三块 JSON 落盘并回填 §2；Y2 已证实无未解释真实差异</td><td>—</td><td class="ok">已完成</td></tr>
+<tr><td class="ok">T64✅</td><td>Y1✅</td><td>核 Core 5 差异文件逐样本定性</td><td>5 文件全绿/绿*（改名噪声），Y1 已清</td><td>T63</td><td class="ok">已完成</td></tr>
+<tr><td class="ok">T65✅已完成</td><td>R1</td><td>按原厂补 key + 删自研，回 XML 元素名 key + 程序集合并</td><td>四批迁入 24 控件 + 前置闭包，差集 456→5（编译 0 错）；剩 5 等价/不需要项有铁证</td><td>—</td><td class="ok">已完成</td></tr>
+<tr><td class="ok">T66✅</td><td>R6</td><td>镜像同步 → 原厂投影模型</td><td>本轮确认 SevSolutionMirror.cs 删、服务端只建一次(Backend:804/823)、客户端应答建投影；五环节无自研镜像层</td><td>T63/T64</td><td class="ok">本轮完成</td></tr>
+<tr><td class="ok">T67✅</td><td>R4✅</td><td>SDK 独立发布 + 二次开发能力</td><td>312 接口覆盖+docs/SDK 四层目录+清单补齐；实机验收代码具备/产物走 Pack-Release</td><td>T66</td><td class="ok">已完成（实机待排期）</td></tr>
+<tr><td class="ok">T68✅</td><td>R5</td><td>ModuleFrame 结果对象/观察者注册两职责挂 Core</td><td>本轮挂载 Backend:45-48/1682+ExecutionEngine:446；真证据 02743/00179/03024，全量构建 0 错</td><td>T66</td><td class="ok">本轮完成</td></tr>
+<tr><td class="ok">T69✅</td><td>R2/R3</td><td>optimization/contrast 语义对齐</td><td>本轮裁决两项绿*（两个参数/降级合理），纯注释固化证据；HALCON API 能力主对话独立复核</td><td>T64(Y5并行)</td><td class="ok">本轮完成</td></tr>
+<tr><td>T70</td><td>矩阵缺口</td><td>建工具行为差异台账（补验收层）</td><td>8 截图 5 工具 + 代表性工具逐项列原厂 vs 本仓现象</td><td>T65</td><td>待办（工具 UI 阶段）</td></tr>
+</table>
+<p class="small"><b>用户目标（17:02 校准）</b>：优化完成后，<b>从 SDK 到服务各层的能力与原厂一一对应、diff 迁移、平台链路对齐，才能继续开发上层建筑</b>。据此分两阶段——<br>
+<b>阶段 A · 底层能力对齐（唯一当前目标，完成前不做上层）</b>：T63 事实源 → T64 Core 核 → T66 平台链路（镜像→投影，五环节对齐）→ T67 SDK 能力面/独立发布 → T68 ModuleFrame 服务层能力面。验收 = 各层能力与原厂一一对应 + 平台链路逐环节对齐。<br>
+<b>阶段 B · 上层建筑</b>：T65 四批迁入 24 控件（R1 差集 456→5 收口）、T69 裁决绿* 完成、T70 行为差异台账未建。<b>2026-12-11 22:xx 更新</b>：阶段 A 红项 R2/R3/R5/R6 本轮全清，R1 降黄；底层框架层红项基本清零，工具层本轮未动（守"底层未对齐不碰工具"铁律）。</p>
+<div class="note"><b>优先级修正记录</b>：此前把 T65（参数页模板，可直接感知）排 P0 是错的——它是上层建筑。按用户目标，SDK→服务各层能力对齐是所有上层开发的前置条件，故 T66/T67/T68 升 P0，T65/T69/T70 降为阶段 B 并标阻塞。</div>
+<div class="note"><b>每完成一项的动作</b>：① 更新本文 §3 已修复台账（加 F 编号）或划掉 §5 的 R/Y 编号；② 对话任务列表置 completed 并给验证结果；③ 全量构建或相应用例通过才算完成，编译通过不等于行为通过（M 教训）。</div>
+
+<div class="note"><b>底层对齐四队员（历史记录）</b>：R2/R3 绿*、R5/R6 对齐、R1 首轮差集 74→35、黄项取证纠错；主对话独立核验 + 全量构建 0 错。当时未决的 Y6/R1/Y5/Y7 现均已收口（Y6 定案绿*、R1 四批完成差集 456→5、Y5 转绿*、Y7 已证实）。详见 §10-§11.4。</div>
+
+<div class="note"><b>阶段 A 完成（18:30）</b>：按用户目标"从 SDK 到服务各层能力与原厂一一对应、diff 迁移、平台链路对齐"——T63 三块全量事实源、T64 Core 全绿、T66 镜像同步删除、T68 ModuleFrame 补 2 职责、R7/R8/R9 能力缺口补齐、T67 SDK 312 接口面对齐+独立发布形态，<b>全部完成且全量构建 0 错误</b>。<b>阶段 B（上层建筑）现已解锁</b>：T65 参数页模板分叉、T69 算法参数、T70 行为差异台账——按 §8.5 执行。</div>
+
+<h2>9. 过程文件索引（存档，不参与判定）</h2>
+<ul>
+<li><code>docs/collaboration/handoff/平台服务层逐子系统迁移对照取证-20261211.md</code> / <code>…红项补证与可迁移性裁决-20261211.md</code> — 平台层初查与补证</li>
+<li><code>docs/collaboration/宿主程序层对照取证-20261211.md</code> — host 对照</li>
+<li><code>artifacts/原厂平台服务层完整服务链路逐环节取证.md</code> — 原厂链路</li>
+<li><code>utilities/_sev_member_verdict.md</code> / <code>utilities/_core_algorithm_forensics.md</code> — 成员判定与算法对表</li>
+<li><code>utilities/audit_full_file_diff.py</code> + <code>.workbuddy/audit_*.json</code> — 全量逐文件举证（§2 事实源）</li>
+<li><code>docs/05-框架架构/2026/12/11/全链路分层迁移对照总表-20261211-104900.html</code> — 早期九层概览（已被本文取代）</li>
+</ul>
+
+
+<h2>10. 底层对齐实施结果（2026-12-11 21:xx，四队员并行 + 主对话集成验证）</h2>
+<p class="small">本节记录 §5 红黄项在本轮的推进。四条线文件边界互斥，均原厂证据先行；主对话独立核验改动与证据，最后做全量集成构建（0 错误）。旧结论保留在 §1–§9 作为演进证据。</p>
+
+<h3>10.1 本轮状态变更总表</h3>
+<table>
+<tr><th>项</th><th>旧状态</th><th>本轮结论</th><th>证据/验证</th><th>剩余</th></tr>
+<tr><td class="ok">R1 参数页模板</td><td>红：缺 205 key / 自研 10</td><td class="ok">差集 456→5，四批迁入 24 控件 + 前置闭包</td><td>原厂 81 份字典并集 456 key；本仓 XmlUi/styles 并集 450；<code>ParamTemplates.FullCoverage.xaml</code> 按原厂逐块迁移，改名归一；XmlUi 编译 0 错</td><td>35 中：1 命名等价、10 已有等价/统一键覆盖、24 依赖工具 WPF 控件类（属工具 UI 线）</td></tr>
+<tr><td class="ok">R2 optimization</td><td>红：语义偏差</td><td class="ok">绿*（裁决：两个不同参数，非同一语义）</td><td>本仓 Optimization(0-4)=HALCON 建模期点数优化（<code>halcondotnetxl.xml:38379</code>）；原厂 OptimizedFlag(0/1)=导出是否带原图（闭口:274 / MVD_AlgoParamDefine.h:213-217），由 <code>IncludeImageFlag</code> 承载。纯注释固化，无行为改动</td><td>无</td></tr>
+<tr><td class="ok">R3 contrast Model</td><td>红：三态缺 Model</td><td class="ok">绿*（降级合理，非静默缺失）</td><td>HALCON <code>GetShapeModelParams</code> 返回参数无 contrast（<code>halcondotnetxl.xml:38131-38143</code>），contrast 仅建模期生效（:38381）；原厂三态证据 FastFeatureMatchParam.cs:59-73 / 闭口:276。主对话独立复核 API 属实</td><td>无</td></tr>
+<tr><td class="ok">R5 ModuleFrame</td><td>部分：2 职责已补，未挂 Core</td><td class="ok">已对齐</td><td>02743:9-18 / 00179:9-26 / 03024:133-142 + 补证 03066/01495/01599/01791；挂 <code>Backend:45-48/1682</code>、<code>ExecutionEngine:446</code>；<code>SevFieldResultPool</code> 承载字段池</td><td>无</td></tr>
+<tr><td class="ok">R6 镜像同步</td><td>旧：T66 已删待确认（现已确认对齐）</td><td class="ok">已对齐</td><td><code>SevSolutionMirror.cs</code> 已删、<code>SevSolution.cs:2656</code> 注明按原厂投影；服务端只建一次 <code>Backend:804/823</code>；证据 VmSolution.cs:2937 / CVmObjectBase.cs:402-475</td><td>无</td></tr>
+<tr><td class="ok">Y6 组 ID 上界✅</td><td>黄：上界差 1 待证</td><td class="ok">绿*·已定案：两份证据各管各的，非冲突</td><td>深挖语义链定案：原生 <code>02017:33/93</code> 的 <code>&lt;999</code> 判"<b>新建普通模块 ID 分配</b>"（上界21998）；托管 <code>CModuleParamBase.cs:115</code> <code>&lt;=21999</code> 判"<b>%名称% 变量引用识别</b>"上界。<code>*param_5=10999</code> + 本仓 <code>GLOBAL_MODULE_PARENT_ID=10999</code>/<code>nParentNodeID=10999</code>/<code>nProcessID==10999</code> 证实 10999 是方案根哨兵、非真实模块号。两者不矛盾。队员按原生改 26 处已回退，保持 21999/10999</td><td>无（详见 §11 Y6 定案）</td></tr>
+</table>
+
+<h3>10.2 黄项取证纠错（Y3/Y9）</h3>
+<div class="note">此前 controls 审计的别名归一只做 <code>Sev→Vm</code>，<b>漏掉原厂 <code>Hik*</code> 前缀</b>（原厂 ImageView 族 basename 为 <code>hik*.xaml</code>）。补齐后 30+ 个此前标"无同名件"的 XAML 实为改名件（相似度 0.79–0.96、行数一一对应），可大批转绿*。原厂 basename 索引 <code>evidence/y3_orig_names.txt</code>（796 项）。报告 <code>evidence/yellow_evidence_report.md</code>（119 行）：Y2 已证实、Y3 部分证实+8 件本产品新增、Y4 部分、Y5 已证实（头文件在本机 SDK）、Y6 已证实、Y7 部分（两 SDK 函数体待反编译）、Y8 已证实（原厂件 ShellDynamicIO.cs 219 行）、Y9 大部分已证实。</div>
+
+<h3>10.3 集成验证与清理</h3>
+<div class="note">四条线全部完成后主对话做全量 <code>dotnet build SunEyeVision.slnx -c Release</code>：<b>0 错误</b>（2 个既有 NU1510 警告）。首轮构建曾因运行中的程序 PID 6096 锁 dll 报 MSB3021/MSB3027（rule-024 §5 文件锁假象），停进程后重编通过，非代码缺陷。清理本轮诊断引入的 3 行 <code>[DIAG-PARAM]</code> 探针（ParamListView / ParamUserControl），全仓 DIAG 探针零残留（rule-008 代码纯净）。</div>
+
+<h3>10.4 阶段判定（按用户"底层未对齐不碰工具"铁律）</h3>
+<div class="note">R2/R3/R5/R6 已清零；R1 四批迁移完成、差集 456→5（剩 5 等价/不需要项有铁证）；Y6 定案绿*、Y5 转绿*、Y7 已证实。<b>底层框架层红黄全清</b>，当时"工具层未动"的历史状态已由 R1 四批迁移取代。详见 §11.4。</div>
+
+
+<h2>11. 底层差异补证第二轮（2026-12-11 22:xx，四队员并行 + 主对话集成验证）</h2>
+<p class="small">承接 §10。把 §2/§5/§7 里"悬空差异"（标差异但未进红项台账）逐项补证定性。四队员文件边界互斥，主对话独立核查证据 + 全量集成构建 0 错误（34 警告）。本轮工具层仍未动。</p>
+<table>
+<tr><th>项</th><th>旧状态</th><th>本轮结论</th><th>证据/核查</th></tr>
+<tr><td class="ok">PlatformSDK 6 项真实差异</td><td>§2 强归一后 6 真实差异未进台账</td><td>绿/绿*归零，无需改码</td><td>1/3 红项 R7/R8/R9 修复本就在工作树；4/5/6 补证绿*。报告 evidence/platformsdk_6diff_report.md；PlatformSDKCS 编译 0 错</td></tr>
+<tr><td class="ok">§7.2 句柄/执行/参数订阅</td><td>（旧）不一致/命令体系不同/Y7待补 → 现全绿*</td><td>三项全绿*（已就地更新 §7.2）</td><td>句柄 native 四值 04951:47-173；执行 1003/1013/1030=case 0x3eb/3f5/406；Y7 两函数体 05254/05323 已找到（主对话验证文件存在）。报告 evidence/service_chain_diff_report.md</td></tr>
+<tr><td class="ok">§7.3 Container/GateWay/多出 DLL</td><td>部分 / 本仓多出→R4</td><td>全绿*或放行（已就地更新 §7.3）</td><td>Container 差集227项全 Interception*（.NET10移除，零消费者）；GateWay 32/32类型225/225方法全对齐；PlatformClient/Protocol 为已删源码僵尸残留（隔离区，不在产物），从对照表移除；Contracts 本产品契约层放行。报告 evidence/sdk_dll_diff_report.md</td></tr>
+<tr><td class="ok">Y4 基础设施✅</td><td>120+ 项无原厂件</td><td>361 项清零（14 翻案 + 226 放行 + 121 二次翻案），改动 0 文件</td><td>三库同名声明精确匹配；报告 evidence/infra_y4y6_report.md + evidence/y4_type_scan.json</td></tr>
+</table>
+<div class="note"><b>Y6 组 ID 上界——已定案（绿*，非缺陷）</b>：初看原生 C <code>02017:33/93</code>（<code>&lt;999</code>→21998/10998）与托管反编译 <code>CModuleParamBase.cs:115</code>（<code>&lt;=21999</code>）矛盾，深挖语义链后确认<b>两者各管各的、不冲突</b>：① 原生 <code>&lt;999</code> 判"<b>新建普通模块 ID 分配</b>"，21999/10999 是段结束哨兵（<code>*param_5=10999</code>）；② 托管 <code>&lt;=21999</code> 判"<b>%名称% 变量引用识别</b>"的上界；③ 本仓 <code>GLOBAL_MODULE_PARENT_ID=10999</code>、<code>nParentNodeID=10999</code>、<code>nProcessID==10999</code> 证实 10999 是方案根哨兵、非真实模块号，不会被新建成模块。故保持 21999/10999 正确；队员按原生改 26 处已回退。不属证据不足，也不属自研——是同一数字的双重角色被误判为冲突。报告 evidence/infra_y4y6_report.md §B。</div>
+<div class="note"><b>§7.4 SDK 遗留（第三批收口）</b>：Min/Max=运行时数据（保留）；ISevException 宿主 DLL=<code>SunEyeVision.Controls.BaseInterface.dll</code>（csproj:53 传递引入）已于第三批补入 docs/SDK/Libraries/README.md；实机验收表述固化为"代码条件具备/产物走 Pack-Release→dist"，docs/SDK/Libraries 为样板目录不预置 DLL（≠产物缺失），不虚称已跑通。实机跑通待排期。</div>
+<div class="note"><b>集成验证</b>：全量 <code>dotnet build SunEyeVision.slnx -c Release</code> 34 警告 <b>0 错误</b>。本轮所有队员结论均为"补证定性"，除已回退的 Y6 外无新增产品码改动。工具层本轮未动。</div>
+
+
+<h3>11.1 第三批收口（22:4x，四队员回报 + 主对话核查）</h3>
+<table>
+<tr><th>项</th><th>结论</th><th>核查/产物</th></tr>
+<tr><td class="ok">Y6 组 ID 上界</td><td>绿* 定案（非冲突、非缺陷）</td><td>深挖语义链：21998 管"新建模块 ID 分配"、21999 管"%名称%引用识别"+方案根哨兵，各管各的。误改 26 处已回退，保持 21999/10999。见 §10/§11 Y6 行</td></tr>
+<tr><td class="ok">Y3/Y9 黄项</td><td>全部清零（维持黄 0）</td><td>DicEvent=classicdatagridstyle(sim0.985)、ColorRangeScrollView=userscrollview(sim0.971)、两 generic 聚合器程序集归一后 sim=1.0；本产品新增件双证据放行。报告 evidence/y3y9_final_report.md</td></tr>
+<tr><td class="ok">§7.4 SDK 遗留</td><td>清单补齐、验收条件固化</td><td>ISevException 宿主 DLL=SunEyeVision.Controls.BaseInterface.dll（csproj:53 传递引入），已补入 docs/SDK/Libraries/README.md；实机验收表述"代码具备/产物走 Pack-Release→dist"，不虚称跑通。改动仅 docs/SDK/**</td></tr>
+<tr><td class="ok">R1 四批 + 今晚归位全部完成</td><td>差集 456→5，剩 5 等价/不需要项</td><td>24 张卡片（evidence/r1_controls_migration_cards.md）：可直接迁 9 / 需先迁依赖 11 / 待裁决 4，四批 + 12-13 类归位后全部转绿。需先迁依赖 11 项由批次2/3 照搬完成；原待裁决 4 项按原厂基线定性：InverseBooleanConverter 照迁并存、DeleteTextBox 补 5 DP、ModelPanel 为 SDK demo 无消费者、LocalImageList 补 CustomTabWidth 由改名件承载，均不再需用户裁决；今晚 77 类归位 + 专属字典收口 build 0 错</td></tr>
+</table>
+<div class="note"><b>底层对齐阶段总结（历史）</b>：红项 R1-R9、黄项 Y1-Y9、§7 悬空差异全部定性。当时 R1 余 24 项已备迁移卡片；<b>现 R1 四批已全部实施完成（差集 456→5，全量 build 0 错），见 §11.4</b>。</div>
+
+
+<h3>11.2 R1 第一批 9 项工具控件迁移（23:xx，工具 UI 首次实施）</h3>
+<div class="note">按 R1 迁移卡片第一批（9 项可直接开工）逐控件照搬原厂：CalculatorPro / DynamicCameraParamList / EnumerationLxN / MLClassifyData / MarkFindConfigPanalData / PathDrawingGuide / ROISelecter_GroupControl / ThresholdAreaList / IntegerValueConvert。含依赖闭包约 68 个源文件，补 9 个 DataTemplate key（新字典 <code>ParamTemplates.R1Batch1.xaml</code> 由主字典合并）。主对话核查：MarkFind 961 行 / PathDraw 362 行与原厂行数精确一致、IntegerValueConvert 与原厂逐行一致仅命名空间改名——照搬属实，非自研。<b>key 差集 35→26</b>，全量 Release build <b>0 错误</b>。报告 <code>evidence/r1_batch1_report.md</code>。第二/三/四批已接续完成，R1 全部收口（差集 456→5），见 §11.4。</div>
+
+
+<h3>11.3 Y4 按原厂基线二次翻案：黄项清零（23:5x）</h3>
+<div class="note">用户裁定"分得清主次，原厂是主"——不再拿本仓当主体征询删留，按原厂基线逐项处理。队员查全路径后 <b>Y4 121 项黄 → 0</b>：117 项凭原厂 DLL ECMA-335 TypeDef 元数据注册表（<code>full-audit/batch*/util-rea.json</code> 等 11 份）+ 本机 SDK <code>Apps.Interface.dll</code> 铁证同源；3 项本产品架构适配（全路径查无 + 真实 host 调用方）；1 项扫描误报。前轮"三库零命中"全错，根因是漏查 DLL 元数据与本机 SDK 目录（Y5/Y3/Y9 同类教训）。<b>改动文件 0</b>（本仓实现与原件同源，无需改码）。主对话核查 util-rea.json 中 Hik.Util.Reflection.ReflectionHelper / FindType / IsNestedBaseType 均在、Apps.Interface.dll 在本机 SDK 存在、Apps.Interface 五接口在报告证据内。报告 <code>evidence/y4_baseline_report.md</code>。<b>至此底层黄项归零：红 0 / 黄 0。R1 后续四批全部迁完，差集 456→5（剩5等价/不需要）。</b></div>
+
+
+<h3>11.4 R1 四批迁移全部完成（00:2x，工具 UI 收口）</h3>
+<div class="note">按 R1 迁移卡片分四批逐控件照搬原厂，共迁 <b>24 个工具控件 + 前置依赖闭包</b>（SuperImageButton/BoolTo*Converter/ItemsConverter/DynamicResultView/ProtocolIn-Out 族等）：<br>
+① 第一批 9 项（CalculatorPro/DynamicCameraParamList/EnumerationLxN/MLClassifyData/MarkFindConfigPanalData/PathDrawingGuide/ROISelecter_GroupControl/ThresholdAreaList/IntegerValueConvert）；② 第二批 6 项 + 共享前置件（FewShot/ColorRecognition/DataQueue/GlobalRunParam/TriggerProcedure）；③ 第三批 5 项（ProtocolIn/Out/OutByte/OutShell + ReadFilePanel）；④ 第四批 4 项按原厂基线处理（InverseBooleanConverter 照迁、DeleteTextBox 补 5 个 DP、ModelPanel 确认为 SDK demo 不需要、LocalImageList 补 CustomTabWidth 一行并以改名件承载两程序集副本避免 55KB 基类分叉）。<br>
+⑤ <b>12-13 类归位与字典收口</b>：77 个 ParamObject 类按原厂程序集形态归位 <code>controls/SunEyeVision.XmlUi/Apps.XmlParser.ParamTab/</code>（含 DataQueue 系列、协议族 DataAnalysis/DataAssemble），FullCoverage 整份并入 XmlUi 专属字典（137 key），报告 <code>.tmp/paramobject-assembly-alignment.md</code> / <code>.tmp/ui-exclusive-dict-rebuild.md</code>。<br>
+<b>key 差集 74→35→26→5</b>：剩 5 项均有铁证无需改码（3 DisplayType 统一键等价、ModelPanel 不需要、LeftRightControl 命名等价）。全量 Release build <b>0 错误</b>（<code>.tmp/paramobject-align-build11.log</code>）。报告 evidence/r1_batch{1,2,3,4}_report.md。<b>至此红 0 / 黄 0 / 待办 1（仅 SDK 实机人工验收待排期）。</b></div>
+
+</body>
+</html>

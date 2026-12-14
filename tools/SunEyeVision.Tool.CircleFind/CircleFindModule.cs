@@ -53,7 +53,7 @@ public class CircleFindModule : SevModule
 			: (x, y) => IsInAnyPolygon(x, y, blindAreas);
 		long started = Stopwatch.GetTimestamp();
 		CircleFindOutcome outcome = CircleFindAlgorithm.Run(image, annulus, options, isBlindArea);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, runTime);
 		PublishBlindAreas(blindAreas);

@@ -49,8 +49,8 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 			}
 			try
 			{
-				SevModule sevModule = GetSevModule();
-				if (sevModule != null)
+				SevModule vmModule = GetSevModule();
+				if (vmModule != null)
 				{
 					if (IsSub)
 					{
@@ -61,7 +61,7 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 						_SubData.CurValueA = null;
 						GetParamUnit();
 					}
-					sevModule.UserData["@" + ComName] = StringUtil.UTF8GetBytesPadZero(IsSub.ToString());
+					vmModule.UserData["@" + ComName] = StringUtil.UTF8GetBytesPadZero(IsSub.ToString());
 				}
 			}
 			catch (Exception ex)
@@ -115,10 +115,10 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 				setter2.CreatOperateInstance();
 				_SubData.Initers.Add(setter2);
 				_SubData.SetParentNode(this);
-				SevModule sevModule = GetSevModule();
-				if (sevModule != null)
+				SevModule vmModule = GetSevModule();
+				if (vmModule != null)
 				{
-					string moduleParamBinding = sevModule.ParamSubManager.GetModuleParamBinding(ComName);
+					string moduleParamBinding = vmModule.ParamSubManager.GetModuleParamBinding(ComName);
 					_SubData.SetPropertyValueByNameNotrigger("CurValueA", moduleParamBinding);
 				}
 			}
@@ -134,10 +134,10 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 						{
 							text = text.Remove(num);
 						}
-						SevModule sevModule2 = GetSevModule();
-						if (sevModule2 != null)
+						SevModule vmModule2 = GetSevModule();
+						if (vmModule2 != null)
 						{
-							SevIO ioByPathFromAround = sevModule2.GetIoByPathFromAround(text);
+							SevIO ioByPathFromAround = vmModule2.GetIoByPathFromAround(text);
 							if (ioByPathFromAround == null)
 							{
 								_SubData.CurValueA = null;
@@ -230,9 +230,9 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 	{
 		if (isRemoteMode())
 		{
-			ISevModule sevModule = (GetTopBaseNode() as AlgorithmTabRoot).Owner as ISevModule;
-			FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenRemotePath(sevModule?.ModuleDir);
-			SunEyeVision.DirectoryBrowser.OpenFileDialog openFileDialog = new SunEyeVision.DirectoryBrowser.OpenFileDialog
+			ISevModule vmModule = (GetTopBaseNode() as AlgorithmTabRoot).Owner as ISevModule;
+			FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenRemotePath(vmModule?.ModuleDir);
+			DirectoryBrowser.OpenFileDialog openFileDialog = new DirectoryBrowser.OpenFileDialog
 			{
 				Filter = FilterName,
 				CheckFileExists = false,
@@ -246,7 +246,7 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 					string curValueA = openFileDialog.FileNames.First();
 					CurValueA = curValueA;
 					string directoryName = openFileDialog.GetDirectoryName();
-					ConfigurationHelper.INISetDefaultOpenRemotePath(directoryName, sevModule?.ModuleDir);
+					ConfigurationHelper.INISetDefaultOpenRemotePath(directoryName, vmModule?.ModuleDir);
 				}
 				return;
 			}
@@ -260,8 +260,8 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 		openFileDialog2.CheckFileExists = false;
 		openFileDialog2.CheckPathExists = true;
 		openFileDialog2.Filter = FilterName;
-		ISevModule sevModule2 = (GetTopBaseNode() as AlgorithmTabRoot).Owner as ISevModule;
-		FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenPath(sevModule2?.ModuleDir);
+		ISevModule vmModule2 = (GetTopBaseNode() as AlgorithmTabRoot).Owner as ISevModule;
+		FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenPath(vmModule2?.ModuleDir);
 		if (FileInitDirectory != null)
 		{
 			openFileDialog2.InitialDirectory = FileInitDirectory;
@@ -272,7 +272,7 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 			{
 				CurValueA = null;
 				string path = (CurValueA = openFileDialog2.FileName);
-				ConfigurationHelper.INISetDefaultOpenPath(Path.GetDirectoryName(path), sevModule2?.ModuleDir);
+				ConfigurationHelper.INISetDefaultOpenPath(Path.GetDirectoryName(path), vmModule2?.ModuleDir);
 			}
 		}
 		catch (Exception ex2)
@@ -326,9 +326,7 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 		}
 		else
 		{
-			int val = text.LastIndexOf('\\');
-			int val2 = text.LastIndexOf('/');
-			int num2 = Math.Max(val, val2);
+			int num2 = text.LastIndexOf('\\');
 			if (num2 >= 0 && num2 < text.Length)
 			{
 				text = text.Substring(0, num2);
@@ -367,9 +365,7 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 		if (!string.IsNullOrEmpty(CurValueA))
 		{
 			string text = CurValueA;
-			int val = text.LastIndexOf('\\');
-			int val2 = text.LastIndexOf('/');
-			int num = Math.Max(val, val2);
+			int num = text.LastIndexOf('\\');
 			if (num >= 0 && num < text.Length)
 			{
 				text = text.Substring(0, num);

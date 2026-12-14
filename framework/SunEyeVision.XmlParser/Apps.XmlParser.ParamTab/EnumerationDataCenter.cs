@@ -34,7 +34,7 @@ public class EnumerationDataCenter : Enumeration
 
 	private IList queueList;
 
-	private DelegateCommand _SelectedChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand _SelectedChangedCommand = null;
 
 	public override string DisplayType => "Enumeration";
 
@@ -87,7 +87,7 @@ public class EnumerationDataCenter : Enumeration
 			//IL_0025: Expected Obj, but got Unknown
 			if (_SelectedChangedCommand == null)
 			{
-				_SelectedChangedCommand = new DelegateCommand((Action)SelectedChangedCmdExecute);
+				_SelectedChangedCommand = new Mvvm.Commands.DelegateCommand((Action)SelectedChangedCmdExecute);
 			}
 			return (ICommand)_SelectedChangedCommand;
 		}
@@ -255,12 +255,12 @@ public class EnumerationDataCenter : Enumeration
 	{
 		MyItemState = ItemState.Normal;
 		string text = string.Empty;
-		SevModule sevModule = GetSevModule();
+		SevModule vmModule = GetSevModule();
 		try
 		{
-			if (sevModule != null)
+			if (vmModule != null)
 			{
-				text = sevModule.Params[Name];
+				text = vmModule.Params[Name];
 			}
 			string text2 = text;
 			string value = Value;

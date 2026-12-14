@@ -36,14 +36,27 @@ public sealed class FeatureMatchTrainOptions
 	public int Polarity { get; set; } = 1;
 
 	/// <summary>
+	/// 建模角度起点/终点（度），来自原厂运行页 AngleStart/AngleEnd（默认 -180~180）。
+	/// 传给 HALCON CreateShapeModel 时换算：angleStart=Start×π/180，
+	/// angleExtent=(End−Start)×π/180 —— 注意 HALCON 的 Extent 是「角度跨度」，不是终点角度。
+	/// 建模给全范围后，运行页可在建模范围内任意收窄查找角度而无需重训。
+	/// </summary>
+	public double ModelAngleStartDeg { get; set; } = -180;
+	public double ModelAngleEndDeg { get; set; } = 180;
+
+	/// <summary>
 	/// 角度步长（度）。null = HALCON <c>angleStep</c> 的 <c>"auto"</c>。
 	/// 对应 <c>CreateShapeModel</c> 第 5 形参（<c>libs/halcon/net/halcondotnetxl.xml:38372-38384</c>）。
 	/// </summary>
 	public double? AngleStepDegrees { get; set; }
 
 	/// <summary>
-	/// 模板优化档：0 auto / 1 none / 2 point_reduction_low / 3 point_reduction_medium / 4 point_reduction_high。
-	/// 对应 <c>CreateShapeModel</c> 的 <c>optimization</c>。
+	/// 模板优化档（点数优化）：0 auto / 1 none / 2 point_reduction_low / 3 point_reduction_medium / 4 point_reduction_high。
+	/// 对应 <c>CreateShapeModel</c> 的 <c>optimization</c>（<c>halcondotnetxl.xml:38379</c>）。
+	/// <para>R2 语义边界：本参数是 HALCON 建模期点数优化档，不是原厂 <c>OptimizedFlag</c>
+	/// （NONE=0 默认模板 / IMG=1 模板不带原图，管「导出是否带原图」；证据 闭口文档:274、
+	/// <c>MVD_AlgoParamDefine.h:213-217</c>）。两者语义不同、不可对齐；原厂「带原图」语义由
+	/// <c>IncludeImageFlag</c> 承载，故本参数保留 0–4（跨后端合理偏差，详见引擎 ToOptimization 注释）。</para>
 	/// </summary>
 	public int Optimization { get; set; }
 

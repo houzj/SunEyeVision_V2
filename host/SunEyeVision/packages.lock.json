@@ -839,7 +839,8 @@
           "SunEyeVision.Controls.RenderInterface": "[1.0.0, )",
           "SunEyeVision.Data": "[1.0.0, )",
           "SunEyeVision.FeatureMatch.Core": "[1.0.0, )",
-          "SunEyeVision.FeatureMatch.Ncc": "[1.0.0, )"
+          "SunEyeVision.FeatureMatch.Ncc": "[1.0.0, )",
+          "SunEyeVision.Log": "[1.0.0, )"
         }
       },
       "suneyevision.featurematch.ncc": {
@@ -1246,8 +1247,8 @@
       "suneyevision.platformsdkcs": {
         "type": "Project",
         "dependencies": {
+          "SunEyeVision.Contracts": "[1.0.0, )",
           "SunEyeVision.Controls.BaseInterface": "[1.0.0, )",
-          "SunEyeVision.Controls.RenderInterface": "[1.0.0, )",
           "SunEyeVision.ErrorCode": "[1.0.0, )",
           "SunEyeVision.ExternalCall": "[1.0.0, )",
           "SunEyeVision.Localization": "[1.0.0, )",
@@ -1408,6 +1409,7 @@
       "suneyevision.xmlui": {
         "type": "Project",
         "dependencies": {
+          "Microsoft-WindowsAPICodePack-Shell": "[1.1.5, )",
           "Microsoft.Xaml.Behaviors.Wpf": "[1.1.135, )",
           "Mvvm": "[1.0.4, )",
           "SunEyeVision.AppInterface": "[1.0.0, )",

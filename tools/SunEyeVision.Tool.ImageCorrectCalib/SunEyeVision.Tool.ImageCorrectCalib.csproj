@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：畸变校正（原厂 ImageProcessing/IMVSImageCorrectCalibModu）。
+    程序集只依赖 Core / Contracts / Data / PlatformSDKCS 与 HALCON 托管程序集，不引用 WPF / 宿主。
+    端口/参数/参数页来自 modules/ImageProcessing/IMVSImageCorrectCalibModu/ 下的原厂声明包（逐字复制）。
+    构建后按原厂发布契约铺到 Module(sp)\x64\ImageProcessing\IMVSImageCorrectCalibModu\。
+    算法本体在原厂 MVDAlgorithmSDK/Includes/Algorithms/ImageCorrectCalibCpp.h（19 元 warp 矩阵 + ImportCalibFile），
+    .iccal 二进制格式未取证（CURRENT_TASK.md:249），校正系数经二进制参数/标定文件透传，真机行为留用户验证。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>IMVSImageCorrectCalibModuCs</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.ImageCorrectCalib</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\ImageProcessing\IMVSImageCorrectCalibModu\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.PlatformSDKCS\SunEyeVision.PlatformSDKCS.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SunEyeVision.Tool.ImageCorrectCalib.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

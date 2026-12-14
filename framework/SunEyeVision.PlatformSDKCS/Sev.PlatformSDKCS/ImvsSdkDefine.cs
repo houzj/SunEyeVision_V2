@@ -8435,7 +8435,8 @@ public class ImvsSdkDefine
 		/// <summary>
 		/// ch: SVM分类算法的惩罚因子参数错误
 		/// </summary>
-		MVALG_STS_ERR_MVBOCR_PARAM_SSev_C_VALUE = 269500461,
+		// 原厂 VM.PlatformSDKCS/ImvsSdkDefine.cs:8355 为 MVALG_STS_ERR_MVBOCR_PARAM_SVM_C_VALUE
+		MVALG_STS_ERR_MVBOCR_PARAM_SVM_C_VALUE = 269500461,
 		/// <summary>
 		/// ch: 字符识别合格阈值参数错误
 		/// </summary>

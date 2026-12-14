@@ -1,0 +1,140 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>ReadCalibFileModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>ReadCalibFileModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <!-- <Filter Name="FilePath" ValueType="string" IsForce="false" isShow="true" AccessMode="RW"/> -->
+        <Filter Name="RefreshSignal" IsArray="false" ValueType="int" IsForce="false" />
+        <Filter Name="SnapImagePointX1" ValueType="float" IsForce="false" IsArray="false" />
+        <Filter Name="SnapImagePointY1" ValueType="float" IsForce="false" IsArray="false" />
+        <Filter Name="SnapImageR1" ValueType="float" IsForce="false" IsArray="false" />
+        <Filter Name="SnapWorldPointX1" ValueType="float" IsForce="false" IsArray="false" />
+        <Filter Name="SnapWorldPointY1" ValueType="float" IsForce="false" IsArray="false" />
+        <Filter Name="SnapWorldR1" ValueType="float" IsForce="false" IsArray="false" />
+        <Filter Name="TeachWorldPointX1" ValueType="float" IsForce="false" IsArray="false" />
+        <Filter Name="TeachWorldPointY1" ValueType="float" IsForce="false" IsArray="false" />
+        <Filter Name="TeachWorldR1" ValueType="float" IsForce="false" IsArray="false" />
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <!--                 <Filter Name="CalibErrStatus" ValueType="int" IsForce="true" isShow="true" AccessMode="RW"/>
+				<Filter Name="TransError" ValueType="float" IsForce="true" isShow="true" AccessMode="RW"/>
+				<Filter Name="RotError" ValueType="float" IsForce="true" isShow="true" AccessMode="RW"/>
+				<Filter Name="TransWorldError" ValueType="float" IsForce="true" isShow="true" AccessMode="RW"/>
+				<Filter Name="RotWorldError" ValueType="float" IsForce="true" isShow="true" AccessMode="RW"/> -->
+        <Filter Name="RotDirectionState" ValueType="int" IsForce="true" isShow="true" IsArray="false" />
+        <Filter Name="IsRightCoorA" ValueType="int" IsForce="true" isShow="true" IsArray="false" />
+        <!-- 				<Filter Name="PixelPrecisionX" ValueType="float" IsForce="true" isShow="true" AccessMode="RW"/>
+				<Filter Name="PixelPrecisionY" ValueType="float" IsForce="true" isShow="true" AccessMode="RW"/>
+				<Filter Name="PixelPrecision" ValueType="float" IsForce="true" isShow="true" AccessMode="RW"/> -->
+        <Combination Name="RotCenterImage" Style="POSTURE" IsArray="false">
+          <Filters>
+            <Combination Name="RotCenterImagePoint" Style="POINT" IsArray="false">
+              <Filters>
+                <Filter Name="RotCenterImagePointX" ValueType="float" AutoSubscribe="false" IsForce="false"></Filter>
+                <Filter Name="RotCenterImagePointY" ValueType="float" AutoSubscribe="false" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="RotCenterImageR" ValueType="float" AutoSubscribe="false" IsForce="false" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="RotCenterWorld" Style="POSTURE" IsArray="false">
+          <Filters>
+            <Combination Name="RotCenterWorldPoint" Style="POINT" IsArray="false">
+              <Filters>
+                <Filter Name="RotCenterWorldPointX" ValueType="float" AutoSubscribe="false" IsForce="false"></Filter>
+                <Filter Name="RotCenterWorldPointY" ValueType="float" AutoSubscribe="false" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="RotCenterWorldR" ValueType="float" AutoSubscribe="false" IsForce="false" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="SnapImage" Style="POSTURE" IsArray="false">
+          <Filters>
+            <Combination Name="SnapImagePoint" Style="POINT" IsArray="false">
+              <Filters>
+                <Filter Name="SnapImagePointX" ValueType="float" AutoSubscribe="false" IsForce="false"></Filter>
+                <Filter Name="SnapImagePointY" ValueType="float" AutoSubscribe="false" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="SnapImageR" ValueType="float" AutoSubscribe="false" IsForce="false" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="SnapWorld" Style="POSTURE" IsArray="false">
+          <Filters>
+            <Combination Name="SnapWorldPoint" Style="POINT" IsArray="false">
+              <Filters>
+                <Filter Name="SnapWorldPointX" ValueType="float" AutoSubscribe="false" IsForce="false"></Filter>
+                <Filter Name="SnapWorldPointY" ValueType="float" AutoSubscribe="false" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="SnapWorldR" ValueType="float" AutoSubscribe="false" IsForce="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="TeachWorld" Style="POSTURE" IsArray="false">
+          <Filters>
+            <Combination Name="TeachWorldPoint" Style="POINT" IsArray="false">
+              <Filters>
+                <Filter Name="TeachWorldPointX" ValueType="float" AutoSubscribe="false" IsForce="false"></Filter>
+                <Filter Name="TeachWorldPointY" ValueType="float" AutoSubscribe="false" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="TeachWorldR" ValueType="float" AutoSubscribe="false" IsForce="false" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="SnapWorldCur" Style="POSTURE" IsArray="false">
+          <Filters>
+            <Combination Name="SnapWorldCurPoint" Style="POINT" IsArray="false">
+              <Filters>
+                <Filter Name="SnapWorldCurPointX" ValueType="float" AutoSubscribe="false" IsForce="false"></Filter>
+                <Filter Name="SnapWorldCurPointY" ValueType="float" AutoSubscribe="false" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="SnapWorldCurR" ValueType="float" AutoSubscribe="false" IsForce="false" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+        <Combination Name="SnapWorldObj" Style="POSTURE" IsArray="false">
+          <Filters>
+            <Combination Name="SnapWorldObjPoint" Style="POINT" IsArray="false">
+              <Filters>
+                <Filter Name="SnapWorldObjPointX" ValueType="float" AutoSubscribe="false" IsForce="false"></Filter>
+                <Filter Name="SnapWorldObjPointY" ValueType="float" AutoSubscribe="false" IsForce="false"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="SnapWorldObjR" ValueType="float" AutoSubscribe="false" IsForce="false" IsArray="false"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="CalibMatrix" ValueType="float" IsForce="true" isShow="true" IsArray="true" />
+        <Filter Name="ModuStatus" StructName="ModuStatus" ValueType="int" IsForce="true" isShow="true" IsArray="false" />
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo" />
+  </Categorys>
+</ParamRoot>

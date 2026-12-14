@@ -49,7 +49,7 @@ public class FixtureModule : SevModule
 		long started = Stopwatch.GetTimestamp();
 		// 就绪判定、可选缩放默认 1.0、缩放范围判定都在算法层按原件顺序完成。
 		FixtureOutcome outcome = FixtureAlgorithm.Run(_state, input);
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
 		PublishResult(outcome, runTime);
 	}

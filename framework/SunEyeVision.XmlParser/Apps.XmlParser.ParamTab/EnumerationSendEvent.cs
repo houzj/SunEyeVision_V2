@@ -20,11 +20,11 @@ public class EnumerationSendEvent : NameValueItem
 
 	private IList eventParamsList;
 
-	private DelegateCommand _SelectedChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand _SelectedChangedCommand = null;
 
-	private DelegateCommand _RefreshListCommand = null;
+	private Mvvm.Commands.DelegateCommand _RefreshListCommand = null;
 
-	private DelegateCommand _ClickCommand = null;
+	private Mvvm.Commands.DelegateCommand _ClickCommand = null;
 
 	public override string DisplayType => "EnumerationSendEvent";
 
@@ -90,7 +90,7 @@ public class EnumerationSendEvent : NameValueItem
 			//IL_0025: Expected Obj, but got Unknown
 			if (_SelectedChangedCommand == null)
 			{
-				_SelectedChangedCommand = new DelegateCommand((Action)SelectedChangedCmdExecute);
+				_SelectedChangedCommand = new Mvvm.Commands.DelegateCommand((Action)SelectedChangedCmdExecute);
 			}
 			return (ICommand)_SelectedChangedCommand;
 		}
@@ -104,7 +104,7 @@ public class EnumerationSendEvent : NameValueItem
 			//IL_0025: Expected Obj, but got Unknown
 			if (_RefreshListCommand == null)
 			{
-				_RefreshListCommand = new DelegateCommand((Action)RefreshListCmdExecute);
+				_RefreshListCommand = new Mvvm.Commands.DelegateCommand((Action)RefreshListCmdExecute);
 			}
 			return (ICommand)_RefreshListCommand;
 		}
@@ -118,7 +118,7 @@ public class EnumerationSendEvent : NameValueItem
 			//IL_0025: Expected Obj, but got Unknown
 			if (_ClickCommand == null)
 			{
-				_ClickCommand = new DelegateCommand((Action)OpenGlobalLight);
+				_ClickCommand = new Mvvm.Commands.DelegateCommand((Action)OpenGlobalLight);
 			}
 			return (ICommand)_ClickCommand;
 		}
@@ -166,8 +166,8 @@ public class EnumerationSendEvent : NameValueItem
 		}
 		if (CurValueA > 0)
 		{
-			SevModule sevModule = GetSevModule();
-			if (sevModule != null)
+			SevModule vmModule = GetSevModule();
+			if (vmModule != null)
 			{
 			}
 		}

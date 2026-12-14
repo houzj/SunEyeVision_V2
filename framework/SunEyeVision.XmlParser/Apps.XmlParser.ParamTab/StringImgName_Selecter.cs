@@ -49,9 +49,9 @@ public class StringImgName_Selecter : ButtonSelecter
 
 	public bool IgnoreInfix;
 
-	private DelegateCommand _ValueChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand _ValueChangedCommand = null;
 
-	private DelegateCommand _TimeFormatChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand _TimeFormatChangedCommand = null;
 
 	public bool IsSaveTrigger { get; set; }
 
@@ -258,7 +258,7 @@ public class StringImgName_Selecter : ButtonSelecter
 			//IL_0025: Expected Obj, but got Unknown
 			if (_ValueChangedCommand == null)
 			{
-				_ValueChangedCommand = new DelegateCommand((Action)ValueChangedCmdExecute);
+				_ValueChangedCommand = new Mvvm.Commands.DelegateCommand((Action)ValueChangedCmdExecute);
 			}
 			return (ICommand)_ValueChangedCommand;
 		}
@@ -272,7 +272,7 @@ public class StringImgName_Selecter : ButtonSelecter
 			//IL_0025: Expected Obj, but got Unknown
 			if (_TimeFormatChangedCommand == null)
 			{
-				_TimeFormatChangedCommand = new DelegateCommand((Action)TimeFormatChangedCmdExecute);
+				_TimeFormatChangedCommand = new Mvvm.Commands.DelegateCommand((Action)TimeFormatChangedCmdExecute);
 			}
 			return (ICommand)_TimeFormatChangedCommand;
 		}

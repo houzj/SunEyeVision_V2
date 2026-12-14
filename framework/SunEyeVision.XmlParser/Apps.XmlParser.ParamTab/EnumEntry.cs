@@ -30,7 +30,7 @@ public class EnumEntry : BaseNode, INotifyPropertyChanged
 	[XmlMark(true)]
 	public string NameSpace;
 
-	private DelegateCommand<object> _ClickCommand = null;
+	private Mvvm.Commands.DelegateCommand<object> _ClickCommand = null;
 
 	private int _IoNum;
 
@@ -150,7 +150,7 @@ public class EnumEntry : BaseNode, INotifyPropertyChanged
 		{
 			if (_ClickCommand == null)
 			{
-				_ClickCommand = new DelegateCommand<object>((Action<object>)ClickCmdExecute);
+				_ClickCommand = new Mvvm.Commands.DelegateCommand<object>((Action<object>)ClickCmdExecute);
 			}
 			return (ICommand)_ClickCommand;
 		}

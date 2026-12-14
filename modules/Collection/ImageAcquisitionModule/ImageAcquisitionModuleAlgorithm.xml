@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>ImageSourceType</Name>
+		<DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CameraID</Name>
+		<DefaultValue>-1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>Interval</Name>
+		<DefaultValue>1000</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>SolSaveImageData</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>ImageDir</Name>
+		<DefaultValue></DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>ImageCount</Name>
+		<DefaultValue>4</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>DelayAfterTriggerLight</Name>
+		<DefaultValue>10</DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

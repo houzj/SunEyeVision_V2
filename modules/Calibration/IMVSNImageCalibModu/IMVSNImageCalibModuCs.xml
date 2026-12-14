@@ -1,0 +1,403 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>IMVSNImageCalibModuCs</name>
+    </assembly>
+    <members>
+        <member name="T:IMVSNImageCalibModuCs.IMVSNImageCalibModuTool">
+            \addtogroup N图像标定
+            @{
+            <summary>
+            @~chinese N图像标定工具 @~english N-image Calibration Tool
+            </summary>
+        </member>
+        <member name="M:IMVSNImageCalibModuCs.IMVSNImageCalibModuTool.#ctor">
+            @cond
+        </member>
+        <member name="F:IMVSNImageCalibModuCs.IMVSNImageCalibModuTool._result">
+            @endcond
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.IMVSNImageCalibModuTool.ModuResult">
+            <summary>
+            @~chinese 模块结果对象 @~english Module Result Object
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.IMVSNImageCalibModuTool.ModuParams">
+            <summary>
+            @~chinese 模块参数对象 @~english Module Param Object
+            </summary>
+        </member>
+        <member name="M:IMVSNImageCalibModuCs.IMVSNImageCalibModuTool.Run">
+            <summary>
+            @~chinese 模块自执行 @~english Module Self Run
+            </summary>
+        </member>
+        <member name="T:IMVSNImageCalibModuCs.NImageCalibParam">
+            \addtogroup N图像标定
+            @{
+            <summary>
+            @~chinese N图像标定参数 @~english N-image Calibration Param
+            </summary>
+        </member>
+        <!-- 对于成员“P:IMVSNImageCalibModuCs.NImageCalibParam.InputImage”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSNImageCalibModuCs.NImageCalibParam.ImagePoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSNImageCalibModuCs.NImageCalibParam.PhysicalPoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSNImageCalibModuCs.NImageCalibParam.PhyPoint”忽略有格式错误的 XML 注释 -->
+        <!-- 对于成员“P:IMVSNImageCalibModuCs.NImageCalibParam.RotateAngle”忽略有格式错误的 XML 注释 -->
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibParam.CalibPointTotalNum">
+            <summary>
+            @~chinese 平移次数，范围：[0,15] @~english Translation Times, Range:[0,15]
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibParam.RotPointTotalNum">
+            <summary>
+            @~chinese 旋转次数，范围：[0,9] @~english Rotation Times, Range:[0,9]
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibParam.BasePointX">
+            <summary>
+            @~chinese 基准点X，范围：[-9999999.0,9999999.0] @~english InitPointX, Range:[-9999999.0,9999999.0]
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibParam.BasePointY">
+            <summary>
+            @~chinese 基准点Y，范围：[-9999999.0,9999999.0] @~english InitPointY, Range:[-9999999.0,9999999.0]
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibParam.MoveAlignX">
+            <summary>
+            @~chinese 偏移X，范围：[-99999.0,99999.0] @~english Offset X, Range:[-99999.0,99999.0]
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibParam.MoveAlignY">
+            <summary>
+            @~chinese 偏移Y，范围：[-99999.0,99999.0] @~english Offset Y, Range:[-99999.0,99999.0]
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibParam.MoveFirstType">
+            <summary>
+            @~chinese 移动优先 @~english Movement First
+            </summary>
+        </member>
+        <member name="T:IMVSNImageCalibModuCs.NImageCalibParam.MoveFirstTypeEnum">
+            <summary>
+            @~chinese 移动优先 @~english Movement First
+            </summary>
+        </member>
+        <member name="F:IMVSNImageCalibModuCs.NImageCalibParam.MoveFirstTypeEnum.XFirst">
+            <summary>
+            @~chinese X优先 @~english X First
+            </summary>
+        </member>
+        <member name="F:IMVSNImageCalibModuCs.NImageCalibParam.MoveFirstTypeEnum.YFirst">
+            <summary>
+            @~chinese Y优先 @~english Y First
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibParam.ChangeDirectionMoveTime">
+            <summary>
+            @~chinese 换向移动次数，范围：[1,16] @~english Commutation Number, Range:[1,16]
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibParam.BaseAngle">
+            <summary>
+            @~chinese 基准角度，范围：[-180.0,180.0] @~english InitAngle, Range:[-180.0,180.0]
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibParam.MoveAngle">
+            <summary>
+            @~chinese 角度偏移，范围：[-180.0,180.0] @~english Angle Offset, Range:[-180.0,180.0]
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibParam.HomoFixEnable">
+            <summary>
+            @~chinese 矩阵修正 @~english Homo Fix
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibParam.RefreshFileEnable">
+            <summary>
+            @~chinese 更新文件 @~english Update File
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibParam.CalibPathName">
+            <summary>
+            @~chinese 标定文件路径 @~english Set Calibration File Path
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibParam.CareraMove">
+            <summary>
+            @~chinese 相机移动 @~english Camera Movement
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibParam.CalibBoardType">
+            <summary>
+            @~chinese 标定板类型 @~english Calibration Board Type
+            </summary>
+        </member>
+        <member name="T:IMVSNImageCalibModuCs.NImageCalibParam.CalibBoardTypeEnum">
+            <summary>
+            @~chinese 标定板类型 @~english Calibration Board Type
+            </summary>
+        </member>
+        <member name="F:IMVSNImageCalibModuCs.NImageCalibParam.CalibBoardTypeEnum.TypeHKI">
+            <summary>
+            @~chinese 海康标定板I型 @~english Hikvision I Calibration Board
+            </summary>
+        </member>
+        <member name="F:IMVSNImageCalibModuCs.NImageCalibParam.CalibBoardTypeEnum.TypeHKII">
+            <summary>
+            @~chinese 海康标定板II型 @~english Hikvision II Calibration Board
+            </summary>
+        </member>
+        <member name="F:IMVSNImageCalibModuCs.NImageCalibParam.CalibBoardTypeEnum.TypeHKIV2">
+            <summary>
+            @~chinese 海康I型扩展 @~english Hikvision_IV2 Calibration Board
+            </summary>
+        </member>
+        <member name="F:IMVSNImageCalibModuCs.NImageCalibParam.CalibBoardTypeEnum.TypeHKIIV2">
+            <summary>
+            @~chinese 海康II型扩展 @~english Hikvision_IIV2 Calibration Board
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibParam.GrayContrast">
+            <summary>
+            @~chinese 灰度对比度，范围：[1,255]（弃用） @~english Grayscale Contrast, Range:[1,255](Obsolete)
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibParam.FilterStatus">
+            <summary>
+            @~chinese 中值滤波状态 @~english Median Filtering State
+            </summary>
+        </member>
+        <member name="T:IMVSNImageCalibModuCs.NImageCalibParam.FilterStatusEnum">
+            <summary>
+            @~chinese 中值滤波状态 @~english Median Filtering State
+            </summary>
+        </member>
+        <member name="F:IMVSNImageCalibModuCs.NImageCalibParam.FilterStatusEnum.FilterStateTure">
+            <summary>
+            @~chinese 执行滤波 @~english Execution Filtering
+            </summary>
+        </member>
+        <member name="F:IMVSNImageCalibModuCs.NImageCalibParam.FilterStatusEnum.FilterStateFalse">
+            <summary>
+            @~chinese 无滤波 @~english No Filter
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibParam.SubpixelWinAuto">
+            <summary>
+            @~chinese 亚像素窗口 @~english Sub-pixel window
+            </summary>
+        </member>
+        <member name="T:IMVSNImageCalibModuCs.NImageCalibParam.SubpixelWinAutoEnum">
+            <summary>
+            @~chinese 亚像素窗口（弃用） @~english Sub-pixel window(Obsolete)
+            </summary>
+        </member>
+        <member name="F:IMVSNImageCalibModuCs.NImageCalibParam.SubpixelWinAutoEnum.SubpixelWinSizeAuto">
+            <summary>
+            @~chinese 自适应 @~english Self-Adaption
+            </summary>
+        </member>
+        <member name="F:IMVSNImageCalibModuCs.NImageCalibParam.SubpixelWinAutoEnum.SubpixelWinSizeUser">
+            <summary>
+            @~chinese 设置值 @~english Set
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibParam.SubPixelWindowSize">
+            <summary>
+            @~chinese 设置窗口大小，范围：[3,150]（弃用） @~english Set window size, Range:[3,150](Obsolete)
+            </summary>
+        </member>
+        <member name="M:IMVSNImageCalibModuCs.NImageCalibParam.DoSaveFile(System.String)">
+            <summary>
+            @~chinese 生成标定文件 @~english Create Calibration File
+            </summary>
+        </member>
+        <member name="M:IMVSNImageCalibModuCs.NImageCalibParam.DoClearImage">
+            <summary>
+            @~chinese 清除图像 @~english Clear Image
+            </summary>
+        </member>
+        <member name="M:IMVSNImageCalibModuCs.NImageCalibParam.#ctor(System.UInt32)">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="T:IMVSNImageCalibModuCs.NImageCalibResult">
+            \addtogroup N图像标定
+            @{
+            <summary>
+            @~chinese N图像标定结果 @~english N-image Calibration Result
+            </summary>
+        </member>
+        <member name="M:IMVSNImageCalibModuCs.NImageCalibResult.#ctor">
+            @cond
+            <summary>
+            @~chinese 构造函数 @~english Constructor
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.ModuStatus">
+            @endcond
+            <summary>
+            @~chinese 模块状态 @~english ModuStatus
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.CalibStatus">
+            <summary>
+            @~chinese 标定状态 @~english CalibStatus
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.CalibErrStatus">
+            <summary>
+            @~chinese 评估标定误差状态 @~english Evaluate calibration error status
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.RotDirectState">
+            <summary>
+            @~chinese 旋转方向 @~english Rotation Direction
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.CornerPairsNum">
+            <summary>
+            @~chinese 信息数量 @~english Quantity of Information
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.CalibImagePoint">
+            <summary>
+            @~chinese 标定图像点 @~english CalibImagePoint
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.TransError">
+            <summary>
+            @~chinese 平移像素平均误差 @~english Pixel Error of Translation Estimation
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.TransEstMax">
+            <summary>
+            @~chinese 平移像素最大误差 @~english Max. Error of Translation Pixel
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.TransErrMaxPtsNum">
+            <summary>
+            @~chinese 平移像素最大误差对应点数 @~english Corresponding Points of Max. Error of Translation Pixel
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.TransWorldError">
+            <summary>
+            @~chinese 平移估计真实误差 @~english Real Error of Translation Estimation
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.TransErrWorldMax">
+            <summary>
+            @~chinese 平移像素真实最大误差 @~english Real Max. Error of Translation Pixel
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.RotError">
+            <summary>
+            @~chinese 旋转像素平均误差 @~english Pixel Error of Rotation Estimation
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.RotErrMax">
+            <summary>
+            @~chinese 旋转像素最大误差 @~english Max. Error of Rotation Pixel 
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.RotErrMaxPtsNum">
+            <summary>
+            @~chinese 旋转像素最大误差对应点数 @~english Corresponding Points of Max. Error of Rotation Pixel
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.RotWorldError">
+            <summary>
+            @~chinese 旋转真实平均误差 @~english Real Error of Rotation Estimation
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.RotErrWorldMax">
+            <summary>
+            @~chinese 旋转真实最大误差 @~english Real Max. Error of Rotation Pixel
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.TransMotionErrPicIndex">
+            <summary>
+            @~chinese 机构平移最大误差所在图片索引 @~english Max. Translation Error of the Mechanism: Image Index
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.TransMotionErrAvgTrans">
+            <summary>
+            @~chinese 机构平移图像移动量与机构移动量偏差 @~english Deviation of image movement of mechanism translation and mechanism movement
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.TransMotionErrAvgScale">
+            <summary>
+            @~chinese 机构平移图像尺度变化 @~english Dimensional Change of Translation Image of Mechanism
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.TransMotionErrAvgRotate">
+            <summary>
+            @~chinese 机构平移图像之间旋转变化量 @~english Rotation Variation Among Translation Images of Mechanism
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.TransMotionErrMaxTrans">
+            <summary>
+            @~chinese 机构平移最大误差距离误差 @~english Max. Translation Error of the Mechanism: Distance Error
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.TransMotionErrMaxScale">
+            <summary>
+            @~chinese 机构平移最大误差图像尺度变化 @~english Max. Translation Error of the Mechanism: Image Size Changes
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.TransMotionErrMaxRotate">
+            <summary>
+            @~chinese 机构平移最大误差图像之间旋转变化量 @~english Max. Translation Error of the Mechanism: Rotation Variation Among Images
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.RotMotionErrAvg">
+            <summary>
+            @~chinese 机构旋转平均误差 @~english Average Error of Mechanism Rotation
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.RotMotionErrMax">
+            <summary>
+            @~chinese 机构旋转最大误差 @~english Max. Error of Mechanism Rotation
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.RotMotionErrPicIndex">
+            <summary>
+            @~chinese 机构旋转最大误差所在图片索引 @~english Max. Rotation Error of the Mechanism: Image Index 
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.RotateCenterPoint">
+            <summary>
+            @~chinese 旋转中心坐标 @~english Rotate CenterPoint
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.DirectionXVectorPoint">
+            <summary>
+            @~chinese x方向向量 @~english X vector
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.DirectionYVectorPoint">
+            <summary>
+            @~chinese y方向向量 @~english Y vector
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.MoveDirec">
+            <summary>
+            @~chinese y方向和x方向移动比 @~english Transfer Ratio Between Y Direction and X Direction
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.CurNum">
+            <summary>
+            @~chinese 当前图像个数 @~english CurNum
+            </summary>
+        </member>
+        <member name="P:IMVSNImageCalibModuCs.NImageCalibResult.TotalNum">
+            <summary>
+            @~chinese 图像总个数 @~english TotalNum
+            </summary>
+        </member>
+    </members>
+</doc>

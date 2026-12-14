@@ -81,7 +81,7 @@ public class MedianLineFindModule : SevModule
 		double endX = anchorX + dirX * maxT;
 		double endY = anchorY + dirY * maxT;
 
-		double runTime = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+		double runTime = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 		PublishResult(startX, startY, endX, endY, medianAngle, l1s, l1e, angle1, l2s, l2e, angle2, runTime);
 	}
 

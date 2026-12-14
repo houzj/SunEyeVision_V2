@@ -16,13 +16,18 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- 原厂每个 {Info}Cs.dll 只放 concrete 模块类；abstract 模块基类不参与编译。 -->
+    <Compile Remove="FeatureMatchModuleBase.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
     <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
     <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- 纯逻辑（尺度映射 / 限值判定 / 排序）对测试工程开放；Fast 工具以链接方式复用同一组公共文件。 -->
+    <!-- 纯逻辑（尺度映射 / 限值判定 / 排序）对测试工程开放；Fast 只链接共享配置类。 -->
     <InternalsVisibleTo Include="SunEyeVision.Tool.HPFeatureMatch.Tests" />
     <InternalsVisibleTo Include="SunEyeVision.Tool.FastFeatureMatch.Tests" />
   </ItemGroup>

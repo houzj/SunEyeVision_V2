@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  R1 第二批 6 项工具 WPF 控件 DataTemplate 回迁（逐控件照搬原厂 BAML 解码模板块）。
+  原厂证据见 docs/05-框架架构/2026/12/11/R1-剩余控件迁移卡片-20261211-230000.md §6。
+  形态遵循原厂：XML 元素名做 x:Key + 同程序集实例化（控件落本程序集，去 assembly 后缀）。
+  每项模板前注释给出原厂 payload hash 与 paramusercontroldatatemplate.xaml 行号。
+  本文件由 controls/SunEyeVision.XmlUi/styles/paramusercontroldatatemplate.xaml 合并。
+  GlobalRunParam 的控件在 SunEyeVision.DynamicObjectConfigControl 程序集，键落其自带字典。
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:r1_color="clr-namespace:IMVSColorRecognitionModuControl"
+                    xmlns:r1_dq="clr-namespace:DataQueueModuleControl"
+                    xmlns:r1_fs="clr-namespace:FewShotCommonControl">
+  <!-- 原厂 b0ec20f5a59335f4727db311b1b920d41f26d5b798ccb77a29b60c46dcb086df:3-5 (IMVSColorRecognitionModuControl.dll) -->
+  <DataTemplate x:Key="ColorRecognitionData">
+    <r1_color:ColorDstgshPanel ParentNode="{Binding Data}" />
+  </DataTemplate>
+
+  <!-- 原厂 2a74c3c74481e1ac76f0c65ceab8e1657097a840ad51542cd577af37131698c9:3-5 (DataQueueModuleControl.dll) -->
+  <DataTemplate x:Key="DataQueueData">
+    <r1_dq:DataQueuePanel ParentNode="{Binding Data}" />
+  </DataTemplate>
+
+  <!-- 原厂 2a74c3c74481e1ac76f0c65ceab8e1657097a840ad51542cd577af37131698c9:6-8 (DataQueueModuleControl.dll) -->
+  <DataTemplate x:Key="TriggerProcedureData">
+    <r1_dq:TriggerProcedurePanel ParentNode="{Binding Data}" />
+  </DataTemplate>
+
+  <!-- 原厂 0f038b898ab945035d01e02a8ad7ed83c787d6cda76c25cb6971cf91bbea5fc2:3-5 (FewShotCommonControl.dll) -->
+  <DataTemplate x:Key="FewShotModelData">
+    <r1_fs:FewShotPanel ParentNode="{Binding}" />
+  </DataTemplate>
+
+  <!-- 原厂 0f038b898ab945035d01e02a8ad7ed83c787d6cda76c25cb6971cf91bbea5fc2:6-8 (FewShotCommonControl.dll) -->
+  <DataTemplate x:Key="EdgeLearningModelData">
+    <r1_fs:FewShotEdgeLearningPanel ParentNode="{Binding}" CurModelGUID="{Binding CurValue, Mode=TwoWay}" />
+  </DataTemplate>
+</ResourceDictionary>

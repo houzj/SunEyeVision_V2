@@ -55,7 +55,7 @@ public class ClockSource : NameValueItem
 			ICommand command = tickCommand;
 			if (command == null)
 			{
-				DelegateCommand val = new DelegateCommand((Action)TickCommandExecute);
+				Mvvm.Commands.DelegateCommand val = new Mvvm.Commands.DelegateCommand((Action)TickCommandExecute);
 				ICommand command2 = (ICommand)val;
 				tickCommand = (ICommand)val;
 				command = command2;

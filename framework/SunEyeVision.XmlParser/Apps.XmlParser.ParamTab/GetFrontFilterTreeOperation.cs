@@ -49,9 +49,9 @@ public class GetFrontFilterTreeOperation : IOperation
 		}
 		if (owner != null && owner.Owner != null)
 		{
-			SevModule sevModule = owner.Owner as SevModule;
+			SevModule vmModule = owner.Owner as SevModule;
 			bool isNeedNull2 = true;
-			IList frontFilterTree2 = sevModule.GetFrontFilterTree((SevModule p) => true, "Output", ExtraParams, IsIncludeSelf: false, IsIncludeInside: false, isNeedNull2);
+			IList frontFilterTree2 = vmModule.GetFrontFilterTree((SevModule p) => true, "Output", ExtraParams, IsIncludeSelf: false, IsIncludeInside: false, isNeedNull2);
 			try
 			{
 				parentNode.SetPropertyValueByNameNotrigger(TargetName + "A", frontFilterTree2);

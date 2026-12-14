@@ -28,7 +28,7 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 
 	private ObservableCollection<object> _ItemsA = null;
 
-	private DelegateCommand addIOCommand = null;
+	private Mvvm.Commands.DelegateCommand addIOCommand = null;
 
 	public SevModule DataSource { get; set; }
 
@@ -79,27 +79,17 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 	{
 		get
 		{
-			// DIAG-IN0（临时诊断）：确认首建 ItemsA 时 DataSource 是否为空、目标端口数、IsInitAdd。
-			if (_ItemsA == null)
-			{
-				LogHelper.Info("[DIAG-IN0] ItemsA(get) this=" + GetType().Name
-					+ ", IsOutput=" + IsOutput
-					+ ", DataSource=" + ((DataSource == null) ? "NULL" : DataSource.GetType().Name)
-					+ ", IsInitAdd=" + IsInitAdd
-					+ ", targetCount=" + ((DataSource == null) ? -1 : ((TargetSevIOs == null) ? -1 : TargetSevIOs.Count)));
-			}
-			bool built = false;
 			if (_ItemsA == null && DataSource != null)
 			{
 				_ItemsA = new ObservableCollection<object>();
 				int num = 0;
-				foreach (SevIO targetSevIO in TargetSevIOs)
+				foreach (SevIO targetVMIO in TargetSevIOs)
 				{
 					T val = new T
 					{
-						IoDataSource = targetSevIO
+						IoDataSource = targetVMIO
 					};
-					if (targetSevIO.CustomVisibleA)
+					if (targetVMIO.CustomVisibleA)
 					{
 						num++;
 						val.IndexA = num.ToString();
@@ -112,15 +102,6 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 				{
 					AddIO();
 				}
-				built = true;
-			}
-			// DIAG-IN0（临时诊断）：首建完成后集合的最终行数与行名。
-			if (built)
-			{
-				LogHelper.Info("[DIAG-IN0] ItemsA built this=" + GetType().Name
-					+ ", IsOutput=" + IsOutput
-					+ ", count=" + _ItemsA.Count
-					+ ", rows=[" + string.Join(",", _ItemsA.Select(x => (x as DynamicIO)?.NameA)) + "]");
 			}
 			return _ItemsA;
 		}
@@ -142,11 +123,11 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 			//IL_001c: Unknown result type (might be due to invalid IL or missing references)
 			//IL_001e: Expected Obj, but got Unknown
 			//IL_0023: Expected Obj, but got Unknown
-			DelegateCommand val = addIOCommand;
+			Mvvm.Commands.DelegateCommand val = addIOCommand;
 			if (val == null)
 			{
-				DelegateCommand val2 = new DelegateCommand((Action)AddIOCommandExecute);
-				DelegateCommand val3 = val2;
+				Mvvm.Commands.DelegateCommand val2 = new Mvvm.Commands.DelegateCommand((Action)AddIOCommandExecute);
+				Mvvm.Commands.DelegateCommand val3 = val2;
 				addIOCommand = val2;
 				val = val3;
 			}
@@ -199,11 +180,11 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 	private object AddIOMethod(string name, string type, int index)
 	{
 		string typeName = ((type == null) ? DefaultTypeName : type);
-		SevIO sevIO = null;
-		sevIO = AddIoByType(typeName, name, (index > -1) ? (index - 1) : (-1));
+		SevIO vmIO = null;
+		vmIO = AddIoByType(typeName, name, (index > -1) ? (index - 1) : (-1));
 		T val = new T
 		{
-			IoDataSource = sevIO,
+			IoDataSource = vmIO,
 			CustomVisibleA = true
 		};
 		if (index > -1)
@@ -289,7 +270,7 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 
 	private SevIO AddLeafIO(string typeName, object parent, IList parentList, string ioName = null, int index = -1)
 	{
-		DynamicSevIO dynamicSevIO = new DynamicSevIO
+		DynamicSevIO dynamicVmIO = new DynamicSevIO
 		{
 			Root = DataSource,
 			Parent = parent,
@@ -298,17 +279,17 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 		};
 		if (IsAddForceIO)
 		{
-			dynamicSevIO.SetIsForce(value: true);
+			dynamicVmIO.SetIsForce(value: true);
 		}
 		if (index > -1)
 		{
-			parentList.Insert(index, dynamicSevIO);
+			parentList.Insert(index, dynamicVmIO);
 		}
 		else
 		{
-			parentList.Add(dynamicSevIO);
+			parentList.Add(dynamicVmIO);
 		}
-		return dynamicSevIO;
+		return dynamicVmIO;
 	}
 
 	private SevIO AddCombinationIO(string typeName, object parent, IList parentList, string ioName = null, int index = -1)
@@ -322,25 +303,25 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 	{
 		if (obj is Combination combination)
 		{
-			DynamicSevIO dynamicSevIO = new DynamicSevIO();
-			dynamicSevIO.Root = DataSource;
-			dynamicSevIO.Parent = parent;
-			dynamicSevIO.Name = ((ioName == null) ? GetUniqueName((obj as Combination).Name) : ioName);
-			dynamicSevIO.TypeName = combination.Style;
-			DynamicSevIO dynamicSevIO2 = dynamicSevIO;
+			DynamicSevIO dynamicVmIO = new DynamicSevIO();
+			dynamicVmIO.Root = DataSource;
+			dynamicVmIO.Parent = parent;
+			dynamicVmIO.Name = ((ioName == null) ? GetUniqueName((obj as Combination).Name) : ioName);
+			dynamicVmIO.TypeName = combination.Style;
+			DynamicSevIO dynamicVmIO2 = dynamicVmIO;
 			if (index > -1)
 			{
-				parentList.Insert(index, dynamicSevIO2);
+				parentList.Insert(index, dynamicVmIO2);
 			}
 			else
 			{
-				parentList.Add(dynamicSevIO2);
+				parentList.Add(dynamicVmIO2);
 			}
 			foreach (object filter2 in combination.Filters)
 			{
-				AddIOFromCombination(filter2, dynamicSevIO2, dynamicSevIO2.Childs);
+				AddIOFromCombination(filter2, dynamicVmIO2, dynamicVmIO2.Childs);
 			}
-			return dynamicSevIO2;
+			return dynamicVmIO2;
 		}
 		if (obj is Filter filter)
 		{
@@ -369,9 +350,6 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 
 	void IUpdateGroupItems.SetItemsNull()
 	{
-		// DIAG-IN0（临时诊断）：谁在何时把容器行集合清空。
-		LogHelper.Info("[DIAG-IN0] SetItemsNull this=" + GetType().Name + ", IsOutput=" + IsOutput
-			+ ", oldCount=" + ((_ItemsA == null) ? -1 : _ItemsA.Count));
 		_ItemsA = null;
 	}
 }

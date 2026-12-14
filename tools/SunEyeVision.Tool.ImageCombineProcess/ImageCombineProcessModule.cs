@@ -53,6 +53,20 @@ public class ImageCombineProcessModule : SevModule
 			// [0][0]：ROIType.Avoid + 条目数 0，表示「未绘制屏蔽区」。
 			WriteBinaryParam(param, "ExternRoiType", new byte[2]);
 		}
+
+		// 原厂 ImageProcessPanel 在 Loaded 时经 GetData 读 IUserBytesData["ImageProcessInfo"]
+		//（IMVSImageCombineProcessModuControl/ImageProcessPanel.xaml.cs:301），缺键即由框架索引器抛 E0000001
+		//（ModuleParam.cs:69-73）。原厂由模块参数对象/原生模块在建模块时建立该键
+		//（SevModule.cs:4059 同口径），本仓按同口径在 OnModuleCreated 补齐。
+		// 初值照搬原厂 ImageProcessPanel.SetData 对空处理列表的封送形态
+		//（ImageProcessPanel.xaml.cs:332-341）：nProcessCount=0 + stProcessInfo[32] 全空 + nReserved[4] 全零，
+		// 整块 Marshal.SizeOf<IMAGEPROCESS_COMBINATION_INFO>()=37780(0x9394) 字节。
+		// 用原厂封送布局构造器 ImageCombineProcessBlob.Build(空链) 生成，长度/偏移见 ImageCombineProcessBlob.cs:69-70。
+		// 仅缺键时写，重开方案不覆盖用户已保存的处理链（与 RoiType/ExternRoiType 同一判据）。
+		if (!HasBinaryParam("ImageProcessInfo"))
+		{
+			WriteBinaryParam(param, "ImageProcessInfo", ImageCombineProcessBlob.Build(new List<ImageProcessStep>()));
+		}
 	}
 
 	/// <summary>经 SDK seam 写二进制参数（双进程下转发服务端引擎参数表），写入失败直接抛，不静默吞掉。</summary>

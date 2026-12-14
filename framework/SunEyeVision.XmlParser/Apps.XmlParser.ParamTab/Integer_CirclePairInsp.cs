@@ -8,7 +8,7 @@ public class Integer_CirclePairInsp : Integer
 {
 	private object _ROISourceData;
 
-	private DelegateCommand<object> _ExternValueChangedCommand = null;
+	private Mvvm.Commands.DelegateCommand<object> _ExternValueChangedCommand = null;
 
 	public object ROISourceData
 	{
@@ -43,7 +43,7 @@ public class Integer_CirclePairInsp : Integer
 		{
 			if (_ExternValueChangedCommand == null)
 			{
-				_ExternValueChangedCommand = new DelegateCommand<object>((Action<object>)ExternValueChangedCmdExecute);
+				_ExternValueChangedCommand = new Mvvm.Commands.DelegateCommand<object>((Action<object>)ExternValueChangedCmdExecute);
 			}
 			return (ICommand)_ExternValueChangedCommand;
 		}

@@ -634,7 +634,7 @@ public class SevGatewayWireProtocolTests
 				Assert.Equal(0, SetSingleParam(moduleId, "ConnectState", "true"));
 
 				using TcpClient deviceSide = device.AcceptTcpClient();
-				deviceSide.GetStream().Write(Encoding.UTF8.GetBytes("ping-pub"));
+				{ var buf = Encoding.UTF8.GetBytes("ping-pub"); deviceSide.GetStream().Write(buf, 0, buf.Length); }
 				deviceSide.GetStream().Flush();
 
 				Assert.True(received.Wait(5000), "5s 内未收到 pub 设备数据推送");

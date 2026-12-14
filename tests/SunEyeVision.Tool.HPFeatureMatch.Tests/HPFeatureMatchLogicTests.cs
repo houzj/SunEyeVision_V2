@@ -202,7 +202,7 @@ public class HPFeatureMatchLogicTests
 	public void Module_UsesOriginalSlotLimit()
 	{
 		// 原厂 IMVSHPFeatureMatchModuTool.Max_Model_Count = 36。
-		Assert.Equal(36, FeatureMatchModuleBase.MaxModelCount);
+		Assert.Equal(36, HPFeatureMatchModule.MaxModelCount);
 	}
 
 	[Fact]

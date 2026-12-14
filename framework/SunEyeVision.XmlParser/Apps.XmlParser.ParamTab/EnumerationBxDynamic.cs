@@ -38,8 +38,8 @@ public class EnumerationBxDynamic : EnumerationBx, IDynamicCameraProperty
 			return 0;
 		}
 		MyItemState = ItemState.Normal;
-		SevModule sevModule = GetSevModule();
-		if (sevModule == null)
+		SevModule vmModule = GetSevModule();
+		if (vmModule == null)
 		{
 			return -1;
 		}
@@ -54,7 +54,7 @@ public class EnumerationBxDynamic : EnumerationBx, IDynamicCameraProperty
 			}
 			else
 			{
-				ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(sevModule.ID, Name + PreKey, ref strValue);
+				ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(vmModule.ID, Name + PreKey, ref strValue);
 			}
 			stringBuilder.Append(strValue);
 		}

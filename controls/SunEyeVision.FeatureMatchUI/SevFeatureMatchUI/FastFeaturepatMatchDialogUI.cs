@@ -1,3 +1,4 @@
+using System.Windows;
 using SunEyeVision.ModuleControl;
 using SunEyeVision.XmlParser.ParamTab;
 
@@ -7,14 +8,18 @@ namespace SunEyeVision.ModuleControl;
 /// 快速特征匹配训练窗（原厂 <c>FastFeaturepatMatchDialogUI : HPFeaturepatMatchDialogUI</c>）。
 /// 证据：legacy/docs/07-工具逆向/decompiled/ModuleControls/IMVSFastFeatureMatchModuControl/
 /// IMVSFastFeatureMatchModuControl/FastFeaturepatMatchDialogUI.cs:8-38 —— 只换导出文件扩展名、数据类
-/// 与训练入口，界面模板完全沿用 HP。
+/// 与训练入口。
 ///
-/// 本实现刻意不覆写 <c>DefaultStyleKeyProperty</c>：原厂给 Fast 单独准备了一份同名样式，
-/// 本仓只有 HP 样式（HPFeaturepatMatchDialogUIStyle.xaml），Fast 复用同一套模板即可，
-/// 控件树与绑定路径与 HP 完全一致。
+/// DefaultStyleKey 覆写对应原厂 FastFeaturepatMatchDialogUI.cs:12-15：Fast 有独立建模窗样式
+/// （FastFeaturepatMatchDialogUIStyle.xaml，Label/4 行 10*/专属文案与绑定），不复用 HP 模板。
 /// </summary>
 public class FastFeaturepatMatchDialogUI : HPFeaturepatMatchDialogUI
 {
+	static FastFeaturepatMatchDialogUI()
+	{
+		FrameworkElement.DefaultStyleKeyProperty.OverrideMetadata(typeof(FastFeaturepatMatchDialogUI), new FrameworkPropertyMetadata(typeof(FastFeaturepatMatchDialogUI)));
+	}
+
 	protected override string FilterName => "xml files(*.fmxml)|*.fmxml";
 
 	/// <summary>原厂 Fast 的初始化/刷新钩子为空实现。</summary>

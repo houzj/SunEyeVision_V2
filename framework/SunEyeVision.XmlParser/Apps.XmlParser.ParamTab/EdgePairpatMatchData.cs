@@ -141,7 +141,7 @@ public class EdgePairPatMatchData : CompressMaskData, INotifyPropertyChanged
 			ModelImageHeight = (CurImageData?.Height.ToString() ?? "0"),
 			ModelImageData_ByteArray = CurImageData?.ImageBuffer
 		};
-		EdgeflawAlgorithmDef.EDGEINSP_TRAJ_LIST structure = Panel_EdgePairPatMatch.ConvertToAlgoStruct(ItemsData);
+		EdgeflawAlgorithmDef.EDGEINSP_TRAJ_LIST structure = Panel_EdgePairpatMatch.ConvertToAlgoStruct(ItemsData);
 		int num = Marshal.SizeOf(structure);
 		byte[] array = new byte[num];
 		IntPtr intPtr = IntPtr.Zero;

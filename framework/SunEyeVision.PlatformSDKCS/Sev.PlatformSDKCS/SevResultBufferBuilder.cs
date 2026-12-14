@@ -27,7 +27,11 @@ internal static class SevResultBufferBuilder
 		int sizeListItem = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX));
 		int sizeInfoItem = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX));
 		int sizeReserved = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_RESULT_RESERVED_INFO));
-		int sizeString = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX));
+		// 【对齐原厂 UTF8 契约】字符串槽位按 IMVS_MODULE_STRING_VALUE(byte[] strValue + UTF8)布局，
+		// 与读取端(COriginalModuleResult/ModuleManager/ModuleResultManager 的 PtrToStructurs<IMVS_MODULE_STRING_VALUE>
+		// + StringUtil.UTF8GetString)严格对称。此前误用 EX(ByValTStr/Ansi)写入:中文被 Ansi 编成 GBK 字节,
+		// 读取端按 UTF8 解 -> 中文路径乱码 -> 缩略图完整路径匹配失败。两结构大小相同,仅编码语义不同。
+		int sizeString = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_STRING_VALUE));
 		int sizeByteItem = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX));
 		int sizeChunkItem = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX));
 
@@ -240,9 +244,17 @@ internal static class SevResultBufferBuilder
 							info.pStringValue = new IntPtr(block.ToInt64() + baseOffset);
 							for (int k = 0; k < stringValues[localIndex].Length; k++)
 							{
+								// UTF8 定长字节写入,与读取端 UTF8GetString 对称(原厂 byte[] 语义)。
+								ImvsSdkDefine.IMVS_MODULE_STRING_VALUE utf8Value =
+									new ImvsSdkDefine.IMVS_MODULE_STRING_VALUE
+									{
+										strValue = StringUtil.UTF8GetFixLenBytes(
+											stringValues[localIndex][k].strValue ?? string.Empty, 4096),
+										nReserved = new uint[4]
+									};
 								WriteStruct(block, baseOffset + k * sizeString,
-									stringValues[localIndex][k],
-									typeof(ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX));
+									utf8Value,
+									typeof(ImvsSdkDefine.IMVS_MODULE_STRING_VALUE));
 							}
 							break;
 						case 4 when chunkValues[localIndex] != null:

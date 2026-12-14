@@ -527,14 +527,9 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			{
 				return;
 			}
-			// 完整路径经结果回灌的 native ByValTStr(Ansi) 封送后再按 UTF8 读回，中文目录名会乱码
-			// （GBK 字节被当 UTF8），与 ImageList 里的正确中文路径 == 比较必然失败 → 选中项不更新。
-			// 文件名是 ASCII 不受影响，优先按文件名匹配；CurImageName 端口本身就是纯文件名。
-			string targetName = System.IO.Path.GetFileName(text.ToString());
 			foreach (ImageEntity image in ImageList)
 			{
-				if (image.ImagePath == text.ToString()
-					|| string.Equals(System.IO.Path.GetFileName(image.ImagePath), targetName, StringComparison.OrdinalIgnoreCase))
+				if (image.ImagePath == text.ToString())
 				{
 					CurImageIndex = ImageList.IndexOf(image);
 					CurImageIndexT = CurImageIndex + 1;

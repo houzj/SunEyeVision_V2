@@ -708,10 +708,37 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 	/// 轮廓坐标以模型域重心为原点，加上 <paramref name="centerRow"/>/<paramref name="centerColumn"/>
 	/// 才落回训练图像的实际位置。
 	/// </summary>
+	/// <summary>
+	/// 取模型实际金字塔层数：auto 由 HALCON 定、手动为建模传入值。用于让模板预览轮廓
+	/// 与运行时轮廓取同一层级（所见即所得：设几层就显示对应层）。
+	/// </summary>
+	private static int GetModelPyramidLevels(HTuple modelId)
+	{
+		try
+		{
+			HOperatorSet.GetShapeModelParams(modelId, out HTuple numLevels, out _, out _, out _,
+				out _, out _, out _, out _, out _);
+			using (numLevels)
+			{
+				int levels = numLevels.I;
+				return levels > 0 ? levels : 1;
+			}
+		}
+		catch (Exception ex)
+		{
+			LogHelper.objLog.Info($"[HalconOp] 读取模型金字塔层数失败，轮廓层级回退到1：{ex.Message}");
+			return 1;
+		}
+	}
+
 	private static void FillEdgePoints(FeaturepatMatchDialogDataBase data, HTuple modelId,
 		double centerRow, double centerColumn)
 	{
-		HOperatorSet.GetShapeModelContours(out HObject contours, modelId, 1);
+		int level = GetModelPyramidLevels(modelId);
+		// 金字塔 level 层轮廓坐标被降采样 1/2^(level-1)，先还原到原图像素尺度再平移到中心。
+		// level=1 时 scale=1，与改动前逐字一致。
+		double scale = Math.Pow(2.0, level - 1);
+		HOperatorSet.GetShapeModelContours(out HObject contours, modelId, level);
 		try
 		{
 			HOperatorSet.CountObj(contours, out HTuple contourCount);
@@ -735,8 +762,8 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 							{
 								data.PointsData.Add(new MVBPATMATCH_EDGEPOINT_OUT
 								{
-									x = (float)(columns[i].D + centerColumn),
-									y = (float)(rows[i].D + centerRow)
+									x = (float)(columns[i].D * scale + centerColumn),
+									y = (float)(rows[i].D * scale + centerRow)
 								});
 							}
 						}

@@ -199,9 +199,73 @@ internal sealed class ContourMatchAlgorithm
 	/// 把模型原点仿射到命中位置，再 <c>affine_trans_contour_xld</c> 变换整条轮廓，
 	/// 最后 <c>get_contour_xld</c> 把轮廓转成点显示。find 返回的 Row/Column 就是模型原点的位置。
 	/// </summary>
+	/// <summary>
+	/// 取模型实际金字塔层数（auto/建模设定都由 HALCON 报告），用于取对应层轮廓。
+	/// </summary>
+	private static int GetContourLevel(HTuple modelId)
+	{
+		try
+		{
+			HOperatorSet.GetShapeModelParams(modelId, out HTuple numLevels, out _, out _, out _,
+				out _, out _, out _, out _, out _);
+			using (numLevels)
+			{
+				int levels = numLevels.I;
+				return levels > 0 ? levels : 1;
+			}
+		}
+		catch (Exception ex)
+		{
+			LogHelper.Info($"读取模型金字塔层数失败，轮廓层级回退到1：{ex.Message}");
+			return 1;
+		}
+	}
+
+	/// <summary>
+	/// 取"尺度已还原到原图像素"的模型轮廓：level 层轮廓坐标被降采样 1/2^(level-1)，
+	/// 先以原点为中心做一次纯尺度放大，再按命中位姿仿射——两步独立，
+	/// 缩放矩阵只作用于局部轮廓、不含平移，绝不污染 BuildHitTransform 的刚体变换。
+	/// level=1 时 scale=1，直接返回原始轮廓，后续流程与改动前逐字一致。
+	/// </summary>
+	private static HObject GetRestoredContours(HTuple modelId, int level)
+	{
+		HOperatorSet.GetShapeModelContours(out HObject raw, modelId, level);
+		double scale = Math.Pow(2.0, level - 1);
+		if (Math.Abs(scale - 1.0) < 1e-9)
+		{
+			return raw;
+		}
+		try
+		{
+			HOperatorSet.HomMat2dIdentity(out HTuple identity);
+			try
+			{
+				HOperatorSet.HomMat2dScale(identity, scale, scale, 0, 0, out HTuple scaleMat);
+				try
+				{
+					HOperatorSet.AffineTransContourXld(raw, out HObject restored, scaleMat);
+					return restored;
+				}
+				finally
+				{
+					scaleMat.Dispose();
+				}
+			}
+			finally
+			{
+				identity.Dispose();
+			}
+		}
+		finally
+		{
+			raw.Dispose();
+		}
+	}
+
 	public static void AttachOutline(List<ContourMatchResult> results, HTuple modelId)
 	{
-		HOperatorSet.GetShapeModelContours(out HObject contours, modelId, 1);
+		int contourLevel = GetContourLevel(modelId);
+		HObject contours = GetRestoredContours(modelId, contourLevel);
 		try
 		{
 			// 模型轮廓可能是多段（对象元组）：AffineTransContourXld 可以直接变换整组，
@@ -669,7 +733,8 @@ internal sealed class ContourMatchAlgorithm
 	/// <summary>模型轮廓的外接框尺寸：没有方案模板点时的框尺寸来源（随后由命中点集覆盖）。</summary>
 	private static ModelExtent MeasureModel(HTuple modelId)
 	{
-		HOperatorSet.GetShapeModelContours(out HObject contours, modelId, 1);
+		// 与 AttachOutline 同层级、同还原，保证兜底框尺寸与实际轮廓一致。
+		HObject contours = GetRestoredContours(modelId, GetContourLevel(modelId));
 		try
 		{
 			HOperatorSet.SmallestRectangle1Xld(contours, out HTuple row1, out HTuple column1,

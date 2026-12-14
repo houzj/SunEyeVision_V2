@@ -155,25 +155,13 @@ internal static class SevExecutionEngine
 	/// </remarks>
 	private static void ReportIdle(uint processId, uint executeCount, bool isNormal, double milliseconds)
 	{
-		try
-		{
-			SevSolution.MProcessManager_OnWorkStatusCallBack(new ImvsSdkDefine.IMVS_MODULE_WORK_STAUS
-			{
-				nWorkStatus = 0u,
-				nProcessID = processId,
-				nExecuteCount = executeCount,
-				nIsTimeValid = 1u,
-				nIsExecuteNormal = isNormal ? 1u : 0u,
-				fProcessTime = (float)milliseconds,
-				strReCommand = new byte[16],
-				nReserved = new uint[3]
-			});
-		}
-		catch (Exception ex)
-		{
-			// 回调链里有界面与等待方参与，异常不能影响执行结果，但必须留痕。
-			LogHelper.Error($"上报流程空闲状态失败:{processId} 第{executeCount}次 {ex.Message}\r\n{ex.StackTrace}");
-		}
+		// 【对齐原厂 C/S 联动】工作结束状态(nWorkStatus=0)只由一层推一次：
+		// SevPlatformHost.ExecuteProcedureCore 的 finally 在 BroadcastExecutionResult 之后调
+		// SevPlatformHost.ReportIdle → CSevObjectBase.RaiseWorkStatus → ProcessManager
+		// .GetWorkStatusCallBackInfo(释放等待闸) → MProcessManager_OnWorkStatusCallBack(刷 UI)。
+		// 该链保证原厂「结果先、状态后」时序。此前本层也直接回调同一函数，导致一次执行两次空闲
+		// （执行号 忙1:闲2），两次 UI 刷新竞争。忙状态(nWorkStatus=1)仍由本层 ReportBusy 推——
+		// PlatformHost 层没有对应的忙推送，删掉会让界面失去运行态。
 	}
 
 	/// <summary>

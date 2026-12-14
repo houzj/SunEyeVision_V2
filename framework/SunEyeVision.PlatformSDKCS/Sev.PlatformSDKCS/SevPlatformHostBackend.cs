@@ -639,7 +639,7 @@ public interface ISevPlatformHostBackend
 	/// （<c>MModuleManager_OnModuleResultCallBack</c>），驱动端口值与显示刷新。
 	/// 图像项按共享内存名读取，不复制像素。
 	/// </summary>
-	void ApplyExecutionResult(SevPlatformResultPayload payload);
+	void ApplyExecutionResult(SevPlatformResultPayload payload, bool writeCache = true);
 }
 
 /// <summary>

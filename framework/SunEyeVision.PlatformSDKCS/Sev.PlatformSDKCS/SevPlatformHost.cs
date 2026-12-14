@@ -5986,14 +5986,21 @@ internal static class SevPlatformHost
 	/// </summary>
 	private static void BroadcastExecutionResult(uint processId, uint executeCount, bool isNormal)
 	{
-		SevPlatformServer server = _server;
-		if (server == null)
-		{
-			return;
-		}
 		SevPlatformResultPayload payload = SevPlatformHostBackend.Engine?.BuildExecutionResult(processId, executeCount, isNormal);
 		if (payload == null)
 		{
+			return;
+		}
+		SevPlatformServer server = _server;
+		if (server == null)
+		{
+			// 【全链路对齐原厂】单进程 = 原厂同进程起服务端（IMVS_CREATE_HANDLE nHandleType=1），
+			// 没有网络监听但服务端语义照走：构造的结果不经 2065 网络，改为在当前进程内
+			// 直接投给客户端的 ApplyExecutionResult，与双进程走同一条下游回灌链
+			// （ApplyExecutionResult → OnModuleResultCallBack → SetValue）。
+			// 这样单/双进程共用一套 C/S 结果回传，消除此前 server==null 直接 return、
+			// 单进程改走自研异步 dispatcher 抢跑状态推送、导致"结果先/状态后"顺序错乱的分叉。
+			SevPlatformHostBackend.Engine?.ApplyExecutionResult(payload, writeCache: false);
 			return;
 		}
 		LogHelper.Info($"[平台服务端] 回传模块结果：流程={processId} 执行号={executeCount} 模块数={payload.Modules.Count}");

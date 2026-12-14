@@ -367,13 +367,11 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 		bool selectMode = IsSelectExecuteMode;
 		int executeType = selectMode ? 2 : 1;
 		System.Collections.Generic.List<string> activeList = selectMode ? selectedImages : imagePaths;
-		TryGetParam("CurrentImagePath", out string storedPath);
-		if (activeList.Count > 0 && !string.IsNullOrWhiteSpace(storedPath))
-		{
-			// 点击缩略图/界面写路径后按路径对齐下标（ImageListPanelBase.cs:1314-1336 写目标路径再 Run）；
-			// AutoPlay 下界面写「前一张」，对齐后由下面的 Advance 补到目标图。路径为空时不动下标。
-			SyncImageIndex(storedPath);
-		}
+		TryGetParam("CurrentImagePath", out string storedPath); // 仅作列表为空时的兜底路径
+		// 【对照原厂·删除自研】执行开头不再 SyncImageIndex(storedPath)。
+		// 原厂执行函数 0x18000d820 只有 autoPlay 前进(FUN_18000b4c0)/取项(FUN_18000b430)，
+		// 没有路径反查 FUN_18000b550——反查只在参数写入 0x1800145f0(CurrentImagePath) 时做（本文件 case 已有）。
+		// 这步自研对齐在 AutoPlay+左右箭头时把 LastImage 已后退的下标拉回当前图 → 左右都不切换。
 		if (autoPlay && !nextImageRequested)
 		{
 			// 原厂：AutoPlay 命中时先推进当前模式的索引再取图（0x18000d820:1116 起两模式各一段）。

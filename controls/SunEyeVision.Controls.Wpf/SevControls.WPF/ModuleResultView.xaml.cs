@@ -57,7 +57,11 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 	/// 平台侧按 <see cref="SevModule.StrModuleName"/> 匹配模块链，这里必须用本方名；
 	/// 写原厂名会让"执行前清空上一帧/下一帧图像"静默失效（连续运行时复用旧图）。
 	/// </summary>
-	private const string ImageSourceModuleName = "ImageSource";
+	// 【对照原厂】原厂 ModuleResultView.xaml.cs:1959/2000 用 "ImageSourceModule"，
+	// 原厂 SDK 常量 MODU_NAME_IMAGESOURCEMODULE = "ImageSourceModule"，模块 XML ModuleName 亦为 ImageSourceModule。
+	// 模块改名(commit 90110374a)时本常量漏改，仍为 "ImageSource"，导致 btnLeft/btnRight 的
+	// GetAllModuleByType 匹配不到图像源模块 → LastImage/NextImage 从未写入 → 左右箭头都退化为 AutoPlay 前进。
+	private const string ImageSourceModuleName = "ImageSourceModule";
 
 	public struct Roi
 	{

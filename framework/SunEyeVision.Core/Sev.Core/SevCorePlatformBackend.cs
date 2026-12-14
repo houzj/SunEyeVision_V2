@@ -35,6 +35,50 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// <summary>流程列表容量（原厂 IMVS_PROCESS_INFO_LIST.astProcessInfo 固定 1000）。</summary>
 	private const int MaxProcessCount = 1000;
 
+	/// <summary>
+	/// 把本产品两个「按 ID 存数据」的监听者挂到 ModuleFrame 监听者表：
+	/// 结果缓存对应原厂 CModuleRstCache（02269_1800ce670:51-53），
+	/// 组/流程 IO 与订阅表对应原厂其他按 ID 清理的监听者
+	/// （03066_180113260:16-38 注册、03024_18010ad10:133-142 通知）。
+	/// 原厂监听者在单例构造时注册（01495:28 / 01599:26 / 01791:21），这里由后端静态构造装配。
+	/// </summary>
+	static SevCorePlatformBackend()
+	{
+		SevModuleObserverRegistry.Register(new ResultCacheDeleteObserver());
+		SevModuleObserverRegistry.Register(new CoreStateDeleteObserver());
+	}
+
+	private sealed class ResultCacheDeleteObserver : ISevModuleDeleteObserver
+	{
+		public void OnModuleDeleted(uint moduleId)
+		{
+			SevModuleResultCache.Clear(moduleId);
+		}
+	}
+
+	private sealed class CoreStateDeleteObserver : ISevModuleDeleteObserver
+	{
+		public void OnModuleDeleted(uint moduleId)
+		{
+			SevPlatformStateStore.ClearObjectState(moduleId);
+			lock (ResultSubscriptions)
+			{
+				List<string> stale = new List<string>();
+				foreach (KeyValuePair<string, SevResultSubscribe> pair in ResultSubscriptions)
+				{
+					if (pair.Value.SubModuleId == moduleId || pair.Value.PubModuleId == moduleId)
+					{
+						stale.Add(pair.Key);
+					}
+				}
+				foreach (string key in stale)
+				{
+					ResultSubscriptions.Remove(key);
+				}
+			}
+		}
+	}
+
 	public bool TryFillModuleList(uint processId, IntPtr buffer)
 	{
 		if (buffer == IntPtr.Zero)
@@ -798,9 +842,8 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	}
 
 	/// <summary>
-	/// 服务端命令分支的 <c>IMVS_AddOneModule</c>：引擎侧建表后，在服务端方案对象图登记同一 ID。
-	/// 原厂服务端持有完整对象图（模块实例、端口、连接、订阅）并据此执行，客户端对象图只是投影；
-	/// 本方 <see cref="TryCreateModule"/> 只建引擎侧表，本地模式由客户端自行投影，远端模式没有投影来源。
+	/// 服务端命令分支的 <c>IMVS_AddOneModule</c>：引擎侧建表（原厂 SM_AddOneModule 只在服务端建一次，05792…:53）。
+	/// 原厂客户端凭应答 IMVS_MODULE_INFO 建投影（VmModuleSet.cs:749-758），本方本地模式由客户端 SevModule.Init(SyncAddOneModule应答) 建投影（SevModule.cs:2440）。
 	/// </summary>
 	public bool TryCreateServerModule(uint parentId, uint parentNodeType, string moduleName, string displayName,
 		out uint moduleId, out string createdDisplayName, out uint moduleType)
@@ -817,11 +860,10 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		{
 			moduleType = created.ModuleType;
 		}
-		ProjectModuleToServerSolution(moduleId, parentId, parentNodeType, moduleName, createdDisplayName, moduleType);
 		return true;
 	}
 
-	/// <summary>服务端命令 1019（<c>IMVS_AddOneModuleWithProcId</c>）：引擎侧建表 + 服务端方案对象图登记同一 ID。</summary>
+	/// <summary>服务端命令 1019（<c>IMVS_AddOneModuleWithProcId</c>）：引擎侧建表（原厂只建一次，客户端按应答建投影）。</summary>
 	public bool TryAddServerModule(uint processId, string moduleName, out uint moduleId)
 	{
 		moduleId = 0u;
@@ -834,62 +876,10 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			return false;
 		}
 		SevEngineModule createdEngine = SevEngineWorld.Instance.Get(id);
-		ProjectModuleToServerSolution(id, processId, 1u, moduleName, createdName, createdEngine?.ModuleType ?? 0u);
 		moduleId = id;
 		return true;
 	}
 
-	/// <summary>
-	/// 把引擎侧节点投影到服务端方案对象图：流程走 <see cref="SevSolution.CreateProcedure(ImvsSdkDefine.IMVS_PROCESS_INFO, object)"/>，
-	/// 模块走 <see cref="SevSolution.CreateModule(uint, ImvsSdkDefine.IMVS_MODULE_INFO)"/>。
-	/// 两者都按给定 ID 建对象、不再向平台申请新 ID，保证两图同 ID；同 ID 已存在时直接复用，不重建。
-	/// </summary>
-	private static void ProjectModuleToServerSolution(uint moduleId, uint parentId, uint parentNodeType,
-		string moduleName, string displayName, uint moduleType)
-	{
-		SevSolution solution = SevSolution.Instance;
-		if (solution == null || solution.GetModule(moduleId) != null)
-		{
-			return;
-		}
-		bool isRootContainer = parentNodeType == 1u && (parentId == 0u || parentId == 10999u);
-		// 与 TryCreateModule 同一口径：根下模块类型为 0 的是流程（1020 的模块名是本地化流程名，
-		// 包目录里没有对应声明），声明了 ModuleType 的才是全局模块。
-		bool isProcedure = isRootContainer && moduleType == 0u;
-		if (isProcedure)
-		{
-			ImvsSdkDefine.IMVS_PROCESS_INFO processInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO
-			{
-				nProcID = moduleId,
-				strProcName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(
-					string.IsNullOrEmpty(displayName) ? "ProcedureModule" : displayName, 64),
-				nModuleType = 1u,
-				strProcGUID = new byte[256],
-				nInitErrorCode = 0,
-				nReserved = new uint[4]
-			};
-			SevProcedure procedure = solution.CreateProcedure(processInfo);
-			LogHelper.Info($"[平台服务端] 对象图登记流程 id={moduleId} name={displayName} -> {(procedure == null ? "null" : "OK")}");
-			return;
-		}
-		bool isGroup = string.Equals(moduleName, "IMVSGroup", StringComparison.Ordinal);
-		// 全局模块挂方案根（parentId 0 = 方案本身，原厂 ModuleBase 里它与流程并列）；
-		// 流程内模块挂所属流程；组内模块挂组。
-		uint createParentId = isRootContainer && !isGroup ? 0u : parentId;
-		ImvsSdkDefine.IMVS_MODULE_INFO moduleInfo = new ImvsSdkDefine.IMVS_MODULE_INFO
-		{
-			nNodeID = moduleId,
-			strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 64),
-			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(
-				string.IsNullOrEmpty(displayName) ? moduleName : displayName, 256),
-			nModuleType = moduleType,
-			nProcessID = isRootContainer && !isGroup ? 0u : (parentNodeType == 1u ? parentId : 0u),
-			strModuleGUID = new byte[256],
-			nReserved = new uint[4]
-		};
-		SevModule created = solution.CreateModule(createParentId, moduleInfo);
-		LogHelper.Info($"[平台服务端] 对象图登记模块 id={moduleId} name={moduleName} type={moduleType} parent={createParentId} -> {(created == null ? "null" : created.GetType().Name)}");
-	}
 
 	/// <summary>把包内声明 XML 的端口声明装进引擎侧模块（原厂由模块原生化提供同一份声明）。</summary>
 	private static void FillEnginePorts(SevEngineModule module, string moduleName)
@@ -1663,12 +1653,6 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			return;
 		}
 		SevEngineWorld.Instance.Remove(moduleId);
-		// 服务端对象图镜像删除（T10d 删除侧）：TryAddServerModule/ProjectModuleToServerSolution
-		// 在服务端方案对象图登记了同 ID 节点（本文件 ProjectModuleToServerSolution），删除必须对称，
-		// 否则两进程形态下服务端执行时仍按对象图查到已删模块（执行链按 SevSolution 定位模块）。
-		// SevSolution.DeleteModule（SevSolution.cs:3710）幂等：模块不存在记日志返回 true；
-		// 删流程/组时递归摘子节点，与引擎侧 CollectEngineSubtree 的子树口径一致。
-		SevSolution.Instance?.DeleteModule(moduleId);
 		// 按 moduleId 清理各「按 ID 存数据」的观察者（原厂 CTopoDataMgr::DeleteModule 删除后遍历监听者表
 		// 逐个通知，ModuleFrame/03024_18010ad10:130-150）。本产品等价观察者：模块结果缓存
 		// （CModuleRstCache::ClearModuleHistoryResult，02269_1800ce670:51-53 已迁为 SevModuleResultCache.Clear）。
@@ -1692,24 +1676,10 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// </summary>
 	public void ClearModuleObservedData(uint moduleId)
 	{
-		SevModuleResultCache.Clear(moduleId);
-		// 组 IO / 流程 IO / 组 IO 上报模式同样按 ID 存，ID 复用后不清理会让新对象继承旧声明。
-		SevPlatformStateStore.ClearObjectState(moduleId);
-		lock (ResultSubscriptions)
-		{
-			List<string> stale = new List<string>();
-			foreach (KeyValuePair<string, SevResultSubscribe> pair in ResultSubscriptions)
-			{
-				if (pair.Value.SubModuleId == moduleId || pair.Value.PubModuleId == moduleId)
-				{
-					stale.Add(pair.Key);
-				}
-			}
-			foreach (string key in stale)
-			{
-				ResultSubscriptions.Remove(key);
-			}
-		}
+		// 走 ModuleFrame 监听者表统一通知，不再由后端直调各清理函数：
+		// 原厂 CTopoDataMgr::DeleteModule 在删节点后只遍历 +0x100..+0x108 的监听者表
+		// （03024_18010ad10:133-142），各按 ID 存数据的监听者自行清理。
+		SevModuleObserverRegistry.NotifyModuleDeleted(moduleId);
 	}
 
 	/// <summary>收集引擎侧子树 ID（含自身），用于删除后的订阅清理。</summary>
@@ -1757,15 +1727,29 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 				FindPort(subscription.SubModuleId, subscription.SubInput, isInput: true)?.InitRelateIO(null);
 				return true;
 			}
-			// 发布方可能是常量/触发等不在对象图里的来源（原厂 nIsPubConstant / 990000），
-			// 这种只登记订阅关系，端口关联由客户端按同一规则自行还原。
-			SevIO pubIo = subscription.IsPubConstant == 0u
-				? FindPort(subscription.PubModuleId, subscription.PubOutput, isInput: false)
-				: null;
+			// 发布方可为常量/触发等不在对象图里的来源（原厂 nIsPubConstant / 990000）。
+			// 对齐原厂 LoadModuleRelateIO(:4764-4773)：常量订阅也必须在端口上重建 RelateIO，
+			// 否则前面 UnSubscribe 的 InitRelateIO(null) 会把绑定清成 null 且不还原
+			// （填脚本输入变量 in0=10 后执行读到 null 的根因）。
+			SevIO input = FindPort(subscription.SubModuleId, subscription.SubInput, isInput: true);
+			SevIO pubIo;
+			if (subscription.IsPubConstant == 1u)
+			{
+				pubIo = new SevConstantIO
+				{
+					Name = subscription.PubOutput,
+					TypeName = input?.TypeName,
+					Root = input?.Root
+				};
+			}
+			else
+			{
+				pubIo = FindPort(subscription.PubModuleId, subscription.PubOutput, isInput: false);
+			}
 			ResultSubscriptions[key] = subscription;
 			if (pubIo != null)
 			{
-				ApplyPortRelation(FindPort(subscription.SubModuleId, subscription.SubInput, isInput: true), pubIo);
+				ApplyPortRelation(input, pubIo);
 			}
 		}
 		return true;
@@ -2175,9 +2159,28 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return SevExecutionEngine.ExecuteProcedure(processId, out isNormal, out executeCount);
 	}
 
+	/// <summary>
+	/// 单模块自执行（原厂 <c>IMVS_SelfExecuteOneModule</c> / 服务端 <c>SM_SelfExecuteOneModule</c>）。
+	///
+	/// 原厂语义：该命令只表示「已受理并执行了一次」。模块内的算法/配置异常由模块状态承载
+	/// （<c>ModuStatus</c>=0 + 结果上报，见 <see cref="SevExecutionEngine.ExecuteSingleModule"/> 的失败上报），
+	/// 不是通信协议错误。此处若不拦住，异常会冒到传输层 catch-all 被回成
+	/// <c>Err*0xE0000109</c>（界面弹「消息格式错误」），把真实原因（脚本未配置 / 端口不一致）盖掉。
+	/// 因此这里记 ERROR 日志后按「命令已受理」返回，失败态仍由模块 NG 呈现，不做静默成功。
+	/// </summary>
 	public bool TryExecuteModule(uint moduleId)
 	{
-		return SevExecutionEngine.ExecuteSingleModule(moduleId);
+		try
+		{
+			return SevExecutionEngine.ExecuteSingleModule(moduleId);
+		}
+		catch (Exception ex)
+		{
+			// 模块执行失败已在 ExecuteSingleModule 内上报 NG（ReportModuleState），
+			// 这里只负责不让它被当成协议格式错误返回给界面。
+			LogHelper.Error($"模块自执行失败（已按模块 NG 上报，不转协议错误码）:模块={moduleId} {ex.GetType().Name}:{ex.Message}");
+			return true;
+		}
 	}
 
 	public bool TryQueryModuleResults(uint moduleId, uint executeCount, int index, int requestNum,
@@ -3075,7 +3078,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// 图像项按共享内存名还原（<c>nUseRealData = 2</c>），像素由客户端按名读取，
 	/// 与单进程时服务端写、客户端读共享内存是同一条路径。
 	/// </summary>
-	public void ApplyExecutionResult(SevPlatformResultPayload payload)
+	public void ApplyExecutionResult(SevPlatformResultPayload payload, bool writeCache = true)
 	{
 		if (payload?.Modules == null)
 		{
@@ -3109,8 +3112,17 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			// 客户端本进程的结果缓存就是「历史结果」查询的来源：原厂 IMVS_QueryModuleHistoryResult
 			// 是同进程直接取 CModuleRstCache，不另发远端命令（05425_18064c790:15-45）。
 			// 两进程下客户端不执行算法，缓存只能由服务端回传的这批结果写入。
-			SevModuleResultCache.Add(module.ModuleId, record);
-			SevSolution.MModuleManager_OnModuleResultCallBack(record);
+			// 双进程：客户端不执行算法，缓存只能由回传的这批结果写入。
+			// 单进程直投：结果缓存已由 SevExecutionEngine.ReportModuleState 写入（它是 BuildExecutionResult 的数据源），
+			// 此处不再重复 Add，否则同一(模块,执行号)两条记录 → 历史结果重复行。
+			if (writeCache)
+			{
+				SevModuleResultCache.Add(module.ModuleId, record);
+			}
+			// 原厂两进程：服务端回传结果（2065/23）→ 客户端 SDK 事件 OnModuleResultCallBack
+			// → ShellRun.GetRealResult（刷参数页变量行）+ SevSolution.MModuleManager_OnModuleResultCallBack
+			// （SetValue 回灌端口）。与单进程 SevExecutionEngine.ReportModuleState 的推送同一条 SDK 事件线。
+			ServerSDKManager.serverSDKManager.mModuleManager.RaiseModuleResultCallBack(record);
 			// 节点状态条绑的是模块 IsRunOK，原厂由客户端查模块状态（IMVS_GetModuleState）写入；
 			// 结果结构里的 nStatus 就是同一个模块状态（1 = 成功），两进程下按它写回，
 			// 与单进程时服务端 SetModuleState 的结果一致。

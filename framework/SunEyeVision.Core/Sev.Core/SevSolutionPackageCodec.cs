@@ -52,7 +52,10 @@ public static class SevSolutionPackageCodec
 	internal const string AttachmentPrefix = Root + "/ModuleAttachments/";
 
 	/// <summary>图像源模块的注册名（原厂 Collection/ImageSourceModule）。</summary>
-	internal const string ImageSourceModuleName = "ImageSource";
+	// 【对照原厂】原厂 SDK 常量 MODU_NAME_IMAGESOURCEMODULE = "ImageSourceModule"
+	// （ImvsSdkDefine.cs:14777），模块 XML ModuleName 亦为 ImageSourceModule。
+	// 此前 "ImageSource" 是模块改名前旧值，导致 IsImageSource 匹配不到图像源节点。
+	internal const string ImageSourceModuleName = "ImageSourceModule";
 
 	/// <summary>原厂图像列表的分隔符（<c>ImageNameList</c> / <c>SelectedImageList</c> 用 '|' 连接）。</summary>
 	internal const string ListSeparator = "|";

@@ -255,13 +255,17 @@ internal static class SevExecutionEngine
 	/// <summary>执行单个节点：组递归成作用域，普通模块调 ExecuteModule。</summary>
 	private static void ExecuteOne(SevModule module, RunContext context, bool skipped)
 	{
-		// 子模块执行号在执行开始推进（与原厂回调推进时序不同，原因见下）：
-		// 原厂两进程下工具取输入由服务端内存直供，不依赖客户端端口执行号匹配；
-		// 本产品单进程直调，工具经 SevIO.GetValue 按「模块执行号 == 端口执行号」匹配取上游值，
-		// 执行开始必须推进，否则跨模块取输入全部落空（曾实测 NG、找不到边）。
-		// 由此 SevSolution.SetValue 的原厂清空判据（执行号落后）在本产品不命中，
-		// 结果回调的覆盖语义改由 SevIO.SetValueFromServer 写前清累积保证（见该处注释）。
-		module.ExecuteCount = context.ExecuteCount;
+		// 【对照原厂 2026-12-14】执行号推进时机恢复原厂语义：只在结果回灌时推进
+		// （VmSolution.SetValue:4263 module.executeCount = result.nExecuteCount），
+		// 不在执行开始推进。原厂单/双进程同一套逻辑：取输入时 SevIO.GetValue 发现
+		// 模块执行号落后会调 Root.RefreshResult() 同步查结果缓存并回灌端口
+		// （VmIO.cs:343/RefreshResult），端口执行号随之更新，跨模块取输入照常匹配。
+		// 此前在此提前推进 module.ExecuteCount 是自研分叉，导致：
+		// ① SevSolution.SetValue 原厂清空判据（执行号落后）不命中 → 端口执行号停留上一轮；
+		// ② 图像值带本轮执行号（共享内存名/头）而端口执行号是上一轮 →
+		//    Byte2ImageSource 的 executeCount 校验拒绝 → 大图空白。
+		// 明细见 docs/collaboration/acceptance/图像源三症状-原厂取证与对照-20261214-090800.md。
+		// module.ExecuteCount = context.ExecuteCount;  // 已移除：改回原厂回灌时推进
 		// 原厂为每个模块的每次执行新建一份结果对象（CSingleModuleRst：构造只建空容器，
 		// 字段在模块写入时才创建，见 ModuleFrame/02708_1800f4900、02743_1800f9c80）。
 		module.BeginResultExecution();
@@ -397,35 +401,15 @@ internal static class SevExecutionEngine
 				SevModuleErrorLog.GenericFailureCode);
 		}
 
-		// 原厂由服务端回传结果列表（CModuleRstCache::AddModuleRstCache → 客户端 Query 取回）。
-		// 这里把本轮端口值快照写进结果缓存，客户端查询路径（IMVS_QueryModuleHistoryResult）
-		// 就能拿到与原厂同形状的 IMVS_MODULE_RESULT_INFO_LIST_EX_Data。
+		// 【全链路对齐原厂】模块执行期只把本轮结果快照写入缓存（原厂 CModuleRstCache::AddModuleRstCache），
+		// 它是流程结束时 SevPlatformHost.BroadcastExecutionResult → BuildExecutionResult 的数据源。
+		// 回灌统一由服务端语义完成：双进程走 2065 网络、单进程在同进程内直投 ApplyExecutionResult，
+		// 两条路共用同一套下游（OnModuleResultCallBack + SetValue）。
+		// 本方法不再自己回灌：此前 SevResultDispatcher 异步回灌抢在 ReportIdle(状态0) 之后到达，
+		// "结果先/状态后"顺序错乱 → 前几张图不显示。
 		ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data record = BuildResultRecord(
 			module, ok, elapsed, executeCount, isSelfExecute);
 		SevModuleResultCache.Add(module.ID, record);
-
-		// 原厂由 CModuleRstDispatcher 在独立分发线程回调（DispatchModuleRst），
-		// 不在执行线程上直接回调，避免 UI 缓存交换与下一轮执行互相阻塞。
-		// 上报开关只拦「推送」，结果缓存照写（关掉上报后历史查询仍可取到本轮结果）。
-		// 两进程形态下结果回灌归客户端：原厂客户端是服务端的投影，
-		// MModuleManager_OnModuleResultCallBack → SetValue 只在客户端执行（VmSolution.cs:4188-4360），
-		// 服务端只负责把结果回传（2065）。服务端若也回灌，端口上的 ImageData 会被结果载荷里的
-		// chunk 结构覆盖，下游模块经 SevIO.GetValue 取到 chunk 而不是 ImageData，判「未取到输入图像」。
-		if (SevResultReportSwitch.ShouldReport(module.ID) && !SevPlatformHostBackend.HostsPlatformServer)
-		{
-			// 原厂只有一个回灌入口：客户端的 MModuleManager_OnModuleResultCallBack(result)
-			// → VmSolution.MModuleManager_OnModuleResultCallBack(ref result, isCallBack: true)
-			// → VmSolution.SetValue（legacy/docs/07-工具逆向/decompiled/Managed/VM.Core.Project/VM.Core/VmSolution.cs:4188-4360）。
-			// SetValue 负责：① 按结果重写输出端口并推进端口执行号（:4256-4270）、
-			// ② Inputs/Outputs.SetExecuteCount + module.IsEmpty=false（:4326-4338）、
-			// ③ 模块级结果回调 + 异步投递到客户端回调线程（:4314-4324 / 4330-4338）。
-			// 直接调用它而不是只补 ③：缺 ①② 时端口执行号与模块执行号不一致，
-			// 切换节点按执行号取值会命中「值不属于本轮」判据（SevIO.GetValue），结果区取不到值。
-			SevResultDispatcher.EnqueueModuleResult(processId, executeCount, () =>
-			{
-				SevSolution.MModuleManager_OnModuleResultCallBack(record);
-			});
-		}
 	}
 
 	/// <summary>
@@ -439,13 +423,34 @@ internal static class SevExecutionEngine
 	{
 		List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data> items =
 			new List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data>();
-		foreach (SevIO io in module.ResultWrites)
+		// 原厂 CSingleModuleRst 自带字段池，NewFieldResult 按需取字段，池空才新建
+		// （02743_1800f9c80:9-18、00179_180007510:9-26）。每轮结果对应一份字段池，
+		// 本轮写入过的端口才取字段，字段对象承载名字/类型标志；值仍走现有结果结构。
+		SevFieldResultPool fieldPool = new SevFieldResultPool();
+		foreach ((SevIO io, object[] values) in module.ResultWrites)
 		{
 			if (io == null || !io.IsLeafNode)
 			{
 				continue;
 			}
-			ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data item = BuildResultItem(io, module.ID, executeCount, items.Count);
+			SevFieldResult field = fieldPool.Acquire();
+			if (field == null)
+			{
+				continue;
+			}
+			if (string.Equals(io.TypeName, "pointset", StringComparison.Ordinal))
+			{
+				// pointset 类型标志 |1 + 名字（02738_1800f8ac0:41,49、01060_18003fca0:14-35）。
+				// 传输项名仍用端口名，避免客户端按端口名取结果时失配。
+				field.MarkPointSet();
+				field.SetName(io.Name);
+			}
+			else
+			{
+				field.SetName(io.Name);
+			}
+			ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data item =
+				BuildResultItem(field.Name, io.TypeName, values, module.ID, executeCount, items.Count);
 			if (item.strParamName != null)
 			{
 				items.Add(item);
@@ -471,22 +476,24 @@ internal static class SevExecutionEngine
 	}
 
 	/// <summary>
-	/// 单个输出端口 → 结果项。类型编号沿用原厂 <c>IMVS_ENUM_MODULE_RESULT_TYPE</c>：
+	/// 单个输出端口 → 结果项。数据源＝写入时固化值（原厂 02743 NewFieldResult 写入即固化语义，
+	/// 队员#5 接缝实证：原厂执行线程不写客户端端口，本方法不再回读 <c>io.Value</c> 现值——
+	/// 端口现值属于"上一轮回调写入"，回读会把上一轮数据污染进本轮结果）。
+	/// 类型编号沿用原厂 <c>IMVS_ENUM_MODULE_RESULT_TYPE</c>：
 	/// 1 int / 2 float / 3 string / 4 image / 5 pointset / 6 byte。
 	/// 图像按原厂 chunk 通道交付（共享内存名 + 映射指针，nUseRealData=2）；
 	/// 点集在查询通道里原厂只承载 MatchOutline 轮廓点，普通点集不走本通道，故保持空值。
 	/// </summary>
 	private static ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data BuildResultItem(
-		SevIO io, uint moduleId, uint executeCount, int itemIndex)
+		string ioName, string typeName, object[] publishedValues, uint moduleId, uint executeCount, int itemIndex)
 	{
 		ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data item = new ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data
 		{
-			strParamName = io.Name,
+			strParamName = ioName,
 			nValueStatus = 0,
 			nValueNum = 0
 		};
-		Array values = io.Value as Array;
-		string typeName = io.TypeName;
+		Array values = publishedValues as Array;
 		if (values == null || values.Length == 0)
 		{
 			item.nParamType = ToParamType(typeName);

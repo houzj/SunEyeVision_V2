@@ -57,7 +57,13 @@ public static class HalconNccMatchModel
 		/// <summary>模型终止角度（度，原厂 ModelAngleEnd，默认 45）。</summary>
 		public double AngleEndDeg { get; set; } = 45;
 
-		/// <summary>模型角度步长（度，原厂 ModelAngleStep，默认 2）。</summary>
+		/// <summary>
+		/// 角度步长是否自动：true 时向 HALCON create_ncc_model 传 "auto"（按模板尺寸自动选角度分辨率），
+		/// false 时传 <see cref="AngleStepDeg"/> 固定度数。对应 HALCON angleStep 形参的 auto 语义。
+		/// </summary>
+		public bool AutoAngleStep { get; set; }
+
+		/// <summary>手动角度步长（度，原厂 ModelAngleStep，默认 2；AutoAngleStep=false 时生效）。</summary>
 		public double AngleStepDeg { get; set; } = 2;
 
 		/// <summary>匹配极性（原厂 MatchingPolarity：0 不考虑 / 1 考虑；默认 1）。</summary>
@@ -160,31 +166,42 @@ public static class HalconNccMatchModel
 		double fixRow = options.FixPointRow ?? areaRow;
 		double fixColumn = options.FixPointColumn ?? areaColumn;
 
-		HOperatorSet.CreateNccModel(template, numLevels,
-			options.AngleStartDeg * Math.PI / 180.0,
-			(options.AngleEndDeg - options.AngleStartDeg) * Math.PI / 180.0,
-			options.AngleStepDeg * Math.PI / 180.0,
-			ToMetric(options.MatchingPolarity), out HTuple modelId);
+		// angleStep：自动模式传 HALCON "auto"（按模板尺寸选最优角度分辨率），手动模式传固定度数。
+		HTuple angleStep = options.AutoAngleStep
+			? new HTuple("auto")
+			: new HTuple(options.AngleStepDeg * Math.PI / 180.0);
 		try
 		{
-			// set_ncc_model_origin 与形状模型同义：给的是相对重心的偏移，不是绝对坐标。
-			if (Math.Abs(fixRow - areaRow) > 1e-9 || Math.Abs(fixColumn - areaColumn) > 1e-9)
+			HOperatorSet.CreateNccModel(template, numLevels,
+				options.AngleStartDeg * Math.PI / 180.0,
+				(options.AngleEndDeg - options.AngleStartDeg) * Math.PI / 180.0,
+				angleStep,
+				ToMetric(options.MatchingPolarity), out HTuple modelId);
+			try
 			{
-				HOperatorSet.SetNccModelOrigin(modelId, fixRow - areaRow, fixColumn - areaColumn);
+				// set_ncc_model_origin 与形状模型同义：给的是相对重心的偏移，不是绝对坐标。
+				if (Math.Abs(fixRow - areaRow) > 1e-9 || Math.Abs(fixColumn - areaColumn) > 1e-9)
+				{
+					HOperatorSet.SetNccModelOrigin(modelId, fixRow - areaRow, fixColumn - areaColumn);
+				}
+				byte[] payload = SerializeModel(modelId);
+				geometry = new NccPatternGeometry
+				{
+					BoxWidth = boxWidth,
+					BoxHeight = boxHeight,
+					OffsetRow = boxCenterRow - fixRow,
+					OffsetColumn = boxCenterColumn - fixColumn
+				};
+				return BuildContainer(payload, geometry);
 			}
-			byte[] payload = SerializeModel(modelId);
-			geometry = new NccPatternGeometry
+			finally
 			{
-				BoxWidth = boxWidth,
-				BoxHeight = boxHeight,
-				OffsetRow = boxCenterRow - fixRow,
-				OffsetColumn = boxCenterColumn - fixColumn
-			};
-			return BuildContainer(payload, geometry);
+				HOperatorSet.ClearNccModel(modelId);
+			}
 		}
 		finally
 		{
-			HOperatorSet.ClearNccModel(modelId);
+			angleStep.Dispose();
 		}
 	}
 
@@ -243,9 +260,11 @@ public static class HalconNccMatchModel
 	/// 用 HALCON 的两值形式 <c>[模型层数, N]</c>（libs/halcon/net/halcondotnetxl.xml:38867
 	/// "and lowest pyramid level to use if |NumLevels| = 2"）。
 	/// </summary>
+	/// <paramref name="subPixel"/> 对应 find_ncc_model 的 subPixel 形参：
+	/// "false" 像素级 / "true" 亚像素 / "interpolation" 插值亚像素（HALCON 推荐精度更高）。
 	public static List<NccMatchResult> Find(HObject image, HTuple modelId,
 		double angleStartDeg, double angleEndDeg, double minScore, int maxMatches, double maxOverlap,
-		int endPyramidLevel, int timeOutMs)
+		int endPyramidLevel, int timeOutMs, string subPixel = "true")
 	{
 		if (image == null)
 		{
@@ -276,6 +295,11 @@ public static class HalconNccMatchModel
 		{
 			throw new InvalidOperationException($"匹配结束层必须在 0–8（当前 {endPyramidLevel}）");
 		}
+		if (subPixel != "false" && subPixel != "true" && subPixel != "interpolation")
+		{
+			throw new InvalidOperationException(
+				$"亚像素模式必须是 false/true/interpolation（当前 {subPixel}）");
+		}
 
 		HTuple numLevels = BuildFindLevels(modelId, endPyramidLevel);
 		ApplyTimeOut(modelId, timeOutMs);
@@ -283,7 +307,7 @@ public static class HalconNccMatchModel
 		{
 			HOperatorSet.FindNccModel(image, modelId,
 				angleStartDeg * Math.PI / 180.0, (angleEndDeg - angleStartDeg) * Math.PI / 180.0,
-				minScore, maxMatches, maxOverlap, "true", numLevels,
+				minScore, maxMatches, maxOverlap, subPixel, numLevels,
 				out HTuple rows, out HTuple columns, out HTuple angles, out HTuple scores);
 			try
 			{

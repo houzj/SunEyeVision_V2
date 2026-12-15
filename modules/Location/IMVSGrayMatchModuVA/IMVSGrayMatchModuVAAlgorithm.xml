@@ -128,6 +128,11 @@
 		<Name>EndPyramidLevel</Name>
 		<DefaultValue>0</DefaultValue>
 	</ParamItem>
+	<ParamItem>
+		<Name>SubPixel</Name>
+		<!-- 三态亚像素：0=像素级 / 1=亚像素(默认，等价原 true) / 2=插值亚像素；代码按 int 读取 -->
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
 		<ParamItem>
 		<Name>UseMatchAllMode</Name>
 		<DefaultValue>False</DefaultValue>

@@ -41,4 +41,27 @@
       </FrameworkElement.Style>
     </Button>
   </DataTemplate>
+
+  <!-- 灰度匹配 VA / 非VA 底部「确定」命令：与 HPBottomCommand 同形态。
+       缺这两个模板时 GMVABottomCommand 落到 Default 模板直绑 DisplayNameA,
+       显示 XML 原文 "Confirm" 而非本地化后的「确定」。 -->
+  <DataTemplate x:Key="GMVABottomCommand">
+    <Button Width="auto" MinWidth="66" Margin="2.5,0" Padding="10,0,10,0" Content="{Lang:ResourceBinding DisplayNameA}" Visibility="{Binding CustomVisibleA, Converter={StaticResource bool2VisibilityConverter}}">
+      <FrameworkElement.Style>
+        <Style BasedOn="{StaticResource BottomButtonStyle}" TargetType="{x:Type Button}">
+          <Setter Property="Command" Value="{Binding ClickCommand}" />
+        </Style>
+      </FrameworkElement.Style>
+    </Button>
+  </DataTemplate>
+
+  <DataTemplate x:Key="GMBottomCommand">
+    <Button Width="auto" MinWidth="66" Margin="2.5,0" Padding="10,0,10,0" Content="{Lang:ResourceBinding DisplayNameA}" Visibility="{Binding CustomVisibleA, Converter={StaticResource bool2VisibilityConverter}}">
+      <FrameworkElement.Style>
+        <Style BasedOn="{StaticResource BottomButtonStyle}" TargetType="{x:Type Button}">
+          <Setter Property="Command" Value="{Binding ClickCommand}" />
+        </Style>
+      </FrameworkElement.Style>
+    </Button>
+  </DataTemplate>
 </ResourceDictionary>

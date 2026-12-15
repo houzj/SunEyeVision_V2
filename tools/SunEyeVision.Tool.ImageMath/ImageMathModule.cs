@@ -44,12 +44,15 @@ public class ImageMathModule : SevModule
 
 	public override void ExecuteModule()
 	{
-		ImageData image1 = Inputs["InImage1"]?.GetValue(ExecuteCount, 0) as ImageData;
+		ImageData image1 = ReadInputImageValue(null, "InImage1", "InImage1Width", "InImage1Height", "InImage1PixelFormat");
 		if (image1?.ImageBuffer == null)
 		{
 			throw new InvalidOperationException("图像运算未取到图像1（InputImage1.InImage1）");
 		}
-		ImageData image2 = Inputs["InImage2"]?.GetValue(ExecuteCount, 0) as ImageData;
+		// InImage2 未连接时保持 null，交由算法按运算类型决定是否必需。
+		ImageData image2 = IsConnected("InImage2")
+			? ReadInputImageValue(null, "InImage2", "InImage2Width", "InImage2Height", "InImage2PixelFormat")
+			: null;
 
 		// 位置修正输入原厂会读取（FixtureInitPointX 字符串 0x18002adc0 的引用点 0x18001b08d），
 		// 夹具变换公式尚未取证，连接即报错，不静默忽略。

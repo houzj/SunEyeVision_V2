@@ -18,8 +18,8 @@
 
   <ItemGroup>
     <!-- 与 HP 工具共用的执行辅助（检测域 / 输出掩膜 / 限值判定 / 排序 / 槽位命令）。 -->
-    <Compile Include="..\SunEyeVision.Tool.HPFeatureMatch\FeatureMatchCore.cs" Link="Shared\FeatureMatchCore.cs" />
-    <Compile Include="..\SunEyeVision.Tool.HPFeatureMatch\FeatureMatchParam.cs" Link="Shared\FeatureMatchParam.cs" />
+    <Compile Include="..\SunEyeVision.Tool.GrayMatch\Shared\FeatureMatchCore.cs" Link="Shared\FeatureMatchCore.cs" />
+    <Compile Include="..\SunEyeVision.Tool.GrayMatch\Shared\FeatureMatchParam.cs" Link="Shared\FeatureMatchParam.cs" />
   </ItemGroup>
 
   <ItemGroup>

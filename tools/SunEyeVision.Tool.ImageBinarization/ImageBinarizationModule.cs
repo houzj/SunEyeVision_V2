@@ -59,7 +59,7 @@ public class ImageBinarizationModule : SevModule
 	{
 		Stopwatch watch = Stopwatch.StartNew();
 
-		ImageData image = Inputs["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		ImageData image = ReadInputImageValue(null, "InImage", "InImageWidth", "InImageHeight", "InImagePixelFormat");
 		if (image?.ImageBuffer == null)
 		{
 			throw new InvalidOperationException("二值化未取到输入图像（InputImage.InImage）");
@@ -69,7 +69,10 @@ public class ImageBinarizationModule : SevModule
 
 		BinaryOptions options = ReadOptions();
 		RoiSelection roi = ReadRoi(image);
-		ImageData mask = Inputs["InMask"]?.GetValue(ExecuteCount, 0) as ImageData;
+		// InMask 为可选输入（IsForce=false），未连接时保持 null，与算法原口径一致。
+		ImageData mask = IsConnected("InMask")
+			? ReadInputImageValue(null, "InMask", "InMaskWidth", "InMaskHeight", "InMaskPixelFormat")
+			: null;
 
 		BinaryOutput output = ImageBinarizationAlgorithm.Run(image, options, roi, mask);
 		List<(float[] Xs, float[] Ys)> blindAreas = ReadBlindAreas(image.Width, image.Height);

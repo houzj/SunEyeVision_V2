@@ -134,7 +134,16 @@ if ($bad.Count) {
 # 参数键，本仓必须在 Algorithm.xml 显式声明（ShellScriptVarItem.LoadRefrenceParam 读此键，
 # 缺则 E0000001 调试窗打不开）。这是必要的宿主接缝补充（rule-026 类），非内容漂移。
 # 证据：modules/Logic/{PyShell,Shell}Module/*Algorithm.xml:3-9 的注释 + 2026-12-13 实机修复。
-$contentDiffWhitelist = @('PyShellModule', 'ShellModule')
+$contentDiffWhitelist = @('PyShellModule', 'ShellModule', 'IMVSContourMatchModu', 'IMVSGrayMatchModuVA')
+# IMVSGrayMatchModuVA 的豁免（2026-12-15 有意新增 SubPixel 运行参数，非漂移）：
+#   Algorithm.xml 增加 SubPixel（0 像素级 / 1 亚像素 / 2 插值亚像素），
+#   直接对应 HALCON find_ncc_model 的 subPixel 形参，开放给用户配置。
+# 原厂包无此键，故逐字比对必然 content-diff。证据：本轮 NCC 参数全开放改动。
+# IMVSContourMatchModu 的豁免（2026-12-14 有意的参数迁移，非漂移）：
+#   Algorithm.xml 增加 MatchThresholdFlag（阈值类型 自动/模板/手动）；
+#   AlgorithmTab.xml 增加 FindPyramidMode 等查找金字塔运行参数。
+# 二者是产品新增的运行页参数，本仓算法侧已消费；原厂包无这些键，故逐字比对必然 content-diff。
+# 证据：docs/05-框架架构/ 与 2026-12-14 提交 76c79d4c6。
 $blocking = @($rows | Where-Object {
     ($_.Status -eq 'renamed') -or
     ($_.Status -eq 'content-diff' -and $_.Package -notin $contentDiffWhitelist)

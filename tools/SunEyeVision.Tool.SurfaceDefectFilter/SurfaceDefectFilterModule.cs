@@ -76,7 +76,7 @@ public class SurfaceDefectFilterModule : SevModule
 	{
 		EnsureUnsupportedInputsAbsent();
 
-		ImageData image = Inputs["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		ImageData image = ReadInputImageValue(null, "InImage", "InImageWidth", "InImageHeight", "InImagePixelFormat");
 		if (image?.ImageBuffer == null)
 		{
 			throw new InvalidOperationException("表面缺陷滤波未取到输入图像（InputImage.InImage）");

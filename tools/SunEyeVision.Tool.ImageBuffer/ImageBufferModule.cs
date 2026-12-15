@@ -35,9 +35,12 @@ public class ImageBufferModule : SevModule
 
 		if (ImageBufferAlgorithm.ShouldAppend(refreshFlag))
 		{
-			SevIO inputPort = Inputs["InputImage"] ?? throw new InvalidOperationException(
-				"图像缓存缺少输入端口 InputImage（检查 ImageBufferModule.xml 声明）");
-			ImageData input = inputPort.GetValue(ExecuteCount, 0) as ImageData;
+			if (Inputs["InputImage"] == null)
+			{
+				throw new InvalidOperationException(
+					"图像缓存缺少输入端口 InputImage（检查 ImageBufferModule.xml 声明）");
+			}
+			ImageData input = ReadInputImageValue();
 			if (input?.ImageBuffer == null)
 			{
 				throw new InvalidOperationException(

@@ -146,7 +146,7 @@ public class DivideImageModule : SevModule
 				ReadInputDouble("roiheight"),
 				ReadInputDouble("roiangle"));
 		}
-		ImageData image = Inputs["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		ImageData image = ReadInputImageValue(null, "InImage", "InImageWidth", "InImageHeight", "InImagePixelFormat");
 		if (image == null || image.Width <= 0 || image.Height <= 0)
 		{
 			throw new InvalidOperationException("划片拆分未取到输入图像（InputImage.InImage），无法把参数页 ROI 的归一化坐标换算为像素");

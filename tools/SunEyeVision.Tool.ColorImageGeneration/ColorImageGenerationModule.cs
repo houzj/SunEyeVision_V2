@@ -58,7 +58,9 @@ public class ColorImageGenerationModule : SevModule
 
 	private ImageData ReadImage(string portName)
 	{
-		ImageData image = Inputs[portName]?.GetValue(ExecuteCount, 0) as ImageData;
+		string suffix = portName == "InImage" ? string.Empty : portName.Substring("InImage".Length);
+		ImageData image = ReadInputImageValue(null, portName,
+			"InImageWidth" + suffix, "InImageHeight" + suffix, "InImagePixelFormat" + suffix);
 		if (image?.ImageBuffer == null)
 		{
 			throw new InvalidOperationException($"彩图生成未取到输入图像（{portName}）");

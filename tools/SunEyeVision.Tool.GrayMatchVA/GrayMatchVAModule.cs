@@ -53,6 +53,9 @@ public class GrayMatchVAModule : SevModule
 
 	private int _selectedModelIndex = -1;
 
+	/// <summary>由界面条目重建的 NCC 模型缓存（槽位 → 模型字节）：连续运行每轮复用，不重复建模。</summary>
+	private readonly Dictionary<int, byte[]> _rebuiltModels = new();
+
 	// 原厂模块契约：构造只接收 proInfo 单参（CreateModuleToolRe 用 new object[1]{proInfo} 反射创建）。
 	public GrayMatchVAModule(object param)
 		: base(param, "IMVSGrayMatchModuVA")
@@ -126,11 +129,7 @@ public class GrayMatchVAModule : SevModule
 	/// </summary>
 	public override void ExecuteModule()
 	{
-		ImageData image = Inputs["InputImage"]?.Children["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
-		if (image?.ImageBuffer == null)
-		{
-			throw new InvalidOperationException($"{_moduleKey} 未取到输入图像（InputImage.InImage）");
-		}
+		ImageData image = ReadInputImageValue();
 
 		List<List<(double X, double Y)>> blindPolygons = ReadBlindPolygonsPixels(image.Width, image.Height);
 		ResolveRoi((uint)image.Width, (uint)image.Height,
@@ -142,6 +141,8 @@ public class GrayMatchVAModule : SevModule
 			bool matchAll = ParseBool("UseMatchAllMode", false);
 			int matchingPolarity = ParseInt("MatchingPolarity", 1);
 			int endPyramidLevel = ParseInt("EndPyramidLevel", 0);
+			// 亚像素模式：0=像素级(false) / 1=亚像素(true，默认) / 2=插值亚像素(interpolation)。
+			string subPixel = ToSubPixel(ParseInt("SubPixel", 1));
 			int timeOutMs = ParseInt("TimeOut", 0);
 			double angleStart = ParseDouble("AngleStart", -45);
 			double angleEnd = ParseDouble("AngleEnd", 45);
@@ -149,7 +150,7 @@ public class GrayMatchVAModule : SevModule
 			int maxMatches = ParseInt("MaxMatchNum", 1);
 			double maxOverlap = ToOverlap(ParseInt("MaxOverlap", 40));
 
-			List<SelectedModel> models = CollectSelectedModels();
+			List<SelectedModel> models = CollectSelectedModels(matchingPolarity);
 			if (!matchAll && models.Count > 1)
 			{
 				models.RemoveRange(1, models.Count - 1);
@@ -165,7 +166,7 @@ public class GrayMatchVAModule : SevModule
 					new List<List<(double X, double Y)>>(), blindPolygons, null);
 				HObject matchImage = searchImage ?? halconImage;
 				results = MatchModels(matchImage, models, angleStart, angleEnd, minScore, maxMatches,
-					maxOverlap, endPyramidLevel, timeOutMs, matchingPolarity);
+					maxOverlap, endPyramidLevel, timeOutMs, matchingPolarity, subPixel);
 			}
 			finally
 			{
@@ -196,7 +197,7 @@ public class GrayMatchVAModule : SevModule
 
 	private List<FeatureMatchItem> MatchModels(HObject image, List<SelectedModel> models,
 		double angleStart, double angleEnd, double minScore, int maxMatches, double maxOverlap,
-		int endPyramidLevel, int timeOutMs, int matchingPolarity)
+		int endPyramidLevel, int timeOutMs, int matchingPolarity, string subPixel)
 	{
 		List<FeatureMatchItem> merged = new List<FeatureMatchItem>();
 		for (int i = 0; i < models.Count; i++)
@@ -208,7 +209,7 @@ public class GrayMatchVAModule : SevModule
 				// 匹配极性是建模期属性：与模型 metric 不一致时明确要求重新训练。
 				HalconNccMatchModel.ValidateMetric(modelId, matchingPolarity);
 				List<HalconNccMatchModel.NccMatchResult> found = HalconNccMatchModel.Find(
-					image, modelId, angleStart, angleEnd, minScore, maxMatches, maxOverlap, endPyramidLevel, timeOutMs);
+					image, modelId, angleStart, angleEnd, minScore, maxMatches, maxOverlap, endPyramidLevel, timeOutMs, subPixel);
 				foreach (HalconNccMatchModel.NccMatchResult match in found)
 				{
 					FeatureMatchItem item = ToItem(match, geometry);
@@ -234,7 +235,11 @@ public class GrayMatchVAModule : SevModule
 	private static FeatureMatchItem ToItem(HalconNccMatchModel.NccMatchResult match,
 		HalconNccMatchModel.NccPatternGeometry geometry)
 	{
-		double rad = match.AngleDeg * Math.PI / 180.0;
+		// HALCON find_ncc_model 的角度：Y 向下图像系、逆时针为正；渲染层（WPF RotateTransform /
+		// 结果框）角度：顺时针为正。两者符号相反，直接透传会出现「框转向反了」（轮廓匹配
+		// ContourMatchAlgorithm.MinimumAreaBox 注释同一结论）。故框角与框中心旋转统一用取反角。
+		double boxAngleDeg = -match.AngleDeg;
+		double rad = boxAngleDeg * Math.PI / 180.0;
 		double cos = Math.Cos(rad);
 		double sin = Math.Sin(rad);
 		return new FeatureMatchItem
@@ -250,7 +255,7 @@ public class GrayMatchVAModule : SevModule
 			Height = geometry.BoxHeight,
 			BoxCenterX = match.Column + geometry.OffsetColumn * cos - geometry.OffsetRow * sin,
 			BoxCenterY = match.Row + geometry.OffsetColumn * sin + geometry.OffsetRow * cos,
-			BoxAngleDeg = match.AngleDeg
+			BoxAngleDeg = boxAngleDeg
 		};
 	}
 
@@ -529,6 +534,19 @@ public class GrayMatchVAModule : SevModule
 		return percent / 100.0;
 	}
 
+	/// <summary>亚像素档位 → find_ncc_model 的 subPixel 形参（0/1/2 → false/true/interpolation）。</summary>
+	private static string ToSubPixel(int mode)
+	{
+		switch (mode)
+		{
+			case 0: return "false";
+			case 1: return "true";
+			case 2: return "interpolation";
+			default:
+				throw new InvalidOperationException($"亚像素模式必须是 0/1/2（当前 {mode}）");
+		}
+	}
+
 	/// <summary>槽位快照（撤销重做用）；本方 XML 容器，不与原厂模型文件互通。</summary>
 	public override byte[] GetModel()
 	{
@@ -758,7 +776,7 @@ public class GrayMatchVAModule : SevModule
 		return FeatureMatchSlotCommand.ParseIndex(Encoding.UTF8.GetString(CommandBytes(key)).Trim(), key);
 	}
 
-	private List<SelectedModel> CollectSelectedModels()
+	private List<SelectedModel> CollectSelectedModels(int matchingPolarity)
 	{
 		List<SelectedModel> models = new List<SelectedModel>();
 		int count = ModelCount();
@@ -768,10 +786,18 @@ public class GrayMatchVAModule : SevModule
 			{
 				continue;
 			}
-			TryGetBinaryParam(ModelDataKey + index, out byte[] data);
-			if (data == null || data.Length == 0)
+			byte[] data = TryGetBinaryParam(ModelDataKey + index, out byte[] stored) && stored != null && stored.Length > 0
+				? stored
+				: null;
+			if (data == null)
 			{
-				throw new InvalidOperationException($"模板「{ReadModelName(index)}」没有模型数据，请先在训练窗重新训练");
+				// 历史方案只写了界面条目（模板图 + BasicData），CandidateData 为空：执行期按原厂映射重建 NCC 模型。
+				data = GrayMatchTemplateModelRebuilder.BuildOrGet(this, _rebuiltModels, index, matchingPolarity);
+				if (data == null)
+				{
+					throw new InvalidOperationException($"模板「{ReadModelName(index)}」没有模型数据，请先在训练窗重新训练");
+				}
+				LogHelper.Info($"灰度匹配模板「{ReadModelName(index)}」没有 CandidateData，已由界面条目重建 NCC 模型（{data.Length} 字节）");
 			}
 			if (!HalconNccMatchModel.IsContainer(data))
 			{

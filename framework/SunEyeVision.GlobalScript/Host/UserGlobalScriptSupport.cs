@@ -330,15 +330,6 @@ public class UserGlobalScriptSupport
 			{
 				ArrayRefrences.Add(vMAssemblyPath);
 			}
-			vMAssemblyPath = GetVMAssemblyPath(VMRegisterPath + "IMVSFastFeatureMatchModuCs.dll", "IMVSFastFeatureMatchModuCs");
-			if (!File.Exists(vMAssemblyPath))
-			{
-				LogHelper.Error($"{vMAssemblyPath} is not exit");
-			}
-			else
-			{
-				ArrayRefrences.Add(vMAssemblyPath);
-			}
 		}
 		return ArrayRefrences;
 	}

@@ -134,7 +134,7 @@ public class GrayMatchModule : SevModule
 	/// </summary>
 	public override void ExecuteModule()
 	{
-		ImageData image = Inputs["InputImage"]?.Children["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		ImageData image = ReadInputImageValue();
 		if (image?.ImageBuffer == null)
 		{
 			throw new InvalidOperationException($"{_moduleKey} 未取到输入图像（InputImage.InImage）");
@@ -239,7 +239,10 @@ public class GrayMatchModule : SevModule
 	private static FeatureMatchItem ToItem(HalconNccMatchModel.NccMatchResult match,
 		HalconNccMatchModel.NccPatternGeometry geometry)
 	{
-		double rad = match.AngleDeg * Math.PI / 180.0;
+		// HALCON 命中角为 Y 向下逆时针为正，渲染层框角为顺时针为正，符号相反（见轮廓匹配
+		// MinimumAreaBox 注释）。框角与框中心旋转统一用取反角，避免「框转向反了」。
+		double boxAngleDeg = -match.AngleDeg;
+		double rad = boxAngleDeg * Math.PI / 180.0;
 		double cos = Math.Cos(rad);
 		double sin = Math.Sin(rad);
 		return new FeatureMatchItem
@@ -255,7 +258,7 @@ public class GrayMatchModule : SevModule
 			Height = geometry.BoxHeight,
 			BoxCenterX = match.Column + geometry.OffsetColumn * cos - geometry.OffsetRow * sin,
 			BoxCenterY = match.Row + geometry.OffsetColumn * sin + geometry.OffsetRow * cos,
-			BoxAngleDeg = match.AngleDeg
+			BoxAngleDeg = boxAngleDeg
 		};
 	}
 

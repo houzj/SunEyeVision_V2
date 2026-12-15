@@ -27,7 +27,7 @@ public class ImageFixtureModule : SevModule
 
 	public override void ExecuteModule()
 	{
-		ImageData image = Inputs["InputImage"]?.Children["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		ImageData image = ReadInputImageValue();
 		if (image?.ImageBuffer == null)
 		{
 			throw new InvalidOperationException("图像修正未取到输入图像（InputImage.InImage）");

@@ -26,7 +26,7 @@ public class BoxFilterModule : SevModule
 
 	public override void ExecuteModule()
 	{
-		ImageData mask = Inputs["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		ImageData mask = ReadInputImageValue(null, "InImage", "InImageWidth", "InImageHeight", "InImagePixelFormat");
 		if (mask?.ImageBuffer == null)
 		{
 			throw new InvalidOperationException("Box 过滤未取到二值掩膜图像（InputImage.InImage）");

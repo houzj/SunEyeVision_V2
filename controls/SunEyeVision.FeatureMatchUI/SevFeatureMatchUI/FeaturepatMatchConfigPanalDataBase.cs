@@ -88,8 +88,11 @@ public class FeaturepatMatchConfigPanalDataBase : NameValueItem, IGroupRunParamW
 				}
 				if (!flag)
 				{
-					// 旧版边缘点用 BinaryFormatter 序列化，.NET 9 起已移除，且本项目不做旧文件兼容。
-					throw new NotSupportedException("旧版边缘点数据（缺少 PointsNums）不再支持，请重新建模");
+					// 缺少 PointsNums：新建未训练模板本就没有边缘点，原厂此处降级为空集并返回成功
+					// （FeaturepatMatchConfigPanalDataBase.cs:112-129）。本仓曾直接 throw，导致新建模板
+					// 被判为加载失败而显示红框。保留原厂容错语义：空集合，不显示红框。
+					// 旧版 BinaryFormatter 边缘点在 .NET 10 已移除，不再反序列化（本项目不做旧文件兼容）。
+					itemData.modelData.PointsData = new ObservableCollection<MVBPATMATCH_EDGEPOINT_OUT>();
 				}
 				else
 				{

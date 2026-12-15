@@ -176,3 +176,46 @@ S7 静态验收 + 回填  → L2 六项核对（06）；分类卡与框架能力
 本轮真凶 `ParamTemplates.FullCoverage.xaml`（用了 BottomButtonStyle 却没合并它）被它排第一命中。
 因运行时有 UserTempConverter 动态合并链静态看不到，输出混误报（41 项），**只作线索不作构建门禁**：
 人工逐个确认静态链+动态链都没覆盖 → 才是真缺口，按 B3x 给该字典自身补合并。
+
+
+## 14 已沉淀的关键教训（2026-12-15 灰度匹配七连坑）
+
+> 背景：灰度匹配VA 从"Confirm 英文"到"框转向反了/结果 1;1"连续七个问题，
+> 横跨工具层声明、框架层输入读取与结果回灌。七个都先静态猜错过方向，
+> 靠"运行时日志一锤定音 + 逐行对照原厂反编译"才定位。按 §12 五步沉淀如下。
+
+| 坑 | 症状 | 真因 | 一次性查法 | 层 |
+|---|---|---|---|---|
+| 按钮英文 | 灰度参数页底部"Confirm"，轮廓同类窗口是"确定" | `GMVABottomCommand` 无 DataTemplate → 落 Default 直绑 DisplayNameA 显示 XML 原文 | 在 `Lang:ResourceBinding.Convert` 加探针：轮廓触发/灰度不触发 → 模板缺失。注意字典**按内容对象所在程序集**加载（FeatureMatchUI 那份，不是 XmlUi） | 工具层资源 |
+| 新模板红框 | 新建未训练模板整行红框 | 缺 PointsNums 时本仓 `throw NotSupportedException`，原厂降级空集返回成功 | 对照原厂 `FeaturepatMatchConfigPanalDataBase` 缺数据分支 | 工具层 |
+| 训练后无结果 | 训练成功但运行报"没有模型数据"，节点红 | 原厂方案只存界面条目(BasicData+CurImageData)，无 CandidateData；灰度缺执行期重建 | 对照轮廓 `ContourTemplateModelRebuilder`，为灰度补 NCC 重建兜底 | 工具层 |
+| 未取到输入图像 | 图像源出图正常，灰度VA 报未取到输入 | 只 `as ImageData`，上游走 chunk(共享内存)时转换失败 | 日志"图像源执行成功"但下游 null → 对照原厂 `VmModule.GetVmIOImageValue` | 框架层 |
+| 框转向反了 | 匹配框旋转方向与物体相反 | HALCON 角度(Y下/逆时针为正)直接透传给渲染层(顺时针为正) | 对照轮廓 `MinimumAreaBox` 注释：框角与框中心偏移统一取反 | 工具层 |
+| SubPixel 崩溃 | 模块执行失败 `input string 'true' was not in a correct format` | SubPixel 从 bool 改 0/1/2，代码按 int 读，XML 默认值还是 true | 全链路核对参数类型：声明默认值 ↔ 解析函数 | 工具层声明 |
+| 结果 1;1 | 单节点正常，加下游后上游"状态/耗时"变 `1;1` | 下游取输入触发上游 RefreshResult 二次回灌；静态 `SevIO.SetValueFromServer(SevIO io,..)` 未清 `_valueList` → Add 累积 | 对照原厂 `VmSolution.SetValue`+`VmIO.SetValueFromServer`；注意本仓有实例版+静态版两个同名方法，回调走**静态版** | 框架层 |
+
+### 14.1 本轮最重要的三条方法论
+
+1. **"很多工具都有这问题"≠逐工具修**。先判断能否框架层一处解决。
+   本轮曾派 4 个 agent 逐工具复制 40 行 chunk 兼容，及时停下并回退，
+   改为基类 `SevModule.ReadInputImageValue` 一处实现 + 35 工具各一行调用。
+   原厂 `VmModule.GetVmIOImageValue` 就是框架层一处的证据。
+2. **"对标原厂"必须有反编译证据**。说某实现是原厂做法前，给出 decompiled 文件:行号。
+   本轮 Confirm 问题曾误称"对标原厂"，实际原厂工具是 C++ 不可见，
+   正确说法是"还原逻辑对标原厂平台层 `GetVmIOImageValue`"。
+3. **改了不生效 = 走的是另一条路径**。加全局探针(放最上层公共入口)一次覆盖所有调用方，
+   探针不触发本身就是根因线索。定位后必须用 git diff 确认只留真修复、清掉所有试验改动。
+
+### 14.2 新增框架层公共能力（本轮产物）
+
+- `SevModule.ReadInputImageValue(...)`：统一读输入图像，兼容 ImageData/chunk，
+  所有 140 个模块继承 SevModule 可直接调用。宽高格式叶子用 uint.MaxValue 读最新值。
+- `SevIO.ClearValueList()` + 静态 `SetValueFromServer` 写前调用：结果回灌按替换语义，
+  防二次回灌累积。
+
+### 14.3 递归自查（改框架层公共方法后必做）
+
+改了 `SevModule`/`SevIO` 这类被所有工具继承的基类：
+- [ ] 全解决方案 `dotnet build SunEyeVision.slnx -c Release --no-restore` 0 错误
+- [ ] 抽样验证 2-3 个不相关工具未受影响
+- [ ] 新增 .cs 文件确认被 SDK 风格 csproj 自动包含（无需改 csproj）

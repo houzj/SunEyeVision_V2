@@ -55,7 +55,7 @@ public class RegionCopyModule : SevModule
 	public override void ExecuteModule()
 	{
 
-		ImageData image = Inputs["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		ImageData image = ReadInputImageValue(null, "InImage", "InImageWidth", "InImageHeight", "InImagePixelFormat");
 		if (image?.ImageBuffer == null)
 		{
 			throw new InvalidOperationException("拷贝填充未取到输入图像（InputImage.InImage）");

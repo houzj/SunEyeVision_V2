@@ -259,7 +259,7 @@ public class SaveImageModule : SevModule
 		{
 			throw new InvalidOperationException("输出图像缺少输入端口 InputImage.InImage（检查 SaveImage.xml 声明）");
 		}
-		ImageData image = imageItem.GetValue(ExecuteCount, 0) as ImageData;
+		ImageData image = ReadInputImageValue("InputImage", "InImage", "InImageWidth", "InImageHeight", "InImagePixelFormat");
 		if (image?.ImageBuffer == null)
 		{
 			throw new InvalidOperationException("输出图像输入 InputImage.InImage 本次执行无值（先连好图像源或检查上游输出）");

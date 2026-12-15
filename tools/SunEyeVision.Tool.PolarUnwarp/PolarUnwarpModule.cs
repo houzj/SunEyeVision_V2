@@ -78,7 +78,7 @@ public class PolarUnwarpModule : SevModule
 	public override void ExecuteModule()
 	{
 
-		ImageData image = Inputs["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		ImageData image = ReadInputImageValue(null, "InImage", "InImageWidth", "InImageHeight", "InImagePixelFormat");
 		if (image?.ImageBuffer == null)
 		{
 			throw new InvalidOperationException("圆环展开未取到输入图像（InputImage.InImage）");

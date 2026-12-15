@@ -63,6 +63,7 @@ public class GrayMatchVADialogUI : HPFeaturepatMatchDialogUI
 			MatchingPolarity = ReadMatchingPolarity(),
 			NccAutoPyramidLevel = data.PyramidNumLevelFlag != 0,
 			NccPyramidLevel = data.PyramidNumLevel,
+			NccAutoAngleStep = data.AngleStepFlag != 0,
 			NccAngleStartDegrees = data.ModelAngleStart,
 			NccAngleEndDegrees = data.ModelAngleEnd,
 			AngleStepDegrees = data.ModelAngleStep

@@ -1314,12 +1314,24 @@ public class SevIO : SevFrameTreeBase, IDisposable, ISevIO, ISevFrameBase, IPare
 		_value = null;
 	}
 
+	/// <summary>清空累积值列表（结果回灌按替换语义落库时调用，避免二次回灌 _valueList.Add 累积）。</summary>
+	internal void ClearValueList()
+	{
+		_valueList.Clear();
+	}
+
 	internal static void SetValueFromServer(SevIO io, ref ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data struResultInfo, bool needRaiseEvent = false)
 	{
 		if (io.TypeName == null)
 		{
 			return;
 		}
+		// 结果回调（SevSolution.SetValue）走本静态版。原厂靠「回调时模块执行号落后一轮」
+		// 触发 VmSolution.SetValue 的清空分支保证覆盖；本产品执行/回调同进程交织、下游取
+		// 输入还会触发上游 RefreshResult 二次回灌，清空判据不命中（模块执行号已等于本轮），
+		// 若不清，泛型 SetValue 走 _valueList.Add 累积 → 结果面板出现「1;1」双值。
+		// 与实例版 SetValueFromServer 同口径：写前清累积，按替换语义落库。
+		io.ClearValueList();
 		switch ((ModuleManager.ParamTypeEnum)struResultInfo.nParamType)
 		{
 		case ModuleManager.ParamTypeEnum.IntType:

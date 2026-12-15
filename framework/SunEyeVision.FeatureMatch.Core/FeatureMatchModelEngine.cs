@@ -86,6 +86,12 @@ public sealed class FeatureMatchTrainOptions
 
 	/// <summary>模型终止角度（度，原厂 <c>ModelAngleEnd</c>，默认 45）。</summary>
 	public double NccAngleEndDegrees { get; set; } = 45;
+
+	/// <summary>
+	/// NCC 角度步长是否自动：true 时 create_ncc_model 的 angleStep 传 "auto"，
+	/// false 时传 AngleStepDegrees 固定度数。默认 false 保持现网行为。
+	/// </summary>
+	public bool NccAutoAngleStep { get; set; }
 }
 
 /// <summary>

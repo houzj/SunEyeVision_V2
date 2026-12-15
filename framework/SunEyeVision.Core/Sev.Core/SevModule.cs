@@ -5221,6 +5221,81 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		throw new SevCoreException(-536870881, "Cannot Find IO " + sevIOName.ToString() + " From Name");
 	}
 
+	/// <summary>
+	/// 统一读「输入图像」端口：把 <see cref="Inputs"/> 里的值还原为 <see cref="ImageData"/>。
+	/// <para>
+	/// 对标原厂 <c>VmModule.GetVmIOImageValue</c>（本仓对等方法 <see cref="GetSevIOImageValue"/>）：
+	/// 上游既可能直传 <see cref="ImageData"/>，也可能经共享内存传
+	/// <see cref="ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data"/>。后者须用 chunk 缓冲 +
+	/// 宽/高/格式叶子还原，工位工具原先各自写一份导致漏处理、误报「未取到输入图像」。
+	/// 本方法把该逻辑集中在框架层一处，所有继承 <see cref="SevModule"/> 的工具共用。
+	/// </para>
+	/// </summary>
+	/// <param name="portName">组合端口名（如 InputImage）；为 null/空时只按 <paramref name="imageLeafName"/> 找顶层叶子。</param>
+	/// <param name="imageLeafName">图像叶子名（一般 InImage）。</param>
+	/// <param name="widthLeafName">宽度叶子名；为 null 时取图像叶子下同名约定。</param>
+	/// <param name="heightLeafName">高度叶子名。</param>
+	/// <param name="pixelFormatLeafName">像素格式叶子名。</param>
+	protected ImageData ReadInputImageValue(
+		string portName = "InputImage",
+		string imageLeafName = "InImage",
+		string widthLeafName = "InImageWidth",
+		string heightLeafName = "InImageHeight",
+		string pixelFormatLeafName = "InImagePixelFormat")
+	{
+		SevIO imageLeaf = ResolveInputImageLeaf(portName, imageLeafName);
+		object raw = imageLeaf?.GetValue(ExecuteCount, 0);
+		if (raw == null && ExecuteCount != uint.MaxValue)
+		{
+			// 兜底：轮次计数不匹配时取该端口最新值（宽/高/格式叶子常领先图像叶子一轮）。
+			raw = imageLeaf?.GetValue(uint.MaxValue, 0);
+		}
+		if (raw is ImageData direct && direct.ImageBuffer != null && direct.Width > 0 && direct.Height > 0)
+		{
+			return direct;
+		}
+		if (!(raw is ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data chunk))
+		{
+			throw new InvalidOperationException(
+				$"{Name}: 未取到输入图像 {portName}.{imageLeafName}，值={(raw == null ? "null" : raw.GetType().Name)}");
+		}
+
+		byte[] buffer = chunk.GetData();
+		int width = ReadInputImageInt(ResolveInputImageLeaf(portName, widthLeafName), uint.MaxValue);
+		int height = ReadInputImageInt(ResolveInputImageLeaf(portName, heightLeafName), uint.MaxValue);
+		int pixelFormat = ReadInputImageInt(ResolveInputImageLeaf(portName, pixelFormatLeafName), uint.MaxValue);
+		if (buffer == null || buffer.Length == 0 || width <= 0 || height <= 0)
+		{
+			throw new InvalidOperationException(
+				$"{Name}: 未取到输入图像 {portName}.{imageLeafName}，chunk={(buffer == null ? "null" : buffer.Length + " 字节")}，尺寸={width}x{height}，格式={pixelFormat}");
+		}
+		return new ImageData
+		{
+			ImageBuffer = buffer,
+			Size = buffer.Length,
+			Width = width,
+			Height = height,
+			PixelFormat = ImageData.GetPixelFormatByProtocol((uint)pixelFormat),
+			DetailedPixelFormat = (uint)pixelFormat
+		};
+	}
+
+	private SevIO ResolveInputImageLeaf(string portName, string leafName)
+	{
+		if (string.IsNullOrEmpty(leafName))
+		{
+			return null;
+		}
+		SevIO leaf = string.IsNullOrEmpty(portName) ? null : Inputs[portName]?.Children[leafName];
+		return leaf ?? Inputs[leafName];
+	}
+
+	private static int ReadInputImageInt(SevIO leaf, uint executeCount)
+	{
+		object value = leaf?.GetValue(executeCount, 0);
+		return value == null ? 0 : Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture);
+	}
+
 	public ISevImageData GetImageByteData(string sevIOName, ref byte[] imageByteData, ref string sharedMemAddress)
 	{
 		if (GetOutputIOByName(sevIOName, out var io))

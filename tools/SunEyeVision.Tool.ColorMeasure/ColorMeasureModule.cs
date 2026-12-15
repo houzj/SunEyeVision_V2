@@ -52,7 +52,7 @@ public class ColorMeasureModule : SevModule
 	{
 		EnsureFixtureAbsent();
 
-		ImageData source = Inputs["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		ImageData source = ReadInputImageValue(null, "InImage", "InImageWidth", "InImageHeight", "InImagePixelFormat");
 		if (source?.ImageBuffer == null)
 		{
 			throw new InvalidOperationException("颜色测量未取到输入图像（InputImage.InImage）");

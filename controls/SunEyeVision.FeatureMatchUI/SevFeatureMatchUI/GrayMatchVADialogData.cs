@@ -21,6 +21,12 @@ public class GrayMatchVADialogData : HPFeaturepatMatchDialogData
 
 	public int modelAngleStep = 2;
 
+	/// <summary>
+	/// 角度步长是否自动：1 自动（create_ncc_model 传 HALCON "auto"）/ 0 手动（用 ModelAngleStep）。
+	/// 本方新增：HALCON angleStep 原生支持 auto，按模板尺寸自动选最优角度分辨率。
+	/// </summary>
+	public int angleStepFlag;
+
 	public int modelAngleStart = -45;
 
 	public int modelAngleEnd = 45;
@@ -74,6 +80,24 @@ public class GrayMatchVADialogData : HPFeaturepatMatchDialogData
 			{
 				modelAngleStep = value;
 				NotifyPropertyChanged("ModelAngleStep");
+				OnMatchCommand();
+			}
+		}
+	}
+
+	/// <summary>角度步长自动/手动：1 自动 / 0 手动（自动时 ModelAngleStep 不可编辑）。</summary>
+	public int AngleStepFlag
+	{
+		get
+		{
+			return angleStepFlag;
+		}
+		set
+		{
+			if (angleStepFlag != value && !IsMatching)
+			{
+				angleStepFlag = value;
+				NotifyPropertyChanged("AngleStepFlag");
 				OnMatchCommand();
 			}
 		}
@@ -136,6 +160,7 @@ public class GrayMatchVADialogData : HPFeaturepatMatchDialogData
 		}
 		target.PyramidNumLevelFlag = source.PyramidNumLevelFlag;
 		target.PyramidNumLevel = source.PyramidNumLevel;
+		target.AngleStepFlag = source.AngleStepFlag;
 		target.ModelAngleStep = source.ModelAngleStep;
 		target.ModelAngleStart = source.ModelAngleStart;
 		target.ModelAngleEnd = source.ModelAngleEnd;

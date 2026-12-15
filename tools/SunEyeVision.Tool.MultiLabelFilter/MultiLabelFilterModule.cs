@@ -26,7 +26,7 @@ public class MultiLabelFilterModule : SevModule
 
 	public override void ExecuteModule()
 	{
-		ImageData source = Inputs["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		ImageData source = ReadInputImageValue(null, "InImage", "InImageWidth", "InImageHeight", "InImagePixelFormat");
 		if (source?.ImageBuffer == null)
 		{
 			throw new InvalidOperationException("多标签筛选未取到输入图像（InputImage.InImage）");

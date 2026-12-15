@@ -422,6 +422,7 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 			PyramidLevel = options.NccPyramidLevel,
 			AngleStartDeg = options.NccAngleStartDegrees,
 			AngleEndDeg = options.NccAngleEndDegrees,
+			AutoAngleStep = options.NccAutoAngleStep,
 			AngleStepDeg = options.AngleStepDegrees ?? new HalconNccMatchModel.NccTrainOptions().AngleStepDeg,
 			MatchingPolarity = options.MatchingPolarity
 		};

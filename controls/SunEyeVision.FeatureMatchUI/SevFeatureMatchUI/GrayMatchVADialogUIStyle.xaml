@@ -856,20 +856,26 @@
                                 <RowDefinition Height="10*" />
                                 <RowDefinition Height="10*" />
                                 <RowDefinition Height="10*" />
+                                <RowDefinition Height="10*" />
                               </Grid.RowDefinitions>
                               <Label Grid.Row="0" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalContentAlignment="Center" FontSize="12" Content="{DynamicResource Level Of Num Flag}" ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}" />
                               <Label Grid.Row="1" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalContentAlignment="Center" FontSize="12" Content="{DynamicResource Level Of Num}" ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}" />
-                              <Label Grid.Row="2" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalContentAlignment="Center" FontSize="12" Content="{DynamicResource Step Of Angle}" ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}" />
-                              <Label Grid.Row="3" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalContentAlignment="Center" FontSize="12" Content="{DynamicResource Angle Start}" ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}" />
-                              <Label Grid.Row="4" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalContentAlignment="Center" FontSize="12" Content="{DynamicResource Angle End}" ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}" />
+                              <Label Grid.Row="2" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalContentAlignment="Center" FontSize="12" Content="{DynamicResource Step Of Angle Flag}" ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}" />
+                              <Label Grid.Row="3" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalContentAlignment="Center" FontSize="12" Content="{DynamicResource Step Of Angle}" ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}" />
+                              <Label Grid.Row="4" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalContentAlignment="Center" FontSize="12" Content="{DynamicResource Angle Start}" ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}" />
+                              <Label Grid.Row="5" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalContentAlignment="Center" FontSize="12" Content="{DynamicResource Angle End}" ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}" />
                               <ComboBox Grid.Row="0" Grid.Column="1" Height="25" Width="100" Style="{StaticResource ComboxStyleNormal}" SelectedIndex="{Binding PyramidNumLevelFlag, Mode=TwoWay, Converter={x:Static xmltab:GrayMatchVADialogDataCvt.Cvt}, ConverterParameter={x:Static xmltab:GrayMatchVADialogDataCvt.Index}}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}">
+                              <ComboBoxItem Content="{DynamicResource RunParam_Auto}" />
+                              <ComboBoxItem Content="{DynamicResource Mannual}" />
+                              </ComboBox>
+                              <ComboBox Grid.Row="2" Grid.Column="1" Height="25" Width="100" Style="{StaticResource ComboxStyleNormal}" SelectedIndex="{Binding AngleStepFlag, Mode=TwoWay, Converter={x:Static xmltab:GrayMatchVADialogDataCvt.Cvt}, ConverterParameter={x:Static xmltab:GrayMatchVADialogDataCvt.Index}}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}">
                                 <ComboBoxItem Content="{DynamicResource RunParam_Auto}" />
                                 <ComboBoxItem Content="{DynamicResource Mannual}" />
                               </ComboBox>
                               <pcuicontrol:SliderArrange Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="8" StartValue="{Binding PyramidNumLevel, Mode=TwoWay}" IsEnabled="{Binding Path=PyramidNumLevelFlag, Mode=OneWay, Converter={x:Static xmltab:GrayMatchVADialogDataCvt.Cvt}, ConverterParameter={x:Static xmltab:GrayMatchVADialogDataCvt.Enable}}" />
-                              <pcuicontrol:SliderArrange Grid.Row="2" Grid.Column="1" Minimum="1" Maximum="50" StartValue="{Binding ModelAngleStep, Mode=TwoWay}" />
-                              <pcuicontrol:SliderArrange Grid.Row="3" Grid.Column="1" Minimum="-180" StartValue="{Binding ModelAngleStart, Mode=TwoWay}" Maximum="{Binding ModelAngleEnd, Mode=TwoWay}" />
-                              <pcuicontrol:SliderArrange Grid.Row="4" Grid.Column="1" Maximum="180" StartValue="{Binding ModelAngleEnd, Mode=TwoWay}" Minimum="{Binding ModelAngleStart, Mode=TwoWay}" />
+                              <pcuicontrol:SliderArrange Grid.Row="3" Grid.Column="1" Minimum="1" Maximum="50" StartValue="{Binding ModelAngleStep, Mode=TwoWay}" IsEnabled="{Binding Path=AngleStepFlag, Mode=OneWay, Converter={x:Static xmltab:GrayMatchVADialogDataCvt.Cvt}, ConverterParameter={x:Static xmltab:GrayMatchVADialogDataCvt.Enable}}" />
+                              <pcuicontrol:SliderArrange Grid.Row="4" Grid.Column="1" Minimum="-180" StartValue="{Binding ModelAngleStart, Mode=TwoWay}" Maximum="{Binding ModelAngleEnd, Mode=TwoWay}" />
+                              <pcuicontrol:SliderArrange Grid.Row="5" Grid.Column="1" Maximum="180" StartValue="{Binding ModelAngleEnd, Mode=TwoWay}" Minimum="{Binding ModelAngleStart, Mode=TwoWay}" />
                             </Grid>
                           </ScrollViewer>
                         </GroupBox>

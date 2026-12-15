@@ -6288,6 +6288,7 @@
   <sys:String x:Key="Lang_SoftAuthRemindStart">软件授权期限只剩</sys:String>
   <sys:String x:Key="Lang_SoftAuthRemindEnd">天，是否进行重新授权？</sys:String>
   <sys:String x:Key="Step Of Angle">角度步长</sys:String>
+  <sys:String x:Key="Step Of Angle Flag">角度步长标记</sys:String>
   <sys:String x:Key="errCode:">错误码：</sys:String>
   <sys:String x:Key="软锁未检测到或检测异常">软锁未检测到或检测异常</sys:String>
   <sys:String x:Key="软件未激活，是否进行授权激活？">软件未激活，是否进行授权激活？</sys:String>

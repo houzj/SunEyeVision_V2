@@ -45,7 +45,7 @@ public class FrameMeanModule : SevModule
 
 	public override void ExecuteModule()
 	{
-		ImageData image = Inputs["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		ImageData image = ReadInputImageValue(null, "InImage", "InImageWidth", "InImageHeight", "InImagePixelFormat");
 		if (image?.ImageBuffer == null)
 		{
 			throw new InvalidOperationException("帧平均未取到输入图像（InputImage.InImage）");

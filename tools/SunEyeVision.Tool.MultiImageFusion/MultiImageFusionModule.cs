@@ -60,7 +60,8 @@ public class MultiImageFusionModule : SevModule
 		for (int i = 0; i < count; i++)
 		{
 			string prefix = "InImage" + i.ToString(CultureInfo.InvariantCulture);
-			ImageData image = Inputs[prefix + "Image"]?.GetValue(ExecuteCount, 0) as ImageData;
+			ImageData image = ReadInputImageValue("InputImage",
+				prefix + "Image", prefix + "Width", prefix + "Height", prefix + "PixelFormat");
 			if (image?.ImageBuffer == null)
 			{
 				throw new InvalidOperationException($"多图融合未取到第 {i} 幅输入图像（InputImage.{prefix}Image）");

@@ -6184,6 +6184,7 @@ Steps:
   <sys:String x:Key="Lang_SoftAuthRemindStart">The software license period is </sys:String>
   <sys:String x:Key="Lang_SoftAuthRemindEnd"> days left. Getting authorization again?</sys:String>
   <sys:String x:Key="Step Of Angle">Step Of Angle</sys:String>
+  <sys:String x:Key="Step Of Angle Flag">Angle Step Flag</sys:String>
   <sys:String x:Key="errCode:">Error Code:</sys:String>
   <sys:String x:Key="软锁未检测到或检测异常">Soft-key not detected or errorcode</sys:String>
   <sys:String x:Key="软件未激活，是否进行授权激活？">The software not activated, does it activate the authorization or not?</sys:String>

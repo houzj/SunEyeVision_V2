@@ -29,12 +29,12 @@ public class InverseAffineTransformModule : SevModule
 	public override void ExecuteModule()
 	{
 
-		ImageData input = Inputs["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		ImageData input = ReadInputImageValue(null, "InImage", "InImageWidth", "InImageHeight", "InImagePixelFormat");
 		if (input?.ImageBuffer == null)
 		{
 			throw new InvalidOperationException("逆仿射变换未取到输入图像（InputImage.InImage，仿射变换后的小图）");
 		}
-		ImageData background = Inputs["InImageBack"]?.GetValue(ExecuteCount, 0) as ImageData;
+		ImageData background = ReadInputImageValue(null, "InImageBack", "InImageBackWidth", "InImageBackHeight", "InImageBackPixelFormat");
 		if (background?.ImageBuffer == null)
 		{
 			throw new InvalidOperationException("逆仿射变换未取到底图（InputImageBack.InImageBack）");

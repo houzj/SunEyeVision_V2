@@ -76,7 +76,7 @@ public class ImageFilterModule : SevModule
 	{
 		EnsureUnsupportedInputsAbsent();
 
-		ImageData image = Inputs["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		ImageData image = ReadInputImageValue(null, "InImage", "InImageWidth", "InImageHeight", "InImagePixelFormat");
 		if (image?.ImageBuffer == null)
 		{
 			throw new InvalidOperationException("图像滤波未取到输入图像（InputImage.InImage）");

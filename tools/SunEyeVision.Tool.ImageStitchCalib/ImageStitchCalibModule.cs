@@ -188,7 +188,7 @@ public class ImageStitchCalibModule : SevModule
 		{
 			throw new InvalidOperationException($"图像拼接缺少输入端口 {portName}.Image（检查 IMVSImgStitchCalibModu.xml 声明与参数页动态端口）");
 		}
-		ImageData image = imageItem.GetValue(ExecuteCount, 0) as ImageData;
+		ImageData image = ReadInputImageValue(portName, "Image", "ImageWidth", "ImageHeight", "ImagePixelFormat");
 		if (image?.ImageBuffer == null)
 		{
 			throw new InvalidOperationException($"图像拼接输入 {portName}.Image 本次执行无值（先连好图像源或检查上游输出）");

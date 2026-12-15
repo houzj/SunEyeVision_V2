@@ -85,7 +85,7 @@ public class ImageNormalizeModule : SevModule
 	{
 		EnsureUnsupportedInputsAbsent();
 
-		ImageData image = Inputs["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		ImageData image = ReadInputImageValue(null, "InImage", "InImageWidth", "InImageHeight", "InImagePixelFormat");
 		if (image?.ImageBuffer == null)
 		{
 			throw new InvalidOperationException("图像归一化未取到输入图像（InputImage.InImage）");

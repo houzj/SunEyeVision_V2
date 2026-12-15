@@ -74,6 +74,13 @@ public class BlobFindModule : SevModule
 		SevIO leaf = port.Children["InImage"] ?? throw new InvalidOperationException(
 			"斑点查找缺少输入端口 InputImage/InImage（检查 IMVSBlobFindModu.xml 声明）");
 		object raw = leaf.GetValue(ExecuteCount, 0);
+		if (raw == null && ExecuteCount != uint.MaxValue)
+		{
+			// 轮次错位兜底：请求轮(模块 ExecuteCount)可能落后/超前于端口轮（实测
+			// 请求轮=0、端口轮=15、上游轮=14），GetValue 计数校验会拒绝并返回 null。
+			// 与框架基类 SevModule.ReadInputImageValue 同口径，取端口最新值。
+			raw = leaf.GetValue(uint.MaxValue, 0);
+		}
 		if (raw is ImageData direct && direct.ImageBuffer != null && direct.Width > 0 && direct.Height > 0)
 		{
 			return direct;
@@ -156,7 +163,7 @@ public class BlobFindModule : SevModule
 
 	private int ReadLeafInt(string portName, string leafName)
 	{
-		object value = Inputs[portName]?.Children[leafName]?.GetValue(ExecuteCount, 0);
+		object value = Inputs[portName]?.Children[leafName]?.GetValue(uint.MaxValue, 0);
 		return value == null ? 0 : Convert.ToInt32(value, CultureInfo.InvariantCulture);
 	}
 

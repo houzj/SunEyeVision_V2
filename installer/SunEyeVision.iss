@@ -91,13 +91,17 @@ VersionInfoCompany={#AppPublisher}
 VersionInfoDescription={#AppDisplayName} 安装程序
 VersionInfoCopyright=Copyright (C) SunEyeVision
 DefaultDirName={autopf}\{#DefaultDir}
-DefaultGroupName={#AppDisplayName}
-; Do not reuse the obsolete Preview directory/group as the new default.
-UsePreviousAppDir=no
-UsePreviousGroup=no
+; 开始菜单组用固定名（不带版本），覆盖安装不产生多个菜单组。
+DefaultGroupName={#AppName}
+; 【覆盖安装】没装过→默认 {autopf}\SunEyeVision；装过→自动显示上次安装路径；用户也可 Browse 改。
+UsePreviousAppDir=yes
+; 菜单组沿用上次（与固定组名一致，保持升级体验连续）。
+UsePreviousGroup=yes
 OutputDir={#OutputDir}
 OutputBaseFilename={#OutputBaseName}
-Compression=lzma2/max
+; 启动速度权衡：max 用 64MB 字典，178MB 包在向导显示前的引导阶段初始化很慢（用户实测等待久）。
+; normal 字典 16MB，引导明显加快；压缩率略低、包稍大，但安装体验优先。
+Compression=lzma2/normal
 SolidCompression=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -171,6 +175,13 @@ var
   MaintenanceHandle: LongWord;
   MaintenanceOwned: Boolean;
   NeedNetRuntime: Boolean;
+  NetAlreadyInstalled: Boolean;
+  NetChecked: Boolean;
+  lblNetChecking: TLabel;
+  NetRuntimePage: TWizardPage;
+  rbNetAuto: TRadioButton;
+  rbNetManual: TRadioButton;
+  rbNetCancel: TRadioButton;
 
 { 【net10 运行时检测 + 内置离线包静默安装】
   程序目标 .NET 10（框架依赖），需系统安装 Microsoft.WindowsDesktop.App 10.x。
@@ -209,18 +220,137 @@ end;
 
 function InitializeSetup(): Boolean;
 begin
+  // 检测与选择移到 InitializeWizard 的自定义页，给用户三种选择，不再用 Yes/No 二选一。
   Result := True;
   NeedNetRuntime := False;
-  if not Net10DesktopInstalled() then
+end;
+
+{ 填充 .NET 页内容：检测在此执行（此时向导界面已显示），不在 InitializeWizard 里卡界面。
+  - 已安装：显示"已检测到"状态文本，下一步直接继续安装；
+  - 未安装：三选一（自动安装内置离线包 / 打开官网自己装 / 取消安装）。 }
+procedure RenderNetPage();
+var
+  S: String;
+  L: TLabel;
+begin
+  if NetChecked then
+    Exit;
+  NetChecked := True;
+
+  NetAlreadyInstalled := Net10DesktopInstalled();
+
+  // 移除"正在检测"占位标签
+  if lblNetChecking <> nil then
   begin
-    if MsgBox('本程序需要 Microsoft .NET 10 Desktop Runtime。' + #13#10 +
-              '当前系统未检测到，安装程序将自动安装内置的 .NET 10 运行时（无需联网）。' + #13#10 +
-              '是否继续？', mbConfirmation, MB_YESNO) = IDYES then
+    lblNetChecking.Free;
+    lblNetChecking := nil;
+  end;
+
+  if NetAlreadyInstalled then
+  begin
+    L := TLabel.Create(NetRuntimePage);
+    L.Parent := NetRuntimePage.Surface;
+    L.Left := 10;
+    L.Top := 16;
+    L.Width := WizardForm.InnerPage.Width - 40;
+    L.Height := 64;
+    L.WordWrap := True;
+    L.Caption := '✓ 已检测到 Microsoft .NET 10 Desktop Runtime。' + #13#10 +
+      '运行时已就绪，无需额外安装。点击"下一步"继续安装本程序。';
+    Exit;
+  end;
+
+  S := '① 自动安装内置运行时（推荐）—— 安装包已内置离线包，无需联网，安装完成后继续本程序安装。';
+  rbNetAuto := TRadioButton.Create(NetRuntimePage);
+  rbNetAuto.Parent := NetRuntimePage.Surface;
+  rbNetAuto.Caption := S;
+  rbNetAuto.Left := 10;
+  rbNetAuto.Top := 10;
+  rbNetAuto.Width := WizardForm.InnerPage.Width - 40;
+  rbNetAuto.Height := 34;
+  rbNetAuto.Checked := True;
+
+  S := '② 我自己手动安装 —— 打开微软官方下载页，安装后请重新运行本安装程序。';
+  rbNetManual := TRadioButton.Create(NetRuntimePage);
+  rbNetManual.Parent := NetRuntimePage.Surface;
+  rbNetManual.Caption := S;
+  rbNetManual.Left := 10;
+  rbNetManual.Top := 56;
+  rbNetManual.Width := WizardForm.InnerPage.Width - 40;
+  rbNetManual.Height := 34;
+
+  S := '③ 取消安装 —— 不安装运行时，也不安装本程序。';
+  rbNetCancel := TRadioButton.Create(NetRuntimePage);
+  rbNetCancel.Parent := NetRuntimePage.Surface;
+  rbNetCancel.Caption := S;
+  rbNetCancel.Left := 10;
+  rbNetCancel.Top := 102;
+  rbNetCancel.Width := WizardForm.InnerPage.Width - 40;
+  rbNetCancel.Height := 34;
+end;
+
+{ 【.NET 运行时页】仅建空页 + "正在检测"占位；实际检测延迟到该页显示时(CurPageChanged)，
+  让向导界面先出现，不在建窗口阶段卡住。 }
+procedure InitializeWizard();
+begin
+  NetChecked := False;
+  NetRuntimePage := CreateCustomPage(wpWelcome,
+    'Microsoft .NET 10 Desktop Runtime',
+    '本程序基于 .NET 10 桌面运行时，安装程序会先检查系统是否已安装。');
+
+  lblNetChecking := TLabel.Create(NetRuntimePage);
+  lblNetChecking.Parent := NetRuntimePage.Surface;
+  lblNetChecking.Left := 10;
+  lblNetChecking.Top := 16;
+  lblNetChecking.Width := WizardForm.InnerPage.Width - 40;
+  lblNetChecking.Height := 40;
+  lblNetChecking.WordWrap := True;
+  lblNetChecking.Caption := '正在检测系统是否已安装 .NET 10 桌面运行时，请稍候…';
+end;
+
+{ 进入 .NET 页时才做检测与填充，界面已经显示出来。 }
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if (NetRuntimePage <> nil) and (CurPageID = NetRuntimePage.ID) then
+    RenderNetPage();
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+var
+  ResultCode: Integer;
+begin
+  Result := True;
+  if (NetRuntimePage = nil) or (CurPageID <> NetRuntimePage.ID) then
+    Exit;
+
+  RenderNetPage();  // 兜底：保证检测完成、控件已创建（幂等，重复调用安全）
+  NeedNetRuntime := False;
+  // 已安装：状态页只作展示，直接放行（radio 控件此时未创建，绝不访问）。
+  if NetAlreadyInstalled then
+    Exit;
+
+  // 手动安装分支：重新点 Next 时重新检测，用户装好后即可继续，避免反复打开下载页的死循环。
+  if (rbNetManual <> nil) and rbNetManual.Checked then
+  begin
+    if Net10DesktopInstalled() then
     begin
-      NeedNetRuntime := True;
-    end
-    else
-      Result := False;
+      NetAlreadyInstalled := True;
+      Exit;  // 已装好，继续安装
+    end;
+    ShellExec('open', 'https://dotnet.microsoft.com/download/dotnet/10.0/runtime',
+      '', '', SW_SHOWNORMAL, ewNoWait, ResultCode);
+    Result := False;
+    MsgBox('已打开 .NET 10 下载页。安装好后，请回到本安装程序再次点击"下一步"。', mbInformation, MB_OK);
+  end
+  else if (rbNetCancel <> nil) and rbNetCancel.Checked then
+  begin
+    Result := False;
+    MsgBox('已取消安装。请先安装 .NET 10 Desktop Runtime 后再运行本安装程序。', mbInformation, MB_OK);
+  end
+  else
+  begin
+    // 自动安装：CurStepChanged(ssInstall) 里解压内置离线包并静默安装。
+    NeedNetRuntime := True;
   end;
 end;
 
@@ -325,6 +455,27 @@ begin
       Result := 1;
       Exit;
     end;
+  end;
+end;
+
+{ 【覆盖安装保护】安装/覆盖前检测程序是否仍在运行。运行中直接阻止，
+  避免覆盖正在占用的 EXE/DLL 导致安装失败或新旧文件混杂。与卸载保护同一判据。
+  放在 ApplicationRunningState 之后：Inno Pascal 不支持前向调用。 }
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  State: Integer;
+begin
+  Result := '';
+  State := ApplicationRunningState();
+  if State = 1 then
+  begin
+    Result := '检测到 SunEyeVision 正在运行。请先退出程序（包括托盘进程）后重新运行本安装程序。';
+  end
+  else if State = 2 then
+  begin
+    // 无法确认时给出警告，但不阻断覆盖（与卸载端"无法验证"策略一致）。
+    SuppressibleMsgBox('无法确认 SunEyeVision 是否已退出。若仍在运行，覆盖安装可能失败。' + #13#10 +
+      '建议先手动退出程序再继续。', mbInformation, MB_OK, MB_OK);
   end;
 end;
 

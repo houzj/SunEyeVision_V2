@@ -38,6 +38,29 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 
     <!--
+      项目间依赖复制策略（2026-12-16 空间优化）：
+      真因：309 工程 / 1112 条 ProjectReference，每个库都把引用的 dll 复制到自己输出目录，
+      导致同一个 Controls.dll 被复制 248 份，.builds\obj 达 14.6GB（交付物仅 820MB）。
+      正解：库工程不复制项目引用 dll，依赖由最终 exe 的输出目录统一提供。
+      保留自带依赖：主程序 SunEyeVision、所有 *Tests（testhost 从自身目录解析）、
+      探针/工具 exe（.testdata 与 utilities 下，单独运行时不能缺 dll）。
+      取证：库工程内无 Assembly.LoadFrom 加载自身目录 dll；动态加载均指向原厂模块包或程序目录。
+      单个 csproj 显式写的 <Private>true|false> 优先于此处默认值。
+    -->
+    <_SevKeepLocalDeps Condition="'$(MSBuildProjectName)' == 'SunEyeVision' Or $(MSBuildProjectName.EndsWith('Tests'))">true</_SevKeepLocalDeps>
+    <_SevKeepLocalDeps Condition="'$(MSBuildProjectName)' == 'schema_probe' Or '$(MSBuildProjectName)' == 'bindcheck' Or '$(MSBuildProjectName)' == 'probe' Or '$(MSBuildProjectName)' == 'Probe' Or '$(MSBuildProjectName)' == 'Smoke' Or '$(MSBuildProjectName)' == 'Prototype' Or '$(MSBuildProjectName)' == 'E2E' Or '$(MSBuildProjectName)' == 'LayoutCheck' Or '$(MSBuildProjectName)' == 'ApiDocGenerator' Or '$(MSBuildProjectName)' == 'DispatcherAnalyzer' Or '$(MSBuildProjectName)' == 'SolProbe' Or '$(MSBuildProjectName)' == 'verify-export'">true</_SevKeepLocalDeps>
+  </PropertyGroup>
+
+  <!-- 库工程的项目引用默认不复制到自身输出目录；白名单工程保持原行为 -->
+  <ItemDefinitionGroup Condition="'$(_SevKeepLocalDeps)' != 'true'">
+    <ProjectReference>
+      <Private>false</Private>
+    </ProjectReference>
+  </ItemDefinitionGroup>
+
+  <PropertyGroup>
+
+    <!--
     发布链的 RID 口径：声明 RuntimeIdentifiers（复数），而不是在命令行传 -r。
     这样锁文件同时包含 net10.0 与 net10.0/win-x64 两个目标，
     打包脚本的锁定还原（不带 RID）与自包含发布（带 win-x64）才能共用同一份锁，

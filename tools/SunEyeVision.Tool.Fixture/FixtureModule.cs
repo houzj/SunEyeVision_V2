@@ -100,10 +100,18 @@ public class FixtureModule : SevModule
 			return 0f;
 		}
 		object raw = port.GetValue(ExecuteCount, 0);
+		if (raw == null && ExecuteCount != uint.MaxValue)
+		{
+		// 轮次错位兜底：创建基准（参数页自执行）时 ExecuteCount 常为 0，落后于
+		// 上游检测模块的执行号（实测请求轮=0、端口轮=47、上游轮=46），严格计数校验
+		// 会拒绝并置 null → 输入被判 NoValue → IsReady=false → 基准点创建失败。
+		// 与框架基类 ReadInputImageValue / BlobFind 同口径，取端口最新值。
+		raw = port.GetValue(uint.MaxValue, 0);
+		}
 		if (raw == null)
 		{
-			state = FixtureInputState.NoValue;
-			return 0f;
+		state = FixtureInputState.NoValue;
+		return 0f;
 		}
 		state = FixtureInputState.Ok;
 		return Convert.ToSingle(raw, CultureInfo.InvariantCulture);

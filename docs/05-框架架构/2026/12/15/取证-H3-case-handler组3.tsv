@@ -1,0 +1,34 @@
+﻿0x18060EBD1	1052	CiMVSWorkJob::ClientGetProxyRegisterState（代理注册状态查询；权威表未列1052）	platform-manager-text-disasm.txt:1547344(case),1575705(方法名)	已确证
+0x18060EC7D	1053	CiMVSWorkJob::ControlExecuteOnceByProcIdWithCount（按流程ID带计数执行；权威表未列1053）	platform-manager-text-disasm.txt:1547382(case),1556406(方法名)	已确证
+0x18060EF6A	1054	CiMVSWorkJob::GetProcedureStatus（流程工作状态；权威表SM_GetProcessWorkStatus）	platform-manager-text-disasm.txt:1547558(case),1575762(方法名)	已确证
+0x18060F01D	1095	CiMVSWorkJob::ControlExportProcedureLocalhost（导出流程；权威表SM_ExportProcess）	platform-manager-text-disasm.txt:1547598(case),1575901(方法名)	已确证
+0x18060F5F9	1096	CiMVSWorkJob::ControlReleaseExportProceSharedMem（释放导出流程共享内存；权威表未列1096）	platform-manager-text-disasm.txt:1547949(case),1576112(方法名)	已确证
+0x18060F628	1097	CiMVSWorkJob::ControlImportProcedureLocalhost（导入流程；权威表SM_ImportProcess）	platform-manager-text-disasm.txt:1547958(case),1576002(方法名)	已确证
+0x18060FC09	1114	CiMVSWorkJob::ControlExportMultiProcLocal（批量导出流程；权威表未列1114）	platform-manager-text-disasm.txt:1548310(case),1548658(case内联方法名)	已确证
+0x1806101ED	1111,1112	handler仅 mov esi,0xE0000007h;jmp（返回不支持，无业务方法调用）；权威表1111=SM_SetProcRelatedWithGlobal、1112=SM_DeleteProcRelated	platform-manager-text-disasm.txt:1548662-1548663(case)	停手补证
+0x1806101F7	1115	CiMVSWorkJob::ControlImportMultiProcLocal（批量导入流程；权威表SM_ImportMultiProcess）	platform-manager-text-disasm.txt:1548664(case),1549013(case内联方法名)	已确证
+0x1806107EB	1055	CiMVSWorkJob::ControlSetRunParamByProcId（按流程ID设运行参数；权威表未列1055）	platform-manager-text-disasm.txt:1549019(case),1558574(方法名)	已确证
+0x180610AEA	1056	CiMVSWorkJob::ControlGetRunParamByProcId（按流程ID取运行参数；权威表SM_GetProcRunParam/WaitTime）	platform-manager-text-disasm.txt:1549194(case),1558899(方法名)	已确证
+0x180610DEA	1057	CiMVSWorkJob::ClientGetModuleIdByDisplayName（按显示名取模块ID；权威表未列1057）	platform-manager-text-disasm.txt:1549369(case),1549409(call),1576351(方法名)	已确证
+0x180610EA9	1058	CiMVSWorkJob::ClientGetObjectLimitCount（对象上限；权威表SM_GetObjectLimits）	platform-manager-text-disasm.txt:1549411(case),1549413(call),1575871(方法名)	已确证
+0x180610EBD	1059	CMD_CTRL_SET_UI_PARAM（界面参数写）——handler为not support错误返回，未取得业务方法名；权威表SM_SetUIParamValue	platform-manager-text-disasm.txt:1549415(case),1549423(日志串)	仅日志推断
+0x180610F01	1060	CMD_CTRL_GET_UI_PARAM_BY_OBJ_KEY（按对象取界面参数）——handler为not support错误返回；权威表未列1060	platform-manager-text-disasm.txt:1549428(case),1549436(日志串)	仅日志推断
+0x180610F45	1061	权威表SM_GetUIParamValueByObject（界面参数按对象）；handler经方案加载检查后走虚表分派18062CA30，函数体无方法名串	platform-manager-text-disasm.txt:1549441(case);权威对照表.tsv:45	停手补证
+0x18061114D	1062	权威表SM_FuzzyQueryUIParamValue（界面参数模糊查）；handler经授权检查后跳180610F20，未取得业务方法名串	platform-manager-text-disasm.txt:1549562(case);权威对照表.tsv:46	停手补证
+0x180611171	1063	权威表SM_GetFirstLayerModuleTree（首层模块树）；主处理18062CB80为虚表分派(call [1807607A8])，函数体无方法名串	platform-manager-text-disasm.txt:1549569(case);权威对照表.tsv:47	停手补证
+0x180611410	1064	权威表SM_GetFirstLayerModuleConnect（首层连线）；主处理18062CCB0为虚表分派，函数体无方法名串	platform-manager-text-disasm.txt:1549723(case);权威对照表.tsv:48	停手补证
+0x1806116B0	1065	权威表SM_GetFirstLayerModuleSubscribe（首层订阅）；主处理18062CDE0为虚表分派，函数体无方法名串	platform-manager-text-disasm.txt:1549877(case);权威对照表.tsv:49	停手补证
+0x180611950	1066	CiMVSWorkJob::SetReportModuResult（模块结果上报设置；权威表未列1066）	platform-manager-text-disasm.txt:1550031(case),1577050(方法名)	已确证
+0x18061197D	1122	CiMVSWorkJob::SetReportModuResult_V42（模块结果上报设置V42；权威表未列1122）	platform-manager-text-disasm.txt:1550040(case),1577839(方法名)	已确证
+0x1806119B1	1077	CiMVSWorkJob::SetNoneReportModuResult（不报结果模块设置；权威表未列1077）	platform-manager-text-disasm.txt:1550050(case),1578222(方法名)	已确证
+0x1806119CF	1068	CiMVSWorkJob::ClientExportModuleData（导出模块数据；权威表未列1068）	platform-manager-text-disasm.txt:1550056(case),1578470(方法名)	已确证
+0x180611A75	1069	CModuleDataExport::ImportSingleModuleData（导入单模块数据，case经18062E910转call 180659CA0；权威表未列1069）	platform-manager-text-disasm.txt:1550093(case),1578678(call),1626862(方法名)	已确证
+0x180612056	1071	CiMVSWorkJob::DeleteUiParamByKey（按key删界面参数；权威表SM_DeleteUIParamValue）	platform-manager-text-disasm.txt:1550445(case),1576532(方法名)	已确证
+0x18061207E	1072	CiMVSWorkJob::ClientExportMultiModuleData（批量导出模块数据；权威表未列1072）	platform-manager-text-disasm.txt:1550453(case),1578748(方法名)	已确证
+0x180612127	1073	CiMVSWorkJob::ClientImportMultiModuleData（批量导入模块数据；权威表未列1073）	platform-manager-text-disasm.txt:1550491(case),1578893(方法名)	已确证
+0x1806121DB	1074	CiMVSWorkJob::ClientGetMultiModuConn（批量连线；权威表SM_GetMultiModuleConnect）	platform-manager-text-disasm.txt:1550531(case),1578955(方法名)	已确证
+0x180612281	1075	CiMVSWorkJob::ClientGetMultiModuSub（批量订阅；权威表SM_GetMultiModuleSubscribe）	platform-manager-text-disasm.txt:1550568(case),1579193(方法名)	已确证
+0x18061232F	1076	CiMVSWorkJob::ControlGetAllGlobalModules（全局模块列表；权威表SM_GetAllGlobalModule）	platform-manager-text-disasm.txt:1550606(case),1579432(方法名)	已确证
+0x1806123D8	1078	CiMVSWorkJob::ClientCheckCurrentSolModify（方案修改信息；权威表SM_GetSolModifyInfo）	platform-manager-text-disasm.txt:1550644(case),1579864(方法名)	已确证
+0x1806123F6	1079	CiMVSWorkJob::ClientClearUiParamById（按ID清空界面参数；权威表SM_DeleteAllUIParamValue）	platform-manager-text-disasm.txt:1550650(case),1579916(方法名)	已确证
+0x180612419	1080	CiMVSWorkJob::SetCurrentSolModifyFlag（方案修改标志；权威表SM_SetSolModifyFlag）	platform-manager-text-disasm.txt:1550657(case),1579729(方法名)	已确证

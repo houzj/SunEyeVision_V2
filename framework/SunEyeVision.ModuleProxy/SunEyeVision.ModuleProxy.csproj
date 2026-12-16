@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  ModuleProxy.dll 原厂形态 C# 迁移（服务层 M3）。
+
+  原厂证据：
+    报告 docs/05-框架架构/2026/12/15/取证-R4-通信三件套.md §1.3 / §3.3
+    反编译 .testdata/rea/moduleproxy-pseudocode/（8154 个 .c）
+    SHA256 9a989e6e2a18588517079f001a3fdd449547ba2d412f20b62ee1e830a9d7804d
+
+  形态约束（铁律）：照原厂 CModuProxySingleManager 单例 + 双回调槽 + 5 个 VM_PROXY_*
+  薄封装迁移，不压平、不改回调语义。本工程只依赖 BCL，不引用其他队员目录工程。
+
+  非核心 8154 个 .c：按调用闭包逐步补，不猜测。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>SunEyeVision.ModuleProxy</AssemblyName>
+    <RootNamespace>SunEyeVision.ModuleProxy</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+</Project>

@@ -40,6 +40,14 @@
 
   <Folder Name="/Framework/SDK与集成/">
     <Project Path="framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <!-- 原厂服务层通信三件套 + 命令链（按原厂形态迁移，2026-12-15） -->
+    <Project Path="framework/SunEyeVision.SMQComm/SunEyeVision.SMQComm.csproj" />
+    <Project Path="framework/SunEyeVision.Communication/SunEyeVision.Communication.csproj" />
+    <Project Path="framework/SunEyeVision.ModuleProxy/SunEyeVision.ModuleProxy.csproj" />
+    <Project Path="framework/SunEyeVision.ServerCommand/SunEyeVision.ServerCommand.csproj" />
+    <!-- 位置修正（按原厂 MVDPositionFix.Net 651行 + native 54函数体逐字迁移） -->
+    <Project Path="framework/SunEyeVision.PositionFix/SunEyeVision.PositionFix.csproj" />
+    <Project Path="framework/SunEyeVision.PositionFix.Native/SunEyeVision.PositionFix.Native.csproj" />
     <Project Path="framework/SunEyeVision.VisionSdk/SunEyeVision.VisionSdk.csproj" />
     <Project Path="framework/SunEyeVision.ExternalCall/SunEyeVision.ExternalCall.csproj" />
     <Project Path="framework/SunEyeVision.UIVersionControlManager/SunEyeVision.UIVersionControlManager.csproj" />

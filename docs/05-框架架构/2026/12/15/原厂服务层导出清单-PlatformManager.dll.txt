@@ -1,0 +1,9 @@
+PF_M_Deinit
+PF_M_GetBinaryData
+PF_M_Init
+PF_M_MsgDeal
+PF_M_SetBinaryData
+PF_M_SetGlobalscriptCallback
+PF_M_SetMsgCallback
+PF_M_SetReportModuleDataCallback
+PF_M_SetRunResultCallback

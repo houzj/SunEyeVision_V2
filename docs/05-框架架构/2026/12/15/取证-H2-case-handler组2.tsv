@@ -1,0 +1,35 @@
+handlerVA	命令号列表	原厂方法名/语义	证据(file:line)	状态
+0x18060AA3A	1017	CiMVSWorkJob::ControlCheckSolutionVersion（客户端校验方案版本）	E:/逆向证据库/原生逆向/PlatformManager/02166_180621120_FUN_180621120.c:56; platform-manager-text-disasm.txt:1543450	已确证
+0x18060AA6C	1014	CiMVSWorkJob::ControlGetSoluProgress（获取保存/加载方案进度）	E:/逆向证据库/原生逆向/PlatformManager/02162_180620570_FUN_180620570.c:18; platform-manager-text-disasm.txt:1543460	已确证
+0x18060AB15	1010	CiMVSWorkJob::ControlSetMaxModuleCount（设置最大模块数）	E:/逆向证据库/原生逆向/PlatformManager/02141_18061c6c0_FUN_18061c6c0.c:110; platform-manager-text-disasm.txt:1543498	已确证
+0x18060ABCC	1015	CiMVSWorkJob::ControlGetModulesList（获取全模块列表）	E:/逆向证据库/原生逆向/PlatformManager/02154_18061e4e0_FUN_18061e4e0.c:61; platform-manager-text-disasm.txt:1543539	已确证
+0x18060AE98	1028	CiMVSWorkJob::ControlGetAllProcedure（获取全部流程列表）	E:/逆向证据库/原生逆向/PlatformManager/02171_180622e70_FUN_180622e70.c:46; platform-manager-text-disasm.txt:1543708	已确证
+0x18060B12B	1029	CiMVSWorkJob::ControlGetModulesByProcId（按流程ID获取模块列表；内含 FilterNodeManagerForSP::GetModulePtrListByProcedureId）	E:/逆向证据库/原生逆向/PlatformManager/02155_18061ec80_FUN_18061ec80.c:77; platform-manager-text-disasm.txt:1543861	已确证
+0x18060B3C2	1035	CiMVSWorkJob::GetModuleListByType（按类型获取模块列表）	E:/逆向证据库/原生逆向/PlatformManager/02177_180624940_FUN_180624940.c:41; platform-manager-text-disasm.txt:1544014	已确证
+0x18060B69D	1016	CiMVSWorkJob::ControlModuAlgParamDeal（模块算法参数读/写/批量设置）	E:/逆向证据库/原生逆向/PlatformManager/02163_1806206c0_FUN_1806206c0.c:52; platform-manager-text-disasm.txt:1544186	已确证
+0x18060B7CC	1023	CiMVSWorkJob::ControlSetAutoLoadSolu（设置自动加载方案）	E:/逆向证据库/原生逆向/PlatformManager/02174_180623800_FUN_180623800.c:46; platform-manager-text-disasm.txt:1544249	已确证
+0x18060B887	1024	CiMVSWorkJob::ControlGetAutoLoadSolu（获取自动加载方案）	E:/逆向证据库/原生逆向/PlatformManager/02175_180624070_FUN_180624070.c:43; platform-manager-text-disasm.txt:1544291	已确证
+0x18060B92A	1038	CiMVSWorkJob::SetModuleState（设置模块启用/禁用状态）	E:/逆向证据库/原生逆向/PlatformManager/02181_180626e10_FUN_180626e10.c:107; platform-manager-text-disasm.txt:1544328	已确证
+0x18060BE2A	1039	CiMVSWorkJob::GetModuleState（获取模块状态）	E:/逆向证据库/原生逆向/PlatformManager/02182_180627150_FUN_180627150.c:76; platform-manager-text-disasm.txt:1544638	已确证
+0x18060BE4D	1040	CiMVSWorkJob::CopyModuleParam_V320（复制模块参数）	E:/逆向证据库/原生逆向/PlatformManager/02185_1806280b0_FUN_1806280b0.c:120; platform-manager-text-disasm.txt:1544645	已确证
+0x18060BF00	1102	无具名worker；case 仅经虚表槽[1807607B8]写入字符串"OK"后返回（空应答/确认）。原厂方法名未见	E:/逆向证据库/原生逆向/PlatformManager/02119_180602df0_FUN_180602df0.c:13171; platform-manager-text-disasm.txt:1544685	停手补证
+0x18060BF38	1098	CiMVSWorkJob::ClientSetProcOutputFilter（设置流程输出过滤器/自定义输出订阅）	E:/逆向证据库/原生逆向/PlatformManager/02186_180628670_FUN_180628670.c:21; platform-manager-text-disasm.txt:1544698	已确证
+0x18060C224	1099	CiMVSWorkJob::ClientGetProcOutputFilter（获取流程输出过滤器/自定义输出订阅）	E:/逆向证据库/原生逆向/PlatformManager/02187_180628810_FUN_180628810.c:30; platform-manager-text-disasm.txt:1544875	已确证
+0x18060C4CA	1100	CiMVSWorkJob::ClientDeleteProcOutputFilter（删除流程输出过滤器）	E:/逆向证据库/原生逆向/PlatformManager/02188_180628a30_FUN_180628a30.c:21; platform-manager-text-disasm.txt:1545033	已确证
+0x18060C7CA	1101	CiMVSWorkJob::ClearProcOutputFilter（清空输出过滤器）	E:/逆向证据库/原生逆向/PlatformManager/02189_180628b90_FUN_180628b90.c:21; platform-manager-text-disasm.txt:1545208	已确证
+0x18060CACA	1041	CiMVSWorkJob::SetProcRunPolicy（设置流程运行策略）	E:/逆向证据库/原生逆向/PlatformManager/02190_180628cf0_FUN_180628cf0.c:26; platform-manager-text-disasm.txt:1545383	已确证
+0x18060CDCA	1042	CiMVSWorkJob::GetProcRunPolicy（获取流程运行策略）	E:/逆向证据库/原生逆向/PlatformManager/02191_180629100_FUN_180629100.c:52; platform-manager-text-disasm.txt:1545558	已确证
+0x18060D0CA	1088	CiMVSWorkJob::ControlGetServerProcessor（获取处理器信息）	E:/逆向证据库/原生逆向/PlatformManager/02194_180629860_FUN_180629860.c:15; platform-manager-text-disasm.txt:1545733	已确证
+0x18060D0E3	1043	CiMVSWorkJob::ControlSetRunParam（设置运行参数/模块预备）	E:/逆向证据库/原生逆向/PlatformManager/02192_1806293c0_FUN_1806293c0.c:19; platform-manager-text-disasm.txt:1545738	已确证
+0x18060D19C	1087	CiMVSWorkJob::ControlGetSolutionFilePath（获取方案文件路径）	E:/逆向证据库/原生逆向/PlatformManager/02193_1806295a0_FUN_1806295a0.c:39; platform-manager-text-disasm.txt:1545779	已确证
+0x18060D3B0	1090	CiMVSWorkJob::ControlGetProxyTempPath（获取模块代理临时路径）	E:/逆向证据库/原生逆向/PlatformManager/02196_180629db0_FUN_180629db0.c:27; platform-manager-text-disasm.txt:1545900	已确证
+0x18060D3C9	1044	CiMVSWorkJob::ControlDeleteGroupAndSons（删除组及其子项）	E:/逆向证据库/原生逆向/PlatformManager/02197_180629f20_FUN_180629f20.c:21; platform-manager-text-disasm.txt:1545905	已确证
+0x18060D8EA	1045	CiMVSWorkJob::ControlCopyModuleAlgParam（复制模块算法参数）	E:/逆向证据库/原生逆向/PlatformManager/02198_18062a290_FUN_18062a290.c:26; platform-manager-text-disasm.txt:1546216	已确证
+0x18060D99D	1046,1047,1048,1070,1110,1116,1117,1147,1167	CiMVSWorkJob::TransmitSdk2ProxyMsgNoReply（SDK→代理透传消息，无应答；9个命令共用）	E:/逆向证据库/原生逆向/PlatformManager/02202_18062b200_FUN_18062b200.c:180; platform-manager-text-disasm.txt:1546256	已确证
+0x18060DA5F	1050,1067,1118,1123,1124,1125,1126,1127,1128,1146,1155,1161,1165,1166,1168	CiMVSWorkJob::TransmitSdk2ProxyMsgWithReply（SDK→代理透传消息，带应答；15个命令共用）	E:/逆向证据库/原生逆向/PlatformManager/02203_18062b4e0_FUN_18062b4e0.c:31; platform-manager-text-disasm.txt:1546299	已确证
+0x18060DA91	1091	CiMVSWorkJob::ControlExportGroupLocalhost（导出组到本地）	E:/逆向证据库/原生逆向/PlatformManager/02200_18062a8f0_FUN_18062a8f0.c:29; platform-manager-text-disasm.txt:1546309	已确证
+0x18060E069	1092	CiMVSWorkJob::ControlImportGroupLocalhost（从本地导入组）	E:/逆向证据库/原生逆向/PlatformManager/02201_18062ac40_FUN_18062ac40.c:120; platform-manager-text-disasm.txt:1546659	已确证
+0x18060E639	1093	CiMVSWorkJob::ControlReleaseExportGroSharedMem（释放导出组共享内存）	E:/逆向证据库/原生逆向/PlatformManager/02199_18062a5f0_FUN_18062a5f0.c:27; platform-manager-text-disasm.txt:1547009	已确证
+0x18060E65C	1049	CiMVSWorkJob::ControlResetModuleAlgParam（重置模块算法参数/默认参数列表）	E:/逆向证据库/原生逆向/PlatformManager/02204_18062b600_FUN_18062b600.c:17; platform-manager-text-disasm.txt:1547016	已确证
+0x18060EB7A	1094	CiMVSWorkJob::NotifyClientLoadSolFinish（通知客户端方案加载完成）	E:/逆向证据库/原生逆向/PlatformManager/02205_18062b800_FUN_18062b800.c:24; platform-manager-text-disasm.txt:1547327	已确证
+0x18060EBAE	1051	CiMVSWorkJob::ClientSetServerReadyEvent（设置服务端就绪事件/SPSilentlyExecuteFlag）	E:/逆向证据库/原生逆向/PlatformManager/02206_18062b940_FUN_18062b940.c:34; platform-manager-text-disasm.txt:1547337	已确证

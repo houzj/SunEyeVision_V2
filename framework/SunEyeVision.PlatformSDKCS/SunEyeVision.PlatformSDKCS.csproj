@@ -36,6 +36,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- CiMVSWorkJob 实现的 ICiMVSWorkJob 契约在 ServerCommand；该工程零依赖，无循环引用。 -->
+    <ProjectReference Include="..\SunEyeVision.ServerCommand\SunEyeVision.ServerCommand.csproj" />
     <ProjectReference Include="../SunEyeVision.Util/SunEyeVision.Util.csproj" />
     <ProjectReference Include="../SunEyeVision.Log/SunEyeVision.Log.csproj" />
     <ProjectReference Include="../SunEyeVision.Localization/SunEyeVision.Localization.csproj" />

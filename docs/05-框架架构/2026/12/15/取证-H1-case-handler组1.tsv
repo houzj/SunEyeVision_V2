@@ -1,0 +1,35 @@
+handlerVA	命令号列表	原厂方法名/语义	证据(file:line 或函数地址)	状态
+0x180603106	1000	(无：case仅将参数转给jmp thunk 0x18061DE60→0x1809AA020，目标无函数名日志)	反汇编.txt:1562274(case@0x180603106→call 0x18061DE60 jmp thunk)；权威表未列1000	停手补证
+0x180603124	1001	CiMVSWorkJob::ControlRegisterCommandDealer — 注册	反汇编.txt:1560044(case 1001→call 0x18061BB30;nameRVA 0x1807DF510)；权威表SM_Register/注册	已确证
+0x1806031E1	1002	CiMVSWorkJob::ControlUnRegisterCommandDealer — 反注册/注销	反汇编.txt:1560993(case 1002→call 0x18061CA10;nameRVA 0x1807DF750)；权威表SM_Init/注销	已确证
+0x180603209	1013	CiMVSWorkJob::SelfExecuteCommandDealer — 自执行命令处理	反汇编.txt:1559643(case 1013→call 0x18061B510;nameRVA 0x1807DF3F0)；权威表未列1013	已确证
+0x1806034DA	1003	CiMVSWorkJob::ControlExecuteOnce — 执行全部流程（交叉验证：case内另有vtable call [0x1807607B8]，R3记为FilterNodeManagerForSP::ExecuteOnce）	反汇编.txt:1556030(case 1003→call 0x180617980;nameRVA 0x1807DE788)；case体vtable@0x180603544；权威表SM_ExecuteOnce	已确证
+0x1806037B9	1007	CiMVSWorkJob::ControlContineExecuteStart — 连续运行开始(方案级)	反汇编.txt:1556692(case 1007→call 0x180618530;nameRVA 0x1807DEA10)；权威表SM_ContinousRunStart	已确证
+0x180603CB5	1008	CiMVSWorkJob::ControlStopExecute — 停止执行(方案级)	反汇编.txt:1557557(case 1008→call 0x180619300;nameRVA 0x1807DEC60)；权威表SM_StopExecute	已确证
+0x180603CD8	1030	CiMVSWorkJob::ControlExecuteOnceByProcId — 按流程执行一次(V30)【有助于裁决R3的1030/1031冲突：1030=按流程ExecuteOnce】	反汇编.txt:1556117(case 1030→call 0x180617C10;nameRVA 0x1807DE858)；权威表未列1030	已确证
+0x180603FC9	1031	CiMVSWorkJob::ControlContineExecuteStartByProcId — 按流程连续运行开始(V30)	反汇编.txt:1557308(case 1031→call 0x180618F10;nameRVA 0x1807DEA48)；权威表1031=SM_ContinousRunStart_V30	已确证
+0x1806044EF	1032	CiMVSWorkJob::ControlStopExecuteByProcId — 按流程停止(V30)	反汇编.txt:1557769(case 1032→call 0x180619670;nameRVA 0x1807DEE88)；权威表SM_StopExecute_V30	已确证
+0x180604512	1033	CiMVSWorkJob::ControlSetContineExecuteTimeGapByProcId — 按流程设置连跑间隔(V30)	反汇编.txt:1558310(case 1033→call 0x180619F10;nameRVA 0x1807DF008)；权威表SM_SetContinousRunInterval_V30	已确证
+0x180604830	1036	CiMVSWorkJob::ControlGetContineExecuteTimeGapByProcId — 获取流程连跑间隔	反汇编.txt:1559316(case 1036→call 0x18061AFB0;nameRVA 0x1807DF288)；权威表SM_GetProcContinousRunInterval	已确证
+0x1806048EC	1009	CiMVSWorkJob::ControlSetContineExecuteTimeGap — 设置连跑间隔(方案级)	反汇编.txt:1558113(case 1009→call 0x180619AC0;nameRVA 0x1807DEEF0)；权威表SM_SetContinousRunInterval	已确证
+0x180604C0E	1034	CiMVSWorkJob::SetProcedureShieldGlobalCtrl — 设置流程屏蔽全局控制	反汇编.txt:1568670(case 1034→call 0x1806246B0;nameRVA 0x1807E0978)；权威表SM_ShieldProcess/流程屏蔽	已确证
+0x180604F0A	1037	CiMVSWorkJob::GetProcedureShieldGlobalCtrl — 获取流程屏蔽全局控制	反汇编.txt:1570353(case 1037→call 0x1806265B0;nameRVA 0x1807E0F50)；权威表SM_GetProcedureShieldGlobalCtrl	已确证
+0x180604FB3	1025	CiMVSWorkJob::AddOneProcedure — 建流程	反汇编.txt:1565931(case 1025→call 0x180621980;nameRVA 0x1807E04C0)；权威表SM_AddOneProcess/建流程	已确证
+0x1806052AD	1026	CiMVSWorkJob::DeleteOneProcedure — 删流程	反汇编.txt:1566130(case 1026→call 0x180621C20;nameRVA 0x1807E0558)；权威表SM_DeleteOneProcess/删流程	已确证
+0x1806057D2	1027	CiMVSWorkJob::SetProcedureName — 设置流程名	反汇编.txt:1566580(case 1027→call 0x1806223F0;nameRVA 0x1807E05E8)；权威表未列1027	已确证
+0x180605AE9	1020	CiMVSWorkJob::ControlAddOneModuleSync — 建模块(同步)	反汇编.txt:1565165(case 1020→call 0x180620CE0;nameRVA 0x1807E02F0)；权威表SM_AddOneModule/建模块	已确证
+0x18060602C	1019	CiMVSWorkJob::ControlAddOneModuleWithProcId — 流程内建模块	反汇编.txt:1565319(case 1019→call 0x180620F50;nameRVA 0x1807E03A0)；权威表SM_AddOneModuleWithProcId	已确证
+0x180606557	1018	CiMVSWorkJob::SetModuleDisplayName — 设置模块显示名	反汇编.txt:1566981(case 1018→call 0x180622890;nameRVA 0x1807E0698)；权威表未列1018	已确证
+0x180606A89	1004	CiMVSWorkJob::CloseSingleCommandDealer — 关闭单个命令客户端/命令处理器【与权威表SM_CloseOneModule/删模块不一致，待裁决】	反汇编.txt:1559472(case 1004→call 0x18061B1F0;nameRVA 0x1807DF370)；case体多处Solution/Procedure/Group状态校验	已确证
+0x180606F0F	1005	CiMVSWorkJob::ControlModuleConnect — 模块连线	反汇编.txt:1562526(case 1005→call 0x18061E0A0;nameRVA 0x1807DFB00)；权威表SM_ConnectOneModule/连线	已确证
+0x180607428	1006	CiMVSWorkJob::ControlModuleDisconnect — 模块断线	反汇编.txt:1562661(case 1006→call 0x18061E2C0;nameRVA 0x1807DFB28)；权威表SM_DisConnectOneModule/断线	已确证
+0x18060794A	1011	CiMVSWorkJob::SubPubConnectCommandDealerEx — 订阅连接	反汇编.txt:1559800(case 1011→call 0x18061B780;nameRVA 0x1807DF4B8)；权威表SM_SubscribeResultEx/订阅	已确证
+0x180607EA7	1012	CiMVSWorkJob::SubPubDisconnectCommandDealerEx — 撤销订阅	反汇编.txt:1562140(case 1012→call 0x18061DC10;nameRVA 0x1807DFA68)；权威表SM_UnSubscribeResultEx/撤销订阅	已确证
+0x1806083DC	1021	CiMVSWorkJob::ControlGetTakeOverState — 获取接管状态	反汇编.txt:1567574(case 1021→call 0x180623440;nameRVA 0x1807E07D8)；权威表SM_GetTakeoverStatus/接管状态	已确证
+0x1806088F0	1022	CiMVSWorkJob::ControlGetPlatformInfo — 获取平台信息	反汇编.txt:1567715(case 1022→call 0x1806235F0;nameRVA 0x1807E0878)；权威表未列1022	已确证
+0x180608E1A	1082	CiMVSWorkJob::ControlSaveSolution — 保存方案【权威表把SM_SaveSolution记为1085；服务端1082=ControlSaveSolution、1085=ControlSaveSolutionLocalhost，号位差异待裁决】	反汇编.txt:1563895(case 1082→call 0x18061F930;nameRVA 0x1807DFE80)	已确证
+0x1806093F9	1085	CiMVSWorkJob::ControlSaveSolutionLocalhost — 本地保存方案	反汇编.txt:1564077(case 1085→call 0x18061FC10;nameRVA 0x1807DFF98)；权威表SM_SaveSolution/保存方案	已确证
+0x1806099C9	1089	CiMVSWorkJob::ControlReleaseSaveSolSharedMem — 释放保存方案共享内存	反汇编.txt:1573598(case 1089→call 0x1806299E0;nameRVA 0x1807E1930)；权威表未列1089	已确证
+0x1806099FB	1083	CiMVSWorkJob::ControlLoadSolution — 加载方案【权威表把SM_LoadSolution记为1086；服务端1083=ControlLoadSolution、1086=ControlLoadSolutionLocalhost，号位差异待裁决】	反汇编.txt:1564198(case 1083→call 0x18061FDC0;nameRVA 0x1807DFEE0)	已确证
+0x180609FC9	1086	CiMVSWorkJob::ControlLoadSolutionLocalhost — 本地加载方案	反汇编.txt:1564303(case 1086→call 0x18061FF60;nameRVA 0x1807E0058)；权威表SM_LoadSolution/加载方案	已确证
+0x18060A5A9	1084	CiMVSWorkJob::ControlCloseSolution — 关方案	反汇编.txt:1564419(case 1084→call 0x180620100;nameRVA 0x1807DFFC8)；权威表SM_CloseSolution/关方案	已确证

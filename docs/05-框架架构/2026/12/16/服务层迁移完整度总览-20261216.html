@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>平台服务层迁移完整度总览 · 2026-12-16 更新</title>
+<style>
+:root{
+  --bg:#f5f7fa; --card:#fff; --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb;
+  --green:#16a34a; --green-bg:#dcfce7; --amber:#f59e0b; --amber-bg:#fef3c7;
+  --red:#dc2626; --red-bg:#fee2e2; --blue:#2563eb; --blue-bg:#dbeafe;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.6;padding:28px 20px}
+.wrap{max-width:1120px;margin:0 auto}
+header{text-align:center;margin-bottom:24px}
+h1{font-size:26px;font-weight:700;letter-spacing:.5px}
+.sub{color:var(--sub);font-size:13px;margin-top:6px}
+.notice{background:var(--blue-bg);border-left:4px solid var(--blue);padding:12px 16px;border-radius:8px;font-size:13px;margin:16px 0;color:#1e3a8a}
+.warn{background:var(--amber-bg);border-left:4px solid var(--amber);padding:12px 16px;border-radius:8px;font-size:13px;margin:16px 0;color:#92400e}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.card h3{font-size:12px;color:var(--sub);font-weight:600;margin-bottom:10px}
+.big{font-size:28px;font-weight:700}
+.unit{font-size:13px;color:var(--sub);font-weight:400}
+.mini{font-size:12px;color:var(--sub);margin-top:6px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+section h2{font-size:17px;margin-bottom:14px;padding-left:10px;border-left:4px solid var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f9fafb;color:var(--sub);font-weight:600}
+.bar{height:8px;background:#eef2f7;border-radius:4px;overflow:hidden;min-width:80px}
+.bar>i{display:block;height:100%;border-radius:4px}
+.tag{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap}
+.t-green{background:var(--green-bg);color:var(--green)}
+.t-amber{background:var(--amber-bg);color:#b45309}
+.t-red{background:var(--red-bg);color:var(--red)}
+.t-blue{background:var(--blue-bg);color:var(--blue)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;margin-top:8px}
+.node{background:#f3f4f6;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.node.hl{background:var(--green-bg);border-color:var(--green);color:#14532d;font-weight:600}
+.node.gap{background:var(--red-bg);border-color:var(--red);color:#7f1d1d}
+.arrow{color:#9ca3af}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+ul{margin-left:18px;font-size:13px}li{margin:5px 0}
+.foot{text-align:center;color:var(--sub);font-size:12px;margin-top:22px}
+code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12px}
+.thumb{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.thumb .col{flex:1;min-width:150px}
+.thumb .lbl{font-size:12px;color:var(--sub);margin-bottom:6px}
+.thumb .stack{height:14px;border-radius:4px;overflow:hidden;display:flex}
+.thumb .stack i{height:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>平台服务层迁移完整度总览</h1>
+  <div class="sub">更新至 2026-12-16 08:55 · 原厂 VisionMaster 4.4 · 反编译一手取证版 · 全文已逐条与代码核对</div>
+</header>
+
+<div class="notice">
+  <b>本轮纠偏（用户铁律）</b>：不接原厂 DLL；照原厂形态迁移，不自研；每步对照原厂证据。
+  本轮推倒了此前引入的组合类/注入接口/分部类等自研设计，按反编译证据重建。
+</div>
+
+<div class="grid">
+  <div class="card"><h3>服务端命令虚表</h3><div class="big">119 <span class="unit">方法</span></div><div class="mini">46 真实实现(其中19已接运行链) · 73 为桩/本仓无实现，非待补证</div></div>
+  <div class="card"><h3>已接原厂虚表的命令</h3><div class="big" style="color:var(--green)">19 <span class="unit">条</span></div><div class="mini">可接命令全接完；执行链修复(闸/状态/结果回灌/完成释放)</div></div>
+  <div class="card"><h3>位置修正 FIX</h3><div class="big">5 <span class="unit">/ 5</span></div><div class="mini">纯 C# 内核 · HALCON 数学 · 不接原厂 DLL</div></div>
+  <div class="card"><h3>PlatformSDK 已承载</h3><div class="big" style="color:var(--green)">548 <span class="unit">/ 715</span></div><div class="mini">C导出324(补63门面) + C++等价224 · 真缺口仅深度学习15</div></div>
+  <div class="card"><h3>改动工程编译</h3><div class="big" style="color:var(--green)">0 <span class="unit">错误</span></div><div class="mini">ServerCommand/PlatformSDKCS/Core 单编译</div></div>
+</div>
+
+<section>
+<h2>真实进度：三层分开看（不再用误导性百分比）</h2>
+<div class="thumb">
+  <div class="col">
+    <div class="lbl">代码就绪（已按原厂形态写好）</div>
+    <div class="stack"><i style="width:90%;background:var(--green)"></i><i style="width:10%;background:var(--line)"></i></div>
+    <div class="mini">服务端能力 119 方法、5 种位置修正、通信三件套、PlatformSDK 补 63 门面</div>
+  </div>
+  <div class="col">
+    <div class="lbl">已接线（进了运行命令链）</div>
+    <div class="stack"><i style="width:60%;background:var(--amber)"></i><i style="width:40%;background:var(--line)"></i></div>
+    <div class="mini">19 条可接命令全接虚表；其余虚表无实现/桩，保留手写</div>
+  </div>
+  <div class="col">
+    <div class="lbl">已实机验证</div>
+    <div class="stack"><i style="width:0%;background:var(--red)"></i><i style="width:100%;background:var(--line)"></i></div>
+    <div class="mini">0 —— 尚未启动程序验证（人工验收项）</div>
+  </div>
+</div>
+<div class="warn" style="margin-top:14px">
+  <b>为什么之前是 64% 却"感觉没动"</b>：那个数字是早先拍的"取证就绪"估值，分母混进了"不用迁的算法层（HALCON 替代）"和"用不到的 API 壳"，且没随代码更新。
+  <b>百分比不是关键——没接进运行链的代码等于零效果。</b>本页改为三层分列，更诚实。
+</div>
+</section>
+
+<section>
+<h2>各服务迁移状态</h2>
+<table>
+<thead><tr><th style="width:180px">服务 / 原厂件</th><th>迁移内容</th><th style="width:120px">代码就绪</th><th style="width:90px">接线</th></tr></thead>
+<tbody>
+<tr><td><b>CiMVSWorkJob</b><br><span class="mini">原厂命令 handler</span></td><td>按反编译重建：全局单例取能力 + 虚表槽调用（FUN_18061fc10:46/47）。<b>删掉注入接口/组合类/分部类</b></td><td><div class="bar"><i style="width:85%;background:var(--green)"></i></div></td><td><span class="tag t-green">19 条</span></td></tr>
+<tr><td><b>SMQComm</b><br><span class="mini">18 导出</span></td><td>18 HKR_MQ_* + 24B 网络序头 + IOCP + 6 种 MQWorker</td><td><div class="bar"><i style="width:90%;background:var(--green)"></i></div></td><td><span class="tag t-green">已接</span></td></tr>
+<tr><td><b>scommunication</b><br><span class="mini">351 导出</span></td><td>Base→Hkrmq→6 模式子类 + 工厂 + 动态加载</td><td><div class="bar"><i style="width:85%;background:var(--green)"></i></div></td><td><span class="tag t-green">已接</span></td></tr>
+<tr><td><b>ModuleProxy</b><br><span class="mini">5 导出</span></td><td>单例 + 双回调各带 rwlock + 命令号动态代理</td><td><div class="bar"><i style="width:90%;background:var(--green)"></i></div></td><td><span class="tag t-green">已接</span></td></tr>
+<tr><td><b>命令分发</b><br><span class="mini">PlatformManager</span></td><td>169 项跳转表 + 143 case 加应答缓冲（对齐原厂 7 参 handler）+ 全局对象</td><td><div class="bar"><i style="width:80%;background:var(--green)"></i></div></td><td><span class="tag t-green">19条已接</span></td></tr>
+<tr><td><b>位置修正</b><br><span class="mini">MVDPositionFix</span></td><td>托管类骨架 + 5 种 FIX 纯 C# 内核（HALCON 数学）</td><td><div class="bar"><i style="width:85%;background:var(--green)"></i></div></td><td><span class="tag t-green">已接</span></td></tr>
+<tr><td><b>共享内存</b><br><span class="mini">ModuleFrame</span></td><td>已实现：128B 头部吻合；缓冲名携带完整执行号(每轮独立互不覆盖)；BufferNodeCount=12 + 按模块 SetBufferNodeCount；超出释放最旧映射(<code>SevResultSharedMemory.cs:18-257</code>)</td><td><div class="bar"><i style="width:95%;background:var(--green)"></i></div></td><td><span class="tag t-green">已实现</span></td></tr>
+<tr><td><b>PlatformSDK</b><br><span class="mini">715 导出</span></td><td>逐个算账后：C导出已承载324(补52变体门面+11前端窗口门面)+C++等价224=<b>548</b>；剩余167=等价待登记140+门面跳过12+<b>真缺口15</b>(纯深度学习,用户已定暂不做)。前端窗口11个经查证本仓已有FrontendWindow体系,补门面即承载,非能力缺失。</td><td><div class="bar"><i style="width:77%;background:var(--green)"></i></div></td><td><span class="tag t-amber">补63门面</span></td></tr>
+<tr><td><b>算法层</b><br><span class="mini">142 MVD*.dll</span></td><td>不迁——本仓用 HALCON 后端</td><td><div class="bar"><i style="width:100%;background:var(--blue)"></i></div></td><td><span class="tag t-blue">不迁</span></td></tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<h2>已接通的原厂命令链</h2>
+<div class="flow">
+  <span class="node">服务端收 (command,payload)</span><span class="arrow">→</span>
+  <span class="node hl">DispatchViaWorkJob 组帧</span><span class="arrow">→</span>
+  <span class="node hl">全局对象 ClientMsgDeal</span><span class="arrow">→</span>
+  <span class="node hl">switch 跳转表</span><span class="arrow">→</span>
+  <span class="node hl">CiMVSWorkJob 虚表</span><span class="arrow">→</span>
+  <span class="node hl">SevPlatformHostBackend.Engine</span>
+</div>
+<div class="mini">已接 19 条（可接全部）：执行×2 / 方案存取关闭 / 加删模块 / 连接断开 / 参数读写 / 界面参数 / 模块连接查询 / 运行状态 / 复制参数等。执行链已修复：虚表经 ExecuteOne → SevPlatformHost.ExecuteProcedure（含 ExecutionGate 互斥、状态推送、结果回灌、完成释放），不再裸调 TryExecuteProcedure。绿色 = 原厂形态。</div>
+</section>
+
+<div class="two">
+<section>
+<h2>本轮关键纠错</h2>
+<ul>
+  <li><b>推倒自研</b>：删组合类、三注入接口、4 分部类、死接口 IFilterNodeManagerForSP。</li>
+  <li><b>补证</b>：原厂 handler 是 7 参含输出缓冲（<code>FUN_18061fc10</code>），早期简化成 4 参丢了它 → 已恢复 <code>out byte[] response</code>。</li>
+  <li><b>对象图风险解除</b>：<code>Engine</code> 进程内唯一（反射加载），客户端服务端同一实例，非"空方案"。</li>
+  <li><b>虚表绑定移到所有模式</b>：原厂 SM_SP_LoadLib 与 handleType 无关，默认模式 0 也绑定。</li>
+  <li><b>PlatformSDK 逐个算账</b>：230"缺口"实为 140等价+64变体门面+11前端窗口+26初判缺口；补 63 门面（52变体+11前端窗口，12因头文件无声明不猜）。前端窗口经查证本仓有 FrontendWindow 体系、非能力缺失。<b>拒绝用原厂 DllImport 冒充实现</b>。</li>
+  <li><b>接线补完 19 条 + 执行链修复（关键）</b>：原把能接命令算漏成 6 个，实为 19 个，全部接完。切虚表时发现虚表执行裸调 <code>TryExecuteProcedure</code>，丢失 ExecutionGate 互斥/状态推送/结果回灌/完成释放——正是"图像源三症状"根因；已改为走 <code>ExecuteProcedure</code> 完整链。</li>
+</ul>
+</section>
+<section>
+<h2>未完成项（有明确依赖，非遗漏）</h2>
+<ul>
+  <li><b>实机验证</b>：19 条已接命令需启动程序点运行/存方案验证（人工验收，不擅自启动）。重点验执行链四件事（闸/状态/结果回灌/完成释放）与图像链无错位。</li>
+  <li><b>删 45 处客户端本地分支</b>（44 个不同动作 + 1 辅助日志点）：默认 RemoteBusiness=false，删了默认模式功能丢失；其中 43 个动作服务端无虚表方法(需走远端命令)。依赖"切服务模式 + 实机验证 + 补服务端 case"。</li>
+  <li><b>PlatformSDK 剩余167</b>：等价待登记140 + 头文件无声明跳过12 + <b>真缺口15</b>（纯深度学习 Cnn/Ocr，用户已定暂不做）。前端窗口11已补门面清零；严禁用原厂 DllImport 变绿（红线）。</li>
+  <li><b>深核一项(已确认无需做)</b>：共享内存2槽改造 —— 代码已实现(执行号命名+12槽+淘汰)，此前"待改"是过时状态，本次全文核对已纠正为已实现。</li>
+</ul>
+</section>
+</div>
+
+<section>
+<h2>下一步（已排，不需追问）</h2>
+<div class="flow">
+  <span class="node hl">① 实机验证 19 条命令</span><span class="arrow">→</span>
+  <span class="node">② 验证通过后扩大接线范围</span><span class="arrow">→</span>
+  <span class="node">③ 切服务模式 + 补服务端 case</span><span class="arrow">→</span>
+  <span class="node">④ 删 45 个本地分支</span>
+  <div class="mini">（共享内存2槽改造已完成，不再列入待办）</div>
+</div>
+<div class="mini" style="margin-top:10px">构建环境：VS 升级 .NET 10→11.0.101，全量构建有 MSB3030/MSB4018（VS 升级遗留，改动工程单编译全 0 错）。</div>
+</section>
+
+<div class="foot">证据：docs/05-框架架构/2026/12/16/ 下 6 份对照与取证文档 · 改动工程编译 0 错误 · 全文已按代码逐条核对(2026-12-16 08:55)</div>
+</div>
+</body>
+</html>

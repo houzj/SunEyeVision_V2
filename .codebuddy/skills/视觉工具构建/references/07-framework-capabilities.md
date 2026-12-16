@@ -46,7 +46,9 @@ Core
 | 能力 | 入口 | 状态 |
 |---|---|---|
 | 端口集合 | `SevModule.Inputs` / `Outputs`（`:356` / `:328`） | 已实现 |
-| 取端口值 | `SevIO.GetValue(ExecuteCount, index)`（`SevIO.cs:978`） | 已实现 |
+| 取端口值 | `SevIO.GetValue(ExecuteCount, index)`（`SevIO.cs:978`） | 已实现；轮次错位时传 `uint.MaxValue` 取最新值 |
+| 读输入图像（统一入口） | `SevModule.ReadInputImageValue(portName, imageLeaf, ...)`（`SevModule.cs`，2026-12-15 新增） | 已实现；兼容 ImageData/chunk + 轮次兜底，对标原厂 `VmModule.GetVmIOImageValue`；**工具读输入图像一律用它，禁止逐工具复制** |
+| 结果回灌清累积 | `SevIO.ClearValueList()` + 静态 `SetValueFromServer` 写前调用（`SevIO.cs`，2026-12-15 新增） | 已实现；防二次回灌导致结果「1;1」双值 |
 | 发布结果 | `SevModule.PublishOutputValue(io, values)`（`:3968`） | 唯一通道；空端口直接抛错 |
 | 显示订阅 | `SevIO.ValueChanged` + `Display.xml` 的 `Mapping` | 已实现 |
 | 图像数据 | `ImageData.ImageBuffer/Width/Height`（`ImageData.cs:31/35/37`） | 当前只验证过 `MONO8`；彩色/16 位待定 |

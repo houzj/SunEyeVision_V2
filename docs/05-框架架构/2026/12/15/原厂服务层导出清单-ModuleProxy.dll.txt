@@ -1,0 +1,5 @@
+VM_PROXY_DeInit
+VM_PROXY_Init
+VM_PROXY_RecvServerCommand
+VM_PROXY_SetSDKCallBack
+VM_PROXY_SetServerCallBack

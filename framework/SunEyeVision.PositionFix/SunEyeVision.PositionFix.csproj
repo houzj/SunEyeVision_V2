@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  MVDPositionFix.Net.dll 托管类骨架逐字迁移（net10.0）。
+  蓝本：docs/07-工具逆向/位置修正-原厂伪代码-20261215/MVDPositionFix.Net.decompiled.cs (651 行)
+        docs/07-工具逆向/位置修正-原厂伪代码-20261215/MVDPositionFix.Net.XML
+
+  自包含：依赖类型按原厂字段结构在本工程内定义（Dependencies/），不引用其它工程，
+  保证「只编自己工程」即可 0 错误。算法调用点经 IMvdAlgorithm 接口抽象，由 native
+  变换队员注入；本工程不实现任何变换。
+
+  命名空间：五个主类型保持原厂 VisionDesigner.PositionFix；依赖结构置于父命名空间
+  VisionDesigner（原厂 SDK 类型所在命名空间），见 README。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>SunEyeVision.PositionFix</AssemblyName>
+    <RootNamespace>SunEyeVision.PositionFix</RootNamespace>
+  </PropertyGroup>
+
+  <!-- 原厂 MvdAlgorithm 的 P/Invoke 内核（CreateHandle/Process/GetRunTime）在 native 工程，
+       托管壳 CPositionFixTool 经 IMvdAlgorithm 委托给它，合成原厂同一个 MvdAlgorithm 类。 -->
+  <ItemGroup>
+    <ProjectReference Include="..\SunEyeVision.PositionFix.Native\SunEyeVision.PositionFix.Native.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- 原厂 FixPolygon 使用 fixed/指针（decompiled.cs:483-516）。 -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  原厂 scommunication.dll 的 C# 原厂形态迁移（R4 取证，SHA256 d28a9901...）。
+  命名空间 / 类名 / 方法名 / 模式码 / 类型码 / vtable 槽位 / 调用链照原厂；
+  底层 HKR_MQ_* 用 NativeLibrary 运行时加载 SMQComm.dll（复刻原厂 LoadLibraryExW+GetProcAddress），
+  不静态 DllImport 写死。net10.0 / nullable enable 依根 Directory.Build.props。
+  只迁 MQType=1 的 Hkrmq 分支；其它传输（Nanomsg/Zeromq/Udp/PCIEMq）留缺口标注，不自研。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- 原厂 HKR_COMM_*(INFO) 结构与 thunk 形参按指针传递（nint/&amp;），需不安全块承载。 -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>SunEyeVision.Communication</AssemblyName>
+    <RootNamespace>SunEyeVision.Communication</RootNamespace>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+</Project>

@@ -121,6 +121,7 @@ S7 静态验收 + 回填  → L2 六项核对（06）；分类卡与框架能力
 | [08-pitfalls](references/08-pitfalls.md) | 错误台账：症状 → 根因 → 一次性查法（证据/构建/执行/算法/协作五段） | **S1.5 必扫、S7 复查** |
 | [09-evolution](references/09-evolution.md) | 回填时机、四类内容、删除规则、升级阶梯、成熟度指标 | S7 收口 |
 | [10-ui-panel-migration](references/10-ui-panel-migration.md) | 模块专属 Control.dll 的 UI 迁移：ilspycmd 反编译、改名映射、垫层、资源映射、结构对比 | **S2.6（有 Control.dll 时必读）** |
+| [11-gray-match-retro](references/11-gray-match-retro.md) | 灰度匹配七连坑完整复盘：现象→证据→判断逻辑→弯路→修复，含对标原厂的证据边界与 33 个历史副本遗留隐患 | 修 bug/回归遇多工具同类症状或改了不生效时 |
 | [categories/](references/categories/README.md) | 分类 → 代表工具 → 同类清单 → 迁移顺序 | S0 |
 | [templates/](templates/README.md) | csproj / Module / Param / Algorithm 模板与复制清单 | S3 |
 

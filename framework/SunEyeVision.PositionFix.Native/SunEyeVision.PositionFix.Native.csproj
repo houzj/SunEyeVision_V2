@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  MVDPositionFixCpp.dll 五种形状修正算法 native 层逐字迁移。
+  蓝本：docs/07-工具逆向/位置修正-原厂伪代码-20261215/MVDPositionFixCpp-native-pseudo/
+        （54 个 Ghidra 伪代码函数；五个 wrapper: 0x1800020b0/0x180002470/
+          0x180002870/0x180002c70/0x180003040）
+  .NET 侧字段/命令号蓝本：同目录 MVDPositionFix.Net.decompiled.cs
+        与 .tmp/red-retry/MVD_Algorithm.Net/MVD_Algorithm.Net.decompiled.cs（P/Invoke 声明）。
+
+  自包含、不引用其它工程：可单独 dotnet build，不触碰 slnx / P1 工程。
+  「只编自己工程」即可 0 错误。
+
+  重要取证边界（见 README）：
+  - 五个函数体是 wrapper：装配 INPUT → 调 MVD_Algorithm_Process → 造 OUTPUT 形状。
+  - 变换数学本身位于 MVD_Algorithm.dll，本次证据包无其 native 函数体
+    （仅 managed P/Invoke 声明），故内核以接口注入，标记「停手补证」，不自行设计公式。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>SunEyeVision.PositionFix.Native</AssemblyName>
+    <RootNamespace>VisionDesigner.PositionFix.Native</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,716 @@
+﻿序号	导出名	符号类型	能力域	执行链相关	本仓承载状态	证据文件行号	备注
+1	??0CModuParamsBase@VisionMasterSDK@@QEAA@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:1；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+2	??0CModuParamsBase@VisionMasterSDK@@QEAA@I@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:2；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+3	??0CModuParamsBase@VisionMasterSDK@@QEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:3；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+4	??0CModuleResultBase@VisionMasterSDK@@QEAA@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:4；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+5	??0CModuleResultBase@VisionMasterSDK@@QEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:5；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+6	??0CModuleResultConvert@VisionMasterSDK@@QEAA@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:6；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+7	??0CModuleResultConvert@VisionMasterSDK@@QEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:7；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+8	??0CVmDynamicInput@VisionMasterSDK@@QEAA@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:8；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+9	??0CVmDynamicInput@VisionMasterSDK@@QEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:9；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+10	??0CVmDynamicOutput@VisionMasterSDK@@QEAA@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:10；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+11	??0CVmDynamicOutput@VisionMasterSDK@@QEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:11；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+12	??0CVmObjectBase@VisionMasterSDK@@QEAA@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:12；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+13	??0CVmObjectBase@VisionMasterSDK@@QEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:13；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+14	??0CVmToolBase@VisionMasterSDK@@QEAA@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:14；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+15	??0CVmToolBase@VisionMasterSDK@@QEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:15；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+16	??0InputItem@VisionMasterSDK@@QEAA@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:16；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+17	??0InputItem@VisionMasterSDK@@QEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:17；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+18	??0ParamItem@VisionMasterSDK@@QEAA@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:18；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+19	??0ParamItem@VisionMasterSDK@@QEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:19；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+20	??0ReflectManager@@QEAA@PEAVCModuleResultBase@VisionMasterSDK@@PEAXPEBD2@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:20；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+21	??0ReflectOperation@@QEAA@AEBV0@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:21；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+22	??0ReflectOperation@@QEAA@HPEBD0@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:22；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+23	??0ReflectOperation@@QEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:23；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+24	??0RoiManager@VisionMasterSDK@@QEAA@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:24；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+25	??0RoiManager@VisionMasterSDK@@QEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:25；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+26	??1CModuParamsBase@VisionMasterSDK@@UEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:26；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+27	??1CModuleResultBase@VisionMasterSDK@@UEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:27；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+28	??1CModuleResultConvert@VisionMasterSDK@@UEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:28；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+29	??1CVmDynamicInput@VisionMasterSDK@@UEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:29；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+30	??1CVmDynamicOutput@VisionMasterSDK@@UEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:30；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+31	??1CVmObjectBase@VisionMasterSDK@@UEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:31；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+32	??1CVmToolBase@VisionMasterSDK@@UEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:32；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+33	??1InputItem@VisionMasterSDK@@QEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:33；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+34	??1ParamItem@VisionMasterSDK@@QEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:34；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+35	??1ReflectOperation@@QEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:35；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+36	??1RoiManager@VisionMasterSDK@@QEAA@XZ	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:36；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+37	??4CModuParamsBase@VisionMasterSDK@@QEAAAEAV01@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:37；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+38	??4CModuleResultBase@VisionMasterSDK@@QEAAAEAV01@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:38；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+39	??4CModuleResultConvert@VisionMasterSDK@@QEAAAEAV01@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:39；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+40	??4CVmDynamicInput@VisionMasterSDK@@QEAAAEAV01@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:40；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+41	??4CVmDynamicOutput@VisionMasterSDK@@QEAAAEAV01@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:41；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+42	??4CVmObjectBase@VisionMasterSDK@@QEAAAEAV01@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:42；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+43	??4CVmToolBase@VisionMasterSDK@@QEAAAEAV01@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:43；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+44	??4InputItem@VisionMasterSDK@@QEAAAEAV01@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:44；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+45	??4OutputItem@VisionMasterSDK@@QEAAAEAV01@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:45；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+46	??4ParamItem@VisionMasterSDK@@QEAAAEAV01@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:46；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+47	??4ReflectManager@@QEAAAEAV0@AEBV0@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:47；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+48	??4ReflectOperation@@QEAAAEAV0@AEBV0@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:48；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+49	??4RoiManager@VisionMasterSDK@@QEAAAEAV01@AEBV01@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:49；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+50	??8ReflectOperation@@QEBA_NAEBV0@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:50；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+51	??MReflectOperation@@QEBA_NAEBV0@@Z	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:51；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+52	??_7CModuParamsBase@VisionMasterSDK@@6B@	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:52；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+53	??_7CModuleResultBase@VisionMasterSDK@@6B@	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:53；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+54	??_7CModuleResultConvert@VisionMasterSDK@@6B@	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:54；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+55	??_7CVmDynamicInput@VisionMasterSDK@@6B@	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:55；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+56	??_7CVmDynamicOutput@VisionMasterSDK@@6B@	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:56；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+57	??_7CVmObjectBase@VisionMasterSDK@@6B@	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:57；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+58	??_7CVmToolBase@VisionMasterSDK@@6B@	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:58；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+59	??_7ParamItem@VisionMasterSDK@@6B@	C++符号(构造析构/RTTI/运算符)	其它	否	未承载（C++类成员符号）	导出清单.txt:59；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+60	?AddOutputCache@CVmDynamicOutput@VisionMasterSDK@@AEAAXAEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PEAUVmIoBase__@2@@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:60；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+61	?AddSpecifyChar@CVmDynamicInput@VisionMasterSDK@@AEAA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBV34@@Z	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:61；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+62	?AssignModuleResult@CModuleResultConvert@VisionMasterSDK@@QEAAHQEAUIMVS_PF_MODULE_RESULT_INFO_LIST__@@_N@Z	C++符号(成员方法)	模块查询	否	未承载（C++类成员符号）	导出清单.txt:62；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+63	?AssignModuleResultForSomeModu@CModuleResultConvert@VisionMasterSDK@@QEAAHQEAUIMVS_PF_MODULE_RESULT_INFO_LIST__@@_N@Z	C++符号(成员方法)	模块查询	否	未承载（C++类成员符号）	导出清单.txt:63；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+64	?CallBackModuRes@CVmObjectBase@VisionMasterSDK@@CAHQEAUIMVS_PF_OUTPUT_PLATFORM_INFO__@@QEAX@Z	C++符号(成员方法)	回调订阅	否	未承载（C++类成员符号）	导出清单.txt:64；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+65	?CallBackModuResFunc@CVmObjectBase@VisionMasterSDK@@AEAAHQEAUIMVS_PF_OUTPUT_PLATFORM_INFO__@@@Z	C++符号(成员方法)	回调订阅	否	未承载（C++类成员符号）	导出清单.txt:65；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+66	?ClearIoNameArray@CVmDynamicInput@VisionMasterSDK@@AEAAXXZ	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:66；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+67	?ClearIoNameArray@CVmDynamicOutput@VisionMasterSDK@@AEAAXXZ	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:67；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+68	?DeInitStruct@CVmDynamicInput@VisionMasterSDK@@AEAAXAEAUIMVS_INPUT_FLOAT_LIST_INFO__@@@Z	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:68；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+69	?DeInitStruct@CVmDynamicInput@VisionMasterSDK@@AEAAXAEAUIMVS_INPUT_INT_LIST_INFO__@@@Z	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:69；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+70	?Deinit@CVmDynamicInput@VisionMasterSDK@@UEAAXXZ	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:70；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+71	?Deinit@CVmDynamicOutput@VisionMasterSDK@@UEAAXXZ	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:71；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+72	?DeleteAllOutputCache@CVmDynamicOutput@VisionMasterSDK@@AEAAXXZ	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:72；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+73	?DeleteOutputCache@CVmDynamicOutput@VisionMasterSDK@@AEAAXAEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:73；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+74	?DestroyHandle@CVmObjectBase@VisionMasterSDK@@QEAAHXZ	C++符号(成员方法)	句柄管理	否	未承载（C++类成员符号）	导出清单.txt:74；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+75	?EnableResultCallback@CVmToolBase@VisionMasterSDK@@UEAAXXZ	C++符号(成员方法)	回调订阅	否	未承载（C++类成员符号）	导出清单.txt:75；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+76	?FindOutputCache@CVmDynamicOutput@VisionMasterSDK@@AEAAPEAUVmIoBase__@2@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:76；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+77	?GetAllInputNameInfo@CVmDynamicInput@VisionMasterSDK@@UEAA?AUIoNameInfoArr__@2@XZ	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:77；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+78	?GetAllOutputNameInfo@CVmDynamicOutput@VisionMasterSDK@@UEAA?AUIoNameInfoArr__@2@XZ	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:78；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+79	?GetBinaryData@CModuParamsBase@VisionMasterSDK@@UEAAHQEBDQEAXIAEAI@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:79；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+80	?GetBoolValue@ParamItem@VisionMasterSDK@@UEAA_NXZ	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:80；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+81	?GetControlInfo@CModuParamsBase@VisionMasterSDK@@UEAAPEAXXZ	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:81；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+82	?GetDoubleValue@ParamItem@VisionMasterSDK@@UEAANXZ	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:82；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+83	?GetEnumValue@ParamItem@VisionMasterSDK@@UEAAHXZ	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:83；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+84	?GetErrorCode@CModuleResultBase@VisionMasterSDK@@UEAAIXZ	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:84；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+85	?GetIntValue@ParamItem@VisionMasterSDK@@UEAAHXZ	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:85；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+86	?GetItemInfo@ReflectManager@@SA?AVReflectOperation@@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@Z	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:86；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+87	?GetItemList@ReflectManager@@SA?AV?$vector@VReflectOperation@@V?$allocator@VReflectOperation@@@std@@@std@@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@3@@Z	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:87；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+88	?GetMap@ReflectManager@@KAAEAV?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$set@VReflectOperation@@U?$less@VReflectOperation@@@std@@V?$allocator@VReflectOperation@@@3@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$set@VReflectOperation@@U?$less@VReflectOperation@@@std@@V?$allocator@VReflectOperation@@@3@@2@@std@@@2@@std@@XZ	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:88；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+89	?GetMemberName@ReflectOperation@@QEAA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:89；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+90	?GetMemberType@ReflectOperation@@QEAA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:90；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+91	?GetModuResultMemType@CVmToolBase@VisionMasterSDK@@UEAA?AW4_ModuResultMemoryTypeEnum@@XZ	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:91；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+92	?GetModuRunTime@CModuleResultBase@VisionMasterSDK@@UEAAMXZ	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:92；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+93	?GetMutex@ReflectManager@@KAAEAVmutex@std@@XZ	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:93；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+94	?GetOffset@ReflectOperation@@QEAAHXZ	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:94；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+95	?GetOutputAnnulusArray@CVmDynamicOutput@VisionMasterSDK@@UEAA?AUIoAnnulusArray__@2@QEBD@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:95；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+96	?GetOutputByteArray@CVmDynamicOutput@VisionMasterSDK@@UEAA?AUByteArrayData_@2@QEBD@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:96；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+97	?GetOutputCircleArray@CVmDynamicOutput@VisionMasterSDK@@UEAA?AUIoCircleArray__@2@QEBD@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:97；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+98	?GetOutputClassInfoArray@CVmDynamicOutput@VisionMasterSDK@@UEAA?AUIoClassInfoArray__@2@QEBD@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:98；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+99	?GetOutputEllipseArray@CVmDynamicOutput@VisionMasterSDK@@UEAA?AUIoEllipseArray__@2@QEBD@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:99；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+100	?GetOutputFixtureArray@CVmDynamicOutput@VisionMasterSDK@@UEAA?AUIoFixtureArray__@2@QEBD@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:100；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+101	?GetOutputFloat@CVmDynamicOutput@VisionMasterSDK@@UEAA?AUFloatDataArray_@2@QEBD@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:101；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+102	?GetOutputImageV2@CVmDynamicOutput@VisionMasterSDK@@UEAA?AUIoImage__@2@QEBD@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:102；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+103	?GetOutputInt@CVmDynamicOutput@VisionMasterSDK@@UEAA?AUIntDataArray_@2@QEBD@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:103；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+104	?GetOutputIoPostureArray@CVmDynamicOutput@VisionMasterSDK@@UEAA?AUIoPostureArray__@2@QEBD@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:104；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+105	?GetOutputLineArray@CVmDynamicOutput@VisionMasterSDK@@UEAA?AUIoLineArray__@2@QEBD@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:105；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+106	?GetOutputObject@CVmDynamicOutput@VisionMasterSDK@@UEAAPEAUVmIoBase__@2@AEBUIoNameInfo__@2@@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:106；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+107	?GetOutputPixelImage@CVmDynamicOutput@VisionMasterSDK@@UEAA?AUIoPixelImage__@2@QEBD@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:107；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+108	?GetOutputPointArray@CVmDynamicOutput@VisionMasterSDK@@UEAA?AUIoPointArray__@2@QEBD@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:108；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+109	?GetOutputPolygonArray@CVmDynamicOutput@VisionMasterSDK@@UEAA?AUIoPolygonArray__@2@QEBD@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:109；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+110	?GetOutputRectBoxArray@CVmDynamicOutput@VisionMasterSDK@@UEAA?AUIoRectBoxArray__@2@QEBD@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:110；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+111	?GetOutputRectFArray@CVmDynamicOutput@VisionMasterSDK@@UEAA?AUIoRectFArray__@2@QEBD@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:111；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+112	?GetOutputString@CVmDynamicOutput@VisionMasterSDK@@UEAA?AUStringDataArray_@2@QEBD@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:112；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+113	?GetParamValue@CModuParamsBase@VisionMasterSDK@@UEAAHQEBDIQEAD@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:113；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+114	?GetParamValue@ParamItem@VisionMasterSDK@@QEAA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:114；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+115	?GetStringValue@ParamItem@VisionMasterSDK@@UEAAPEADPEAD@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:115；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+116	?GetThisClassName@CModuleResultBase@VisionMasterSDK@@UEAAPEBDXZ	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:116；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+117	?HasNumber@CModuleResultConvert@VisionMasterSDK@@AEAA_NAEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:117；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+118	?IMVS_SaveData@@YAHQEBXQEBEI@Z	C++符号(成员方法)	方案加载保存	否	未承载（C++类成员符号）	导出清单.txt:118；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+119	?Init@CVmDynamicInput@VisionMasterSDK@@QEAAHI@Z	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:119；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+120	?Init@CVmDynamicOutput@VisionMasterSDK@@QEAAHPEAUIMVS_PF_MODULE_RESULT_INFO_LIST__@@I@Z	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:120；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+121	?Init@InputItem@VisionMasterSDK@@QEAAXPEAVCModuParamsBase@2@W4_INPUT_TYPE@12@PEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@Z	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:121；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+122	?Init@ParamItem@VisionMasterSDK@@QEAAXIV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@NN@Z	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:122；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+123	?Init@RoiManager@VisionMasterSDK@@QEAAXPEAVCModuParamsBase@2@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@1@Z	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:123；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+124	?InitStruct@CVmDynamicInput@VisionMasterSDK@@AEAAXAEAUIMVS_INPUT_FLOAT_LIST_INFO__@@H@Z	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:124；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+125	?InitStruct@CVmDynamicInput@VisionMasterSDK@@AEAAXAEAUIMVS_INPUT_INT_LIST_INFO__@@H@Z	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:125；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+126	?Instance@CModuleResultConvert@VisionMasterSDK@@SAPEAV12@XZ	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:126；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+127	?Instance@CVmObjectBase@VisionMasterSDK@@SAPEAV12@XZ	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:127；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+128	?IsFilterNameInfo@CVmDynamicInput@VisionMasterSDK@@AEAA_NAEAUIMVS_MODULE_IO_INFO__@@@Z	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:128；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+129	?IsFilterNameInfo@CVmDynamicOutput@VisionMasterSDK@@AEAA_NAEAUIMVS_MODULE_IO_INFO__@@@Z	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:129；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+130	?OutputFilterNameExist@CVmDynamicOutput@VisionMasterSDK@@QEAA_NQEBD@Z	C++符号(成员方法)	图像点集数据	否	未承载（C++类成员符号）	导出清单.txt:130；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+131	?ParseResultToGenerateClass@CModuleResultConvert@VisionMasterSDK@@QEAAHQEBUIMVS_PF_MODULE_RESULT_INFO_LIST__@@QEAU3@QEAVCModuleResultBase@2@AEAIW4_ModuResultMemoryTypeEnum@@@Z	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:131；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+132	?ReleaseData@CModuleResultConvert@VisionMasterSDK@@QEAAXPEAUIMVS_PF_MODULE_RESULT_INFO_LIST__@@_N@Z	C++符号(成员方法)	其它	否	未承载（C++类成员符号）	导出清单.txt:132；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+133	?SetAnnulusResultData@CModuleResultConvert@VisionMasterSDK@@QEAAXQEBUIMVS_PF_MODULE_RESULT_INFO_LIST__@@AEAHPEAIQEAVCModuleResultBase@2@AEAVReflectOperation@@_N@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:133；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+134	?SetBackupHandle@CVmObjectBase@VisionMasterSDK@@QEAAXPEAX@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:134；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+135	?SetBinaryData@CModuParamsBase@VisionMasterSDK@@UEAAHQEBDQEBXI@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:135；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+136	?SetBoolValue@ParamItem@VisionMasterSDK@@UEAAX_N@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:136；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+137	?SetCircleResultData@CModuleResultConvert@VisionMasterSDK@@QEAAXQEBUIMVS_PF_MODULE_RESULT_INFO_LIST__@@AEAHPEAIQEAVCModuleResultBase@2@AEAVReflectOperation@@_N@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:137；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+138	?SetDefectFixtureResultData@CModuleResultConvert@VisionMasterSDK@@QEAAXQEBUIMVS_PF_MODULE_RESULT_INFO_LIST__@@AEAHPEAIQEAVCModuleResultBase@2@AEAVReflectOperation@@_N@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:138；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+139	?SetDoubleValue@ParamItem@VisionMasterSDK@@UEAAXN@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:139；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+140	?SetDrawRoi@RoiManager@VisionMasterSDK@@QEAAXAEAUPolygon__@2@II@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:140；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+141	?SetDrawRoi@RoiManager@VisionMasterSDK@@QEAAXUAnnulus__@2@II@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:141；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+142	?SetDrawRoi@RoiManager@VisionMasterSDK@@QEAAXURectBox__@2@II@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:142；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+143	?SetDrawRoi@RoiManager@VisionMasterSDK@@QEAAXXZ	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:143；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+144	?SetEllipseResultData@CModuleResultConvert@VisionMasterSDK@@QEAAXQEBUIMVS_PF_MODULE_RESULT_INFO_LIST__@@AEAHPEAIQEAVCModuleResultBase@2@AEAVReflectOperation@@_N@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:144；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+145	?SetEnumValue@ParamItem@VisionMasterSDK@@UEAAXH@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:145；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+146	?SetFloatResultData@CModuleResultConvert@VisionMasterSDK@@QEAAXQEBUIMVS_PF_MODULE_RESULT_INFO_LIST__@@AEAHPEAIQEAVCModuleResultBase@2@AEAVReflectOperation@@_N@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:146；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+147	?SetImageResultData@CModuleResultConvert@VisionMasterSDK@@QEAAXQEBUIMVS_PF_MODULE_RESULT_INFO_LIST__@@AEAHPEAIQEAVCModuleResultBase@2@AEAVReflectOperation@@_NI@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:147；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+148	?SetInheritBlind@RoiManager@VisionMasterSDK@@QEAAXPEAUStringData_@2@I@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:148；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+149	?SetInheritRoi@RoiManager@VisionMasterSDK@@QEAAXUAnnulus__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:149；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+150	?SetInheritRoi@RoiManager@VisionMasterSDK@@QEAAXURectBox__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:150；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+151	?SetInputAnnulus@CVmDynamicInput@VisionMasterSDK@@UEAAXQEBDQEBUIoAnnulusArray__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:151；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+152	?SetInputBytes@CModuParamsBase@VisionMasterSDK@@UEAAXQEBDQEBUBytesData_@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:152；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+153	?SetInputCircle@CVmDynamicInput@VisionMasterSDK@@UEAAXQEBDQEBUIoCircleArray__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:153；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+154	?SetInputClassInfo@CVmDynamicInput@VisionMasterSDK@@UEAAXQEBDQEBUIoClassInfoArray__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:154；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+155	?SetInputEllipse@CVmDynamicInput@VisionMasterSDK@@UEAAXQEBDQEBUIoEllipseArray__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:155；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+156	?SetInputFixture@CVmDynamicInput@VisionMasterSDK@@UEAAXQEBDQEBUIoFixtureArray__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:156；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+157	?SetInputFloat@CModuParamsBase@VisionMasterSDK@@UEAAXQEBDQEBMH@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:157；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+158	?SetInputImage@CModuParamsBase@VisionMasterSDK@@UEAAXQEBUImageData__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:158；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+159	?SetInputImageV2@CVmDynamicInput@VisionMasterSDK@@UEAAXQEBDQEBUIoImage__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:159；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+160	?SetInputInt@CModuParamsBase@VisionMasterSDK@@UEAAXQEBDQEBHH@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:160；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+161	?SetInputLine@CVmDynamicInput@VisionMasterSDK@@UEAAXQEBDQEBUIoLineArray__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:161；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+162	?SetInputPixelImage@CVmDynamicInput@VisionMasterSDK@@UEAAXQEBDQEBUIoPixelImage__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:162；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+163	?SetInputPointF@CVmDynamicInput@VisionMasterSDK@@UEAAXQEBDQEBUIoPointArray__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:163；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+164	?SetInputPointset@CVmDynamicInput@VisionMasterSDK@@UEAAXQEBDQEBUMatchOutline__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:164；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+165	?SetInputPolygon@CVmDynamicInput@VisionMasterSDK@@UEAAXQEBDQEBUIoPolygonArray__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:165；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+166	?SetInputPosture@CVmDynamicInput@VisionMasterSDK@@UEAAXQEBDQEBUIoPostureArray__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:166；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+167	?SetInputRectF@CVmDynamicInput@VisionMasterSDK@@UEAAXQEBDQEBUIoRectFArray__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:167；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+168	?SetInputRoiAnnulus@CVmDynamicInput@VisionMasterSDK@@UEAAXQEBDQEBUIoAnnulusArray__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:168；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+169	?SetInputRoiBox@CVmDynamicInput@VisionMasterSDK@@UEAAXQEBDQEBUIoRectBoxArray__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:169；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+170	?SetInputString@CModuParamsBase@VisionMasterSDK@@UEAAXQEBDQEBUInputStringData__@2@H@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:170；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+171	?SetInputValue@InputItem@VisionMasterSDK@@QEAAXPEAHI@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:171；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+172	?SetInputValue@InputItem@VisionMasterSDK@@QEAAXPEAMI@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:172；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+173	?SetInputValue@InputItem@VisionMasterSDK@@QEAAXPEAUAnnulus__@2@I@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:173；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+174	?SetInputValue@InputItem@VisionMasterSDK@@QEAAXPEAUCircle__@2@I@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:174；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+175	?SetInputValue@InputItem@VisionMasterSDK@@QEAAXPEAUFixture__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:175；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+176	?SetInputValue@InputItem@VisionMasterSDK@@QEAAXPEAUImageBaseData__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:176；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+177	?SetInputValue@InputItem@VisionMasterSDK@@QEAAXPEAUInputStringData__@2@I@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:177；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+178	?SetInputValue@InputItem@VisionMasterSDK@@QEAAXPEAULine__@2@I@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:178；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+179	?SetInputValue@InputItem@VisionMasterSDK@@QEAAXPEAURectBox__@2@I@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:179；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+180	?SetInputValue@InputItem@VisionMasterSDK@@QEAAXPEAU_PointF@2@I@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:180；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+181	?SetIntResultData@CModuleResultConvert@VisionMasterSDK@@QEAAXQEBUIMVS_PF_MODULE_RESULT_INFO_LIST__@@AEAHPEAIQEAVCModuleResultBase@2@AEAVReflectOperation@@_N@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:181；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+182	?SetIntValue@ParamItem@VisionMasterSDK@@UEAAXH@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:182；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+183	?SetLineResultData@CModuleResultConvert@VisionMasterSDK@@QEAAXQEBUIMVS_PF_MODULE_RESULT_INFO_LIST__@@AEAHPEAIQEAVCModuleResultBase@2@AEAVReflectOperation@@_N@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:183；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+184	?SetMaskImage@RoiManager@VisionMasterSDK@@QEAAXUImageBaseData__@2@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:184；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+185	?SetModuResultMemType@CVmToolBase@VisionMasterSDK@@UEAAXW4_ModuResultMemoryTypeEnum@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:185；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+186	?SetOutLineResultData@CModuleResultConvert@VisionMasterSDK@@QEAAXQEBUIMVS_PF_MODULE_RESULT_INFO_LIST__@@AEAHPEAIQEAVCModuleResultBase@2@AEAVReflectOperation@@_NI@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:186；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+187	?SetParamValue@CModuParamsBase@VisionMasterSDK@@UEAAHQEBD0@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:187；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+188	?SetParamValue@ParamItem@VisionMasterSDK@@QEAAXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:188；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+189	?SetPointFResultData@CModuleResultConvert@VisionMasterSDK@@QEAAXQEBUIMVS_PF_MODULE_RESULT_INFO_LIST__@@AEAHPEAIQEAVCModuleResultBase@2@AEAVReflectOperation@@_N@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:189；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+190	?SetRectBoxResultData@CModuleResultConvert@VisionMasterSDK@@QEAAXQEBUIMVS_PF_MODULE_RESULT_INFO_LIST__@@AEAHPEAIQEAVCModuleResultBase@2@AEAVReflectOperation@@_N@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:190；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+191	?SetRectIResultData@CModuleResultConvert@VisionMasterSDK@@QEAAXQEBUIMVS_PF_MODULE_RESULT_INFO_LIST__@@AEAHPEAIQEAVCModuleResultBase@2@AEAVReflectOperation@@_N@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:191；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+192	?SetStringResultData@CModuleResultConvert@VisionMasterSDK@@QEAAXQEBUIMVS_PF_MODULE_RESULT_INFO_LIST__@@AEAHPEAIQEAVCModuleResultBase@2@AEAVReflectOperation@@_N@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:192；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+193	?SetStringValue@ParamItem@VisionMasterSDK@@UEAAXPEBD@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:193；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+194	?set@ReflectOperation@@QEAA_NPEAXAEBUAnnulus__@VisionMasterSDK@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:194；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+195	?set@ReflectOperation@@QEAA_NPEAXAEBUCircle__@VisionMasterSDK@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:195；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+196	?set@ReflectOperation@@QEAA_NPEAXAEBUDefectFixture__@VisionMasterSDK@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:196；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+197	?set@ReflectOperation@@QEAA_NPEAXAEBUEllipse__@VisionMasterSDK@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:197；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+198	?set@ReflectOperation@@QEAA_NPEAXAEBUImageBaseData__@VisionMasterSDK@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:198；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+199	?set@ReflectOperation@@QEAA_NPEAXAEBULine__@VisionMasterSDK@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:199；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+200	?set@ReflectOperation@@QEAA_NPEAXAEBUMatchOutline__@VisionMasterSDK@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:200；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+201	?set@ReflectOperation@@QEAA_NPEAXAEBURectBox__@VisionMasterSDK@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:201；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+202	?set@ReflectOperation@@QEAA_NPEAXAEBURectI__@VisionMasterSDK@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:202；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+203	?set@ReflectOperation@@QEAA_NPEAXAEBU_PointF@VisionMasterSDK@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:203；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+204	?set@ReflectOperation@@QEAA_NPEAXAEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:204；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+205	?set@ReflectOperation@@QEAA_NPEAXAEBV?$vector@HV?$allocator@H@std@@@std@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:205；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+206	?set@ReflectOperation@@QEAA_NPEAXAEBV?$vector@MV?$allocator@M@std@@@std@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:206；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+207	?set@ReflectOperation@@QEAA_NPEAXAEBV?$vector@NV?$allocator@N@std@@@std@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:207；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+208	?set@ReflectOperation@@QEAA_NPEAXAEBV?$vector@UAnnulus__@VisionMasterSDK@@V?$allocator@UAnnulus__@VisionMasterSDK@@@std@@@std@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:208；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+209	?set@ReflectOperation@@QEAA_NPEAXAEBV?$vector@UCircle__@VisionMasterSDK@@V?$allocator@UCircle__@VisionMasterSDK@@@std@@@std@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:209；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+210	?set@ReflectOperation@@QEAA_NPEAXAEBV?$vector@UDefectFixture__@VisionMasterSDK@@V?$allocator@UDefectFixture__@VisionMasterSDK@@@std@@@std@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:210；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+211	?set@ReflectOperation@@QEAA_NPEAXAEBV?$vector@UEllipse__@VisionMasterSDK@@V?$allocator@UEllipse__@VisionMasterSDK@@@std@@@std@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:211；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+212	?set@ReflectOperation@@QEAA_NPEAXAEBV?$vector@UImageBaseData__@VisionMasterSDK@@V?$allocator@UImageBaseData__@VisionMasterSDK@@@std@@@std@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:212；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+213	?set@ReflectOperation@@QEAA_NPEAXAEBV?$vector@ULine__@VisionMasterSDK@@V?$allocator@ULine__@VisionMasterSDK@@@std@@@std@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:213；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+214	?set@ReflectOperation@@QEAA_NPEAXAEBV?$vector@UMatchOutline__@VisionMasterSDK@@V?$allocator@UMatchOutline__@VisionMasterSDK@@@std@@@std@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:214；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+215	?set@ReflectOperation@@QEAA_NPEAXAEBV?$vector@URectBox__@VisionMasterSDK@@V?$allocator@URectBox__@VisionMasterSDK@@@std@@@std@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:215；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+216	?set@ReflectOperation@@QEAA_NPEAXAEBV?$vector@URectI__@VisionMasterSDK@@V?$allocator@URectI__@VisionMasterSDK@@@std@@@std@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:216；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+217	?set@ReflectOperation@@QEAA_NPEAXAEBV?$vector@U_PointF@VisionMasterSDK@@V?$allocator@U_PointF@VisionMasterSDK@@@std@@@std@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:217；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+218	?set@ReflectOperation@@QEAA_NPEAXAEBV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:218；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+219	?set@ReflectOperation@@QEAA_NPEAXAEBV?$vector@_NV?$allocator@_N@std@@@std@@@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:219；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+220	?set@ReflectOperation@@QEAA_NPEAXH@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:220；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+221	?set@ReflectOperation@@QEAA_NPEAXM@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:221；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+222	?set@ReflectOperation@@QEAA_NPEAXN@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:222；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+223	?set@ReflectOperation@@QEAA_NPEAXPEBD@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:223；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+224	?set@ReflectOperation@@QEAA_NPEAX_N@Z	C++符号(成员方法)	参数读写	否	未承载（C++类成员符号）	导出清单.txt:224；本仓三文件无同名函数	C++类成员（构造/析构/vftable/运算符或类方法）；本仓以C#托管类等价实现，无一一对应P/Invoke
+225	CreateSolutionInstance	C导出	句柄管理	否	未承载（无同名seam/门面）	导出清单.txt:225；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+226	DestroyGroupInstance	C导出	句柄管理	否	未承载（无同名seam/门面）	导出清单.txt:226；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+227	DestroyProcedureInstance	C导出	句柄管理	否	未承载（无同名seam/门面）	导出清单.txt:227；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+228	DestroySolutionInstance	C导出	句柄管理	否	未承载（无同名seam/门面）	导出清单.txt:228；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+229	DisposeResource	C导出	句柄管理	否	未承载（无同名seam/门面）	导出清单.txt:229；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+230	GetAffineTransformToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:230；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+231	GetAndToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:231；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+232	GetAngleBisectorFindToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:232；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+233	GetArray2dCorrectToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:233；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+234	GetBcr2dToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:234；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+235	GetBcrToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:235；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+236	GetBlobFindLabelsToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:236；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+237	GetBlobFindToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:237；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+238	GetBoxFilterToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:238；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+239	GetBoxMergeToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:239；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+240	GetBoxOverlapCalculationToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:240；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+241	GetBranchStringToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:241；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+242	GetBranchToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:242；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+243	GetC2CMeasureToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:243；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+244	GetCalculatorToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:244；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+245	GetCalibBoardCalibToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:245；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+246	GetCalibTransformToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:246；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+247	GetCaliperCornerToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:247；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+248	GetCaliperEdgeToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:248；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+249	GetCaliperToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:249；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+250	GetCameraIOToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:250；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+251	GetCameraMapToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:251；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+252	GetCircleEdgeInspToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:252；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+253	GetCircleEdgePairInspToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:253；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+254	GetCircleFindToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:254；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+255	GetCircleFitToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:255；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+256	GetCnnCharDetectToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:256；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+257	GetCnnClassifyToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:257；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+258	GetCnnCodeRecgToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:258；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+259	GetCnnDetectToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:259；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+260	GetCnnFastFlawToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:260；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+261	GetCnnFlawToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:261；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+262	GetCnnInspectToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:262；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+263	GetCnnInstanceSegmentToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:263；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+264	GetCnnRegisterClassifyToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:264；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+265	GetCnnRetrievalToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:265；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+266	GetCnnSingleCharDetectToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:266；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+267	GetCnnUnSupervisedToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:267；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+268	GetColorExtractToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:268；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+269	GetColorMeasureToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:269；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+270	GetColorRecognitionToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:270；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+271	GetColorTransformToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:271；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+272	GetCommManagerToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:272；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+273	GetContourMatchToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:273；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+274	GetCoordinateTransformToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:274；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+275	GetDataAnalysisToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:275；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+276	GetDataAssembleToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:276；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+277	GetDataQueueToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:277；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+278	GetDataSetToolInstance	C导出	参数读写	否	未承载（无同名seam）	导出清单.txt:278；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+279	GetDivideImageToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:279；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+280	GetDongleInfo	C导出	其它	否	已承载-别名（裸名导出→IMVS_GetDongleInfo）	导出清单.txt:280 → NativeMethods.cs:2841	DLL 同时导出裸名与 IMVS_ 前缀名；本仓承载 IMVS_ 前缀入口
+281	GetEdgeFlawInspToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:281；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+282	GetEdgeInspGroupToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:282；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+283	GetEdgePairFlawInspToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:283；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+284	GetEdgePairInspGroupToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:284；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+285	GetEdgePairPosTrendAnalyToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:285；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+286	GetEdgePosTrendAnalyToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:286；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+287	GetEdgeWidthFindToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:287；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+288	GetEllipseFindToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:288；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+289	GetEllipseFitToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:289；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+290	GetFastFeatureMatchToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:290；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+291	GetFixtureToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:291；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+292	GetFormatToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:292；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+293	GetFrameMeanToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:293；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+294	GetGeometricTransformToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:294；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+295	GetGeometryCreateToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:295；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+296	GetGlobalCameraToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:296；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+297	GetGlobalVariableToolInstance	C导出	全局变量	否	未承载（无同名seam）	导出清单.txt:297；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+298	GetGluePathConductToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:298；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+299	GetGraphicsSetToolInstance	C导出	参数读写	否	未承载（无同名seam）	导出清单.txt:299；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+300	GetGrayMatchToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:300；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+301	GetGrayMatchVAToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:301；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+302	GetGroupByCtrl	C导出	模块查询	否	未承载（无同名seam/门面）	导出清单.txt:302；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+303	GetHPFeatureMatchToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:303；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+304	GetHistToolToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:304；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+305	GetIfBranchToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:305；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+306	GetIfToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:306；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+307	GetImageAcquisitionToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:307；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+308	GetImageBinaryToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:308；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+309	GetImageBufferToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:309；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+310	GetImageCalibToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:310；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+311	GetImageCombineProcessToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:311；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+312	GetImageCorrectCalibToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:312；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+313	GetImageCorrectManualToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:313；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+314	GetImageEnhanceToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:314；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+315	GetImageFilterToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:315；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+316	GetImageFixtureToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:316；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+317	GetImageMathToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:317；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+318	GetImageMorphToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:318；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+319	GetImageNormlizeToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:319；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+320	GetImageResizeToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:320；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+321	GetImageSharpnessToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:321；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+322	GetImageSourceToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:322；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+323	GetImgStitchCalibToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:323；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+324	GetInspectToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:324；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+325	GetIntensityMeasureToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:325；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+326	GetInverseAffineTransformToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:326；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+327	GetL2CMeasureToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:327；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+328	GetL2LMeasureToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:328；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+329	GetLightControlToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:329；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+330	GetLightToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:330；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+331	GetLineAlignToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:331；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+332	GetLineEdgeInspToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:332；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+333	GetLineEdgePairInspToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:333；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+334	GetLineFindGroupToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:334；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+335	GetLineFindToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:335；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+336	GetLineFitToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:336；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+337	GetMachineLearningClassifierToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:337；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+338	GetMapCalibToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:338；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+339	GetMarkFindToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:339；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+340	GetMarkInspToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:340；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+341	GetMarkInspVAToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:341；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+342	GetMatrixCircleFindToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:342；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+343	GetMedianLineFindToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:343；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+344	GetMultiImageFusionToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:344；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+345	GetMultiLabelFilterToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:345；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+346	GetMultiLineFindToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:346；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+347	GetMultiPointAlignToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:347；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+348	GetNImageCalibToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:348；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+349	GetNPointCalibToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:349；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+350	GetOcrDlToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:350；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+351	GetOcrToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:351；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+352	GetP2CMeasureToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:352；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+353	GetP2LMeasureToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:353；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+354	GetP2PMeasureToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:354；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+355	GetPairLineToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:355；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+356	GetParallelCalculateToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:356；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+357	GetPeakFindToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:357；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+358	GetPixelCountToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:358；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+359	GetPixelCountVAToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:359；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+360	GetPointSetToolInstance	C导出	参数读写	否	未承载（无同名seam）	导出清单.txt:360；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+361	GetPolarUnwarpToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:361；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+362	GetQuadrangleFindToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:362；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+363	GetReadCalibFileToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:363；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+364	GetReadDatasToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:364；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+365	GetRectFindToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:365；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+366	GetRegionCopyToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:366；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+367	GetRotateCalculateToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:367；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+368	GetRotateCalibToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:368；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+369	GetSaveImageToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:369；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+370	GetSaveTextToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:370；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+371	GetScaleTransformToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:371；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+372	GetSendDatasToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:372；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+373	GetShadeCorrectToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:373；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+374	GetShellToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:374；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+375	GetSinglePointAlignToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:375；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+376	GetSinglePointGrabToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:376；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+377	GetSinglePointMapAlignToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:377；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+378	GetSinglePointRectifyToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:378；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+379	GetSolutionExistedInstance	C导出	句柄管理	否	未承载（无同名seam/门面）	导出清单.txt:379；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+380	GetStringCompareToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:380；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+381	GetSurfaceDefectFilterToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:381；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+382	GetTargetTrackToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:382；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+383	GetTimeStatisticToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:383；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+384	GetTranslationCalibToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:384；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+385	GetTriggerToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:385；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+386	GetVerticalLineFindToolInstance	C导出	图像点集数据	否	未承载（无同名seam）	导出清单.txt:386；三文件机械检索无同名	工具工厂C导出；本仓工具为C#等价实现（tools/），非P/Invoke；待补证工具层映射
+387	IMVS_AddContainerRelateModule	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:2446	
+388	IMVS_AddDynamicParam	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2195	
+389	IMVS_AddDynamicParamRelation	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2251	
+390	IMVS_AddGroupSonModule	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:1019	
+391	IMVS_AddOneModule	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:329	
+392	IMVS_AddOneModuleWithProcId	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:779	
+393	IMVS_AddOneProcess	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:741	
+394	IMVS_BindGlobalVarParam	C导出	全局变量	否	已承载-同名seam	NativeMethods.cs:1169	
+395	IMVS_CheckDataEncryptByDongle	C导出	其它	否	已承载-同名seam	NativeMethods.cs:2417	
+396	IMVS_CheckPassword	C导出	其它	否	已承载-同名seam	NativeMethods.cs:407	
+397	IMVS_CheckServerPasswordStatus	C导出	其它	否	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:3029；不支持返回:3032	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+398	IMVS_CheckSolution	C导出	其它	否	已承载-同名seam	NativeMethods.cs:374	
+399	IMVS_CheckUIParamExist	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1324	
+400	IMVS_ClearCustomOutputInfo	C导出	图像点集数据	否	已承载-同名seam	NativeMethods.cs:130	
+401	IMVS_ClearModuleHistoryResult	C导出	模块查询	否	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:1997；不支持返回:2000	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+402	IMVS_CloseOneModule	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:202	
+403	IMVS_CloseSolution	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:281	
+404	IMVS_ConnectOneModule	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:190	
+405	IMVS_ContinousRunStart	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:229	
+406	IMVS_ContinousRunStart4GlobalScript	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:535	
+407	IMVS_ContinousRunStart_V30	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:268	
+408	IMVS_CopyModuleAlgParam	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1001	
+409	IMVS_CopyModuleParam	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:866	
+410	IMVS_CreateHandle	C导出	句柄管理	否	已承载-同名seam	NativeMethods.cs:32	
+411	IMVS_CtrlCallBackModuResult	C导出	流程执行	是	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:348；不支持返回:358	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+412	IMVS_DataDecryptByDongle	C导出	其它	否	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:2439；不支持返回:2442	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+413	IMVS_DataEncryptByDongle	C导出	其它	否	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:2432；不支持返回:2435	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+414	IMVS_DelModuleParamBinding	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2183	
+415	IMVS_DeleteAllUIParamValue	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1971	
+416	IMVS_DeleteDynamicParam	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2209	
+417	IMVS_DeleteDynamicParamRelation	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2292	
+418	IMVS_DeleteDynamicRelateUIParamValue	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2403	
+419	IMVS_DeleteGroupModule	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:1058	
+420	IMVS_DeleteIOBeSubscribedByParams	C导出	回调订阅	否	已承载-同名seam	NativeMethods.cs:1990	
+421	IMVS_DeleteOneProcess	C导出	模块查询	否	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:753；不支持返回:759	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+422	IMVS_DeleteProcRelated	C导出	全局变量	否	已承载-同名seam	NativeMethods.cs:767	
+423	IMVS_DeleteUIParamValue	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1792	
+424	IMVS_DestroyHandle	C导出	句柄管理	否	已承载-同名seam	NativeMethods.cs:39	
+425	IMVS_DestroyHandleWithServer	C导出	句柄管理	否	已承载-同名seam	NativeMethods.cs:47	
+426	IMVS_DisConnectOneModule	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:196	
+427	IMVS_EnableModule	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:210	
+428	IMVS_ExecuteOnce	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:222	
+429	IMVS_ExecuteOnce4GlobalScript	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:507	
+430	IMVS_ExecuteOnceOneModule	C导出	流程执行	是	未承载（无同名seam/门面）	导出清单.txt:430；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+431	IMVS_ExecuteOnce_V30	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:261	
+432	IMVS_ExportGroupModule	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:1065	
+433	IMVS_ExportModuleData	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:433；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+434	IMVS_ExportMultiModuleData	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:1798	
+435	IMVS_ExportMultiProcess	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:435；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+436	IMVS_ExportProcess	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:1227	
+437	IMVS_FtpCheckFileName	C导出	其它	否	已承载-同名seam	NativeMethods.cs:2905	
+438	IMVS_FtpCreateDir	C导出	其它	否	已承载-同名seam	NativeMethods.cs:2915	
+439	IMVS_FtpDeInit	C导出	其它	否	已承载-同名seam	NativeMethods.cs:3091	
+440	IMVS_FtpDownloadDir	C导出	其它	否	已承载-同名seam	NativeMethods.cs:2875	
+441	IMVS_FtpDownloadFile	C导出	其它	否	已承载-同名seam	NativeMethods.cs:2869	
+442	IMVS_FtpInit	C导出	其它	否	已承载-同名seam	NativeMethods.cs:2863	
+443	IMVS_FtpRemoteFileList	C导出	其它	否	已承载-同名seam	NativeMethods.cs:2982	
+444	IMVS_FtpRemoteList	C导出	其它	否	已承载-同名seam	NativeMethods.cs:2955	
+445	IMVS_FtpRemoveDir	C导出	其它	否	已承载-同名seam	NativeMethods.cs:2935	
+446	IMVS_FtpRemoveFile	C导出	其它	否	已承载-同名seam	NativeMethods.cs:2925	
+447	IMVS_FtpRename	C导出	其它	否	已承载-同名seam	NativeMethods.cs:2945	
+448	IMVS_FtpUploadDir	C导出	其它	否	已承载-同名seam	NativeMethods.cs:2895	
+449	IMVS_FtpUploadFile	C导出	其它	否	已承载-同名seam	NativeMethods.cs:2885	
+450	IMVS_FuzzyQueryUIParamValue	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1964	
+451	IMVS_GenerateFileToWindows	C导出	方案加载保存	否	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:3125；不支持返回:3128	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+452	IMVS_GetAlgorithmVersion	C导出	其它	否	已承载-同名seam	NativeMethods.cs:3077	
+453	IMVS_GetAllDynamicParam	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2216	
+454	IMVS_GetAllExecutableProcedure	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:529	
+455	IMVS_GetAllGlobalModule	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:1846	
+456	IMVS_GetAllModuleList	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:243	
+457	IMVS_GetAllProcedureShieldState	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:2008	
+458	IMVS_GetAllProcessList	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:335	
+459	IMVS_GetAutoLoadSolution	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:798	
+460	IMVS_GetAutoSaveSolState	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:2056	
+461	IMVS_GetBinaryData	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:722	
+462	IMVS_GetBinaryDataEx	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:728	
+463	IMVS_GetBinaryLength	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:716	
+464	IMVS_GetBindGlobalVarParam	C导出	全局变量	否	已承载-同名seam	NativeMethods.cs:1195	
+465	IMVS_GetBuildVersion	C导出	其它	否	已承载-同名seam	NativeMethods.cs:26	
+466	IMVS_GetContainerRelateModuleInfo	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:2466	
+467	IMVS_GetCustomOutputSubscribeInfo	C导出	回调订阅	否	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:447；不支持返回:460	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+468	IMVS_GetDataForExportOperator	C导出	方案加载保存	否	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:1521；不支持返回:1526	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+469	IMVS_GetDongleInfo	C导出	其它	否	已承载-同名seam	NativeMethods.cs:2841	
+470	IMVS_GetDongleSeries	C导出	其它	否	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:2481；不支持返回:2484	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+471	IMVS_GetDynamicBinaryParamValue	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2347	
+472	IMVS_GetDynamicParamRelationByKey	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2260	
+473	IMVS_GetDynamicRunParamValue	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2309	
+474	IMVS_GetDynamicUIParamValue	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2383	
+475	IMVS_GetEncryptionFromDongle	C导出	其它	否	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:2425；不支持返回:2428	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+476	IMVS_GetFirstLayerModuleConnect	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:1361	
+477	IMVS_GetFirstLayerModuleSubscribe	C导出	回调订阅	否	已承载-同名seam	NativeMethods.cs:1368	
+478	IMVS_GetFirstLayerModuleTree	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:1349	
+479	IMVS_GetGlobalConfig	C导出	全局变量	否	已承载-同名seam	NativeMethods.cs:2567	
+480	IMVS_GetGroVersion	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:2139	
+481	IMVS_GetGroupIOReportMode	C导出	回调订阅	否	已承载-同名seam	NativeMethods.cs:2606	
+482	IMVS_GetLastError	C导出	其它	否	已承载-同名seam	NativeMethods.cs:321	
+483	IMVS_GetLoadProgress	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:77	
+484	IMVS_GetModuErrorInfoList	C导出	其它	否	已承载-同名seam	NativeMethods.cs:2498	
+485	IMVS_GetModuInputIOInfo	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:2152	
+486	IMVS_GetModuOutputIOInfo	C导出	图像点集数据	否	已承载-同名seam	NativeMethods.cs:2158	
+487	IMVS_GetModuleExportData	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:1530	
+488	IMVS_GetModuleListByType	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:237	
+489	IMVS_GetModuleListInProcess	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:249	
+490	IMVS_GetModuleParamBindingList	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2189	
+491	IMVS_GetModuleState	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:216	
+492	IMVS_GetMultiModuEnableState	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:2014	
+493	IMVS_GetMultiModuleConnect	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:1833	
+494	IMVS_GetMultiModuleSubscribe	C导出	回调订阅	否	已承载-同名seam	NativeMethods.cs:1839	
+495	IMVS_GetMultiObjectLoadState	C导出	其它	否	已承载-同名seam	NativeMethods.cs:2021	
+496	IMVS_GetObjectLimits	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:1306	
+497	IMVS_GetParamList	C导出	参数读写	否	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:1864；不支持返回:1876	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+498	IMVS_GetParamValue	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:615	
+499	IMVS_GetParamValue4GlobalScript	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:580	
+500	IMVS_GetPlatformDetailedInfo	C导出	其它	否	已承载-同名seam	NativeMethods.cs:792	
+501	IMVS_GetPrcVersion	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:2126	
+502	IMVS_GetProcContinousRunInterval	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:302	
+503	IMVS_GetProcRelatedInfo	C导出	全局变量	否	已承载-同名seam	NativeMethods.cs:773	
+504	IMVS_GetProcRunParam	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1299	
+505	IMVS_GetProcedureReentrant	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:2787	
+506	IMVS_GetProcedureRunPolicy	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:947	
+507	IMVS_GetProcedureShieldGlobalCtrl	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:831	
+508	IMVS_GetProcedureWaitTime	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:2108	
+509	IMVS_GetProcessorInfo	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:991	
+510	IMVS_GetSaveImageModuBigFile	C导出	图像点集数据	否	已承载-同名seam	NativeMethods.cs:2539	
+511	IMVS_GetSaveProgress	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:71	
+512	IMVS_GetSolModifyInfo	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:1957	
+513	IMVS_GetSolutionPath	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:961	
+514	IMVS_GetSolutionVersion	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:415	
+515	IMVS_GetTakeoverStatus	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:786	
+516	IMVS_GetThirdSoftwareInfo	C导出	其它	否	已承载-同名seam	NativeMethods.cs:2089	
+517	IMVS_GetUIParamValueByKey	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1336	
+518	IMVS_GetUIParamValueByObject	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1342	
+519	IMVS_ImportGroupModule	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:1089	
+520	IMVS_ImportIndependentGroup	C导出	其它	否	已承载-同名seam	NativeMethods.cs:1106	
+521	IMVS_ImportModuleData	C导出	方案加载保存	否	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:1555；不支持返回:1583	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+522	IMVS_ImportModuleDataEx	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:1587	
+523	IMVS_ImportMultiProcess	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:523；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+524	IMVS_ImportProcess	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:1258	
+525	IMVS_KeepModuleLastResult	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:1431	
+526	IMVS_LightSaveSolution	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:1213	
+527	IMVS_LightSaveSolutionEx	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:2081	
+528	IMVS_LoadSolution	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:393	
+529	IMVS_MakeModulesPrepared	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:881	
+530	IMVS_MakeModulesPreparedBySelfRun	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:920	
+531	IMVS_MakeServerReportDongleInfo	C导出	其它	否	已承载-同名seam	NativeMethods.cs:2849	
+532	IMVS_ModifyDynamicParam	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2202	
+533	IMVS_ModifyModuleSubInputName	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:17	
+534	IMVS_ModifyServerPassword	C导出	其它	否	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:3054；不支持返回:3057	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+535	IMVS_NotifyLoadSolutionEnd	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:1220	
+536	IMVS_OpenGlobalScriptInteface	C导出	其它	否	已承载-同名seam	NativeMethods.cs:495	
+537	IMVS_PF_AttachFrontedWnd	C导出	其它	否	未承载（无同名seam/门面）	导出清单.txt:537；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+538	IMVS_PF_AttachSonFrontedWnds	C导出	其它	否	未承载（无同名seam/门面）	导出清单.txt:538；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+539	IMVS_PF_CheckPassword	C导出	其它	否	未承载（无同名seam/门面）	导出清单.txt:539；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+540	IMVS_PF_CheckPassword_U	C导出	其它	否	未承载（无同名seam/门面）	导出清单.txt:540；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+541	IMVS_PF_CloseSolution	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:541；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+542	IMVS_PF_CloseVisionMaster	C导出	其它	否	未承载（无同名seam/门面）	导出清单.txt:542；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+543	IMVS_PF_ContinousExecute	C导出	流程执行	是	已承载-门面CS(_CS)	ImvsPlatformSDK_API.cs:64 → 委托目标见该函数体	经门面 IMVS_PF_ContinousExecute_CS 承载（非同名P/Invoke）
+544	IMVS_PF_ContinousExecute_V30	C导出	流程执行	是	已承载-门面CS(_CS)	ImvsPlatformSDK_API.cs:70 → 委托目标见该函数体	经门面 IMVS_PF_ContinousExecute_V30_CS 承载（非同名P/Invoke）
+545	IMVS_PF_CreateHandle	C导出	句柄管理	否	已承载-同名seam	NativeMethods.cs:2646	
+546	IMVS_PF_CtrlCallBackModuResult	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:2668	
+547	IMVS_PF_CtrlShieldProcess	C导出	模块查询	否	未承载（无同名seam/门面）	导出清单.txt:547；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+548	IMVS_PF_DeleteOneProcess	C导出	模块查询	否	未承载（无同名seam/门面）	导出清单.txt:548；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+549	IMVS_PF_DestroyHandle	C导出	句柄管理	否	已承载-同名seam	NativeMethods.cs:2743	
+550	IMVS_PF_ExecuteOnce	C导出	流程执行	是	已承载-门面CS(_CS)	ImvsPlatformSDK_API.cs:52 → 委托目标见该函数体	经门面 IMVS_PF_ExecuteOnce_CS 承载（非同名P/Invoke）
+551	IMVS_PF_ExecuteOnceEX_V30	C导出	流程执行	是	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:2654；不支持返回:2661	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+552	IMVS_PF_ExecuteOnce_U	C导出	流程执行	是	未承载（无同名seam/门面）	导出清单.txt:552；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+553	IMVS_PF_ExecuteOnce_V30	C导出	流程执行	是	已承载-门面CS(_CS)	ImvsPlatformSDK_API.cs:58 → 委托目标见该函数体	经门面 IMVS_PF_ExecuteOnce_V30_CS 承载（非同名P/Invoke）
+554	IMVS_PF_ExecuteOnce_V30_U	C导出	流程执行	是	未承载（无同名seam/门面）	导出清单.txt:554；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+555	IMVS_PF_ExportProcess	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:555；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+556	IMVS_PF_FilterCallBackResult	C导出	回调订阅	否	未承载（无同名seam/门面）	导出清单.txt:556；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+557	IMVS_PF_GetAllModuleList	C导出	模块查询	否	未承载（无同名seam/门面）	导出清单.txt:557；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+558	IMVS_PF_GetAllModuleList_U	C导出	模块查询	否	未承载（无同名seam/门面）	导出清单.txt:558；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+559	IMVS_PF_GetAllProcessList	C导出	模块查询	否	已承载-门面CS(_CS)	ImvsPlatformSDK_API.cs:92 → 委托目标见该函数体	经门面 IMVS_PF_GetAllProcessList_CS 承载（非同名P/Invoke）
+560	IMVS_PF_GetAllProcessList_U	C导出	模块查询	否	未承载（无同名seam/门面）	导出清单.txt:560；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+561	IMVS_PF_GetBinaryData	C导出	参数读写	否	未承载（无同名seam/门面）	导出清单.txt:561；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+562	IMVS_PF_GetBinaryDataLength	C导出	参数读写	否	未承载（无同名seam/门面）	导出清单.txt:562；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+563	IMVS_PF_GetBuildVersion	C导出	其它	否	未承载（无同名seam/门面）	导出清单.txt:563；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+564	IMVS_PF_GetCallBackModuResStatus	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:860	
+565	IMVS_PF_GetCameraConnectStatus	C导出	其它	否	未承载（无同名seam/门面）	导出清单.txt:565；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+566	IMVS_PF_GetDongleAuthority	C导出	其它	否	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:2802；不支持返回:2805	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+567	IMVS_PF_GetErrorMsg	C导出	其它	否	已承载-同名seam	NativeMethods.cs:2640	
+568	IMVS_PF_GetLoadProgress	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:89	
+569	IMVS_PF_GetModuleIDByFullName	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:2823	
+570	IMVS_PF_GetModuleResultBuffer	C导出	图像点集数据	否	已承载-同名seam	NativeMethods.cs:2761	
+571	IMVS_PF_GetModulesByProcessId	C导出	模块查询	否	未承载（无同名seam/门面）	导出清单.txt:571；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+572	IMVS_PF_GetModulesByProcessId_U	C导出	模块查询	否	未承载（无同名seam/门面）	导出清单.txt:572；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+573	IMVS_PF_GetParamList	C导出	参数读写	否	未承载（无同名seam/门面）	导出清单.txt:573；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+574	IMVS_PF_GetParamList_U	C导出	参数读写	否	未承载（无同名seam/门面）	导出清单.txt:574；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+575	IMVS_PF_GetParamValue	C导出	参数读写	否	已承载-门面CS(_CS)	ImvsPlatformSDK_API.cs:158 → 委托目标见该函数体	经门面 IMVS_PF_GetParamValue_CS 承载（非同名P/Invoke）
+576	IMVS_PF_GetParamValue_U	C导出	参数读写	否	未承载（无同名seam/门面）	导出清单.txt:576；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+577	IMVS_PF_GetProcedureShieldStatus	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:839	
+578	IMVS_PF_GetProcessWorkStatus	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:853	
+579	IMVS_PF_GetSaveProgress	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:83	
+580	IMVS_PF_GetSolutionPath	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:580；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+581	IMVS_PF_GetSolutionPath_U	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:581；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+582	IMVS_PF_GetSolutionVersion	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:582；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+583	IMVS_PF_GetSolutionVersion_U	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:583；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+584	IMVS_PF_GetVisionMasterShowStatus	C导出	其它	否	未承载（无同名seam/门面）	导出清单.txt:584；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+585	IMVS_PF_ImportModuleData	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:585；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+586	IMVS_PF_ImportModuleData_U	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:586；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+587	IMVS_PF_ImportProcess	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:2679	
+588	IMVS_PF_LoadSolution	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:588；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+589	IMVS_PF_LoadSolution_U	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:589；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+590	IMVS_PF_MakeModulesPrepared	C导出	流程执行	是	未承载（无同名seam/门面）	导出清单.txt:590；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+591	IMVS_PF_RegisterResultCallBack	C导出	流程执行	是	已承载-门面CS(_CS)	ImvsPlatformSDK_API.cs:18 → 委托目标见该函数体	经门面 IMVS_PF_RegisterResultCallBack_P_CS 承载（非同名P/Invoke）
+592	IMVS_PF_RegisterResultCallBack4CS_U	C导出	流程执行	是	未承载（无同名seam/门面）	导出清单.txt:592；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+593	IMVS_PF_RegisterResultCallBack4CS_V32_U	C导出	流程执行	是	未承载（无同名seam/门面）	导出清单.txt:593；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+594	IMVS_PF_RegisterResultCallBack_U	C导出	流程执行	是	未承载（无同名seam/门面）	导出清单.txt:594；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+595	IMVS_PF_RegisterResultCallBack_V30	C导出	流程执行	是	未承载（无同名seam/门面）	导出清单.txt:595；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+596	IMVS_PF_RegisterResultCallBack_V30_U	C导出	流程执行	是	未承载（无同名seam/门面）	导出清单.txt:596；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+597	IMVS_PF_RegisterResultCallBack_V32	C导出	流程执行	是	已承载-门面CS(_CS)	ImvsPlatformSDK_API.cs:33 → 委托目标见该函数体	经门面 IMVS_PF_RegisterResultCallBack_V32_P_CS 承载（非同名P/Invoke）
+598	IMVS_PF_RegisterResultCallBack_V32_U	C导出	流程执行	是	未承载（无同名seam/门面）	导出清单.txt:598；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+599	IMVS_PF_SaveSolution	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:599；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+600	IMVS_PF_SaveSolution_U	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:600；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+601	IMVS_PF_ScreenFrontedWnd	C导出	其它	否	未承载（无同名seam/门面）	导出清单.txt:601；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+602	IMVS_PF_SetAllCameraCheckParam	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:846	
+603	IMVS_PF_SetBinaryData	C导出	参数读写	否	已承载-门面CS(_CS)	ImvsPlatformSDK_API.cs:204 → 委托目标见该函数体	经门面 IMVS_PF_SetBinaryData_CS 承载（非同名P/Invoke）
+604	IMVS_PF_SetContinousExecuteInterval	C导出	流程执行	是	未承载（无同名seam/门面）	导出清单.txt:604；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+605	IMVS_PF_SetContinousExecuteInterval_V30	C导出	流程执行	是	未承载（无同名seam/门面）	导出清单.txt:605；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+606	IMVS_PF_SetFileSuffixVerify	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2809	
+607	IMVS_PF_SetImageBufferNodeNum	C导出	参数读写	否	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:2732；不支持返回:2739	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+608	IMVS_PF_SetImageData	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2695	
+609	IMVS_PF_SetModuleResultBuffer	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2750	
+610	IMVS_PF_SetParamList	C导出	参数读写	否	未承载（无同名seam/门面）	导出清单.txt:610；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+611	IMVS_PF_SetParamList_L	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:656	
+612	IMVS_PF_SetParamList_U	C导出	参数读写	否	未承载（无同名seam/门面）	导出清单.txt:612；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+613	IMVS_PF_SetParamValue	C导出	参数读写	否	已承载-门面CS(_CS)	ImvsPlatformSDK_API.cs:181 → 委托目标见该函数体	经门面 IMVS_PF_SetParamValue_CS 承载（非同名P/Invoke）
+614	IMVS_PF_SetParamValue_L	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:630	
+615	IMVS_PF_SetParamValue_U	C导出	参数读写	否	未承载（无同名seam/门面）	导出清单.txt:615；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+616	IMVS_PF_ShowModuleInterface	C导出	模块查询	否	未承载（无同名seam/门面）	导出清单.txt:616；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+617	IMVS_PF_ShowVisionMaster	C导出	其它	否	未承载（无同名seam/门面）	导出清单.txt:617；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+618	IMVS_PF_StartVisionMaster	C导出	其它	否	未承载（无同名seam/门面）	导出清单.txt:618；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+619	IMVS_PF_StartVisionMaster_U	C导出	其它	否	未承载（无同名seam/门面）	导出清单.txt:619；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+620	IMVS_PF_StopExecute	C导出	流程执行	是	已承载-门面CS(_CS)	ImvsPlatformSDK_API.cs:76 → 委托目标见该函数体	经门面 IMVS_PF_StopExecute_CS 承载（非同名P/Invoke）
+621	IMVS_PF_StopExecute_V30	C导出	流程执行	是	已承载-门面CS(_CS)	ImvsPlatformSDK_API.cs:82 → 委托目标见该函数体	经门面 IMVS_PF_StopExecute_V30_CS 承载（非同名P/Invoke）
+622	IMVS_PF_SyncLoadSolution	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:622；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+623	IMVS_PF_SyncSaveSolution	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:623；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+624	IMVS_PF_UnAttachFrontedWnd	C导出	其它	否	未承载（无同名seam/门面）	导出清单.txt:624；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+625	IMVS_PF_UnAttachSonFrontedWnds	C导出	其它	否	未承载（无同名seam/门面）	导出清单.txt:625；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+626	IMVS_QueryCurrentModuleResult	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:1491	
+627	IMVS_QueryIOBeSubscribed	C导出	回调订阅	否	已承载-同名seam	NativeMethods.cs:1984	
+628	IMVS_QueryModuleHistoryResult	C导出	模块查询	否	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:1497；不支持返回:1508	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+629	IMVS_QueryModuleRunningState	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:1441	
+630	IMVS_RegisterOutputPlatformInfoCallBack	C导出	回调订阅	否	已承载-同名seam	NativeMethods.cs:95	
+631	IMVS_RegisterOutputPlatformInfoCallBack_V32	C导出	回调订阅	否	已承载-同名seam	NativeMethods.cs:103	
+632	IMVS_RegisterResultCallBack4Object	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:122	
+633	IMVS_ReleaseDynamicMemory	C导出	句柄管理	否	已承载-同名seam	NativeMethods.cs:2411	
+634	IMVS_ReleaseUIParamData	C导出	句柄管理	否	已承载-同名seam	NativeMethods.cs:1375	
+635	IMVS_RemoveGroupSonModule	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:1039	
+636	IMVS_ReportData	C导出	回调订阅	否	未承载（无同名seam/门面）	导出清单.txt:636；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+637	IMVS_SaveSolution	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:366	
+638	IMVS_SelfExecuteOneModule	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:308	
+639	IMVS_SetAllReportModuleResult	C导出	回调订阅	否	已承载-同名seam	NativeMethods.cs:1417	
+640	IMVS_SetAutoLoadSolution	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:804	
+641	IMVS_SetAutoSaveSolState	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:2070	
+642	IMVS_SetBinaryData	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:735	
+643	IMVS_SetContinousRunInterval	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:289	
+644	IMVS_SetContinousRunInterval_V30	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:296	
+645	IMVS_SetCustomOutputSubscribeInfo	C导出	回调订阅	否	已承载-同名seam	NativeMethods.cs:429	
+646	IMVS_SetDefaultParamList	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1009	
+647	IMVS_SetDynamicBinaryParamValue	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2331	
+648	IMVS_SetDynamicRunParamValue	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2301	
+649	IMVS_SetDynamicUIParamValue	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2367	
+650	IMVS_SetExecuteDelayTime	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:2120	
+651	IMVS_SetFilePathFromWindows	C导出	方案加载保存	否	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:3109；不支持返回:3112	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+652	IMVS_SetGlobalConfig	C导出	全局变量	否	已承载-同名seam	NativeMethods.cs:2555	
+653	IMVS_SetGlobalEncoding	C导出	全局变量	否	已承载-同名seam	NativeMethods.cs:64	
+654	IMVS_SetGroupIO	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1142	
+655	IMVS_SetGroupIOReportMode	C导出	回调订阅	否	已承载-同名seam	NativeMethods.cs:2580	
+656	IMVS_SetInputBytes	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1766	
+657	IMVS_SetInputFloat	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1650	
+658	IMVS_SetInputImage	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1725	
+659	IMVS_SetInputInt	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1614	
+660	IMVS_SetInputPointset	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1740	
+661	IMVS_SetInputString	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1686	
+662	IMVS_SetMaxModuleNum	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1318	
+663	IMVS_SetModuDisplayName	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:342	
+664	IMVS_SetModuInputIOInfo	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2165	
+665	IMVS_SetModuOutputIOInfo	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2171	
+666	IMVS_SetModuleParamBinding	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2177	
+667	IMVS_SetNoneReportModuleResult	C导出	回调订阅	否	已承载-同名seam	NativeMethods.cs:1424	
+668	IMVS_SetParamList	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1931	
+669	IMVS_SetParamValue	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:621	
+670	IMVS_SetParamValue4GlobalScript	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:568	
+671	IMVS_SetParamValueForImageSource	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:709	
+672	IMVS_SetProcName	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:747	
+673	IMVS_SetProcRelatedWithGlobal	C导出	全局变量	否	已承载-同名seam	NativeMethods.cs:760	
+674	IMVS_SetProcRunParam	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1288	
+675	IMVS_SetProcedureIO	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2027	
+676	IMVS_SetProcedureReentrant	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2776	
+677	IMVS_SetProcedureRunPolicy	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:936	
+678	IMVS_SetProcedureWaitTime	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2098	
+679	IMVS_SetReportModuleResult	C导出	回调订阅	否	已承载-同名seam	NativeMethods.cs:1382	
+680	IMVS_SetReportModuleResult_V2	C导出	回调订阅	否	已承载-同名seam	NativeMethods.cs:1407	
+681	IMVS_SetSaveImageModuBigFile	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:2528	
+682	IMVS_SetServerPassword	C导出	参数读写	否	已承载-但返回不支持（实质未实现/挂起）	NativeMethods.cs:3042；不支持返回:3045	入口存在但函数体显式返回 0xE0000007/NotSupported（证据先行，不伪造成功）
+683	IMVS_SetServerPath	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:58	
+684	IMVS_SetServerReadyEvent	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:874	
+685	IMVS_SetSolModifyFlag	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:1977	
+686	IMVS_SetUIParamValue	C导出	参数读写	否	已承载-同名seam	NativeMethods.cs:1330	
+687	IMVS_SetVarReportState	C导出	全局变量	否	已承载-同名seam	NativeMethods.cs:2488	
+688	IMVS_SetVmRepAddr4GlobalScript	C导出	参数读写	否	未承载（无同名seam/门面）	导出清单.txt:688；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+689	IMVS_ShieldModuleCbResult	C导出	回调订阅	否	已承载-同名seam	NativeMethods.cs:814	
+690	IMVS_ShieldProcess	C导出	模块查询	否	已承载-同名seam	NativeMethods.cs:825	
+691	IMVS_StartGlobalScript	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:602	
+692	IMVS_StartupVmFrontendWindowOnLinux	C导出	其它	否	未承载（无同名seam/门面）	导出清单.txt:692；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+693	IMVS_StopExecute	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:179	
+694	IMVS_StopExecute4GlobalScript	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:552	
+695	IMVS_StopExecute_V30	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:168	
+696	IMVS_SubscribeResultEx	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:156	
+697	IMVS_SyncExecuteOnceEX_V30	C导出	流程执行	是	未承载（无同名seam/门面）	导出清单.txt:697；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+698	IMVS_SyncExecuteOne	C导出	流程执行	是	未承载（无同名seam/门面）	导出清单.txt:698；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+699	IMVS_SyncExecuteOne_V30	C导出	流程执行	是	未承载（无同名seam/门面）	导出清单.txt:699；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+700	IMVS_SyncExportGroupModule	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:1077	
+701	IMVS_SyncExportProcess	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:1244	
+702	IMVS_SyncImportGroupModule	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:1124	
+703	IMVS_SyncImportProcess	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:1271	
+704	IMVS_SyncSelfExecuteOneModule	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:314	
+705	IMVS_UnBindGlobalVarParam	C导出	全局变量	否	已承载-同名seam	NativeMethods.cs:1182	
+706	IMVS_UnSubscribeResultEx	C导出	流程执行	是	已承载-同名seam	NativeMethods.cs:162	
+707	IMVS_VersionUpgradeFlag	C导出	方案加载保存	否	已承载-同名seam	NativeMethods.cs:1099	
+708	ImportProcess	C导出	方案加载保存	否	已承载-别名（裸名导出→IMVS_ImportProcess）	导出清单.txt:708 → NativeMethods.cs:1258	DLL 同时导出裸名与 IMVS_ 前缀名；本仓承载 IMVS_ 前缀入口
+709	ImportSolution	C导出	其它	否	已承载-别名（裸名导出→IMVS_LoadSolution）	导出清单.txt:709 → NativeMethods.cs:393	DLL 同时导出裸名与 IMVS_ 前缀名；本仓承载 IMVS_ 前缀入口
+710	LoadGroup	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:710；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+711	LoadIndependentGroup	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:711；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+712	LoadProcedure	C导出	方案加载保存	否	未承载（无同名seam/门面）	导出清单.txt:712；三文件机械检索无同名	待补证：可能存在别名或非P/Invoke实现路径
+713	LoadSolution	C导出	方案加载保存	否	已承载-别名（裸名导出→IMVS_LoadSolution）	导出清单.txt:713 → NativeMethods.cs:393	DLL 同时导出裸名与 IMVS_ 前缀名；本仓承载 IMVS_ 前缀入口
+714	SetGlobalEncoding	C导出	全局变量	否	已承载-别名（裸名导出→IMVS_SetGlobalEncoding）	导出清单.txt:714 → NativeMethods.cs:64	DLL 同时导出裸名与 IMVS_ 前缀名；本仓承载 IMVS_ 前缀入口
+715	SetServerPath	C导出	参数读写	否	已承载-别名（裸名导出→IMVS_SetServerPath）	导出清单.txt:715 → NativeMethods.cs:58	DLL 同时导出裸名与 IMVS_ 前缀名；本仓承载 IMVS_ 前缀入口

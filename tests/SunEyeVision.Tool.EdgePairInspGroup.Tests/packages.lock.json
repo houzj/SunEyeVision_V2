@@ -614,6 +614,7 @@
           "SunEyeVision.Log": "[1.0.0, )",
           "SunEyeVision.ModuleFrame": "[1.0.0, )",
           "SunEyeVision.PlatformSDKCS": "[1.0.0, )",
+          "SunEyeVision.ServerCommand": "[1.0.0, )",
           "SunEyeVision.UIHelper": "[1.0.0, )",
           "SunEyeVision.UIVersionControlManager": "[1.0.0, )",
           "SunEyeVision.Util": "[1.0.0, )",
@@ -785,9 +786,13 @@
           "SunEyeVision.ExternalCall": "[1.0.0, )",
           "SunEyeVision.Localization": "[1.0.0, )",
           "SunEyeVision.Log": "[1.0.0, )",
+          "SunEyeVision.ServerCommand": "[1.0.0, )",
           "SunEyeVision.Util": "[1.0.0, )",
           "SunEyeVision.Utility": "[1.0.0, )"
         }
+      },
+      "suneyevision.servercommand": {
+        "type": "Project"
       },
       "suneyevision.style": {
         "type": "Project",

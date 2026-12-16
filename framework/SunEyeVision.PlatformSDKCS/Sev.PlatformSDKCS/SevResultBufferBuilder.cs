@@ -90,13 +90,18 @@ internal static class SevResultBufferBuilder
 						stringOffsets[scanIndex] = cursor;
 						cursor = Align(cursor + sizeString * item.pStringValue.Length);
 						break;
-					case 4 when item.pImageValue != null && item.pImageValue.Length > 0:
-						// 图像走原厂 chunk 通道：项数组进本块，像素字节留在服务端共享内存，
-						// 项内同时给共享内存名与映射指针（原厂 nUseRealData=2）。
-						chunkValues[scanIndex] = item.pImageValue;
-						chunkOffsets[scanIndex] = cursor;
-						cursor = Align(cursor + sizeChunkItem * item.pImageValue.Length);
-						break;
+		case 4 when item.pImageValue != null && item.pImageValue.Length > 0:
+		case 5 when item.pChunkValue != null && item.pChunkValue.Length > 0:
+		// 图像(4)与点集(5)都走原厂 chunk 通道：项数组进本块，字节留在服务端共享内存，
+		// 项内同时给共享内存名与映射指针（原厂 nUseRealData=2）。
+		// 原生结果结构里二者共用 IMVS_MODULE_CHUNK_VALUE_EX 布局，只是读取端
+		// NativeData2Data 分别落到 pImageValue / pChunkValue（见 case 4/5）。
+		ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[] chunksForBuild =
+			item.nParamType == 5 ? item.pChunkValue : item.pImageValue;
+		chunkValues[scanIndex] = chunksForBuild;
+		chunkOffsets[scanIndex] = cursor;
+		cursor = Align(cursor + sizeChunkItem * chunksForBuild.Length);
+		break;
 					case 6 when item.pByteValue != null && item.pByteValue.Length > 0:
 						{
 							byte[][] values = new byte[item.pByteValue.Length][];
@@ -257,28 +262,37 @@ internal static class SevResultBufferBuilder
 									typeof(ImvsSdkDefine.IMVS_MODULE_STRING_VALUE));
 							}
 							break;
-						case 4 when chunkValues[localIndex] != null:
-							{
-								int chunkOffset = chunkOffsets[localIndex];
-								ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[] chunks = chunkValues[localIndex];
-								for (int k = 0; k < chunks.Length; k++)
-								{
-									ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data chunk = chunks[k];
-									ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX chunkItem =
-										new ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX
-										{
-											pData = chunk.MemoryPtr,
-											nLen = (uint)chunk.Size,
-											strValue = chunk.MemoryAddress ?? string.Empty,
-											nUseRealData = chunk.MemoryType,
-											nReserved = new uint[3]
-										};
-									WriteStruct(block, chunkOffset + k * sizeChunkItem, chunkItem,
-										typeof(ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX));
-								}
-								info.pImageValue = new IntPtr(block.ToInt64() + chunkOffset);
-							}
-							break;
+		case 4 when chunkValues[localIndex] != null:
+		case 5 when chunkValues[localIndex] != null:
+		{
+		int chunkOffset = chunkOffsets[localIndex];
+		ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[] chunks = chunkValues[localIndex];
+		for (int k = 0; k < chunks.Length; k++)
+		{
+		ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data chunk = chunks[k];
+		ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX chunkItem =
+		new ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX
+		{
+		pData = chunk.MemoryPtr,
+		nLen = (uint)chunk.Size,
+		strValue = chunk.MemoryAddress ?? string.Empty,
+		nUseRealData = chunk.MemoryType,
+		nReserved = new uint[3]
+		};
+		WriteStruct(block, chunkOffset + k * sizeChunkItem, chunkItem,
+		typeof(ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX));
+		}
+		IntPtr chunkPtr = new IntPtr(block.ToInt64() + chunkOffset);
+		if (item.nParamType == 5)
+		{
+		info.pChunkValue = chunkPtr;
+		}
+		else
+		{
+		info.pImageValue = chunkPtr;
+		}
+		}
+		break;
 						default:
 							break;
 					}

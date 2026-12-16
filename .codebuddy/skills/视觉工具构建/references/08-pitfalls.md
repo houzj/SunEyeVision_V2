@@ -29,6 +29,8 @@
 | A10 | 整个分类在工具箱里不出现（工具本身声明齐全） | 分类根目录缺 `ToolGroup.xml`（`ToolBoxData.LoadData` 只认带该文件的目录，`Global` 除外） | `ls modules/<分类>/ToolGroup.xml`；同时补 `<分类>ImageEnable.png` / `<分类>ImageHover.png` | 二值化验收发现 |
 | A11 | 节点没有图标、状态条红色；双击参数页弹「模块XML缺失」 | 工具没登记到 `ModulePathGenerate.txt` → `SevModule.ModuleDir` 为空（回退扫描写死 `Module(sp)\x64`，扫不到 `Modules\`） | `grep -n "^<工具> # " host/SunEyeVision.Host/ModulePathGenerate.txt`；应为 `<工具> # Modules\\<分类>\\<工具> # NORMAL` | 二值化验收发现 |
 | A12 | 节点/工具箱显示的名字不是原厂名（如「二进制」） | 工具 `name` 撞上语言包里已有的同名资源键（`Binary` 早已存在且译作「二进制」） | 先在 `host/SunEyeVision.Host/Lang/*.xaml` 查 `x:Key="<工具名>"`；撞键就换更具体的名字（`ImageBinarization`）并补三语资源 | 二值化验收发现 |
+| A18 | 参数页按钮显示英文原文（如 `Confirm`）而不是中文 | 命令类（如 `GMVABottomCommand`）缺 DataTemplate → 落 Default 直绑 DisplayNameA 显示 XML 原文 | 在 `Lang:ResourceBinding.Convert` 加探针：别的工具按钮触发、此按钮不触发 → 模板缺失；确认字典**按内容对象所在程序集**加载（如 FeatureMatchUI 那份），不是全局搜名字 | 11-gray-match-retro §坑1 |
+| A19 | 模块执行失败 `input string 'true' was not in a correct format` | 参数类型从 bool 改 int/三态，代码改 `ParseInt`，但 `Algorithm.xml` 默认值还是 `true` | 全链路核对：声明 `<DefaultValue>` ↔ 解析函数类型；`grep ParseInt` 该参数 | 11-gray-match-retro §坑6 |
 
 ## B 工程与构建
 
@@ -61,6 +63,8 @@
 | C5 | 删一个流程的节点，另一个流程受影响 | 节点编号用跨流程全局池分配 | 查编号分配是否把其它流程节点并入 `FirstFree` | 任务板 P1-2 |
 | C6 | 先执行→再连线→再执行，第 1 轮还是旧图/旧依赖 | `SevModule.PreModules` 懒加载只载一次（`SevModule.cs:521-546` 的 `nextAndPreModules_IsLoaded`），连线后不重载 → 拓扑快照过期 | 连线/断线命令里回落该标志并重载；排查时看执行日志的模块先后顺序是否与连线一致 | 执行串行化 2026-12-07 |
 | C7 | 执行顺序与连线不一致 | 曾用"整层成批 + 同层按 ID"推进，与原厂"就绪即跑"不同 | 原厂 `CWorkFlow::ScheduleHelper`（ModuleFrame `0x180100090`）：后继剩余前驱计数减到 0 立即执行，同线程同步递归（串行） | 执行串行化 2026-12-07 |
+| C8 | 新建未训练模板整行红框（提示加载失败） | 缺 PointsNums/边缘点时本仓 `throw`，原厂降级空集返回成功 | 对照原厂 `FeaturepatMatchConfigPanalDataBase` 缺数据分支；缺数据应返回空集+成功，真损坏才报错 | 11-gray-match-retro §坑2 |
+| C9 | 单节点正常，加下游后上游"模块状态/耗时"变 `1;1` 双值 | 下游取输入触发上游 RefreshResult 二次回灌；静态 `SevIO.SetValueFromServer(io,..)` 未清 `_valueList` → Add 累积（原厂靠 `VmSolution.SetValue:4255` 清空判据） | 注意有实例版+静态版两个同名方法，回调走**静态版**；静态版写前须 `io.ClearValueList()` | 11-gray-match-retro §坑7 |
 
 ## D 算法与资源
 

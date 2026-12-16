@@ -1,0 +1,33 @@
+﻿handlerVA	命令号列表	原厂方法名/语义	证据(file:line)	状态
+0x180612477	1081	CiMVSWorkJob::ClientQueryIoBeSub（查询IO子模块）	platform-manager-text-disasm.txt:L1550716 call→FUN_18062FC80；FUN_18062fc80.c体/DLL.rdata"CiMVSWorkJob::ClientQueryIoBeSub"	已确证
+0x18061251F	1103	CiMVSWorkJob::ClientClearModuleHistoryResult（清除模块历史结果）	platform-manager-text-disasm.txt:L1550756 call→FUN_180630140；FUN_180630140.c体/DLL.rdata"CiMVSWorkJob::ClientClearModuleHistoryResult"	已确证
+0x1806125D2	1104	CiMVSWorkJob::GetAllProcedureShieldState（获取全部流程屏蔽状态）	platform-manager-text-disasm.txt:L1550795 call→FUN_180626800；FUN_180626800.c体/DLL.rdata"CiMVSWorkJob::GetAllProcedureShieldState"	已确证
+0x180612682	1105	CiMVSWorkJob::GetMultiModuleState（获取多模块状态）	platform-manager-text-disasm.txt:L1550836 call→FUN_180627410；FUN_180627410.c体/DLL.rdata"CiMVSWorkJob::GetMultiModuleState"	已确证
+0x18061273C	1142	CiMVSWorkJob::GetMultiModuleLoadState（获取多模块加载状态）	platform-manager-text-disasm.txt:L1550843 call→FUN_180627A60；FUN_180627a60.c体/DLL.rdata"CiMVSWorkJob::GetMultiModuleLoadState"	已确证
+0x18061275F	1106	CiMVSWorkJob::ClientGetAutoSaveSolInfo（获取自动保存方案信息）	platform-manager-text-disasm.txt:L1550847 call→FUN_180630440；FUN_180630440.c体/DLL.rdata"CiMVSWorkJob::ClientGetAutoSaveSolInfo"	已确证
+0x180612773	1107	CiMVSWorkJob::ClientSetAutoSaveSolInfo（设置自动保存方案信息）	platform-manager-text-disasm.txt:L1550888 call→FUN_180630500；FUN_180630500.c体/DLL.rdata"CiMVSWorkJob::ClientSetAutoSaveSolInfo"/"CFileHandlerMng::SetAutoSaveSolInfo"	已确证
+0x18061282C	1108	CiMVSWorkJob::ClientLightSaveSol（轻量保存方案）	platform-manager-text-disasm.txt:je支尾L1551196(0x180612D29)call→FUN_180630970；FUN_180630970体/DLL.rdata"CiMVSWorkJob::ClientLightSaveSol"	已确证
+0x180612D33	1109	FUN_180630B90（构造字符串列表/查询类，无"CiMVSWorkJob::"方法名日志串）	platform-manager-text-disasm.txt:L1551200 call→FUN_180630B90；02243_180630b90_FUN_180630b90.c体内仅"OK*"/"%s:%d"，无方法名串	停手补证
+0x180612D49	1113	错误返回桩：返回0xE0000007（vtable日志"Err*%d"，无业务调用）	platform-manager-text-disasm.txt:L1551201-1551216 mov r9d,0E0000007+call[1807607B8]+jmp 180615EFC	已确证
+0x180612D8C	1119	CiMVSWorkJob::SetNewRegisterPwd（设置新注册密码）	platform-manager-text-disasm.txt:L1551222 call→FUN_180630CF0；FUN_180630CF0体/DLL.rdata"CiMVSWorkJob::SetNewRegisterPwd"	已确证
+0x180612DAF	1120	CiMVSWorkJob::ModifyRegisterPwd（修改注册密码）	platform-manager-text-disasm.txt:L1551229 call→FUN_180630FB0；FUN_180630FB0体/DLL.rdata"CiMVSWorkJob::ModifyRegisterPwd"	已确证
+0x180612DD2	1121	CiMVSWorkJob::GetProxyP2PAddr（获取代理P2P地址）	platform-manager-text-disasm.txt:L1551234 call→FUN_1806313C0；FUN_1806313C0体/DLL.rdata"CiMVSWorkJob::GetProxyP2PAddr"	已确证
+0x180612DEB	1129	CiMVSWorkJob::ClientAddDynamicParam（添加动态参数）	platform-manager-text-disasm.txt:je支尾L1551545(0x1806132F9)call→FUN_180631840；FUN_180631840体/DLL.rdata"CiMVSWorkJob::ClientAddDynamicParam"	已确证
+0x180613303	1130	CiMVSWorkJob::ClientModifyDynamicParam（修改动态参数）	platform-manager-text-disasm.txt:je支尾L1551863(0x180613839)call→FUN_180631CA0；FUN_180631CA0体/DLL.rdata"CiMVSWorkJob::ClientModifyDynamicParam"	已确证
+0x180613843	1131	CiMVSWorkJob::ClientDeleteDynamicParam（删除动态参数）	platform-manager-text-disasm.txt:je支尾L1552192(0x180613DA5)call→FUN_180632330；FUN_180632330体/DLL.rdata"CiMVSWorkJob::ClientDeleteDynamicParam"	已确证
+0x180613DAF	1132	CiMVSWorkJob::ClientGetAllDynamicParam（获取全部动态参数）	platform-manager-text-disasm.txt:L1552229 call→FUN_1806328C0；FUN_1806328c0.c体/DLL.rdata"CiMVSWorkJob::ClientGetAllDynamicParam"	已确证
+0x180613E55	1133	CiMVSWorkJob::ClientSetDynamicParamRelation（设置动态参数关联）	platform-manager-text-disasm.txt:je支尾L1552558(0x1806143B5)call→FUN_180632B30；FUN_180632B30体/DLL.rdata"CiMVSWorkJob::ClientSetDynamicParamRelation"	已确证
+0x1806143BF	1135	CiMVSWorkJob::ClientDeleteDynamicParamRelation（删除动态参数关联）	platform-manager-text-disasm.txt:je支尾L1552886(0x180614915)call→FUN_180633400；FUN_180633400体/DLL.rdata"CiMVSWorkJob::ClientDeleteDynamicParamRelation"	已确证
+0x18061491F	1134	CiMVSWorkJob::ClientGetDynamicParamRelationByKey（按键获取动态参数关联）	platform-manager-text-disasm.txt:L1552923 call→FUN_180632FA0；FUN_180632fa0.c体/DLL.rdata"CiMVSWorkJob::ClientGetDynamicParamRelationByKey"	已确证
+0x1806149C5	1136	CiMVSWorkJob::ClientSetDynamicRunParamValue（设置动态运行参数值）	platform-manager-text-disasm.txt:L1552967 call→FUN_180633870；FUN_180633870.c体/DLL.rdata"CiMVSWorkJob::ClientSetDynamicRunParamValue"	已确证
+0x180614A89	1137	CiMVSWorkJob::ClientGetDynamicRunParamValue（获取动态运行参数值）	platform-manager-text-disasm.txt:L1553005 call→FUN_180634370；FUN_180634370.c体/DLL.rdata"CiMVSWorkJob::ClientGetDynamicRunParamValue"	已确证
+0x180614C06	1143	CiMVSWorkJob::ClientDeleteDynamicRelateUserData（删除动态关联用户数据）	platform-manager-text-disasm.txt:L1553096 call→FUN_180636790；FUN_180636790.c体/DLL.rdata"CiMVSWorkJob::ClientDeleteDynamicRelateUserData"	已确证
+0x180614CCC	1144	CiMVSWorkJob::ClientGetOneModuleInfo（获取单模块信息）	platform-manager-text-disasm.txt:L1553105 call→FUN_180637540；FUN_180637540.c体/DLL.rdata"CiMVSWorkJob::ClientGetOneModuleInfo"	已确证
+0x180614CF7	1145	CiMVSWorkJob::IsUiParamExist（判断UI参数是否存在）	platform-manager-text-disasm.txt:L1553114 call→FUN_1806379C0；FUN_1806379c0.c体/DLL.rdata"CiMVSWorkJob::IsUiParamExist"	已确证
+0x180614D22	1154	CiMVSWorkJob::ModifySubInputName（修改子输入名）	platform-manager-text-disasm.txt:L1553123 call→FUN_180637B40；FUN_180637b40.c体/DLL.rdata"CiMVSWorkJob::ModifySubInputName"	已确证
+0x180614D4D	1156	CiMVSWorkJob::AddContainerRelateModule（添加容器关联模块）	platform-manager-text-disasm.txt:L1553132 call→FUN_180637F50；FUN_180637f50.c体/DLL.rdata"CiMVSWorkJob::AddContainerRelateModule"	已确证
+0x180614D78	1157	CiMVSWorkJob::GetContainerRelateModuleInfo（获取容器关联模块信息）	platform-manager-text-disasm.txt:L1553141 call→FUN_1806383B0；FUN_1806383b0.c体/DLL.rdata"CiMVSWorkJob::GetContainerRelateModuleInfo"	已确证
+0x180614DA3	1160	CiMVSWorkJob::GetDongleSeries（获取加密狗 series）	platform-manager-text-disasm.txt:L1553146 call→FUN_180638810；FUN_180638810.c体/DLL.rdata"CiMVSWorkJob::GetDongleSeries"/"CPluginMgr::GetDongleSeries"	已确证
+0x180614DBC	1163	CiMVSWorkJob::SetSaveImageModuleBigfile（设置存图模块大文件）	platform-manager-text-disasm.txt:L1553155 call→FUN_1806389A0；FUN_1806389a0.c体/DLL.rdata"CiMVSWorkJob::SetSaveImageModuleBigfile"	已确证
+0x180614DE7	1164	CiMVSWorkJob::GetSaveImageModuleBigfile（获取存图模块大文件）	platform-manager-text-disasm.txt:L1553160(0x180614DF6)call→FUN_180638DD0；FUN_180638dd0.c体/DLL.rdata"CiMVSWorkJob::GetSaveImageModuleBigfile"	已确证
+0x180615E45	1138,1139,1140,1141,1148,1149,1150,1151,1152,1153,1158,1159,1162	默认错误分支"DoCommandRep Command[%d] do not dealer"：返回0xE0000007（非业务方法；同为跳转表ja越界目标）	platform-manager-text-disasm.txt:L1554138-1554180 mov r9d,0E0000007+lea r8,[1807DE248]"[%s@%d] DoCommandRep Command [%d] do not dealer."+call[1807607B8]+jmp 180615F01；越界证据L1536142(ja 180615E45)	已确证

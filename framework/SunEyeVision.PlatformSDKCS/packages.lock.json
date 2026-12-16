@@ -68,6 +68,9 @@
           "SunEyeVision.BaseLog": "[1.0.0, )"
         }
       },
+      "suneyevision.servercommand": {
+        "type": "Project"
+      },
       "suneyevision.util": {
         "type": "Project",
         "dependencies": {

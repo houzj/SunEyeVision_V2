@@ -268,6 +268,12 @@ internal static class SevPlatformHost
 	internal static int CreateHandle(out IntPtr handle, in ImvsSdkDefine.IMVS_PLATFORM_BASIC_INFO basicInfo)
 	{
 		uint handleType = basicInfo.nHandleType;
+    // 原厂 SM_SP_LoadLib(PF_M_Init) 构造期绑定全局服务端对象 0x1808F6AF0 虚表——与 nHandleType 无关，
+    // 模式 0/1/2/3 都先绑定再选网络形态。本仓对应：CreateHandle 入口统一绑定 CiMVSWorkJob 虚表。
+    if (!SunEyeVision.ServerCommand.CiMVSWorkJobHost.Instance.IsInitialized)
+    {
+        SunEyeVision.ServerCommand.CiMVSWorkJobHost.Instance.Initialize(new CiMVSWorkJob());
+    }
 		// 原厂只接受 VM 服务端类型（SM_Init：nServerType != 0 直接 0xE0000001）。
 		if (basicInfo.nServerType != 0u)
 		{
@@ -314,13 +320,13 @@ internal static class SevPlatformHost
 			ReportDongleInfo();
 			return Ok;
 		}
-		if (handleType == 1u)
-		{
-			// 自起服务端监听（原厂模式 1：GetTcpFreePort + SM_Init，句柄 +0x90=1）。
-			// 引擎仍在本进程内，监听用于让其他客户端连进来（C5 逐命令接）。
-			// 端口：平台基本信息给了就用它（跨进程部署时服务端与客户端共用 ServerSetting 端口），
-			// 未给则同原厂取空闲端口；同进程客户端经 ServerPort 读取（对应原厂全局服务信息 +0xc96c）。
-			lock (SyncRoot)
+if (handleType == 1u)
+{
+    // 自起服务端监听（原厂模式 1：GetTcpFreePort + SM_Init，句柄 +0x90=1）。
+    // 引擎仍在本进程内，监听用于让其他客户端连进来（C5 逐命令接）。
+    // 端口：平台基本信息给了就用它（跨进程部署时服务端与客户端共用 ServerSetting 端口），
+    // 未给则同原厂取空闲端口；同进程客户端经 ServerPort 读取（对应原厂全局服务信息 +0xc96c）。
+    lock (SyncRoot)
 			{
 				if (_server == null)
 				{
@@ -356,10 +362,36 @@ internal static class SevPlatformHost
 	/// <c>"%d-%u . %s . %u . %s . %u . %u . %s . %u"</c> 用空格-点-空格分隔 8 个字段，
 	/// 命令码后则是一个 <c>'-'</c>（<c>05803_180665490:29</c>）。
 	/// </summary>
-	private static readonly string[] SubscriptionSeparator = { " . " };
+private static readonly string[] SubscriptionSeparator = { " . " };
 
-	/// <summary>
-	/// 服务端监听收到的命令。
+/// <summary>
+/// 本仓 C/S 接缝（非原厂设计，原厂对应为 handler 的 pOutBuf/pOutLen 输出缓冲 + 消息回调）：
+/// 把服务端收到的 (command, payload) 组成本仓帧 → 灰度送入原厂形态命令链
+/// （全局服务端对象 → ClientMsgDeal → switch → CiMVSWorkJob 虚表）→ 把虚表写入的应答缓冲转成 string。
+/// 报文格式与原厂对齐：Compose = "{命令号}-{载荷}" ↔ TryParseCommand 读首字段 atoi。
+/// </summary>
+private static string DispatchViaWorkJob(uint command, string payload)
+{
+    string request = SevPlatformFrameCodec.Compose(command, payload);
+    byte[] pData = System.Text.Encoding.UTF8.GetBytes(request);
+    // 原厂固定缓冲 >=0x200；不足则补齐（尾部 NUL 不构成字段，TryParseCommand 读到 '-'/NUL 停）。
+    if (pData.Length < 0x200)
+    {
+        byte[] padded = new byte[0x200];
+        Buffer.BlockCopy(pData, 0, padded, 0, pData.Length);
+        pData = padded;
+    }
+    int code = SunEyeVision.ServerCommand.CiMVSWorkJobHost.Instance.ClientMsgDeal(
+        null, null, pData, pData.Length, out byte[] response);
+    if (response != null && response.Length > 0)
+    {
+        return System.Text.Encoding.UTF8.GetString(response);
+    }
+    return SevPlatformFrameCodec.ComposeError(code);
+}
+
+/// <summary>
+/// 服务端监听收到的命令。
 	/// 1001 是原厂客户端注册（<c>ControlRegisterCommandDealer</c>，<c>PlatformManager/02140_18061bb30</c>）：
 	/// 载荷为 <c>'-'</c> 分隔的字段，少于 2 项回 <c>Err*&lt;0xE0000109&gt;</c>；
 	/// 登记以地址为键，同一地址重复注册先清理旧登记；成功应答以 <c>OK</c> 起头。
@@ -380,41 +412,17 @@ internal static class SevPlatformHost
 			ServerClients.TryRemove(unregisterFields[0], out _);
 			return "OK";
 		}
-		if (command == SevPlatformClient.CommandExecuteOnce)
+if (command == SevPlatformClient.CommandExecuteOnce)
+{
+    // 1003 执行一次（原厂 SM_ExecuteOnce / CiMVSWorkJob::ControlExecuteOnce）：
+    // 走原厂形态命令链（全局对象 → switch → 虚表），不再手写直调。
+    // 载荷为空 = 执行全部流程；带流程 ID = 单流程（执行语义由虚表实现解析）。
+    return DispatchViaWorkJob(command, payload);
+}
+				if (command == SevPlatformClient.CommandGetProcessWorkStatus)
 		{
-			// 1003 执行一次：原厂 SM_ExecuteOnce 在参数为空时即「执行方案内全部流程」，
-			// 而托管层 IMVS_ExecuteOnce(handle) 恒把第二个参数传 0（ServerSDKAPI.cs:174），
-			// 因此这里没有字段。执行结果按错误码转原厂 Err 应答。
-			// 扩展（我方协议，全链路对照 P0 域 1）：载荷带流程 ID = 单流程执行
-			//（ExecuteOnce_V30 语义；原厂该形态命令号未取证，复用 1003 + 载荷区分）。
-			string executePayload = payload?.Trim();
-			if (!string.IsNullOrEmpty(executePayload)
-				&& uint.TryParse(executePayload, NumberStyles.Integer, CultureInfo.InvariantCulture, out uint executeProcessId)
-				&& executeProcessId != 0u)
-			{
-				int singleCode = ExecuteProcedure(executeProcessId);
-				return singleCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(singleCode);
-			}
-			int executeCode = ExecuteAllProcedures();
-			return executeCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(executeCode);
-		}
-		if (command == SevPlatformClient.CommandGetProcessWorkStatus)
-		{
-			// 1054 查询流程工作状态（原厂 SM_GetProcessWorkStatus，报文 "%d-%d"）：
-			// 应答第 1 段 "OK"、第 2 段是状态（客户端 atoi 后写出参，05925_180696cc0:112-119）。
-			string[] workFields = SevPlatformFrameCodec.SplitFields(payload, '-');
-			if (workFields.Length < 1
-				|| !uint.TryParse(workFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint workProcessId)
-				|| workProcessId == 0u)
-			{
-				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
-			}
-			uint workStatus;
-			lock (ProcessWorkStatuses)
-			{
-				workStatus = ReadProcessWorkStatus(workProcessId);
-			}
-			return "OK-" + workStatus.ToString(CultureInfo.InvariantCulture);
+			// 原厂形态命令链（数据应答由虚表方法按本仓格式组包）。
+			return DispatchViaWorkJob(command, payload);
 		}
 		if (command == SevPlatformClient.CommandGetModuleState)
 		{
@@ -441,48 +449,10 @@ internal static class SevPlatformHost
 				"-",
 				callBackFlag.ToString(CultureInfo.InvariantCulture));
 		}
-		if (command == SevPlatformClient.CommandSetParamValue)
+				if (command == SevPlatformClient.CommandSetParamValue)
 		{
-			// 1016 模块参数读写（原厂 SM_SetParamValue / SM_GetParamValue 共用命令码）：
-			// 写 "%d-%u-Set*%s*%s"（05809_180667770:58）、读 "%d-%u-Get*%s*%u"（05810_1806679c0:134）。
-			// 名字与值内部可能含 '-'（路径、表达式），故只在命令码与模块 ID 之间切第一刀。
-			int paramDash = payload.IndexOf('-');
-			if (paramDash <= 0
-				|| !uint.TryParse(payload.Substring(0, paramDash), NumberStyles.Integer,
-					CultureInfo.InvariantCulture, out uint paramModuleId))
-			{
-				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
-			}
-			string paramTail = payload.Substring(paramDash + 1);
-			bool isWrite = paramTail.StartsWith("Set*", StringComparison.Ordinal);
-			bool isRead = paramTail.StartsWith("Get*", StringComparison.Ordinal);
-			if (!isWrite && !isRead)
-			{
-				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
-			}
-			// Set 段：名字*值；Get 段：名字*缓冲长度（长度由调用方给出，服务端不需按它分配）。
-			string[] paramFields = paramTail.Substring(4).Split('*');
-			if (paramFields.Length < 2 || string.IsNullOrEmpty(paramFields[0]))
-			{
-				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
-			}
-			ISevPlatformHostBackend paramBackend = SevPlatformHostBackend.Engine;
-			if (isWrite)
-			{
-				return paramBackend.SetParamValue(paramModuleId, paramFields[0], paramFields[1])
-					? "OK"
-					: SevPlatformFrameCodec.ComposeError(ParamNotExist);
-			}
-			bool paramFound = paramBackend.TryGetParamValue(paramModuleId, paramFields[0], out string paramValue)
-				&& paramValue != null;
-			if (!paramFound)
-			{
-				// 失败只在异常路径记一次：带模块与参数名，否则界面只显示错误码无法定位。
-				LogHelper.Error($"读参数失败：模块={paramModuleId} 参数={paramFields[0]}（服务端参数表无此项）");
-			}
-			return paramFound
-				? "OK" + paramValue
-				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
+			// 原厂形态命令链（全局对象 → switch → CiMVSWorkJob 虚表），不再手写直调。
+			return DispatchViaWorkJob(command, payload);
 		}
 		if (command == SevPlatformClient.CommandBindGlobalVarParam
 			|| command == SevPlatformClient.CommandUnbindGlobalVarParam
@@ -607,135 +577,30 @@ internal static class SevPlatformHost
 				? "OK"
 				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
 		}
-		if (command == SevPlatformClient.CommandLoadSolution)
+				if (command == SevPlatformClient.CommandLoadSolution)
 		{
-			// 1086 加载方案（原厂 SM_LoadSolution，命令码 0x43e = 1086，
-			// 05808_180666cb0:415-419 同保存的 "%d-%d\t%s\t%s\t%s\t%d"）。本方载荷取「路径 \t 密码」。
-			// 服务端装载后重建流程注册表并清掉上一方案的运行状态；客户端随后按同一文件建本地投影。
-			string[] loadFields = SevPlatformFrameCodec.SplitFields(payload, '\t');
-			if (loadFields.Length < 1 || string.IsNullOrEmpty(loadFields[0]))
-			{
-				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
-			}
-			string loadPassword = loadFields.Length > 1 ? loadFields[1] : string.Empty;
-			ISevPlatformHostBackend loadBackend = SevPlatformHostBackend.Engine;
-			if (!loadBackend.TryLoadSolution(loadFields[0], loadPassword))
-			{
-				return SevPlatformFrameCodec.ComposeError(ParamNotExist);
-			}
-			ClearProcessWorkStatuses();
-			RebuildProcessRegistry();
-			return "OK";
+			// 原厂形态命令链（全局对象 → switch → CiMVSWorkJob 虚表），不再手写直调。
+			return DispatchViaWorkJob(command, payload);
 		}
-		if (command == SevPlatformClient.CommandSaveSolution)
+				if (command == SevPlatformClient.CommandSaveSolution)
 		{
-			// 1085 保存方案（原厂 SM_SaveSolution，命令码 0x43d = 1085，
-			// 05805_180665c60:242-247 组装 "%d-%d\t%s\t%s\t%s\t%d"）。
-			// 服务端持有完整对象图（参数、界面参数、连线），由它落盘；本方载荷取「路径 \t 密码」两段。
-			string[] saveFields = SevPlatformFrameCodec.SplitFields(payload, '\t');
-			if (saveFields.Length < 1 || string.IsNullOrEmpty(saveFields[0]))
-			{
-				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
-			}
-			string savePassword = saveFields.Length > 1 ? saveFields[1] : string.Empty;
-			ISevPlatformHostBackend saveBackend = SevPlatformHostBackend.Engine;
-			return saveBackend.TrySaveSolution(saveFields[0], savePassword)
-				? "OK"
-				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
+			// 原厂形态命令链（全局对象 → switch → CiMVSWorkJob 虚表），不再手写直调。
+			return DispatchViaWorkJob(command, payload);
 		}
 		if (command == SevPlatformClient.CommandCloseSolution)
 		{
-			// 1084 关闭方案（原厂 SM_CloseSolution，报文 "%d-%u" = (1084, 客户端类型)，
-			// 05815_1806698f0:34-35）：服务端丢掉当前方案对象图，成功回 "OK"。
-			ISevPlatformHostBackend closeBackend = SevPlatformHostBackend.Engine;
-			if (!closeBackend.TryCloseSolution())
-			{
-				return SevPlatformFrameCodec.ComposeError(ModuleNotSupported);
-			}
-			ClearProcessWorkStatuses();
-			return "OK";
+			// 原厂形态命令链（全局对象 → switch → CiMVSWorkJob 虚表），不再手写直调。
+			return DispatchViaWorkJob(command, payload);
 		}
-		if (command == SevPlatformClient.CommandAddOneModule)
+				if (command == SevPlatformClient.CommandAddOneModule)
 		{
-			// 1020 新增模块（原厂 SM_AddOneModule，报文 "%d-%u\t%u\t%s\t%s\t%u" =
-			// 命令码、父节点类型、父节点 ID、模块 DLL 名、显示名、等待毫秒；05792_180663ab0:83）。
-			// 应答按 '\t' 拆分，首段 OK，其后 nNodeID、nModuleType、模块名、显示名
-			// （解析侧 05792_180663ab0:100-180 的落点 +0 / +0x150 / +0x104 / +4）。
-			string[] addFields = SevPlatformFrameCodec.SplitFields(payload, '\t');
-			if (addFields.Length < 4
-				|| !uint.TryParse(addFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint parentType)
-				|| !uint.TryParse(addFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint parentNodeId))
-			{
-				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
-			}
-			ISevPlatformHostBackend addBackend = SevPlatformHostBackend.Engine;
-			// 服务端对象图：原厂服务端持有模块实例与端口并据此执行，客户端只是投影。
-			// 远端命令必须走 Server 变体，否则服务端只有引擎侧表、执行时按流程查不到模块（0xE0000001）。
-			if (!addBackend.TryCreateServerModule(parentNodeId, parentType, addFields[2], addFields[3],
-					out uint addedId, out string addedName, out uint addedModuleType))
-			{
-				return SevPlatformFrameCodec.ComposeError(Retryable);
-			}
-			string addedDisplayName = string.IsNullOrEmpty(addedName) ? addFields[3] : addedName;
-			ImvsSdkDefine.IMVS_MODULE_INFO addedInfo = new ImvsSdkDefine.IMVS_MODULE_INFO
-			{
-				nNodeID = addedId,
-				strDisplayName = Fill(addedDisplayName, 256),
-				strModuleName = Fill(addFields[2], 64),
-				nIsFatherLoop = 0u,
-				nAlgorithmInitResult = 0u,
-				// 父节点是流程时可直接确定所属流程；父节点是组时由上层按 Parent 链解析（同本地路径）。
-				// 全局模块（方案根下的非流程模块）不属于任何流程，nProcessID 保持 0。
-				nProcessID = parentType == 1u && parentNodeId != 10999u && parentNodeId != 0u ? parentNodeId : 0u,
-				nModuleType = addedModuleType,
-				strModuleGUID = Fill(Guid.NewGuid().ToString("N"), 256),
-				nReserved = new uint[4]
-			};
-			SevPlatformServer server = _server;
-			if (server != null)
-			{
-				server.Broadcast(2002u, BuildModuleInfoPayload(addedInfo));
-			}
-			return string.Join(
-				"\t",
-				"OK",
-				addedId.ToString(CultureInfo.InvariantCulture),
-				addedInfo.nModuleType.ToString(CultureInfo.InvariantCulture),
-				addFields[2],
-				addedDisplayName);
+			// 原厂形态命令链（全局对象 → switch → CiMVSWorkJob 虚表），不再手写直调。
+			return DispatchViaWorkJob(command, payload);
 		}
-		if (command == SevPlatformClient.CommandDeleteOneProcess)
+				if (command == SevPlatformClient.CommandDeleteOneProcess)
 		{
-			// 1026 删除流程（原厂 SM_DeleteOneProcess，报文 "%d-%u-%d" = 命令码、流程 ID、客户端类型）。
-			// 删完按该客户端类型广播 2017（载荷 流程ID*错误码*名称*客户端类型），
-			// 客户端以 nClientType != 0 为摘除判据（SevSolution.cs:4349）。
-			string[] deleteFields = SevPlatformFrameCodec.SplitFields(payload, '-');
-			if (deleteFields.Length < 2
-				|| !uint.TryParse(deleteFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint deletedProcessId)
-				|| !int.TryParse(deleteFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int requesterClientType))
-			{
-				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
-			}
-			ISevPlatformHostBackend deleteBackend = SevPlatformHostBackend.Engine;
-			deleteBackend.TryGetNode(deletedProcessId, out string deletedProcessName);
-			int deleteCode = RemoveProcess(deletedProcessId);
-			if (deleteCode != Ok)
-			{
-				return SevPlatformFrameCodec.ComposeError(deleteCode);
-			}
-			SevPlatformServer deleteServer = _server;
-			if (deleteServer != null)
-			{
-				deleteServer.Broadcast(
-					2017u,
-					string.Concat(
-						deletedProcessId.ToString(CultureInfo.InvariantCulture),
-						"*0*",
-						deletedProcessName ?? string.Empty,
-						"*",
-						requesterClientType.ToString(CultureInfo.InvariantCulture)));
-			}
-			return "OK";
+			// 原厂形态命令链（全局对象 → switch → CiMVSWorkJob 虚表），不再手写直调。
+			return DispatchViaWorkJob(command, payload);
 		}
 		if (command == SevPlatformClient.CommandSetModuleDisplayName)
 		{
@@ -834,16 +699,11 @@ internal static class SevPlatformHost
 				: ContinousRunStart(startProcessId, startInterval);
 			return startCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(startCode);
 		}
-		if (command == SevPlatformClient.CommandExecuteOnceV30)
-		{
-			// 1030 单流程执行（原厂 SM_ExecuteOnce_V30）：载荷流程 ID，同步执行完应答。
-			if (!uint.TryParse(payload?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint v30ExecuteId))
-			{
-				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
-			}
-			int v30ExecuteCode = ExecuteProcedure(v30ExecuteId);
-			return v30ExecuteCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(v30ExecuteCode);
-		}
+        if (command == SevPlatformClient.CommandExecuteOnceV30)
+        {
+            // 原厂形态命令链（虚表执行经 ExecuteOne → 完整执行链）。
+            return DispatchViaWorkJob(command, payload);
+        }
 		if (command == SevPlatformClient.CommandSelfExecuteModule)
 		{
 			// 1013 单模块自执行（原厂 SM_SelfExecuteOneModule）：载荷模块 ID，同步执行完应答。
@@ -944,10 +804,10 @@ internal static class SevPlatformHost
 			}
 			return "OK-" + Convert.ToBase64String(Encoding.UTF8.GetBytes(processText.ToString()));
 		}
-		if (command == SevPlatformClient.CommandGetModuleConnects)
+				if (command == SevPlatformClient.CommandGetModuleConnects)
 		{
-			// 1074 批量连线（原厂 SM_GetMultiModuleConnect）：载荷模块 ID 逗号串，应答 base64(pre:next;…)。
-			return AnswerModuleConnects(ParseIdCsv(payload));
+			// 原厂形态命令链（数据应答由虚表方法按本仓格式组包）。
+			return DispatchViaWorkJob(command, payload);
 		}
 		if (command == SevPlatformClient.CommandGetFirstLayerModuleConnect)
 		{
@@ -993,6 +853,12 @@ internal static class SevPlatformHost
 			}
 			return "OK-" + SerializeUiParamPairs(fuzzyHits);
 		}
+        // 1145/1071 虚表有完整实现（存在检查/删除界面参数），先于界面参数族复合块转发。
+        if (command == SevPlatformClient.CommandCheckUiParamExist
+        || command == SevPlatformClient.CommandDeleteUiParamValue)
+        {
+            return DispatchViaWorkJob(command, payload);
+        }
 		if (command == SevPlatformClient.CommandCheckUiParamExist
 			|| command == SevPlatformClient.CommandSetUiParamValue
 			|| command == SevPlatformClient.CommandDeleteUiParamValue
@@ -1054,16 +920,10 @@ internal static class SevPlatformHost
 					return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
 			}
 		}
-		if (command == SevPlatformClient.CommandDeleteAllUiParamValue)
+				if (command == SevPlatformClient.CommandDeleteAllUiParamValue)
 		{
-			// 1079 清空某对象的全部界面参数（原厂 SM_DeleteAllUIParamValue）。载荷 = 对象 ID；应答 OK。
-			if (!uint.TryParse(payload, NumberStyles.Integer, CultureInfo.InvariantCulture, out uint clearObjectId))
-			{
-				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
-			}
-			return SevPlatformHostBackend.Engine.ClearUIParams(clearObjectId)
-				? "OK"
-				: SevPlatformFrameCodec.ComposeError(Retryable);
+			// 原厂形态命令链（全局对象 → switch → CiMVSWorkJob 虚表），不再手写直调。
+			return DispatchViaWorkJob(command, payload);
 		}
 		if (command == SevPlatformClient.CommandSetDefaultParamList)
 		{
@@ -1076,33 +936,16 @@ internal static class SevPlatformHost
 				? "OK"
 				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
 		}
-		if (command == SevPlatformClient.CommandCopyModuleParam
-			|| command == SevPlatformClient.CommandCopyModuleAlgParam)
+				if (command == SevPlatformClient.CommandCopyModuleParam
+		|| command == SevPlatformClient.CommandCopyModuleAlgParam)
 		{
-			// 1040 复制模块全部参数 / 1045 只复制算法参数（原厂 SM_CopyModuleParam / SM_CopyModuleAlgParam）。
-			// 本方载荷「源ID \t 目标ID」；参数表在服务端，复制由服务端执行。
-			string[] copyFields = SevPlatformFrameCodec.SplitFields(payload, '\t');
-			if (copyFields.Length < 2
-				|| !uint.TryParse(copyFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint copySourceId)
-				|| !uint.TryParse(copyFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint copyDestId))
-			{
-				return SevPlatformFrameCodec.ComposeError(ParamInvalid);
-			}
-			bool algorithmOnly = command == SevPlatformClient.CommandCopyModuleAlgParam;
-			return SevPlatformHostBackend.Engine.TryCopyModuleParams(copySourceId, copyDestId, algorithmOnly)
-				? "OK"
-				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
+			// 原厂形态命令链（1040/1045，虚表各有实现）。
+			return DispatchViaWorkJob(command, payload);
 		}
-		if (command == SevPlatformClient.CommandGetProcRunParam)
+				if (command == SevPlatformClient.CommandGetProcRunParam)
 		{
-			// 1056 读流程运行参数（停止 NG 动作，原厂 SM_GetProcRunParam）。载荷 = 流程 ID；应答 OK-<动作>。
-			if (!uint.TryParse(payload, NumberStyles.Integer, CultureInfo.InvariantCulture, out uint runParamProcessId))
-			{
-				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
-			}
-			return SevPlatformHostBackend.Engine.TryGetProcStopOnNg(runParamProcessId, out uint stopOnNgAction)
-				? "OK" + stopOnNgAction.ToString(CultureInfo.InvariantCulture)
-				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
+			// 原厂形态命令链（数据应答由虚表方法按本仓格式组包）。
+			return DispatchViaWorkJob(command, payload);
 		}
 		if (command == SevPlatformClient.CommandSetGroupIoReportMode)
 		{
@@ -1301,48 +1144,16 @@ internal static class SevPlatformHost
 			// 3026/1019 等用 "OK-<值>" 的形态不适用于本命令（改格式会破坏既有解析）。
 			return "OK" + Convert.ToBase64String(readBinaryValue);
 		}
-		if (command == SevPlatformClient.CommandConnectOneModule
-			|| command == SevPlatformClient.CommandDisconnectOneModule)
+				if (command == SevPlatformClient.CommandConnectOneModule
+		|| command == SevPlatformClient.CommandDisconnectOneModule)
 		{
-			// 1005/1006 连接/断开（原厂 SM_ConnectOneModule / SM_DisConnectOneModule，
-			// 报文 "%d-%s-%u-%s-%u"，05796_180664890:20 / 05797_180664a80:20）：
-			// 两处 %s 都是常量 "none"，实参是第 2 段的模块 ID 与第 4 段的模块 ID。
-			string[] linkFields = SevPlatformFrameCodec.SplitFields(payload, '-');
-			if (linkFields.Length < 4
-				|| !uint.TryParse(linkFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint preModuleId)
-				|| !uint.TryParse(linkFields[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint nextModuleId))
-			{
-				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
-			}
-			int linkCode = command == SevPlatformClient.CommandConnectOneModule
-				? ConnectModules(preModuleId, nextModuleId)
-				: DisconnectModules(preModuleId, nextModuleId);
-			return linkCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(linkCode);
+			// 原厂形态命令链（1005/1006 共用解析，虚表各有实现）。
+			return DispatchViaWorkJob(command, payload);
 		}
 		if (command == SevPlatformClient.CommandAddOneModuleWithProcId)
 		{
-			// 1019 在指定流程下新建模块（原厂 SM_AddOneModuleWithProcId，报文 "%d-%s-%u"，
-			// 05824_18066fe80:28）：模块名在中间，可能含 '-'，所以从右侧切最后一段作为流程 ID。
-			int splitAt = payload.LastIndexOf('-');
-			if (splitAt <= 0
-				|| !uint.TryParse(payload.Substring(splitAt + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint targetProcessId)
-				|| targetProcessId == 0u)
-			{
-				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
-			}
-			string newModuleName = payload.Substring(0, splitAt);
-			if (newModuleName.Length == 0)
-			{
-				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
-			}
-			// 服务端对象图：1019 在服务端建模块实例并在服务端方案对象图登记，供服务端执行使用。
-			// 应答 "OK-<节点ID>"：客户端（模式 2 投影/方案镜像）必须拿服务端分配的 ID 建代理并回写
-			// 本地对象 ID，否则后续按 ID 的操作（参数/连线/删除）在服务端查无此节点。
-			// 1020 应答本就带完整 IMVS_MODULE_INFO（nNodeID 在首段），1019 对齐该语义。
-			// （原厂 1019 应答形态待取证确认；我方帧协议自洽即可，两端同代码库同改。）
-			return SevPlatformHostBackend.Engine.TryAddServerModule(targetProcessId, newModuleName, out uint newModuleId)
-				? "OK-" + newModuleId.ToString(CultureInfo.InvariantCulture)
-				: SevPlatformFrameCodec.ComposeError(Retryable);
+			// 原厂形态命令链（全局对象 → switch → CiMVSWorkJob 虚表），不再手写直调。
+			return DispatchViaWorkJob(command, payload);
 		}
 		if (command == SevPlatformClient.CommandSubscribeResultEx
 			|| command == SevPlatformClient.CommandUnsubscribeResultEx)

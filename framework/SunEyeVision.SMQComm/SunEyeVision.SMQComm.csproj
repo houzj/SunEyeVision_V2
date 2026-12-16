@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  原厂 SMQComm.dll 的 C# 原厂形态迁移（R4 取证，SHA256 7ab516a1...）。
+  命名空间 / 类名 / 方法名 / vtable 槽位 / 24B 报文头 / 调用链照原厂；
+  C++ IOCP → .NET SocketAsyncEventArgs（运行时内部即 IOCP），不压平成单个 TcpClient。
+  net10.0 / nullable enable 依根 Directory.Build.props。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>SunEyeVision.SMQComm</AssemblyName>
+    <RootNamespace>SunEyeVision.SMQComm</RootNamespace>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+</Project>
